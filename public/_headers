@@ -1,0 +1,21 @@
+/*
+  # Clickjacking engellemesi
+  X-Frame-Options: DENY
+
+  # MIME sniffing engellemesi
+  X-Content-Type-Options: nosniff
+
+  # Referrer bilgisi sınırlandırması
+  Referrer-Policy: strict-origin-when-cross-origin
+
+  # Gereksiz tarayıcı API'larını devre dışı bırak
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+
+  # HTTPS zorunluluğu (1 yıl, alt alan adlarını dahil et)
+  Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+
+  # Content Security Policy
+  # Firebase App Check (reCAPTCHA v3) için google.com/gstatic.com gerekli.
+  # EmailJS için api.emailjs.com gerekli.
+  # Cloudflare R2 image worker için ilendesignn.workers.dev gerekli.
+  Content-Security-Policy: default-src 'none'; script-src 'self' https://www.google.com https://www.gstatic.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://firebasestorage.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://image-uploader.ilendesignn.workers.dev https://api.emailjs.com https://www.google.com https://*.recaptcha.net; frame-src https://www.google.com https://www.youtube.com https://www.youtube-nocookie.com https://www.recaptcha.net; font-src 'self' data:; media-src 'self' https: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests; report-uri /csp-report

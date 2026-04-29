@@ -1,0 +1,26 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+
+# Ortam değişkenleri — gerçek değerleri asla commit etme
+.env*
+!.env.example
+
+# Service account ve API anahtarları — asla commit edilmemeli
+*key*.json
+*serviceAccount*.json
+*service-account*.json
+newproject-key.json
+
+# Firebase yapılandırma dosyaları (içinde API anahtarı olabilir)
+firebase-applet-config.json
+firebase-blueprint.json
+
+# Admin bootstrap scriptleri — hardcoded UID veya servis hesabı referansı içerebilir
+functions/grant-admin.js
+grant-admin.js
+bootstrap-admin.js
+*-bootstrap*.js
