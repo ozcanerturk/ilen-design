@@ -10,8 +10,6 @@ function InstagramIcon({ className }: { className?: string }) {
     </svg>
   );
 }
-import { motion, AnimatePresence } from 'motion/react';
-import emailjs from '@emailjs/browser';
 
 const EMAILJS_SERVICE_ID = import.meta.env.VITE_EMAILJS_SERVICE_ID;
 const EMAILJS_TEMPLATE_ID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
@@ -65,6 +63,7 @@ export default function Contact() {
 
     setStatus('sending');
     try {
+      const emailjs = await import('@emailjs/browser');
       await emailjs.sendForm(
         EMAILJS_SERVICE_ID,
         EMAILJS_TEMPLATE_ID,
@@ -83,26 +82,21 @@ export default function Contact() {
   };
 
   return (
-    <div className="pt-28 min-h-screen bg-stone-50 dark:bg-stone-900 transition-colors duration-300">
-      <section className="py-8 md:py-12">
+    <div className="pt-28 md:pt-32 min-h-screen bg-stone-50 dark:bg-stone-900 transition-colors duration-300">
+      <section className="py-6 md:py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
           <div className="text-center mb-10 md:mb-12">
-            <motion.span
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
+            <span
               className="text-[#c09d2f] font-sans font-bold uppercase tracking-[0.2em] text-xs mb-3 block"
             >
               Bize Ulaşın
-            </motion.span>
-            <motion.h1
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 }}
-              className="font-serif text-4xl md:text-5xl lg:text-6xl text-stone-900 dark:text-stone-50 mb-6"
+            </span>
+            <h1
+              className="font-serif text-2xl md:text-4xl lg:text-5xl text-stone-900 dark:text-stone-50 mb-4 md:mb-6"
             >
               İletişim Bilgileri
-            </motion.h1>
+            </h1>
             <div className="h-px w-24 bg-[#D4AF37] mx-auto"></div>
           </div>
 
@@ -110,11 +104,11 @@ export default function Contact() {
             <div className="bg-white dark:bg-stone-900 rounded-3xl shadow-xl overflow-hidden flex flex-col md:flex-row border border-stone-100 dark:border-stone-800 transition-colors duration-300">
 
               {/* Contact Info Cards */}
-              <div className="flex-1 bg-[#0A261D] text-white p-10 md:p-14 relative overflow-hidden">
+              <div className="flex-1 bg-[#0a261d] text-white p-10 md:p-14 relative overflow-hidden">
                 <div className="absolute top-0 right-0 w-64 h-64 bg-white opacity-5 rounded-full blur-3xl transform translate-x-1/2 -translate-y-1/2"></div>
                 <div className="absolute bottom-0 left-0 w-48 h-48 bg-[#D4AF37] opacity-10 rounded-full blur-3xl transform -translate-x-1/2 translate-y-1/2"></div>
 
-                <h3 className="font-serif text-3xl text-[#D4AF37] mb-8 relative z-10">Bize Ulaşın</h3>
+                <h3 className="font-serif text-2xl md:text-3xl text-[#D4AF37] mb-8 relative z-10">Bize Ulaşın</h3>
                 <p className="text-stone-300 font-sans mb-12 relative z-10">
                   Projeleriniz, sipariş durumları veya özel tasarım saksı/çit ölçüleri için bizimle her zaman iletişime geçebilirsiniz. Size en hızlı şekilde dönüş yapacağız.
                 </p>
@@ -170,30 +164,24 @@ export default function Contact() {
                 </p>
 
                 {/* Başarı / Hata Mesajı */}
-                <AnimatePresence>
+                <>
                   {status === 'success' && (
-                    <motion.div
-                      initial={{ opacity: 0, y: -10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0 }}
+                    <div
                       className="flex items-center gap-3 bg-green-50 border border-green-200 text-green-700 rounded-xl px-5 py-4 mb-6 text-sm font-medium"
                     >
                       <CheckCircle className="w-5 h-5 shrink-0" />
                       Mesajınız başarıyla iletildi! En kısa sürede size dönüş yapacağız.
-                    </motion.div>
+                    </div>
                   )}
                   {status === 'error' && (
-                    <motion.div
-                      initial={{ opacity: 0, y: -10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0 }}
+                    <div
                       className="flex items-center gap-3 bg-red-50 border border-red-200 text-red-700 rounded-xl px-5 py-4 mb-6 text-sm font-medium"
                     >
                       <AlertCircle className="w-5 h-5 shrink-0" />
                       Mesaj gönderilemedi. Lütfen WhatsApp veya e-posta ile iletişime geçin.
-                    </motion.div>
+                    </div>
                   )}
-                </AnimatePresence>
+                </>
 
                 <form ref={formRef} className="space-y-4" onSubmit={handleSubmit}>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -309,7 +297,7 @@ export default function Contact() {
                         id="kvkk"
                         checked={kvkkAccepted}
                         onChange={e => { setKvkkAccepted(e.target.checked); setKvkkError(false); }}
-                        className="w-4 h-4 rounded border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-900 accent-[#0A261D] dark:accent-[#c09d2f] cursor-pointer"
+                        className="w-4 h-4 rounded border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-900 accent-[#0a261d] dark:accent-[#c09d2f] cursor-pointer"
                       />
                     </div>
                     <label htmlFor="kvkk" className="text-xs text-stone-600 dark:text-stone-400 leading-relaxed cursor-pointer">
@@ -328,7 +316,7 @@ export default function Contact() {
                     <button
                       type="submit"
                       disabled={status === 'sending'}
-                      className="w-full py-4 bg-[#0A261D] hover:bg-stone-800 disabled:opacity-70 disabled:cursor-not-allowed text-white rounded-xl font-bold tracking-widest uppercase text-xs transition-all duration-300 shadow-lg flex items-center justify-center gap-2"
+                      className="w-full py-4 bg-[#0a261d] hover:bg-stone-800 disabled:opacity-70 disabled:cursor-not-allowed text-white rounded-xl font-bold tracking-widest uppercase text-xs transition-all duration-300 shadow-lg flex items-center justify-center gap-2"
                     >
                       {status === 'sending' ? (
                         <>

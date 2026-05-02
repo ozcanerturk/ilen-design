@@ -11,10 +11,11 @@ interface ProductCarouselProps {
   toggleFavorite: (id: string) => void;
   seeAllLink: string;
   seeAllLabel?: string;
+  eagerImagesCount?: number;
   keyPrefix: string;
 }
 
-// Özel smooth scroll — easeOutCubic eğrisi ile çok daha akıcı
+// Özel smooth scroll - easeOutCubic eğrisi ile çok daha akıcı
 function smoothScrollBy(el: HTMLElement, amount: number, duration = 480) {
   const start = el.scrollLeft;
   const target = Math.max(0, Math.min(start + amount, el.scrollWidth - el.clientWidth));
@@ -35,13 +36,14 @@ function smoothScrollBy(el: HTMLElement, amount: number, duration = 480) {
   requestAnimationFrame(step);
 }
 
-export default function ProductCarousel({
+const ProductCarousel = React.memo(function ProductCarousel({
   products,
   addToCart,
   favorites,
   toggleFavorite,
   seeAllLink,
   seeAllLabel = 'Tümünü Gör',
+  eagerImagesCount = 0,
   keyPrefix,
 }: ProductCarouselProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -73,7 +75,9 @@ export default function ProductCarousel({
     smoothScrollBy(el, dir === 'right' ? SCROLL_AMOUNT : -SCROLL_AMOUNT);
   };
 
-  if (products.length === 0) return null;
+  if (products.length === 0) {
+    return <div className="h-[460px] md:h-[520px] w-full invisible"></div>;
+  }
 
   return (
     <div className="relative group/carousel">
@@ -83,7 +87,7 @@ export default function ProductCarousel({
           onClick={() => handleScroll('left')}
           disabled={!canScrollLeft}
           aria-label="Geri"
-          className="w-12 h-12 rounded-full bg-white border border-stone-200 text-stone-700 shadow-md flex items-center justify-center hover:bg-[#0A261D] hover:text-[#D4AF37] hover:border-[#0A261D] transition-colors"
+          className="w-12 h-12 rounded-full bg-white border border-stone-200 text-stone-700 shadow-md flex items-center justify-center hover:bg-[#0a261d] hover:text-[#D4AF37] hover:border-[#0a261d] transition-colors"
         >
           <ChevronLeft className="w-6 h-6" />
         </button>
@@ -95,7 +99,7 @@ export default function ProductCarousel({
           onClick={() => handleScroll('right')}
           disabled={!canScrollRight}
           aria-label="İleri"
-          className="w-12 h-12 rounded-full bg-white border border-stone-200 text-stone-700 shadow-md flex items-center justify-center hover:bg-[#0A261D] hover:text-[#D4AF37] hover:border-[#0A261D] transition-colors"
+          className="w-12 h-12 rounded-full bg-white border border-stone-200 text-stone-700 shadow-md flex items-center justify-center hover:bg-[#0a261d] hover:text-[#D4AF37] hover:border-[#0a261d] transition-colors"
         >
           <ChevronRight className="w-6 h-6" />
         </button>
@@ -104,27 +108,34 @@ export default function ProductCarousel({
       {/* Kaydırılabilir satır */}
       <div
         ref={scrollRef}
-        className="flex gap-4 overflow-x-auto pb-4 pt-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden px-1"
+        className="flex gap-4 overflow-x-auto pb-2 pt-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden px-1 touch-pan-x"
+        style={{ WebkitOverflowScrolling: 'touch' }}
       >
-        {products.map((product) => (
-          <div key={`${keyPrefix}-${product.id}`} className="flex-shrink-0 w-56 sm:w-64">
+        {products.map((product, idx) => (
+          <div
+            key={`${keyPrefix}-${product.id}`}
+            className="flex-shrink-0 w-40 sm:w-52 md:w-64 flex flex-col"
+          >
             <ProductCard
               product={product}
               addToCart={addToCart}
               isFavorite={favorites.includes(product.id)}
               toggleFavorite={toggleFavorite}
+              deferImages={idx >= eagerImagesCount}
             />
           </div>
         ))}
 
         {/* ── Tümünü Gör son kartı ── */}
-        <div className="flex-shrink-0 w-48 sm:w-56">
+        <div
+          className="flex-shrink-0 w-40 sm:w-48 md:w-56 flex flex-col"
+        >
           <Link
             to={seeAllLink}
-            className="relative flex flex-col items-center justify-center h-full min-h-[280px] rounded-2xl overflow-hidden group/see"
+            className="relative flex flex-col items-center justify-center flex-1 rounded-2xl overflow-hidden group/see"
           >
             {/* Arka plan gradyanı */}
-            <div className="absolute inset-0 bg-gradient-to-br from-[#0A261D] via-[#0e3328] to-[#1a4a36]" />
+            <div className="absolute inset-0 bg-gradient-to-br from-[#0a261d] via-[#0e3328] to-[#1a4a36]" />
             {/* Altın dekoratif daire */}
             <div className="absolute -bottom-8 -right-8 w-32 h-32 rounded-full bg-[#D4AF37]/10 blur-xl" />
             <div className="absolute -top-6 -left-6 w-24 h-24 rounded-full bg-white/5 blur-lg" />
@@ -137,7 +148,7 @@ export default function ProductCarousel({
               </div>
 
               <div className="flex flex-col gap-1">
-                <span className="text-white font-serif text-lg leading-tight">
+                <span className="text-white font-sans font-semibold text-lg leading-tight">
                   {seeAllLabel}
                 </span>
                 <span className="text-[#D4AF37]/70 text-xs font-medium tracking-wider uppercase">
@@ -146,7 +157,7 @@ export default function ProductCarousel({
               </div>
 
               {/* Buton */}
-              <div className="flex items-center gap-1.5 px-4 py-2 bg-[#D4AF37] rounded-full text-[#0A261D] text-xs font-bold uppercase tracking-wider group-hover/see:bg-white transition-colors duration-300">
+              <div className="flex items-center gap-1.5 px-4 py-2 bg-[#D4AF37] rounded-full text-[#0a261d] text-xs font-bold uppercase tracking-wider group-hover/see:bg-white transition-colors duration-300">
                 Keşfet
                 <ArrowRight className="w-3.5 h-3.5 group-hover/see:translate-x-0.5 transition-transform duration-300" />
               </div>
@@ -156,4 +167,6 @@ export default function ProductCarousel({
       </div>
     </div>
   );
-}
+});
+
+export default ProductCarousel;

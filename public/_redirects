@@ -1,0 +1,3 @@
+# Cloudflare Pages SPA fallback.
+# Static files are served normally; unknown client routes fall back to React.
+/* /index.html 200

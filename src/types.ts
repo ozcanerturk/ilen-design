@@ -1,3 +1,5 @@
+import type { ResponsiveImageVariant } from './utils/imageVariants';
+
 export interface Product {
   id: string;
   name: string;
@@ -6,8 +8,10 @@ export interface Product {
   oldPrice?: number;
   discount?: string;
   imageUrl: string;
+  imageVariants?: ResponsiveImageVariant[];
   gallery?: string[];
   category: string;
+  searchTerms?: string[];
   isBestSeller?: boolean;
   isNewArrival?: boolean;
   youtubeUrl?: string;
@@ -22,7 +26,14 @@ export interface Product {
   isLowStock?: boolean;
   isActive?: boolean;
   isPriceDropped?: boolean;
-  youtubePosition?: 'gallery' | 'description'; // 'gallery': Resimlerin arasında, 'description': Şu anki hali (açıklamanın altında/yanında vb)
+  cardBadgeVisibility?: {
+    discount?: boolean;
+    priceDropped?: boolean;
+    newArrival?: boolean;
+    bestSeller?: boolean;
+    lowStock?: boolean;
+  };
+  youtubePosition?: 'gallery' | 'description';
   order?: number;
 }
 

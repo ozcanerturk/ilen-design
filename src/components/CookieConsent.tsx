@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
 import { Link } from 'react-router-dom';
 import { Info } from 'lucide-react';
 
@@ -29,13 +28,9 @@ export default function CookieConsent() {
   };
 
   return (
-    <AnimatePresence>
+    <>
       {isVisible && (
-        <motion.div
-          initial={{ y: 100, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          exit={{ y: 100, opacity: 0 }}
-          transition={{ type: "spring", bounce: 0, duration: 0.6 }}
+        <div
           className="fixed bottom-0 left-0 right-0 z-[100] p-4 pointer-events-none"
         >
           <div className="max-w-5xl mx-auto bg-white/95 dark:bg-stone-900/95 backdrop-blur-md rounded-2xl shadow-2xl border border-stone-200 dark:border-stone-700 p-6 pointer-events-auto flex flex-col md:flex-row items-center gap-6">
@@ -63,7 +58,7 @@ export default function CookieConsent() {
               </button>
               <button
                 onClick={handleAccept}
-                className="px-6 py-2.5 rounded-xl text-sm font-bold text-white bg-[#0A261D] hover:bg-[#0f382a] dark:bg-[#D4AF37] dark:hover:bg-[#e6c13e] dark:text-stone-900 transition-colors w-full sm:w-auto text-center shadow-lg"
+                className="px-6 py-2.5 rounded-xl text-sm font-bold text-white bg-[#0a261d] hover:bg-[#0f382a] dark:bg-[#D4AF37] dark:hover:bg-[#e6c13e] dark:text-stone-900 transition-colors w-full sm:w-auto text-center shadow-lg"
               >
                 Tümünü Kabul Et
               </button>
@@ -74,8 +69,8 @@ export default function CookieConsent() {
                 Kapatma butonu geçersiz rıza sayılır. */}
           </div>
 
-        </motion.div>
+        </div>
       )}
-    </AnimatePresence>
+    </>
   );
 }

@@ -1,0 +1,522 @@
+{
+  "version": 1,
+  "generatedAt": "2026-05-02T17:00:28.968Z",
+  "heroBanners": [
+    {
+      "id": "banner_1777705058979",
+      "imageVariants": [
+        {
+          "width": 400,
+          "url": "/homepage-assets/home-hero-400w.webp"
+        },
+        {
+          "width": 800,
+          "url": "/homepage-assets/home-hero-800w.avif"
+        },
+        {
+          "width": 1200,
+          "url": "/homepage-assets/home-hero-1200w.webp"
+        }
+      ],
+      "badgeAlign": "left",
+      "buttonAlign": "center",
+      "badge": "badge",
+      "bgColor": "#0a261d",
+      "borderRadius": "0",
+      "paddingX": "48",
+      "subtitleColor": "#CCCCCC",
+      "overlayGradient": "none",
+      "subtitleLetterSpacing": "0",
+      "subtitleOffsetY": "0",
+      "buttonIconLeft": "",
+      "badgeVAlign": "top-mid",
+      "badgePosition": "above-title",
+      "buttonBorderColor": "#D4AF37",
+      "title": "Başlık",
+      "titleOffsetX": "0",
+      "badgeFontFamily": "sans-serif",
+      "buttonFontWeight": "700",
+      "fontWeight": "700",
+      "gapBadgeTitle": "12",
+      "subtitleVAlign": "bottom-mid",
+      "badgeBgColor": "#DC2626",
+      "paddingY": "48",
+      "buttonText": "Buton Yazısı",
+      "textShadowOffsetY": "2",
+      "buttonBgColor": "#D4AF37",
+      "subtitleFontFamily": "sans-serif",
+      "gallery": [],
+      "badgeOffsetX": "0",
+      "subtitleAlign": "right-mid",
+      "titleVAlign": "bottom-mid",
+      "buttonPaddingX": "24",
+      "titleTransform": "none",
+      "titleAlign": "left-mid",
+      "buttonStyle": "filled",
+      "link": "",
+      "width": "1/2",
+      "buttonAlignH": "center",
+      "updatedAt": {
+        "seconds": 1777705991,
+        "nanoseconds": 0
+      },
+      "buttonAlignV": "top-mid",
+      "buttonBorderRadius": "8",
+      "textShadow": false,
+      "overlayColor": "#000000",
+      "youtubeUrl": "",
+      "lineHeight": "1.2",
+      "buttonIconRight": "",
+      "textShadowBlur": "8",
+      "textAlign": "center",
+      "imageObjectPosition": "center",
+      "textStroke": false,
+      "buttonPaddingY": "12",
+      "contentMaxWidth": "640",
+      "bannerHeight": "auto",
+      "gapSubtitleButton": "20",
+      "textColor": "#FFFFFF",
+      "bgTransparent": false,
+      "subtitleOffsetX": "0",
+      "gapTitleSubtitle": "12",
+      "overlayOpacity": 30,
+      "buttonOffsetX": "0",
+      "subtitleFontWeight": "400",
+      "textShadowOffsetX": "2",
+      "textShadowColor": "#000000",
+      "buttonFontFamily": "sans-serif",
+      "buttonFontSize": "14",
+      "letterSpacing": "0",
+      "overlayBlendMode": "normal",
+      "textPosition": "center",
+      "badgeColor": "#FFFFFF",
+      "buttonOffsetY": "0",
+      "textStrokeColor": "#000000",
+      "borderWidth": "0",
+      "imageUrl": "/homepage-assets/home-hero.webp",
+      "borderColor": "#D4AF37",
+      "subtitleSize": "20",
+      "fontFamily": "sans-serif",
+      "buttonPosition": "after-subtitle",
+      "textStrokeWidth": "1",
+      "badgeOffsetY": "0",
+      "order": 0,
+      "subtitle": "Alt Yazı ",
+      "type": "image",
+      "textSize": "48",
+      "badgeSize": "12",
+      "titleOffsetY": "0",
+      "buttonTextColor": "#0a261d",
+      "subtitleTransform": "none"
+    },
+    {
+      "id": "banner_1777706024292",
+      "badgeVAlign": "bottom-mid",
+      "buttonIconLeft": "",
+      "badgePosition": "above-title",
+      "subtitleOffsetY": "0",
+      "subtitleLetterSpacing": "0",
+      "overlayGradient": "none",
+      "subtitleColor": "#CCCCCC",
+      "paddingX": "48",
+      "borderRadius": "0",
+      "bgColor": "#0a261d",
+      "buttonAlign": "center",
+      "badge": "sd",
+      "badgeAlign": "right-mid",
+      "imageVariants": [
+        {
+          "width": 400,
+          "url": "/homepage-assets/home-hero-2-400w.webp"
+        },
+        {
+          "width": 800,
+          "url": "/homepage-assets/home-hero-2-800w.webp"
+        },
+        {
+          "width": 1200,
+          "url": "/homepage-assets/home-hero-2-1200w.webp"
+        }
+      ],
+      "subtitleVAlign": "top-mid",
+      "gapBadgeTitle": "12",
+      "fontWeight": "700",
+      "buttonFontWeight": "700",
+      "badgeFontFamily": "sans-serif",
+      "titleOffsetX": "0",
+      "title": "sda",
+      "buttonBorderColor": "#D4AF37",
+      "subtitleAlign": "right-mid",
+      "badgeOffsetX": "0",
+      "subtitleFontFamily": "sans-serif",
+      "gallery": [],
+      "buttonBgColor": "#D4AF37",
+      "textShadowOffsetY": "2",
+      "paddingY": "48",
+      "buttonText": "das",
+      "badgeBgColor": "#DC2626",
+      "overlayColor": "#000000",
+      "textShadow": false,
+      "buttonBorderRadius": "8",
+      "buttonAlignV": "top-mid",
+      "updatedAt": {
+        "seconds": 1777706026,
+        "nanoseconds": 0
+      },
+      "width": "1/2",
+      "buttonAlignH": "left",
+      "link": "",
+      "buttonStyle": "filled",
+      "titleAlign": "left-mid",
+      "titleTransform": "none",
+      "titleVAlign": "bottom",
+      "buttonPaddingX": "24",
+      "gapTitleSubtitle": "12",
+      "subtitleOffsetX": "0",
+      "textColor": "#FFFFFF",
+      "bgTransparent": false,
+      "gapSubtitleButton": "20",
+      "bannerHeight": "auto",
+      "contentMaxWidth": "640",
+      "imageObjectPosition": "center",
+      "textStroke": false,
+      "buttonPaddingY": "12",
+      "textAlign": "center",
+      "textShadowBlur": "8",
+      "youtubeUrl": "",
+      "lineHeight": "1.2",
+      "buttonIconRight": "",
+      "letterSpacing": "0",
+      "overlayBlendMode": "normal",
+      "buttonFontSize": "14",
+      "textShadowColor": "#000000",
+      "buttonFontFamily": "sans-serif",
+      "textShadowOffsetX": "2",
+      "subtitleFontWeight": "400",
+      "buttonOffsetX": "0",
+      "overlayOpacity": 30,
+      "buttonPosition": "after-subtitle",
+      "subtitleSize": "20",
+      "fontFamily": "sans-serif",
+      "imageUrl": "/homepage-assets/home-hero-2.webp",
+      "borderColor": "#D4AF37",
+      "borderWidth": "0",
+      "textStrokeColor": "#000000",
+      "buttonOffsetY": "0",
+      "textPosition": "center",
+      "badgeColor": "#FFFFFF",
+      "subtitleTransform": "none",
+      "buttonTextColor": "#0a261d",
+      "titleOffsetY": "0",
+      "badgeSize": "12",
+      "textSize": "48",
+      "subtitle": "das",
+      "type": "image",
+      "badgeOffsetY": "0",
+      "order": 1,
+      "textStrokeWidth": "1"
+    }
+  ],
+  "stories": [
+    {
+      "id": "QG4fkzUqdBzJUQXnR1JY",
+      "title": "",
+      "imageUrl": "",
+      "thumbnailUrl": "/homepage-assets/story-thumb-1.webp",
+      "items": [
+        {
+          "type": "image",
+          "url": "https://image-uploader.ilendesignn.workers.dev/6b357642-c9b7-4dd8-a38f-2ab3851250b4-gemini_generated_image_9tkw5i9tkw5i9tkw.webp"
+        }
+      ],
+      "order": 0
+    }
+  ],
+  "homeProducts": {
+    "deals": [
+      {
+        "id": "sd",
+        "name": "sd",
+        "description": "sda",
+        "price": 1000,
+        "oldPrice": 10000,
+        "discount": "%90",
+        "imageUrl": "/homepage-assets/home-product-sd-750w.webp",
+        "imageVariants": [
+          {
+            "width": 250,
+            "url": "/homepage-assets/home-product-sd-250w.webp"
+          },
+          {
+            "width": 500,
+            "url": "/homepage-assets/home-product-sd-500w.webp"
+          },
+          {
+            "width": 750,
+            "url": "/homepage-assets/home-product-sd-750w.webp"
+          }
+        ],
+        "gallery": [],
+        "category": "Yeni Mekan",
+        "isBestSeller": true,
+        "isNewArrival": true,
+        "isLowStock": true,
+        "isActive": true,
+        "isPriceDropped": true,
+        "order": 1
+      },
+      {
+        "id": "rtret",
+        "name": "rtret",
+        "description": "dfsfsd",
+        "price": 800,
+        "oldPrice": 950,
+        "discount": "%16",
+        "imageUrl": "/homepage-assets/home-product-rtret-750w.webp",
+        "imageVariants": [
+          {
+            "width": 250,
+            "url": "/homepage-assets/home-product-rtret-250w.webp"
+          },
+          {
+            "width": 500,
+            "url": "/homepage-assets/home-product-rtret-500w.webp"
+          },
+          {
+            "width": 750,
+            "url": "/homepage-assets/home-product-rtret-750w.webp"
+          }
+        ],
+        "gallery": [],
+        "category": "Dış Mekan",
+        "isBestSeller": true,
+        "isNewArrival": true,
+        "isLowStock": true,
+        "isActive": true,
+        "isPriceDropped": true,
+        "order": 8
+      },
+      {
+        "id": "sasd",
+        "name": "sasd",
+        "description": "asdas",
+        "price": 500,
+        "oldPrice": 1200,
+        "discount": "%58",
+        "imageUrl": "/homepage-assets/home-product-sasd-750w.webp",
+        "imageVariants": [
+          {
+            "width": 250,
+            "url": "/homepage-assets/home-product-sasd-250w.webp"
+          },
+          {
+            "width": 500,
+            "url": "/homepage-assets/home-product-sasd-500w.webp"
+          },
+          {
+            "width": 750,
+            "url": "/homepage-assets/home-product-sasd-750w.webp"
+          }
+        ],
+        "gallery": [],
+        "category": "Dış Mekan",
+        "isBestSeller": true,
+        "isNewArrival": true,
+        "isLowStock": true,
+        "isActive": true,
+        "isPriceDropped": true,
+        "order": 10
+      }
+    ],
+    "bestSellers": [
+      {
+        "id": "sd",
+        "name": "sd",
+        "description": "sda",
+        "price": 1000,
+        "oldPrice": 10000,
+        "discount": "%90",
+        "imageUrl": "/homepage-assets/home-product-sd-750w.webp",
+        "imageVariants": [
+          {
+            "width": 250,
+            "url": "/homepage-assets/home-product-sd-250w.webp"
+          },
+          {
+            "width": 500,
+            "url": "/homepage-assets/home-product-sd-500w.webp"
+          },
+          {
+            "width": 750,
+            "url": "/homepage-assets/home-product-sd-750w.webp"
+          }
+        ],
+        "gallery": [],
+        "category": "Yeni Mekan",
+        "isBestSeller": true,
+        "isNewArrival": true,
+        "isLowStock": true,
+        "isActive": true,
+        "isPriceDropped": true,
+        "order": 1
+      },
+      {
+        "id": "rtret",
+        "name": "rtret",
+        "description": "dfsfsd",
+        "price": 800,
+        "oldPrice": 950,
+        "discount": "%16",
+        "imageUrl": "/homepage-assets/home-product-rtret-750w.webp",
+        "imageVariants": [
+          {
+            "width": 250,
+            "url": "/homepage-assets/home-product-rtret-250w.webp"
+          },
+          {
+            "width": 500,
+            "url": "/homepage-assets/home-product-rtret-500w.webp"
+          },
+          {
+            "width": 750,
+            "url": "/homepage-assets/home-product-rtret-750w.webp"
+          }
+        ],
+        "gallery": [],
+        "category": "Dış Mekan",
+        "isBestSeller": true,
+        "isNewArrival": true,
+        "isLowStock": true,
+        "isActive": true,
+        "isPriceDropped": true,
+        "order": 8
+      },
+      {
+        "id": "sasd",
+        "name": "sasd",
+        "description": "asdas",
+        "price": 500,
+        "oldPrice": 1200,
+        "discount": "%58",
+        "imageUrl": "/homepage-assets/home-product-sasd-750w.webp",
+        "imageVariants": [
+          {
+            "width": 250,
+            "url": "/homepage-assets/home-product-sasd-250w.webp"
+          },
+          {
+            "width": 500,
+            "url": "/homepage-assets/home-product-sasd-500w.webp"
+          },
+          {
+            "width": 750,
+            "url": "/homepage-assets/home-product-sasd-750w.webp"
+          }
+        ],
+        "gallery": [],
+        "category": "Dış Mekan",
+        "isBestSeller": true,
+        "isNewArrival": true,
+        "isLowStock": true,
+        "isActive": true,
+        "isPriceDropped": true,
+        "order": 10
+      }
+    ],
+    "newArrivals": [
+      {
+        "id": "rtret",
+        "name": "rtret",
+        "description": "dfsfsd",
+        "price": 800,
+        "oldPrice": 950,
+        "discount": "%16",
+        "imageUrl": "/homepage-assets/home-product-rtret-750w.webp",
+        "imageVariants": [
+          {
+            "width": 250,
+            "url": "/homepage-assets/home-product-rtret-250w.webp"
+          },
+          {
+            "width": 500,
+            "url": "/homepage-assets/home-product-rtret-500w.webp"
+          },
+          {
+            "width": 750,
+            "url": "/homepage-assets/home-product-rtret-750w.webp"
+          }
+        ],
+        "gallery": [],
+        "category": "Dış Mekan",
+        "isBestSeller": true,
+        "isNewArrival": true,
+        "isLowStock": true,
+        "isActive": true,
+        "isPriceDropped": true,
+        "order": 8
+      },
+      {
+        "id": "sasd",
+        "name": "sasd",
+        "description": "asdas",
+        "price": 500,
+        "oldPrice": 1200,
+        "discount": "%58",
+        "imageUrl": "/homepage-assets/home-product-sasd-750w.webp",
+        "imageVariants": [
+          {
+            "width": 250,
+            "url": "/homepage-assets/home-product-sasd-250w.webp"
+          },
+          {
+            "width": 500,
+            "url": "/homepage-assets/home-product-sasd-500w.webp"
+          },
+          {
+            "width": 750,
+            "url": "/homepage-assets/home-product-sasd-750w.webp"
+          }
+        ],
+        "gallery": [],
+        "category": "Dış Mekan",
+        "isBestSeller": true,
+        "isNewArrival": true,
+        "isLowStock": true,
+        "isActive": true,
+        "isPriceDropped": true,
+        "order": 10
+      },
+      {
+        "id": "sd",
+        "name": "sd",
+        "description": "sda",
+        "price": 1000,
+        "oldPrice": 10000,
+        "discount": "%90",
+        "imageUrl": "/homepage-assets/home-product-sd-750w.webp",
+        "imageVariants": [
+          {
+            "width": 250,
+            "url": "/homepage-assets/home-product-sd-250w.webp"
+          },
+          {
+            "width": 500,
+            "url": "/homepage-assets/home-product-sd-500w.webp"
+          },
+          {
+            "width": 750,
+            "url": "/homepage-assets/home-product-sd-750w.webp"
+          }
+        ],
+        "gallery": [],
+        "category": "Yeni Mekan",
+        "isBestSeller": true,
+        "isNewArrival": true,
+        "isLowStock": true,
+        "isActive": true,
+        "isPriceDropped": true,
+        "order": 1
+      }
+    ]
+  }
+}

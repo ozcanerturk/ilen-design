@@ -8,7 +8,10 @@
     "build": "vite build",
     "preview": "vite preview",
     "clean": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\"",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "snapshot:homepage": "npm --prefix functions run export:homepage-snapshot",
+    "build:with-snapshot": "npm run snapshot:homepage && vite build",
+    "build:cloudflare": "npm --prefix functions ci && npm run build:with-snapshot"
   },
   "dependencies": {
     "@emailjs/browser": "^4.4.1",
@@ -16,10 +19,8 @@
     "@vitejs/plugin-react": "^5.0.4",
     "firebase": "^12.12.1",
     "lucide-react": "^0.546.0",
-    "motion": "^12.23.24",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "react-helmet-async": "^3.0.0",
     "react-router-dom": "^7.14.2"
   },
   "devDependencies": {

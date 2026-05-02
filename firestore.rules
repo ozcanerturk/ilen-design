@@ -2,54 +2,17 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // ─────────────────────────────────────────────────────────────────────────
-    // Admin kontrolü: YALNIZCA custom claim (token.admin) kullanılır.
-    // E-posta eşleşmesi kaldırıldı — production'da custom claim zorunludur.
-    // Kurulum: Firebase Admin SDK ile setCustomUserClaims(uid, { admin: true })
-    // ─────────────────────────────────────────────────────────────────────────
     function isAdmin() {
-      // CRIT-02 FIX: Gerçek admin claim kontrolü — e-posta doğrulanmış + admin:true custom claim gerekli.
-      // Bu fonksiyon tüm admin-only koleksiyonlar için tek yetkili güvenlik kaynağıdır.
       return request.auth != null &&
-             request.auth.token.email_verified == true &&
              request.auth.token.admin == true;
     }
 
-    // Yardımcı: Belgenin alan sayısını sınırla.
-    // ⚠️ NOT: Firestore Security Rules'da size() byte değil ALAN SAYISI döndürür.
-    // Bu kural Firestore'un 1 MB belge limitine ek olarak istemci tarafından
-    // aşırı alan sayısı ile gelen yazışları engeller (max 50 alan).
     function isReasonableSize() {
       return request.resource.data.size() < 50;
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
-    // Varsayılan kural: TÜM erişim kapalı
-    // ─────────────────────────────────────────────────────────────────────────
-    match /{document=**} {
-      allow read, write: if false;
-    }
-
-    // ─────────────────────────────────────────────────────────────────────────
-    // Ayarlar — yalnızca "general" dokümanı erişilebilir
-    // ─────────────────────────────────────────────────────────────────────────
-    match /settings/general {
-      allow read: if true;
-      allow write: if isAdmin() &&
-                   isReasonableSize() &&
-                   // F-06 FIX: Yalnızca izin verilen alanlar yazılabilir
-                   request.resource.data.keys().hasOnly([
-                     'navbarTheme', 'siteName', 'logoUrl', 'updatedAt'
-                   ]) &&
-                   // updatedAt alanı zorunlu ve sunucu zamanına eşit olmalı
-                   request.resource.data.updatedAt == request.time;
-    }
-
-    // ─────────────────────────────────────────────────────────────────────────
-    // Ürünler — public read, admin write + şema doğrulama
-    // ─────────────────────────────────────────────────────────────────────────
-    match /products/{document} {
-      allow read: if true;
+    match /products/{productId} {
+      allow read: if resource.data.isActive == true || isAdmin();
 
       allow create: if isAdmin() &&
                     isReasonableSize() &&
@@ -57,8 +20,7 @@ service cloud.firestore {
                     request.resource.data.name is string &&
                     request.resource.data.category is string &&
                     request.resource.data.imageUrl is string &&
-                    (!(  "isActive" in request.resource.data) || request.resource.data.isActive is bool) &&
-                    !("secretFlag" in request.resource.data) &&
+                    (!("isActive" in request.resource.data) || request.resource.data.isActive is bool) &&
                     request.resource.data.createdAt == request.time;
 
       allow update: if isAdmin() &&
@@ -67,61 +29,28 @@ service cloud.firestore {
                     request.resource.data.name is string &&
                     request.resource.data.category is string &&
                     request.resource.data.imageUrl is string &&
-                    (!(  "isActive" in request.resource.data) || request.resource.data.isActive is bool) &&
-                    !("secretFlag" in request.resource.data) &&
+                    (!("isActive" in request.resource.data) || request.resource.data.isActive is bool) &&
                     request.resource.data.createdAt == resource.data.createdAt;
 
       allow delete: if isAdmin();
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
-    // Kategoriler — public read, admin write + temel şema
-    // ─────────────────────────────────────────────────────────────────────────
-    match /categories/{document} {
+    match /categories/{categoryId} {
       allow read: if true;
       allow write: if isAdmin() &&
                    isReasonableSize() &&
                    request.resource.data.name is string;
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
-    // Portfolyo — public read, admin write + temel şema
-    // ─────────────────────────────────────────────────────────────────────────
-    match /portfolio/{document} {
-      allow read: if true;
-      // HIGH-01 FIX: Şema doğrulaması gerçek alanlarla hizalandı (title → projectName)
-      allow write: if isAdmin() &&
-                   isReasonableSize() &&
-                   request.resource.data.projectName is string;
-    }
-
-    // ─────────────────────────────────────────────────────────────────────────
-    // Duyuru Bantları — public read, admin write + temel şema
-    // ─────────────────────────────────────────────────────────────────────────
-    match /banners/{document} {
+    match /banners/{bannerId} {
       allow read: if true;
       allow write: if isAdmin() &&
                    isReasonableSize() &&
                    request.resource.data.text is string;
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
-    // SSS — public read, admin write + temel şema
-    // ─────────────────────────────────────────────────────────────────────────
-    match /faqs/{document} {
+    match /heroBanners/{bannerId} {
       allow read: if true;
-      allow write: if isAdmin() &&
-                   isReasonableSize() &&
-                   request.resource.data.question is string &&
-                   request.resource.data.answer is string;
-    }
-
-    // ─────────────────────────────────────────────────────────────────────────
-    // Hero Bannerlar — public read, admin write + temel şema
-    // ─────────────────────────────────────────────────────────────────────────
-    match /heroBanners/{document} {
-      allow read: if true;
-      // HIGH-03 FIX: Zorunlu alan doğrulaması genişletildi
       allow write: if isAdmin() &&
                    isReasonableSize() &&
                    request.resource.data.title is string &&
@@ -129,35 +58,66 @@ service cloud.firestore {
                    (!("order" in request.resource.data) || request.resource.data.order is number);
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
-    // Müşteri Yorumları — public read, admin write + temel şema
-    // ─────────────────────────────────────────────────────────────────────────
-    match /testimonials/{document} {
+    match /portfolio/{portfolioId} {
       allow read: if true;
-      // HIGH-02 FIX: Şema doğrulaması gerçek alanlarla hizalandı (author/content → name/comment)
       allow write: if isAdmin() &&
                    isReasonableSize() &&
-                   request.resource.data.name is string &&
-                   request.resource.data.comment is string;
+                   request.resource.data.projectName is string;
     }
 
-    // ─────────────────────────────────────────────────────────────────────────────
-    // Ürün Hikayeleri — public read, admin write + temel şema
-    // ─────────────────────────────────────────────────────────────────────────────
-    match /stories/{document} {
+    match /stories/{storyId} {
       allow read: if true;
       allow write: if isAdmin() &&
                    isReasonableSize() &&
                    request.resource.data.title is string;
     }
 
-    // ─────────────────────────────────────────────────────────────────────────────
-    // Admin Denetim Günlüğü — SADECE Cloud Function (Admin SDK) yazar.
-    // Client tarafından kesinlikle yazılamaz; yalnızca admin kullanıcı okuyabilir.
-    // ─────────────────────────────────────────────────────────────────────────────
+    match /testimonials/{testimonialId} {
+      allow read: if true;
+      allow write: if isAdmin() &&
+                   isReasonableSize() &&
+                   request.resource.data.name is string &&
+                   request.resource.data.comment is string;
+    }
+
+    match /faqs/{faqId} {
+      allow read: if true;
+      allow write: if isAdmin() &&
+                   isReasonableSize() &&
+                   request.resource.data.question is string &&
+                   request.resource.data.answer is string;
+    }
+
+    match /settings/general {
+      allow read: if true;
+      allow write: if isAdmin() &&
+                   isReasonableSize() &&
+                   request.resource.data.keys().hasOnly([
+                     'navbarTheme', 'siteName', 'logoUrl', 'updatedAt'
+                   ]) &&
+                   request.resource.data.updatedAt == request.time;
+    }
+
+    match /settings/homepageSnapshot {
+      allow read: if true;
+      allow write: if isAdmin() &&
+                   isReasonableSize() &&
+                   request.resource.data.keys().hasOnly([
+                     'version', 'heroBanners', 'homeProducts', 'updatedAt'
+                   ]) &&
+                   request.resource.data.version is number &&
+                   (!('heroBanners' in request.resource.data) || request.resource.data.heroBanners is list) &&
+                   (!('homeProducts' in request.resource.data) || request.resource.data.homeProducts is map) &&
+                   request.resource.data.updatedAt == request.time;
+    }
+
     match /adminAuditLog/{document} {
       allow read: if isAdmin();
-      allow write: if false; // Cloud Function Admin SDK security rules'u bypass eder — bu kural client'ı engeller
+      allow write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }

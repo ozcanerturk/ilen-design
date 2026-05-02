@@ -2,19 +2,51 @@ import {StrictMode} from 'react';
 import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
-import { FirebaseProvider } from './components/FirebaseProvider';
 import { ThemeProvider } from './contexts/ThemeContext';
-import { HelmetProvider } from 'react-helmet-async';
+import { warmHomepageSnapshot } from './services/homepageSnapshot';
+
+const CHUNK_RECOVERY_KEY = 'ilen:chunk-recovery';
+
+const getErrorMessage = (error: unknown) => {
+  if (error instanceof Error) return error.message;
+  if (typeof error === 'string') return error;
+  return String(error || '');
+};
+
+const isStaleChunkError = (error: unknown) =>
+  /Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module|Loading chunk/i.test(getErrorMessage(error));
+
+const recoverFromStaleChunk = (error: unknown) => {
+  if (!isStaleChunkError(error)) return;
+
+  try {
+    const recoveryKey = `${CHUNK_RECOVERY_KEY}:${window.location.pathname}`;
+    if (sessionStorage.getItem(recoveryKey) === 'true') return;
+    sessionStorage.setItem(recoveryKey, 'true');
+  } catch {
+    return;
+  }
+
+  window.location.reload();
+};
+
+window.addEventListener('error', (event) => {
+  recoverFromStaleChunk(event.error || event.message);
+});
+
+window.addEventListener('unhandledrejection', (event) => {
+  recoverFromStaleChunk(event.reason);
+});
+
+const initialPath = window.location.pathname.replace(/\/+$/, '') || '/';
+if (initialPath === '/') {
+  warmHomepageSnapshot();
+}
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <HelmetProvider>
-      <ThemeProvider>
-        <FirebaseProvider>
-          <App />
-        </FirebaseProvider>
-      </ThemeProvider>
-    </HelmetProvider>
+    <ThemeProvider>
+      <App />
+    </ThemeProvider>
   </StrictMode>,
 );
-

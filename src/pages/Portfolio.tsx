@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { Instagram, X } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
-import { db } from '../services/firebase';
+import { dbLite } from '../services/firebaseDbLite';
+import { ensureAppCheck } from '../services/firebaseAppCheck';
 import LiteYouTube from '../components/LiteYouTube';
-import { collection, getDocs, orderBy, query } from 'firebase/firestore';
-import { Helmet } from 'react-helmet-async';
+import { collection, getDocs, orderBy, query } from 'firebase/firestore/lite';
+import Seo from '../components/Seo';
 
-export default function Portfolio() {
+const Portfolio = React.memo(function Portfolio() {
   const [portfolioImages, setPortfolioImages] = useState<{id: string, imageUrl: string, gallery?: string[], projectName?: string, category?: string, location?: string, year?: string, description?: string, caption?: string, order?: number, youtubeUrl?: string}[]>([]);
 
   const extractYoutubeId = (url: string | undefined) => {
@@ -23,7 +23,8 @@ export default function Portfolio() {
   useEffect(() => {
     const fetchPortfolio = async () => {
       try {
-        const q = query(collection(db, 'portfolio'), orderBy('order', 'asc'));
+        await ensureAppCheck();
+        const q = query(collection(dbLite, 'portfolio'), orderBy('order', 'asc'));
         const snapshot = await getDocs(q);
         const images: {id: string, imageUrl: string, gallery?: string[], projectName?: string, category?: string, location?: string, year?: string, description?: string, caption?: string, order?: number, youtubeUrl?: string}[] = [];
         snapshot.forEach(doc => {
@@ -54,41 +55,37 @@ export default function Portfolio() {
   }, []);
 
   return (
-    <div className="pt-28 min-h-screen bg-stone-50 dark:bg-stone-900 transition-colors duration-300">
-      <Helmet>
-        <title>Çalışmalarımız | ilen Design</title>
-        <meta name="description" content="Müşterilerimizin alanlarına özel olarak ürettiğimiz ahşap saksı, bahçe çiti ve dekorasyon projelerimizden bazı örnekler." />
-        <meta property="og:title" content="Çalışmalarımız | ilen Design" />
-        <meta property="og:description" content="Müşterilerimizin alanlarına özel olarak ürettiğimiz ahşap saksı, bahçe çiti ve dekorasyon projelerimizden bazı örnekler." />
-      </Helmet>
-      <section className="py-8 md:py-12">
+    <div className="pt-28 md:pt-32 min-h-screen bg-stone-50 dark:bg-stone-900 transition-colors duration-300">
+      <Seo
+        title="Çalışmalarımız | ilen Design"
+        description="Müşterilerimizin alanlarına özel olarak ürettiğimiz ahşap saksı, bahçe çiti ve dekorasyon projelerimizden bazı örnekler."
+        ogTitle="Çalışmalarımız | ilen Design"
+        ogDescription="Müşterilerimizin alanlarına özel olarak ürettiğimiz ahşap saksı, bahçe çiti ve dekorasyon projelerimizden bazı örnekler."
+        ogLocale="tr_TR"
+        ogSiteName="ilen Design"
+        ogUrl="https://www.ilendesign.com/portfolyo"
+        canonical="https://www.ilendesign.com/portfolyo"
+      />
+      <section className="py-6 md:py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-10 md:mb-12">
-             <motion.span 
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
+             <span
               className="text-[#D4AF37] font-sans font-bold uppercase tracking-[0.2em] text-xs mb-3 block"
              >
                İlham Alın
-             </motion.span>
-             <motion.h1 
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 }}
-              className="font-serif text-4xl md:text-5xl lg:text-6xl text-stone-900 dark:text-white mb-6"
+             </span>
+             <h1
+              className="font-serif text-2xl md:text-4xl lg:text-5xl text-stone-900 dark:text-white mb-4 md:mb-6"
              >
                Mekanlarınıza Değer Katan<br/>Çalışmalarımız
-             </motion.h1>
+             </h1>
              <div className="h-px w-24 bg-[#D4AF37]/50 mx-auto mb-8"></div>
-             <motion.p 
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.2 }}
+             <p
               className="text-stone-600 dark:text-stone-400 max-w-2xl mx-auto text-lg/relaxed"
              >
                Müşterilerimizin alanlarına özel olarak ürettiğimiz ahşap saksı, bahçe çiti ve dekorasyon projelerimizden bazı örnekler. 
                Her biri el emeğiyle özenle tasarlandı.
-             </motion.p>
+             </p>
           </div>
 
            {loading ? (
@@ -104,12 +101,8 @@ export default function Portfolio() {
                    const currentImageUrl = allImages[currentHoverIndex];
 
                    return (
-                   <motion.div
+                   <div
                       key={img.id}
-                      initial={{ opacity: 0, y: 20 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true, margin: "-50px" }}
-                      transition={{ duration: 0.5, delay: (idx % 3) * 0.1 }}
                       onMouseEnter={() => setHoveredCardId(img.id)}
                       onMouseLeave={() => {
                         setHoveredCardId(null);
@@ -135,20 +128,16 @@ export default function Portfolio() {
                           </div>
                         ) : (
                           <>
-                            <AnimatePresence mode="popLayout">
-                              <motion.img 
+                            <>
+                              <img
                                 key={currentHoverIndex}
-                                initial={{ opacity: 0 }}
-                                animate={{ opacity: 1 }}
-                                exit={{ opacity: 0 }}
-                                transition={{ duration: 0.3 }}
                                 src={currentImageUrl} 
                                 alt={img.projectName || `Çalışma ${idx+1}`} 
                                 className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-in-out group-hover:scale-105"
                                 referrerPolicy="no-referrer"
                                 loading={idx < 4 ? "eager" : "lazy"}
                               />
-                            </AnimatePresence>
+                            </>
 
                             {/* Hover Navigation Areas */}
                             {img.gallery && img.gallery.length > 0 && isHovered && (
@@ -244,12 +233,12 @@ export default function Portfolio() {
                           )}
                         </div>
                       </div>
-                    </motion.div>
+                    </div>
                 )})}
              </div>
            )}
           
-          <div className="mt-16 text-center pb-8 border-b border-stone-200 dark:border-stone-800">
+          <div className="mt-8 md:mt-16 text-center pb-8 border-b border-stone-200 dark:border-stone-800">
              <p className="text-stone-600 dark:text-stone-400 mb-6">Daha fazla referans görseli ve güncel projelerimiz için sosyal medya hesabımızı takip edebilirsiniz.</p>
              <a
                href="https://www.instagram.com/ilen.designn/"
@@ -381,7 +370,9 @@ export default function Portfolio() {
       )}
     </div>
   );
-}
+});
+
+export default Portfolio;
 
 
 
