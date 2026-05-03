@@ -29,6 +29,9 @@
 /urunler
   Cache-Control: no-cache, max-age=0, must-revalidate
 
+/urunler/*
+  Cache-Control: no-cache, max-age=0, must-revalidate
+
 /urun/*
   Cache-Control: no-cache, max-age=0, must-revalidate
 
@@ -58,6 +61,12 @@
 
 /homepage-snapshot.json
   Cache-Control: public, max-age=60, stale-while-revalidate=300
+
+/sitemap.xml
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/robots.txt
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
 
 /favicon*
   Cache-Control: public, max-age=604800

@@ -2,7 +2,7 @@
   "name": "functions",
   "version": "1.0.0",
   "description": "",
-  "main": "setAdminClaim.js",
+  "main": "index.js",
   "scripts": {
     "backfill:product-search": "node backfillProductSearchTerms.js",
     "export:homepage-snapshot": "node exportHomepageSnapshot.js",

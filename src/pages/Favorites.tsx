@@ -4,6 +4,7 @@ import { Heart, ShoppingBag, ArrowRight } from 'lucide-react';
 import { Product } from '../types';
 import ProductCard from '../components/ProductCard';
 import { fetchActiveProductsByIds } from '../services/productQueries';
+import Seo from '../components/Seo';
 
 interface FavoritesProps {
   addToCart: (product: Product) => void;
@@ -37,6 +38,7 @@ export default function FavoritesPage({ addToCart, favorites, toggleFavorite }: 
 
   return (
     <div className="pt-24 md:pt-36 min-h-screen bg-stone-50 dark:bg-stone-900 transition-colors duration-300 pb-12 md:pb-24">
+      <Seo title="Favorilerim | ilen Design" robots="noindex,nofollow,noarchive" />
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-10">
         <div className="flex flex-col mb-10 w-full text-center items-center">
           <span

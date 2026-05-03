@@ -4,7 +4,18 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
-    <title>ilen Design</title>
+    <meta name="description" content="ilen Design; el işçiliği ahşap saksı, bahçe çiti ve doğal dış mekan tasarımlarını özel ölçü seçenekleriyle sunar." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0a261d" />
+    <meta property="og:title" content="ilen Design | Ahşap Saksı ve Bahçe Çiti Tasarımları" />
+    <meta property="og:description" content="El işçiliği ahşap saksı, bahçe çiti ve doğal dış mekan tasarımlarını keşfedin." />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="tr_TR" />
+    <meta property="og:site_name" content="ilen Design" />
+    <meta property="og:image" content="https://www.ilendesign.com/favicon-512.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://www.ilendesign.com/" />
+    <title>ilen Design | Ahşap Saksı ve Bahçe Çiti Tasarımları</title>
     <link rel="preconnect" href="https://image-uploader.ilendesignn.workers.dev" crossorigin>
     <link rel="preload" href="/fonts/static/inter-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/static/inter-latin-ext-700-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -17,6 +28,43 @@
     <script>
       (function(){
         var path = window.location.pathname.replace(/\/+$/, '') || '/';
+        var siteUrl = 'https://www.ilendesign.com';
+        var canonicalPath = path;
+        var params = new URLSearchParams(window.location.search);
+        var slugify = function(value) {
+          return String(value || '')
+            .trim()
+            .toLocaleLowerCase('tr-TR')
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/[çğıöşü]/g, function(char) {
+              return ({ ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u' })[char] || char;
+            })
+            .replace(/[^a-z0-9\s-]/g, ' ')
+            .replace(/\s+/g, '-')
+            .replace(/-+/g, '-')
+            .replace(/^-|-$/g, '');
+        };
+        if (path === '/urunler' && params.has('kategori')) {
+          var category = params.get('kategori') || '';
+          canonicalPath = category === 'indirimli'
+            ? '/urunler/indirimli'
+            : '/urunler/' + encodeURIComponent(slugify(category));
+        }
+        var canonical = document.querySelector('link[rel="canonical"]');
+        if (canonical) canonical.setAttribute('href', siteUrl + canonicalPath);
+        var isKnownPublicPath = path === '/' ||
+          path === '/urunler' ||
+          path.indexOf('/urunler/') === 0 ||
+          path.indexOf('/urun/') === 0 ||
+          path === '/calismalarimiz' ||
+          path === '/hakkimizda' ||
+          path === '/iletisim' ||
+          path === '/cerez-politikasi';
+        if (path === '/admin' || path === '/favoriler' || !isKnownPublicPath) {
+          var robots = document.querySelector('meta[name="robots"]');
+          if (robots) robots.setAttribute('content', 'noindex,nofollow,noarchive');
+        }
         document.documentElement.classList.add(path === '/' ? 'initial-route-home' : 'initial-route-subpage');
       })();
     </script>

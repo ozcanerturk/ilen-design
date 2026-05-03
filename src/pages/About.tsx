@@ -1,8 +1,23 @@
 import React from 'react';
+import Seo from '../components/Seo';
+import { buildWebPageSchema, canonicalUrl } from '../utils/seo';
 
 export default function About() {
+  const seoDescription = 'ilen Design, el işçiliği ahşap saksı, bahçe çiti ve dış mekan tasarımlarında doğal malzeme, dayanıklılık ve özel ölçü üretimi bir araya getirir.';
+
   return (
     <div className="pt-28 md:pt-32 min-h-screen bg-stone-50 dark:bg-stone-900 transition-colors duration-300">
+      <Seo
+        title="Hakkımızda | ilen Design"
+        description={seoDescription}
+        canonical={canonicalUrl('/hakkimizda')}
+        ogTitle="Hakkımızda | ilen Design"
+        ogDescription={seoDescription}
+        ogLocale="tr_TR"
+        ogSiteName="ilen Design"
+        ogUrl={canonicalUrl('/hakkimizda')}
+        structuredData={buildWebPageSchema('Hakkımızda | ilen Design', seoDescription, '/hakkimizda', 'AboutPage')}
+      />
       <section className="py-6 md:py-12 overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
            

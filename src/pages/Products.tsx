@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { type DocumentData, type QueryDocumentSnapshot } from 'firebase/firestore/lite';
 import { ArrowUpDown, ChevronDown } from 'lucide-react';
 import ProductCard from '../components/ProductCard';
@@ -7,6 +7,7 @@ import Seo from '../components/Seo';
 import { fetchProductFilterCategories } from '../services/categoryQueries';
 import { fetchActiveProductPage } from '../services/productQueries';
 import type { Product } from '../types';
+import { buildWebPageSchema, canonicalUrl, getCategoryPath, getCategorySlug } from '../utils/seo';
 
 interface ProductsProps {
   addToCart: (product: Product) => void;
@@ -15,6 +16,8 @@ interface ProductsProps {
 }
 
 const PAGE_SIZE = 24;
+const ALL_PRODUCTS_CATEGORY = 'Tüm Ürünler';
+const DISCOUNTED_CATEGORY = 'İndirimli Ürünler';
 const SORT_OPTIONS = [
   { value: 'default', label: 'Varsay\u0131lan' },
   { value: 'newest', label: 'En Yeniler' },
@@ -37,12 +40,14 @@ const ProductsPage = React.memo(function ProductsPage({
   favorites,
   toggleFavorite,
 }: ProductsProps) {
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const { categorySlug } = useParams<{ categorySlug?: string }>();
   const [products, setProducts] = useState<Product[]>([]);
   const [lastProductDoc, setLastProductDoc] = useState<QueryDocumentSnapshot<DocumentData> | null>(null);
   const [hasMoreProducts, setHasMoreProducts] = useState(true);
   const [isLoadingProducts, setIsLoadingProducts] = useState(false);
-  const [categories, setCategories] = useState<string[]>(['Tüm Ürünler']);
+  const [categories, setCategories] = useState<string[]>([ALL_PRODUCTS_CATEGORY]);
   const [isLoadingCategories, setIsLoadingCategories] = useState(true);
   const [sortBy, setSortBy] = useState('default');
   const [isSortMenuOpen, setIsSortMenuOpen] = useState(false);
@@ -51,12 +56,34 @@ const ProductsPage = React.memo(function ProductsPage({
   const isLoadingProductsRef = useRef(false);
   const productRequestIdRef = useRef(0);
   const selectedSortLabel = SORT_OPTIONS.find((option) => option.value === sortBy)?.label || SORT_OPTIONS[0].label;
+  const categoryParam = searchParams.get('kategori');
+  const resolveCategoryFromUrl = React.useCallback((categoryNames: string[]) => {
+    if (categoryParam === 'indirimli' || categorySlug === 'indirimli') return DISCOUNTED_CATEGORY;
+    if (categoryParam) return categoryParam;
+    if (categorySlug) {
+      return categoryNames.find((category) => getCategorySlug(category) === categorySlug) || categorySlug;
+    }
+    return ALL_PRODUCTS_CATEGORY;
+  }, [categoryParam, categorySlug]);
 
   const [activeCategory, setActiveCategory] = useState(() => {
-    const kategori = searchParams.get('kategori');
-    if (kategori === 'indirimli') return 'İndirimli Ürünler';
-    return kategori || 'Tüm Ürünler';
+    const kategori = categoryParam;
+    if (kategori === 'indirimli' || categorySlug === 'indirimli') return DISCOUNTED_CATEGORY;
+    return kategori || ALL_PRODUCTS_CATEGORY;
   });
+  const resolvedUrlCategory = resolveCategoryFromUrl(categories);
+  const isCategoryPage = activeCategory !== ALL_PRODUCTS_CATEGORY;
+  const seoCanonicalPath = isCategoryPage ? getCategoryPath(activeCategory) : '/urunler';
+  const seoTitle = isCategoryPage ? `${activeCategory} | ilen Design` : 'Tüm Ürünler | ilen Design';
+  const seoDescription = isCategoryPage
+    ? `${activeCategory} kategorisindeki el işçiliği ahşap saksı, bahçe çiti ve dekoratif dış mekan tasarımlarını keşfedin.`
+    : 'Koleksiyonumuzdaki tüm el işçiliği ahşap saksı, bahçe çiti ve dekoratif tasarımları keşfedin.';
+  const shouldWaitForCategoryResolution = Boolean(
+    (categorySlug || categoryParam) &&
+    categorySlug !== 'indirimli' &&
+    categoryParam !== 'indirimli' &&
+    (isLoadingCategories || activeCategory !== resolvedUrlCategory)
+  );
 
   useEffect(() => {
     let isMounted = true;
@@ -79,17 +106,11 @@ const ProductsPage = React.memo(function ProductsPage({
   }, []);
 
   useEffect(() => {
-    const kategori = searchParams.get('kategori');
-    if (kategori === 'indirimli') {
-      setActiveCategory('İndirimli Ürünler');
-    } else if (kategori) {
-      setActiveCategory(kategori);
-    } else {
-      setActiveCategory('Tüm Ürünler');
-    }
-  }, [searchParams]);
+    setActiveCategory(resolveCategoryFromUrl(categories));
+  }, [categories, resolveCategoryFromUrl]);
 
   const loadProductPage = React.useCallback(async (reset = false) => {
+    if (shouldWaitForCategoryResolution) return;
     if (!reset && isLoadingProductsRef.current) return;
 
     const requestId = reset ? productRequestIdRef.current + 1 : productRequestIdRef.current;
@@ -119,14 +140,15 @@ const ProductsPage = React.memo(function ProductsPage({
         setIsLoadingProducts(false);
       }
     }
-  }, [activeCategory, lastProductDoc, sortBy]);
+  }, [activeCategory, lastProductDoc, shouldWaitForCategoryResolution, sortBy]);
 
   useEffect(() => {
+    if (shouldWaitForCategoryResolution) return;
     setProducts([]);
     setLastProductDoc(null);
     setHasMoreProducts(true);
     void loadProductPage(true);
-  }, [activeCategory, sortBy]);
+  }, [activeCategory, shouldWaitForCategoryResolution, sortBy]);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -159,22 +181,27 @@ const ProductsPage = React.memo(function ProductsPage({
   }, [isSortMenuOpen]);
 
   const handleCategoryChange = (category: string) => {
-    if (category === 'Tüm Ürünler') {
-      setSearchParams({});
-    } else if (category === 'İndirimli Ürünler') {
-      setSearchParams({ kategori: 'indirimli' });
+    if (category === ALL_PRODUCTS_CATEGORY) {
+      navigate('/urunler');
+    } else if (category === DISCOUNTED_CATEGORY) {
+      navigate('/urunler/indirimli');
     } else {
-      setSearchParams({ kategori: category });
+      navigate(getCategoryPath(category));
     }
   };
 
   return (
     <div className="pt-32 md:pt-36 min-h-screen bg-stone-50 dark:bg-stone-900 transition-colors duration-300 pb-12 md:pb-24">
       <Seo
-        title="Tüm Ürünler | ilen Design"
-        description="Koleksiyonumuzdaki tüm el işçiliği ahşap saksı, bahçe çiti ve dekoratif tasarımları keşfedin."
-        ogTitle="Tüm Ürünler | ilen Design"
-        ogDescription="Koleksiyonumuzdaki tüm el işçiliği ahşap saksı, bahçe çiti ve dekoratif tasarımları keşfedin."
+        title={seoTitle}
+        description={seoDescription}
+        canonical={canonicalUrl(seoCanonicalPath)}
+        ogTitle={seoTitle}
+        ogDescription={seoDescription}
+        ogLocale="tr_TR"
+        ogSiteName="ilen Design"
+        ogUrl={canonicalUrl(seoCanonicalPath)}
+        structuredData={buildWebPageSchema(seoTitle, seoDescription, seoCanonicalPath, 'CollectionPage')}
       />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8">

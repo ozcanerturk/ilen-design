@@ -6,7 +6,9 @@ import { Trash2, Edit2, Plus, Image as ImageIcon, X, ArrowUp, ArrowDown, CheckCi
 import { uploadResponsiveImageToCloudflareR2, uploadToCloudflareR2 } from '../../utils/imageUpload';
 import { PRODUCT_VARIANTS, type ResponsiveImageVariant } from '../../utils/imageVariants';
 import { buildProductSearchTerms } from '../../utils/productSearch';
+import { SITE_URL, getProductPath, slugifySeo, truncateSeoDescription } from '../../utils/seo';
 import { writeHomepageProductSnapshot } from '../../services/homepageSnapshotAdmin';
+import { requestSeoDeploy } from '../../services/seoDeploy';
 
 interface AdminProductsProps {
   openSections: { [key: string]: boolean };
@@ -23,6 +25,21 @@ const DEFAULT_CARD_BADGE_VISIBILITY: CardBadgeVisibility = {
   bestSeller: true,
   lowStock: true,
 };
+
+const normalizeProductSlug = (value: string, fallback: string) =>
+  slugifySeo(value || fallback, 'urun');
+
+const buildFormProductPath = (product: { id: string; name: string; seoSlug?: string }) => {
+  if (!product.id) return '/urun/yeni-urun';
+  return getProductPath({
+    id: product.id,
+    name: product.name || product.id,
+    seoSlug: product.seoSlug,
+  });
+};
+
+const getSeoDescriptionPreview = (description?: string, fallback?: string) =>
+  description || truncateSeoDescription(fallback || '');
 
 const CARD_BADGE_VISIBILITY_OPTIONS: {
   key: keyof CardBadgeVisibility;
@@ -181,6 +198,8 @@ export default function AdminProducts({
   const [categories, setCategories] = useState<{ id: string, name: string, order: number }[]>([]);
   const [isEditing, setIsEditing] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [isSeoDeploying, setIsSeoDeploying] = useState(false);
+  const [seoDeployMessage, setSeoDeployMessage] = useState('');
   const [adminFilter, setAdminFilter] = useState('');
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [galleryFiles, setGalleryFiles] = useState<File[]>([]);
@@ -189,7 +208,7 @@ export default function AdminProducts({
   const [formData, setFormData] = useState<{
     id: string; name: string; description: string; price: number; oldPrice: number; discount: string;
     imageUrl: string; imageVariants: ResponsiveImageVariant[]; category: string; gallery: string[]; isBestSeller: boolean; isNewArrival: boolean;
-    youtubeUrl: string; seoTitle?: string; seoDescription?: string;
+    youtubeUrl: string; seoTitle?: string; seoDescription?: string; seoSlug?: string; seoImageAlt?: string; seoKeywords?: string; seoNoIndex?: boolean; sku?: string; brand?: string; isAvailable?: boolean;
     dimensions?: { width?: string, depth?: string, height?: string };
     isLowStock?: boolean; isActive?: boolean; isPriceDropped?: boolean;
     cardBadgeVisibility: CardBadgeVisibility;
@@ -197,7 +216,7 @@ export default function AdminProducts({
   }>({
     id: '', name: '', description: '', price: 0, oldPrice: 0, discount: '', imageUrl: '', imageVariants: [],
     category: '', gallery: [], isBestSeller: false, isNewArrival: false, youtubeUrl: '',
-    seoTitle: '', seoDescription: '', dimensions: { width: '', depth: '', height: '' },
+    seoTitle: '', seoDescription: '', seoSlug: '', seoImageAlt: '', seoKeywords: '', seoNoIndex: false, sku: '', brand: 'ilen Design', isAvailable: true, dimensions: { width: '', depth: '', height: '' },
     isLowStock: false, isActive: true, isPriceDropped: false,
     cardBadgeVisibility: DEFAULT_CARD_BADGE_VISIBILITY,
     youtubePosition: 'description', order: 9999
@@ -233,6 +252,26 @@ export default function AdminProducts({
     }
   };
 
+  const triggerSeoDeployAfterProductChange = async (source: string, reason: string) => {
+    setIsSeoDeploying(true);
+    setSeoDeployMessage('SEO yayını hazırlanıyor...');
+
+    try {
+      const result = await requestSeoDeploy({ source, reason });
+      if (result.triggered) {
+        setSeoDeployMessage('SEO yayını tetiklendi. Sitemap ve ürün HTML çıktıları Cloudflare build bitince yenilenecek.');
+      } else if (result.throttled) {
+        setSeoDeployMessage(`SEO yayını zaten sırada. Yaklaşık ${result.retryAfterSeconds || 120} sn içinde tekrar istenebilir.`);
+      } else {
+        setSeoDeployMessage(result.message || 'SEO yayını isteği alındı.');
+      }
+    } catch (err: any) {
+      setSeoDeployMessage(`SEO yayını tetiklenemedi: ${err.message || 'Bilinmeyen hata'}`);
+    } finally {
+      setIsSeoDeploying(false);
+    }
+  };
+
   useEffect(() => {
     loadProducts();
     loadCategories();
@@ -263,6 +302,7 @@ export default function AdminProducts({
         }
       }
 
+      const finalSeoSlug = normalizeProductSlug(formData.seoSlug || formData.name, formData.id);
       const docRef = doc(db, 'products', formData.id);
       const docData: any = {
         id: formData.id,
@@ -279,6 +319,7 @@ export default function AdminProducts({
           name: formData.name,
           category: formData.category,
           description: formData.description,
+          seoKeywords: formData.seoKeywords,
         }),
         isBestSeller: formData.isBestSeller,
         isNewArrival: formData.isNewArrival,
@@ -286,6 +327,13 @@ export default function AdminProducts({
         youtubePosition: formData.youtubePosition || 'description',
         seoTitle: formData.seoTitle || "",
         seoDescription: formData.seoDescription || "",
+        seoSlug: finalSeoSlug,
+        seoImageAlt: formData.seoImageAlt || "",
+        seoKeywords: formData.seoKeywords || "",
+        seoNoIndex: formData.seoNoIndex || false,
+        sku: formData.sku || formData.id,
+        brand: formData.brand || "ilen Design",
+        isAvailable: formData.isAvailable !== false,
         dimensions: formData.dimensions || { width: "", depth: "", height: "" },
         isLowStock: formData.isLowStock || false,
         isActive: formData.isActive !== false,
@@ -312,7 +360,7 @@ export default function AdminProducts({
         setFormData({
           id: '', name: '', description: '', price: 0, oldPrice: 0, discount: '', imageUrl: '',
           imageVariants: [], category: categories[0]?.name || 'Saksı', gallery: [], isBestSeller: false, isNewArrival: false,
-          youtubeUrl: '', seoTitle: '', seoDescription: '',
+          youtubeUrl: '', seoTitle: '', seoDescription: '', seoSlug: '', seoImageAlt: '', seoKeywords: '', seoNoIndex: false, sku: '', brand: 'ilen Design', isAvailable: true,
           dimensions: { width: '', depth: '', height: '' },
           isLowStock: false, isActive: true, isPriceDropped: false,
           cardBadgeVisibility: DEFAULT_CARD_BADGE_VISIBILITY,
@@ -328,6 +376,10 @@ export default function AdminProducts({
       }
       const latestProducts = await loadProducts();
       await writeHomepageProductSnapshot(latestProducts);
+      void triggerSeoDeployAfterProductChange(
+        isEditing ? 'admin:product-updated' : 'admin:product-created',
+        `${formData.id} urunu kaydedildi`
+      );
     } catch (err: any) {
       console.error(err);
       setUploading(false);
@@ -341,6 +393,7 @@ export default function AdminProducts({
         await deleteDoc(doc(db, 'products', id));
         const latestProducts = await loadProducts();
         await writeHomepageProductSnapshot(latestProducts);
+        void triggerSeoDeployAfterProductChange('admin:product-deleted', `${id} urunu silindi`);
       } catch (err: any) {
         alert("Silinemedi: " + err.message);
       }
@@ -364,6 +417,13 @@ export default function AdminProducts({
       youtubeUrl: p.youtubeUrl || "",
       seoTitle: (p as any).seoTitle || "",
       seoDescription: (p as any).seoDescription || "",
+      seoSlug: (p as any).seoSlug || "",
+      seoImageAlt: (p as any).seoImageAlt || "",
+      seoKeywords: (p as any).seoKeywords || "",
+      seoNoIndex: (p as any).seoNoIndex || false,
+      sku: (p as any).sku || p.id,
+      brand: (p as any).brand || "ilen Design",
+      isAvailable: (p as any).isAvailable !== false,
       dimensions: (p as any).dimensions || { width: "", depth: "", height: "" },
       isLowStock: (p as any).isLowStock || false,
       isActive: p.isActive !== false,
@@ -402,7 +462,10 @@ export default function AdminProducts({
         name: copiedName,
         category: p.category,
         description: p.description,
+        seoKeywords: p.seoKeywords,
       }),
+      seoSlug: `${normalizeProductSlug(p.seoSlug || copiedName, newId)}-kopya`,
+      sku: `${p.sku || p.id}-copy`,
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     };
@@ -422,7 +485,7 @@ export default function AdminProducts({
     setFormData({
       id: '', name: '', description: '', price: 0, oldPrice: 0, discount: '', imageUrl: '',
       imageVariants: [], category: categories[0]?.name || 'Saksı', gallery: [], isBestSeller: false, isNewArrival: false,
-      youtubeUrl: '', seoTitle: '', seoDescription: '',
+      youtubeUrl: '', seoTitle: '', seoDescription: '', seoSlug: '', seoImageAlt: '', seoKeywords: '', seoNoIndex: false, sku: '', brand: 'ilen Design', isAvailable: true,
       dimensions: { width: '', depth: '', height: '' },
       isLowStock: false, isActive: true, isPriceDropped: false,
       cardBadgeVisibility: DEFAULT_CARD_BADGE_VISIBILITY,
@@ -489,6 +552,16 @@ export default function AdminProducts({
 
       {openSections.products && (
         <div className="p-6 border-t border-stone-100" id="product-form-section">
+
+          {seoDeployMessage && (
+            <div className={`mb-5 rounded-xl border px-4 py-3 text-sm font-medium ${
+              seoDeployMessage.startsWith('SEO yayını tetiklenemedi')
+                ? 'border-red-200 bg-red-50 text-red-700'
+                : 'border-emerald-200 bg-emerald-50 text-emerald-700'
+            }`}>
+              {isSeoDeploying ? 'SEO yayını tetikleniyor...' : seoDeployMessage}
+            </div>
+          )}
 
           {/* İstatistik Satırı */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
@@ -558,10 +631,17 @@ export default function AdminProducts({
                             value={formData.name}
                             onChange={e => {
                               const name = e.target.value;
-                              const autoId = name.toLowerCase()
-                                .replace(/ç/g, 'c').replace(/ş/g, 's').replace(/ı/g, 'i').replace(/ö/g, 'o').replace(/ü/g, 'u').replace(/ğ/g, 'g')
-                                .replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, '-').slice(0, 50);
-                              setFormData({ ...formData, name, id: isEditing ? formData.id : autoId });
+                              const autoId = slugifySeo(name, 'urun').slice(0, 50);
+                              const shouldAutoSeoSlug = !isEditing && (!formData.seoSlug || formData.seoSlug === formData.id);
+                              const previousAutoAlt = formData.name ? `${formData.name} - ilen Design` : '';
+                              const shouldAutoImageAlt = !formData.seoImageAlt || formData.seoImageAlt === previousAutoAlt;
+                              setFormData({
+                                ...formData,
+                                name,
+                                id: isEditing ? formData.id : autoId,
+                                seoSlug: shouldAutoSeoSlug ? autoId : formData.seoSlug,
+                                seoImageAlt: shouldAutoImageAlt ? `${name} - ilen Design` : formData.seoImageAlt,
+                              });
                             }}
                             placeholder="Ürün adını girin"
                             className="w-full border border-stone-200 px-3 py-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#0a261d]/20 focus:border-[#0a261d] transition"
@@ -951,7 +1031,30 @@ export default function AdminProducts({
                     {formTab === 'seo' && (
                       <div className="space-y-4">
                         <div className="bg-stone-50 border border-stone-200 rounded-xl p-3 text-xs text-stone-500 leading-relaxed">
-                          SEO alanları doldurulmazsa ürün adı ve açıklaması otomatik kullanılır. Google'da görünecek başlık max 60, açıklama max 160 karakter olmalıdır.
+                          Bu alanlar ürün detayının canonical URL, Product schema, görsel alt metni ve sitemap çıktısında kullanılır. Boş bırakılan alanlarda ürün adı ve açıklaması otomatik yedek olur.
+                        </div>
+                        <div>
+                          <div className="flex items-center justify-between mb-1.5">
+                            <label className="block text-xs font-semibold text-stone-600 uppercase tracking-wider">SEO URL Slug</label>
+                            <button
+                              type="button"
+                              onClick={() => setFormData({ ...formData, seoSlug: normalizeProductSlug(formData.name, formData.id || 'urun') })}
+                              className="text-[10px] font-bold text-[#0a261d] hover:text-[#D4AF37] transition-colors"
+                            >
+                              Ürün adından oluştur
+                            </button>
+                          </div>
+                          <input
+                            type="text"
+                            value={formData.seoSlug || ''}
+                            onChange={e => setFormData({ ...formData, seoSlug: normalizeProductSlug(e.target.value, formData.id || 'urun') })}
+                            placeholder="ahsap-bahce-saksisi"
+                            maxLength={80}
+                            className="w-full border border-stone-200 px-3 py-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#0a261d]/20 focus:border-[#0a261d] transition"
+                          />
+                          <p className="mt-1.5 text-[11px] text-stone-400 break-all">
+                            Canonical: {SITE_URL.replace(/^https?:\/\//, '')}{buildFormProductPath(formData)}
+                          </p>
                         </div>
                         <div>
                           <div className="flex items-center justify-between mb-1.5">
@@ -984,12 +1087,85 @@ export default function AdminProducts({
                             className="w-full border border-stone-200 px-3 py-2.5 rounded-lg text-sm h-24 resize-none focus:outline-none focus:ring-2 focus:ring-[#0a261d]/20 focus:border-[#0a261d] transition"
                           />
                         </div>
+                        <div>
+                          <label className="block text-xs font-semibold text-stone-600 uppercase tracking-wider mb-1.5">Görsel Alt Metni</label>
+                          <input
+                            type="text"
+                            value={formData.seoImageAlt || ''}
+                            onChange={e => setFormData({ ...formData, seoImageAlt: e.target.value })}
+                            placeholder={`${formData.name || 'Ürün adı'} - ilen Design`}
+                            maxLength={120}
+                            className="w-full border border-stone-200 px-3 py-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#0a261d]/20 focus:border-[#0a261d] transition"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-semibold text-stone-600 uppercase tracking-wider mb-1.5">Odak Kelimeler</label>
+                          <input
+                            type="text"
+                            value={formData.seoKeywords || ''}
+                            onChange={e => setFormData({ ...formData, seoKeywords: e.target.value })}
+                            placeholder="ahşap saksı, bahçe çiti, özel ölçü"
+                            maxLength={180}
+                            className="w-full border border-stone-200 px-3 py-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#0a261d]/20 focus:border-[#0a261d] transition"
+                          />
+                          <p className="mt-1 text-[11px] text-stone-400">Google meta keywords için değil, ürün iç araması ve editör notu için kullanılır.</p>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <div>
+                            <label className="block text-xs font-semibold text-stone-600 uppercase tracking-wider mb-1.5">SKU / Ürün Kodu</label>
+                            <input
+                              type="text"
+                              value={formData.sku || ''}
+                              onChange={e => setFormData({ ...formData, sku: e.target.value })}
+                              placeholder={formData.id || 'urun-kodu'}
+                              maxLength={80}
+                              className="w-full border border-stone-200 px-3 py-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#0a261d]/20 focus:border-[#0a261d] transition"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-xs font-semibold text-stone-600 uppercase tracking-wider mb-1.5">Schema Marka</label>
+                            <input
+                              type="text"
+                              value={formData.brand || ''}
+                              onChange={e => setFormData({ ...formData, brand: e.target.value })}
+                              placeholder="ilen Design"
+                              maxLength={80}
+                              className="w-full border border-stone-200 px-3 py-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#0a261d]/20 focus:border-[#0a261d] transition"
+                            />
+                          </div>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <label className="flex items-center justify-between gap-3 rounded-xl border border-stone-200 bg-white p-3 cursor-pointer">
+                            <span>
+                              <span className="block text-xs font-bold text-stone-700">Google index açık</span>
+                              <span className="block text-[11px] text-stone-400 mt-0.5">Kapalıysa sitemap dışı kalır.</span>
+                            </span>
+                            <input
+                              type="checkbox"
+                              checked={!formData.seoNoIndex}
+                              onChange={e => setFormData({ ...formData, seoNoIndex: !e.target.checked })}
+                              className="h-4 w-4 rounded accent-[#D4AF37] shrink-0"
+                            />
+                          </label>
+                          <label className="flex items-center justify-between gap-3 rounded-xl border border-stone-200 bg-white p-3 cursor-pointer">
+                            <span>
+                              <span className="block text-xs font-bold text-stone-700">Schema stokta</span>
+                              <span className="block text-[11px] text-stone-400 mt-0.5">Product Offer availability alanı.</span>
+                            </span>
+                            <input
+                              type="checkbox"
+                              checked={formData.isAvailable !== false}
+                              onChange={e => setFormData({ ...formData, isAvailable: e.target.checked })}
+                              className="h-4 w-4 rounded accent-[#D4AF37] shrink-0"
+                            />
+                          </label>
+                        </div>
                         {formData.name && (
                           <div className="bg-white border border-stone-200 rounded-xl p-3">
                             <p className="text-[10px] font-bold text-stone-400 uppercase tracking-wider mb-2">Google Önizlemesi</p>
                             <p className="text-[#1a0dab] text-sm font-medium leading-tight truncate">{formData.seoTitle || formData.name}</p>
-                            <p className="text-[#006621] text-xs mt-0.5">ilendesign.com/urun/{formData.id}</p>
-                            <p className="text-stone-500 text-xs mt-1 line-clamp-2 leading-relaxed">{formData.seoDescription || formData.description}</p>
+                            <p className="text-[#006621] text-xs mt-0.5 break-all">{SITE_URL.replace(/^https?:\/\//, '')}{buildFormProductPath(formData)}</p>
+                            <p className="text-stone-500 text-xs mt-1 line-clamp-2 leading-relaxed">{getSeoDescriptionPreview(formData.seoDescription, formData.description)}</p>
                           </div>
                         )}
                       </div>
@@ -1247,6 +1423,10 @@ export default function AdminProducts({
                                       await setDoc(doc(db, 'products', p.id), { isActive: p.isActive === false }, { merge: true });
                                       const latestProducts = await loadProducts();
                                       await writeHomepageProductSnapshot(latestProducts);
+                                      void triggerSeoDeployAfterProductChange(
+                                        'admin:product-status',
+                                        `${p.id} urunu ${p.isActive === false ? 'aktif' : 'pasif'} yapildi`
+                                      );
                                     }}
                                     title={p.isActive === false ? 'Aktifleştir' : 'Pasifleştir'}
                                     className={`p-2 rounded-lg transition-colors ${p.isActive === false ? 'text-green-500 hover:bg-green-50' : 'text-stone-400 hover:text-amber-500 hover:bg-amber-50'}`}

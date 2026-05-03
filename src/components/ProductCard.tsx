@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ShoppingBag, Heart, TrendingDown, Clock, Percent, Sparkles, Award } from 'lucide-react';
 import { Product } from '../types';
 import { getResponsiveImageProps } from '../utils/imageVariants';
+import { getProductPath } from '../utils/seo';
 
 interface ProductCardProps {
   product: Product;
@@ -80,6 +81,8 @@ const ProductCard = memo(function ProductCard({ product, addToCart, isFavorite =
 
   const imageBadge = badges[0];
   const detailBadges = badges.slice(1, 4);
+  const productPath = getProductPath(product);
+  const productImageAlt = product.seoImageAlt || `${product.name} - ilen Design`;
 
   useEffect(() => {
     if (!deferImages) {
@@ -118,7 +121,7 @@ const ProductCard = memo(function ProductCard({ product, addToCart, isFavorite =
         onMouseLeave={() => setActiveIndex(0)}
         className="relative overflow-hidden bg-stone-100 dark:bg-stone-800 aspect-[5/4]"
       >
-        <Link to={`/urun/${product.id}`} className="relative block w-full h-full">
+        <Link to={productPath} className="relative block w-full h-full">
           {shouldLoadImages ? (
             gallery.slice(0, shouldLoadHoverImage ? 2 : 1).map((imgUrl, i) => (
               <img
@@ -130,7 +133,7 @@ const ProductCard = memo(function ProductCard({ product, addToCart, isFavorite =
                   undefined,
                   i === 0 ? product.imageVariants : undefined
                 )}
-                alt={`${product.name} - ${i + 1}`}
+                alt={i === 0 ? productImageAlt : `${product.name} - ${i + 1}`}
                 width={500}
                 height={500}
                 referrerPolicy="no-referrer"
@@ -199,7 +202,7 @@ const ProductCard = memo(function ProductCard({ product, addToCart, isFavorite =
       </div>
 
       <div className="p-3 md:p-4 flex flex-1 flex-col gap-2.5 md:gap-3">
-        <Link to={`/urun/${product.id}`}>
+        <Link to={productPath}>
           <p className="mb-1 text-[9px] text-stone-400 dark:text-stone-500 uppercase tracking-[0.16em] md:tracking-[0.2em] font-bold font-sans line-clamp-1">{product.category}</p>
           <h3 className="font-sans font-bold text-stone-950 dark:text-stone-100 text-sm md:text-base leading-snug group-hover:text-[#b89223] dark:group-hover:text-[#D4AF37] transition-colors line-clamp-2">
             {product.name}

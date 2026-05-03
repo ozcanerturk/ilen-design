@@ -44,6 +44,15 @@ const compactProduct = (product: Product): Product => stripUndefined({
   isActive: product.isActive !== false,
   isPriceDropped: product.isPriceDropped || false,
   cardBadgeVisibility: product.cardBadgeVisibility,
+  seoTitle: product.seoTitle,
+  seoDescription: product.seoDescription,
+  seoSlug: product.seoSlug,
+  seoImageAlt: product.seoImageAlt,
+  seoKeywords: product.seoKeywords,
+  seoNoIndex: product.seoNoIndex || false,
+  sku: product.sku,
+  brand: product.brand,
+  isAvailable: product.isAvailable !== false,
   order: typeof product.order === 'number' ? product.order : 9999,
 });
 

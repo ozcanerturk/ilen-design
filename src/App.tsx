@@ -14,6 +14,7 @@ function InstagramIcon({ className }: { className?: string }) {
 import { useTheme } from './contexts/ThemeContext';
 import { Product, CartItem } from './types';
 import { runAfterCriticalPaint, runAfterPageSettled } from './utils/runAfterCriticalPaint';
+import { getCategoryPath } from './utils/seo';
 import Home from './pages/Home';
 
 // Lazy Import Pages
@@ -23,6 +24,7 @@ const Contact = React.lazy(() => import('./pages/Contact'));
 const ProductsPage = React.lazy(() => import('./pages/Products'));
 const ProductDetail = React.lazy(() => import('./pages/ProductDetail'));
 const AdminPanel = React.lazy(() => import('./pages/AdminPanel'));
+const NotFound = React.lazy(() => import('./pages/NotFound'));
 
 type BannerAnimationMode = 'rotate' | 'marquee' | 'marqueeFast' | 'marqueeSlow' | 'marqueeReverse' | 'marqueeSingle' | 'marqueeSingleFast';
 type TopBannerMessage = {
@@ -114,7 +116,7 @@ function NavLinks({ categories = [], navbarTheme = 'light', isScrolled = false }
                 {categories.map((category) => (
                   <Link
                     key={category}
-                    to={`/urunler?kategori=${encodeURIComponent(category)}`}
+                    to={getCategoryPath(category)}
                     className="group flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-stone-600 dark:text-stone-300 hover:bg-stone-50 dark:hover:bg-stone-800 hover:text-[#0a261d] dark:hover:text-[#D4AF37] transition-all duration-200"
                   >
                     <span>{category}</span>
@@ -171,9 +173,9 @@ function MobileNavLinks({ onClose, categories = [] }: { onClose: () => void, cat
               {categories.map((category) => (
                 <Link
                   key={category}
-                  to={`/urunler?kategori=${encodeURIComponent(category)}`}
+                  to={getCategoryPath(category)}
                   onClick={onClose}
-                  className={`py-1 text-xs transition-colors ${location.search.includes(encodeURIComponent(category)) ? 'text-[#c09d2f] dark:text-[#D4AF37]' : 'text-stone-500 dark:text-stone-400 hover:text-[#c09d2f] dark:hover:text-[#D4AF37]'}`}
+                  className={`py-1 text-xs transition-colors ${location.pathname === getCategoryPath(category) ? 'text-[#c09d2f] dark:text-[#D4AF37]' : 'text-stone-500 dark:text-stone-400 hover:text-[#c09d2f] dark:hover:text-[#D4AF37]'}`}
                 >
                   {category}
                 </Link>
@@ -941,13 +943,16 @@ export default function App() {
             <Routes>
               <Route path="/" element={<Home addToCart={addToCart} favorites={favorites} toggleFavorite={toggleFavorite} />} />
               <Route path="/urun/:id" element={<ProductDetail addToCart={addToCart} favorites={favorites} toggleFavorite={toggleFavorite} />} />
+              <Route path="/urun/:id/:slug" element={<ProductDetail addToCart={addToCart} favorites={favorites} toggleFavorite={toggleFavorite} />} />
               <Route path="/urunler" element={<ProductsPage addToCart={addToCart} favorites={favorites} toggleFavorite={toggleFavorite} />} />
+              <Route path="/urunler/:categorySlug" element={<ProductsPage addToCart={addToCart} favorites={favorites} toggleFavorite={toggleFavorite} />} />
               <Route path="/calismalarimiz" element={<Portfolio />} />
               <Route path="/hakkimizda" element={<About />} />
               <Route path="/iletisim" element={<Contact />} />
               <Route path="/favoriler" element={<FavoritesPage addToCart={addToCart} favorites={favorites} toggleFavorite={toggleFavorite} />} />
               <Route path="/admin" element={<AdminPanel />} />
               <Route path="/cerez-politikasi" element={<CookiePolicy />} />
+              <Route path="*" element={<NotFound />} />
             </Routes>
           </React.Suspense>
         </div>

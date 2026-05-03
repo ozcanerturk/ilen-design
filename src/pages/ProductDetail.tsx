@@ -8,6 +8,15 @@ import { Product } from '../types';
 import { getResponsiveImageProps, type ResponsiveImageVariant } from '../utils/imageVariants';
 import { runAfterCriticalPaint } from '../utils/runAfterCriticalPaint';
 import { fetchActiveProductById, fetchSimilarProducts } from '../services/productQueries';
+import {
+  absoluteUrl,
+  buildBreadcrumbSchema,
+  buildProductStructuredData,
+  canonicalUrl,
+  getCategoryPath,
+  getProductPath,
+  truncateSeoDescription,
+} from '../utils/seo';
 
 interface ProductDetailProps {
   addToCart: (product: Product) => void;
@@ -196,7 +205,19 @@ const ProductDetail = React.memo(function ProductDetail({ addToCart, favorites, 
   }
 
   const seoTitle = product.seoTitle || `${product.name} | ilen Design`;
-  const seoDesc = product.seoDescription || (product.description.length > 150 ? product.description.substring(0, 150) + '...' : product.description);
+  const seoDesc = product.seoDescription || truncateSeoDescription(product.description);
+  const productCanonicalPath = getProductPath(product);
+  const productCanonicalUrl = canonicalUrl(productCanonicalPath);
+  const productImageAlt = product.seoImageAlt || `${product.name} - ilen Design`;
+  const productStructuredData = [
+    buildProductStructuredData(product),
+    buildBreadcrumbSchema([
+      { name: 'Ana Sayfa', path: '/' },
+      { name: 'Ürünler', path: '/urunler' },
+      ...(product.category ? [{ name: product.category, path: getCategoryPath(product.category) }] : []),
+      { name: product.name, path: productCanonicalPath },
+    ]),
+  ];
   const discountValue = product.discount?.replace(/[^0-9]/g, '');
   const detailBadges = [
     discountValue && {
@@ -248,10 +269,19 @@ const ProductDetail = React.memo(function ProductDetail({ addToCart, favorites, 
       <Seo
         title={seoTitle}
         description={seoDesc}
+        canonical={productCanonicalUrl}
+        robots={product.seoNoIndex ? 'noindex,nofollow,noarchive' : 'index,follow'}
         ogTitle={seoTitle}
         ogDescription={seoDesc}
-        ogImage={product.imageUrl}
+        ogImage={absoluteUrl(product.imageUrl)}
+        ogImageAlt={productImageAlt}
+        ogType="product"
+        ogLocale="tr_TR"
+        ogSiteName="ilen Design"
+        ogUrl={productCanonicalUrl}
         twitterCard="summary_large_image"
+        twitterImageAlt={productImageAlt}
+        structuredData={productStructuredData}
       />
 
       {/* Fullscreen Image Modal */}
@@ -299,7 +329,7 @@ const ProductDetail = React.memo(function ProductDetail({ addToCart, favorites, 
             ) : (
               <img 
                 {...getResponsiveImageProps(allMedia[currentImageIndex].url, 'product', "max-w-[85%] max-h-[70vh] md:max-h-[65vh] object-contain select-none drop-shadow-2xl rounded-lg", undefined, allMedia[currentImageIndex].variants)}
-                alt={product.name} 
+                alt={productImageAlt} 
                 onClick={(e) => e.stopPropagation()}
               />
             )}
@@ -350,7 +380,7 @@ const ProductDetail = React.memo(function ProductDetail({ addToCart, favorites, 
             {product.category && (
               <li className="flex items-center">
                 <ChevronRight className="w-4 h-4 text-stone-400 dark:text-stone-500 mx-1" />
-                <Link to={`/urunler?kategori=${encodeURIComponent(product.category)}`} className="hover:text-[#0a261d] dark:hover:text-[#D4AF37] transition-colors whitespace-nowrap">
+                <Link to={getCategoryPath(product.category)} className="hover:text-[#0a261d] dark:hover:text-[#D4AF37] transition-colors whitespace-nowrap">
                   {product.category}
                 </Link>
               </li>

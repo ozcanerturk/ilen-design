@@ -1,26 +1,72 @@
+# Dependencies
 node_modules/
+functions/node_modules/
+
+# Build output
 build/
 dist/
 coverage/
-.DS_Store
-*.log
+.vite/
+.turbo/
 
-# Ortam değişkenleri — gerçek değerleri asla commit etme
-.env*
+# Environment files
+.env
+.env.*
 !.env.example
 
-# Service account ve API anahtarları — asla commit edilmemeli
+# Firebase local/cache/debug files
+.firebase/
+firebase-debug.log
+firebase-debug.*.log
+firestore-debug.log
+firestore-debug.*.log
+ui-debug.log
+ui-debug.*.log
+
+# Secret keys and service accounts
 *key*.json
 *serviceAccount*.json
 *service-account*.json
+serviceAccount*.json
+service-account*.json
 newproject-key.json
+*.pem
+*.p12
 
-# Firebase yapılandırma dosyaları (içinde API anahtarı olabilir)
+# Local Firebase/app config exports that may contain project-specific secrets
 firebase-applet-config.json
 firebase-blueprint.json
 
-# Admin bootstrap scriptleri — hardcoded UID veya servis hesabı referansı içerebilir
+# Admin/bootstrap scripts that can contain UID or credential references
 functions/grant-admin.js
 grant-admin.js
 bootstrap-admin.js
 *-bootstrap*.js
+
+# Local reports, screenshots, and temporary verification output
+lighthouse-*.json
+*-homepage-*.png
+initial-shell-*.png
+desktop-homepage-*.png
+*.har
+*.trace.zip
+playwright-report/
+test-results/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Editor and OS files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Local scratch files
+*.local
+tmp/
+temp/

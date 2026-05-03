@@ -1,0 +1,163 @@
+const { onCall, HttpsError } = require('firebase-functions/v2/https');
+const { defineSecret } = require('firebase-functions/params');
+const { getApps, initializeApp } = require('firebase-admin/app');
+const { getFirestore, FieldValue, Timestamp } = require('firebase-admin/firestore');
+
+if (getApps().length === 0) {
+  initializeApp();
+}
+
+const CLOUDFLARE_DEPLOY_HOOK_URL = defineSecret('CLOUDFLARE_DEPLOY_HOOK_URL');
+const DEPLOY_STATE_REF = ['adminDeployState', 'seo'];
+const MIN_DEPLOY_INTERVAL_MS = 2 * 60 * 1000;
+
+const safeSource = (value) => {
+  if (typeof value !== 'string') return 'admin';
+  return value.replace(/[^a-zA-Z0-9:_-]/g, '').slice(0, 80) || 'admin';
+};
+
+const writeDeployLog = async (payload) => {
+  try {
+    await getFirestore().collection('seoDeployLog').add({
+      ...payload,
+      timestamp: FieldValue.serverTimestamp(),
+    });
+  } catch (err) {
+    console.error('[triggerCloudflarePagesDeploy] Log yazilamadi:', err);
+  }
+};
+
+exports.triggerCloudflarePagesDeploy = onCall(
+  {
+    enforceAppCheck: true,
+    secrets: [CLOUDFLARE_DEPLOY_HOOK_URL],
+    timeoutSeconds: 30,
+  },
+  async (request) => {
+    if (!request.auth || request.auth.token.admin !== true) {
+      console.warn('[triggerCloudflarePagesDeploy] Yetkisiz deneme:', request.auth?.uid || 'anonim');
+      throw new HttpsError('permission-denied', 'Yalnizca adminler SEO yayinini tetikleyebilir.');
+    }
+
+    const deployHookUrl = CLOUDFLARE_DEPLOY_HOOK_URL.value();
+    if (!deployHookUrl || !/^https:\/\/api\.cloudflare\.com\/client\/v4\/pages\/webhooks\/deploy_hooks\//.test(deployHookUrl)) {
+      throw new HttpsError(
+        'failed-precondition',
+        'CLOUDFLARE_DEPLOY_HOOK_URL secret tanimli degil veya Cloudflare deploy hook URL formatinda degil.'
+      );
+    }
+
+    const nowMs = Date.now();
+    const source = safeSource(request.data?.source);
+    const reason = typeof request.data?.reason === 'string' ? request.data.reason.slice(0, 160) : '';
+    const force = request.data?.force === true;
+    const callerUid = request.auth.uid;
+    const db = getFirestore();
+    const stateRef = db.doc(DEPLOY_STATE_REF.join('/'));
+
+    const reservation = await db.runTransaction(async (transaction) => {
+      const snapshot = await transaction.get(stateRef);
+      const data = snapshot.exists ? snapshot.data() : {};
+      const lastRequestedAt = data.lastRequestedAt;
+      const lastRequestedMs = typeof lastRequestedAt?.toMillis === 'function' ? lastRequestedAt.toMillis() : 0;
+      const remainingMs = MIN_DEPLOY_INTERVAL_MS - (nowMs - lastRequestedMs);
+
+      if (!force && remainingMs > 0) {
+        return {
+          shouldTrigger: false,
+          remainingMs,
+          lastRequestedAt: lastRequestedMs ? new Date(lastRequestedMs).toISOString() : null,
+        };
+      }
+
+      transaction.set(stateRef, {
+        status: 'requested',
+        source,
+        reason,
+        requestedBy: callerUid,
+        lastRequestedAt: Timestamp.fromMillis(nowMs),
+        updatedAt: FieldValue.serverTimestamp(),
+      }, { merge: true });
+
+      return { shouldTrigger: true, remainingMs: 0, lastRequestedAt: null };
+    });
+
+    if (!reservation.shouldTrigger) {
+      return {
+        success: true,
+        triggered: false,
+        throttled: true,
+        retryAfterSeconds: Math.ceil(reservation.remainingMs / 1000),
+        message: 'Yakinda bir SEO yayini tetiklenmis; Cloudflare deploy istegi tekrar gonderilmedi.',
+      };
+    }
+
+    await writeDeployLog({
+      status: 'requested',
+      source,
+      reason,
+      requestedBy: callerUid,
+    });
+
+    let response;
+    try {
+      response = await fetch(deployHookUrl, { method: 'POST' });
+    } catch (err) {
+      await stateRef.set({
+        status: 'failed',
+        error: err.message,
+        updatedAt: FieldValue.serverTimestamp(),
+      }, { merge: true });
+      await writeDeployLog({
+        status: 'failed',
+        source,
+        reason,
+        requestedBy: callerUid,
+        error: err.message,
+      });
+      throw new HttpsError('internal', `Cloudflare deploy hook cagrilamadi: ${err.message}`);
+    }
+
+    if (!response.ok) {
+      const body = await response.text().catch(() => '');
+      const error = `Cloudflare ${response.status}: ${body.slice(0, 300)}`;
+      await stateRef.set({
+        status: 'failed',
+        responseStatus: response.status,
+        error,
+        updatedAt: FieldValue.serverTimestamp(),
+      }, { merge: true });
+      await writeDeployLog({
+        status: 'failed',
+        source,
+        reason,
+        requestedBy: callerUid,
+        responseStatus: response.status,
+        error,
+      });
+      throw new HttpsError('internal', error);
+    }
+
+    await stateRef.set({
+      status: 'triggered',
+      responseStatus: response.status,
+      triggeredAt: FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
+    }, { merge: true });
+    await writeDeployLog({
+      status: 'triggered',
+      source,
+      reason,
+      requestedBy: callerUid,
+      responseStatus: response.status,
+    });
+
+    return {
+      success: true,
+      triggered: true,
+      throttled: false,
+      responseStatus: response.status,
+      message: 'Cloudflare deploy tetiklendi. Sitemap ve prerender HTML build sonunda yenilenecek.',
+    };
+  }
+);

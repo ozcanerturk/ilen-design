@@ -5,12 +5,14 @@
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000",
-    "build": "vite build",
+    "build": "vite build && node scripts/prerender-seo.mjs",
     "preview": "vite preview",
     "clean": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\"",
     "lint": "tsc --noEmit",
+    "seo:generate": "node scripts/generate-seo-files.mjs",
+    "seo:prerender": "node scripts/prerender-seo.mjs",
     "snapshot:homepage": "npm --prefix functions run export:homepage-snapshot",
-    "build:with-snapshot": "npm run snapshot:homepage && vite build",
+    "build:with-snapshot": "npm run snapshot:homepage && npm run build",
     "build:cloudflare": "npm --prefix functions ci && npm run build:with-snapshot"
   },
   "dependencies": {

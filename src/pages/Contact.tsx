@@ -1,5 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { Phone, Mail, MapPin, CheckCircle, AlertCircle, Loader2, ShieldCheck, RefreshCw } from 'lucide-react';
+import Seo from '../components/Seo';
+import { buildLocalBusinessSchema, buildWebPageSchema, canonicalUrl } from '../utils/seo';
 
 function InstagramIcon({ className }: { className?: string }) {
   return (
@@ -20,6 +22,11 @@ type SendStatus = 'idle' | 'sending' | 'success' | 'error';
 export default function Contact() {
   const formRef = useRef<HTMLFormElement>(null);
   const [status, setStatus] = useState<SendStatus>('idle');
+  const seoDescription = 'ilen Design ile ahşap saksı, bahçe çiti, özel ölçü dış mekan tasarımları ve sipariş süreçleri için telefon, WhatsApp, e-posta veya iletişim formu üzerinden bağlantı kurun.';
+  const structuredData = React.useMemo(() => [
+    buildLocalBusinessSchema(),
+    buildWebPageSchema('İletişim | ilen Design', seoDescription, '/iletisim', 'ContactPage'),
+  ], [seoDescription]);
 
   // Matematiksel CAPTCHA
   const generateCaptcha = () => {
@@ -83,6 +90,17 @@ export default function Contact() {
 
   return (
     <div className="pt-28 md:pt-32 min-h-screen bg-stone-50 dark:bg-stone-900 transition-colors duration-300">
+      <Seo
+        title="İletişim | ilen Design"
+        description={seoDescription}
+        canonical={canonicalUrl('/iletisim')}
+        ogTitle="İletişim | ilen Design"
+        ogDescription={seoDescription}
+        ogLocale="tr_TR"
+        ogSiteName="ilen Design"
+        ogUrl={canonicalUrl('/iletisim')}
+        structuredData={structuredData}
+      />
       <section className="py-6 md:py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 

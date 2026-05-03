@@ -4,13 +4,18 @@ interface SeoProps {
   title: string;
   description?: string;
   canonical?: string;
+  robots?: string;
   ogTitle?: string;
   ogDescription?: string;
   ogImage?: string;
+  ogImageAlt?: string;
+  ogType?: string;
   ogLocale?: string;
   ogSiteName?: string;
   ogUrl?: string;
   twitterCard?: string;
+  twitterImageAlt?: string;
+  structuredData?: Record<string, unknown> | Record<string, unknown>[];
 }
 
 const upsertMeta = (selector: string, attrs: Record<string, string>) => {
@@ -31,6 +36,10 @@ const removeManagedTag = (selector: string) => {
   el?.remove();
 };
 
+const removeManagedTags = (selector: string) => {
+  document.head.querySelectorAll<HTMLElement>(`${selector}[data-seo="true"]`).forEach((el) => el.remove());
+};
+
 const upsertCanonical = (href: string) => {
   let el = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
   if (!el) {
@@ -42,23 +51,48 @@ const upsertCanonical = (href: string) => {
   el.setAttribute('href', href);
 };
 
+const upsertStructuredData = (items: Record<string, unknown>[]) => {
+  removeManagedTags('script[type="application/ld+json"]');
+
+  items.forEach((item, index) => {
+    const el = document.createElement('script');
+    el.type = 'application/ld+json';
+    el.setAttribute('data-seo', 'true');
+    el.setAttribute('data-seo-jsonld', String(index));
+    el.textContent = JSON.stringify(item);
+    document.head.appendChild(el);
+  });
+};
+
 export default function Seo({
   title,
   description,
   canonical,
+  robots,
   ogTitle,
   ogDescription,
   ogImage,
+  ogImageAlt,
+  ogType = 'website',
   ogLocale,
   ogSiteName,
   ogUrl,
   twitterCard,
+  twitterImageAlt,
+  structuredData,
 }: SeoProps) {
   useEffect(() => {
     document.title = title;
 
     if (description) {
       upsertMeta('meta[name="description"]', { name: 'description', content: description });
+    } else {
+      removeManagedTag('meta[name="description"]');
+    }
+    if (robots) {
+      upsertMeta('meta[name="robots"]', { name: 'robots', content: robots });
+    } else {
+      removeManagedTag('meta[name="robots"]');
     }
     if (ogTitle) {
       upsertMeta('meta[property="og:title"]', { property: 'og:title', content: ogTitle });
@@ -70,6 +104,16 @@ export default function Seo({
       upsertMeta('meta[property="og:image"]', { property: 'og:image', content: ogImage });
     } else {
       removeManagedTag('meta[property="og:image"]');
+    }
+    if (ogImageAlt) {
+      upsertMeta('meta[property="og:image:alt"]', { property: 'og:image:alt', content: ogImageAlt });
+    } else {
+      removeManagedTag('meta[property="og:image:alt"]');
+    }
+    if (ogType) {
+      upsertMeta('meta[property="og:type"]', { property: 'og:type', content: ogType });
+    } else {
+      removeManagedTag('meta[property="og:type"]');
     }
     if (ogLocale) {
       upsertMeta('meta[property="og:locale"]', { property: 'og:locale', content: ogLocale });
@@ -85,12 +129,22 @@ export default function Seo({
     } else {
       removeManagedTag('meta[name="twitter:card"]');
     }
+    if (twitterImageAlt) {
+      upsertMeta('meta[name="twitter:image:alt"]', { name: 'twitter:image:alt', content: twitterImageAlt });
+    } else {
+      removeManagedTag('meta[name="twitter:image:alt"]');
+    }
     if (canonical) {
       upsertCanonical(canonical);
     } else {
       removeManagedTag('link[rel="canonical"]');
     }
-  }, [canonical, description, ogDescription, ogImage, ogLocale, ogSiteName, ogTitle, ogUrl, title, twitterCard]);
+    if (structuredData) {
+      upsertStructuredData(Array.isArray(structuredData) ? structuredData : [structuredData]);
+    } else {
+      removeManagedTags('script[type="application/ld+json"]');
+    }
+  }, [canonical, description, ogDescription, ogImage, ogImageAlt, ogLocale, ogSiteName, ogTitle, ogType, ogUrl, robots, structuredData, title, twitterCard, twitterImageAlt]);
 
   return null;
 }

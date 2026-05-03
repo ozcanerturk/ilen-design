@@ -14,6 +14,14 @@ import StoriesSection from '../components/home/StoriesSection';
 import HeroBannersSection from '../components/home/HeroBannersSection';
 import DealsSection from '../components/home/DealsSection';
 import Seo from '../components/Seo';
+import {
+  DEFAULT_OG_IMAGE,
+  buildLocalBusinessSchema,
+  buildOrganizationSchema,
+  buildWebPageSchema,
+  buildWebSiteSchema,
+  canonicalUrl,
+} from '../utils/seo';
 
 const BestSellersSection = React.lazy(() => import('../components/home/BestSellersSection'));
 const NewArrivalsSection = React.lazy(() => import('../components/home/NewArrivalsSection'));
@@ -54,6 +62,13 @@ const Home = React.memo(function Home({ addToCart, favorites, toggleFavorite }: 
   const canLoadBestSellers = shouldReleaseDeferredSections && shouldLoadBestSellers;
   const canLoadNewArrivals = shouldReleaseDeferredSections && shouldLoadNewArrivals;
   const canLoadExplore = shouldReleaseDeferredSections && shouldLoadExplore;
+  const seoDescription = 'Doğallığın ve tasarımın buluştuğu nokta. Yaşam alanlarınıza estetik, dayanıklılık ve doğallığı bir arada sunuyoruz. %100 el işçiliği saksı ve çit modelleri.';
+  const structuredData = React.useMemo(() => [
+    buildOrganizationSchema(),
+    buildLocalBusinessSchema(),
+    buildWebSiteSchema(),
+    buildWebPageSchema('ilen Design | Doğal Dokunuş, Özgün Tasarım', seoDescription, '/'),
+  ], [seoDescription]);
 
   React.useEffect(() => {
     let isMounted = true;
@@ -118,9 +133,16 @@ const Home = React.memo(function Home({ addToCart, favorites, toggleFavorite }: 
     <>
       <Seo
         title="ilen Design | Doğal Dokunuş, Özgün Tasarım"
-        description="Doğallığın ve tasarımın buluştuğu nokta. Yaşam alanlarınıza estetik, dayanıklılık ve doğallığı bir arada sunuyoruz. %100 el işçiliği saksı ve çit modelleri."
+        description={seoDescription}
+        canonical={canonicalUrl('/')}
         ogTitle="ilen Design | Doğal Dokunuş, Özgün Tasarım"
-        ogDescription="Doğallığın ve tasarımın buluştuğu nokta. Yaşam alanlarınıza estetik, dayanıklılık ve doğallığı bir arada sunuyoruz. %100 el işçiliği saksı ve çit modelleri."
+        ogDescription={seoDescription}
+        ogImage={DEFAULT_OG_IMAGE}
+        ogLocale="tr_TR"
+        ogSiteName="ilen Design"
+        ogUrl={canonicalUrl('/')}
+        twitterCard="summary_large_image"
+        structuredData={structuredData}
       />
 
       <StoriesSection onStoriesLoaded={setHasStories} />

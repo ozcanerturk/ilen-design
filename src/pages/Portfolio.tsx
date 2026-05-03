@@ -5,6 +5,7 @@ import { ensureAppCheck } from '../services/firebaseAppCheck';
 import LiteYouTube from '../components/LiteYouTube';
 import { collection, getDocs, orderBy, query } from 'firebase/firestore/lite';
 import Seo from '../components/Seo';
+import { buildWebPageSchema, canonicalUrl } from '../utils/seo';
 
 const Portfolio = React.memo(function Portfolio() {
   const [portfolioImages, setPortfolioImages] = useState<{id: string, imageUrl: string, gallery?: string[], projectName?: string, category?: string, location?: string, year?: string, description?: string, caption?: string, order?: number, youtubeUrl?: string}[]>([]);
@@ -19,6 +20,7 @@ const Portfolio = React.memo(function Portfolio() {
   const [currentGalleryIndex, setCurrentGalleryIndex] = useState(0);
   const [hoveredCardId, setHoveredCardId] = useState<string | null>(null);
   const [hoverGalleryIndexes, setHoverGalleryIndexes] = useState<{[key: string]: number}>({});
+  const seoDescription = 'Müşterilerimizin alanlarına özel olarak ürettiğimiz ahşap saksı, bahçe çiti ve dekorasyon projelerimizden bazı örnekler.';
 
   useEffect(() => {
     const fetchPortfolio = async () => {
@@ -58,13 +60,14 @@ const Portfolio = React.memo(function Portfolio() {
     <div className="pt-28 md:pt-32 min-h-screen bg-stone-50 dark:bg-stone-900 transition-colors duration-300">
       <Seo
         title="Çalışmalarımız | ilen Design"
-        description="Müşterilerimizin alanlarına özel olarak ürettiğimiz ahşap saksı, bahçe çiti ve dekorasyon projelerimizden bazı örnekler."
+        description={seoDescription}
         ogTitle="Çalışmalarımız | ilen Design"
-        ogDescription="Müşterilerimizin alanlarına özel olarak ürettiğimiz ahşap saksı, bahçe çiti ve dekorasyon projelerimizden bazı örnekler."
+        ogDescription={seoDescription}
         ogLocale="tr_TR"
         ogSiteName="ilen Design"
-        ogUrl="https://www.ilendesign.com/portfolyo"
-        canonical="https://www.ilendesign.com/portfolyo"
+        ogUrl={canonicalUrl('/calismalarimiz')}
+        canonical={canonicalUrl('/calismalarimiz')}
+        structuredData={buildWebPageSchema('Çalışmalarımız | ilen Design', seoDescription, '/calismalarimiz', 'CollectionPage')}
       />
       <section className="py-6 md:py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

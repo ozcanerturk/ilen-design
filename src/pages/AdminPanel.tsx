@@ -5,11 +5,12 @@ import { collection, getDocs } from 'firebase/firestore';
 import { auth } from '../services/firebaseAuth';
 import { db } from '../services/firebaseDb';
 import { useTheme } from '../contexts/ThemeContext';
-import { CheckCircle, LogOut, RefreshCw } from 'lucide-react';
+import { CheckCircle, LogOut, RefreshCw, UploadCloud } from 'lucide-react';
 import type { Product } from '../types';
 import type { HeroBanner } from '../components/admin/AdminHeroBanners';
 import { writeHomepageHeroSnapshot, writeHomepageProductSnapshot, writeHomepageStorySnapshot } from '../services/homepageSnapshotAdmin';
 import type { HomepageStory } from '../services/homepageSnapshot';
+import { requestSeoDeploy } from '../services/seoDeploy';
 
 import AdminSettings from '../components/admin/AdminSettings';
 import AdminAnnouncements from '../components/admin/AdminAnnouncements';
@@ -19,12 +20,15 @@ import AdminPortfolio from '../components/admin/AdminPortfolio';
 import AdminFaq from '../components/admin/AdminFaq';
 import AdminTestimonials from '../components/admin/AdminTestimonials';
 import AdminStories from '../components/admin/AdminStories';
+import Seo from '../components/Seo';
 
 function AdminPanelContent() {
   const { user, loading, isAdmin } = useAuth();
   const { forceTheme } = useTheme();
   const [isRefreshingSnapshot, setIsRefreshingSnapshot] = useState(false);
+  const [isPublishingSeo, setIsPublishingSeo] = useState(false);
   const [snapshotMessage, setSnapshotMessage] = useState('');
+  const [seoDeployMessage, setSeoDeployMessage] = useState('');
 
   // Admin panelinde her zaman light tema zorla
   useEffect(() => {
@@ -94,6 +98,31 @@ function AdminPanelContent() {
     }
   };
 
+  const publishSeoDeploy = async () => {
+    setIsPublishingSeo(true);
+    setSeoDeployMessage('');
+
+    try {
+      const result = await requestSeoDeploy({
+        source: 'admin:manual-seo-publish',
+        reason: 'Admin panel manuel SEO yayin istegi',
+        force: true,
+      });
+
+      if (result.triggered) {
+        setSeoDeployMessage('SEO yayını tetiklendi. Sitemap ve prerender HTML Cloudflare build sonunda yenilenecek.');
+      } else if (result.throttled) {
+        setSeoDeployMessage(`SEO yayını zaten sırada. Yaklaşık ${result.retryAfterSeconds || 120} sn içinde tekrar istenebilir.`);
+      } else {
+        setSeoDeployMessage(result.message || 'SEO yayını isteği alındı.');
+      }
+    } catch (err: any) {
+      setSeoDeployMessage(`SEO yayını tetiklenemedi: ${err.message || 'Bilinmeyen hata'}`);
+    } finally {
+      setIsPublishingSeo(false);
+    }
+  };
+
   if (loading) return <div className="p-10 text-center">Yükleniyor...</div>;
 
   if (!user) {
@@ -151,6 +180,20 @@ function AdminPanelContent() {
             )}
             Snapshot Yenile
           </button>
+          <button
+            type="button"
+            onClick={publishSeoDeploy}
+            disabled={isPublishingSeo}
+            className="inline-flex items-center gap-2 rounded-lg border border-[#D4AF37]/35 bg-[#0a261d] px-4 py-2 text-sm font-bold text-[#D4AF37] shadow-sm transition-colors hover:bg-[#D4AF37] hover:text-[#0a261d] disabled:opacity-60"
+            title="Cloudflare deploy hook ile sitemap ve prerender SEO çıktısını yenile"
+          >
+            {isPublishingSeo ? (
+              <RefreshCw className="h-4 w-4 animate-spin" />
+            ) : (
+              <UploadCloud className="h-4 w-4" />
+            )}
+            SEO Yayınla
+          </button>
           <div className="flex items-center gap-3 bg-white px-4 py-2 rounded-lg border border-stone-200 shadow-sm">
             <div className="w-8 h-8 bg-[#0a261d] rounded-full flex items-center justify-center text-[#D4AF37] font-bold text-sm">
               {user.email?.charAt(0).toUpperCase()}
@@ -177,6 +220,16 @@ function AdminPanelContent() {
         </div>
       )}
 
+      {seoDeployMessage && (
+        <div className={`mb-6 rounded-lg border px-4 py-3 text-sm font-medium ${
+          seoDeployMessage.startsWith('SEO yayını tetiklenemedi')
+            ? 'border-red-200 bg-red-50 text-red-700'
+            : 'border-emerald-200 bg-emerald-50 text-emerald-700'
+        }`}>
+          {seoDeployMessage}
+        </div>
+      )}
+
       <AdminSettings />
 
       <AdminProducts openSections={openSections} toggleSection={toggleSection} />
@@ -199,8 +252,11 @@ function AdminPanelContent() {
 
 export default function AdminPanel() {
   return (
-    <FirebaseProvider>
-      <AdminPanelContent />
-    </FirebaseProvider>
+    <>
+      <Seo title="Yönetici Paneli | ilen Design" robots="noindex,nofollow,noarchive" />
+      <FirebaseProvider>
+        <AdminPanelContent />
+      </FirebaseProvider>
+    </>
   );
 }

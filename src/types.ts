@@ -17,6 +17,13 @@ export interface Product {
   youtubeUrl?: string;
   seoTitle?: string;
   seoDescription?: string;
+  seoSlug?: string;
+  seoImageAlt?: string;
+  seoKeywords?: string;
+  seoNoIndex?: boolean;
+  sku?: string;
+  brand?: string;
+  isAvailable?: boolean;
   dimensions?: {
     width?: string;
     depth?: string;

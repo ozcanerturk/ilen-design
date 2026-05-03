@@ -1,9 +1,24 @@
 import React from 'react';
 import { Shield } from 'lucide-react';
+import Seo from '../components/Seo';
+import { buildWebPageSchema, canonicalUrl } from '../utils/seo';
 
 export default function CookiePolicy() {
+  const seoDescription = 'ilen Design çerez politikası, site deneyimi, güvenlik, sepet, favoriler ve analitik tercihleri hakkında bilgilendirme metni.';
+
   return (
     <div className="min-h-screen bg-stone-50 dark:bg-stone-900 pt-32 pb-20">
+      <Seo
+        title="Çerez Politikası | ilen Design"
+        description={seoDescription}
+        canonical={canonicalUrl('/cerez-politikasi')}
+        ogTitle="Çerez Politikası | ilen Design"
+        ogDescription={seoDescription}
+        ogLocale="tr_TR"
+        ogSiteName="ilen Design"
+        ogUrl={canonicalUrl('/cerez-politikasi')}
+        structuredData={buildWebPageSchema('Çerez Politikası | ilen Design', seoDescription, '/cerez-politikasi')}
+      />
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12">
           <Shield className="w-16 h-16 mx-auto text-[#c09d2f] mb-4" />
