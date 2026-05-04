@@ -1,6 +1,8 @@
 import { collection, getDocs } from 'firebase/firestore/lite';
 import { dbLite } from './firebaseDbLite';
 import { ensureAppCheck } from './firebaseAppCheck';
+import { readCategoryCache } from './categoryCache';
+import type { CategoryItem } from './categoryCache';
 
 const ALL_PRODUCTS_CATEGORY = 'T\u00fcm \u00dcr\u00fcnler';
 const BEST_SELLERS_CATEGORY = '\u00c7ok Satanlar';
@@ -11,45 +13,30 @@ const RESERVED_FILTER_CATEGORIES = new Set([
   DISCOUNTED_CATEGORY,
 ]);
 
-type CategoryItem = {
-  name: string;
-  order: number;
-};
-
-let categoryCache: CategoryItem[] | null = null;
-let categoryRequest: Promise<CategoryItem[]> | null = null;
-
-const readOrderedCategories = async () => {
-  if (categoryCache) return categoryCache;
-  if (categoryRequest) return categoryRequest;
-
+const loadOrderedCategories = async () => {
   await ensureAppCheck();
 
-  categoryRequest = getDocs(collection(dbLite, 'categories'))
-    .then((snapshot) => {
-      const categoryMap = new Map<string, CategoryItem>();
+  const snapshot = await getDocs(collection(dbLite, 'categories'));
+  const categoryMap = new Map<string, CategoryItem>();
 
-      snapshot.forEach((docSnap) => {
-        const data = docSnap.data();
-        const name = typeof data.name === 'string' ? data.name.trim() : '';
-        if (!name) return;
+  snapshot.forEach((docSnap) => {
+    const data = docSnap.data();
+    if (data.isActive === false) return;
 
-        const order = typeof data.order === 'number' ? data.order : 9999;
-        const existing = categoryMap.get(name);
-        if (!existing || order < existing.order) {
-          categoryMap.set(name, { name, order });
-        }
-      });
+    const name = typeof data.name === 'string' ? data.name.trim() : '';
+    if (!name) return;
 
-      categoryCache = Array.from(categoryMap.values()).sort((a, b) => a.order - b.order);
-      return categoryCache;
-    })
-    .finally(() => {
-      categoryRequest = null;
-    });
+    const order = typeof data.order === 'number' ? data.order : 9999;
+    const existing = categoryMap.get(name);
+    if (!existing || order < existing.order) {
+      categoryMap.set(name, { name, order });
+    }
+  });
 
-  return categoryRequest;
+  return Array.from(categoryMap.values()).sort((a, b) => a.order - b.order);
 };
+
+const readOrderedCategories = () => readCategoryCache(loadOrderedCategories);
 
 export const fetchNavCategories = async () => {
   const categories = await readOrderedCategories();

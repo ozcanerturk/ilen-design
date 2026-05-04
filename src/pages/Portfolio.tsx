@@ -1,63 +1,250 @@
 import React, { useState, useEffect } from 'react';
 import { Instagram, X } from 'lucide-react';
-import { dbLite } from '../services/firebaseDbLite';
-import { ensureAppCheck } from '../services/firebaseAppCheck';
 import LiteYouTube from '../components/LiteYouTube';
-import { collection, getDocs, orderBy, query } from 'firebase/firestore/lite';
 import Seo from '../components/Seo';
 import { buildWebPageSchema, canonicalUrl } from '../utils/seo';
+import { runAfterPageSettled } from '../utils/runAfterCriticalPaint';
+import { extractYoutubeId } from '../utils/youtube';
+
+interface PortfolioItem {
+  id: string;
+  imageUrl: string;
+  gallery?: string[];
+  projectName?: string;
+  category?: string;
+  location?: string;
+  year?: string;
+  description?: string;
+  caption?: string;
+  order?: number;
+  youtubeUrl?: string;
+}
+
+type SelectedPortfolioImage = Pick<
+  PortfolioItem,
+  'imageUrl' | 'gallery' | 'projectName' | 'description' | 'caption' | 'category' | 'location' | 'year'
+>;
+
+interface PortfolioCardProps {
+  item: PortfolioItem;
+  index: number;
+  setCurrentGalleryIndex: React.Dispatch<React.SetStateAction<number>>;
+  setSelectedImage: React.Dispatch<React.SetStateAction<SelectedPortfolioImage | null>>;
+}
+
+const toSelectedPortfolioImage = (item: PortfolioItem): SelectedPortfolioImage => ({
+  imageUrl: item.imageUrl,
+  gallery: item.gallery || [],
+  projectName: item.projectName,
+  description: item.description,
+  caption: item.caption,
+  category: item.category,
+  location: item.location,
+  year: item.year,
+});
+
+const PortfolioCard = React.memo(function PortfolioCard({
+  item,
+  index,
+  setCurrentGalleryIndex,
+  setSelectedImage,
+}: PortfolioCardProps) {
+  const [isHovered, setIsHovered] = useState(false);
+  const [currentHoverIndex, setCurrentHoverIndex] = useState(0);
+  const allImages = React.useMemo(() => [item.imageUrl, ...(item.gallery || [])], [item.gallery, item.imageUrl]);
+  const currentImageUrl = allImages[currentHoverIndex] || item.imageUrl;
+  const youtubeId = extractYoutubeId(item.youtubeUrl);
+
+  const openImage = React.useCallback(
+    (galleryIndex: number) => {
+      setCurrentGalleryIndex(galleryIndex);
+      setSelectedImage(toSelectedPortfolioImage(item));
+    },
+    [item, setCurrentGalleryIndex, setSelectedImage],
+  );
+
+  return (
+    <div
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => {
+        setIsHovered(false);
+        setCurrentHoverIndex(0);
+      }}
+      className="group relative flex flex-col bg-white rounded-2xl overflow-hidden border border-stone-200 hover:border-[#D4AF37]/50 transition-all duration-500 shadow-lg hover:shadow-[#D4AF37]/10"
+    >
+      <div className="relative overflow-hidden aspect-[4/3] bg-stone-100">
+        {(item.category || item.caption) && (
+          <div className="absolute top-4 left-4 z-20 bg-white/90 backdrop-blur-md text-[#D4AF37] px-3 py-1.5 rounded-full text-xs font-medium tracking-wider shadow-xl border border-stone-200">
+            {item.category || item.caption}
+          </div>
+        )}
+
+        {youtubeId ? (
+          <div className="w-full h-full z-10 relative">
+            <LiteYouTube
+              videoId={youtubeId}
+              className="w-full h-full"
+            />
+          </div>
+        ) : (
+          <>
+            <img
+              key={currentHoverIndex}
+              src={currentImageUrl}
+              alt={item.projectName || `Çalışma ${index + 1}`}
+              className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-in-out group-hover:scale-105"
+              referrerPolicy="no-referrer"
+              loading={index < 4 ? "eager" : "lazy"}
+            />
+
+            {item.gallery && item.gallery.length > 0 && isHovered && (
+              <div className="absolute inset-0 z-10 flex cursor-pointer">
+                {allImages.map((_, imageIndex) => (
+                  <div
+                    key={imageIndex}
+                    className="flex-1 h-full"
+                    onMouseEnter={() => setCurrentHoverIndex(imageIndex)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      openImage(imageIndex);
+                    }}
+                  />
+                ))}
+              </div>
+            )}
+
+            {item.gallery && item.gallery.length > 0 && isHovered && (
+              <div className="absolute bottom-0 left-0 right-0 z-20 flex gap-1 p-2">
+                {allImages.map((_, imageIndex) => (
+                  <div
+                    key={imageIndex}
+                    className={`h-1 flex-1 rounded-full transition-colors duration-300 ${imageIndex === currentHoverIndex ? 'bg-[#D4AF37]' : 'bg-white/30 backdrop-blur-sm'}`}
+                  />
+                ))}
+              </div>
+            )}
+
+            {item.gallery && item.gallery.length > 0 && !isHovered && (
+              <div className="absolute top-4 right-4 z-20 bg-black/60 backdrop-blur-md text-white px-2 py-1 rounded text-[10px] font-medium tracking-wider shadow-sm flex items-center gap-1">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                {allImages.length}
+              </div>
+            )}
+
+            <div className="absolute inset-0 bg-gradient-to-t from-stone-900/90 via-stone-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 z-10 pointer-events-none" />
+
+            <div className="absolute inset-0 z-20 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-500 pointer-events-none">
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  openImage(currentHoverIndex);
+                }}
+                className="pointer-events-auto flex items-center gap-2 text-white bg-black/60 backdrop-blur-sm border border-white/20 px-6 py-2.5 rounded-full tracking-wide text-sm font-medium transform translate-y-4 group-hover:translate-y-0 transition-all duration-500 hover:bg-[#D4AF37] hover:text-stone-900 hover:border-[#D4AF37]"
+              >
+                <span>İncele</span>
+              </button>
+            </div>
+          </>
+        )}
+      </div>
+
+      <div className="p-4 relative z-10 flex flex-col justify-between flex-grow">
+        <div>
+          <h3 className="text-stone-900 text-sm font-serif mb-1 group-hover:text-[#D4AF37] transition-colors duration-300 line-clamp-1">
+            {item.projectName || 'Özel Tasarım Proje'}
+          </h3>
+        </div>
+
+        <div className="flex items-center text-[#D4AF37] text-[9px] font-medium tracking-wider uppercase mt-auto pt-2.5 border-t border-stone-100 gap-1.5">
+          <span className="truncate">{item.location || 'Türkiye'}</span>
+          {item.year && (
+            <>
+              <span className="w-1 h-1 shrink-0 rounded-full bg-[#D4AF37]"></span>
+              <span className="shrink-0">{item.year}</span>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+});
 
 const Portfolio = React.memo(function Portfolio() {
-  const [portfolioImages, setPortfolioImages] = useState<{id: string, imageUrl: string, gallery?: string[], projectName?: string, category?: string, location?: string, year?: string, description?: string, caption?: string, order?: number, youtubeUrl?: string}[]>([]);
-
-  const extractYoutubeId = (url: string | undefined) => {
-    if (!url) return null;
-    const match = url.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([^&?]+)/);
-    return match ? match[1] : null;
-  };
+  const [portfolioImages, setPortfolioImages] = useState<PortfolioItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [selectedImage, setSelectedImage] = useState<{imageUrl: string, gallery?: string[], projectName?: string, description?: string, caption?: string, category?: string, location?: string, year?: string} | null>(null);
+  const [loadError, setLoadError] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
+  const [selectedImage, setSelectedImage] = useState<SelectedPortfolioImage | null>(null);
   const [currentGalleryIndex, setCurrentGalleryIndex] = useState(0);
-  const [hoveredCardId, setHoveredCardId] = useState<string | null>(null);
-  const [hoverGalleryIndexes, setHoverGalleryIndexes] = useState<{[key: string]: number}>({});
   const seoDescription = 'Müşterilerimizin alanlarına özel olarak ürettiğimiz ahşap saksı, bahçe çiti ve dekorasyon projelerimizden bazı örnekler.';
 
   useEffect(() => {
-    const fetchPortfolio = async () => {
-      try {
-        await ensureAppCheck();
-        const q = query(collection(dbLite, 'portfolio'), orderBy('order', 'asc'));
-        const snapshot = await getDocs(q);
-        const images: {id: string, imageUrl: string, gallery?: string[], projectName?: string, category?: string, location?: string, year?: string, description?: string, caption?: string, order?: number, youtubeUrl?: string}[] = [];
-        snapshot.forEach(doc => {
-          const d = doc.data();
-          images.push({ 
-            id: doc.id, 
-            imageUrl: d.imageUrl, 
-            gallery: d.gallery || [],
-            projectName: d.projectName || '',
-            location: d.location || d.clientLocation || '',
-            category: d.category || d.caption || '',
-            description: d.description || '',
-            caption: d.caption || d.category || '', 
-            youtubeUrl: d.youtubeUrl || '',
-            year: d.year || '',
-            order: typeof d.order === 'number' ? d.order : 9999 
+    let isMounted = true;
+    setLoading(true);
+    setLoadError(false);
+    const cancelFetch = runAfterPageSettled(() => {
+      void (async () => {
+        try {
+          const [{ collection, getDocs, orderBy, query }, { dbLite }, { ensureAppCheck }] = await Promise.all([
+            import('firebase/firestore/lite'),
+            import('../services/firebaseDbLite'),
+            import('../services/firebaseAppCheck'),
+          ]);
+
+          await ensureAppCheck();
+          const portfolioQuery = query(collection(dbLite, 'portfolio'), orderBy('order', 'asc'));
+          const snapshot = await getDocs(portfolioQuery);
+          const images: PortfolioItem[] = snapshot.docs.map((portfolioDoc) => {
+            const d = portfolioDoc.data();
+            return {
+              id: portfolioDoc.id,
+              imageUrl: typeof d.imageUrl === 'string' ? d.imageUrl : '',
+              gallery: Array.isArray(d.gallery) ? d.gallery.filter((item): item is string => typeof item === 'string') : [],
+              projectName: typeof d.projectName === 'string' ? d.projectName : '',
+              location:
+                typeof d.location === 'string'
+                  ? d.location
+                  : typeof d.clientLocation === 'string'
+                    ? d.clientLocation
+                    : '',
+              category:
+                typeof d.category === 'string'
+                  ? d.category
+                  : typeof d.caption === 'string'
+                    ? d.caption
+                    : '',
+              description: typeof d.description === 'string' ? d.description : '',
+              caption:
+                typeof d.caption === 'string'
+                  ? d.caption
+                  : typeof d.category === 'string'
+                    ? d.category
+                    : '',
+              youtubeUrl: typeof d.youtubeUrl === 'string' ? d.youtubeUrl : '',
+              year: typeof d.year === 'string' ? d.year : '',
+              order: typeof d.order === 'number' ? d.order : 9999,
+            };
           });
-        });
-        images.sort((a, b) => (a.order ?? 9999) - (b.order ?? 9999));
-        setPortfolioImages(images);
-      } catch (err) {
-        console.error("Portfolyo çekilemedi", err);
-      } finally {
-        setLoading(false);
-      }
+
+          images.sort((a, b) => (a.order ?? 9999) - (b.order ?? 9999));
+          if (isMounted) setPortfolioImages(images);
+        } catch (err) {
+          console.error('Portfolyo çekilemedi', err);
+          if (isMounted) setLoadError(true);
+        } finally {
+          if (isMounted) setLoading(false);
+        }
+      })();
+    });
+
+    return () => {
+      isMounted = false;
+      cancelFetch();
     };
-    fetchPortfolio();
-  }, []);
+  }, [loadAttempt]);
 
   return (
-    <div className="pt-28 md:pt-32 min-h-screen bg-stone-50 dark:bg-stone-900 transition-colors duration-300">
+    <div className="pt-[calc(var(--app-header-height,5rem)+1rem)] min-h-screen bg-stone-50 transition-colors duration-300">
       <Seo
         title="Çalışmalarımız | ilen Design"
         description={seoDescription}
@@ -69,7 +256,7 @@ const Portfolio = React.memo(function Portfolio() {
         canonical={canonicalUrl('/calismalarimiz')}
         structuredData={buildWebPageSchema('Çalışmalarımız | ilen Design', seoDescription, '/calismalarimiz', 'CollectionPage')}
       />
-      <section className="py-6 md:py-12">
+      <section className="pt-0 pb-6 md:pb-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-10 md:mb-12">
              <span
@@ -78,13 +265,13 @@ const Portfolio = React.memo(function Portfolio() {
                İlham Alın
              </span>
              <h1
-              className="font-serif text-2xl md:text-4xl lg:text-5xl text-stone-900 dark:text-white mb-4 md:mb-6"
+              className="font-serif text-2xl md:text-4xl lg:text-5xl text-stone-900 mb-4 md:mb-6"
              >
                Mekanlarınıza Değer Katan<br/>Çalışmalarımız
              </h1>
              <div className="h-px w-24 bg-[#D4AF37]/50 mx-auto mb-8"></div>
              <p
-              className="text-stone-600 dark:text-stone-400 max-w-2xl mx-auto text-lg/relaxed"
+              className="text-stone-600 max-w-2xl mx-auto text-lg/relaxed"
              >
                Müşterilerimizin alanlarına özel olarak ürettiğimiz ahşap saksı, bahçe çiti ve dekorasyon projelerimizden bazı örnekler. 
                Her biri el emeğiyle özenle tasarlandı.
@@ -93,161 +280,43 @@ const Portfolio = React.memo(function Portfolio() {
 
            {loading ? (
              <div className="text-center text-stone-400 py-12">Yükleniyor...</div>
+           ) : loadError ? (
+             <div className="mx-auto flex max-w-xl flex-col items-center justify-center rounded-2xl border border-stone-200 bg-white px-6 py-12 text-center shadow-sm">
+               <h2 className="mb-3 font-serif text-2xl text-stone-900">Çalışmalar yüklenemedi</h2>
+               <p className="mb-6 text-sm leading-relaxed text-stone-500">
+                 Bağlantı sırasında bir sorun oluştu. Lütfen tekrar deneyin.
+               </p>
+               <button
+                 type="button"
+                 onClick={() => setLoadAttempt((attempt) => attempt + 1)}
+                 className="inline-flex h-11 items-center justify-center rounded-xl bg-[#0a261d] px-5 text-xs font-bold uppercase tracking-[0.14em] text-[#D4AF37] transition-colors hover:bg-[#123b2f]"
+               >
+                 Tekrar Dene
+               </button>
+             </div>
            ) : portfolioImages.length === 0 ? (
              <div className="text-center text-stone-500 py-12">Henüz çalışma görseli eklenmemiş.</div>
            ) : (
              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-                {portfolioImages.map((img, idx) => {
-                   const isHovered = hoveredCardId === img.id;
-                   const allImages = [img.imageUrl, ...(img.gallery || [])];
-                   const currentHoverIndex = hoverGalleryIndexes[img.id] || 0;
-                   const currentImageUrl = allImages[currentHoverIndex];
-
-                   return (
-                   <div
-                      key={img.id}
-                      onMouseEnter={() => setHoveredCardId(img.id)}
-                      onMouseLeave={() => {
-                        setHoveredCardId(null);
-                        // Reset hover index back to 0 when leaving
-                        setHoverGalleryIndexes(prev => ({...prev, [img.id]: 0}));
-                      }}
-                      className="group relative flex flex-col bg-white dark:bg-stone-800/30 rounded-2xl overflow-hidden border border-stone-200 dark:border-white/5 hover:border-[#D4AF37]/50 dark:hover:border-[#D4AF37]/30 transition-all duration-500 shadow-lg hover:shadow-[#D4AF37]/10 dark:hover:shadow-[#D4AF37]/5"
-                    >
-                      <div className="relative overflow-hidden aspect-[4/3] bg-stone-100 dark:bg-stone-900/50">
-                        {/* Kategori/Açıklama Etiketi */}
-                        {(img.category || img.caption) && (
-                          <div className="absolute top-4 left-4 z-20 bg-white/90 dark:bg-stone-900/80 backdrop-blur-md text-[#D4AF37] px-3 py-1.5 rounded-full text-xs font-medium tracking-wider shadow-xl border border-stone-200 dark:border-white/10">
-                            {img.category || img.caption}
-                          </div>
-                        )}
-
-                        {extractYoutubeId(img.youtubeUrl) ? (
-                          <div className="w-full h-full z-10 relative">
-                            <LiteYouTube
-                              videoId={extractYoutubeId(img.youtubeUrl)!}
-                              className="w-full h-full"
-                            />
-                          </div>
-                        ) : (
-                          <>
-                            <>
-                              <img
-                                key={currentHoverIndex}
-                                src={currentImageUrl} 
-                                alt={img.projectName || `Çalışma ${idx+1}`} 
-                                className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-in-out group-hover:scale-105"
-                                referrerPolicy="no-referrer"
-                                loading={idx < 4 ? "eager" : "lazy"}
-                              />
-                            </>
-
-                            {/* Hover Navigation Areas */}
-                            {img.gallery && img.gallery.length > 0 && isHovered && (
-                              <div className="absolute inset-0 z-10 flex cursor-pointer">
-                                {allImages.map((_, i) => (
-                                  <div 
-                                    key={i}
-                                    className="flex-1 h-full"
-                                    onMouseEnter={() => setHoverGalleryIndexes(prev => ({...prev, [img.id]: i}))}
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      setCurrentGalleryIndex(i);
-                                      setSelectedImage({
-                                        imageUrl: img.imageUrl,
-                                        gallery: img.gallery || [],
-                                        projectName: img.projectName,
-                                        description: img.description,
-                                        caption: img.caption,
-                                        category: img.category,
-                                        location: img.location,
-                                        year: img.year
-                                      });
-                                    }}
-                                  />
-                                ))}
-                              </div>
-                            )}
-
-                            {/* Progress Bars for Multi-image */}
-                            {img.gallery && img.gallery.length > 0 && isHovered && (
-                              <div className="absolute bottom-0 left-0 right-0 z-20 flex gap-1 p-2">
-                                {allImages.map((_, i) => (
-                                  <div 
-                                    key={i} 
-                                    className={`h-1 flex-1 rounded-full transition-colors duration-300 ${i === currentHoverIndex ? 'bg-[#D4AF37]' : 'bg-white/30 backdrop-blur-sm'}`}
-                                  />
-                                ))}
-                              </div>
-                            )}
-                            
-                            {/* Çoklu resim göstergesi (Sadece hover değilken gösterelim) */}
-                            {img.gallery && img.gallery.length > 0 && !isHovered && (
-                              <div className="absolute top-4 right-4 z-20 bg-black/60 backdrop-blur-md text-white px-2 py-1 rounded text-[10px] font-medium tracking-wider shadow-sm flex items-center gap-1">
-                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
-                                {allImages.length}
-                              </div>
-                            )}
-
-                            {/* Overlay */}
-                            <div className="absolute inset-0 bg-gradient-to-t from-stone-900/90 via-stone-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 z-10 pointer-events-none" />
-                            
-                            {/* İncele Butonu */}
-                            <div className="absolute inset-0 z-20 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-500 pointer-events-none">
-                              <button 
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setCurrentGalleryIndex(currentHoverIndex);
-                                  setSelectedImage({
-                                    imageUrl: img.imageUrl,
-                                    gallery: img.gallery || [],
-                                    projectName: img.projectName,
-                                    description: img.description,
-                                    caption: img.caption,
-                                    category: img.category,
-                                    location: img.location,
-                                    year: img.year
-                                  });
-                                }}
-                                className="pointer-events-auto flex items-center gap-2 text-white bg-black/60 backdrop-blur-sm border border-white/20 px-6 py-2.5 rounded-full tracking-wide text-sm font-medium transform translate-y-4 group-hover:translate-y-0 transition-all duration-500 hover:bg-[#D4AF37] hover:text-stone-900 hover:border-[#D4AF37]"
-                              >
-                                <span>İncele</span>
-                              </button>
-                            </div>
-                          </>
-                        )}
-                      </div>
-                      
-                      <div className="p-4 relative z-10 flex flex-col justify-between flex-grow">
-                        <div>
-                          <h3 className="text-stone-900 dark:text-white text-sm font-serif mb-1 group-hover:text-[#D4AF37] transition-colors duration-300 line-clamp-1">
-                            {img.projectName || 'Özel Tasarım Proje'}
-                          </h3>
-                        </div>
-                        
-                        {/* Lokasyon + Yıl Bilgisi */}
-                        <div className="flex items-center text-[#D4AF37] text-[9px] font-medium tracking-wider uppercase mt-auto pt-2.5 border-t border-stone-100 dark:border-white/5 gap-1.5">
-                          <span className="truncate">{img.location || 'Türkiye'}</span>
-                          {img.year && (
-                            <>
-                              <span className="w-1 h-1 shrink-0 rounded-full bg-[#D4AF37]"></span>
-                              <span className="shrink-0">{img.year}</span>
-                            </>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                )})}
+                {portfolioImages.map((img, idx) => (
+                  <PortfolioCard
+                    key={img.id}
+                    item={img}
+                    index={idx}
+                    setCurrentGalleryIndex={setCurrentGalleryIndex}
+                    setSelectedImage={setSelectedImage}
+                  />
+                ))}
              </div>
            )}
           
-          <div className="mt-8 md:mt-16 text-center pb-8 border-b border-stone-200 dark:border-stone-800">
-             <p className="text-stone-600 dark:text-stone-400 mb-6">Daha fazla referans görseli ve güncel projelerimiz için sosyal medya hesabımızı takip edebilirsiniz.</p>
+          <div className="mt-8 md:mt-16 text-center pb-8 border-b border-stone-200">
+             <p className="text-stone-600 mb-6">Daha fazla referans görseli ve güncel projelerimiz için sosyal medya hesabımızı takip edebilirsiniz.</p>
              <a
                href="https://www.instagram.com/ilen.designn/"
                target="_blank"
                rel="noopener noreferrer"
-               className="inline-flex items-center gap-2 text-[#D4AF37] border border-[#D4AF37]/30 px-8 py-3.5 rounded-full hover:bg-[#D4AF37] hover:text-white dark:hover:text-stone-900 transition-all font-semibold uppercase tracking-wider text-sm shadow-lg shadow-[#D4AF37]/10"
+               className="inline-flex items-center gap-2 text-[#D4AF37] border border-[#D4AF37]/30 px-8 py-3.5 rounded-full hover:bg-[#D4AF37] hover:text-white transition-all font-semibold uppercase tracking-wider text-sm shadow-lg shadow-[#D4AF37]/10"
              >
                <Instagram className="w-5 h-5" /> Instagram'da İncele
              </a>

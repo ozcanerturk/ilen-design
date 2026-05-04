@@ -1,8 +1,8 @@
 import {StrictMode} from 'react';
 import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import './index.css';
-import { ThemeProvider } from './contexts/ThemeContext';
 import { warmHomepageSnapshot } from './services/homepageSnapshot';
 
 const CHUNK_RECOVERY_KEY = 'ilen:chunk-recovery';
@@ -45,8 +45,8 @@ if (initialPath === '/') {
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <ThemeProvider>
+    <ErrorBoundary>
       <App />
-    </ThemeProvider>
+    </ErrorBoundary>
   </StrictMode>,
 );

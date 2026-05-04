@@ -1,6 +1,7 @@
 import {
   collection,
   doc,
+  documentId,
   getDoc,
   getDocs,
   limit,
@@ -35,7 +36,6 @@ const sortByOrder = (products: Product[]) => {
   );
 };
 
-const isBestSellerCategory = (category?: string) => /satan/i.test(category || '');
 const isDiscountedCategory = (category?: string) => /ndirim/i.test(category || '');
 
 const isDiscountedProduct = (product: Product) => {
@@ -51,6 +51,7 @@ let activeProductsCache: Product[] | null = null;
 let homeProductsCache: HomeProducts | null = null;
 const ACTIVE_PRODUCTS_PREVIEW_LIMIT = 80;
 const SEARCH_FALLBACK_LIMIT = 72;
+const FIRESTORE_IN_QUERY_LIMIT = 10;
 
 export interface ProductPageOptions {
   pageSize?: number;
@@ -75,6 +76,14 @@ const readProducts = async (constraints: QueryConstraint[]): Promise<Product[]> 
   await ensureAppCheck();
   const snapshot = await getDocs(query(collection(dbLite, 'products'), ...constraints));
   return snapshot.docs.map((d) => ({ ...(d.data() as Product), id: d.id }));
+};
+
+const chunkIds = (ids: string[], chunkSize = FIRESTORE_IN_QUERY_LIMIT) => {
+  const chunks: string[][] = [];
+  for (let index = 0; index < ids.length; index += chunkSize) {
+    chunks.push(ids.slice(index, index + chunkSize));
+  }
+  return chunks;
 };
 
 export const fetchActiveProducts = async (forceRefresh = false): Promise<Product[]> => {
@@ -160,15 +169,25 @@ export const fetchActiveProductsByIds = async (ids: string[]): Promise<Product[]
 
   await ensureAppCheck();
 
-  const products = await Promise.all(uniqueIds.map(async (id) => {
-    const snapshot = await getDoc(doc(dbLite, 'products', id));
-    if (!snapshot.exists()) return null;
+  const snapshots = await Promise.all(
+    chunkIds(uniqueIds).map((idBatch) =>
+      getDocs(query(collection(dbLite, 'products'), where(documentId(), 'in', idBatch)))
+    )
+  );
 
-    const product = { ...(snapshot.data() as Product), id: snapshot.id };
-    return product.isActive === true ? product : null;
-  }));
+  const productsById = new Map<string, Product>();
+  snapshots.forEach((snapshot) => {
+    snapshot.docs.forEach((productDoc) => {
+      const product = { ...(productDoc.data() as Product), id: productDoc.id };
+      if (product.isActive === true) {
+        productsById.set(product.id, product);
+      }
+    });
+  });
 
-  return products.filter((product): product is Product => product !== null);
+  return uniqueIds
+    .map((id) => productsById.get(id))
+    .filter((product): product is Product => product !== undefined);
 };
 
 export const fetchSimilarProducts = async (
@@ -202,7 +221,6 @@ export const fetchHomeProducts = async (forceRefresh = false): Promise<HomeProdu
         bestSellers: cachedSnapshot?.homeProducts?.bestSellers || [],
         newArrivals: cachedSnapshot?.homeProducts?.newArrivals || [],
       };
-      void fetchFirestoreHomepageSnapshot(true);
       return homeProductsCache;
     }
 
@@ -213,7 +231,6 @@ export const fetchHomeProducts = async (forceRefresh = false): Promise<HomeProdu
         bestSellers: publicSnapshot?.homeProducts?.bestSellers || [],
         newArrivals: publicSnapshot?.homeProducts?.newArrivals || [],
       };
-      void fetchFirestoreHomepageSnapshot(true);
       return homeProductsCache;
     }
 

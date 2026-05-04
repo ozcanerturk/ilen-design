@@ -4,132 +4,227 @@ import type { ResponsiveImageVariant, VariantConfig } from './imageVariants';
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_SOURCE_IMAGE_SIZE_MB = 25;
 const MAX_UPLOAD_IMAGE_SIZE_MB = 5;
+const UPLOAD_TIMEOUT_MS = 30_000;
 
-export const compressImage = (
-  file: File,
-  quality = 0.85,
-  maxDimension = 2048
-): Promise<File> => {
+type LoadedImage = {
+  image: HTMLImageElement;
+  width: number;
+  height: number;
+  cleanup: () => void;
+};
+
+type PreparedImage = {
+  file: File;
+  source: CanvasImageSource;
+  width: number;
+  height: number;
+  cleanup: () => void;
+};
+
+const canEncodeWebp = () => {
+  const testCanvas = document.createElement('canvas');
+  testCanvas.width = 1;
+  testCanvas.height = 1;
+  return testCanvas.toDataURL('image/webp').startsWith('data:image/webp');
+};
+
+const getImageBaseName = (file: File) => file.name.replace(/\.[^/.]+$/, '') || 'image';
+
+const loadImage = (file: File): Promise<LoadedImage | null> => {
   return new Promise((resolve) => {
-    const testCanvas = document.createElement('canvas');
-    testCanvas.width = 1;
-    testCanvas.height = 1;
-
-    if (!testCanvas.toDataURL('image/webp').startsWith('data:image/webp')) {
-      resolve(file);
-      return;
-    }
-
     const img = new Image();
     const objectUrl = URL.createObjectURL(file);
 
+    const cleanup = () => {
+      img.onload = null;
+      img.onerror = null;
+      img.removeAttribute('src');
+    };
+
     img.onload = () => {
       URL.revokeObjectURL(objectUrl);
-
-      let { width, height } = img;
-      if (width > maxDimension || height > maxDimension) {
-        if (width > height) {
-          height = Math.round((height * maxDimension) / width);
-          width = maxDimension;
-        } else {
-          width = Math.round((width * maxDimension) / height);
-          height = maxDimension;
-        }
-      }
-
-      const canvas = document.createElement('canvas');
-      canvas.width = width;
-      canvas.height = height;
-
-      const ctx = canvas.getContext('2d');
-      if (!ctx) {
-        resolve(file);
-        return;
-      }
-
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, width, height);
-      ctx.drawImage(img, 0, 0, width, height);
-
-      canvas.toBlob(
-        (blob) => {
-          if (!blob) {
-            resolve(file);
-            return;
-          }
-
-          const baseName = file.name.replace(/\.[^/.]+$/, '') || 'image';
-          const compressed = new File([blob], `${baseName}.webp`, { type: 'image/webp' });
-
-          resolve(blob.size > file.size * 3 ? file : compressed);
-        },
-        'image/webp',
-        quality
-      );
+      resolve({
+        image: img,
+        width: img.width,
+        height: img.height,
+        cleanup,
+      });
     };
 
     img.onerror = () => {
       URL.revokeObjectURL(objectUrl);
-      resolve(file);
+      cleanup();
+      resolve(null);
     };
 
     img.src = objectUrl;
   });
 };
 
-const resizeImage = (
+const canvasToWebpFile = (canvas: HTMLCanvasElement, fileName: string, quality: number): Promise<File | null> => {
+  return new Promise((resolve) => {
+    canvas.toBlob(
+      (blob) => {
+        resolve(blob ? new File([blob], fileName, { type: 'image/webp' }) : null);
+      },
+      'image/webp',
+      quality
+    );
+  });
+};
+
+const createUploadTimeoutSignal = () => {
+  if (typeof AbortSignal.timeout === 'function') {
+    return {
+      signal: AbortSignal.timeout(UPLOAD_TIMEOUT_MS),
+      cleanup: () => {},
+    };
+  }
+
+  const controller = new AbortController();
+  const timeoutId = window.setTimeout(() => {
+    controller.abort();
+  }, UPLOAD_TIMEOUT_MS);
+
+  return {
+    signal: controller.signal,
+    cleanup: () => window.clearTimeout(timeoutId),
+  };
+};
+
+const isUploadTimeoutError = (error: unknown) =>
+  error instanceof DOMException && (error.name === 'AbortError' || error.name === 'TimeoutError');
+
+const prepareCompressedImage = async (
   file: File,
+  quality = 0.85,
+  maxDimension = 2048
+): Promise<PreparedImage> => {
+  const loaded = await loadImage(file);
+  if (!loaded) {
+    return {
+      file,
+      source: document.createElement('canvas'),
+      width: 0,
+      height: 0,
+      cleanup: () => {},
+    };
+  }
+
+  if (!canEncodeWebp()) {
+    return {
+      file,
+      source: loaded.image,
+      width: loaded.width,
+      height: loaded.height,
+      cleanup: loaded.cleanup,
+    };
+  }
+
+  let { width, height } = loaded;
+  if (width > maxDimension || height > maxDimension) {
+    if (width > height) {
+      height = Math.round((height * maxDimension) / width);
+      width = maxDimension;
+    } else {
+      width = Math.round((width * maxDimension) / height);
+      height = maxDimension;
+    }
+  }
+
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+
+  const ctx = canvas.getContext('2d');
+  if (!ctx) {
+    return {
+      file,
+      source: loaded.image,
+      width: loaded.width,
+      height: loaded.height,
+      cleanup: loaded.cleanup,
+    };
+  }
+
+  ctx.drawImage(loaded.image, 0, 0, width, height);
+
+  const compressed = await canvasToWebpFile(canvas, `${getImageBaseName(file)}.webp`, quality);
+  if (!compressed || compressed.size > file.size) {
+    canvas.width = 0;
+    canvas.height = 0;
+    return {
+      file,
+      source: loaded.image,
+      width: loaded.width,
+      height: loaded.height,
+      cleanup: loaded.cleanup,
+    };
+  }
+
+  loaded.cleanup();
+  return {
+    file: compressed,
+    source: canvas,
+    width,
+    height,
+    cleanup: () => {
+      canvas.width = 0;
+      canvas.height = 0;
+    },
+  };
+};
+
+export const compressImage = (
+  file: File,
+  quality = 0.85,
+  maxDimension = 2048
+): Promise<File> => {
+  return prepareCompressedImage(file, quality, maxDimension).then((prepared) => {
+    prepared.cleanup();
+    return prepared.file;
+  });
+};
+
+const resizePreparedImage = (
+  prepared: PreparedImage,
   width: number,
   quality = 0.82
 ): Promise<File> => {
   return new Promise((resolve) => {
-    const img = new Image();
-    const objectUrl = URL.createObjectURL(file);
+    if (prepared.width <= width || prepared.width === 0) {
+      resolve(prepared.file);
+      return;
+    }
 
-    img.onload = () => {
-      URL.revokeObjectURL(objectUrl);
+    const height = Math.round((prepared.height * width) / prepared.width);
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
 
-      if (img.width <= width) {
-        resolve(file);
-        return;
-      }
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      resolve(prepared.file);
+      return;
+    }
 
-      const height = Math.round((img.height * width) / img.width);
-      const canvas = document.createElement('canvas');
-      canvas.width = width;
-      canvas.height = height;
+    ctx.drawImage(prepared.source, 0, 0, width, height);
 
-      const ctx = canvas.getContext('2d');
-      if (!ctx) {
-        resolve(file);
-        return;
-      }
+    canvas.toBlob(
+      (blob) => {
+        canvas.width = 0;
+        canvas.height = 0;
 
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, width, height);
-      ctx.drawImage(img, 0, 0, width, height);
+        if (!blob) {
+          resolve(prepared.file);
+          return;
+        }
 
-      canvas.toBlob(
-        (blob) => {
-          if (!blob) {
-            resolve(file);
-            return;
-          }
-
-          const baseName = file.name.replace(/\.[^/.]+$/, '') || 'image';
-          resolve(new File([blob], `${baseName}-${width}w.webp`, { type: 'image/webp' }));
-        },
-        'image/webp',
-        quality
-      );
-    };
-
-    img.onerror = () => {
-      URL.revokeObjectURL(objectUrl);
-      resolve(file);
-    };
-
-    img.src = objectUrl;
+        resolve(new File([blob], `${getImageBaseName(prepared.file)}-${width}w.webp`, { type: 'image/webp' }));
+      },
+      'image/webp',
+      quality
+    );
   });
 };
 
@@ -151,11 +246,23 @@ const uploadFileToCloudflareR2 = async (file: File): Promise<string> => {
   const uploadForm = new FormData();
   uploadForm.append('image', file);
 
-  const res = await fetch(uploaderUrl, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${token}` },
-    body: uploadForm,
-  });
+  const timeout = createUploadTimeoutSignal();
+  let res: Response;
+  try {
+    res = await fetch(uploaderUrl, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+      body: uploadForm,
+      signal: timeout.signal,
+    });
+  } catch (error) {
+    if (isUploadTimeoutError(error)) {
+      throw new Error('Gorsel yukleme zaman asimina ugradi. Lutfen tekrar deneyin.', { cause: error });
+    }
+    throw error;
+  } finally {
+    timeout.cleanup();
+  }
 
   if (!res.ok) {
     const errorText = await res.text();
@@ -194,20 +301,26 @@ export const uploadResponsiveImageToCloudflareR2 = async (
     throw new Error(`Gorsel ${MAX_SOURCE_IMAGE_SIZE_MB} MB sinirini asiyor.`);
   }
 
-  const compressed = await compressImage(file, 0.84, 1600);
-  if (compressed.size > MAX_UPLOAD_IMAGE_SIZE_MB * 1024 * 1024) {
+  const prepared = await prepareCompressedImage(file, 0.84, 1600);
+  if (prepared.file.size > MAX_UPLOAD_IMAGE_SIZE_MB * 1024 * 1024) {
+    prepared.cleanup();
     throw new Error(`Sikistirilmis gorsel ${MAX_UPLOAD_IMAGE_SIZE_MB} MB sinirini asiyor.`);
   }
 
-  const variantFiles = await Promise.all(
-    variants.map(async (variant) => ({
-      width: variant.width,
-      file: await resizeImage(compressed, variant.width, variant.quality ?? 0.82),
-    }))
-  );
+  const variantFiles: Array<{ width: number; file: File }> = [];
+  try {
+    for (const variant of variants) {
+      variantFiles.push({
+        width: variant.width,
+        file: await resizePreparedImage(prepared, variant.width, variant.quality ?? 0.82),
+      });
+    }
+  } finally {
+    prepared.cleanup();
+  }
 
   const [url, uploadedVariants] = await Promise.all([
-    uploadFileToCloudflareR2(compressed),
+    uploadFileToCloudflareR2(prepared.file),
     Promise.all(
       variantFiles.map(async (variant) => ({
         width: variant.width,

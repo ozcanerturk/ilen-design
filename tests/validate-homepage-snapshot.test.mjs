@@ -1,0 +1,75 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import assert from 'node:assert/strict';
+import {
+  collectLocalAssetUrls,
+  validateHomepageSnapshotAssets,
+} from '../scripts/validate-homepage-snapshot.mjs';
+
+const makeFixture = () => {
+  const rootDir = mkdtempSync(join(tmpdir(), 'ilen-snapshot-test-'));
+  mkdirSync(join(rootDir, 'public', 'homepage-assets'), { recursive: true });
+  return rootDir;
+};
+
+const cleanupFixture = (rootDir) => {
+  rmSync(rootDir, { recursive: true, force: true });
+};
+
+const test = (name, fn) => {
+  fn();
+  console.log(`[pass] ${name}`);
+};
+
+test('collectLocalAssetUrls only collects local image-like paths', () => {
+  const urls = collectLocalAssetUrls({
+    imageUrl: '/homepage-assets/hero.webp',
+    remoteUrl: 'https://cdn.example.com/hero.webp',
+    nested: [{ url: '/icons/favicon.svg?cache=1' }, { url: '/api/products' }],
+  });
+
+  assert.deepEqual(Array.from(urls).sort(), [
+    '/homepage-assets/hero.webp',
+    '/icons/favicon.svg',
+  ]);
+});
+
+test('validateHomepageSnapshotAssets reports missing local assets', () => {
+  const rootDir = makeFixture();
+
+  try {
+    writeFileSync(
+      join(rootDir, 'public', 'homepage-snapshot.json'),
+      JSON.stringify({
+        heroBanners: [{ imageUrl: '/homepage-assets/missing.webp' }],
+      }),
+    );
+
+    const result = validateHomepageSnapshotAssets({ rootDir });
+    assert.equal(result.skipped, false);
+    assert.deepEqual(result.missingAssets, ['/homepage-assets/missing.webp']);
+  } finally {
+    cleanupFixture(rootDir);
+  }
+});
+
+test('validateHomepageSnapshotAssets passes when local assets exist', () => {
+  const rootDir = makeFixture();
+
+  try {
+    writeFileSync(join(rootDir, 'public', 'homepage-assets', 'hero.webp'), 'fake-webp');
+    writeFileSync(
+      join(rootDir, 'public', 'homepage-snapshot.json'),
+      JSON.stringify({
+        heroBanners: [{ imageUrl: '/homepage-assets/hero.webp' }],
+      }),
+    );
+
+    const result = validateHomepageSnapshotAssets({ rootDir });
+    assert.equal(result.skipped, false);
+    assert.deepEqual(result.missingAssets, []);
+  } finally {
+    cleanupFixture(rootDir);
+  }
+});

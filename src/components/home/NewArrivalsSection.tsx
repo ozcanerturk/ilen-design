@@ -18,19 +18,19 @@ const NewArrivalsSection: React.FC<NewArrivalsSectionProps> = ({ products, isLoa
   if (!isLoading && newArrivals.length === 0) return null;
 
   return (
-    <section className="pt-6 pb-4 md:pt-8 md:pb-6 bg-stone-50 dark:bg-stone-900/50 overflow-hidden transition-colors duration-300">
+    <section className="py-6 md:py-8 bg-stone-50 overflow-hidden transition-colors duration-300">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col md:flex-row justify-between items-center md:items-end mb-4 md:mb-6 text-center md:text-left gap-3 md:gap-0">
           <div className="flex flex-col items-center md:items-start">
-            <div className="inline-flex h-7 items-center gap-1.5 rounded-full border border-stone-200 bg-white px-2.5 text-[10px] font-black uppercase tracking-[0.08em] text-[#0A261D] shadow-sm dark:border-stone-700 dark:bg-stone-800 dark:text-stone-100 mb-2">
+            <div className="home-section-eyebrow inline-flex h-7 items-center gap-1.5 rounded-full border border-stone-200 bg-white px-2.5 text-[10px] uppercase text-[#0A261D] shadow-sm mb-2">
               <Sparkles className="h-3.5 w-3.5 text-[#D4AF37]" />
               Yeni
             </div>
-            <h2 className="font-sans font-extrabold tracking-tight text-2xl md:text-4xl text-stone-900 dark:text-stone-100 leading-tight">Yeni Gelenler</h2>
+            <h2 className="home-section-heading text-stone-900">Yeni Gelenler</h2>
           </div>
           <Link
             to="/urunler"
-            className="flex items-center gap-1 text-sm font-semibold text-[#c09d2f] dark:text-[#D4AF37] hover:text-[#0a261d] dark:hover:text-white transition-colors"
+            className="flex items-center gap-1 text-sm font-semibold text-[#c09d2f] hover:text-[#0a261d] transition-colors"
           >
             Tüm Ürünler <ArrowRight className="w-4 h-4" />
           </Link>

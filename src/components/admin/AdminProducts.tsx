@@ -1,7 +1,15 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { db } from '../../services/firebaseDb';
-import { collection, getDocs, deleteDoc, doc, setDoc, serverTimestamp, addDoc } from 'firebase/firestore';
-import { Product } from '../../types';
+import { collection, getDoc, getDocs, deleteDoc, doc, setDoc, serverTimestamp, addDoc, writeBatch } from 'firebase/firestore';
+import type {
+  Product,
+  ProductCategory,
+  ProductCustomBadge,
+  ProductCustomBadgeCardPlacement,
+  ProductCustomBadgeDetailPlacement,
+  ProductSystemBadgeKey,
+  ProductSystemBadgeSettings,
+} from '../../types';
 import { Trash2, Edit2, Plus, Image as ImageIcon, X, ArrowUp, ArrowDown, CheckCircle, ChevronDown, ChevronUp, TrendingDown, Clock, Percent, Sparkles } from 'lucide-react';
 import { uploadResponsiveImageToCloudflareR2, uploadToCloudflareR2 } from '../../utils/imageUpload';
 import { PRODUCT_VARIANTS, type ResponsiveImageVariant } from '../../utils/imageVariants';
@@ -9,6 +17,17 @@ import { buildProductSearchTerms } from '../../utils/productSearch';
 import { SITE_URL, getProductPath, slugifySeo, truncateSeoDescription } from '../../utils/seo';
 import { writeHomepageProductSnapshot } from '../../services/homepageSnapshotAdmin';
 import { requestSeoDeploy } from '../../services/seoDeploy';
+import { invalidateCategoryCache } from '../../services/categoryCache';
+import {
+  getCustomProductBadgeStyle,
+  getCustomProductBadgeText,
+  getProductSystemBadgeSettings,
+  getProductSystemBadgeStyle,
+  getProductSystemBadgeText,
+  getVisibleCustomProductBadges,
+  normalizeSystemBadgeSettings,
+  normalizeProductBadgeFontWeight,
+} from '../../utils/productCustomBadges';
 
 interface AdminProductsProps {
   openSections: { [key: string]: boolean };
@@ -17,6 +36,9 @@ interface AdminProductsProps {
 
 type FormTab = 'temel' | 'gorsel' | 'etiket' | 'seo';
 type CardBadgeVisibility = NonNullable<Product['cardBadgeVisibility']>;
+type SystemBadgeSettings = NonNullable<Product['systemBadgeSettings']>;
+type BadgeVisibilityTarget = 'card' | 'detail';
+type ProductBadgeFormFlag = 'isPriceDropped' | 'isNewArrival' | 'isBestSeller' | 'isLowStock';
 
 const DEFAULT_CARD_BADGE_VISIBILITY: CardBadgeVisibility = {
   discount: true,
@@ -24,6 +46,93 @@ const DEFAULT_CARD_BADGE_VISIBILITY: CardBadgeVisibility = {
   newArrival: true,
   bestSeller: true,
   lowStock: true,
+};
+
+const DEFAULT_SYSTEM_BADGE_SETTINGS = normalizeSystemBadgeSettings();
+
+const SYSTEM_BADGE_FORM_FLAGS: Partial<Record<ProductSystemBadgeKey, ProductBadgeFormFlag>> = {
+  priceDropped: 'isPriceDropped',
+  newArrival: 'isNewArrival',
+  bestSeller: 'isBestSeller',
+  lowStock: 'isLowStock',
+};
+
+const createCustomBadgeId = () => `custom-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+
+const createCustomBadge = (overrides: Partial<ProductCustomBadge> = {}): ProductCustomBadge => ({
+  id: overrides.id || createCustomBadgeId(),
+  label: 'Yeni Rozet',
+  shortLabel: '',
+  cardPlacement: 'hidden',
+  detailPlacement: 'hidden',
+  bgColor: '#0A261D',
+  textColor: '#F6D65B',
+  borderColor: '#D4AF37',
+  fontSize: '10',
+  fontWeight: '700',
+  borderRadius: '999',
+  paddingX: '10',
+  paddingY: '4',
+  uppercase: true,
+  showDot: false,
+  ...overrides,
+});
+
+const normalizeCustomBadges = (badges: ProductCustomBadge[] = []) =>
+  badges
+    .filter((badge) => typeof badge.label === 'string' && badge.label.trim())
+    .map((badge) => createCustomBadge({
+      ...badge,
+      id: badge.id || createCustomBadgeId(),
+      label: badge.label.trim(),
+      shortLabel: badge.shortLabel?.trim() || '',
+      cardPlacement: badge.cardPlacement || 'info-under-title',
+      detailPlacement: badge.detailPlacement || 'title-under',
+      fontWeight: normalizeProductBadgeFontWeight(badge.fontWeight),
+    }));
+
+const getCustomBadgeLibraryKey = (badge: ProductCustomBadge) =>
+  badge.id || [
+    badge.label.trim().toLocaleLowerCase('tr-TR'),
+    badge.shortLabel?.trim().toLocaleLowerCase('tr-TR') || '',
+    badge.bgColor || '',
+    badge.textColor || '',
+    badge.borderColor || '',
+  ].join('|');
+
+const getCustomBadgeLibrary = (products: Product[]) => {
+  const library = new Map<string, ProductCustomBadge>();
+
+  products.forEach((product) => {
+    normalizeCustomBadges(product.customBadges || []).forEach((badge) => {
+      const key = getCustomBadgeLibraryKey(badge);
+      if (!library.has(key)) {
+        library.set(key, badge);
+      }
+    });
+  });
+
+  return Array.from(library.values()).sort((a, b) => a.label.localeCompare(b.label, 'tr-TR'));
+};
+
+const getManagedBadgeOptions = (
+  currentBadges: ProductCustomBadge[],
+  libraryBadges: ProductCustomBadge[]
+) => {
+  const options = new Map<string, { badge: ProductCustomBadge; isAttached: boolean }>();
+
+  currentBadges.forEach((badge) => {
+    options.set(getCustomBadgeLibraryKey(badge), { badge, isAttached: true });
+  });
+
+  libraryBadges.forEach((badge) => {
+    const key = getCustomBadgeLibraryKey(badge);
+    if (!options.has(key)) {
+      options.set(key, { badge, isAttached: false });
+    }
+  });
+
+  return Array.from(options.values());
 };
 
 const normalizeProductSlug = (value: string, fallback: string) =>
@@ -41,65 +150,89 @@ const buildFormProductPath = (product: { id: string; name: string; seoSlug?: str
 const getSeoDescriptionPreview = (description?: string, fallback?: string) =>
   description || truncateSeoDescription(fallback || '');
 
+const normalizeCategoryNameForCompare = (value: string) =>
+  value.trim().toLocaleLowerCase('tr-TR');
+
+const getNextCategoryOrder = (items: ProductCategory[]) =>
+  items.reduce((maxOrder, category) => (
+    typeof category.order === 'number' && Number.isFinite(category.order)
+      ? Math.max(maxOrder, category.order)
+      : maxOrder
+  ), -1) + 1;
+
+const createLocalTimestampLike = (): NonNullable<Product['createdAt']> => ({
+  seconds: Math.floor(Date.now() / 1000),
+  nanoseconds: 0,
+});
+
+const toLocalProductData = (data: Record<string, unknown>) => {
+  const localData = { ...data };
+  delete localData.createdAt;
+  delete localData.updatedAt;
+  return localData;
+};
+
+const uploadGalleryFilesWithLimit = async (files: File[], concurrency = 2) => {
+  const results = new Array<string>(files.length);
+  let nextIndex = 0;
+
+  const workers = Array.from({ length: Math.min(concurrency, files.length) }, async () => {
+    while (nextIndex < files.length) {
+      const currentIndex = nextIndex;
+      nextIndex += 1;
+      results[currentIndex] = await uploadToCloudflareR2(files[currentIndex], { variants: PRODUCT_VARIANTS });
+    }
+  });
+
+  await Promise.all(workers);
+  return results;
+};
+
 const CARD_BADGE_VISIBILITY_OPTIONS: {
-  key: keyof CardBadgeVisibility;
+  key: ProductSystemBadgeKey;
   label: string;
   sub: string;
-  chipClassName: string;
   icon: React.ComponentType<{ className?: string }>;
-  showIcon?: boolean;
 }[] = [
   {
     key: 'discount',
     label: 'İndirim',
-    sub: 'İndirim yüzdesi rozetini ürün kartında göster',
+    sub: 'İndirim yüzdesi rozeti',
     icon: Percent,
-    showIcon: false,
-    chipClassName: 'bg-[#FFF4C2] text-[#6B4E00] border-[#D4AF37]/35',
   },
   {
     key: 'priceDropped',
     label: 'Fiyat Düştü',
-    sub: 'Fiyat düştü rozetini ürün kartında göster',
+    sub: 'Fiyat düştü rozeti',
     icon: TrendingDown,
-    chipClassName: 'bg-emerald-50 text-emerald-700 border-emerald-100',
   },
   {
     key: 'newArrival',
     label: 'Yeni',
-    sub: 'Yeni ürün rozetini ürün kartında göster',
+    sub: 'Yeni ürün rozeti',
     icon: Sparkles,
-    chipClassName: 'bg-stone-50 text-stone-600 border-stone-200 [&_svg]:text-[#D4AF37]',
   },
   {
     key: 'bestSeller',
     label: 'Popüler',
-    sub: 'Popüler/çok satan rozetini ürün kartında göster',
+    sub: 'Popüler/çok satan rozeti',
     icon: CheckCircle,
-    showIcon: false,
-    chipClassName: 'bg-[#FFF8E1] text-[#0A261D] border-[#D4AF37]/35',
   },
   {
     key: 'lowStock',
     label: 'Az Kaldı',
-    sub: 'Düşük stok rozetini ürün kartında göster',
+    sub: 'Düşük stok rozeti',
     icon: Clock,
-    chipClassName: 'bg-red-50 text-red-600 border-red-100',
   },
 ];
 
 type AdminProductBadge = {
-  key: keyof CardBadgeVisibility;
+  key: ProductSystemBadgeKey;
   label: string;
-  imageLabel?: string;
+  shortLabel?: string;
   icon: React.ComponentType<{ className?: string }>;
-  showIcon?: boolean;
-  imageClassName: string;
-  chipClassName: string;
+  settings: ProductSystemBadgeSettings;
 };
-
-const isProductBadgeVisible = (product: Pick<Product, 'cardBadgeVisibility'>, key: keyof CardBadgeVisibility) =>
-  product.cardBadgeVisibility?.[key] !== false;
 
 const getDiscountValue = (product: Pick<Product, 'discount' | 'oldPrice' | 'price'>) => {
   if (product.discount) {
@@ -112,47 +245,42 @@ const getDiscountValue = (product: Pick<Product, 'discount' | 'oldPrice' | 'pric
 };
 
 const getAdminProductBadges = (
-  product: Pick<Product, 'discount' | 'oldPrice' | 'price' | 'isPriceDropped' | 'isNewArrival' | 'isBestSeller' | 'isLowStock' | 'cardBadgeVisibility'>
+  product: Pick<Product, 'discount' | 'oldPrice' | 'price' | 'isPriceDropped' | 'isNewArrival' | 'isBestSeller' | 'isLowStock' | 'cardBadgeVisibility' | 'systemBadgeSettings'>
 ) => {
   const discountValue = getDiscountValue(product);
   return [
-    discountValue && isProductBadgeVisible(product, 'discount') && {
+    discountValue && {
       key: 'discount',
       label: `%${discountValue} İndirim`,
-      imageLabel: `%${discountValue} İNDİRİM`,
+      shortLabel: `%${discountValue}`,
       icon: Percent,
-      showIcon: false,
-      imageClassName: 'bg-gradient-to-r from-[#F6D65B] via-[#D4AF37] to-[#B88A1B] text-[#0A261D] border-[#FFE28A]/80 shadow-[#D4AF37]/30',
-      chipClassName: 'bg-[#FFF4C2] text-[#6B4E00] border-[#D4AF37]/35',
+      settings: getProductSystemBadgeSettings(product, 'discount'),
     },
-    product.isPriceDropped && isProductBadgeVisible(product, 'priceDropped') && {
+    product.isPriceDropped && {
       key: 'priceDropped',
-      label: 'Düştü',
+      label: 'Fiyat Düştü',
+      shortLabel: 'Düştü',
       icon: TrendingDown,
-      imageClassName: 'bg-emerald-950/90 text-emerald-50 border-emerald-700/50 shadow-emerald-950/20',
-      chipClassName: 'bg-emerald-50 text-emerald-700 border-emerald-100',
+      settings: getProductSystemBadgeSettings(product, 'priceDropped'),
     },
-    product.isNewArrival && isProductBadgeVisible(product, 'newArrival') && {
+    product.isNewArrival && {
       key: 'newArrival',
       label: 'Yeni',
       icon: Sparkles,
-      imageClassName: 'bg-white/90 text-[#0A261D] border-white/80 shadow-black/10 [&_svg]:text-[#D4AF37]',
-      chipClassName: 'bg-stone-50 text-stone-600 border-stone-200 [&_svg]:text-[#D4AF37]',
+      settings: getProductSystemBadgeSettings(product, 'newArrival'),
     },
-    product.isBestSeller && isProductBadgeVisible(product, 'bestSeller') && {
+    product.isBestSeller && {
       key: 'bestSeller',
       label: 'Popüler',
       icon: CheckCircle,
-      showIcon: false,
-      imageClassName: 'bg-[#FFF8E1]/95 text-[#0A261D] border-[#D4AF37]/45 shadow-[#D4AF37]/15',
-      chipClassName: 'bg-[#FFF8E1] text-[#0A261D] border-[#D4AF37]/35',
+      settings: getProductSystemBadgeSettings(product, 'bestSeller'),
     },
-    product.isLowStock && isProductBadgeVisible(product, 'lowStock') && {
+    product.isLowStock && {
       key: 'lowStock',
       label: 'Az Kaldı',
+      shortLabel: 'Az',
       icon: Clock,
-      imageClassName: 'bg-red-600/90 text-white border-red-300/40 shadow-red-900/20',
-      chipClassName: 'bg-red-50 text-red-600 border-red-100',
+      settings: getProductSystemBadgeSettings(product, 'lowStock'),
     },
   ].filter(Boolean) as AdminProductBadge[];
 };
@@ -189,13 +317,16 @@ export default function AdminProducts({
     const updatedList = newList.map((b, i) => ({ ...b, order: i }));
     setCategories(updatedList);
     try {
-      for (let i = 0; i < updatedList.length; i++) {
-        await setDoc(doc(db, 'categories', updatedList[i].id), { order: i }, { merge: true });
-      }
+      const batch = writeBatch(db);
+      updatedList.forEach((category, index) => {
+        batch.set(doc(db, 'categories', category.id), { order: index }, { merge: true });
+      });
+      await batch.commit();
+      invalidateCategoryCache();
     } catch (err: any) { alert('Sıralama güncellenemedi: ' + err.message); }
   };
   const [products, setProducts] = useState<Product[]>([]);
-  const [categories, setCategories] = useState<{ id: string, name: string, order: number }[]>([]);
+  const [categories, setCategories] = useState<ProductCategory[]>([]);
   const [isEditing, setIsEditing] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [isSeoDeploying, setIsSeoDeploying] = useState(false);
@@ -203,6 +334,7 @@ export default function AdminProducts({
   const [adminFilter, setAdminFilter] = useState('');
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [galleryFiles, setGalleryFiles] = useState<File[]>([]);
+  const [imagePreviewUrl, setImagePreviewUrl] = useState('');
   const [newCategoryName, setNewCategoryName] = useState('');
   const [formTab, setFormTab] = useState<FormTab>('temel');
   const [formData, setFormData] = useState<{
@@ -212,6 +344,8 @@ export default function AdminProducts({
     dimensions?: { width?: string, depth?: string, height?: string };
     isLowStock?: boolean; isActive?: boolean; isPriceDropped?: boolean;
     cardBadgeVisibility: CardBadgeVisibility;
+    systemBadgeSettings: SystemBadgeSettings;
+    customBadges: ProductCustomBadge[];
     youtubePosition?: 'gallery' | 'description'; order?: number;
   }>({
     id: '', name: '', description: '', price: 0, oldPrice: 0, discount: '', imageUrl: '', imageVariants: [],
@@ -219,10 +353,29 @@ export default function AdminProducts({
     seoTitle: '', seoDescription: '', seoSlug: '', seoImageAlt: '', seoKeywords: '', seoNoIndex: false, sku: '', brand: 'ilen Design', isAvailable: true, dimensions: { width: '', depth: '', height: '' },
     isLowStock: false, isActive: true, isPriceDropped: false,
     cardBadgeVisibility: DEFAULT_CARD_BADGE_VISIBILITY,
+    systemBadgeSettings: DEFAULT_SYSTEM_BADGE_SETTINGS,
+    customBadges: [],
     youtubePosition: 'description', order: 9999
   });
+  const [globalSystemBadgeSettings, setGlobalSystemBadgeSettings] = useState<SystemBadgeSettings>(DEFAULT_SYSTEM_BADGE_SETTINGS);
+  const [globalCustomBadges, setGlobalCustomBadges] = useState<ProductCustomBadge[]>([]);
+  const customBadgeLibrary = React.useMemo(
+    () => getCustomBadgeLibrary([
+      ...products,
+      {
+        id: '__global_badges__',
+        name: 'Global rozetler',
+        description: '',
+        price: 1,
+        imageUrl: '',
+        category: '',
+        customBadges: globalCustomBadges,
+      } as Product,
+    ]),
+    [products, globalCustomBadges]
+  );
 
-  const loadProducts = async () => {
+  const loadProducts = React.useCallback(async () => {
     try {
       const querySnapshot = await getDocs(collection(db, 'products'));
       const prods: Product[] = [];
@@ -235,12 +388,12 @@ export default function AdminProducts({
       console.error(err);
       return [];
     }
-  };
+  }, []);
 
-  const loadCategories = async () => {
+  const loadCategories = React.useCallback(async () => {
     try {
       const querySnapshot = await getDocs(collection(db, 'categories'));
-      const cats: { id: string, name: string, order: number }[] = [];
+      const cats: ProductCategory[] = [];
       querySnapshot.forEach((docSnap) => {
         const d = docSnap.data();
         cats.push({ id: docSnap.id, name: d.name, order: typeof d.order === 'number' ? d.order : 9999 });
@@ -250,14 +403,35 @@ export default function AdminProducts({
     } catch (err: any) {
       console.error(err);
     }
-  };
+  }, []);
+
+  const loadProductBadgeSettings = React.useCallback(async () => {
+    try {
+      const snapshot = await getDoc(doc(db, 'settings', 'productBadges'));
+      const data = snapshot.exists() ? snapshot.data() : {};
+      const nextSystemSettings = normalizeSystemBadgeSettings((data as any).systemBadgeSettings);
+      const nextCustomBadges = normalizeCustomBadges((data as any).customBadges || []);
+
+      setGlobalSystemBadgeSettings(nextSystemSettings);
+      setGlobalCustomBadges(nextCustomBadges);
+      setFormData(prev => {
+        if (prev.id) return prev;
+        return {
+          ...prev,
+          systemBadgeSettings: nextSystemSettings,
+        };
+      });
+    } catch (err) {
+      console.error('Rozet ayarlari yuklenemedi:', err);
+    }
+  }, []);
 
   const triggerSeoDeployAfterProductChange = async (source: string, reason: string) => {
     setIsSeoDeploying(true);
     setSeoDeployMessage('SEO yayını hazırlanıyor...');
 
     try {
-      const result = await requestSeoDeploy({ source, reason });
+      const result = await requestSeoDeploy({ source, reason, skipOnLocalhost: true });
       if (result.triggered) {
         setSeoDeployMessage('SEO yayını tetiklendi. Sitemap ve ürün HTML çıktıları Cloudflare build bitince yenilenecek.');
       } else if (result.throttled) {
@@ -272,10 +446,37 @@ export default function AdminProducts({
     }
   };
 
+  const syncHomepageProductSnapshot = async (nextProducts: Product[]) => {
+    setProducts(nextProducts);
+    await writeHomepageProductSnapshot(nextProducts);
+  };
+
   useEffect(() => {
     loadProducts();
     loadCategories();
-  }, []);
+    loadProductBadgeSettings();
+  }, [loadCategories, loadProductBadgeSettings, loadProducts]);
+
+  useEffect(() => {
+    const handleProductBadgesUpdated = () => {
+      loadProductBadgeSettings();
+      loadProducts();
+    };
+
+    window.addEventListener('productBadgesUpdated', handleProductBadgesUpdated);
+    return () => window.removeEventListener('productBadgesUpdated', handleProductBadgesUpdated);
+  }, [loadProductBadgeSettings, loadProducts]);
+
+  useEffect(() => {
+    if (!imageFile) {
+      setImagePreviewUrl('');
+      return;
+    }
+
+    const objectUrl = URL.createObjectURL(imageFile);
+    setImagePreviewUrl(objectUrl);
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [imageFile]);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -294,15 +495,14 @@ export default function AdminProducts({
         finalImageVariants = uploadedImage.variants;
       }
 
-      let finalGalleryUrls = [...(formData.gallery || [])];
+      const finalGalleryUrls = [...(formData.gallery || [])];
       if (galleryFiles.length > 0) {
-        for (const file of galleryFiles) {
-          const gUrl = await uploadToCloudflareR2(file, { variants: PRODUCT_VARIANTS });
-          finalGalleryUrls.push(gUrl);
-        }
+        finalGalleryUrls.push(...await uploadGalleryFilesWithLimit(galleryFiles));
       }
 
       const finalSeoSlug = normalizeProductSlug(formData.seoSlug || formData.name, formData.id);
+      const selectedCategory = categories.find((category) => category.name === formData.category);
+      const categoryName = selectedCategory?.name || formData.category;
       const docRef = doc(db, 'products', formData.id);
       const docData: any = {
         id: formData.id,
@@ -314,10 +514,12 @@ export default function AdminProducts({
         imageUrl: finalImageUrl,
         imageVariants: finalImageVariants,
         gallery: finalGalleryUrls,
-        category: formData.category,
+        category: categoryName,
+        categoryId: selectedCategory?.id || null,
+        categoryName,
         searchTerms: buildProductSearchTerms({
           name: formData.name,
-          category: formData.category,
+          category: categoryName,
           description: formData.description,
           seoKeywords: formData.seoKeywords,
         }),
@@ -342,6 +544,8 @@ export default function AdminProducts({
           ...DEFAULT_CARD_BADGE_VISIBILITY,
           ...(formData.cardBadgeVisibility || {}),
         },
+        systemBadgeSettings: normalizeSystemBadgeSettings(formData.systemBadgeSettings),
+        customBadges: normalizeCustomBadges(formData.customBadges),
         order: typeof formData.order === 'number' ? formData.order : 9999,
         updatedAt: serverTimestamp()
       };
@@ -351,6 +555,20 @@ export default function AdminProducts({
       }
 
       await setDoc(docRef, docData, { merge: true });
+
+      const existingProduct = products.find((product) => product.id === formData.id);
+      const localDocData = toLocalProductData(docData);
+      const savedProduct = {
+        ...(existingProduct || {}),
+        ...localDocData,
+        oldPrice: docData.oldPrice ?? undefined,
+        discount: docData.discount ?? undefined,
+        createdAt: existingProduct?.createdAt || createLocalTimestampLike(),
+      } as Product;
+
+      const nextProducts = products.some((product) => product.id === savedProduct.id)
+        ? products.map((product) => (product.id === savedProduct.id ? savedProduct : product))
+        : [...products, savedProduct];
 
       setImageFile(null);
       setGalleryFiles([]);
@@ -364,6 +582,8 @@ export default function AdminProducts({
           dimensions: { width: '', depth: '', height: '' },
           isLowStock: false, isActive: true, isPriceDropped: false,
           cardBadgeVisibility: DEFAULT_CARD_BADGE_VISIBILITY,
+          systemBadgeSettings: globalSystemBadgeSettings,
+          customBadges: [],
           youtubePosition: 'description', order: 9999
         });
       } else {
@@ -374,8 +594,7 @@ export default function AdminProducts({
           gallery: finalGalleryUrls
         }));
       }
-      const latestProducts = await loadProducts();
-      await writeHomepageProductSnapshot(latestProducts);
+      await syncHomepageProductSnapshot(nextProducts);
       void triggerSeoDeployAfterProductChange(
         isEditing ? 'admin:product-updated' : 'admin:product-created',
         `${formData.id} urunu kaydedildi`
@@ -391,8 +610,8 @@ export default function AdminProducts({
     if (confirm("Bu ürünü silmek istediğinize emin misiniz?")) {
       try {
         await deleteDoc(doc(db, 'products', id));
-        const latestProducts = await loadProducts();
-        await writeHomepageProductSnapshot(latestProducts);
+        const nextProducts = products.filter((product) => product.id !== id);
+        await syncHomepageProductSnapshot(nextProducts);
         void triggerSeoDeployAfterProductChange('admin:product-deleted', `${id} urunu silindi`);
       } catch (err: any) {
         alert("Silinemedi: " + err.message);
@@ -411,33 +630,36 @@ export default function AdminProducts({
       imageUrl: p.imageUrl,
       imageVariants: p.imageVariants || [],
       gallery: p.gallery || [],
-      category: p.category,
+      category: p.categoryName || p.category,
       isBestSeller: p.isBestSeller || false,
       isNewArrival: p.isNewArrival || false,
       youtubeUrl: p.youtubeUrl || "",
-      seoTitle: (p as any).seoTitle || "",
-      seoDescription: (p as any).seoDescription || "",
-      seoSlug: (p as any).seoSlug || "",
-      seoImageAlt: (p as any).seoImageAlt || "",
-      seoKeywords: (p as any).seoKeywords || "",
-      seoNoIndex: (p as any).seoNoIndex || false,
-      sku: (p as any).sku || p.id,
-      brand: (p as any).brand || "ilen Design",
-      isAvailable: (p as any).isAvailable !== false,
-      dimensions: (p as any).dimensions || { width: "", depth: "", height: "" },
-      isLowStock: (p as any).isLowStock || false,
+      seoTitle: p.seoTitle || "",
+      seoDescription: p.seoDescription || "",
+      seoSlug: p.seoSlug || "",
+      seoImageAlt: p.seoImageAlt || "",
+      seoKeywords: p.seoKeywords || "",
+      seoNoIndex: p.seoNoIndex || false,
+      sku: p.sku || p.id,
+      brand: p.brand || "ilen Design",
+      isAvailable: p.isAvailable !== false,
+      dimensions: p.dimensions || { width: "", depth: "", height: "" },
+      isLowStock: p.isLowStock || false,
       isActive: p.isActive !== false,
-      isPriceDropped: (p as any).isPriceDropped || false,
+      isPriceDropped: p.isPriceDropped || false,
       cardBadgeVisibility: {
         ...DEFAULT_CARD_BADGE_VISIBILITY,
-        ...((p as any).cardBadgeVisibility || {}),
+        ...(p.cardBadgeVisibility || {}),
       },
-      youtubePosition: (p as any).youtubePosition || 'description',
-      order: typeof (p as any).order === 'number' ? (p as any).order : 9999,
+      systemBadgeSettings: normalizeSystemBadgeSettings(p.systemBadgeSettings || globalSystemBadgeSettings),
+      customBadges: normalizeCustomBadges(p.customBadges || []),
+      youtubePosition: p.youtubePosition || 'description',
+      order: typeof p.order === 'number' ? p.order : 9999,
     });
     setIsEditing(true);
     setImageFile(null);
     setGalleryFiles([]);
+    setFormTab('temel');
   };
 
   const removeGalleryImage = (idx: number) => {
@@ -453,17 +675,19 @@ export default function AdminProducts({
     delete copyableProduct.createdAt;
     delete copyableProduct.updatedAt;
 
-    const newData = {
-      ...copyableProduct,
-      id: newId,
-      name: copiedName,
-      isActive: false,
-      searchTerms: buildProductSearchTerms({
+      const newData = {
+        ...copyableProduct,
+        id: newId,
         name: copiedName,
-        category: p.category,
-        description: p.description,
-        seoKeywords: p.seoKeywords,
-      }),
+        isActive: false,
+        categoryId: p.categoryId || null,
+        categoryName: p.categoryName || p.category,
+        searchTerms: buildProductSearchTerms({
+          name: copiedName,
+          category: p.categoryName || p.category,
+          description: p.description,
+          seoKeywords: p.seoKeywords,
+        }),
       seoSlug: `${normalizeProductSlug(p.seoSlug || copiedName, newId)}-kopya`,
       sku: `${p.sku || p.id}-copy`,
       createdAt: serverTimestamp(),
@@ -471,8 +695,13 @@ export default function AdminProducts({
     };
     try {
       await setDoc(doc(db, 'products', newId), newData);
-      const latestProducts = await loadProducts();
-      await writeHomepageProductSnapshot(latestProducts);
+      const localProductData = toLocalProductData(newData);
+      const duplicatedProduct = {
+        ...localProductData,
+        createdAt: createLocalTimestampLike(),
+      } as Product;
+      const nextProducts = [...products, duplicatedProduct];
+      await syncHomepageProductSnapshot(nextProducts);
       alert(`"${p.name}" kopyalandı. Düzenleyebilirsiniz.`);
     } catch (err: any) { alert('Kopyalanamadı: ' + err.message); }
   };
@@ -489,16 +718,127 @@ export default function AdminProducts({
       dimensions: { width: '', depth: '', height: '' },
       isLowStock: false, isActive: true, isPriceDropped: false,
       cardBadgeVisibility: DEFAULT_CARD_BADGE_VISIBILITY,
+      systemBadgeSettings: globalSystemBadgeSettings,
+      customBadges: [],
       youtubePosition: 'description', order: 9999
+    });
+  };
+
+  const getEnabledSystemBadgePlacement = (badgeKey: ProductSystemBadgeKey, target: BadgeVisibilityTarget) => {
+    const placementKey = target === 'card' ? 'cardPlacement' : 'detailPlacement';
+    const globalPlacement = globalSystemBadgeSettings[badgeKey]?.[placementKey];
+    const defaultPlacement = DEFAULT_SYSTEM_BADGE_SETTINGS[badgeKey]?.[placementKey];
+    return globalPlacement && globalPlacement !== 'hidden' ? globalPlacement : defaultPlacement;
+  };
+
+  const getEnabledCustomBadgeCardPlacement = (badge: ProductCustomBadge): ProductCustomBadgeCardPlacement =>
+    badge.cardPlacement && badge.cardPlacement !== 'hidden' ? badge.cardPlacement : 'info-under-title';
+
+  const getEnabledCustomBadgeDetailPlacement = (badge: ProductCustomBadge): ProductCustomBadgeDetailPlacement =>
+    badge.detailPlacement && badge.detailPlacement !== 'hidden' ? badge.detailPlacement : 'title-under';
+
+  const setSystemBadgeVisibility = (
+    badgeKey: ProductSystemBadgeKey,
+    target: BadgeVisibilityTarget,
+    checked: boolean
+  ) => {
+    setFormData(prev => {
+      const currentSettings = getProductSystemBadgeSettings(prev, badgeKey);
+      const nextSettings = {
+        ...currentSettings,
+        ...(target === 'card'
+          ? { cardPlacement: checked ? getEnabledSystemBadgePlacement(badgeKey, 'card') : 'hidden' }
+          : { detailPlacement: checked ? getEnabledSystemBadgePlacement(badgeKey, 'detail') : 'hidden' }),
+      };
+      const flagKey = SYSTEM_BADGE_FORM_FLAGS[badgeKey];
+      const nextFormData: typeof prev = {
+        ...prev,
+        systemBadgeSettings: {
+          ...normalizeSystemBadgeSettings(prev.systemBadgeSettings),
+          [badgeKey]: nextSettings,
+        },
+        cardBadgeVisibility: target === 'card'
+          ? {
+              ...DEFAULT_CARD_BADGE_VISIBILITY,
+              ...(prev.cardBadgeVisibility || {}),
+              [badgeKey]: checked,
+            }
+          : prev.cardBadgeVisibility,
+      };
+
+      if (flagKey) {
+        (nextFormData as any)[flagKey] = checked
+          ? true
+          : nextSettings.cardPlacement !== 'hidden' || nextSettings.detailPlacement !== 'hidden'
+            ? (prev as any)[flagKey]
+            : false;
+      }
+
+      return nextFormData;
+    });
+  };
+
+  const setManagedBadgeVisibility = (
+    sourceBadge: ProductCustomBadge,
+    target: BadgeVisibilityTarget,
+    checked: boolean
+  ) => {
+    setFormData(prev => {
+      const currentBadges = prev.customBadges || [];
+      const sourceKey = getCustomBadgeLibraryKey(sourceBadge);
+      const existingBadge = currentBadges.find((badge) => getCustomBadgeLibraryKey(badge) === sourceKey);
+      const nextCardPlacement = checked ? getEnabledCustomBadgeCardPlacement(sourceBadge) : 'hidden';
+      const nextDetailPlacement = checked ? getEnabledCustomBadgeDetailPlacement(sourceBadge) : 'hidden';
+
+      if (existingBadge) {
+        const nextBadge = createCustomBadge({
+          ...existingBadge,
+          ...sourceBadge,
+          id: existingBadge.id || sourceBadge.id,
+          cardPlacement: target === 'card' ? nextCardPlacement : existingBadge.cardPlacement || 'hidden',
+          detailPlacement: target === 'detail' ? nextDetailPlacement : existingBadge.detailPlacement || 'hidden',
+        });
+        const shouldKeepBadge = nextBadge.cardPlacement !== 'hidden' || nextBadge.detailPlacement !== 'hidden';
+
+        return {
+          ...prev,
+          customBadges: shouldKeepBadge
+            ? currentBadges.map((badge) =>
+                getCustomBadgeLibraryKey(badge) === sourceKey ? nextBadge : badge
+              )
+            : currentBadges.filter((badge) => getCustomBadgeLibraryKey(badge) !== sourceKey),
+        };
+      }
+
+      if (!checked) return prev;
+
+      return {
+        ...prev,
+        customBadges: [
+          ...currentBadges,
+          createCustomBadge({
+            ...sourceBadge,
+            cardPlacement: target === 'card' ? getEnabledCustomBadgeCardPlacement(sourceBadge) : 'hidden',
+            detailPlacement: target === 'detail' ? getEnabledCustomBadgeDetailPlacement(sourceBadge) : 'hidden',
+          }),
+        ],
+      };
     });
   };
 
   const handleAddCategory = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newCategoryName.trim()) return;
+    const categoryName = newCategoryName.trim();
+    if (!categoryName) return;
+    const normalizedCategoryName = normalizeCategoryNameForCompare(categoryName);
+    if (categories.some((category) => normalizeCategoryNameForCompare(category.name) === normalizedCategoryName)) {
+      alert('Bu kategori zaten var.');
+      return;
+    }
     try {
-      const maxOrder = categories.length > 0 ? Math.max(...categories.map(c => c.order ?? 0)) : -1;
-      await addDoc(collection(db, 'categories'), { name: newCategoryName, order: maxOrder + 1 });
+      const order = getNextCategoryOrder(categories);
+      await addDoc(collection(db, 'categories'), { name: categoryName, order });
+      invalidateCategoryCache();
       setNewCategoryName('');
       loadCategories();
     } catch (err: any) {
@@ -511,16 +851,19 @@ export default function AdminProducts({
     const swapIndex = direction === 'up' ? index - 1 : index + 1;
     try {
       const normalized = [...categories];
+      const batch = writeBatch(db);
       for (let i = 0; i < normalized.length; i++) {
         if (normalized[i].order !== i) {
-          await setDoc(doc(db, 'categories', normalized[i].id), { order: i }, { merge: true });
+          batch.set(doc(db, 'categories', normalized[i].id), { order: i }, { merge: true });
           normalized[i] = { ...normalized[i], order: i };
         }
       }
       const orderA = swapIndex;
       const orderB = index;
-      await setDoc(doc(db, 'categories', normalized[index].id), { order: orderA }, { merge: true });
-      await setDoc(doc(db, 'categories', normalized[swapIndex].id), { order: orderB }, { merge: true });
+      batch.set(doc(db, 'categories', normalized[index].id), { order: orderA }, { merge: true });
+      batch.set(doc(db, 'categories', normalized[swapIndex].id), { order: orderB }, { merge: true });
+      await batch.commit();
+      invalidateCategoryCache();
       loadCategories();
     } catch (err: any) {
       alert('Sıralama güncellenemedi: ' + err.message);
@@ -611,7 +954,7 @@ export default function AdminProducts({
                     >
                       {tab === 'temel' && 'Temel'}
                       {tab === 'gorsel' && 'Görsel'}
-                      {tab === 'etiket' && 'Etiket'}
+                      {tab === 'etiket' && 'Rozet'}
                       {tab === 'seo' && 'SEO'}
                     </button>
                   ))}
@@ -788,7 +1131,7 @@ export default function AdminProducts({
                           )}
                           {imageFile && (
                             <div className="relative mb-2 rounded-xl overflow-hidden border-2 border-green-400">
-                              <img src={URL.createObjectURL(imageFile)} onLoad={(e: React.SyntheticEvent<HTMLImageElement>) => URL.revokeObjectURL(e.currentTarget.src)} className="w-full h-40 object-cover" alt="Yeni görsel" />
+                              <img src={imagePreviewUrl} className="w-full h-40 object-cover" alt="Yeni görsel" />
                               <span className="absolute top-2 right-2 bg-green-500 text-white text-xs font-bold px-2.5 py-1 rounded-full shadow">Yeni</span>
                               <button type="button" onClick={() => setImageFile(null)} className="absolute top-2 left-2 bg-white/90 text-red-500 text-xs font-bold px-2.5 py-1 rounded-full shadow hover:bg-red-50 transition-colors">
                                 x— İptal
@@ -844,44 +1187,132 @@ export default function AdminProducts({
                       </>
                     )}
 
-                    {/* SEKMİ: ETİKET */}
+                    {/* SEKMİ: ROZET */}
                     {formTab === 'etiket' && (() => {
                       const previewBadges = getAdminProductBadges(formData);
-                      const imageBadge = previewBadges[0];
-                      const detailBadges = previewBadges.slice(1, 4);
-                      const sectionOptions = [
-                        {
-                          key: 'isBestSeller',
-                          label: 'Popüler',
-                          icon: CheckCircle,
-                          showIcon: false,
-                          chipClassName: 'bg-[#FFF8E1] text-[#0A261D] border-[#D4AF37]/35',
-                        },
-                        {
-                          key: 'isNewArrival',
-                          label: 'Yeni',
-                          icon: Sparkles,
-                          chipClassName: 'bg-stone-50 text-stone-600 border-stone-200 [&_svg]:text-[#D4AF37]',
-                        },
-                        {
-                          key: 'isPriceDropped',
-                          label: 'Fiyat Düştü',
-                          icon: TrendingDown,
-                          chipClassName: 'bg-emerald-50 text-emerald-700 border-emerald-100',
-                        },
-                        {
-                          key: 'isLowStock',
-                          label: 'Az Kaldı',
-                          icon: Clock,
-                          chipClassName: 'bg-red-50 text-red-600 border-red-100',
-                        },
-                      ];
+                      const cardImageLeftBadges = previewBadges.filter((badge) => badge.settings.cardPlacement === 'image-top-left');
+                      const cardImageRightBadges = previewBadges.filter((badge) => badge.settings.cardPlacement === 'image-top-right');
+                      const cardUnderTitleBadges = previewBadges.filter((badge) => badge.settings.cardPlacement === 'info-under-title');
+                      const cardAbovePriceBadges = previewBadges.filter((badge) => badge.settings.cardPlacement === 'info-above-price');
+                      const customBadges = getVisibleCustomProductBadges(formData.customBadges);
+                      const customCardImageLeftBadges = customBadges.filter((badge) => badge.cardPlacement === 'image-top-left');
+                      const customCardImageRightBadges = customBadges.filter((badge) => badge.cardPlacement === 'image-top-right');
+                      const customCardUnderTitleBadges = customBadges.filter((badge) => badge.cardPlacement === 'info-under-title');
+                      const customCardAbovePriceBadges = customBadges.filter((badge) => badge.cardPlacement === 'info-above-price');
+                      const managedBadgeOptions = getManagedBadgeOptions(formData.customBadges || [], customBadgeLibrary);
+                      const renderPreviewCustomBadge = (
+                        badge: ProductCustomBadge,
+                        options: { compact?: boolean; floating?: boolean } = {}
+                      ) => (
+                        <span
+                          key={badge.id}
+                          className="inline-flex max-w-full shrink-0 items-center gap-1 whitespace-nowrap border leading-none"
+                          style={getCustomProductBadgeStyle(badge, options)}
+                          title={badge.label}
+                        >
+                          {badge.showDot && (
+                            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-70" aria-hidden="true" />
+                          )}
+                          <span className="min-w-0 truncate">
+                            {getCustomProductBadgeText(badge, options.compact)}
+                          </span>
+                        </span>
+                      );
+                      const renderPreviewSystemBadge = (
+                        badge: AdminProductBadge,
+                        options: { compact?: boolean; floating?: boolean } = {}
+                      ) => {
+                        const BadgeIcon = badge.icon;
+                        return (
+                          <span
+                            key={badge.key}
+                            className="inline-flex max-w-full shrink-0 items-center gap-1 whitespace-nowrap border leading-none"
+                            style={getProductSystemBadgeStyle(badge.key, badge.settings, options)}
+                            title={getProductSystemBadgeText(badge.settings, badge.label, badge.shortLabel)}
+                          >
+                            {badge.settings.showDot && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-70" aria-hidden="true" />}
+                            {badge.settings.showIcon !== false && <BadgeIcon className="h-3 w-3 shrink-0" />}
+                            <span className="min-w-0 truncate">
+                              {getProductSystemBadgeText(badge.settings, badge.label, badge.shortLabel, options.compact)}
+                            </span>
+                          </span>
+                        );
+                      };
+                      const isSystemBadgeSelected = (badgeKey: ProductSystemBadgeKey, target: BadgeVisibilityTarget) => {
+                        const settings = getProductSystemBadgeSettings(formData, badgeKey);
+                        const flagKey = SYSTEM_BADGE_FORM_FLAGS[badgeKey];
+                        const isBadgeEnabled = flagKey ? Boolean((formData as any)[flagKey]) : true;
+                        const placement = target === 'card' ? settings.cardPlacement : settings.detailPlacement;
+                        return isBadgeEnabled && placement !== 'hidden';
+                      };
+                      const isManagedBadgeSelected = (sourceBadge: ProductCustomBadge, target: BadgeVisibilityTarget) => {
+                        const sourceKey = getCustomBadgeLibraryKey(sourceBadge);
+                        const attachedBadge = (formData.customBadges || []).find((badge) => getCustomBadgeLibraryKey(badge) === sourceKey);
+                        if (!attachedBadge) return false;
 
+                        return target === 'card'
+                          ? attachedBadge.cardPlacement !== 'hidden'
+                          : attachedBadge.detailPlacement !== 'hidden';
+                      };
+                      const renderSystemBadgeSelector = (target: BadgeVisibilityTarget) => (
+                        CARD_BADGE_VISIBILITY_OPTIONS.map((item) => {
+                          const currentSettings = getProductSystemBadgeSettings(formData, item.key);
+                          const Icon = item.icon;
+                          return (
+                            <label
+                              key={`${target}-${item.key}`}
+                              className={`flex min-h-10 max-w-full cursor-pointer items-center gap-2 rounded-xl border px-2 py-2 transition-colors ${
+                                isSystemBadgeSelected(item.key, target)
+                                  ? 'border-[#D4AF37]/45 bg-white text-stone-900'
+                                  : 'border-stone-200 bg-stone-50/80 text-stone-500'
+                              }`}
+                            >
+                              <input
+                                type="checkbox"
+                                checked={isSystemBadgeSelected(item.key, target)}
+                                onChange={e => setSystemBadgeVisibility(item.key, target, e.target.checked)}
+                                className="h-4 w-4 shrink-0 rounded accent-[#D4AF37]"
+                              />
+                              <span
+                                className="inline-flex min-w-0 max-w-full shrink items-center gap-1 whitespace-nowrap border leading-none"
+                                style={getProductSystemBadgeStyle(item.key, currentSettings, { compact: true })}
+                                title={getProductSystemBadgeText(currentSettings, item.label, undefined)}
+                              >
+                                {currentSettings.showDot && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-70" aria-hidden="true" />}
+                                {currentSettings.showIcon !== false && <Icon className="h-3 w-3 shrink-0" />}
+                                <span className="truncate">{getProductSystemBadgeText(currentSettings, item.label, undefined, true)}</span>
+                              </span>
+                            </label>
+                          );
+                        })
+                      );
+                      const renderManagedBadgeSelector = (target: BadgeVisibilityTarget) => (
+                        managedBadgeOptions.map(({ badge }) => (
+                          <label
+                            key={`${target}-${getCustomBadgeLibraryKey(badge)}`}
+                            className={`flex min-h-10 max-w-full cursor-pointer items-center gap-2 rounded-xl border px-2 py-2 transition-colors ${
+                              isManagedBadgeSelected(badge, target)
+                                ? 'border-[#D4AF37]/45 bg-white text-stone-900'
+                                : 'border-stone-200 bg-stone-50/80 text-stone-500'
+                            }`}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={isManagedBadgeSelected(badge, target)}
+                              onChange={e => setManagedBadgeVisibility(badge, target, e.target.checked)}
+                              className="h-4 w-4 shrink-0 rounded accent-[#D4AF37]"
+                            />
+                            <span className="flex min-w-0 flex-1 items-center">
+                              {renderPreviewCustomBadge(badge, { compact: true })}
+                            </span>
+                          </label>
+                        ))
+                      );
                       return (
                         <div className="space-y-4">
                           <label className="flex items-center justify-between gap-4 cursor-pointer rounded-2xl border border-emerald-100 bg-emerald-50/70 p-4 transition-colors hover:bg-emerald-50">
                             <div className="min-w-0">
-                              <p className="text-sm font-black text-emerald-900">Ürün sitede görünür</p>
+                              <p className="text-sm font-bold text-emerald-900">Ürün sitede görünür</p>
                               <p className="text-xs text-emerald-700/80 mt-0.5">Kapalıysa ürün public listelerde ve detayda pasif kabul edilir.</p>
                             </div>
                             <div className="relative shrink-0">
@@ -893,18 +1324,18 @@ export default function AdminProducts({
                           <div className="rounded-2xl border border-stone-200 bg-white p-4">
                             <div className="mb-3 flex items-center justify-between gap-3">
                               <div>
-                                <p className="text-sm font-black text-stone-900">Kart Önizlemesi</p>
-                                <p className="text-xs text-stone-500 mt-0.5">Rozetlerin ürün kartında duracağı yeni görünüm.</p>
+                                <p className="text-sm font-bold text-stone-900">Kart Önizlemesi</p>
+                                <p className="text-xs text-stone-500 mt-0.5">İndirim görsel üstünde, diğer rozetler ürün bilgisinin altında görünür.</p>
                               </div>
-                              <span className="rounded-full bg-[#0A261D]/10 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.1em] text-[#0A261D]">
+                              <span className="rounded-full bg-[#0A261D]/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-[#0A261D]">
                                 Önizleme
                               </span>
                             </div>
 
                             <div className="overflow-hidden rounded-2xl border border-stone-100 bg-white shadow-sm">
                               <div className="relative aspect-[5/4] bg-stone-100">
-                                {formData.imageUrl ? (
-                                  <img src={formData.imageUrl} alt={formData.name || 'Ürün önizleme'} className="h-full w-full object-cover" />
+                                {(imagePreviewUrl || formData.imageUrl) ? (
+                                  <img src={imagePreviewUrl || formData.imageUrl} alt={formData.name || 'Ürün önizleme'} className="h-full w-full object-cover" />
                                 ) : (
                                   <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-stone-300">
                                     <ImageIcon className="h-8 w-8" />
@@ -912,42 +1343,48 @@ export default function AdminProducts({
                                   </div>
                                 )}
                                 {imageFile && (
-                                  <span className="absolute bottom-3 left-3 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.08em] text-[#0A261D] shadow">
+                                  <span className="absolute bottom-3 left-3 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-[#0A261D] shadow">
                                     Yeni görsel seçildi
                                   </span>
                                 )}
-                                {imageBadge && (
-                                  <span className={`absolute left-3 top-3 inline-flex h-7 items-center gap-1 rounded-full border px-3 text-[11px] font-black uppercase tracking-[0.07em] shadow-md ${imageBadge.imageClassName}`}>
-                                    {imageBadge.imageLabel || imageBadge.label}
-                                  </span>
+                                {(cardImageLeftBadges.length > 0 || customCardImageLeftBadges.length > 0) && (
+                                  <div className="absolute left-3 top-3 flex max-w-[calc(100%-5rem)] flex-col items-start gap-1.5">
+                                    {cardImageLeftBadges.map((badge) => renderPreviewSystemBadge(badge, { compact: true, floating: true }))}
+                                    {customCardImageLeftBadges.map((badge) => renderPreviewCustomBadge(badge, { compact: true, floating: true }))}
+                                  </div>
+                                )}
+                                {(cardImageRightBadges.length > 0 || customCardImageRightBadges.length > 0) && (
+                                  <div className="absolute right-3 top-12 flex max-w-[calc(100%-5rem)] flex-col items-end gap-1.5">
+                                    {cardImageRightBadges.map((badge) => renderPreviewSystemBadge(badge, { compact: true, floating: true }))}
+                                    {customCardImageRightBadges.map((badge) => renderPreviewCustomBadge(badge, { compact: true, floating: true }))}
+                                  </div>
                                 )}
                               </div>
                               <div className="space-y-2.5 p-4">
                                 <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-stone-400">{formData.category || 'Kategori'}</p>
-                                <p className="text-base font-black leading-snug text-stone-950">{formData.name || 'Ürün adı'}</p>
-                                {detailBadges.length > 0 && (
+                                <p className="text-base font-bold leading-snug text-stone-950">{formData.name || 'Ürün adı'}</p>
+                                {(cardUnderTitleBadges.length > 0 || customCardUnderTitleBadges.length > 0) && (
                                   <div className="flex min-h-6 gap-1.5 overflow-x-auto pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                                    {detailBadges.map((badge) => {
-                                      const BadgeIcon = badge.icon;
-                                      return (
-                                        <span key={badge.key} className={`inline-flex h-6 shrink-0 items-center gap-1 rounded-full border px-2 text-[9px] font-black uppercase tracking-[0.06em] ${badge.chipClassName}`}>
-                                          {badge.showIcon !== false && <BadgeIcon className="h-3 w-3 shrink-0" />}
-                                          <span className="whitespace-nowrap">{badge.label}</span>
-                                        </span>
-                                      );
-                                    })}
+                                    {cardUnderTitleBadges.map((badge) => renderPreviewSystemBadge(badge, { compact: true }))}
+                                    {customCardUnderTitleBadges.map((badge) => renderPreviewCustomBadge(badge, { compact: true }))}
+                                  </div>
+                                )}
+                                {(cardAbovePriceBadges.length > 0 || customCardAbovePriceBadges.length > 0) && (
+                                  <div className="flex min-h-6 gap-1.5 overflow-x-auto pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                                    {cardAbovePriceBadges.map((badge) => renderPreviewSystemBadge(badge, { compact: true }))}
+                                    {customCardAbovePriceBadges.map((badge) => renderPreviewCustomBadge(badge, { compact: true }))}
                                   </div>
                                 )}
                                 <div className="flex items-end justify-between gap-3">
                                   <div>
-                                    <span className="text-xl font-black text-emerald-900">{Number(formData.price || 0).toLocaleString('tr-TR')}</span>
-                                    <span className="ml-1 text-[10px] font-black uppercase text-emerald-700">TL</span>
+                                    <span className="text-xl font-bold text-emerald-900">{Number(formData.price || 0).toLocaleString('tr-TR')}</span>
+                                    <span className="ml-1 text-[10px] font-bold uppercase text-emerald-700">TL</span>
                                     {formData.oldPrice > formData.price && (
                                       <span className="block text-xs font-medium text-stone-400 line-through">{Number(formData.oldPrice).toLocaleString('tr-TR')} TL</span>
                                     )}
                                   </div>
                                   {formData.oldPrice > formData.price && (
-                                    <span className="rounded-full bg-emerald-50 px-2 py-1 text-[10px] font-black text-emerald-700">
+                                    <span className="rounded-full bg-emerald-50 px-2 py-1 text-[10px] font-bold text-emerald-700">
                                       Kazanç {Math.round(((formData.oldPrice - formData.price) / formData.oldPrice) * 100)}%
                                     </span>
                                   )}
@@ -958,71 +1395,34 @@ export default function AdminProducts({
 
                           <div className="rounded-2xl border border-stone-200 bg-stone-50/70 p-4">
                             <div className="mb-3">
-                              <p className="text-sm font-black text-stone-900">Anasayfa ve rozet durumları</p>
+                              <p className="text-sm font-bold text-stone-900">Ürün kartında gözükecek rozetler</p>
                             </div>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                              {sectionOptions.map(item => {
-                                const checked = Boolean((formData as any)[item.key]);
-                                const BadgeIcon = item.icon;
-                                return (
-                                  <label key={item.key} className={`flex h-14 items-center gap-3 rounded-xl border px-3 transition-colors cursor-pointer ${checked ? 'border-[#D4AF37]/40 bg-white' : 'border-stone-200 bg-white/60'}`}>
-                                    <input
-                                      type="checkbox"
-                                      checked={checked}
-                                      onChange={e => setFormData({ ...formData, [item.key]: e.target.checked })}
-                                      className="h-4 w-4 shrink-0 rounded accent-[#D4AF37]"
-                                    />
-                                    <span className={`inline-flex h-6 min-w-0 items-center gap-1 rounded-full border px-2 text-[9px] font-black uppercase tracking-[0.06em] ${item.chipClassName}`}>
-                                      {item.showIcon !== false && <BadgeIcon className="h-3 w-3 shrink-0" />}
-                                      <span className="truncate">
-                                        {item.label}
-                                      </span>
-                                    </span>
-                                  </label>
-                                );
-                              })}
+                            <div className="flex flex-wrap content-start gap-2">
+                              {renderSystemBadgeSelector('card')}
+                              {renderManagedBadgeSelector('card')}
+                              {managedBadgeOptions.length === 0 && (
+                                <p className="w-full rounded-xl border border-dashed border-stone-200 bg-white px-3 py-4 text-center text-xs font-bold text-stone-400">
+                                  Ek rozetleri Rozet Yönetimi alanından oluşturabilirsin.
+                                </p>
+                              )}
                             </div>
                           </div>
 
                           <div className="rounded-2xl border border-stone-200 bg-white p-4">
                             <div className="mb-3">
-                              <p className="text-sm font-black text-stone-900">Ürün kartında görünecek rozetler</p>
+                              <p className="text-sm font-bold text-stone-900">Ürün detay sayfasında gözükecek rozetler</p>
                             </div>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                              {CARD_BADGE_VISIBILITY_OPTIONS.map((item) => {
-                                const isChecked = formData.cardBadgeVisibility?.[item.key] !== false;
-                                const BadgeIcon = item.icon;
-                                return (
-                                  <label
-                                    key={item.key}
-                                    className={`flex h-14 items-center gap-3 rounded-xl border px-3 cursor-pointer transition-colors ${
-                                      isChecked
-                                        ? 'border-[#D4AF37]/40 bg-stone-50 text-stone-800'
-                                        : 'border-stone-200 bg-stone-100/70 text-stone-400'
-                                    }`}
-                                  >
-                                    <input
-                                      type="checkbox"
-                                      checked={isChecked}
-                                      onChange={e => setFormData({
-                                        ...formData,
-                                        cardBadgeVisibility: {
-                                          ...DEFAULT_CARD_BADGE_VISIBILITY,
-                                          ...(formData.cardBadgeVisibility || {}),
-                                          [item.key]: e.target.checked,
-                                        },
-                                      })}
-                                      className="h-4 w-4 rounded accent-[#D4AF37] shrink-0"
-                                    />
-                                    <span className={`inline-flex h-6 min-w-0 items-center gap-1 rounded-full border px-2 text-[9px] font-black uppercase tracking-[0.06em] ${item.chipClassName}`}>
-                                      {item.showIcon !== false && <BadgeIcon className="h-3 w-3 shrink-0" />}
-                                      <span className="truncate">{item.label}</span>
-                                    </span>
-                                  </label>
-                                );
-                              })}
+                            <div className="flex flex-wrap content-start gap-2">
+                              {renderSystemBadgeSelector('detail')}
+                              {renderManagedBadgeSelector('detail')}
+                              {managedBadgeOptions.length === 0 && (
+                                <p className="w-full rounded-xl border border-dashed border-stone-200 bg-stone-50 px-3 py-4 text-center text-xs font-bold text-stone-400">
+                                  Ek rozetleri Rozet Yönetimi alanından oluşturabilirsin.
+                                </p>
+                              )}
                             </div>
                           </div>
+
                         </div>
                       );
                     })()}
@@ -1240,7 +1640,7 @@ export default function AdminProducts({
                           </div>
                           <span className="flex-1 text-sm text-stone-700 font-medium truncate">{c.name}</span>
                           <span className="text-[10px] text-stone-400 shrink-0">
-                            {products.filter(p => p.category === c.name).length} ürün
+                            {products.filter(p => p.categoryId === c.id || p.categoryName === c.name || p.category === c.name).length} ürün
                           </span>
                           <button
                             type="button"
@@ -1248,6 +1648,7 @@ export default function AdminProducts({
                               if (confirm(`"${c.name}" kategorisini silmek istiyor musunuz?`)) {
                                 try {
                                   await deleteDoc(doc(db, 'categories', c.id));
+                                  invalidateCategoryCache();
                                   loadCategories();
                                 } catch (err: any) {
                                   alert('Silinemedi: ' + err.message);
@@ -1293,7 +1694,7 @@ export default function AdminProducts({
                     className="border border-stone-200 px-3 py-2.5 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#0a261d]/20 focus:border-[#0a261d] transition min-w-[180px]"
                   >
                     <option value="">Tüm Ürünler</option>
-                    <optgroup label="Durum & Etiket">
+                    <optgroup label="Durum & Rozet">
                       <option value="ACTIVE">Aktif Ürünler</option>
                       <option value="PASSIVE">Pasif Ürünler</option>
                       <option value="BEST_SELLER">Çok Satanlar</option>
@@ -1364,13 +1765,14 @@ export default function AdminProducts({
                             <th className="px-4 py-3 font-semibold">Ürün</th>
                             <th className="px-4 py-3 font-semibold">Kategori</th>
                             <th className="px-4 py-3 font-semibold">Fiyat</th>
-                            <th className="px-4 py-3 font-semibold">Etiketler</th>
+                            <th className="px-4 py-3 font-semibold">Rozetler</th>
                             <th className="px-4 py-3 font-semibold text-right">İşlemler</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-stone-50">
                           {filtered.map(p => {
                             const badges = getAdminProductBadges(p);
+                            const customBadges = getVisibleCustomProductBadges(p.customBadges);
                             return (
                             <tr key={p.id} className={`hover:bg-stone-50/60 transition-colors group ${p.isActive === false ? 'opacity-60' : ''}`}>
                               <td className="px-4 py-3">
@@ -1402,17 +1804,39 @@ export default function AdminProducts({
                               </td>
                               <td className="px-4 py-3">
                                 <div className="flex max-w-[240px] flex-wrap gap-1.5">
-                                  {p.isActive === false && <span className="inline-flex h-6 items-center rounded-full border border-stone-200 bg-stone-100 px-2 text-[9px] font-black uppercase tracking-[0.06em] text-stone-500">Pasif</span>}
-                                  {badges.length > 0 ? badges.map((badge) => {
+                                  {p.isActive === false && <span className="inline-flex h-6 items-center rounded-full border border-stone-200 bg-stone-100 px-2 text-[9px] font-bold uppercase tracking-[0.06em] text-stone-500">Pasif</span>}
+                                  {(badges.length > 0 || customBadges.length > 0) ? badges.map((badge) => {
                                     const BadgeIcon = badge.icon;
                                     return (
-                                      <span key={badge.key} className={`inline-flex h-6 shrink-0 items-center gap-1 rounded-full border px-2 text-[9px] font-black uppercase tracking-[0.06em] ${badge.chipClassName}`}>
-                                        {badge.showIcon !== false && <BadgeIcon className="h-3 w-3 shrink-0" />}
-                                        <span className="whitespace-nowrap">{badge.label}</span>
+                                      <span
+                                        key={badge.key}
+                                        className="inline-flex h-6 max-w-[110px] shrink-0 items-center gap-1 whitespace-nowrap border leading-none"
+                                        style={getProductSystemBadgeStyle(badge.key, badge.settings, { compact: true })}
+                                        title={getProductSystemBadgeText(badge.settings, badge.label, badge.shortLabel)}
+                                      >
+                                        {badge.settings.showDot && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-70" aria-hidden="true" />}
+                                        {badge.settings.showIcon !== false && <BadgeIcon className="h-3 w-3 shrink-0" />}
+                                        <span className="truncate">{getProductSystemBadgeText(badge.settings, badge.label, badge.shortLabel, true)}</span>
                                       </span>
                                     );
                                   }) : (
                                     <span className="text-xs text-stone-300">Rozet yok</span>
+                                  )}
+                                  {customBadges.slice(0, 3).map((badge) => (
+                                    <span
+                                      key={badge.id}
+                                      className="inline-flex h-6 max-w-[110px] shrink-0 items-center gap-1 whitespace-nowrap border leading-none"
+                                      style={getCustomProductBadgeStyle(badge, { compact: true })}
+                                      title={badge.label}
+                                    >
+                                      {badge.showDot && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-70" aria-hidden="true" />}
+                                      <span className="truncate">{getCustomProductBadgeText(badge, true)}</span>
+                                    </span>
+                                  ))}
+                                  {customBadges.length > 3 && (
+                                    <span className="inline-flex h-6 items-center rounded-full border border-stone-200 bg-stone-50 px-2 text-[9px] font-bold text-stone-400">
+                                      +{customBadges.length - 3}
+                                    </span>
                                   )}
                                 </div>
                               </td>
@@ -1420,9 +1844,12 @@ export default function AdminProducts({
                                 <div className="flex items-center justify-end gap-1">
                                   <button
                                     onClick={async () => {
-                                      await setDoc(doc(db, 'products', p.id), { isActive: p.isActive === false }, { merge: true });
-                                      const latestProducts = await loadProducts();
-                                      await writeHomepageProductSnapshot(latestProducts);
+                                      const nextIsActive = p.isActive === false;
+                                      await setDoc(doc(db, 'products', p.id), { isActive: nextIsActive }, { merge: true });
+                                      const nextProducts = products.map((product) =>
+                                        product.id === p.id ? { ...product, isActive: nextIsActive } : product
+                                      );
+                                      await syncHomepageProductSnapshot(nextProducts);
                                       void triggerSeoDeployAfterProductChange(
                                         'admin:product-status',
                                         `${p.id} urunu ${p.isActive === false ? 'aktif' : 'pasif'} yapildi`
@@ -1434,7 +1861,7 @@ export default function AdminProducts({
                                     {p.isActive === false ? <CheckCircle className="w-4 h-4" /> : <X className="w-4 h-4" />}
                                   </button>
                                   <button
-                                    onClick={() => { editProduct(p); setFormTab('temel'); document.getElementById('product-form-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}
+                                    onClick={() => { editProduct(p); document.getElementById('product-form-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}
                                     title="Düzenle"
                                     className="p-2 rounded-lg text-stone-400 hover:text-[#0a261d] hover:bg-[#0a261d]/5 transition-colors"
                                   >

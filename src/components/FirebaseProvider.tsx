@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { User, onAuthStateChanged } from 'firebase/auth';
+import { ensureAppCheck } from '../services/firebaseAppCheck';
 import { auth } from '../services/firebaseAuth';
 
 interface AuthContextType {
@@ -31,8 +32,18 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
 
       if (u) {
         try {
-          const tokenResult = await u.getIdTokenResult(true);
-          setIsAdmin(tokenResult.claims['admin'] === true);
+          const tokenResult = await u.getIdTokenResult(false);
+          const isAdminUser = tokenResult.claims['admin'] === true;
+
+          if (isAdminUser) {
+            try {
+              await ensureAppCheck();
+            } catch (err) {
+              console.warn('App Check admin oturumu için başlatılamadı:', err);
+            }
+          }
+
+          setIsAdmin(isAdminUser);
         } catch {
           // Token alınamazsa güvenli taraf: admin değil (false)
           setIsAdmin(false);

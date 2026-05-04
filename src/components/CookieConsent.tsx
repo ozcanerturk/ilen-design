@@ -33,14 +33,14 @@ export default function CookieConsent() {
         <div
           className="fixed bottom-0 left-0 right-0 z-[100] p-4 pointer-events-none"
         >
-          <div className="max-w-5xl mx-auto bg-white/95 dark:bg-stone-900/95 backdrop-blur-md rounded-2xl shadow-2xl border border-stone-200 dark:border-stone-700 p-6 pointer-events-auto flex flex-col md:flex-row items-center gap-6">
+          <div className="max-w-5xl mx-auto bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl border border-stone-200 p-6 pointer-events-auto flex flex-col md:flex-row items-center gap-6">
             
             <div className="flex-1">
               <div className="flex items-center gap-2 mb-2">
                 <Info className="w-5 h-5 text-[#c09d2f]" />
-                <h3 className="font-bold text-stone-900 dark:text-stone-100">Çerez (Cookie) Kullanımı</h3>
+                <h3 className="font-bold text-stone-900">Çerez (Cookie) Kullanımı</h3>
               </div>
-              <p className="text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
+              <p className="text-sm text-stone-600 leading-relaxed">
                 Sizlere daha iyi bir alışveriş deneyimi sunabilmek, sitemizin düzgün çalışmasını sağlamak ve tercihlerinizi (sepet, favoriler) hatırlamak için çerezler ve benzeri teknolojiler kullanıyoruz. Detaylı bilgi için{' '}
                 <Link to="/cerez-politikasi" className="text-[#c09d2f] hover:underline font-medium">
                   Çerez Politikamızı
@@ -52,13 +52,13 @@ export default function CookieConsent() {
             <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto shrink-0">
               <button
                 onClick={handleDecline}
-                className="px-6 py-2.5 rounded-xl text-sm font-medium text-stone-600 dark:text-stone-300 bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 transition-colors w-full sm:w-auto text-center"
+                className="px-6 py-2.5 rounded-xl text-sm font-medium text-stone-600 bg-stone-100 hover:bg-stone-200 transition-colors w-full sm:w-auto text-center"
               >
                 Sadece Zorunlular
               </button>
               <button
                 onClick={handleAccept}
-                className="px-6 py-2.5 rounded-xl text-sm font-bold text-white bg-[#0a261d] hover:bg-[#0f382a] dark:bg-[#D4AF37] dark:hover:bg-[#e6c13e] dark:text-stone-900 transition-colors w-full sm:w-auto text-center shadow-lg"
+                className="px-6 py-2.5 rounded-xl text-sm font-bold text-white bg-[#0a261d] hover:bg-[#0f382a] transition-colors w-full sm:w-auto text-center shadow-lg"
               >
                 Tümünü Kabul Et
               </button>

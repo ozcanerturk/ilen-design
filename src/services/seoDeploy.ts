@@ -6,6 +6,7 @@ export interface SeoDeployRequest {
   source: string;
   reason?: string;
   force?: boolean;
+  skipOnLocalhost?: boolean;
 }
 
 export interface SeoDeployResponse {
@@ -17,15 +18,29 @@ export interface SeoDeployResponse {
   message: string;
 }
 
+const isLocalhostOrigin = () => {
+  if (typeof window === 'undefined') return false;
+  return window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+};
+
+const triggerCloudflarePagesDeploy = httpsCallable<SeoDeployRequest, SeoDeployResponse>(
+  getFunctions(app, 'europe-west1'),
+  'triggerCloudflarePagesDeploy'
+);
+
 export const requestSeoDeploy = async (request: SeoDeployRequest): Promise<SeoDeployResponse> => {
+  const { skipOnLocalhost, ...callableRequest } = request;
+
+  if (skipOnLocalhost && isLocalhostOrigin() && !request.force) {
+    return {
+      success: true,
+      triggered: false,
+      message: 'Yerel geliştirme ortamında otomatik SEO yayını atlandı.',
+    };
+  }
+
   await ensureAppCheck();
 
-  const functions = getFunctions(app);
-  const triggerDeploy = httpsCallable<SeoDeployRequest, SeoDeployResponse>(
-    functions,
-    'triggerCloudflarePagesDeploy'
-  );
-
-  const result = await triggerDeploy(request);
+  const result = await triggerCloudflarePagesDeploy(callableRequest);
   return result.data;
 };

@@ -82,7 +82,7 @@ const ProductCarousel = React.memo(function ProductCarousel({
   return (
     <div className="relative group/carousel">
       {/* Sol Ok Butonu - Sadece PC'de görünür, mobilde gizli */}
-      <div className={`absolute top-1/2 -left-4 md:-left-5 -translate-y-1/2 z-20 hidden md:block transition-opacity duration-300 ${!canScrollLeft ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
+      <div className={`absolute top-1/2 -left-4 md:-left-5 -translate-y-1/2 z-50 hidden md:block transition-opacity duration-300 ${!canScrollLeft ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
         <button
           onClick={() => handleScroll('left')}
           disabled={!canScrollLeft}
@@ -94,7 +94,7 @@ const ProductCarousel = React.memo(function ProductCarousel({
       </div>
 
       {/* Sağ Ok Butonu - Sadece PC'de görünür, mobilde gizli */}
-      <div className={`absolute top-1/2 -right-4 md:-right-5 -translate-y-1/2 z-20 hidden md:block transition-opacity duration-300 ${!canScrollRight ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
+      <div className={`absolute top-1/2 -right-4 md:-right-5 -translate-y-1/2 z-50 hidden md:block transition-opacity duration-300 ${!canScrollRight ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
         <button
           onClick={() => handleScroll('right')}
           disabled={!canScrollRight}

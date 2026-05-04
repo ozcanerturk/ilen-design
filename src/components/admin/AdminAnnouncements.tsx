@@ -1,14 +1,16 @@
 ﻿import React, { useState, useEffect } from 'react';
 import { db } from '../../services/firebaseDb';
-import { collection, getDocs, deleteDoc, doc, setDoc, addDoc } from 'firebase/firestore';
+import { collection, getDocs, deleteDoc, doc, setDoc, addDoc, writeBatch } from 'firebase/firestore';
 import { Plus, Trash2, Edit2, Pencil, X, CheckCircle, ChevronDown, ChevronUp } from 'lucide-react';
+import { removeLocalStorageIfPresent, writeJsonLocalStorageIfChanged, writeLocalStorageIfChanged } from '../../utils/localStorage';
 
 interface Banner {
   id: string;
   text: string;
   order: number;
   position?: 'left' | 'center' | 'right';
-  animationMode?: 'rotate' | 'marquee' | 'marqueeFast' | 'marqueeSlow' | 'marqueeReverse' | 'marqueeSingle' | 'marqueeSingleFast';
+  animationMode?: 'marquee' | 'marqueeFast' | 'marqueeSlow' | 'marqueeReverse' | 'marqueeSingle' | 'marqueeSingleFast';
+  animationSpeed?: number;
   isSticky?: boolean;
 }
 
@@ -17,10 +19,62 @@ interface AdminAnnouncementsProps {
   toggleSection: (section: string) => void;
 }
 
+type AnnouncementSettings = {
+  animationMode: NonNullable<Banner['animationMode']>;
+  animationSpeed: number;
+};
+
 export default function AdminAnnouncements({
   openSections,
   toggleSection,
 }: AdminAnnouncementsProps) {
+  const normalizeAnimationMode = React.useCallback((mode?: unknown): NonNullable<Banner['animationMode']> => {
+    if (mode === 'marqueeSingleFast') return 'marqueeSingle';
+    if (
+      mode === 'marquee' ||
+      mode === 'marqueeFast' ||
+      mode === 'marqueeSlow' ||
+      mode === 'marqueeReverse' ||
+      mode === 'marqueeSingle'
+    ) {
+      return mode;
+    }
+    return 'marquee';
+  }, []);
+
+  const normalizeAnimationSpeed = React.useCallback((speed?: number) => {
+    if (typeof speed !== 'number' || Number.isNaN(speed)) return 5;
+    return Math.min(10, Math.max(1, Math.round(speed)));
+  }, []);
+
+  const syncPublicBannerPreview = React.useCallback((nextBanners: Banner[]) => {
+    const previewItems = [...nextBanners]
+      .sort((a, b) => (a.order || 0) - (b.order || 0))
+      .filter((banner) => banner.text.trim().length > 0)
+      .map((banner) => ({
+        text: banner.text,
+        position: banner.position || 'center',
+        animationMode: normalizeAnimationMode(banner.animationMode),
+        animationSpeed: normalizeAnimationSpeed(banner.animationSpeed),
+        isSticky: !!banner.isSticky,
+        order: banner.order || 0,
+      }));
+
+    try {
+      if (previewItems.length > 0) {
+        writeLocalStorageIfChanged('hasBanner', 'true');
+        writeJsonLocalStorageIfChanged('cachedBannerMessages', previewItems);
+      } else {
+        writeLocalStorageIfChanged('hasBanner', 'false');
+        removeLocalStorageIfPresent('cachedBannerMessages');
+      }
+    } catch {
+      // Same-tab preview sync is best-effort; Firestore is still the source of truth.
+    }
+
+    window.dispatchEvent(new CustomEvent('announcementBannersChanged', { detail: previewItems }));
+  }, [normalizeAnimationMode, normalizeAnimationSpeed]);
+
   const [draggedAnnouncementIdx, setDraggedAnnouncementIdx] = useState<number | null>(null);
 
   const handleDragStart = (e: React.DragEvent, idx: number) => {
@@ -48,58 +102,93 @@ export default function AdminAnnouncements({
     newList.splice(dropIdx, 0, item);
     const updatedList = newList.map((b, i) => ({ ...b, order: i }));
     setBanners(updatedList);
+    syncPublicBannerPreview(updatedList);
     try {
-      for (let i = 0; i < updatedList.length; i++) {
-        await setDoc(doc(db, 'banners', updatedList[i].id), { order: i }, { merge: true });
-      }
+      const batch = writeBatch(db);
+      updatedList.forEach((banner, index) => {
+        batch.set(doc(db, 'banners', banner.id), { order: index }, { merge: true });
+      });
+      await batch.commit();
     } catch (err: any) { alert('Sıralama güncellenemedi: ' + err.message); }
   };
   const [banners, setBanners] = useState<Banner[]>([]);
   const [newBannerText, setNewBannerText] = useState('');
-  const [announcementAnimationMode, setAnnouncementAnimationMode] = useState<NonNullable<Banner['animationMode']>>('rotate');
+  const [announcementSettings, setAnnouncementSettings] = useState<AnnouncementSettings>({
+    animationMode: 'marquee',
+    animationSpeed: 5,
+  });
   const [newBannerSticky, setNewBannerSticky] = useState(false);
   const [editingAnnouncementId, setEditingAnnouncementId] = useState<string | null>(null);
   const [editAnnouncementText, setEditAnnouncementText] = useState('');
 
-  const loadBanners = async () => {
+  const loadBanners = React.useCallback(async () => {
     try {
       const snapshot = await getDocs(collection(db, 'banners'));
       const items: Banner[] = [];
       snapshot.forEach(d => items.push({ id: d.id, ...d.data() } as Banner));
       items.sort((a, b) => (a.order || 0) - (b.order || 0));
       setBanners(items);
-      setAnnouncementAnimationMode(items[0]?.animationMode || 'rotate');
+      setAnnouncementSettings({
+        animationMode: normalizeAnimationMode(items[0]?.animationMode),
+        animationSpeed: normalizeAnimationSpeed(items[0]?.animationSpeed),
+      });
+      syncPublicBannerPreview(items);
+      return items;
     } catch (err) { console.error("Duyurular yüklenirken hata:", err); }
-  };
+    return [];
+  }, [normalizeAnimationMode, normalizeAnimationSpeed, syncPublicBannerPreview]);
 
-  useEffect(() => { loadBanners(); }, []);
+  useEffect(() => { loadBanners(); }, [loadBanners]);
 
   const handleAddBanner = async () => {
     if (!newBannerText.trim()) return;
     try {
       await addDoc(collection(db, 'banners'), {
         text: newBannerText.trim(),
-        animationMode: announcementAnimationMode,
+        animationMode: announcementSettings.animationMode,
+        animationSpeed: announcementSettings.animationSpeed,
         isSticky: newBannerSticky,
         order: banners.length
       });
       setNewBannerText('');
       setNewBannerSticky(false);
-      loadBanners();
+      await loadBanners();
     } catch (e: any) { alert('Eklenemedi: ' + e.message); }
   };
 
   const handleAnimationModeChange = async (mode: NonNullable<Banner['animationMode']>) => {
-    setAnnouncementAnimationMode(mode);
+    const normalizedMode = normalizeAnimationMode(mode);
+    setAnnouncementSettings((prev) => ({ ...prev, animationMode: normalizedMode }));
     try {
       await Promise.all(
         banners.map((banner) =>
-          setDoc(doc(db, 'banners', banner.id), { animationMode: mode }, { merge: true })
+          setDoc(doc(db, 'banners', banner.id), { animationMode: normalizedMode }, { merge: true })
         )
       );
-      setBanners(prev => prev.map(banner => ({ ...banner, animationMode: mode })));
+      const updatedBanners = banners.map(banner => ({ ...banner, animationMode: normalizedMode }));
+      setBanners(updatedBanners);
+      syncPublicBannerPreview(updatedBanners);
     } catch (err: any) {
       alert('Hareket modu güncellenemedi: ' + err.message);
+      loadBanners();
+    }
+  };
+
+  const handleAnimationSpeedChange = async (speed: number) => {
+    const normalizedSpeed = normalizeAnimationSpeed(speed);
+    setAnnouncementSettings((prev) => ({ ...prev, animationSpeed: normalizedSpeed }));
+
+    try {
+      await Promise.all(
+        banners.map((banner) =>
+          setDoc(doc(db, 'banners', banner.id), { animationSpeed: normalizedSpeed }, { merge: true })
+        )
+      );
+      const updatedBanners = banners.map(banner => ({ ...banner, animationSpeed: normalizedSpeed }));
+      setBanners(updatedBanners);
+      syncPublicBannerPreview(updatedBanners);
+    } catch (err: any) {
+      alert('Hareket hızı güncellenemedi: ' + err.message);
       loadBanners();
     }
   };
@@ -109,7 +198,11 @@ export default function AdminAnnouncements({
     try {
       await setDoc(doc(db, 'banners', id), { text: editAnnouncementText.trim() }, { merge: true });
       setEditingAnnouncementId(null);
-      loadBanners();
+      const updatedBanners = banners.map((banner) =>
+        banner.id === id ? { ...banner, text: editAnnouncementText.trim() } : banner
+      );
+      setBanners(updatedBanners);
+      syncPublicBannerPreview(updatedBanners);
     } catch (err: any) { alert('Güncellenemedi: ' + err.message); }
   };
 
@@ -142,23 +235,51 @@ export default function AdminAnnouncements({
         <div className="p-6 border-t border-stone-100 space-y-6">
 
           {/* Duyuru hareket modu */}
-          <div className="bg-white border border-stone-200 rounded-xl p-5">
-            <label className="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-2">
-              Duyuru hareket modu
-            </label>
-            <select
-              value={announcementAnimationMode}
-              onChange={(e) => handleAnimationModeChange(e.target.value as NonNullable<Banner['animationMode']>)}
-              className="w-full border border-stone-300 focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/20 p-3 rounded-xl text-sm outline-none bg-white cursor-pointer transition-all"
-            >
-              <option value="rotate">Dikey değişim</option>
-              <option value="marquee">Sürekli şerit</option>
-              <option value="marqueeFast">Hızlı şerit</option>
-              <option value="marqueeSlow">Yavaş şerit</option>
-              <option value="marqueeReverse">Ters yönde şerit</option>
-              <option value="marqueeSingle">Tek tek kayan</option>
-              <option value="marqueeSingleFast">Hızlı tek tek kayan</option>
-            </select>
+          <div className="grid gap-4 rounded-xl border border-stone-200 bg-white p-5 lg:grid-cols-[minmax(220px,0.8fr)_1fr]">
+            <div>
+              <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-stone-500">
+                Duyuru hareket modu
+              </label>
+              <select
+                value={announcementSettings.animationMode}
+                onChange={(e) => handleAnimationModeChange(e.target.value as NonNullable<Banner['animationMode']>)}
+                className="w-full cursor-pointer rounded-xl border border-stone-300 bg-white p-3 text-sm outline-none transition-all focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/20"
+              >
+                <option value="marquee">Sürekli şerit</option>
+                <option value="marqueeFast">Hızlı şerit</option>
+                <option value="marqueeSlow">Yavaş şerit</option>
+                <option value="marqueeReverse">Ters yönde şerit</option>
+                <option value="marqueeSingle">Tek tek kayan</option>
+              </select>
+            </div>
+
+            <div>
+              <div className="mb-2 flex items-center justify-between gap-3">
+                <label className="block text-xs font-bold uppercase tracking-wider text-stone-500">
+                  Hareket hızı
+                </label>
+                <span className="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-700">
+                  {announcementSettings.animationSpeed}/10
+                </span>
+              </div>
+              <input
+                type="range"
+                min={1}
+                max={10}
+                step={1}
+                value={announcementSettings.animationSpeed}
+                onChange={(e) => setAnnouncementSettings((prev) => ({ ...prev, animationSpeed: Number(e.target.value) }))}
+                onMouseUp={(e) => handleAnimationSpeedChange(Number(e.currentTarget.value))}
+                onTouchEnd={(e) => handleAnimationSpeedChange(Number(e.currentTarget.value))}
+                onBlur={(e) => handleAnimationSpeedChange(Number(e.currentTarget.value))}
+                onKeyUp={(e) => handleAnimationSpeedChange(Number(e.currentTarget.value))}
+                className="w-full accent-[#0a261d]"
+              />
+              <div className="mt-2 flex justify-between text-[11px] font-semibold text-stone-400">
+                <span>Yavaş</span>
+                <span>Hızlı</span>
+              </div>
+            </div>
           </div>
 
           {/* Yeni duyuru ekle */}
@@ -302,7 +423,11 @@ export default function AdminAnnouncements({
                         if (confirm('Bu duyuruyu silmek istiyor musunuz?')) {
                           try {
                             await deleteDoc(doc(db, 'banners', b.id));
-                            loadBanners();
+                            const updatedBanners = banners
+                              .filter((banner) => banner.id !== b.id)
+                              .map((banner, nextIndex) => ({ ...banner, order: nextIndex }));
+                            setBanners(updatedBanners);
+                            syncPublicBannerPreview(updatedBanners);
                           } catch (e: any) { alert('Silinemedi: ' + e.message); }
                         }
                       }}

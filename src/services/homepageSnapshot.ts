@@ -1,14 +1,17 @@
 import type { HeroBanner } from '../components/admin/AdminHeroBanners';
 import type { Product } from '../types';
-import { buildImageSrcSet } from '../utils/imageVariants';
+import { buildImageSrcSet, getBannerImageSizes } from '../utils/imageVariants';
+import { writeJsonLocalStorageIfChanged } from '../utils/localStorage';
 
 export interface HomepageSnapshot {
   version: number;
   updatedAt?: unknown;
   generatedAt?: unknown;
   storiesKnown?: boolean;
+  productCategories?: string[];
   heroBanners?: HeroBanner[];
   stories?: HomepageStory[];
+  allProducts?: Product[];
   homeProducts?: {
     deals?: Product[];
     bestSellers?: Product[];
@@ -31,7 +34,6 @@ export interface HomepageStory {
 const SNAPSHOT_CACHE_KEY = 'homepageSnapshot';
 const INLINE_SNAPSHOT_ID = 'homepage-snapshot-inline';
 const PUBLIC_SNAPSHOT_URL = '/homepage-snapshot.json';
-const HERO_IMAGE_SIZES = '(max-width: 768px) 100vw, (max-width: 1280px) 67vw, 1200px';
 
 let publicSnapshotPromise: Promise<HomepageSnapshot | null> | null = null;
 let firestoreSnapshotPromise: Promise<HomepageSnapshot | null> | null = null;
@@ -75,6 +77,22 @@ const sanitizeStories = (value: unknown): HomepageStory[] => {
   );
 };
 
+const sanitizeCategoryNames = (value: unknown): string[] => {
+  if (!Array.isArray(value)) return [];
+
+  const seen = new Set<string>();
+  const categoryNames: string[] = [];
+  value.forEach((category) => {
+    if (typeof category !== 'string') return;
+    const name = category.trim();
+    if (!name || seen.has(name)) return;
+    seen.add(name);
+    categoryNames.push(name);
+  });
+
+  return categoryNames;
+};
+
 const hasOwn = (value: Record<string, unknown>, key: string) =>
   Object.prototype.hasOwnProperty.call(value, key);
 
@@ -84,6 +102,8 @@ export const normalizeHomepageSnapshot = (value: unknown): HomepageSnapshot | nu
   const heroBanners = sanitizeHeroBanners(value.heroBanners);
   const storiesKnown = hasOwn(value, 'stories') && Array.isArray(value.stories);
   const stories = sanitizeStories(value.stories);
+  const allProducts = sanitizeProducts(value.allProducts);
+  const productCategories = sanitizeCategoryNames(value.productCategories);
   const rawHomeProducts = isRecord(value.homeProducts) ? value.homeProducts : {};
   const homeProducts = {
     deals: sanitizeProducts(rawHomeProducts.deals),
@@ -95,6 +115,8 @@ export const normalizeHomepageSnapshot = (value: unknown): HomepageSnapshot | nu
     heroBanners.length === 0 &&
     stories.length === 0 &&
     !storiesKnown &&
+    productCategories.length === 0 &&
+    allProducts.length === 0 &&
     homeProducts.deals.length === 0 &&
     homeProducts.bestSellers.length === 0 &&
     homeProducts.newArrivals.length === 0
@@ -107,8 +129,10 @@ export const normalizeHomepageSnapshot = (value: unknown): HomepageSnapshot | nu
     updatedAt: value.updatedAt,
     generatedAt: value.generatedAt,
     storiesKnown,
+    productCategories,
     heroBanners,
     stories,
+    allProducts,
     homeProducts,
   };
 };
@@ -193,7 +217,7 @@ export const readCachedHomepageSnapshot = (): HomepageSnapshot | null => {
 export const cacheHomepageSnapshot = (snapshot: HomepageSnapshot | null) => {
   if (!snapshot) return;
   try {
-    localStorage.setItem(SNAPSHOT_CACHE_KEY, JSON.stringify(snapshot));
+    writeJsonLocalStorageIfChanged(SNAPSHOT_CACHE_KEY, snapshot);
   } catch {
     // Ignore storage quota/privacy mode errors.
   }
@@ -217,22 +241,41 @@ export const hasSnapshotHomeProducts = (snapshot: HomepageSnapshot | null | unde
 export const preloadHomepageHeroImage = (snapshot: HomepageSnapshot | null | undefined) => {
   const banner = snapshot?.heroBanners?.[0];
   if (!banner?.imageUrl || banner.type === 'video' || banner.type === 'text') return;
+  preloadHomepageHeroBannerImage(banner, 'hero');
+};
 
-  const existing = document.querySelector<HTMLLinkElement>('link[data-hero-preload="true"]');
-  if (existing?.href === banner.imageUrl) return;
+export const preloadHomepageHeroImages = (snapshot: HomepageSnapshot | null | undefined) => {
+  snapshot?.heroBanners?.forEach((banner, idx) => {
+    preloadHomepageHeroBannerImage(banner, `hero-${idx}`);
+  });
+};
+
+export const preloadHomepageHeroBannerImage = (
+  banner: NonNullable<HomepageSnapshot['heroBanners']>[number] | null | undefined,
+  preloadKey = 'hero'
+) => {
+  if (!banner?.imageUrl || banner.type === 'video' || banner.type === 'text') return;
+  const sortedVariants = [...(banner.imageVariants || [])]
+    .filter((variant) => variant.url && variant.width > 0)
+    .sort((a, b) => a.width - b.width);
+  const preloadHref = sortedVariants[0]?.url || banner.imageUrl;
+
+  const absolutePreloadHref = new URL(preloadHref, window.location.href).href;
+  const existing = document.querySelector<HTMLLinkElement>(`link[data-hero-preload="${preloadKey}"]`);
+  if (existing?.href === absolutePreloadHref) return;
   existing?.remove();
 
   const link = document.createElement('link');
   link.rel = 'preload';
   link.as = 'image';
-  link.href = banner.imageUrl;
+  link.href = preloadHref;
   link.setAttribute('fetchpriority', 'high');
-  link.setAttribute('data-hero-preload', 'true');
+  link.setAttribute('data-hero-preload', preloadKey);
 
   const srcSet = buildImageSrcSet(banner.imageVariants);
   if (srcSet) {
     link.setAttribute('imagesrcset', srcSet);
-    link.setAttribute('imagesizes', HERO_IMAGE_SIZES);
+    link.setAttribute('imagesizes', getBannerImageSizes(banner.width));
   }
 
   document.head.appendChild(link);
@@ -240,21 +283,54 @@ export const preloadHomepageHeroImage = (snapshot: HomepageSnapshot | null | und
 
 export const fetchPublicHomepageSnapshot = () => {
   if (!publicSnapshotPromise) {
-    const inlineSnapshot = readCachedHomepageSnapshot();
-    publicSnapshotPromise = inlineSnapshot
-      ? Promise.resolve(inlineSnapshot)
-      : fetch(PUBLIC_SNAPSHOT_URL)
-        .then((response) => response.ok ? response.json() : null)
-        .then(normalizeHomepageSnapshot)
-        .then((snapshot) => {
-          cacheHomepageSnapshot(snapshot);
-          preloadHomepageHeroImage(snapshot);
-          return snapshot;
-        })
-        .catch(() => null);
+    const cachedSnapshot = readCachedHomepageSnapshot();
+    const inlineSnapshot = readInlineHomepageSnapshot();
+    if (inlineSnapshot) {
+      const snapshot = cachedSnapshot || inlineSnapshot;
+      cacheHomepageSnapshot(snapshot);
+      preloadHomepageHeroImages(snapshot);
+      publicSnapshotPromise = Promise.resolve(snapshot);
+      return publicSnapshotPromise;
+    }
+
+    publicSnapshotPromise = fetch(PUBLIC_SNAPSHOT_URL)
+      .then((response) => response.ok ? response.json() : null)
+      .then(normalizeHomepageSnapshot)
+      .then((publicSnapshot) => {
+        const publicFreshness = snapshotFreshness(publicSnapshot);
+        const cachedFreshness = snapshotFreshness(cachedSnapshot);
+        const snapshot = publicFreshness > 0 && publicFreshness >= cachedFreshness
+          ? publicSnapshot
+          : cachedSnapshot || publicSnapshot;
+
+        cacheHomepageSnapshot(snapshot);
+        preloadHomepageHeroImages(snapshot);
+        return snapshot;
+      })
+      .catch(() => cachedSnapshot);
   }
 
   return publicSnapshotPromise;
+};
+
+export const fetchPublicHomepageSnapshotFile = () => {
+  const cachedSnapshot = readCachedHomepageSnapshot();
+
+  return fetch(PUBLIC_SNAPSHOT_URL)
+    .then((response) => response.ok ? response.json() : null)
+    .then(normalizeHomepageSnapshot)
+    .then((publicSnapshot) => {
+      const publicFreshness = snapshotFreshness(publicSnapshot);
+      const cachedFreshness = snapshotFreshness(cachedSnapshot);
+      const snapshot = publicFreshness > 0 && publicFreshness >= cachedFreshness
+        ? publicSnapshot
+        : cachedSnapshot || publicSnapshot;
+
+      cacheHomepageSnapshot(snapshot);
+      preloadHomepageHeroImages(snapshot);
+      return snapshot;
+    })
+    .catch(() => cachedSnapshot);
 };
 
 export const fetchFirestoreHomepageSnapshot = (forceRefresh = false) => {
@@ -274,7 +350,7 @@ export const fetchFirestoreHomepageSnapshot = (forceRefresh = false) => {
       .then((snapshot) => snapshot.exists() ? normalizeHomepageSnapshot(snapshot.data()) : null)
       .then((snapshot) => {
         cacheHomepageSnapshot(snapshot);
-        preloadHomepageHeroImage(snapshot);
+        preloadHomepageHeroImages(snapshot);
         return snapshot;
       })
       .catch((err) => {
@@ -288,6 +364,6 @@ export const fetchFirestoreHomepageSnapshot = (forceRefresh = false) => {
 
 export const warmHomepageSnapshot = () => {
   const cached = readCachedHomepageSnapshot();
-  preloadHomepageHeroImage(cached);
+  preloadHomepageHeroImages(cached);
   void fetchPublicHomepageSnapshot();
 };

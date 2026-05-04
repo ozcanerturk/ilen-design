@@ -5,42 +5,63 @@ import { Plus, Trash2, Image as ImageIcon, X, CheckCircle, ChevronLeft, ChevronR
 import { uploadResponsiveImageToCloudflareR2, uploadToCloudflareR2 } from '../../utils/imageUpload';
 import { BANNER_VARIANTS, type ResponsiveImageVariant } from '../../utils/imageVariants';
 import { writeHomepageHeroSnapshot } from '../../services/homepageSnapshotAdmin';
+import { extractYoutubeId } from '../../utils/youtube';
 
-export interface HeroBanner {
+type HeroBannerType = 'image' | 'video' | 'text';
+type HeroBannerTextAlign = 'left' | 'center' | 'right';
+type HeroBannerTextPosition = 'top' | 'center' | 'bottom';
+type HeroBannerButtonStyle = 'filled' | 'outline' | 'ghost';
+type HeroBannerAnimationType = 'none' | 'fade' | 'slide-left' | 'slide-up' | 'zoom';
+type HeroBannerTextTransform = 'none' | 'uppercase' | 'lowercase' | 'capitalize';
+type HeroBannerButtonPosition = 'after-subtitle' | 'after-title' | 'bottom-fixed';
+
+interface HeroBannerContentFields {
   id: string;
-  imageUrl: string;
-  imageVariants?: ResponsiveImageVariant[];
-  gallery?: string[];
   title: string;
   subtitle: string;
   badge?: string;
   link: string;
-  youtubeUrl?: string;
   order?: number;
-  type?: 'image' | 'video' | 'text';
-  textAlign?: 'left' | 'center' | 'right';
-  textPosition?: 'top' | 'center' | 'bottom';
+  type?: HeroBannerType;
+}
+
+interface HeroBannerMediaFields {
+  imageUrl: string;
+  imageVariants?: ResponsiveImageVariant[];
+  gallery?: string[];
+  youtubeUrl?: string;
+  imageObjectPosition?: string;
+  videoAutoplay?: boolean;
+  videoMuted?: boolean;
+  videoLoop?: boolean;
+}
+
+interface HeroBannerLayoutFields {
+  textAlign?: HeroBannerTextAlign;
+  textPosition?: HeroBannerTextPosition;
+  width?: string;
+  bannerHeight?: string;
+  mobileHeight?: string;
+  borderWidth?: string;
+  borderColor?: string;
+  borderRadius?: string;
+  paddingX?: string;
+  paddingY?: string;
+  contentMaxWidth?: string;
+}
+
+interface HeroBannerTypographyFields {
   textSize?: string;
   subtitleSize?: string;
-  bgColor?: string;
-  textColor?: string;
-  subtitleColor?: string;
-  width?: string;
-  buttonText?: string;
   fontFamily?: string;
   subtitleFontFamily?: string;
-  bgTransparent?: boolean;
-  badgeFontFamily?: string;
-  badgeColor?: string;
-  badgeSize?: string;
-  badgeBgColor?: string;
-  badgePosition?: string;
-  overlayColor?: string;
-  overlayOpacity?: number;
-  overlayGradient?: string;
-  imageObjectPosition?: string;
+  textColor?: string;
+  subtitleColor?: string;
   textShadow?: boolean;
   textShadowColor?: string;
+  textShadowBlur?: string;
+  textShadowOffsetX?: string;
+  textShadowOffsetY?: string;
   letterSpacing?: string;
   lineHeight?: string;
   subtitleLetterSpacing?: string;
@@ -49,6 +70,12 @@ export interface HeroBanner {
   textStroke?: boolean;
   textStrokeColor?: string;
   textStrokeWidth?: string;
+  titleTransform?: HeroBannerTextTransform;
+  subtitleTransform?: HeroBannerTextTransform;
+}
+
+interface HeroBannerButtonFields {
+  buttonText?: string;
   buttonBgColor?: string;
   buttonTextColor?: string;
   buttonBorderColor?: string;
@@ -56,22 +83,9 @@ export interface HeroBanner {
   buttonFontSize?: string;
   buttonPaddingX?: string;
   buttonPaddingY?: string;
-  buttonStyle?: 'filled' | 'outline' | 'ghost';
-  bannerHeight?: string;
-  borderWidth?: string;
-  borderColor?: string;
-  borderRadius?: string;
-  paddingX?: string;
-  paddingY?: string;
-  contentMaxWidth?: string;
-  animationType?: 'none' | 'fade' | 'slide-left' | 'slide-up' | 'zoom';
-  titleTransform?: 'none' | 'uppercase' | 'lowercase' | 'capitalize';
-  subtitleTransform?: 'none' | 'uppercase' | 'lowercase' | 'capitalize';
-  videoAutoplay?: boolean;
-  videoMuted?: boolean;
-  videoLoop?: boolean;
-  buttonAlign?: 'left' | 'center' | 'right';
-  buttonPosition?: 'after-subtitle' | 'after-title' | 'bottom-fixed';
+  buttonStyle?: HeroBannerButtonStyle;
+  buttonAlign?: HeroBannerTextAlign;
+  buttonPosition?: HeroBannerButtonPosition;
   buttonFontFamily?: string;
   buttonFontWeight?: string;
   buttonIconLeft?: string;
@@ -79,18 +93,34 @@ export interface HeroBanner {
   showSecondButton?: boolean;
   secondButtonText?: string;
   secondButtonLink?: string;
-  secondButtonStyle?: 'filled' | 'outline' | 'ghost';
+  secondButtonStyle?: HeroBannerButtonStyle;
   secondButtonBgColor?: string;
   secondButtonTextColor?: string;
   secondButtonBorderColor?: string;
+}
+
+interface HeroBannerBadgeFields {
+  badgeFontFamily?: string;
+  badgeColor?: string;
+  badgeSize?: string;
+  badgeBgColor?: string;
+  badgePosition?: string;
+}
+
+interface HeroBannerVisualEffectFields {
+  bgColor?: string;
+  bgTransparent?: boolean;
+  overlayColor?: string;
+  overlayOpacity?: number;
+  overlayGradient?: string;
+  overlayBlendMode?: string;
+  animationType?: HeroBannerAnimationType;
+}
+
+interface HeroBannerSpacingFields {
   gapBadgeTitle?: string;
   gapTitleSubtitle?: string;
   gapSubtitleButton?: string;
-  textShadowBlur?: string;
-  textShadowOffsetX?: string;
-  textShadowOffsetY?: string;
-  overlayBlendMode?: string;
-  mobileHeight?: string;
   badgeAlign?: string;
   badgeVAlign?: string;
   titleAlign?: string;
@@ -108,6 +138,16 @@ export interface HeroBanner {
   buttonOffsetX?: string;
   buttonOffsetY?: string;
 }
+
+export interface HeroBanner
+  extends HeroBannerContentFields,
+    HeroBannerMediaFields,
+    HeroBannerLayoutFields,
+    HeroBannerTypographyFields,
+    HeroBannerButtonFields,
+    HeroBannerBadgeFields,
+    HeroBannerVisualEffectFields,
+    HeroBannerSpacingFields {}
 
 const FONT_OPTIONS = [
   { value: 'sans-serif', label: 'Varsayılan (Sans-serif)' },
@@ -254,12 +294,6 @@ const SectionDivider = React.memo(({ title }: { title: string }) => (
     <div className="flex-1 h-px bg-stone-200" />
   </div>
 ));
-
-const extractYoutubeId = (url: string | undefined) => {
-  if (!url) return null;
-  const match = url.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([^&?]+)/);
-  return match ? match[1] : null;
-};
 
 const V_POS_MAP: Record<string, string> = { 'top': '0%', 'top-mid': '25%', 'center': '50%', 'bottom-mid': '75%', 'bottom': '100%' };
 const H_POS_MAP: Record<string, string> = { 'left': '0%', 'left-mid': '25%', 'center': '50%', 'right-mid': '75%', 'right': '100%' };

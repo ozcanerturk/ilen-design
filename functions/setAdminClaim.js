@@ -84,18 +84,19 @@ exports.setAdminClaim = onCall(
     // (Olmayan bir UID'ye claim atamak Firestore'da tutarsızlığa yol açar)
     try {
       await getAuth().getUser(uid);
-    } catch (err) {
+    } catch {
       throw new HttpsError('not-found', `UID ${uid} için kullanıcı bulunamadı.`);
     }
 
     // AÇIK-5 (FIX): Mevcut claim'leri koru, sadece admin alanını güncelle
     // (setCustomUserClaims tüm claim'leri sıfırlar — mevcut olanları önce oku)
-    let existingClaims = {};
+    let existingClaims;
     try {
       const userRecord = await getAuth().getUser(uid);
       existingClaims = userRecord.customClaims || {};
-    } catch (_) {
+    } catch {
       // Hata olursa boş objeyle devam et
+      existingClaims = {};
     }
 
     await getAuth().setCustomUserClaims(uid, { ...existingClaims, admin: true });
@@ -137,11 +138,11 @@ exports.removeAdminClaim = onCall(
 
     // AÇIK-7 (FIX): { admin: false } yerine claim tamamen siliniyor
     // false değer bırakmak token boyutunu şişirir ve ileride kontrol hatalarına yol açar
-    let existingClaims = {};
+    let existingClaims;
     try {
       const userRecord = await getAuth().getUser(uid);
       existingClaims = { ...(userRecord.customClaims || {}) };
-    } catch (err) {
+    } catch {
       throw new HttpsError('not-found', `UID ${uid} için kullanıcı bulunamadı.`);
     }
 

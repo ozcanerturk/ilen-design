@@ -6,7 +6,7 @@ export default function About() {
   const seoDescription = 'ilen Design, el işçiliği ahşap saksı, bahçe çiti ve dış mekan tasarımlarında doğal malzeme, dayanıklılık ve özel ölçü üretimi bir araya getirir.';
 
   return (
-    <div className="pt-28 md:pt-32 min-h-screen bg-stone-50 dark:bg-stone-900 transition-colors duration-300">
+    <div className="pt-[calc(var(--app-header-height,5rem)+1rem)] min-h-screen bg-stone-50 transition-colors duration-300">
       <Seo
         title="Hakkımızda | ilen Design"
         description={seoDescription}
@@ -18,7 +18,7 @@ export default function About() {
         ogUrl={canonicalUrl('/hakkimizda')}
         structuredData={buildWebPageSchema('Hakkımızda | ilen Design', seoDescription, '/hakkimizda', 'AboutPage')}
       />
-      <section className="py-6 md:py-12 overflow-hidden">
+      <section className="pt-0 pb-6 md:pb-12 overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
            
            <div className="text-center mb-10 md:mb-16">
@@ -28,7 +28,7 @@ export default function About() {
                Kurumsal Özgeçmişimiz
              </span>
              <h1
-              className="font-serif text-2xl md:text-4xl lg:text-5xl text-stone-900 dark:text-stone-50"
+              className="font-serif text-2xl md:text-4xl lg:text-5xl text-stone-900"
              >
                Ahşaba Hayat Veren Tasarımlar
              </h1>
@@ -53,11 +53,11 @@ export default function About() {
               <div
                 className="w-full lg:w-1/2 flex flex-col justify-center"
               >
-                 <h2 className="font-serif text-2xl md:text-4xl text-stone-900 dark:text-stone-50 mb-8 leading-tight">
+                 <h2 className="font-serif text-2xl md:text-4xl text-stone-900 mb-8 leading-tight">
                     Mekanlarınıza Doğal Bir Yaklaşım
                  </h2>
                  
-                 <div className="space-y-6 text-stone-600 dark:text-stone-400 text-lg leading-relaxed font-sans">
+                 <div className="space-y-6 text-stone-600 text-lg leading-relaxed font-sans">
                    <p>
                      <strong>ilen Design</strong>, doğal ahşap ürünleri modern tasarım anlayışıyla birleştirerek yaşam alanlarını güzelleştirmek amacıyla kurulmuştur. Tüm ürünlerimiz el işçiliği ile üretilmekte olup kalite ve dayanıklılık ön planda tutulmaktadır.
                    </p>
@@ -66,10 +66,10 @@ export default function About() {
                    </p>
                  </div>
                  
-                 <div className="mt-6 md:mt-12 grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 pt-6 md:pt-10 border-t border-stone-200 dark:border-stone-800">
+                 <div className="mt-6 md:mt-12 grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 pt-6 md:pt-10 border-t border-stone-200">
                     <div>
-                       <h4 className="font-serif font-bold text-2xl text-[#0a261d] dark:text-[#c09d2f] mb-4">Kalite ve Dayanıklılık</h4>
-                       <ul className="text-stone-600 dark:text-stone-400 space-y-2 list-disc pl-5">
+                       <h4 className="font-serif font-medium text-2xl text-[#0a261d] mb-4">Kalite ve Dayanıklılık</h4>
+                       <ul className="text-stone-600 space-y-2 list-disc pl-5">
                          <li>2 kat boya uygulanır.</li>
                          <li>1 kat koruyucu vernik uygulanır.</li>
                          <li>Membran destekli yapı kullanılır.</li>
@@ -77,8 +77,8 @@ export default function About() {
                        </ul>
                     </div>
                     <div>
-                       <h4 className="font-serif font-bold text-2xl text-[#0a261d] dark:text-[#c09d2f] mb-4">Teslimat ve Süreç</h4>
-                       <ul className="text-stone-600 dark:text-stone-400 space-y-2 list-disc pl-5">
+                       <h4 className="font-serif font-medium text-2xl text-[#0a261d] mb-4">Teslimat ve Süreç</h4>
+                       <ul className="text-stone-600 space-y-2 list-disc pl-5">
                          <li>Türkiye'nin her yerine kargo imkanı bulunmaktadır.</li>
                          <li>Sipariş üzerine üretim yapılır.</li>
                          <li>Ortalama teslim süresi 3 ila 7 iş günüdür.</li>

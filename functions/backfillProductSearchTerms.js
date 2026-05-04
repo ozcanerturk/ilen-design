@@ -5,44 +5,39 @@ if (getApps().length === 0) {
   initializeApp();
 }
 
-const TURKISH_CHAR_MAP = {
-  '\u00e7': 'c',
-  '\u011f': 'g',
-  '\u0131': 'i',
-  '\u00f6': 'o',
-  '\u015f': 's',
-  '\u00fc': 'u',
-};
+let normalizeTurkishAscii;
 
 const normalizeProductSearchQuery = (value) =>
-  String(value || '')
-    .trim()
-    .toLocaleLowerCase('tr-TR')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[\u00e7\u011f\u0131\u00f6\u015f\u00fc]/g, (char) => TURKISH_CHAR_MAP[char] || char)
+  normalizeTurkishAscii(value)
     .replace(/[^a-z0-9\s-]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 
+const TOKEN_MIN_LENGTH = 2;
+const TOKEN_PREFIX_MAX_LENGTH = 4;
+const PRODUCT_SEARCH_TERM_LIMIT = 48;
+
 const buildProductSearchTerms = (product) => {
   const terms = new Set();
-  const text = [product.name, product.category, product.description].filter(Boolean).join(' ');
+  const text = [product.name, product.categoryName || product.category, product.description, product.seoKeywords].filter(Boolean).join(' ');
   const tokens = normalizeProductSearchQuery(text)
     .split(/[\s-]+/)
-    .filter((token) => token.length >= 2);
+    .filter((token) => token.length >= TOKEN_MIN_LENGTH);
 
   tokens.forEach((token) => {
-    const maxPrefixLength = Math.min(token.length, 20);
-    for (let length = 2; length <= maxPrefixLength; length += 1) {
+    const maxPrefixLength = Math.min(token.length, TOKEN_PREFIX_MAX_LENGTH);
+    for (let length = TOKEN_MIN_LENGTH; length <= maxPrefixLength; length += 1) {
       terms.add(token.slice(0, length));
     }
+    terms.add(token);
   });
 
-  return Array.from(terms).slice(0, 90);
+  return Array.from(terms).slice(0, PRODUCT_SEARCH_TERM_LIMIT);
 };
 
 async function main() {
+  ({ normalizeTurkishAscii } = await import('../src/utils/turkishSlug.js'));
+
   const db = getFirestore();
   const snapshot = await db.collection('products').get();
 

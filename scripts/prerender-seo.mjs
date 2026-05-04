@@ -1,5 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { buildProductSchemaData } from '../src/utils/productSchema.js';
+import { slugifySeo } from '../src/utils/seoPath.js';
 
 const rootDir = process.cwd();
 const distDir = join(rootDir, 'dist');
@@ -58,21 +60,6 @@ const escapeHtml = (value) =>
 const escapeJsonScript = (value) =>
   JSON.stringify(value).replace(/</g, '\\u003c');
 
-const slugifySeo = (value, fallback = 'sayfa') => {
-  const slug = String(value || '')
-    .trim()
-    .toLocaleLowerCase('tr-TR')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[çğıöşü]/g, (char) => ({ ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u' }[char] || char))
-    .replace(/[^a-z0-9\s-]/g, ' ')
-    .replace(/\s+/g, '-')
-    .replace(/-+/g, '-')
-    .replace(/^-|-$/g, '')
-    .slice(0, 80);
-
-  return slug || fallback;
-};
 
 const truncateDescription = (value = '', maxLength = 155) => {
   const normalized = String(value).replace(/\s+/g, ' ').trim();
@@ -104,15 +91,23 @@ const readSnapshot = () => {
 
 const collectSnapshotProducts = (snapshot) => {
   const productsById = new Map();
+  const allProducts = Array.isArray(snapshot?.allProducts) ? snapshot.allProducts : null;
   const groups = snapshot?.homeProducts || {};
+
+  const addProduct = (product) => {
+    if (product && product.isActive !== false && product.seoNoIndex !== true && typeof product.id === 'string' && product.id.trim()) {
+      productsById.set(product.id.trim(), product);
+    }
+  };
+
+  if (allProducts) {
+    allProducts.forEach(addProduct);
+    return Array.from(productsById.values());
+  }
 
   ['deals', 'bestSellers', 'newArrivals'].forEach((key) => {
     const products = Array.isArray(groups[key]) ? groups[key] : [];
-    products.forEach((product) => {
-      if (product && product.isActive !== false && product.seoNoIndex !== true && typeof product.id === 'string' && product.id.trim()) {
-        productsById.set(product.id.trim(), product);
-      }
-    });
+    products.forEach(addProduct);
   });
 
   return Array.from(productsById.values());
@@ -131,35 +126,164 @@ const buildWebPageSchema = (route) => ({
   },
 });
 
-const buildProductSchema = (product, path, description) => ({
-  '@context': 'https://schema.org',
-  '@type': 'Product',
-  '@id': `${siteUrl}${path}#product`,
-  name: product.name,
-  description,
-  image: [product.imageUrl, ...(Array.isArray(product.gallery) ? product.gallery : [])]
-    .filter(Boolean)
-    .map(absoluteUrl),
-  category: product.category,
-  sku: product.sku || product.id,
-  productID: product.id,
-  brand: {
-    '@type': 'Brand',
-    name: product.brand || 'ilen Design',
-  },
-  offers: {
-    '@type': 'Offer',
-    url: `${siteUrl}${path}`,
-    priceCurrency: 'TRY',
-    price: Number(product.price || 0),
-    availability: product.isAvailable === false ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
-    itemCondition: 'https://schema.org/NewCondition',
-  },
-});
+const findClosingHeadIndex = (html) => html.toLowerCase().lastIndexOf('</head>');
 
-const replaceOrInsert = (html, pattern, replacement) => {
-  if (pattern.test(html)) return html.replace(pattern, replacement);
-  return html.replace('</head>', `    ${replacement}\n  </head>`);
+const isTagBoundary = (char) => !char || /\s|\/|>/u.test(char);
+
+const findTagEnd = (html, start) => {
+  let quote = null;
+
+  for (let index = start; index < html.length; index += 1) {
+    const char = html[index];
+    if (quote) {
+      if (char === quote) quote = null;
+      continue;
+    }
+    if (char === '"' || char === "'") {
+      quote = char;
+      continue;
+    }
+    if (char === '>') return index + 1;
+  }
+
+  return -1;
+};
+
+const parseTagAttributes = (tag) => {
+  const attrs = new Map();
+  const body = tag.slice(tag.indexOf(' ') + 1, tag.endsWith('/>') ? -2 : -1);
+  let index = 0;
+
+  while (index < body.length) {
+    while (/\s|\/|>/u.test(body[index] || '')) index += 1;
+    const nameStart = index;
+    while (body[index] && !/[\s=/>]/u.test(body[index])) index += 1;
+    if (index === nameStart) break;
+
+    const name = body.slice(nameStart, index).toLowerCase();
+    while (/\s/u.test(body[index] || '')) index += 1;
+
+    let value = '';
+    if (body[index] === '=') {
+      index += 1;
+      while (/\s/u.test(body[index] || '')) index += 1;
+      const quote = body[index];
+      if (quote === '"' || quote === "'") {
+        index += 1;
+        const valueStart = index;
+        while (body[index] && body[index] !== quote) index += 1;
+        value = body.slice(valueStart, index);
+        if (body[index] === quote) index += 1;
+      } else {
+        const valueStart = index;
+        while (body[index] && !/[\s/>]/u.test(body[index])) index += 1;
+        value = body.slice(valueStart, index);
+      }
+    }
+
+    attrs.set(name, value);
+  }
+
+  return attrs;
+};
+
+const findHeadStartTag = (html, tagName, predicate) => {
+  const lowerHtml = html.toLowerCase();
+  const headClose = findClosingHeadIndex(html);
+  if (headClose === -1) return null;
+
+  let cursor = 0;
+  const needle = `<${tagName}`;
+  while (cursor < headClose) {
+    const start = lowerHtml.indexOf(needle, cursor);
+    if (start === -1 || start >= headClose) return null;
+    if (!isTagBoundary(lowerHtml[start + needle.length])) {
+      cursor = start + needle.length;
+      continue;
+    }
+
+    const end = findTagEnd(html, start);
+    if (end === -1 || end > headClose) return null;
+    const tag = html.slice(start, end);
+    if (predicate(parseTagAttributes(tag))) return { start, end };
+    cursor = end;
+  }
+
+  return null;
+};
+
+const upsertHeadStartTag = (html, tagName, predicate, replacement) => {
+  const match = findHeadStartTag(html, tagName, predicate);
+  if (match) {
+    return `${html.slice(0, match.start)}${replacement}${html.slice(match.end)}`;
+  }
+
+  const headClose = findClosingHeadIndex(html);
+  if (headClose === -1) return html;
+  return `${html.slice(0, headClose)}    ${replacement}\n  ${html.slice(headClose)}`;
+};
+
+const upsertMetaName = (html, name, content) =>
+  upsertHeadStartTag(
+    html,
+    'meta',
+    (attrs) => attrs.get('name')?.toLowerCase() === name.toLowerCase(),
+    `<meta name="${escapeHtml(name)}" content="${escapeHtml(content)}" />`
+  );
+
+const upsertMetaProperty = (html, property, content) =>
+  upsertHeadStartTag(
+    html,
+    'meta',
+    (attrs) => attrs.get('property')?.toLowerCase() === property.toLowerCase(),
+    `<meta property="${escapeHtml(property)}" content="${escapeHtml(content)}" />`
+  );
+
+const upsertCanonical = (html, href) =>
+  upsertHeadStartTag(
+    html,
+    'link',
+    (attrs) => attrs.get('rel')?.toLowerCase() === 'canonical',
+    `<link rel="canonical" href="${escapeHtml(href)}" />`
+  );
+
+const upsertTitle = (html, title) => {
+  const lowerHtml = html.toLowerCase();
+  const headClose = findClosingHeadIndex(html);
+  if (headClose === -1) return html;
+
+  const titleStart = lowerHtml.indexOf('<title', 0);
+  if (titleStart !== -1 && titleStart < headClose && isTagBoundary(lowerHtml[titleStart + '<title'.length])) {
+    const titleStartEnd = findTagEnd(html, titleStart);
+    const titleClose = lowerHtml.indexOf('</title>', titleStartEnd);
+    if (titleStartEnd !== -1 && titleClose !== -1 && titleClose < headClose) {
+      return `${html.slice(0, titleStart)}<title>${escapeHtml(title)}</title>${html.slice(titleClose + '</title>'.length)}`;
+    }
+  }
+
+  return `${html.slice(0, headClose)}    <title>${escapeHtml(title)}</title>\n  ${html.slice(headClose)}`;
+};
+
+const removeManagedStructuredData = (html) => {
+  let nextHtml = html;
+  let match = findHeadStartTag(
+    nextHtml,
+    'script',
+    (attrs) => attrs.get('type')?.toLowerCase() === 'application/ld+json' && attrs.get('data-prerender-seo') === 'true'
+  );
+
+  while (match) {
+    const closeStart = nextHtml.toLowerCase().indexOf('</script>', match.end);
+    const removeEnd = closeStart === -1 ? match.end : closeStart + '</script>'.length;
+    nextHtml = `${nextHtml.slice(0, match.start)}${nextHtml.slice(removeEnd)}`;
+    match = findHeadStartTag(
+      nextHtml,
+      'script',
+      (attrs) => attrs.get('type')?.toLowerCase() === 'application/ld+json' && attrs.get('data-prerender-seo') === 'true'
+    );
+  }
+
+  return nextHtml;
 };
 
 const applyRouteMeta = (baseHtml, route) => {
@@ -171,23 +295,37 @@ const applyRouteMeta = (baseHtml, route) => {
     .map((item) => `<script type="application/ld+json" data-prerender-seo="true">${escapeJsonScript(item)}</script>`)
     .join('\n    ');
 
-  let html = baseHtml
-    .replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(route.title)}</title>`)
-    .replace(/\s*<script type="application\/ld\+json" data-prerender-seo="true">[\s\S]*?<\/script>/g, '');
+  let html = removeManagedStructuredData(upsertTitle(baseHtml, route.title));
 
-  html = replaceOrInsert(html, /<meta name="description" content="[^"]*"\s*\/?>/i, `<meta name="description" content="${escapeHtml(route.description)}" />`);
-  html = replaceOrInsert(html, /<meta name="robots" content="[^"]*"\s*\/?>/i, `<meta name="robots" content="${escapeHtml(robots)}" />`);
-  html = replaceOrInsert(html, /<link rel="canonical" href="[^"]*"\s*\/?>/i, `<link rel="canonical" href="${escapeHtml(canonical)}" />`);
-  html = replaceOrInsert(html, /<meta property="og:title" content="[^"]*"\s*\/?>/i, `<meta property="og:title" content="${escapeHtml(route.title)}" />`);
-  html = replaceOrInsert(html, /<meta property="og:description" content="[^"]*"\s*\/?>/i, `<meta property="og:description" content="${escapeHtml(route.description)}" />`);
-  html = replaceOrInsert(html, /<meta property="og:type" content="[^"]*"\s*\/?>/i, `<meta property="og:type" content="${escapeHtml(route.type || 'website')}" />`);
-  html = replaceOrInsert(html, /<meta property="og:image" content="[^"]*"\s*\/?>/i, `<meta property="og:image" content="${escapeHtml(image)}" />`);
-  html = replaceOrInsert(html, /<meta property="og:url" content="[^"]*"\s*\/?>/i, `<meta property="og:url" content="${escapeHtml(canonical)}" />`);
-  html = replaceOrInsert(html, /<meta property="og:image:alt" content="[^"]*"\s*\/?>/i, `<meta property="og:image:alt" content="${escapeHtml(imageAlt)}" />`);
-  html = replaceOrInsert(html, /<meta name="twitter:card" content="[^"]*"\s*\/?>/i, '<meta name="twitter:card" content="summary_large_image" />');
-  html = replaceOrInsert(html, /<meta name="twitter:image:alt" content="[^"]*"\s*\/?>/i, `<meta name="twitter:image:alt" content="${escapeHtml(imageAlt)}" />`);
+  html = upsertMetaName(html, 'description', route.description);
+  html = upsertMetaName(html, 'robots', robots);
+  html = upsertCanonical(html, canonical);
+  html = upsertMetaProperty(html, 'og:title', route.title);
+  html = upsertMetaProperty(html, 'og:description', route.description);
+  html = upsertMetaProperty(html, 'og:type', route.type || 'website');
+  html = upsertMetaProperty(html, 'og:image', image);
+  html = upsertMetaProperty(html, 'og:url', canonical);
+  html = upsertMetaProperty(html, 'og:image:alt', imageAlt);
+  html = upsertMetaName(html, 'twitter:card', 'summary_large_image');
+  html = upsertMetaName(html, 'twitter:title', route.title);
+  html = upsertMetaName(html, 'twitter:description', route.description);
+  html = upsertMetaName(html, 'twitter:image', image);
+  html = upsertMetaName(html, 'twitter:image:alt', imageAlt);
 
   return html.replace('</head>', `    ${jsonLd}\n  </head>`);
+};
+
+const stripInlineHomepageSnapshot = (html) => {
+  const match = findHeadStartTag(
+    html,
+    'script',
+    (attrs) => attrs.get('id') === 'homepage-snapshot-inline'
+  );
+  if (!match) return html;
+
+  const closeStart = html.toLowerCase().indexOf('</script>', match.end);
+  const removeEnd = closeStart === -1 ? match.end : closeStart + '</script>'.length;
+  return `${html.slice(0, match.start)}${html.slice(removeEnd)}`;
 };
 
 const writeRouteHtml = (route, html) => {
@@ -196,7 +334,8 @@ const writeRouteHtml = (route, html) => {
     : join(distDir, route.path.replace(/^\/+/, ''), 'index.html');
 
   mkdirSync(dirname(outputPath), { recursive: true });
-  writeFileSync(outputPath, applyRouteMeta(html, route), 'utf8');
+  const routeBaseHtml = route.path === '/' ? html : stripInlineHomepageSnapshot(html);
+  writeFileSync(outputPath, applyRouteMeta(routeBaseHtml, route), 'utf8');
 };
 
 if (!existsSync(indexPath)) {
@@ -235,7 +374,16 @@ const productRoutes = products.map((product) => {
     image: absoluteUrl(product.imageUrl),
     imageAlt: product.seoImageAlt || `${product.name} - ilen Design`,
     structuredData: [
-      buildProductSchema(product, path, description),
+      buildProductSchemaData({
+        product,
+        productUrl: `${siteUrl}${path}`,
+        description,
+        imageUrls: [product.imageUrl, ...(Array.isArray(product.gallery) ? product.gallery : [])]
+          .filter(Boolean)
+          .map(absoluteUrl),
+        siteName: 'ilen Design',
+        defaultImage,
+      }),
       buildWebPageSchema({
         path,
         title: product.seoTitle || `${product.name} | ilen Design`,

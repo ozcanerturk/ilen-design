@@ -1,25 +1,12 @@
 import type { Product } from '../types';
-
-const TURKISH_CHAR_MAP: Record<string, string> = {
-  '\u00e7': 'c',
-  '\u011f': 'g',
-  '\u0131': 'i',
-  '\u00f6': 'o',
-  '\u015f': 's',
-  '\u00fc': 'u',
-};
+import { normalizeTurkishAscii } from './turkishSlug.js';
 
 const TOKEN_MIN_LENGTH = 2;
-const TOKEN_PREFIX_MAX_LENGTH = 20;
-const PRODUCT_SEARCH_TERM_LIMIT = 90;
+const TOKEN_PREFIX_MAX_LENGTH = 4;
+const PRODUCT_SEARCH_TERM_LIMIT = 48;
 
 export const normalizeProductSearchQuery = (value: string) =>
-  value
-    .trim()
-    .toLocaleLowerCase('tr-TR')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[\u00e7\u011f\u0131\u00f6\u015f\u00fc]/g, (char) => TURKISH_CHAR_MAP[char] || char)
+  normalizeTurkishAscii(value)
     .replace(/[^a-z0-9\s-]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
@@ -34,11 +21,13 @@ export const getProductSearchToken = (query: string) => {
   return tokens[tokens.length - 1] || '';
 };
 
-export const getProductSearchText = (product: Pick<Product, 'name' | 'category' | 'description' | 'seoKeywords'>) =>
-  normalizeProductSearchQuery([product.name, product.category, product.description, product.seoKeywords].filter(Boolean).join(' '));
+type SearchableProductFields = Pick<Product, 'name' | 'category' | 'description' | 'seoKeywords' | 'categoryName'>;
+
+export const getProductSearchText = (product: SearchableProductFields) =>
+  normalizeProductSearchQuery([product.name, product.categoryName || product.category, product.description, product.seoKeywords].filter(Boolean).join(' '));
 
 export const productMatchesSearch = (
-  product: Pick<Product, 'name' | 'category' | 'description' | 'seoKeywords'>,
+  product: SearchableProductFields,
   query: string
 ) => {
   const normalizedQuery = normalizeProductSearchQuery(query);
@@ -51,15 +40,16 @@ export const productMatchesSearch = (
 };
 
 export const buildProductSearchTerms = (
-  product: Pick<Product, 'name' | 'category' | 'description' | 'seoKeywords'>
+  product: SearchableProductFields
 ) => {
   const terms = new Set<string>();
 
-  tokenizeSearchText([product.name, product.category, product.description, product.seoKeywords].filter(Boolean).join(' ')).forEach((token) => {
+  tokenizeSearchText([product.name, product.categoryName || product.category, product.description, product.seoKeywords].filter(Boolean).join(' ')).forEach((token) => {
     const maxPrefixLength = Math.min(token.length, TOKEN_PREFIX_MAX_LENGTH);
     for (let length = TOKEN_MIN_LENGTH; length <= maxPrefixLength; length += 1) {
       terms.add(token.slice(0, length));
     }
+    terms.add(token);
   });
 
   return Array.from(terms).slice(0, PRODUCT_SEARCH_TERM_LIMIT);

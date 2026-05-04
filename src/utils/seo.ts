@@ -1,15 +1,16 @@
+import { buildProductSchemaData } from './productSchema.js';
+import { slugifySeo, truncateSeoDescription } from './seoPath.js';
+
 export const SITE_NAME = 'ilen Design';
 export const SITE_URL = ((import.meta.env.VITE_SITE_URL as string | undefined) || 'https://www.ilendesign.com')
   .replace(/\/+$/, '');
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/favicon-512.png`;
-const TURKISH_CHAR_MAP: Record<string, string> = {
-  ç: 'c',
-  ğ: 'g',
-  ı: 'i',
-  ö: 'o',
-  ş: 's',
-  ü: 'u',
-};
+const BUSINESS_STREET_ADDRESS = (import.meta.env.VITE_BUSINESS_STREET_ADDRESS as string | undefined)?.trim();
+const BUSINESS_ADDRESS_LOCALITY = (import.meta.env.VITE_BUSINESS_ADDRESS_LOCALITY as string | undefined)?.trim();
+const BUSINESS_ADDRESS_REGION = (import.meta.env.VITE_BUSINESS_ADDRESS_REGION as string | undefined)?.trim();
+const BUSINESS_POSTAL_CODE = (import.meta.env.VITE_BUSINESS_POSTAL_CODE as string | undefined)?.trim();
+
+export { slugifySeo, truncateSeoDescription };
 
 type ProductSeoFields = {
   id: string;
@@ -47,27 +48,6 @@ export const absoluteUrl = (value: string) => {
 
 export const canonicalUrl = (path = '/') => absoluteUrl(path);
 
-export const slugifySeo = (value: string, fallback = 'sayfa') => {
-  const slug = value
-    .trim()
-    .toLocaleLowerCase('tr-TR')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[çğıöşü]/g, (char) => TURKISH_CHAR_MAP[char] || char)
-    .replace(/[^a-z0-9\s-]/g, ' ')
-    .replace(/\s+/g, '-')
-    .replace(/-+/g, '-')
-    .replace(/^-|-$/g, '')
-    .slice(0, 80);
-
-  return slug || fallback;
-};
-
-export const truncateSeoDescription = (value = '', maxLength = 155) => {
-  const normalized = value.replace(/\s+/g, ' ').trim();
-  if (normalized.length <= maxLength) return normalized;
-  return `${normalized.slice(0, maxLength - 1).replace(/\s+\S*$/, '')}…`;
-};
 
 export const getProductSlug = (product: Pick<ProductSeoFields, 'name' | 'seoSlug'>) =>
   slugifySeo(product.seoSlug || product.name || 'urun', 'urun');
@@ -82,7 +62,7 @@ export const getCategorySlug = (category: string) => slugifySeo(category, 'kateg
 
 export const getCategoryPath = (category: string) => `/urunler/${encodeURIComponent(getCategorySlug(category))}`;
 
-export const buildOrganizationSchema = () => ({
+const ORGANIZATION_SCHEMA = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
   '@id': `${SITE_URL}/#organization`,
@@ -93,9 +73,9 @@ export const buildOrganizationSchema = () => ({
   email: 'ilendesignn@gmail.com',
   telephone: '+905373418190',
   sameAs: ['https://www.instagram.com/ilen.designn/'],
-});
+};
 
-export const buildLocalBusinessSchema = () => ({
+const LOCAL_BUSINESS_SCHEMA = {
   '@context': 'https://schema.org',
   '@type': 'LocalBusiness',
   '@id': `${SITE_URL}/#localbusiness`,
@@ -112,12 +92,16 @@ export const buildLocalBusinessSchema = () => ({
   },
   address: {
     '@type': 'PostalAddress',
+    ...(BUSINESS_STREET_ADDRESS ? { streetAddress: BUSINESS_STREET_ADDRESS } : {}),
+    ...(BUSINESS_ADDRESS_LOCALITY ? { addressLocality: BUSINESS_ADDRESS_LOCALITY } : {}),
+    ...(BUSINESS_ADDRESS_REGION ? { addressRegion: BUSINESS_ADDRESS_REGION } : {}),
+    ...(BUSINESS_POSTAL_CODE ? { postalCode: BUSINESS_POSTAL_CODE } : {}),
     addressCountry: 'TR',
   },
   sameAs: ['https://www.instagram.com/ilen.designn/'],
-});
+};
 
-export const buildWebSiteSchema = () => ({
+const WEB_SITE_SCHEMA = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
   '@id': `${SITE_URL}/#website`,
@@ -127,7 +111,13 @@ export const buildWebSiteSchema = () => ({
   publisher: {
     '@id': `${SITE_URL}/#organization`,
   },
-});
+};
+
+export const buildOrganizationSchema = () => ORGANIZATION_SCHEMA;
+
+export const buildLocalBusinessSchema = () => LOCAL_BUSINESS_SCHEMA;
+
+export const buildWebSiteSchema = () => WEB_SITE_SCHEMA;
 
 export const buildWebPageSchema = (name: string, description: string, path: string, type = 'WebPage') => {
   const url = canonicalUrl(path);
@@ -168,34 +158,12 @@ export const buildProductStructuredData = (product: ProductSeoFields) => {
     product.imageUrl,
     ...(product.gallery || []),
   ].filter((image): image is string => Boolean(image)).map(absoluteUrl);
-  const dimensionProperties = [
-    product.dimensions?.height && { '@type': 'PropertyValue', name: 'Yükseklik', value: `${product.dimensions.height} cm` },
-    product.dimensions?.width && { '@type': 'PropertyValue', name: 'En', value: `${product.dimensions.width} cm` },
-    product.dimensions?.depth && { '@type': 'PropertyValue', name: 'Uzunluk', value: `${product.dimensions.depth} cm` },
-  ].filter(Boolean);
-
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'Product',
-    '@id': `${productUrl}#product`,
-    name: product.name,
+  return buildProductSchemaData({
+    product,
+    productUrl,
     description: productDescription,
-    image: productImages.length > 0 ? productImages : [DEFAULT_OG_IMAGE],
-    category: product.category,
-    sku: product.sku || product.id,
-    productID: product.id,
-    brand: {
-      '@type': 'Brand',
-      name: product.brand || SITE_NAME,
-    },
-    ...(dimensionProperties.length > 0 ? { additionalProperty: dimensionProperties } : {}),
-    offers: {
-      '@type': 'Offer',
-      url: productUrl,
-      priceCurrency: 'TRY',
-      price: Number(product.price || 0),
-      availability: product.isAvailable === false ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
-      itemCondition: 'https://schema.org/NewCondition',
-    },
-  };
+    imageUrls: productImages,
+    siteName: SITE_NAME,
+    defaultImage: DEFAULT_OG_IMAGE,
+  });
 };

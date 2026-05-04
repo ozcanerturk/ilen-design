@@ -9,11 +9,22 @@ if (getApps().length === 0) {
 
 const CLOUDFLARE_DEPLOY_HOOK_URL = defineSecret('CLOUDFLARE_DEPLOY_HOOK_URL');
 const DEPLOY_STATE_REF = ['adminDeployState', 'seo'];
-const MIN_DEPLOY_INTERVAL_MS = 2 * 60 * 1000;
+const MIN_DEPLOY_INTERVAL_MS = 10 * 60 * 1000;
+const ALLOWED_CALLABLE_ORIGINS = [
+  'https://www.ilendesign.com',
+  'https://ilendesign.com',
+  /^http:\/\/localhost:(3000|4173|4182)$/,
+  /^http:\/\/127\.0\.0\.1:(3000|4173|4182)$/,
+];
 
 const safeSource = (value) => {
   if (typeof value !== 'string') return 'admin';
-  return value.replace(/[^a-zA-Z0-9:_-]/g, '').slice(0, 80) || 'admin';
+  return value
+    .trim()
+    .replace(/[^a-zA-Z0-9:._/@-]+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '')
+    .slice(0, 120) || 'admin';
 };
 
 const writeDeployLog = async (payload) => {
@@ -27,8 +38,17 @@ const writeDeployLog = async (payload) => {
   }
 };
 
+const createDeployTimeoutSignal = () => {
+  if (typeof AbortSignal === 'undefined' || typeof AbortSignal.timeout !== 'function') {
+    return undefined;
+  }
+  return AbortSignal.timeout(20_000);
+};
+
 exports.triggerCloudflarePagesDeploy = onCall(
   {
+    region: 'europe-west1',
+    cors: ALLOWED_CALLABLE_ORIGINS,
     enforceAppCheck: true,
     secrets: [CLOUDFLARE_DEPLOY_HOOK_URL],
     timeoutSeconds: 30,
@@ -60,9 +80,10 @@ exports.triggerCloudflarePagesDeploy = onCall(
       const data = snapshot.exists ? snapshot.data() : {};
       const lastRequestedAt = data.lastRequestedAt;
       const lastRequestedMs = typeof lastRequestedAt?.toMillis === 'function' ? lastRequestedAt.toMillis() : 0;
+      const previousStatus = typeof data.status === 'string' ? data.status : '';
       const remainingMs = MIN_DEPLOY_INTERVAL_MS - (nowMs - lastRequestedMs);
 
-      if (!force && remainingMs > 0) {
+      if (!force && previousStatus !== 'failed' && remainingMs > 0) {
         return {
           shouldTrigger: false,
           remainingMs,
@@ -101,7 +122,10 @@ exports.triggerCloudflarePagesDeploy = onCall(
 
     let response;
     try {
-      response = await fetch(deployHookUrl, { method: 'POST' });
+      response = await fetch(deployHookUrl, {
+        method: 'POST',
+        signal: createDeployTimeoutSignal(),
+      });
     } catch (err) {
       await stateRef.set({
         status: 'failed',

@@ -1,0 +1,233 @@
+import type { CSSProperties } from 'react';
+import type {
+  Product,
+  ProductBadgeDesign,
+  ProductCustomBadge,
+  ProductSystemBadgeKey,
+  ProductSystemBadgeSettings,
+} from '../types';
+
+const clampNumber = (value: string | undefined, fallback: number, min: number, max: number) => {
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed)) return fallback;
+  return Math.min(max, Math.max(min, parsed));
+};
+
+const isHexColor = (value: string | undefined) =>
+  typeof value === 'string' && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(value.trim());
+
+export const normalizeProductBadgeFontWeight = (
+  value: string | undefined,
+  fallback = '600'
+) => {
+  const parsed = Number(value || fallback);
+  if (!Number.isFinite(parsed)) return fallback;
+  return String(Math.min(600, Math.max(400, parsed)));
+};
+
+export const getVisibleCustomProductBadges = (badges?: ProductCustomBadge[]) =>
+  (badges || []).filter((badge) =>
+    badge.enabled !== false &&
+    typeof badge.label === 'string' &&
+    badge.label.trim().length > 0
+  );
+
+export const PRODUCT_SYSTEM_BADGE_KEYS: ProductSystemBadgeKey[] = [
+  'discount',
+  'priceDropped',
+  'newArrival',
+  'bestSeller',
+  'lowStock',
+];
+
+export const DEFAULT_PRODUCT_SYSTEM_BADGE_SETTINGS: Record<ProductSystemBadgeKey, ProductSystemBadgeSettings> = {
+  discount: {
+    cardPlacement: 'image-top-left',
+    detailPlacement: 'image-top-left',
+    bgColor: '#D4AF37',
+    textColor: '#0A261D',
+    borderColor: '#FFE28A',
+    fontSize: '11',
+    fontWeight: '600',
+    borderRadius: '999',
+    paddingX: '12',
+    paddingY: '5',
+    uppercase: true,
+    showDot: false,
+    showIcon: false,
+  },
+  priceDropped: {
+    cardPlacement: 'info-under-title',
+    detailPlacement: 'title-under',
+    bgColor: '#ECFDF5',
+    textColor: '#047857',
+    borderColor: '#A7F3D0',
+    fontSize: '10',
+    fontWeight: '500',
+    borderRadius: '999',
+    paddingX: '10',
+    paddingY: '4',
+    uppercase: true,
+    showDot: false,
+    showIcon: true,
+  },
+  newArrival: {
+    cardPlacement: 'info-under-title',
+    detailPlacement: 'title-under',
+    bgColor: '#F8FAFC',
+    textColor: '#475569',
+    borderColor: '#E2E8F0',
+    fontSize: '10',
+    fontWeight: '500',
+    borderRadius: '999',
+    paddingX: '10',
+    paddingY: '4',
+    uppercase: true,
+    showDot: false,
+    showIcon: true,
+  },
+  bestSeller: {
+    cardPlacement: 'info-under-title',
+    detailPlacement: 'title-under',
+    bgColor: '#FFF8E1',
+    textColor: '#0A261D',
+    borderColor: '#D4AF37',
+    fontSize: '10',
+    fontWeight: '600',
+    borderRadius: '999',
+    paddingX: '10',
+    paddingY: '4',
+    uppercase: true,
+    showDot: false,
+    showIcon: false,
+  },
+  lowStock: {
+    cardPlacement: 'info-under-title',
+    detailPlacement: 'title-under',
+    bgColor: '#FEF2F2',
+    textColor: '#DC2626',
+    borderColor: '#FECACA',
+    fontSize: '10',
+    fontWeight: '500',
+    borderRadius: '999',
+    paddingX: '10',
+    paddingY: '4',
+    uppercase: true,
+    showDot: false,
+    showIcon: true,
+  },
+};
+
+export const normalizeSystemBadgeSettings = (
+  settings?: Product['systemBadgeSettings']
+): NonNullable<Product['systemBadgeSettings']> =>
+  PRODUCT_SYSTEM_BADGE_KEYS.reduce<NonNullable<Product['systemBadgeSettings']>>((acc, key) => {
+    const mergedSettings = {
+      ...DEFAULT_PRODUCT_SYSTEM_BADGE_SETTINGS[key],
+      ...(settings?.[key] || {}),
+    };
+    acc[key] = {
+      ...mergedSettings,
+      fontWeight: normalizeProductBadgeFontWeight(
+        mergedSettings.fontWeight,
+        DEFAULT_PRODUCT_SYSTEM_BADGE_SETTINGS[key].fontWeight
+      ),
+    };
+    return acc;
+  }, {});
+
+export const getProductSystemBadgeSettings = (
+  product: Pick<Product, 'systemBadgeSettings' | 'cardBadgeVisibility'>,
+  key: ProductSystemBadgeKey
+): ProductSystemBadgeSettings => {
+  const setting = {
+    ...DEFAULT_PRODUCT_SYSTEM_BADGE_SETTINGS[key],
+    ...(product.systemBadgeSettings?.[key] || {}),
+  };
+
+  setting.fontWeight = normalizeProductBadgeFontWeight(
+    setting.fontWeight,
+    DEFAULT_PRODUCT_SYSTEM_BADGE_SETTINGS[key].fontWeight
+  );
+
+  if (!product.systemBadgeSettings?.[key]?.cardPlacement && product.cardBadgeVisibility?.[key] === false) {
+    setting.cardPlacement = 'hidden';
+  }
+
+  return setting;
+};
+
+const getBadgeStyle = (
+  design: ProductBadgeDesign,
+  defaults: ProductBadgeDesign,
+  options: { compact?: boolean; floating?: boolean } = {}
+): CSSProperties => {
+  const fontSize = clampNumber(design.fontSize, clampNumber(defaults.fontSize, options.compact ? 10 : 11, 8, 18), 8, 18);
+  const paddingX = clampNumber(design.paddingX, clampNumber(defaults.paddingX, options.compact ? 8 : 10, 4, 24), 4, 24);
+  const paddingY = clampNumber(design.paddingY, clampNumber(defaults.paddingY, options.compact ? 3 : 4, 2, 14), 2, 14);
+  const borderRadius = clampNumber(design.borderRadius, clampNumber(defaults.borderRadius, 999, 0, 999), 0, 999);
+  const bgColor = isHexColor(design.bgColor) ? design.bgColor!.trim() : defaults.bgColor || '#0A261D';
+  const textColor = isHexColor(design.textColor) ? design.textColor!.trim() : defaults.textColor || '#F6D65B';
+  const borderColor = isHexColor(design.borderColor) ? design.borderColor!.trim() : design.borderColor || defaults.borderColor || bgColor;
+
+  return {
+    backgroundColor: bgColor,
+    color: textColor,
+    borderColor,
+    borderRadius,
+    borderWidth: 1,
+    borderStyle: 'solid',
+    fontFamily: '"Geist", sans-serif',
+    fontSynthesis: 'none',
+    fontSize,
+    fontWeight: normalizeProductBadgeFontWeight(design.fontWeight, defaults.fontWeight || '600'),
+    letterSpacing: 0,
+    lineHeight: 1,
+    padding: `${paddingY}px ${paddingX}px`,
+    textTransform: design.uppercase === false ? 'none' : 'uppercase',
+    boxShadow: options.floating ? '0 10px 24px rgba(0,0,0,0.16)' : undefined,
+  };
+};
+
+export const getCustomProductBadgeStyle = (
+  badge: ProductCustomBadge,
+  options: { compact?: boolean; floating?: boolean } = {}
+): CSSProperties =>
+  getBadgeStyle(badge, {
+    bgColor: '#0A261D',
+    textColor: '#F6D65B',
+    borderColor: '#0A261D',
+    fontSize: options.compact ? '10' : '11',
+    fontWeight: '500',
+    borderRadius: '999',
+    paddingX: options.compact ? '8' : '10',
+    paddingY: options.compact ? '3' : '4',
+    uppercase: true,
+  }, options);
+
+export const getProductSystemBadgeStyle = (
+  key: ProductSystemBadgeKey,
+  settings?: ProductSystemBadgeSettings,
+  options: { compact?: boolean; floating?: boolean } = {}
+): CSSProperties =>
+  getBadgeStyle(
+    {
+      ...DEFAULT_PRODUCT_SYSTEM_BADGE_SETTINGS[key],
+      ...(settings || {}),
+    },
+    DEFAULT_PRODUCT_SYSTEM_BADGE_SETTINGS[key],
+    options
+  );
+
+export const getCustomProductBadgeText = (badge: ProductCustomBadge, compact = false) =>
+  compact && badge.shortLabel ? badge.shortLabel : badge.label || '';
+
+export const getProductSystemBadgeText = (
+  settings: ProductSystemBadgeSettings,
+  fallbackLabel: string,
+  fallbackShortLabel: string | undefined,
+  compact = false
+) => {
+  if (compact) return settings.shortLabel || fallbackShortLabel || settings.label || fallbackLabel;
+  return settings.label || fallbackLabel;
+};

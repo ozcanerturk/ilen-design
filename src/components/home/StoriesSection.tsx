@@ -1,31 +1,59 @@
 ﻿import React, { useState, useEffect, useCallback } from 'react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import {
-  fetchFirestoreHomepageSnapshot,
   fetchPublicHomepageSnapshot,
   readCachedHomepageSnapshot,
   snapshotStoriesKnown,
+  type HomepageStory,
 } from '../../services/homepageSnapshot';
-import { runAfterPageSettled } from '../../utils/runAfterCriticalPaint';
+import { extractYoutubeId } from '../../utils/youtube';
 
 interface StoriesSectionProps {
   onStoriesLoaded: (hasStories: boolean) => void;
 }
 
-const storySignature = (stories: any[] | undefined) =>
+type HomepageStoryItem = NonNullable<HomepageStory['items']>[number];
+
+const storySignature = (stories: HomepageStory[] | undefined) =>
   (stories || []).map((story) => `${story.id}:${story.thumbnailUrl || ''}:${story.imageUrl || ''}:${story.order || 0}`).join('|');
+
+const StoryThumbnailImage = ({
+  src,
+  title,
+  priority,
+}: {
+  src: string;
+  title: string;
+  priority: boolean;
+}) => (
+  <>
+    <img
+      src={src}
+      alt={title}
+      loading={priority ? 'eager' : 'lazy'}
+      fetchPriority={priority ? 'high' : 'auto'}
+      decoding={priority ? 'sync' : 'async'}
+      className="sr-only"
+      referrerPolicy="no-referrer"
+    />
+    <span
+      className="block h-full w-full rounded-full bg-cover bg-center bg-no-repeat"
+      style={{ backgroundImage: `url("${src}")`, backgroundPosition: '50% 50%' }}
+      aria-hidden="true"
+    />
+  </>
+);
 
 const StoriesSection: React.FC<StoriesSectionProps> = ({ onStoriesLoaded }) => {
   const initialSnapshot = React.useMemo(() => readCachedHomepageSnapshot(), []);
   const initialStoriesKnown = snapshotStoriesKnown(initialSnapshot);
-  const [stories, setStories] = useState<any[]>(() => initialSnapshot?.stories || []);
+  const [stories, setStories] = useState<HomepageStory[]>(() => initialSnapshot?.stories || []);
   const [isLoadingStories, setIsLoadingStories] = useState(() => !initialStoriesKnown && (initialSnapshot?.stories?.length || 0) === 0);
   const [activeStory, setActiveStory] = useState<number | null>(null);
   const [activeStoryItem, setActiveStoryItem] = useState<number>(0);
 
   useEffect(() => {
     let isMounted = true;
-
     const applySnapshotStories = (snapshot: Awaited<ReturnType<typeof fetchPublicHomepageSnapshot>>) => {
       if (!isMounted || !snapshotStoriesKnown(snapshot)) return false;
       const nextStories = snapshot?.stories || [];
@@ -35,42 +63,23 @@ const StoriesSection: React.FC<StoriesSectionProps> = ({ onStoriesLoaded }) => {
       return true;
     };
 
-    fetchPublicHomepageSnapshot().then(applySnapshotStories);
-
-    const cancel = runAfterPageSettled(() => {
-      fetchFirestoreHomepageSnapshot()
-        .then((snapshot) => {
-          if (applySnapshotStories(snapshot)) return null;
-          return Promise.all([
-            import('firebase/firestore/lite'),
-            import('../../services/firebaseDbLite'),
-            import('../../services/firebaseAppCheck'),
-          ]).then(([{ collection, getDocs }, { dbLite }, { ensureAppCheck }]) =>
-            ensureAppCheck().then(() => getDocs(collection(dbLite, 'stories')))
-          );
-        })
-        .then((snapshot) => {
-          if (!snapshot || !isMounted) return;
-          const items: any[] = [];
-          snapshot.forEach(doc => items.push({ id: doc.id, ...doc.data() }));
-          const sorted = items.sort((a, b) => (a.order || 0) - (b.order || 0));
-          setStories(sorted);
-          onStoriesLoaded(sorted.length > 0);
-        })
-        .catch((err) => {
-          console.error('Hikayeler yuklenirken hata:', err);
+    fetchPublicHomepageSnapshot()
+      .then((snapshot) => {
+        if (!applySnapshotStories(snapshot) && isMounted) {
           onStoriesLoaded(false);
-        })
-        .finally(() => {
-          if (isMounted) setIsLoadingStories(false);
-        });
-    });
+          setIsLoadingStories(false);
+        }
+      })
+      .catch((err) => {
+        console.error('Hikayeler yüklenirken hata:', err);
+        onStoriesLoaded(false);
+        if (isMounted) setIsLoadingStories(false);
+      });
 
     return () => {
       isMounted = false;
-      cancel();
     };
-  }, [onStoriesLoaded]);
+  }, [initialStoriesKnown, onStoriesLoaded]);
 
   const handleNextStoryItem = useCallback((e?: React.MouseEvent) => {
     e?.stopPropagation();
@@ -139,13 +148,13 @@ const StoriesSection: React.FC<StoriesSectionProps> = ({ onStoriesLoaded }) => {
               {(() => {
                 const currentStory = stories[activeStory];
                 let type = 'image';
-                let src = currentStory.imageUrl;
+                let src = currentStory.imageUrl || '';
 
                 if (currentStory.items && currentStory.items.length > 0) {
                   const item = currentStory.items[activeStoryItem];
                   if (item) {
-                    type = item.type;
-                    src = item.url;
+                    type = item.type || 'image';
+                    src = item.url || '';
                   }
                 }
 
@@ -161,7 +170,7 @@ const StoriesSection: React.FC<StoriesSectionProps> = ({ onStoriesLoaded }) => {
                     />
                   );
                 } else if (type === 'youtube') {
-                  const videoId = src.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([^&?]+)/)?.[1];
+                  const videoId = extractYoutubeId(src);
                   return videoId ? (
                     <div className="w-full h-full flex items-center justify-center bg-black" onClick={e => e.stopPropagation()}>
                       <iframe
@@ -208,10 +217,10 @@ const StoriesSection: React.FC<StoriesSectionProps> = ({ onStoriesLoaded }) => {
             {/* Alttaki küçük galeri */}
             {stories[activeStory].items && stories[activeStory].items.length > 1 && (
               <div className="mt-4 w-full overflow-x-auto flex gap-2 justify-center pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" onClick={e => e.stopPropagation()}>
-                {stories[activeStory].items.map((item: any, i: number) => {
-                  let thumbSrc = item.url;
+                {stories[activeStory].items.map((item: HomepageStoryItem, i: number) => {
+                  let thumbSrc = item.url || '';
                   if (item.type === 'youtube') {
-                    const videoId = item.url.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([^&?]+)/)?.[1];
+                    const videoId = extractYoutubeId(thumbSrc);
                     if (videoId) thumbSrc = `https://img.youtube.com/vi/${videoId}/default.jpg`;
                   }
 
@@ -222,9 +231,9 @@ const StoriesSection: React.FC<StoriesSectionProps> = ({ onStoriesLoaded }) => {
                       className={`relative w-16 h-16 flex-shrink-0 rounded-lg overflow-hidden border-2 transition-all ${activeStoryItem === i ? 'border-[#D4AF37] scale-110' : 'border-transparent opacity-60 hover:opacity-100'}`}
                     >
                       {item.type === 'video' ? (
-                        <video src={item.url} className="w-full h-full object-cover" />
+                        <video src={item.url || ''} className="block h-full w-full object-cover object-center" style={{ objectPosition: 'center center' }} />
                       ) : (
-                        <img src={thumbSrc} className="w-full h-full object-cover" alt="thumb" referrerPolicy="no-referrer" />
+                        <img src={thumbSrc} className="block h-full w-full object-cover object-center" style={{ objectPosition: 'center center' }} alt="thumb" referrerPolicy="no-referrer" />
                       )}
                       {(item.type === 'video' || item.type === 'youtube') && (
                         <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
@@ -247,16 +256,16 @@ const StoriesSection: React.FC<StoriesSectionProps> = ({ onStoriesLoaded }) => {
       <>
         {renderStoryModal()}
         <div
-          className="bg-white dark:bg-stone-900 border-b border-stone-100 dark:border-stone-800"
-          style={{ paddingTop: 'calc(var(--app-header-height, 112px) + 8px)' }}
+          className="bg-white border-b border-stone-100"
+          style={{ paddingTop: 'calc(var(--app-header-height, 112px) + 1px)' }}
           aria-hidden="true"
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex min-h-[118px] items-center gap-6 px-1 py-4">
+            <div className="flex min-h-[110px] items-center gap-6 px-1 py-3">
               {Array.from({ length: 5 }).map((_, index) => (
                 <div key={index} className="flex w-16 flex-shrink-0 flex-col items-center gap-1.5">
-                  <div className="h-[78px] w-[78px] rounded-full bg-stone-100 dark:bg-stone-800" />
-                  <div className="h-2 w-12 rounded-full bg-stone-100 dark:bg-stone-800" />
+                  <div className="h-[78px] w-[78px] rounded-full bg-stone-100" />
+                  <div className="h-2 w-12 rounded-full bg-stone-100" />
                 </div>
               ))}
             </div>
@@ -274,39 +283,34 @@ const StoriesSection: React.FC<StoriesSectionProps> = ({ onStoriesLoaded }) => {
     <>
       {renderStoryModal()}
       <div
-        className="bg-white dark:bg-stone-900 border-b border-stone-100 dark:border-stone-800 transition-colors duration-300"
-        style={{ paddingTop: 'calc(var(--app-header-height, 112px) + 8px)' }}
+        className="bg-white border-b border-stone-100 transition-colors duration-300"
+          style={{ paddingTop: 'calc(var(--app-header-height, 112px) + 1px)' }}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex min-h-[118px] items-center gap-6 overflow-x-auto px-1 py-4 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="flex min-h-[110px] items-center gap-6 overflow-x-auto px-1 py-3 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {stories.map((story, idx) => (
               <button
                 key={story.id}
                 onClick={() => { setActiveStory(idx); setActiveStoryItem(0); }}
-                className="flex flex-col items-center gap-1.5 flex-shrink-0 group hover:scale-105 transition-transform duration-300 origin-bottom"
+                className="flex w-[78px] flex-shrink-0 flex-col items-center gap-1.5 group hover:scale-105 transition-transform duration-300 origin-bottom"
               >
-                <div className="p-[3px] rounded-full bg-gradient-to-tr from-[#D4AF37] via-amber-400 to-[#0a261d] dark:from-[#D4AF37] dark:to-[#0a261d] shadow-sm group-hover:shadow-[0_0_14px_rgba(212,175,55,0.55)] transition-shadow duration-300">
-                  <div className="p-[3px] bg-white dark:bg-stone-900 rounded-full flex items-center justify-center">
-                    <div className="w-16 h-16 rounded-full overflow-hidden flex items-center justify-center bg-stone-100 dark:bg-stone-800">
+                <div className="relative h-[78px] w-[78px] shrink-0 rounded-full bg-[linear-gradient(90deg,#0A261D_0%,#6F7435_18%,#D4AF37_42%,#E2C04A_50%,#D4AF37_58%,#6F7435_82%,#0A261D_100%)] shadow-sm transition-shadow duration-300 group-hover:shadow-[0_0_14px_rgba(73,99,53,0.45)]">
+                  <div className="absolute inset-[3.5px] rounded-full bg-white" aria-hidden="true" />
+                  <div className="absolute inset-[6.5px] grid place-items-center overflow-hidden rounded-full bg-stone-100">
                       {story.thumbnailUrl || story.imageUrl || (story.items && story.items.length > 0 && story.items[0].type === 'image' && story.items[0].url) ? (
-                        <img
-                          src={story.thumbnailUrl || story.imageUrl || (story.items && story.items[0].url)}
-                          alt={story.title || 'Hikaye'}
-                          loading={idx === 0 ? 'eager' : 'lazy'}
-                          fetchPriority={idx === 0 ? 'high' : 'auto'}
-                          decoding={idx === 0 ? 'sync' : 'async'}
-                          className="w-full h-full object-cover"
-                          referrerPolicy="no-referrer"
+                        <StoryThumbnailImage
+                          src={story.thumbnailUrl || story.imageUrl || (story.items && story.items[0].url) || ''}
+                          title={story.title || 'Hikaye'}
+                          priority={idx === 0}
                         />
                       ) : (story.items && story.items.length > 0 && story.items[0].type === 'video' ? (
-                        <video src={story.items[0].url} className="w-full h-full object-cover" />
+                        <video src={story.items[0].url} className="block h-full w-full object-cover object-center" style={{ objectPosition: 'center center' }} />
                       ) : (
-                        <div className="w-full h-full bg-stone-200 dark:bg-stone-700"></div>
+                        <div className="w-full h-full bg-stone-200"></div>
                       ))}
-                    </div>
                   </div>
                 </div>
-                <span className="text-[10px] font-semibold text-stone-500 dark:text-stone-400 group-hover:text-[#c09d2f] dark:group-hover:text-[#D4AF37] transition-colors text-center w-16 truncate leading-none">
+                <span className="w-full truncate text-center text-[10px] font-semibold leading-none text-stone-500 transition-colors group-hover:text-[#c09d2f]">
                   {story.title || 'İsimsiz'}
                 </span>
               </button>

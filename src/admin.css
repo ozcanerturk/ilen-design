@@ -1,0 +1,18 @@
+@import "tailwindcss" source(none);
+@source "./pages/AdminPanel.tsx";
+@source "./components/admin";
+
+.admin-panel {
+  font-family: "Geist", sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+.admin-panel .font-serif {
+  font-family: "Geist", sans-serif;
+}
+
+.admin-panel .font-black,
+.admin-panel .font-extrabold {
+  font-weight: 700;
+}

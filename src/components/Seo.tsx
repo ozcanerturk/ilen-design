@@ -14,6 +14,9 @@ interface SeoProps {
   ogSiteName?: string;
   ogUrl?: string;
   twitterCard?: string;
+  twitterTitle?: string;
+  twitterDescription?: string;
+  twitterImage?: string;
   twitterImageAlt?: string;
   structuredData?: Record<string, unknown> | Record<string, unknown>[];
 }
@@ -36,8 +39,12 @@ const removeManagedTag = (selector: string) => {
   el?.remove();
 };
 
-const removeManagedTags = (selector: string) => {
-  document.head.querySelectorAll<HTMLElement>(`${selector}[data-seo="true"]`).forEach((el) => el.remove());
+const removeManagedStructuredData = () => {
+  document.head
+    .querySelectorAll<HTMLScriptElement>(
+      'script[type="application/ld+json"][data-seo="true"], script[type="application/ld+json"][data-prerender-seo="true"]'
+    )
+    .forEach((el) => el.remove());
 };
 
 const upsertCanonical = (href: string) => {
@@ -52,7 +59,7 @@ const upsertCanonical = (href: string) => {
 };
 
 const upsertStructuredData = (items: Record<string, unknown>[]) => {
-  removeManagedTags('script[type="application/ld+json"]');
+  removeManagedStructuredData();
 
   items.forEach((item, index) => {
     const el = document.createElement('script');
@@ -78,6 +85,9 @@ export default function Seo({
   ogSiteName,
   ogUrl,
   twitterCard,
+  twitterTitle,
+  twitterDescription,
+  twitterImage,
   twitterImageAlt,
   structuredData,
 }: SeoProps) {
@@ -126,8 +136,21 @@ export default function Seo({
     }
     if (twitterCard) {
       upsertMeta('meta[name="twitter:card"]', { name: 'twitter:card', content: twitterCard });
+      upsertMeta('meta[name="twitter:title"]', { name: 'twitter:title', content: twitterTitle || ogTitle || title });
+      if (twitterDescription || ogDescription || description) {
+        upsertMeta('meta[name="twitter:description"]', {
+          name: 'twitter:description',
+          content: twitterDescription || ogDescription || description || '',
+        });
+      }
+      if (twitterImage || ogImage) {
+        upsertMeta('meta[name="twitter:image"]', { name: 'twitter:image', content: twitterImage || ogImage || '' });
+      }
     } else {
       removeManagedTag('meta[name="twitter:card"]');
+      removeManagedTag('meta[name="twitter:title"]');
+      removeManagedTag('meta[name="twitter:description"]');
+      removeManagedTag('meta[name="twitter:image"]');
     }
     if (twitterImageAlt) {
       upsertMeta('meta[name="twitter:image:alt"]', { name: 'twitter:image:alt', content: twitterImageAlt });
@@ -142,9 +165,9 @@ export default function Seo({
     if (structuredData) {
       upsertStructuredData(Array.isArray(structuredData) ? structuredData : [structuredData]);
     } else {
-      removeManagedTags('script[type="application/ld+json"]');
+      removeManagedStructuredData();
     }
-  }, [canonical, description, ogDescription, ogImage, ogImageAlt, ogLocale, ogSiteName, ogTitle, ogType, ogUrl, robots, structuredData, title, twitterCard, twitterImageAlt]);
+  }, [canonical, description, ogDescription, ogImage, ogImageAlt, ogLocale, ogSiteName, ogTitle, ogType, ogUrl, robots, structuredData, title, twitterCard, twitterDescription, twitterImage, twitterImageAlt, twitterTitle]);
 
   return null;
 }

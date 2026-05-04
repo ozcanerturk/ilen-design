@@ -1,18 +1,19 @@
 import React, { useState } from 'react';
 import { Product } from '../types';
 import {
-  fetchFirestoreHomepageSnapshot,
   fetchPublicHomepageSnapshot,
   hasSnapshotHomeProducts,
   readCachedHomepageSnapshot,
   snapshotHasStories,
 } from '../services/homepageSnapshot';
 import { useIntersectionLoader } from '../utils/useIntersectionLoader';
-import { runAfterCriticalPaint, runAfterPageSettled } from '../utils/runAfterCriticalPaint';
+import {
+  scheduleHomeDealsReveal,
+  scheduleHomeDeferredSections,
+} from '../utils/homeOrchestration';
 
 import StoriesSection from '../components/home/StoriesSection';
 import HeroBannersSection from '../components/home/HeroBannersSection';
-import DealsSection from '../components/home/DealsSection';
 import Seo from '../components/Seo';
 import {
   DEFAULT_OG_IMAGE,
@@ -24,8 +25,9 @@ import {
 } from '../utils/seo';
 
 const BestSellersSection = React.lazy(() => import('../components/home/BestSellersSection'));
+const loadDealsSection = () => import('../components/home/DealsSection');
+const DealsSection = React.lazy(loadDealsSection);
 const NewArrivalsSection = React.lazy(() => import('../components/home/NewArrivalsSection'));
-const ExploreBannerSection = React.lazy(() => import('../components/home/ExploreBannerSection'));
 const TestimonialsSection = React.lazy(() => import('../components/home/TestimonialsSection'));
 const FaqsSection = React.lazy(() => import('../components/home/FaqsSection'));
 
@@ -53,15 +55,13 @@ const Home = React.memo(function Home({ addToCart, favorites, toggleFavorite }: 
   const [hasStories, setHasStories] = useState(() => snapshotHasStories(cachedSnapshot, true));
   const [bestSellersGateRef, shouldLoadBestSellers] = useIntersectionLoader<HTMLDivElement>('650px');
   const [newArrivalsGateRef, shouldLoadNewArrivals] = useIntersectionLoader<HTMLDivElement>('650px');
-  const [exploreGateRef, shouldLoadExplore] = useIntersectionLoader<HTMLDivElement>('650px');
   const [testimonialsGateRef, shouldLoadTestimonials] = useIntersectionLoader<HTMLDivElement>('900px');
   const [faqsGateRef, shouldLoadFaqs] = useIntersectionLoader<HTMLDivElement>('900px');
   const [shouldLoadDeals, setShouldLoadDeals] = useState(hasCachedHomeProducts);
-  const [shouldPrioritizeDealImages, setShouldPrioritizeDealImages] = useState(hasCachedHomeProducts);
+  const [shouldPrioritizeDealImages, setShouldPrioritizeDealImages] = useState(false);
   const [shouldReleaseDeferredSections, setShouldReleaseDeferredSections] = useState(false);
   const canLoadBestSellers = shouldReleaseDeferredSections && shouldLoadBestSellers;
   const canLoadNewArrivals = shouldReleaseDeferredSections && shouldLoadNewArrivals;
-  const canLoadExplore = shouldReleaseDeferredSections && shouldLoadExplore;
   const seoDescription = 'Doğallığın ve tasarımın buluştuğu nokta. Yaşam alanlarınıza estetik, dayanıklılık ve doğallığı bir arada sunuyoruz. %100 el işçiliği saksı ve çit modelleri.';
   const structuredData = React.useMemo(() => [
     buildOrganizationSchema(),
@@ -87,46 +87,39 @@ const Home = React.memo(function Home({ addToCart, favorites, toggleFavorite }: 
       return true;
     };
 
-    fetchPublicHomepageSnapshot().then(applySnapshotProducts);
+    fetchPublicHomepageSnapshot()
+      .then((snapshot) => {
+        if (!applySnapshotProducts(snapshot) && isMounted) {
+          setIsHomeProductsLoading(false);
+        }
+      })
+      .catch((err) => {
+        console.error('Ana sayfa snapshot verisi okunurken hata:', err);
+        if (isMounted) setIsHomeProductsLoading(false);
+      });
 
-    const cancelRefresh = runAfterPageSettled(() => {
-      fetchFirestoreHomepageSnapshot()
-        .then((snapshot) => {
-          if (applySnapshotProducts(snapshot)) return null;
-          return import('../services/productQueries').then(({ fetchHomeProducts }) => fetchHomeProducts());
-        })
-        .then((products) => {
-          if (!products || !isMounted) return;
-          const { deals, bestSellers, newArrivals } = products;
-          if (!isMounted) return;
-          setDealsProducts(deals);
-          setBestSellerProducts(bestSellers);
-          setNewArrivalProducts(newArrivals);
-        })
-        .catch((err) => {
-          console.error('Ana sayfa urunleri cekilirken hata:', err);
-        })
-        .finally(() => {
-          if (isMounted) setIsHomeProductsLoading(false);
-        });
-    });
     return () => {
       isMounted = false;
-      cancelRefresh();
     };
+  }, [hasCachedHomeProducts]);
+
+  React.useEffect(() => {
+    return scheduleHomeDeferredSections(() => setShouldReleaseDeferredSections(true));
   }, []);
 
   React.useEffect(() => {
-    return runAfterCriticalPaint(() => setShouldReleaseDeferredSections(true), 900);
-  }, []);
-
-  React.useEffect(() => {
-    const timeoutId = window.setTimeout(() => {
+    return scheduleHomeDealsReveal(() => {
       setShouldLoadDeals(true);
       setShouldPrioritizeDealImages(true);
-    }, 1200);
+    });
+  }, []);
 
-    return () => window.clearTimeout(timeoutId);
+  React.useEffect(() => {
+    const preloadDealsTimer = window.setTimeout(() => {
+      void loadDealsSection();
+    }, 120);
+
+    return () => window.clearTimeout(preloadDealsTimer);
   }, []);
 
   return (
@@ -150,14 +143,16 @@ const Home = React.memo(function Home({ addToCart, favorites, toggleFavorite }: 
       <HeroBannersSection hasStories={hasStories} />
 
       {shouldLoadDeals ? (
-        <DealsSection
-          products={dealsProducts}
-          isLoading={isHomeProductsLoading}
-          addToCart={addToCart}
-          favorites={favorites}
-          toggleFavorite={toggleFavorite}
-          eagerImagesCount={shouldPrioritizeDealImages ? 4 : 0}
-        />
+        <React.Suspense fallback={<DeferredHomeSectionFallback heightClass="min-h-[520px]" />}>
+          <DealsSection
+            products={dealsProducts}
+            isLoading={isHomeProductsLoading}
+            addToCart={addToCart}
+            favorites={favorites}
+            toggleFavorite={toggleFavorite}
+            eagerImagesCount={shouldPrioritizeDealImages ? 4 : 0}
+          />
+        </React.Suspense>
       ) : (
         <DeferredHomeSectionFallback heightClass="min-h-[520px]" />
       )}
@@ -191,16 +186,6 @@ const Home = React.memo(function Home({ addToCart, favorites, toggleFavorite }: 
           </React.Suspense>
         ) : (
           <DeferredHomeSectionFallback />
-        )}
-      </div>
-
-      <div ref={exploreGateRef}>
-        {canLoadExplore ? (
-          <React.Suspense fallback={<DeferredHomeSectionFallback heightClass="min-h-[360px]" />}>
-            <ExploreBannerSection />
-          </React.Suspense>
-        ) : (
-          <DeferredHomeSectionFallback heightClass="min-h-[360px]" />
         )}
       </div>
 

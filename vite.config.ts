@@ -10,15 +10,72 @@ const escapeHtmlAttribute = (value: string) =>
 const escapeInlineScriptString = (value: string) =>
   JSON.stringify(value).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
 
+const timestampToMillis = (value: unknown): number => {
+  if (!value) return 0;
+  if (typeof value === 'string') {
+    const parsed = Date.parse(value);
+    return Number.isFinite(parsed) ? parsed : 0;
+  }
+  if (typeof value === 'number') {
+    return value > 1_000_000_000_000 ? value : value * 1000;
+  }
+  if (!value || typeof value !== 'object') return 0;
+  const record = value as Record<string, unknown>;
+  const seconds = typeof record.seconds === 'number'
+    ? record.seconds
+    : typeof record._seconds === 'number'
+      ? record._seconds
+      : 0;
+  const nanoseconds = typeof record.nanoseconds === 'number'
+    ? record.nanoseconds
+    : typeof record._nanoseconds === 'number'
+      ? record._nanoseconds
+      : 0;
+  return seconds > 0 ? seconds * 1000 + Math.floor(nanoseconds / 1_000_000) : 0;
+};
+
+const getSnapshotFreshness = (snapshot: unknown) => {
+  if (!snapshot || typeof snapshot !== 'object') return 0;
+  const record = snapshot as Record<string, unknown>;
+  return timestampToMillis(record.updatedAt) || timestampToMillis(record.generatedAt);
+};
+
+const getHomepageSnapshotFreshness = () => {
+  try {
+    const snapshotJson = getHomepageSnapshotJson();
+    if (!snapshotJson) return 0;
+    return getSnapshotFreshness(JSON.parse(snapshotJson));
+  } catch {
+    return 0;
+  }
+};
+
 const writeHomepageOnlyMarkup = (markup: string) => {
   if (!markup) return '';
-  return `<script>(function(){var path=window.location.pathname.replace(/\\/+$/, '') || '/';if(path==='/')document.write(${escapeInlineScriptString(markup)});})();</script>`;
+  const snapshotFreshness = getHomepageSnapshotFreshness();
+  return `<script>(function(){var path=window.location.pathname.replace(/\\/+$/, '') || '/';if(path!=='/')return;try{var cached=JSON.parse(localStorage.getItem('homepageSnapshot')||'null');var rawFresh=(cached&&(cached.updatedAt||cached.generatedAt))||0;var localFresh=typeof rawFresh==='string'?Date.parse(rawFresh):(typeof rawFresh==='number'?(rawFresh>1000000000000?rawFresh:rawFresh*1000):0);if(localFresh>${snapshotFreshness})return;}catch(e){}document.write(${escapeInlineScriptString(markup)});})();</script>`;
 };
 
 const getHomepageSnapshotJson = () => {
   const snapshotPath = path.resolve(__dirname, 'public/homepage-snapshot.json');
   if (!fs.existsSync(snapshotPath)) return '';
   return fs.readFileSync(snapshotPath, 'utf8');
+};
+
+const getHeroImageSizes = (hero: any) => {
+  if (hero?.width === '1/2') {
+    return '(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 624px';
+  }
+  if (hero?.width === '1/3') {
+    return '(max-width: 768px) 100vw, (max-width: 1280px) 33vw, 416px';
+  }
+  if (hero?.width === '2/3') {
+    return '(max-width: 768px) 100vw, (max-width: 1280px) 67vw, 840px';
+  }
+  if (hero?.width === 'full') {
+    return '(max-width: 768px) 100vw, (max-width: 1280px) 100vw, 1280px';
+  }
+  return '(max-width: 768px) 100vw, (max-width: 1280px) 67vw, 1200px';
 };
 
 const getHomepageHeroPreloadTag = () => {
@@ -31,20 +88,22 @@ const getHomepageHeroPreloadTag = () => {
     const buildPreload = (hero: any, attrs = '') => {
       if (!hero?.imageUrl || hero.type === 'video' || hero.type === 'text') return '';
 
-      const srcSet = Array.isArray(hero.imageVariants)
+      const variants = Array.isArray(hero.imageVariants)
         ? hero.imageVariants
             .filter((variant: { url?: unknown; width?: unknown }) => typeof variant.url === 'string' && typeof variant.width === 'number')
-            .map((variant: { url?: unknown; width?: unknown }) => `${escapeHtmlAttribute(String(variant.url))} ${variant.width}w`)
-            .join(', ')
-        : '';
+            .sort((a: { width: number }, b: { width: number }) => a.width - b.width)
+        : [];
+      const srcSet = variants
+        .map((variant: { url?: unknown; width?: unknown }) => `${escapeHtmlAttribute(String(variant.url))} ${variant.width}w`)
+        .join(', ');
+      const href = variants[0]?.url ? String(variants[0].url) : hero.imageUrl;
 
-      const srcSetAttr = srcSet ? ` imagesrcset="${srcSet}" imagesizes="(max-width: 768px) 100vw, (max-width: 1280px) 67vw, 1200px"` : '';
-      return `<link rel="preload" as="image" href="${escapeHtmlAttribute(hero.imageUrl)}"${srcSetAttr}${attrs} data-hero-preload="true">`;
+      const srcSetAttr = srcSet ? ` imagesrcset="${srcSet}" imagesizes="${getHeroImageSizes(hero)}"` : '';
+      return `<link rel="preload" as="image" href="${escapeHtmlAttribute(href)}"${srcSetAttr}${attrs} data-hero-preload="true">`;
     };
 
-      return [
+    return [
       buildPreload(heroBanners[0], ' fetchpriority="high"'),
-      buildPreload(heroBanners[1], ' media="(min-width: 768px)" fetchpriority="high"'),
     ].filter(Boolean).join('\n    ');
   } catch {
     return '';
@@ -70,11 +129,11 @@ const getHomepageHeroImageMarkup = (className: string, preferSmallestVariant = f
           .map((variant: { url?: unknown; width?: unknown }) => `${escapeHtmlAttribute(String(variant.url))} ${variant.width}w`)
           .join(', ')
       : '';
-    const src = preferSmallestVariant && variants[0]?.url
+    const src = variants[0]?.url
       ? String(variants[0].url)
       : hero.imageUrl;
 
-    const srcSetAttr = srcSet ? ` srcset="${srcSet}" sizes="(max-width: 768px) 100vw, (max-width: 1280px) 67vw, 1200px"` : '';
+    const srcSetAttr = srcSet ? ` srcset="${srcSet}" sizes="${getHeroImageSizes(hero)}"` : '';
     const alt = typeof hero.title === 'string' ? hero.title : 'ilen Design';
 
     return `<img class="${className}" src="${escapeHtmlAttribute(src)}"${srcSetAttr} alt="${escapeHtmlAttribute(alt)}" width="1200" height="675" loading="eager" decoding="sync" fetchpriority="high" referrerpolicy="no-referrer">`;
@@ -105,10 +164,10 @@ const getHomepageSecondaryHeroMarkup = () => {
     const alt = typeof hero.title === 'string' ? hero.title : 'ilen Design';
     const transparentPixel = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==';
     const sourceAttr = srcSet
-      ? `srcset="${srcSet}" sizes="(max-width: 1280px) 50vw, 624px"`
+      ? `srcset="${srcSet}" sizes="(max-width: 767px) 0px, (max-width: 1280px) 33vw, 416px"`
       : `srcset="${escapeHtmlAttribute(hero.imageUrl)}"`;
 
-    return `<picture class="initial-shell__side-picture"><source media="(min-width: 768px)" ${sourceAttr}><img class="initial-shell__hero-img" src="${transparentPixel}" alt="${escapeHtmlAttribute(alt)}" width="1200" height="675" loading="eager" decoding="sync" fetchpriority="high" referrerpolicy="no-referrer"></picture>`;
+    return `<picture class="initial-shell__side-picture"><source media="(min-width: 768px)" ${sourceAttr}><img class="initial-shell__hero-img" src="${transparentPixel}" alt="${escapeHtmlAttribute(alt)}" width="1200" height="675" loading="lazy" decoding="async" fetchpriority="auto" referrerpolicy="no-referrer"></picture>`;
   } catch {
     return '';
   }
@@ -136,7 +195,56 @@ const getHomepageSnapshotInlineJson = () => {
     const snapshotJson = getHomepageSnapshotJson();
     if (!snapshotJson) return '';
     const parsed = JSON.parse(snapshotJson);
-    return JSON.stringify(parsed).replace(/</g, '\\u003c');
+    const compactProduct = (product: any) => ({
+      id: product?.id,
+      name: product?.name,
+      price: product?.price,
+      oldPrice: product?.oldPrice,
+      discount: product?.discount,
+      imageUrl: product?.imageUrl,
+      imageVariants: product?.imageVariants,
+      gallery: Array.isArray(product?.gallery) ? product.gallery.slice(0, 3) : undefined,
+      category: product?.category,
+      seoSlug: product?.seoSlug,
+      seoImageAlt: product?.seoImageAlt,
+      isBestSeller: product?.isBestSeller,
+      isNewArrival: product?.isNewArrival,
+      isLowStock: product?.isLowStock,
+      isPriceDropped: product?.isPriceDropped,
+      cardBadgeVisibility: product?.cardBadgeVisibility,
+      systemBadgeSettings: product?.systemBadgeSettings,
+      customBadges: product?.customBadges,
+      order: product?.order,
+    });
+    const compactStory = (story: any) => ({
+      id: story?.id,
+      title: story?.title,
+      imageUrl: story?.imageUrl,
+      thumbnailUrl: story?.thumbnailUrl,
+      order: story?.order,
+      items: Array.isArray(story?.items)
+        ? story.items
+            .filter((item: { type?: unknown; url?: unknown }) => typeof item?.url === 'string' && item.url)
+            .map((item: { type?: unknown; url?: unknown }) => ({
+              type: typeof item.type === 'string' ? item.type : 'image',
+              url: item.url,
+            }))
+        : undefined,
+    });
+    const compactSnapshot = {
+      version: parsed.version,
+      updatedAt: parsed.updatedAt,
+      generatedAt: parsed.generatedAt,
+      heroBanners: Array.isArray(parsed.heroBanners) ? parsed.heroBanners.slice(0, 4) : [],
+      stories: Array.isArray(parsed.stories) ? parsed.stories.slice(0, 8).map(compactStory) : [],
+      homeProducts: {
+        deals: Array.isArray(parsed.homeProducts?.deals) ? parsed.homeProducts.deals.slice(0, 8).map(compactProduct) : [],
+        bestSellers: Array.isArray(parsed.homeProducts?.bestSellers) ? parsed.homeProducts.bestSellers.slice(0, 8).map(compactProduct) : [],
+        newArrivals: Array.isArray(parsed.homeProducts?.newArrivals) ? parsed.homeProducts.newArrivals.slice(0, 8).map(compactProduct) : [],
+      },
+    };
+
+    return JSON.stringify(compactSnapshot).replace(/</g, '\\u003c');
   } catch {
     return '';
   }
@@ -206,6 +314,8 @@ export default defineConfig(() => {
         output: {
           manualChunks(id) {
             if (id.includes('node_modules')) {
+              const normalizedId = id.replace(/\\/g, '/');
+
               if (
                 id.includes('firebase/firestore/lite') ||
                 id.includes('firebase-firestore-lite') ||
@@ -217,8 +327,11 @@ export default defineConfig(() => {
               if (id.includes('@firebase/auth') || id.includes('firebase/auth')) return 'firebase-auth';
               if (id.includes('@firebase/app-check') || id.includes('firebase/app-check')) return 'firebase-app-check';
               if (id.includes('@firebase') || id.includes('firebase/app')) return 'firebase-core';
-              if (id.includes('lucide')) return 'lucide';
-              if (id.includes('react/') || id.includes('react-dom') || id.includes('react-router')) return 'vendor';
+              if (
+                normalizedId.includes('/node_modules/react/') ||
+                normalizedId.includes('/node_modules/react-dom/') ||
+                normalizedId.includes('/node_modules/react-router')
+              ) return 'vendor';
             }
           }
         }

@@ -1,0 +1,65 @@
+const jsonStringCache = new WeakMap<object, string>();
+const storageWarningKeys = new Set<string>();
+
+const shouldWarnStorageFailure = () => import.meta.env.DEV;
+
+const warnStorageFailureOnce = (operation: string, key: string, error: unknown) => {
+  if (!shouldWarnStorageFailure()) return;
+
+  const warningKey = `${operation}:${key}`;
+  if (storageWarningKeys.has(warningKey)) return;
+
+  storageWarningKeys.add(warningKey);
+  console.warn(`[localStorage] ${operation} failed for "${key}".`, error);
+};
+
+const stringifyJsonValue = (value: unknown) => {
+  if (value !== null && typeof value === 'object') {
+    const cached = jsonStringCache.get(value);
+    if (cached !== undefined) return cached;
+
+    const serialized = JSON.stringify(value);
+    if (typeof serialized === 'string') {
+      jsonStringCache.set(value, serialized);
+    }
+    return serialized;
+  }
+
+  return JSON.stringify(value);
+};
+
+export const writeLocalStorageIfChanged = (key: string, value: string) => {
+  try {
+    if (localStorage.getItem(key) !== value) {
+      localStorage.setItem(key, value);
+      return true;
+    }
+    return false;
+  } catch (error) {
+    warnStorageFailureOnce('write', key, error);
+    return false;
+  }
+};
+
+export const writeJsonLocalStorageIfChanged = (key: string, value: unknown) => {
+  const serialized = stringifyJsonValue(value);
+  if (typeof serialized !== 'string') {
+    warnStorageFailureOnce('serialize', key, new TypeError('Value is not JSON serializable.'));
+    return false;
+  }
+
+  return writeLocalStorageIfChanged(key, serialized);
+};
+
+export const removeLocalStorageIfPresent = (key: string) => {
+  try {
+    if (localStorage.getItem(key) !== null) {
+      localStorage.removeItem(key);
+      return true;
+    }
+    return false;
+  } catch (error) {
+    warnStorageFailureOnce('remove', key, error);
+    return false;
+  }
+};

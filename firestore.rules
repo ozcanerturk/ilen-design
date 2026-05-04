@@ -11,6 +11,10 @@ service cloud.firestore {
       return request.resource.data.size() < 50;
     }
 
+    function isReasonableHeroBannerSize() {
+      return request.resource.data.size() < 140;
+    }
+
     match /products/{productId} {
       allow read: if resource.data.isActive == true || isAdmin();
 
@@ -44,18 +48,26 @@ service cloud.firestore {
 
     match /banners/{bannerId} {
       allow read: if true;
-      allow write: if isAdmin() &&
-                   isReasonableSize() &&
-                   request.resource.data.text is string;
+      allow create, update: if isAdmin() &&
+                            isReasonableSize() &&
+                            request.resource.data.text is string &&
+                            (!("animationMode" in request.resource.data) || request.resource.data.animationMode is string) &&
+                            (!("animationSpeed" in request.resource.data) || request.resource.data.animationSpeed is number) &&
+                            (!("isSticky" in request.resource.data) || request.resource.data.isSticky is bool) &&
+                            (!("order" in request.resource.data) || request.resource.data.order is number);
+      allow delete: if isAdmin();
     }
 
     match /heroBanners/{bannerId} {
       allow read: if true;
-      allow write: if isAdmin() &&
-                   isReasonableSize() &&
-                   request.resource.data.title is string &&
-                   (!("type" in request.resource.data) || request.resource.data.type is string) &&
-                   (!("order" in request.resource.data) || request.resource.data.order is number);
+      allow create, update: if isAdmin() &&
+                            isReasonableHeroBannerSize() &&
+                            request.resource.data.title is string &&
+                            (!("imageUrl" in request.resource.data) || request.resource.data.imageUrl is string) &&
+                            (!("subtitle" in request.resource.data) || request.resource.data.subtitle is string) &&
+                            (!("type" in request.resource.data) || request.resource.data.type is string) &&
+                            (!("order" in request.resource.data) || request.resource.data.order is number);
+      allow delete: if isAdmin();
     }
 
     match /portfolio/{portfolioId} {
@@ -102,12 +114,42 @@ service cloud.firestore {
       allow read: if true;
       allow write: if isAdmin() &&
                    isReasonableSize() &&
+                  request.resource.data.keys().hasOnly([
+                    'version',
+                    'heroBanners',
+                    'homeProducts',
+                    'allProducts',
+                    'stories',
+                    'storiesKnown',
+                    'faqs',
+                    'faqsKnown',
+                    'testimonials',
+                    'testimonialsKnown',
+                    'generatedAt',
+                    'updatedAt'
+                  ]) &&
+                  request.resource.data.version is number &&
+                  (!('heroBanners' in request.resource.data) || request.resource.data.heroBanners is list) &&
+                  (!('allProducts' in request.resource.data) || request.resource.data.allProducts is list) &&
+                  (!('stories' in request.resource.data) || request.resource.data.stories is list) &&
+                  (!('storiesKnown' in request.resource.data) || request.resource.data.storiesKnown is bool) &&
+                  (!('faqs' in request.resource.data) || request.resource.data.faqs is list) &&
+                  (!('faqsKnown' in request.resource.data) || request.resource.data.faqsKnown is bool) &&
+                  (!('testimonials' in request.resource.data) || request.resource.data.testimonials is list) &&
+                  (!('testimonialsKnown' in request.resource.data) || request.resource.data.testimonialsKnown is bool) &&
+                  (!('homeProducts' in request.resource.data) || request.resource.data.homeProducts is map) &&
+                  request.resource.data.updatedAt == request.time;
+    }
+
+    match /settings/productBadges {
+      allow read: if isAdmin();
+      allow write: if isAdmin() &&
+                   isReasonableSize() &&
                    request.resource.data.keys().hasOnly([
-                     'version', 'heroBanners', 'homeProducts', 'updatedAt'
+                     'systemBadgeSettings', 'customBadges', 'updatedAt'
                    ]) &&
-                   request.resource.data.version is number &&
-                   (!('heroBanners' in request.resource.data) || request.resource.data.heroBanners is list) &&
-                   (!('homeProducts' in request.resource.data) || request.resource.data.homeProducts is map) &&
+                   request.resource.data.systemBadgeSettings is map &&
+                   (!('customBadges' in request.resource.data) || request.resource.data.customBadges is list) &&
                    request.resource.data.updatedAt == request.time;
     }
 

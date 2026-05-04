@@ -53,7 +53,8 @@ export default function Contact() {
     if (!formRef.current) return;
 
     // CAPTCHA doğrulama
-    if (parseInt(captchaInput.trim()) !== captcha.answer) {
+    const captchaValue = Number(captchaInput.trim());
+    if (!Number.isInteger(captchaValue) || captchaValue !== captcha.answer) {
       setCaptchaError(true);
       setCaptchaInput('');
       setCaptcha(generateCaptcha());
@@ -89,7 +90,7 @@ export default function Contact() {
   };
 
   return (
-    <div className="pt-28 md:pt-32 min-h-screen bg-stone-50 dark:bg-stone-900 transition-colors duration-300">
+    <div className="pt-[calc(var(--app-header-height,5rem)+1rem)] min-h-screen bg-stone-50 transition-colors duration-300">
       <Seo
         title="İletişim | ilen Design"
         description={seoDescription}
@@ -101,7 +102,7 @@ export default function Contact() {
         ogUrl={canonicalUrl('/iletisim')}
         structuredData={structuredData}
       />
-      <section className="py-6 md:py-12">
+      <section className="pt-0 pb-6 md:pb-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
           <div className="text-center mb-10 md:mb-12">
@@ -111,7 +112,7 @@ export default function Contact() {
               Bize Ulaşın
             </span>
             <h1
-              className="font-serif text-2xl md:text-4xl lg:text-5xl text-stone-900 dark:text-stone-50 mb-4 md:mb-6"
+              className="font-serif text-2xl md:text-4xl lg:text-5xl text-stone-900 mb-4 md:mb-6"
             >
               İletişim Bilgileri
             </h1>
@@ -119,7 +120,7 @@ export default function Contact() {
           </div>
 
           <div className="max-w-4xl mx-auto">
-            <div className="bg-white dark:bg-stone-900 rounded-3xl shadow-xl overflow-hidden flex flex-col md:flex-row border border-stone-100 dark:border-stone-800 transition-colors duration-300">
+            <div className="bg-white rounded-3xl shadow-xl overflow-hidden flex flex-col md:flex-row border border-stone-100 transition-colors duration-300">
 
               {/* Contact Info Cards */}
               <div className="flex-1 bg-[#0a261d] text-white p-10 md:p-14 relative overflow-hidden">
@@ -175,9 +176,9 @@ export default function Contact() {
               </div>
 
               {/* Contact Form */}
-              <div className="flex-1 p-10 md:p-14 bg-white dark:bg-stone-900">
-                <h3 className="font-serif text-2xl text-stone-900 dark:text-stone-100 mb-2">Mesaj Gönderin</h3>
-                <p className="text-stone-500 dark:text-stone-400 text-sm mb-8">
+              <div className="flex-1 p-10 md:p-14 bg-white">
+                <h3 className="font-serif text-2xl text-stone-900 mb-2">Mesaj Gönderin</h3>
+                <p className="text-stone-500 text-sm mb-8">
                   Sorularınız için formu doldurabilirsiniz. Size en kısa sürede dönüş yapacağız.
                 </p>
 
@@ -210,7 +211,7 @@ export default function Contact() {
                         id="from_name"
                         name="from_name"
                         required
-                        className="w-full px-5 py-3 bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-xl focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37] transition-all font-sans text-stone-800 dark:text-stone-100"
+                        className="w-full px-5 py-3 bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37] transition-all font-sans text-stone-800"
                         placeholder=""
                       />
                     </div>
@@ -222,7 +223,7 @@ export default function Contact() {
                         id="phone"
                         name="phone"
                         required
-                        className="w-full px-5 py-3 bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-xl focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37] transition-all font-sans text-stone-800 dark:text-stone-100"
+                        className="w-full px-5 py-3 bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37] transition-all font-sans text-stone-800"
                         placeholder=""
                       />
                     </div>
@@ -235,7 +236,7 @@ export default function Contact() {
                       id="from_email"
                       name="from_email"
                       required
-                      className="w-full px-5 py-3 bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-xl focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37] transition-all font-sans text-stone-800 dark:text-stone-100"
+                      className="w-full px-5 py-3 bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37] transition-all font-sans text-stone-800"
                       placeholder=""
                     />
                   </div>
@@ -247,18 +248,18 @@ export default function Contact() {
                       name="message"
                       required
                       rows={3}
-                      className="w-full px-5 py-3 bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-xl focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37] transition-all font-sans text-stone-800 dark:text-stone-100 resize-none"
+                      className="w-full px-5 py-3 bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37] transition-all font-sans text-stone-800 resize-none"
                       placeholder=""
                     ></textarea>
                   </div>
 
                   {/* CAPTCHA Güvenlik Doğrulaması */}
-                  <div className={`border rounded-xl overflow-hidden transition-all ${captchaError ? 'border-red-300 dark:border-red-500' : 'border-stone-200 dark:border-stone-700'}`}>
+                  <div className={`border rounded-xl overflow-hidden transition-all ${captchaError ? 'border-red-300' : 'border-stone-200'}`}>
                     {/* Header */}
-                    <div className="bg-stone-50 dark:bg-stone-800/50 border-b border-stone-200 dark:border-stone-700 px-4 py-2.5 flex items-center justify-between">
+                    <div className="bg-stone-50 border-b border-stone-200 px-4 py-2.5 flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         <ShieldCheck className="w-3.5 h-3.5 text-[#c09d2f]" />
-                        <span className="text-[10px] uppercase tracking-widest font-bold text-stone-500 dark:text-stone-400">CAPTCHA Doğrulaması</span>
+                        <span className="text-[10px] uppercase tracking-widest font-bold text-stone-500">CAPTCHA Doğrulaması</span>
                       </div>
                       <button
                         type="button"
@@ -272,12 +273,12 @@ export default function Contact() {
                     </div>
 
                     {/* Body */}
-                    <div className="px-4 py-4 bg-white dark:bg-stone-900 flex items-center gap-4">
+                    <div className="px-4 py-4 bg-white flex items-center gap-4">
                       <div className="flex-1">
-                        <p className="text-xs text-stone-500 dark:text-stone-400 mb-2">Aşağıdaki işlemi çözün:</p>
+                        <p className="text-xs text-stone-500 mb-2">Aşağıdaki işlemi çözün:</p>
                         <div className="flex items-center gap-3">
                           {/* Soru kutusu */}
-                          <div className="inline-flex items-center justify-center bg-gradient-to-br from-stone-100 to-stone-200 dark:from-stone-800 dark:to-stone-700 border border-stone-300 dark:border-stone-600 rounded-lg px-5 py-2.5 font-mono font-bold text-stone-800 dark:text-stone-200 text-xl tracking-widest select-none shadow-inner min-w-[120px] text-center">
+                          <div className="inline-flex items-center justify-center bg-gradient-to-br from-stone-100 to-stone-200 border border-stone-300 rounded-lg px-5 py-2.5 font-mono font-bold text-stone-800 text-xl tracking-widest select-none shadow-inner min-w-[120px] text-center">
                             {captcha.question} = ?
                           </div>
                           <input
@@ -289,9 +290,9 @@ export default function Contact() {
                             required
                             maxLength={3}
                             placeholder="?"
-                            className={`w-20 px-3 py-2.5 border-2 rounded-lg text-center font-bold text-stone-800 dark:text-stone-100 text-lg focus:outline-none transition-all [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none ${captchaError
-                                ? 'border-red-400 bg-red-50 dark:bg-red-900/20 focus:border-red-400'
-                                : 'border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 focus:border-[#D4AF37]'
+                            className={`w-20 px-3 py-2.5 border-2 rounded-lg text-center font-bold text-stone-800 text-lg focus:outline-none transition-all [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none ${captchaError
+                                ? 'border-red-400 bg-red-50 focus:border-red-400'
+                                : 'border-stone-200 bg-white focus:border-[#D4AF37]'
                               }`}
                           />
                         </div>
@@ -300,26 +301,26 @@ export default function Contact() {
 
                     {/* Error */}
                     {captchaError && (
-                      <div className="px-4 py-2.5 bg-red-50 dark:bg-red-900/20 border-t border-red-200 dark:border-red-800 flex items-center gap-2">
-                        <AlertCircle className="w-3.5 h-3.5 text-red-500 dark:text-red-400 flex-shrink-0" />
-                        <p className="text-xs text-red-500 dark:text-red-400">Yanlış cevap. Lütfen tekrar deneyin.</p>
+                      <div className="px-4 py-2.5 bg-red-50 border-t border-red-200 flex items-center gap-2">
+                        <AlertCircle className="w-3.5 h-3.5 text-red-500 flex-shrink-0" />
+                        <p className="text-xs text-red-500">Yanlış cevap. Lütfen tekrar deneyin.</p>
                       </div>
                     )}
                   </div>
 
                   {/* KVKK Onay Kutusu */}
-                  <div className={`flex items-start gap-3 p-4 rounded-xl border transition-colors ${kvkkError ? 'border-red-300 dark:border-red-500 bg-red-50 dark:bg-red-900/20' : 'border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-800/50'}`}>
+                  <div className={`flex items-start gap-3 p-4 rounded-xl border transition-colors ${kvkkError ? 'border-red-300 bg-red-50' : 'border-stone-200 bg-stone-50'}`}>
                     <div className="flex-shrink-0 mt-0.5">
                       <input
                         type="checkbox"
                         id="kvkk"
                         checked={kvkkAccepted}
                         onChange={e => { setKvkkAccepted(e.target.checked); setKvkkError(false); }}
-                        className="w-4 h-4 rounded border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-900 accent-[#0a261d] dark:accent-[#c09d2f] cursor-pointer"
+                        className="w-4 h-4 rounded border-stone-300 bg-white accent-[#0a261d] cursor-pointer"
                       />
                     </div>
-                    <label htmlFor="kvkk" className="text-xs text-stone-600 dark:text-stone-400 leading-relaxed cursor-pointer">
-                      <span className="font-bold text-stone-700 dark:text-stone-300">Kişisel Verilerin Korunması Kanunu (KVKK)</span> kapsamında{' '}
+                    <label htmlFor="kvkk" className="text-xs text-stone-600 leading-relaxed cursor-pointer">
+                      <span className="font-bold text-stone-700">Kişisel Verilerin Korunması Kanunu (KVKK)</span> kapsamında{' '}
                       kişisel verilerimin ilen Design tarafından iletişim amacıyla işlenmesini{' '}
                       okudum ve kabul ediyorum.{' '}
                       {kvkkError && (
@@ -351,9 +352,9 @@ export default function Contact() {
 
                     <div className="relative py-2 flex items-center justify-center">
                       <div className="absolute inset-0 flex items-center">
-                        <div className="w-full border-t border-stone-100 dark:border-stone-800"></div>
+                        <div className="w-full border-t border-stone-100"></div>
                       </div>
-                      <span className="relative px-4 bg-white dark:bg-stone-900 text-[10px] text-stone-400 uppercase tracking-widest">Veya</span>
+                      <span className="relative px-4 bg-white text-[10px] text-stone-400 uppercase tracking-widest">Veya</span>
                     </div>
 
                     <a

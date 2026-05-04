@@ -16,6 +16,12 @@ const SNAPSHOT_STORY_LIMIT = 12;
 const sortByOrder = <T extends { order?: number }>(items: T[]) =>
   [...items].sort((a, b) => (typeof a.order === 'number' ? a.order : 9999) - (typeof b.order === 'number' ? b.order : 9999));
 
+const timestampToMillis = (value: Product['createdAt']) => {
+  if (!value) return 0;
+  if (typeof value.toMillis === 'function') return value.toMillis();
+  return value.seconds * 1000 + Math.floor(value.nanoseconds / 1_000_000);
+};
+
 const isDiscountedProduct = (product: Product) => {
   if (product.isPriceDropped) return true;
   if (product.oldPrice && product.oldPrice > product.price) return true;
@@ -25,7 +31,23 @@ const isDiscountedProduct = (product: Product) => {
   return !Number.isNaN(discountValue) && discountValue > 0;
 };
 
-const stripUndefined = <T,>(value: T): T => JSON.parse(JSON.stringify(value));
+const stripUndefined = <T,>(value: T): T => {
+  if (Array.isArray(value)) {
+    return value
+      .map((item) => stripUndefined(item))
+      .filter((item) => item !== undefined) as T;
+  }
+
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>)
+        .filter(([, item]) => item !== undefined)
+        .map(([key, item]) => [key, stripUndefined(item)])
+    ) as T;
+  }
+
+  return value;
+};
 
 const compactProduct = (product: Product): Product => stripUndefined({
   id: product.id,
@@ -38,17 +60,42 @@ const compactProduct = (product: Product): Product => stripUndefined({
   imageVariants: product.imageVariants || [],
   gallery: product.gallery || [],
   category: product.category,
+  categoryId: product.categoryId,
+  categoryName: product.categoryName || product.category,
   isBestSeller: product.isBestSeller || false,
   isNewArrival: product.isNewArrival || false,
   isLowStock: product.isLowStock || false,
   isActive: product.isActive !== false,
   isPriceDropped: product.isPriceDropped || false,
   cardBadgeVisibility: product.cardBadgeVisibility,
+  systemBadgeSettings: product.systemBadgeSettings,
+  customBadges: product.customBadges || [],
   seoTitle: product.seoTitle,
   seoDescription: product.seoDescription,
   seoSlug: product.seoSlug,
   seoImageAlt: product.seoImageAlt,
   seoKeywords: product.seoKeywords,
+  seoNoIndex: product.seoNoIndex || false,
+  sku: product.sku,
+  brand: product.brand,
+  isAvailable: product.isAvailable !== false,
+  order: typeof product.order === 'number' ? product.order : 9999,
+});
+
+const compactSeoProduct = (product: Product): Product => stripUndefined({
+  id: product.id,
+  name: product.name,
+  description: product.description || '',
+  price: product.price,
+  imageUrl: product.imageUrl,
+  category: product.category,
+  categoryId: product.categoryId,
+  categoryName: product.categoryName || product.category,
+  isActive: product.isActive !== false,
+  seoTitle: product.seoTitle,
+  seoDescription: product.seoDescription,
+  seoSlug: product.seoSlug,
+  seoImageAlt: product.seoImageAlt,
   seoNoIndex: product.seoNoIndex || false,
   sku: product.sku,
   brand: product.brand,
@@ -86,9 +133,24 @@ const cacheHomepageSnapshotPatch = (patch: Partial<HomepageSnapshot>) => {
   });
 };
 
+const writeHomepageSnapshotPatch = async (patch: Partial<HomepageSnapshot>) => {
+  await setDoc(
+    doc(db, 'settings', 'homepageSnapshot'),
+    {
+      version: 1,
+      ...patch,
+      updatedAt: serverTimestamp(),
+    },
+    { merge: true }
+  );
+
+  cacheHomepageSnapshotPatch(patch);
+};
+
 export const buildHomepageProductSnapshot = (products: Product[]) => {
   const activeProducts = products.filter((product) => product.isActive !== false);
   const orderedProducts = sortByOrder(activeProducts);
+  const allProducts = orderedProducts.map(compactSeoProduct);
 
   const deals = orderedProducts
     .filter(isDiscountedProduct)
@@ -102,27 +164,19 @@ export const buildHomepageProductSnapshot = (products: Product[]) => {
 
   const newArrivals = [...activeProducts]
     .filter((product) => product.isNewArrival)
-    .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0))
+    .sort((a, b) => timestampToMillis(b.createdAt) - timestampToMillis(a.createdAt))
     .slice(0, SNAPSHOT_PRODUCT_LIMIT)
     .map(compactProduct);
 
-  return { deals, bestSellers, newArrivals };
+  return {
+    allProducts,
+    homeProducts: { deals, bestSellers, newArrivals },
+  };
 };
 
 export const writeHomepageProductSnapshot = async (products: Product[]) => {
-  const homeProducts = buildHomepageProductSnapshot(products);
-
-  await setDoc(
-    doc(db, 'settings', 'homepageSnapshot'),
-    {
-      version: 1,
-      homeProducts,
-      updatedAt: serverTimestamp(),
-    },
-    { merge: true }
-  );
-
-  cacheHomepageSnapshotPatch({ homeProducts });
+  const { allProducts, homeProducts } = buildHomepageProductSnapshot(products);
+  await writeHomepageSnapshotPatch({ allProducts, homeProducts });
 };
 
 export const writeHomepageHeroSnapshot = async (heroBanners: HeroBanner[]) => {
@@ -130,17 +184,7 @@ export const writeHomepageHeroSnapshot = async (heroBanners: HeroBanner[]) => {
     .slice(0, SNAPSHOT_HERO_LIMIT)
     .map(compactHeroBanner);
 
-  await setDoc(
-    doc(db, 'settings', 'homepageSnapshot'),
-    {
-      version: 1,
-      heroBanners: sortedHeroBanners,
-      updatedAt: serverTimestamp(),
-    },
-    { merge: true }
-  );
-
-  cacheHomepageSnapshotPatch({ heroBanners: sortedHeroBanners });
+  await writeHomepageSnapshotPatch({ heroBanners: sortedHeroBanners });
 };
 
 export const writeHomepageStorySnapshot = async (stories: HomepageStory[]) => {
@@ -148,15 +192,5 @@ export const writeHomepageStorySnapshot = async (stories: HomepageStory[]) => {
     .slice(0, SNAPSHOT_STORY_LIMIT)
     .map(compactStory);
 
-  await setDoc(
-    doc(db, 'settings', 'homepageSnapshot'),
-    {
-      version: 1,
-      stories: sortedStories,
-      updatedAt: serverTimestamp(),
-    },
-    { merge: true }
-  );
-
-  cacheHomepageSnapshotPatch({ stories: sortedStories, storiesKnown: true });
+  await writeHomepageSnapshotPatch({ stories: sortedStories, storiesKnown: true });
 };

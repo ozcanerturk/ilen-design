@@ -1,5 +1,80 @@
 import type { ResponsiveImageVariant } from './utils/imageVariants';
 
+export type ProductCustomBadgeCardPlacement =
+  | 'hidden'
+  | 'image-top-left'
+  | 'image-top-right'
+  | 'info-under-title'
+  | 'info-above-price';
+
+export type ProductCustomBadgeDetailPlacement =
+  | 'hidden'
+  | 'image-top-left'
+  | 'title-above'
+  | 'title-under'
+  | 'price-under'
+  | 'description-above';
+
+export interface ProductCustomBadge {
+  id: string;
+  label: string;
+  shortLabel?: string;
+  enabled?: boolean;
+  cardPlacement?: ProductCustomBadgeCardPlacement;
+  detailPlacement?: ProductCustomBadgeDetailPlacement;
+  bgColor?: string;
+  textColor?: string;
+  borderColor?: string;
+  fontSize?: string;
+  fontWeight?: string;
+  borderRadius?: string;
+  paddingX?: string;
+  paddingY?: string;
+  uppercase?: boolean;
+  showDot?: boolean;
+}
+
+export interface FirestoreTimestampLike {
+  seconds: number;
+  nanoseconds: number;
+  toMillis?: () => number;
+}
+
+export type ProductSystemBadgeKey =
+  | 'discount'
+  | 'priceDropped'
+  | 'newArrival'
+  | 'bestSeller'
+  | 'lowStock';
+
+export interface ProductBadgeDesign {
+  label?: string;
+  shortLabel?: string;
+  bgColor?: string;
+  textColor?: string;
+  borderColor?: string;
+  fontSize?: string;
+  fontWeight?: string;
+  borderRadius?: string;
+  paddingX?: string;
+  paddingY?: string;
+  uppercase?: boolean;
+  showDot?: boolean;
+  showIcon?: boolean;
+}
+
+export interface ProductSystemBadgeSettings extends ProductBadgeDesign {
+  cardPlacement?: ProductCustomBadgeCardPlacement;
+  detailPlacement?: ProductCustomBadgeDetailPlacement;
+}
+
+export interface ProductCategory {
+  id: string;
+  name: string;
+  order: number;
+  isActive?: boolean;
+}
+
 export interface Product {
   id: string;
   name: string;
@@ -11,6 +86,8 @@ export interface Product {
   imageVariants?: ResponsiveImageVariant[];
   gallery?: string[];
   category: string;
+  categoryId?: string;
+  categoryName?: string;
   searchTerms?: string[];
   isBestSeller?: boolean;
   isNewArrival?: boolean;
@@ -29,7 +106,7 @@ export interface Product {
     depth?: string;
     height?: string;
   };
-  createdAt?: { seconds: number; nanoseconds: number };
+  createdAt?: FirestoreTimestampLike;
   isLowStock?: boolean;
   isActive?: boolean;
   isPriceDropped?: boolean;
@@ -40,6 +117,8 @@ export interface Product {
     bestSeller?: boolean;
     lowStock?: boolean;
   };
+  systemBadgeSettings?: Partial<Record<ProductSystemBadgeKey, ProductSystemBadgeSettings>>;
+  customBadges?: ProductCustomBadge[];
   youtubePosition?: 'gallery' | 'description';
   order?: number;
 }

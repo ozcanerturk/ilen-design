@@ -2,12 +2,10 @@ import React, { useState, useEffect } from 'react';
 import type { HeroBanner } from '../admin/AdminHeroBanners';
 import HeroBannerItem from './HeroBannerItem';
 import {
-  fetchFirestoreHomepageSnapshot,
   fetchPublicHomepageSnapshot,
-  preloadHomepageHeroImage,
+  preloadHomepageHeroImages,
   readCachedHomepageSnapshot,
 } from '../../services/homepageSnapshot';
-import { runAfterCriticalPaint, runAfterPageSettled } from '../../utils/runAfterCriticalPaint';
 
 interface HeroBannersSectionProps {
   hasStories?: boolean;
@@ -16,77 +14,42 @@ interface HeroBannersSectionProps {
 const heroBannerSignature = (banners: HeroBanner[] | undefined) =>
   (banners || []).map((banner) => `${banner.id}:${banner.imageUrl || ''}:${banner.title || ''}:${banner.order || 0}`).join('|');
 
-const shouldShowDesktopBannersImmediately = () =>
-  typeof window !== 'undefined' && window.matchMedia('(min-width: 768px)').matches;
-
 const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = false }) => {
   const initialSnapshot = React.useMemo(() => readCachedHomepageSnapshot(), []);
+  const initialHeroBannersRef = React.useRef<HeroBanner[]>(initialSnapshot?.heroBanners || []);
   const [heroBanners, setHeroBanners] = useState<HeroBanner[]>(() => initialSnapshot?.heroBanners || []);
   const [isLoadingBanners, setIsLoadingBanners] = useState(() => (initialSnapshot?.heroBanners?.length || 0) === 0);
-  const [shouldLoadRestBanners, setShouldLoadRestBanners] = useState(shouldShowDesktopBannersImmediately);
 
   useEffect(() => {
-    preloadHomepageHeroImage({ version: 1, heroBanners });
+    preloadHomepageHeroImages({ version: 1, heroBanners: initialHeroBannersRef.current });
 
     let isMounted = true;
     const applySnapshotBanners = (snapshot: Awaited<ReturnType<typeof fetchPublicHomepageSnapshot>>) => {
       if (!isMounted || !snapshot?.heroBanners?.length) return false;
-      preloadHomepageHeroImage(snapshot);
-      setHeroBanners((prev) => heroBannerSignature(prev) === heroBannerSignature(snapshot.heroBanners) ? prev : snapshot.heroBanners);
+      const nextHeroBanners = snapshot.heroBanners;
+      preloadHomepageHeroImages(snapshot);
+      setHeroBanners((prev) => heroBannerSignature(prev) === heroBannerSignature(nextHeroBanners) ? prev : nextHeroBanners);
       setIsLoadingBanners(false);
       return true;
     };
 
-    fetchPublicHomepageSnapshot().then(applySnapshotBanners);
-
-    const cancelRefresh = runAfterPageSettled(() => {
-      fetchFirestoreHomepageSnapshot()
-        .then((snapshot) => {
-          if (applySnapshotBanners(snapshot)) return null;
-          return Promise.all([
-            import('firebase/firestore/lite'),
-            import('../../services/firebaseDbLite'),
-            import('../../services/firebaseAppCheck'),
-          ]).then(([{ collection, getDocs }, { dbLite }, { ensureAppCheck }]) =>
-            ensureAppCheck().then(() => getDocs(collection(dbLite, 'heroBanners')))
-          );
-        })
-        .then((snapshot) => {
-          if (!snapshot || !isMounted) return;
-          const items: HeroBanner[] = [];
-          snapshot.forEach((doc) => {
-            items.push({ id: doc.id, ...doc.data() } as HeroBanner);
-          });
-          const sortedBanners = items.sort((a, b) => (a.order || 0) - (b.order || 0));
-          preloadHomepageHeroImage({ version: 1, heroBanners: sortedBanners });
-          setHeroBanners(sortedBanners);
-        })
-        .catch((err) => {
-          console.error('Hero bannerlar yuklenirken hata:', err);
-        })
-        .finally(() => {
-          if (isMounted) setIsLoadingBanners(false);
-        });
-    });
+    fetchPublicHomepageSnapshot()
+      .then((snapshot) => {
+        if (!applySnapshotBanners(snapshot) && isMounted) {
+          setIsLoadingBanners(false);
+        }
+      })
+      .catch((err) => {
+        console.error('Hero bannerlar yüklenirken hata:', err);
+        if (isMounted) setIsLoadingBanners(false);
+      });
 
     return () => {
       isMounted = false;
-      cancelRefresh();
     };
   }, []);
 
-  useEffect(() => {
-    if (shouldShowDesktopBannersImmediately()) {
-      setShouldLoadRestBanners(true);
-      return;
-    }
-
-    return runAfterCriticalPaint(() => setShouldLoadRestBanners(true), 2600);
-  }, []);
-
   const showSkeleton = isLoadingBanners && heroBanners.length === 0;
-  const visibleHeroBanners = shouldLoadRestBanners ? heroBanners : heroBanners.slice(0, 1);
-  const deferredHeroBanners = shouldLoadRestBanners ? [] : heroBanners.slice(1);
 
   const getBannerShellClass = (banner: Partial<HeroBanner>, idx: number) => {
     const isFirst = idx === 0;
@@ -102,7 +65,7 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = fa
     } else if (!banner.width || banner.width === 'auto') {
       widthClass = 'w-full md:w-[calc(50%-6px)] lg:flex-1 lg:min-w-[300px]';
     }
-    return `${widthClass} ${isLeadBanner ? 'h-[400px] lg:h-[560px]' : 'h-[350px] lg:h-[560px]'}`;
+    return `${widthClass} ${isLeadBanner ? 'h-[400px]' : 'h-[350px]'} md:h-[420px] lg:h-[560px]`;
   };
 
   return (
@@ -117,15 +80,8 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = fa
               <div key={`skeleton-${banner.id || idx}`} className={`${getBannerShellClass(banner, idx)} bg-transparent animate-pulse rounded-2xl`}></div>
             );
           })
-        ) : visibleHeroBanners.map((banner, idx) => (
+        ) : heroBanners.map((banner, idx) => (
           <HeroBannerItem key={banner.id} banner={banner} isFirst={idx === 0 && heroBanners.length > 1} idx={idx} />
-        ))}
-        {deferredHeroBanners.map((banner, idx) => (
-          <div
-            key={`deferred-${banner.id}`}
-            className={`${getBannerShellClass(banner, idx + 1)} rounded-2xl bg-stone-100 dark:bg-stone-800/50`}
-            aria-hidden="true"
-          />
         ))}
       </div>
     </header>

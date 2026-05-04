@@ -34,9 +34,16 @@ if (getApps().length === 0) {
 }
 
 const db = getFirestore();
+let slugifySeo;
 
 const sortByOrder = (items) =>
   [...items].sort((a, b) => (typeof a.order === 'number' ? a.order : 9999) - (typeof b.order === 'number' ? b.order : 9999));
+
+const RESERVED_PRODUCT_FILTER_CATEGORIES = new Set([
+  'T\u00fcm \u00dcr\u00fcnler',
+  '\u00c7ok Satanlar',
+  '\u0130ndirimli \u00dcr\u00fcnler',
+]);
 
 const isDiscountedProduct = (product) => {
   if (product.isPriceDropped) return true;
@@ -57,21 +64,6 @@ const escapeXml = (value) =>
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&apos;');
 
-const slugifySeo = (value, fallback = 'sayfa') => {
-  const slug = String(value || '')
-    .trim()
-    .toLocaleLowerCase('tr-TR')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[çğıöşü]/g, (char) => ({ ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u' }[char] || char))
-    .replace(/[^a-z0-9\s-]/g, ' ')
-    .replace(/\s+/g, '-')
-    .replace(/-+/g, '-')
-    .replace(/^-|-$/g, '')
-    .slice(0, 80);
-
-  return slug || fallback;
-};
 
 const getProductPath = (product) =>
   `/urun/${encodeURIComponent(product.id)}/${encodeURIComponent(slugifySeo(product.seoSlug || product.name || product.id, 'urun'))}`;
@@ -80,16 +72,15 @@ const getCategoryPath = (category) =>
   `/urunler/${encodeURIComponent(slugifySeo(category, 'kategori'))}`;
 
 const staticSitemapRoutes = [
-  { path: '/', priority: '1.0', changefreq: 'weekly' },
-  { path: '/urunler', priority: '0.9', changefreq: 'weekly' },
-  { path: '/calismalarimiz', priority: '0.8', changefreq: 'monthly' },
-  { path: '/hakkimizda', priority: '0.7', changefreq: 'monthly' },
-  { path: '/iletisim', priority: '0.7', changefreq: 'monthly' },
-  { path: '/cerez-politikasi', priority: '0.3', changefreq: 'yearly' },
+  { path: '/' },
+  { path: '/urunler' },
+  { path: '/calismalarimiz' },
+  { path: '/hakkimizda' },
+  { path: '/iletisim' },
+  { path: '/cerez-politikasi' },
 ];
 
-const writeSeoFiles = (products, generatedAt) => {
-  const lastmod = new Date(generatedAt || Date.now()).toISOString().slice(0, 10);
+const writeSeoFiles = (products) => {
   const activeIndexableProducts = (products || [])
     .filter((product) => product && product.isActive !== false && product.seoNoIndex !== true && typeof product.id === 'string' && product.id.trim());
   const seenCategories = new Set();
@@ -103,8 +94,6 @@ const writeSeoFiles = (products, generatedAt) => {
     })
     .map((product) => ({
       path: getCategoryPath(product.category),
-      priority: '0.8',
-      changefreq: 'weekly',
     }));
   const seenProductIds = new Set();
   const productRoutes = activeIndexableProducts
@@ -115,8 +104,6 @@ const writeSeoFiles = (products, generatedAt) => {
     })
     .map((product) => ({
       path: getProductPath(product),
-      priority: '0.8',
-      changefreq: 'weekly',
     }));
 
   const urls = [...staticSitemapRoutes, ...categoryRoutes, ...productRoutes];
@@ -124,15 +111,15 @@ const writeSeoFiles = (products, generatedAt) => {
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map((url) => `  <url>
     <loc>${escapeXml(`${SITE_URL}${url.path}`)}</loc>
-    <lastmod>${lastmod}</lastmod>
-    <changefreq>${url.changefreq}</changefreq>
-    <priority>${url.priority}</priority>
   </url>`).join('\n')}
 </urlset>
 `;
 
   const robots = `User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /*?*
 
 Sitemap: ${SITE_URL}/sitemap.xml
 `;
@@ -159,6 +146,63 @@ const fileExistsForPublicUrl = (url) => {
   return fs.existsSync(path.resolve(__dirname, '../public', url.replace(/^\//, '')));
 };
 
+const LOCAL_HERO_ASSET_OVERRIDES = [
+  {
+    sourceUrls: new Set([
+      'https://image-uploader.ilendesignn.workers.dev/91bb43ff-38da-4346-8a42-1639ae8772c6-whatsapp-image-2026-04-30-at-19-18-13-1.webp',
+      'https://image-uploader.ilendesignn.workers.dev/bf276f26-e1ba-46a4-95ae-74ce7585a603-whatsapp-image-2026-04-30-at-19-18-13-1-400w.webp',
+      'https://image-uploader.ilendesignn.workers.dev/380ab478-1675-449b-9d7c-16a7fa1d81fe-whatsapp-image-2026-04-30-at-19-18-13-1-800w.webp',
+      'https://image-uploader.ilendesignn.workers.dev/6f1b7b50-956d-4238-95d9-e124d7748ea5-whatsapp-image-2026-04-30-at-19-18-13-1.webp',
+    ]),
+    imageUrl: '/homepage-assets/home-hero-lcp.webp',
+    imageVariants: [
+      { width: 400, url: '/homepage-assets/home-hero-lcp-400w.webp' },
+      { width: 768, url: '/homepage-assets/home-hero-lcp-768w.webp' },
+      { width: 800, url: '/homepage-assets/home-hero-lcp-800w.webp' },
+      { width: 900, url: '/homepage-assets/home-hero-lcp.webp' },
+    ],
+  },
+];
+
+const getLocalHeroAssetOverride = (hero) => {
+  const heroUrls = [
+    hero?.imageUrl,
+    ...(Array.isArray(hero?.imageVariants) ? hero.imageVariants.map((variant) => variant?.url) : []),
+  ].filter((url) => typeof url === 'string');
+
+  const override = LOCAL_HERO_ASSET_OVERRIDES.find((item) =>
+    heroUrls.some((url) => item.sourceUrls.has(url))
+  );
+  if (!override) return null;
+  if (!fileExistsForPublicUrl(override.imageUrl)) return null;
+  if (!override.imageVariants.every((variant) => fileExistsForPublicUrl(variant.url))) return null;
+
+  return override;
+};
+
+const timestampToMillis = (value) => {
+  if (!value) return 0;
+  if (typeof value === 'string') {
+    const parsed = Date.parse(value);
+    return Number.isNaN(parsed) ? 0 : parsed;
+  }
+  if (typeof value === 'number') return value > 1_000_000_000_000 ? value : value * 1000;
+  if (typeof value !== 'object') return 0;
+
+  const seconds = typeof value.seconds === 'number'
+    ? value.seconds
+    : typeof value._seconds === 'number'
+      ? value._seconds
+      : 0;
+  const nanoseconds = typeof value.nanoseconds === 'number'
+    ? value.nanoseconds
+    : typeof value._nanoseconds === 'number'
+      ? value._nanoseconds
+      : 0;
+
+  return seconds > 0 ? seconds * 1000 + Math.floor(nanoseconds / 1_000_000) : 0;
+};
+
 const preserveLocalHeroAssets = (heroBanners, existingSnapshot) => {
   const existingHeroes = Array.isArray(existingSnapshot?.heroBanners)
     ? existingSnapshot.heroBanners
@@ -166,8 +210,27 @@ const preserveLocalHeroAssets = (heroBanners, existingSnapshot) => {
   const existingById = new Map(existingHeroes.map((hero) => [hero.id, hero]));
 
   return heroBanners.map((hero) => {
+    const localOverride = getLocalHeroAssetOverride(hero);
+    if (localOverride) {
+      return {
+        ...hero,
+        imageUrl: localOverride.imageUrl,
+        imageVariants: localOverride.imageVariants,
+      };
+    }
+
     const existingHero = existingById.get(hero.id);
     if (!hero?.id || !existingHero) return hero;
+
+    if (isLocalHomepageAssetUrl(existingHero.imageUrl) && !isLocalHomepageAssetUrl(hero.imageUrl)) {
+      return hero;
+    }
+
+    const heroUpdatedAt = timestampToMillis(hero.updatedAt);
+    const existingHeroUpdatedAt = timestampToMillis(existingHero.updatedAt);
+    if (heroUpdatedAt > 0 && existingHeroUpdatedAt > 0 && heroUpdatedAt !== existingHeroUpdatedAt) {
+      return hero;
+    }
 
     const nextHero = { ...hero };
     if (fileExistsForPublicUrl(existingHero.imageUrl)) {
@@ -218,12 +281,16 @@ const preserveLocalFirstStoryThumbnail = (stories, existingSnapshot) => {
   ];
 };
 
-const preserveLocalProductAssets = (homeProducts, existingSnapshot) => {
-  const existingProducts = Object.values(existingSnapshot?.homeProducts || {})
+const createLocalProductAssetPreserver = (existingSnapshot) => {
+  const existingHomeProducts = Object.values(existingSnapshot?.homeProducts || {})
     .flatMap((products) => Array.isArray(products) ? products : []);
+  const existingProducts = [
+    ...(Array.isArray(existingSnapshot?.allProducts) ? existingSnapshot.allProducts : []),
+    ...existingHomeProducts,
+  ];
   const existingById = new Map(existingProducts.map((product) => [product.id, product]));
 
-  const preserveProduct = (product) => {
+  return (product) => {
     const existingProduct = existingById.get(product.id);
     if (!product?.id || !existingProduct) return product;
 
@@ -256,12 +323,20 @@ const preserveLocalProductAssets = (homeProducts, existingSnapshot) => {
 
     return nextProduct;
   };
+};
 
+const preserveLocalProductAssets = (homeProducts, existingSnapshot) => {
+  const preserveProduct = createLocalProductAssetPreserver(existingSnapshot);
   return {
     deals: (homeProducts.deals || []).map(preserveProduct),
     bestSellers: (homeProducts.bestSellers || []).map(preserveProduct),
     newArrivals: (homeProducts.newArrivals || []).map(preserveProduct),
   };
+};
+
+const preserveLocalProductListAssets = (products, existingSnapshot) => {
+  const preserveProduct = createLocalProductAssetPreserver(existingSnapshot);
+  return (products || []).map(preserveProduct);
 };
 
 const compactProduct = (product) => stripUndefined({
@@ -275,12 +350,16 @@ const compactProduct = (product) => stripUndefined({
   imageVariants: product.imageVariants || [],
   gallery: product.gallery || [],
   category: product.category || '',
+  categoryId: product.categoryId,
+  categoryName: product.categoryName || product.category || '',
   isBestSeller: product.isBestSeller || false,
   isNewArrival: product.isNewArrival || false,
   isLowStock: product.isLowStock || false,
   isActive: product.isActive !== false,
   isPriceDropped: product.isPriceDropped || false,
   cardBadgeVisibility: product.cardBadgeVisibility,
+  systemBadgeSettings: product.systemBadgeSettings,
+  customBadges: product.customBadges,
   seoTitle: product.seoTitle,
   seoDescription: product.seoDescription,
   seoSlug: product.seoSlug,
@@ -320,20 +399,44 @@ const buildProductSnapshot = (products) => {
   const orderedProducts = sortByOrder(activeProducts);
 
   return {
-    deals: orderedProducts
-      .filter(isDiscountedProduct)
-      .slice(0, SNAPSHOT_PRODUCT_LIMIT)
-      .map(compactProduct),
-    bestSellers: orderedProducts
-      .filter((product) => product.isBestSeller)
-      .slice(0, SNAPSHOT_PRODUCT_LIMIT)
-      .map(compactProduct),
-    newArrivals: [...activeProducts]
-      .filter((product) => product.isNewArrival)
-      .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0))
-      .slice(0, SNAPSHOT_PRODUCT_LIMIT)
-      .map(compactProduct),
+    allProducts: orderedProducts.map(compactProduct),
+    homeProducts: {
+      deals: orderedProducts
+        .filter(isDiscountedProduct)
+        .slice(0, SNAPSHOT_PRODUCT_LIMIT)
+        .map(compactProduct),
+      bestSellers: orderedProducts
+        .filter((product) => product.isBestSeller)
+        .slice(0, SNAPSHOT_PRODUCT_LIMIT)
+        .map(compactProduct),
+      newArrivals: [...activeProducts]
+        .filter((product) => product.isNewArrival)
+        .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0))
+        .slice(0, SNAPSHOT_PRODUCT_LIMIT)
+        .map(compactProduct),
+    },
   };
+};
+
+const buildCategorySnapshot = (categories, products) => {
+  const seen = new Set(RESERVED_PRODUCT_FILTER_CATEGORIES);
+  const categoryNames = [];
+  const addCategory = (category) => {
+    const name = typeof category === 'string' ? category.trim() : '';
+    if (!name || seen.has(name)) return;
+    seen.add(name);
+    categoryNames.push(name);
+  };
+
+  sortByOrder(categories || [])
+    .filter((category) => category?.isActive !== false)
+    .forEach((category) => addCategory(category.name));
+
+  sortByOrder(products || [])
+    .filter((product) => product?.isActive !== false)
+    .forEach((product) => addCategory(product.categoryName || product.category));
+
+  return categoryNames;
 };
 
 const decodeFirestoreValue = (value) => {
@@ -431,16 +534,18 @@ const readActiveProductsWithRest = async () => {
 };
 
 const readSnapshotWithAdmin = async () => {
-  const [heroSnapshot, productsSnapshot, storiesSnapshot] = await Promise.all([
+  const [heroSnapshot, productsSnapshot, storiesSnapshot, categoriesSnapshot] = await Promise.all([
     db.collection('heroBanners').get(),
     db.collection('products').get(),
     db.collection('stories').get(),
+    db.collection('categories').get(),
   ]);
 
   return {
     heroBanners: heroSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() })),
     products: productsSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() })),
     stories: storiesSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() })),
+    categories: categoriesSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() })),
     canWriteFirestoreSnapshot: true,
   };
 };
@@ -449,10 +554,13 @@ const readSnapshotWithRest = async () => ({
   heroBanners: await readCollectionWithRest('heroBanners'),
   products: await readActiveProductsWithRest(),
   stories: await readCollectionWithRest('stories'),
+  categories: await readCollectionWithRest('categories'),
   canWriteFirestoreSnapshot: false,
 });
 
 async function main() {
+  ({ slugifySeo } = await import('../src/utils/seoPath.js'));
+
   const existingSnapshot = readExistingSnapshot();
   let source;
   try {
@@ -471,23 +579,30 @@ async function main() {
     .slice(0, SNAPSHOT_STORY_LIMIT)
     .map(compactStory), existingSnapshot);
 
-  const homeProducts = preserveLocalProductAssets(buildProductSnapshot(source.products), existingSnapshot);
+  const productSnapshot = buildProductSnapshot(source.products);
+  const productCategories = buildCategorySnapshot(source.categories, source.products);
+  const allProducts = preserveLocalProductListAssets(productSnapshot.allProducts, existingSnapshot);
+  const homeProducts = preserveLocalProductAssets(productSnapshot.homeProducts, existingSnapshot);
   const snapshot = {
     version: 1,
     generatedAt: new Date().toISOString(),
     heroBanners,
     stories,
+    productCategories,
+    allProducts,
     homeProducts,
   };
 
   fs.writeFileSync(outputPath, `${JSON.stringify(snapshot, null, 2)}\n`, 'utf8');
-  writeSeoFiles(source.products, snapshot.generatedAt);
+  writeSeoFiles(source.products);
 
   if (source.canWriteFirestoreSnapshot) {
     await db.collection('settings').doc('homepageSnapshot').set({
       version: 1,
       heroBanners: snapshot.heroBanners,
       stories: snapshot.stories,
+      productCategories: snapshot.productCategories,
+      allProducts: snapshot.allProducts,
       homeProducts: snapshot.homeProducts,
       updatedAt: FieldValue.serverTimestamp(),
     }, { merge: true });

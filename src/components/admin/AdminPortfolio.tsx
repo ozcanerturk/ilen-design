@@ -1,8 +1,9 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { db } from '../../services/firebaseDb';
-import { collection, getDocs, deleteDoc, doc, setDoc, addDoc, serverTimestamp } from 'firebase/firestore';
-import { Plus, Trash2, Image as ImageIcon, X, ArrowUp, ArrowDown, ChevronDown, ChevronUp } from 'lucide-react';
+import { collection, getDocs, deleteDoc, doc, setDoc, addDoc, serverTimestamp, writeBatch } from 'firebase/firestore';
+import { Plus, Trash2, Image as ImageIcon, X, ArrowUp, ArrowDown, ChevronDown, ChevronUp, BriefcaseBusiness, GripVertical, Pencil, Images, PlayCircle } from 'lucide-react';
 import { uploadToCloudflareR2 } from '../../utils/imageUpload';
+import { extractYoutubeId } from '../../utils/youtube';
 
 interface PortfolioImage {
   id: string;
@@ -22,6 +23,40 @@ interface AdminPortfolioProps {
   openSections: { [key: string]: boolean };
   toggleSection: (section: string) => void;
 }
+
+const useObjectUrl = (file: File | null) => {
+  const [url, setUrl] = useState('');
+
+  useEffect(() => {
+    if (!file) {
+      setUrl('');
+      return;
+    }
+
+    const objectUrl = URL.createObjectURL(file);
+    setUrl(objectUrl);
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [file]);
+
+  return url;
+};
+
+const useObjectUrls = (files: File[]) => {
+  const [urls, setUrls] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (files.length === 0) {
+      setUrls([]);
+      return;
+    }
+
+    const objectUrls = files.map(file => URL.createObjectURL(file));
+    setUrls(objectUrls);
+    return () => objectUrls.forEach(url => URL.revokeObjectURL(url));
+  }, [files]);
+
+  return urls;
+};
 
 export default function AdminPortfolio({
   openSections,
@@ -55,9 +90,11 @@ export default function AdminPortfolio({
     const updatedList = newList.map((b, i) => ({ ...b, order: i }));
     setPortfolioImages(updatedList);
     try {
-      for (let i = 0; i < updatedList.length; i++) {
-        await setDoc(doc(db, 'portfolio', updatedList[i].id), { order: i }, { merge: true });
-      }
+      const batch = writeBatch(db);
+      updatedList.forEach((item, index) => {
+        batch.set(doc(db, 'portfolio', item.id), { order: index }, { merge: true });
+      });
+      await batch.commit();
     } catch (err: any) { alert('Sıralama güncellenemedi: ' + err.message); }
   };
   const [portfolioImages, setPortfolioImages] = useState<PortfolioImage[]>([]);
@@ -69,6 +106,8 @@ export default function AdminPortfolio({
   const [portfolioImageFile, setPortfolioImageFile] = useState<File | null>(null);
   const [portfolioGalleryFiles, setPortfolioGalleryFiles] = useState<File[]>([]);
   const [portfolioUploading, setPortfolioUploading] = useState(false);
+  const portfolioImagePreviewUrl = useObjectUrl(portfolioImageFile);
+  const portfolioGalleryPreviewUrls = useObjectUrls(portfolioGalleryFiles);
 
   const loadPortfolio = async () => {
     try {
@@ -107,7 +146,7 @@ export default function AdminPortfolio({
         finalImageUrl = await uploadToCloudflareR2(portfolioImageFile);
       }
 
-      let finalGalleryUrls = [...(portfolioFormData.gallery || [])];
+      const finalGalleryUrls = [...(portfolioFormData.gallery || [])];
       if (portfolioGalleryFiles.length > 0) {
         for (const file of portfolioGalleryFiles) {
           const gUrl = await uploadToCloudflareR2(file);
@@ -166,52 +205,76 @@ export default function AdminPortfolio({
   const handlePortfolioReorder = async (index: number, direction: 'up' | 'down') => {
     if ((direction === 'up' && index === 0) || (direction === 'down' && index === portfolioImages.length - 1)) return;
     const swapIndex = direction === 'up' ? index - 1 : index + 1;
+    const previousImages = portfolioImages;
+    const nextImages = [...portfolioImages];
+    const [item] = nextImages.splice(index, 1);
+    nextImages.splice(swapIndex, 0, item);
+    const updatedImages = nextImages.map((image, order) => ({ ...image, order }));
+    setPortfolioImages(updatedImages);
+
     try {
-      const normalized = [...portfolioImages];
-      for (let i = 0; i < normalized.length; i++) {
-        if (normalized[i].order !== i) {
-          await setDoc(doc(db, 'portfolio', normalized[i].id), { order: i }, { merge: true });
-          normalized[i] = { ...normalized[i], order: i };
+      const batch = writeBatch(db);
+      let writeCount = 0;
+      updatedImages.forEach((image) => {
+        const previousImage = previousImages.find((previous) => previous.id === image.id);
+        if (previousImage?.order !== image.order) {
+          batch.set(doc(db, 'portfolio', image.id), { order: image.order }, { merge: true });
+          writeCount += 1;
         }
-      }
-      const orderA = swapIndex;
-      const orderB = index;
-      await setDoc(doc(db, 'portfolio', normalized[index].id), { order: orderA }, { merge: true });
-      await setDoc(doc(db, 'portfolio', normalized[swapIndex].id), { order: orderB }, { merge: true });
-      loadPortfolio();
+      });
+      if (writeCount > 0) await batch.commit();
     } catch (err: any) {
+      setPortfolioImages(previousImages);
       alert('Sıralama güncellenemedi: ' + err.message);
     }
   };
 
   return (
-    <div className="mb-6 bg-white rounded-xl shadow-sm border border-stone-100 overflow-hidden">
+    <div className="mb-6 overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm">
       <button
         onClick={() => toggleSection('portfolio')}
-        className="w-full flex items-center justify-between p-6 bg-stone-50 hover:bg-stone-100 transition-colors"
+        className="flex w-full items-center justify-between gap-4 bg-white p-5 text-left transition-colors hover:bg-stone-50"
       >
-        <h2 className="text-xl font-bold text-stone-900">Çalışmalarımız (Portfolyo) Yönetimi</h2>
-        {openSections.portfolio ? <ChevronUp className="w-5 h-5 text-stone-500" /> : <ChevronDown className="w-5 h-5 text-stone-500" />}
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#0A261D]/10 text-[#0A261D]">
+            <BriefcaseBusiness className="h-5 w-5" />
+          </div>
+          <div className="min-w-0">
+            <h2 className="text-lg font-bold text-stone-900">Çalışmalarımız Yönetimi</h2>
+            <p className="mt-0.5 text-sm text-stone-500">Portfolyo projelerini görsel, video ve galeri içerikleriyle yönetin.</p>
+          </div>
+        </div>
+        <div className="flex shrink-0 items-center gap-3">
+          <span className="rounded-full bg-stone-100 px-3 py-1 text-xs font-bold text-stone-600">{portfolioImages.length} çalışma</span>
+          {openSections.portfolio ? <ChevronUp className="h-5 w-5 text-stone-500" /> : <ChevronDown className="h-5 w-5 text-stone-500" />}
+        </div>
       </button>
 
       {openSections.portfolio && (
-        <div className="p-6 border-t border-stone-100">
-          <div className="flex justify-end mb-6">
+        <div className="border-t border-stone-100 bg-[#F8F6F0] p-4 sm:p-5">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-stone-200 bg-white px-4 py-3 shadow-sm">
+            <div>
+              <h3 className="text-sm font-bold text-stone-900">Proje Galerisi</h3>
+              <p className="mt-0.5 text-xs text-stone-500">Kartları sürükleyerek veya oklarla sıralayın.</p>
+            </div>
             <button
               onClick={() => {
                 setEditingPortfolioId('new');
                 setPortfolioFormData({ imageUrl: '', gallery: [], projectName: '', category: '', location: '', year: '', youtubeUrl: '', description: '' });
                 setPortfolioImageFile(null);
               }}
-              className="flex items-center gap-2 bg-[#0a261d] text-white px-4 py-2 rounded font-bold hover:bg-[#D4AF37] hover:text-[#0a261d] transition-colors"
+              className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#0A261D] px-4 text-sm font-bold text-white transition-colors hover:bg-[#D4AF37] hover:text-[#0A261D]"
             >
-              <Plus className="w-4 h-4" /> Yeni Çalışma Ekle
+              <Plus className="h-4 w-4" />
+              Yeni Çalışma
             </button>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
             {portfolioImages.length === 0 ? (
-              <div className="col-span-full text-stone-500 py-4">Portfolyoda henüz görsel yok.</div>
+              <div className="col-span-full flex min-h-[220px] items-center justify-center rounded-2xl border border-dashed border-stone-300 bg-white px-4 text-center text-sm font-bold text-stone-400">
+                Portfolyoda henüz çalışma yok.
+              </div>
             ) : (
               portfolioImages.map((img, idx) => (
                 <div
@@ -220,89 +283,102 @@ export default function AdminPortfolio({
                   onDragStart={(e) => handleDragStart(e, idx)}
                   onDragOver={handleDragOver}
                   onDrop={(e) => handleDropItem(e, idx)}
-                  className={`flex flex-col gap-2 cursor-grab active:cursor-grabbing ${draggedPortfolioIdx === idx ? 'opacity-50' : ''}`}
+                  className={`group overflow-hidden rounded-2xl border bg-white shadow-sm transition-all hover:border-[#D4AF37]/60 hover:shadow-lg ${draggedPortfolioIdx === idx ? 'border-[#D4AF37] opacity-60' : 'border-stone-200'}`}
                 >
-                  {/* Görsel + kontrol butonları */}
-                  <div className="relative group aspect-square rounded-lg overflow-hidden border border-stone-200 bg-black flex items-center justify-center">
+                  <div className="relative aspect-[4/3] overflow-hidden bg-stone-100">
                     {img.youtubeUrl ? (
                       <>
-                        <img
-                          src={`https://img.youtube.com/vi/${img.youtubeUrl.split('v=')[1]?.split('&')[0] || img.youtubeUrl.split('/').pop()}/maxresdefault.jpg`}
-                          alt="Video Thumbnail"
-                          className="w-full h-full object-cover opacity-70"
-                          onError={(e) => {
-                            (e.target as HTMLImageElement).src = `https://img.youtube.com/vi/${img.youtubeUrl?.split('v=')[1]?.split('&')[0] || img.youtubeUrl?.split('/').pop()}/hqdefault.jpg`;
-                          }}
-                        />
-                        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                          <div className="w-8 h-8 bg-red-600 rounded-full flex items-center justify-center">
-                            <div className="w-0 h-0 border-t-[6px] border-t-transparent border-l-[10px] border-l-white border-b-[6px] border-b-transparent ml-1"></div>
+                          <img
+                            src={`https://img.youtube.com/vi/${extractYoutubeId(img.youtubeUrl)}/maxresdefault.jpg`}
+                            alt="Video Thumbnail"
+                            className="h-full w-full object-cover opacity-80 transition-transform duration-500 group-hover:scale-105"
+                            onError={(e) => {
+                              (e.target as HTMLImageElement).src = `https://img.youtube.com/vi/${extractYoutubeId(img.youtubeUrl)}/hqdefault.jpg`;
+                            }}
+                          />
+                        <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-600 text-white shadow-lg">
+                            <PlayCircle className="h-7 w-7" />
                           </div>
                         </div>
                       </>
                     ) : (
-                      <img src={img.imageUrl} alt="portfolio" className="w-full h-full object-cover" />
+                      <img src={img.imageUrl} alt="portfolio" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                     )}
-                    {/* Sıralama + Sil - hover'da üst kenarda */}
-                    <div className="absolute top-2 inset-x-2 flex justify-between opacity-0 group-hover:opacity-100 transition-opacity">
-                      <div className="flex gap-1">
+                    <div className="absolute inset-x-3 top-3 flex items-center justify-between">
+                      <div className="flex items-center gap-1 rounded-full bg-black/55 px-2 py-1 text-white backdrop-blur-sm">
+                        <GripVertical className="h-3.5 w-3.5 cursor-grab active:cursor-grabbing" />
+                        <span className="text-[10px] font-bold">#{idx + 1}</span>
+                      </div>
+                      <div className="flex gap-1 opacity-0 transition-opacity group-hover:opacity-100">
                         <button
+                          type="button"
                           disabled={idx === 0}
                           onClick={() => handlePortfolioReorder(idx, 'up')}
-                          className="bg-white/90 text-stone-700 p-1.5 rounded-full hover:bg-[#0a261d] hover:text-white disabled:opacity-30 disabled:cursor-not-allowed transition-colors shadow-sm"
+                          className="flex h-8 w-8 items-center justify-center rounded-full bg-white/95 text-stone-700 shadow-sm transition-colors hover:bg-[#0A261D] hover:text-white disabled:cursor-not-allowed disabled:opacity-30"
                           title="Yukarı Taş"
                         >
-                          <ArrowUp className="w-3 h-3" />
+                          <ArrowUp className="h-3.5 w-3.5" />
                         </button>
                         <button
+                          type="button"
                           disabled={idx === portfolioImages.length - 1}
                           onClick={() => handlePortfolioReorder(idx, 'down')}
-                          className="bg-white/90 text-stone-700 p-1.5 rounded-full hover:bg-[#0a261d] hover:text-white disabled:opacity-30 disabled:cursor-not-allowed transition-colors shadow-sm"
+                          className="flex h-8 w-8 items-center justify-center rounded-full bg-white/95 text-stone-700 shadow-sm transition-colors hover:bg-[#0A261D] hover:text-white disabled:cursor-not-allowed disabled:opacity-30"
                           title="Aşağı Taş"
                         >
-                          <ArrowDown className="w-3 h-3" />
+                          <ArrowDown className="h-3.5 w-3.5" />
                         </button>
                       </div>
-                      <button
-                        onClick={() => handlePortfolioDelete(img.id)}
-                        className="bg-red-500 text-white p-1.5 rounded-full hover:bg-red-600 shadow-sm"
-                        title="Sil"
-                      >
-                        <Trash2 className="w-3 h-3" />
-                      </button>
-                    </div>
-                    {/* Sıra numarası */}
-                    <div className="absolute bottom-2 left-2 bg-black/60 text-white text-[10px] font-bold px-1.5 py-0.5 rounded opacity-0 group-hover:opacity-100 transition-opacity">
-                      #{idx + 1}
                     </div>
                   </div>
-                  {/* Proje Bilgileri & Düzenleme */}
-                  <div className="flex flex-col flex-1 p-1.5 bg-stone-50 rounded border border-stone-100">
-                    <h3 className="font-bold text-[11px] mb-0.5 truncate" title={img.projectName || 'İsimsiz Proje'}>{img.projectName || 'İsimsiz Proje'}</h3>
-                    <p className="text-[9px] text-stone-500 truncate" title={img.category || 'Kategori Yok'}>{img.category || 'Kategori Yok'}</p>
-                    {img.gallery && img.gallery.length > 0 && (
-                      <p className="text-[9px] text-[#D4AF37] font-bold mt-0.5">{img.gallery.length + 1} görsel</p>
-                    )}
-                    <button
-                      onClick={() => {
-                        setEditingPortfolioId(img.id);
-                        setPortfolioFormData({
-                          imageUrl: img.imageUrl,
-                          gallery: img.gallery || [],
-                          projectName: img.projectName || '',
-                          category: img.category || '',
-                          location: img.location || '',
-                          year: img.year || '',
-                          youtubeUrl: img.youtubeUrl || '',
-                          description: img.description || ''
-                        });
-                        setPortfolioImageFile(null);
-                        setPortfolioGalleryFiles([]);
-                      }}
-                      className="mt-auto pt-2 w-full py-1.5 bg-stone-200 hover:bg-[#D4AF37] hover:text-stone-900 transition-colors text-xs font-bold rounded"
-                    >
-                      Düzenle
-                    </button>
+                  <div className="flex min-h-[150px] flex-col p-4">
+                    <div className="mb-3 flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <h3 className="truncate text-sm font-bold text-stone-900" title={img.projectName || 'İsimsiz Proje'}>{img.projectName || 'İsimsiz Proje'}</h3>
+                        <p className="mt-1 truncate text-[11px] font-bold uppercase tracking-[0.1em] text-stone-400" title={img.category || 'Kategori Yok'}>{img.category || 'Kategori Yok'}</p>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-1 rounded-full bg-stone-100 px-2 py-1 text-[10px] font-bold text-stone-500">
+                        <Images className="h-3.5 w-3.5" />
+                        {(img.gallery?.length || 0) + (img.imageUrl ? 1 : 0)}
+                      </div>
+                    </div>
+                    <div className="mb-4 grid grid-cols-2 gap-2 text-[11px] font-bold text-stone-500">
+                      <span className="truncate rounded-lg bg-stone-50 px-2 py-1.5">{img.location || 'Lokasyon yok'}</span>
+                      <span className="truncate rounded-lg bg-stone-50 px-2 py-1.5">{img.year || 'Yıl yok'}</span>
+                    </div>
+                    <div className="mt-auto grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingPortfolioId(img.id);
+                          setPortfolioFormData({
+                            imageUrl: img.imageUrl,
+                            gallery: img.gallery || [],
+                            projectName: img.projectName || '',
+                            category: img.category || '',
+                            location: img.location || '',
+                            year: img.year || '',
+                            youtubeUrl: img.youtubeUrl || '',
+                            description: img.description || ''
+                          });
+                          setPortfolioImageFile(null);
+                          setPortfolioGalleryFiles([]);
+                        }}
+                        className="inline-flex h-9 items-center justify-center gap-2 rounded-xl bg-stone-100 text-xs font-bold text-stone-700 transition-colors hover:bg-[#D4AF37]/20 hover:text-[#0A261D]"
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                        Düzenle
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handlePortfolioDelete(img.id)}
+                        className="inline-flex h-9 items-center justify-center gap-2 rounded-xl bg-stone-100 text-xs font-bold text-stone-700 transition-colors hover:bg-red-50 hover:text-red-500"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        Sil
+                      </button>
+                    </div>
                   </div>
                 </div>
               ))
@@ -335,8 +411,7 @@ export default function AdminPortfolio({
                         <div className="relative rounded-xl overflow-hidden border border-stone-200 bg-stone-100 mb-3" style={{ aspectRatio: '4/3' }}>
                           {(portfolioImageFile || portfolioFormData.imageUrl) ? (
                             <img
-                              src={portfolioImageFile ? URL.createObjectURL(portfolioImageFile) : portfolioFormData.imageUrl}
-                              onLoad={(e) => { if (portfolioImageFile) URL.revokeObjectURL(e.currentTarget.src); }}
+                              src={portfolioImagePreviewUrl || portfolioFormData.imageUrl}
                               className="w-full h-full object-contain"
                               alt="preview"
                             />
@@ -410,7 +485,7 @@ export default function AdminPortfolio({
                             {portfolioGalleryFiles.map((f, i) => (
                               <div key={`new-${i}`} className="relative group shrink-0">
                                 <img
-                                  src={URL.createObjectURL(f)}
+                                  src={portfolioGalleryPreviewUrls[i] || ''}
                                   alt={`yeni-${i + 1}`}
                                   className="h-16 w-16 object-cover rounded-lg border-2 border-[#D4AF37] shadow-sm"
                                 />

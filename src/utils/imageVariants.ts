@@ -9,6 +9,22 @@ export interface ResponsiveImageVariant {
   url: string;
 }
 
+export const getBannerImageSizes = (width?: string) => {
+  if (width === '1/2') {
+    return '(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 624px';
+  }
+  if (width === '1/3') {
+    return '(max-width: 768px) 100vw, (max-width: 1280px) 33vw, 416px';
+  }
+  if (width === '2/3') {
+    return '(max-width: 768px) 100vw, (max-width: 1280px) 67vw, 840px';
+  }
+  if (width === 'full') {
+    return '(max-width: 768px) 100vw, (max-width: 1280px) 100vw, 1280px';
+  }
+  return '(max-width: 768px) 100vw, (max-width: 1280px) 67vw, 1200px';
+};
+
 export const BANNER_VARIANTS: VariantConfig[] = [
   { width: 400, suffix: '400w', quality: 0.82 },
   { width: 800, suffix: '800w', quality: 0.82 },
@@ -26,20 +42,32 @@ export const getResponsiveImageProps = (
   type: 'banner' | 'product',
   className?: string,
   style?: React.CSSProperties,
-  variants?: ResponsiveImageVariant[]
+  variants?: ResponsiveImageVariant[],
+  sizesOverride?: string
 ) => {
   if (!url) return {};
 
   const srcSet = buildImageSrcSet(variants);
+  const fallbackSrc = getSmallestImageVariantUrl(variants) || url;
 
   return {
-    src: url,
-    ...(srcSet ? { srcSet, sizes: type === 'banner' ? '(max-width: 768px) 100vw, (max-width: 1280px) 67vw, 1200px' : '(max-width: 768px) 45vw, 250px' } : {}),
+    src: fallbackSrc,
+    ...(srcSet ? {
+      srcSet,
+      sizes: sizesOverride || (type === 'banner' ? getBannerImageSizes() : '(max-width: 768px) 45vw, 250px'),
+    } : {}),
     loading: 'lazy' as const,
     decoding: 'async' as const,
     style: { aspectRatio: type === 'banner' ? '16/9' : '1/1', ...style },
     className,
   };
+};
+
+export const getSmallestImageVariantUrl = (variants?: ResponsiveImageVariant[]) => {
+  if (!variants?.length) return undefined;
+  return variants
+    .filter((variant) => variant.url && variant.width > 0)
+    .sort((a, b) => a.width - b.width)[0]?.url;
 };
 
 export const buildImageSrcSet = (variants?: ResponsiveImageVariant[]) => {

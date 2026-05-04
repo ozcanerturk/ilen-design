@@ -1,53 +1,176 @@
 import React, { useEffect, useState } from 'react';
+import '../admin.css';
 import { FirebaseProvider, useAuth } from '../components/FirebaseProvider';
 import { signInWithPopup, GoogleAuthProvider, signOut } from 'firebase/auth';
 import { collection, getDocs } from 'firebase/firestore';
 import { auth } from '../services/firebaseAuth';
 import { db } from '../services/firebaseDb';
-import { useTheme } from '../contexts/ThemeContext';
-import { CheckCircle, LogOut, RefreshCw, UploadCloud } from 'lucide-react';
+import { CheckCircle, ChevronDown, LogOut, RefreshCw, UploadCloud } from 'lucide-react';
 import type { Product } from '../types';
 import type { HeroBanner } from '../components/admin/AdminHeroBanners';
 import { writeHomepageHeroSnapshot, writeHomepageProductSnapshot, writeHomepageStorySnapshot } from '../services/homepageSnapshotAdmin';
 import type { HomepageStory } from '../services/homepageSnapshot';
 import { requestSeoDeploy } from '../services/seoDeploy';
-
-import AdminSettings from '../components/admin/AdminSettings';
-import AdminAnnouncements from '../components/admin/AdminAnnouncements';
-import AdminHeroBanners from '../components/admin/AdminHeroBanners';
-import AdminProducts from '../components/admin/AdminProducts';
-import AdminPortfolio from '../components/admin/AdminPortfolio';
-import AdminFaq from '../components/admin/AdminFaq';
-import AdminTestimonials from '../components/admin/AdminTestimonials';
-import AdminStories from '../components/admin/AdminStories';
 import Seo from '../components/Seo';
+
+type AdminSectionKey =
+  | 'productBadges'
+  | 'products'
+  | 'announcement'
+  | 'hero'
+  | 'portfolio'
+  | 'faq'
+  | 'testimonials'
+  | 'stories';
+
+type AdminSectionProps = {
+  openSections: Record<string, boolean>;
+  toggleSection: (section: string) => void;
+};
+
+type AdminSectionConfig = {
+  key: AdminSectionKey;
+  title: string;
+  description: string;
+  accentClassName: string;
+  component: React.LazyExoticComponent<React.ComponentType<AdminSectionProps>>;
+};
+
+const AdminSettings = React.lazy(() => import('../components/admin/AdminSettings'));
+const AdminProductBadges = React.lazy(() => import('../components/admin/AdminProductBadges'));
+const AdminProducts = React.lazy(() => import('../components/admin/AdminProducts'));
+const AdminAnnouncements = React.lazy(() => import('../components/admin/AdminAnnouncements'));
+const AdminHeroBanners = React.lazy(() => import('../components/admin/AdminHeroBanners'));
+const AdminPortfolio = React.lazy(() => import('../components/admin/AdminPortfolio'));
+const AdminFaq = React.lazy(() => import('../components/admin/AdminFaq'));
+const AdminTestimonials = React.lazy(() => import('../components/admin/AdminTestimonials'));
+const AdminStories = React.lazy(() => import('../components/admin/AdminStories'));
+
+const ADMIN_SECTIONS: AdminSectionConfig[] = [
+  {
+    key: 'productBadges',
+    title: 'Ürün Rozetleri',
+    description: 'Kart ve detay rozet ayarlarını yönetin',
+    accentClassName: 'bg-[#0a261d]/10 text-[#0a261d]',
+    component: AdminProductBadges,
+  },
+  {
+    key: 'products',
+    title: 'Ürün Yönetimi',
+    description: 'Ürün ekleyin, düzenleyin, aktif/pasif yapın ve filtreleyin',
+    accentClassName: 'bg-[#0a261d]/10 text-[#0a261d]',
+    component: AdminProducts,
+  },
+  {
+    key: 'announcement',
+    title: 'Duyuru Bantı Yönetimi',
+    description: 'Sitenin en üstünde kayan duyuru yazılarını yönetin',
+    accentClassName: 'bg-amber-100 text-amber-700',
+    component: AdminAnnouncements,
+  },
+  {
+    key: 'hero',
+    title: 'Anasayfa Banner Yönetimi',
+    description: 'Hero bölümündeki bannerları yönetin',
+    accentClassName: 'bg-[#0a261d]/10 text-[#0a261d]',
+    component: AdminHeroBanners,
+  },
+  {
+    key: 'portfolio',
+    title: 'Portfolio Yönetimi',
+    description: 'Çalışma görselleri ve videolarını yönetin',
+    accentClassName: 'bg-sky-100 text-sky-700',
+    component: AdminPortfolio,
+  },
+  {
+    key: 'faq',
+    title: 'SSS Yönetimi',
+    description: 'Sık sorulan soruları düzenleyin',
+    accentClassName: 'bg-violet-100 text-violet-700',
+    component: AdminFaq,
+  },
+  {
+    key: 'testimonials',
+    title: 'Müşteri Yorumları',
+    description: 'Referans yorumlarını yönetin',
+    accentClassName: 'bg-emerald-100 text-emerald-700',
+    component: AdminTestimonials,
+  },
+  {
+    key: 'stories',
+    title: 'Hikaye Yönetimi',
+    description: 'Anasayfa hikayelerini yönetin',
+    accentClassName: 'bg-rose-100 text-rose-700',
+    component: AdminStories,
+  },
+];
+
+const AdminSectionPlaceholder = ({
+  section,
+  onOpen,
+}: {
+  section: AdminSectionConfig;
+  onOpen: () => void;
+}) => (
+  <div className="mb-6 overflow-hidden rounded-xl border border-stone-100 bg-white shadow-sm">
+    <button
+      type="button"
+      onClick={onOpen}
+      className="flex w-full items-center justify-between bg-stone-50 p-6 transition-colors hover:bg-stone-100"
+    >
+      <div className="flex items-center gap-3">
+        <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${section.accentClassName}`}>
+          <span className="text-sm font-black">{section.title.charAt(0)}</span>
+        </div>
+        <div className="text-left">
+          <h2 className="text-xl font-bold text-stone-900">{section.title}</h2>
+          <p className="text-sm font-normal text-stone-500">{section.description}</p>
+        </div>
+      </div>
+      <div className="ml-4 flex shrink-0 items-center gap-3">
+        <span className="rounded-full bg-stone-100 px-2.5 py-1 text-xs font-bold text-stone-500">
+          Açınca yüklenir
+        </span>
+        <ChevronDown className="h-5 w-5 text-stone-500" />
+      </div>
+    </button>
+  </div>
+);
+
+const AdminSectionLoading = () => (
+  <div className="mb-6 rounded-xl border border-stone-100 bg-white p-6 shadow-sm">
+    <div className="flex items-center gap-3 text-sm font-semibold text-stone-500">
+      <RefreshCw className="h-4 w-4 animate-spin text-[#D4AF37]" />
+      Modül yükleniyor...
+    </div>
+  </div>
+);
 
 function AdminPanelContent() {
   const { user, loading, isAdmin } = useAuth();
-  const { forceTheme } = useTheme();
   const [isRefreshingSnapshot, setIsRefreshingSnapshot] = useState(false);
   const [isPublishingSeo, setIsPublishingSeo] = useState(false);
   const [snapshotMessage, setSnapshotMessage] = useState('');
   const [seoDeployMessage, setSeoDeployMessage] = useState('');
 
-  // Admin panelinde her zaman light tema zorla
-  useEffect(() => {
-    forceTheme('light');
-
-    return () => {
-      // Bileşenden çıkıldığında mevcut temayı geri yükle
-      forceTheme(null);
-    };
-  }, [forceTheme]);
-
   const [errorMsg, setErrorMsg] = useState("");
 
-  const [openSections, setOpenSections] = useState<{ [key: string]: boolean }>({
-    products: true,
-  });
+  const [openSections, setOpenSections] = useState<Record<string, boolean>>({});
+  const [loadedSections, setLoadedSections] = useState<Record<string, boolean>>({});
 
   const toggleSection = (section: string) => {
-    setOpenSections(prev => ({ ...prev, [section]: !prev[section] }));
+    setOpenSections(prev => {
+      const nextOpen = !prev[section];
+      if (nextOpen) {
+        setLoadedSections((loaded) => ({ ...loaded, [section]: true }));
+      }
+      return { ...prev, [section]: nextOpen };
+    });
+  };
+
+  const openLazySection = (section: AdminSectionKey) => {
+    setLoadedSections((prev) => ({ ...prev, [section]: true }));
+    setOpenSections((prev) => ({ ...prev, [section]: true }));
   };
 
   useEffect(() => {
@@ -127,7 +250,7 @@ function AdminPanelContent() {
 
   if (!user) {
     return (
-      <div className="min-h-screen pt-36 pb-12 flex items-center justify-center bg-stone-50">
+      <div className="admin-panel min-h-screen pt-[calc(var(--app-header-height,7rem)+2rem)] pb-12 flex items-center justify-center bg-stone-50 font-sans">
         <div className="bg-white p-8 rounded-xl shadow-lg max-w-sm w-full text-center">
           <h2 className="text-2xl font-serif text-stone-900 mb-6">Yönetici Paneli</h2>
           {errorMsg && <p className="text-red-600 text-sm mb-4">{errorMsg}</p>}
@@ -141,7 +264,7 @@ function AdminPanelContent() {
 
   if (!isAdmin) {
     return (
-      <div className="min-h-screen pt-36 pb-12 flex items-center justify-center bg-stone-50">
+      <div className="admin-panel min-h-screen pt-[calc(var(--app-header-height,7rem)+2rem)] pb-12 flex items-center justify-center bg-stone-50 font-sans">
         <div className="bg-white p-8 rounded-xl shadow-lg max-w-sm w-full text-center border border-red-200">
           <div className="w-14 h-14 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
             <span className="text-red-600 text-2xl">✕</span>
@@ -162,7 +285,7 @@ function AdminPanelContent() {
   }
 
   return (
-    <div className="min-h-screen pt-36 pb-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+    <div className="admin-panel min-h-screen pt-[calc(var(--app-header-height,7rem)+2rem)] pb-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto font-sans">
       <div className="flex justify-between items-center mb-8 flex-wrap gap-4">
         <h1 className="text-3xl font-serif text-stone-900">Yönetim Paneli</h1>
         <div className="flex items-center gap-4">
@@ -230,21 +353,30 @@ function AdminPanelContent() {
         </div>
       )}
 
-      <AdminSettings />
+      <React.Suspense fallback={<AdminSectionLoading />}>
+        <AdminSettings />
+      </React.Suspense>
 
-      <AdminProducts openSections={openSections} toggleSection={toggleSection} />
+      {ADMIN_SECTIONS.map((section) => {
+        const SectionComponent = section.component;
+        const shouldRenderSection = loadedSections[section.key] || openSections[section.key];
 
-      <AdminAnnouncements openSections={openSections} toggleSection={toggleSection} />
-      
-      <AdminHeroBanners openSections={openSections} toggleSection={toggleSection} />
+        if (!shouldRenderSection) {
+          return (
+            <AdminSectionPlaceholder
+              key={section.key}
+              section={section}
+              onOpen={() => openLazySection(section.key)}
+            />
+          );
+        }
 
-      <AdminPortfolio openSections={openSections} toggleSection={toggleSection} />
-
-      <AdminFaq openSections={openSections} toggleSection={toggleSection} />
-
-      <AdminTestimonials openSections={openSections} toggleSection={toggleSection} />
-
-      <AdminStories openSections={openSections} toggleSection={toggleSection} />
+        return (
+          <React.Suspense key={section.key} fallback={<AdminSectionLoading />}>
+            <SectionComponent openSections={openSections} toggleSection={toggleSection} />
+          </React.Suspense>
+        );
+      })}
 
     </div>
   );
