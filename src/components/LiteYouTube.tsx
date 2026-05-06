@@ -48,15 +48,19 @@ export default function LiteYouTube({
 
   return (
     <div 
-      className={`relative cursor-pointer group w-full h-full bg-stone-900 ${className}`}
-      onClick={(e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
-        e.preventDefault();
-        e.stopPropagation();
-        setIsLoaded(true);
-      }}
+      className={`relative group w-full h-full bg-stone-900 ${className}`}
     >
       {!isLoaded ? (
-        <>
+        <button
+          type="button"
+          className="absolute inset-0 block h-full w-full cursor-pointer border-0 bg-transparent p-0 text-left"
+          aria-label={`${title} videosunu oynat`}
+          onClick={(e: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
+            e.preventDefault();
+            e.stopPropagation();
+            setIsLoaded(true);
+          }}
+        >
           <img
             src={activeThumbnail}
             alt={title}
@@ -71,7 +75,7 @@ export default function LiteYouTube({
               <Play className="w-6 h-6 text-white fill-white" />
             </div>
           </div>
-        </>
+        </button>
       ) : (
         <iframe
           src={`https://www.youtube.com/embed/${videoId}?autoplay=1&controls=1&rel=0`}

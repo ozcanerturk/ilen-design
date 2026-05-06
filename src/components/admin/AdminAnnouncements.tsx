@@ -1,7 +1,7 @@
 ﻿import React, { useState, useEffect } from 'react';
 import { db } from '../../services/firebaseDb';
 import { collection, getDocs, deleteDoc, doc, setDoc, addDoc, writeBatch } from 'firebase/firestore';
-import { Plus, Trash2, Edit2, Pencil, X, CheckCircle, ChevronDown, ChevronUp } from 'lucide-react';
+import { Plus, Trash2, Edit2, Pencil, X, CheckCircle, ChevronDown, ChevronUp, Pin } from 'lucide-react';
 import { removeLocalStorageIfPresent, writeJsonLocalStorageIfChanged, writeLocalStorageIfChanged } from '../../utils/localStorage';
 
 interface Banner {
@@ -9,8 +9,12 @@ interface Banner {
   text: string;
   order: number;
   position?: 'left' | 'center' | 'right';
-  animationMode?: 'marquee' | 'marqueeFast' | 'marqueeSlow' | 'marqueeReverse' | 'marqueeSingle' | 'marqueeSingleFast';
+  animationMode?: 'marquee' | 'marqueeReverse' | 'marqueeSingle' | 'marqueeSingleFast' | 'slider' | 'countdown';
   animationSpeed?: number;
+  backgroundColor?: string;
+  textColor?: string;
+  fontSize?: number;
+  countdownEndsAt?: string;
   isSticky?: boolean;
 }
 
@@ -22,6 +26,23 @@ interface AdminAnnouncementsProps {
 type AnnouncementSettings = {
   animationMode: NonNullable<Banner['animationMode']>;
   animationSpeed: number;
+  backgroundColor: string;
+  textColor: string;
+  fontSize: number;
+};
+
+const DEFAULT_ANNOUNCEMENT_BACKGROUND = '#0a261d';
+const DEFAULT_ANNOUNCEMENT_TEXT = '#D4AF37';
+
+const getErrorMessage = (error: unknown) =>
+  error instanceof Error ? error.message : String(error);
+
+const toDatetimeLocalValue = (value?: string) => {
+  if (!value) return '';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  const timezoneOffsetMs = date.getTimezoneOffset() * 60000;
+  return new Date(date.getTime() - timezoneOffsetMs).toISOString().slice(0, 16);
 };
 
 export default function AdminAnnouncements({
@@ -30,12 +51,13 @@ export default function AdminAnnouncements({
 }: AdminAnnouncementsProps) {
   const normalizeAnimationMode = React.useCallback((mode?: unknown): NonNullable<Banner['animationMode']> => {
     if (mode === 'marqueeSingleFast') return 'marqueeSingle';
+    if (mode === 'marqueeFast' || mode === 'marqueeSlow') return 'marquee';
     if (
       mode === 'marquee' ||
-      mode === 'marqueeFast' ||
-      mode === 'marqueeSlow' ||
       mode === 'marqueeReverse' ||
-      mode === 'marqueeSingle'
+      mode === 'marqueeSingle' ||
+      mode === 'slider' ||
+      mode === 'countdown'
     ) {
       return mode;
     }
@@ -47,6 +69,18 @@ export default function AdminAnnouncements({
     return Math.min(10, Math.max(1, Math.round(speed)));
   }, []);
 
+  const normalizeColor = React.useCallback((value: unknown, fallback: string) => {
+    if (typeof value === 'string' && /^#[0-9a-f]{6}$/iu.test(value.trim())) {
+      return value.trim();
+    }
+    return fallback;
+  }, []);
+
+  const normalizeFontSize = React.useCallback((size?: number) => {
+    if (typeof size !== 'number' || Number.isNaN(size)) return 12;
+    return Math.min(18, Math.max(9, Math.round(size)));
+  }, []);
+
   const syncPublicBannerPreview = React.useCallback((nextBanners: Banner[]) => {
     const previewItems = [...nextBanners]
       .sort((a, b) => (a.order || 0) - (b.order || 0))
@@ -56,6 +90,10 @@ export default function AdminAnnouncements({
         position: banner.position || 'center',
         animationMode: normalizeAnimationMode(banner.animationMode),
         animationSpeed: normalizeAnimationSpeed(banner.animationSpeed),
+        backgroundColor: normalizeColor(banner.backgroundColor, DEFAULT_ANNOUNCEMENT_BACKGROUND),
+        textColor: normalizeColor(banner.textColor, DEFAULT_ANNOUNCEMENT_TEXT),
+        fontSize: normalizeFontSize(banner.fontSize),
+        countdownEndsAt: banner.countdownEndsAt,
         isSticky: !!banner.isSticky,
         order: banner.order || 0,
       }));
@@ -73,7 +111,7 @@ export default function AdminAnnouncements({
     }
 
     window.dispatchEvent(new CustomEvent('announcementBannersChanged', { detail: previewItems }));
-  }, [normalizeAnimationMode, normalizeAnimationSpeed]);
+  }, [normalizeAnimationMode, normalizeAnimationSpeed, normalizeColor, normalizeFontSize]);
 
   const [draggedAnnouncementIdx, setDraggedAnnouncementIdx] = useState<number | null>(null);
 
@@ -109,15 +147,19 @@ export default function AdminAnnouncements({
         batch.set(doc(db, 'banners', banner.id), { order: index }, { merge: true });
       });
       await batch.commit();
-    } catch (err: any) { alert('Sıralama güncellenemedi: ' + err.message); }
+    } catch (err: unknown) { alert('Sıralama güncellenemedi: ' + getErrorMessage(err)); }
   };
   const [banners, setBanners] = useState<Banner[]>([]);
   const [newBannerText, setNewBannerText] = useState('');
   const [announcementSettings, setAnnouncementSettings] = useState<AnnouncementSettings>({
     animationMode: 'marquee',
     animationSpeed: 5,
+    backgroundColor: DEFAULT_ANNOUNCEMENT_BACKGROUND,
+    textColor: DEFAULT_ANNOUNCEMENT_TEXT,
+    fontSize: 12,
   });
   const [newBannerSticky, setNewBannerSticky] = useState(false);
+  const [newBannerCountdownEndsAt, setNewBannerCountdownEndsAt] = useState('');
   const [editingAnnouncementId, setEditingAnnouncementId] = useState<string | null>(null);
   const [editAnnouncementText, setEditAnnouncementText] = useState('');
 
@@ -131,12 +173,15 @@ export default function AdminAnnouncements({
       setAnnouncementSettings({
         animationMode: normalizeAnimationMode(items[0]?.animationMode),
         animationSpeed: normalizeAnimationSpeed(items[0]?.animationSpeed),
+        backgroundColor: normalizeColor(items[0]?.backgroundColor, DEFAULT_ANNOUNCEMENT_BACKGROUND),
+        textColor: normalizeColor(items[0]?.textColor, DEFAULT_ANNOUNCEMENT_TEXT),
+        fontSize: normalizeFontSize(items[0]?.fontSize),
       });
       syncPublicBannerPreview(items);
       return items;
     } catch (err) { console.error("Duyurular yüklenirken hata:", err); }
     return [];
-  }, [normalizeAnimationMode, normalizeAnimationSpeed, syncPublicBannerPreview]);
+  }, [normalizeAnimationMode, normalizeAnimationSpeed, normalizeColor, normalizeFontSize, syncPublicBannerPreview]);
 
   useEffect(() => { loadBanners(); }, [loadBanners]);
 
@@ -147,29 +192,34 @@ export default function AdminAnnouncements({
         text: newBannerText.trim(),
         animationMode: announcementSettings.animationMode,
         animationSpeed: announcementSettings.animationSpeed,
+        backgroundColor: announcementSettings.backgroundColor,
+        textColor: announcementSettings.textColor,
+        fontSize: announcementSettings.fontSize,
+        ...(announcementSettings.animationMode === 'countdown' && newBannerCountdownEndsAt ? { countdownEndsAt: new Date(newBannerCountdownEndsAt).toISOString() } : {}),
         isSticky: newBannerSticky,
         order: banners.length
       });
       setNewBannerText('');
       setNewBannerSticky(false);
+      setNewBannerCountdownEndsAt('');
       await loadBanners();
-    } catch (e: any) { alert('Eklenemedi: ' + e.message); }
+    } catch (e: unknown) { alert('Eklenemedi: ' + getErrorMessage(e)); }
   };
 
   const handleAnimationModeChange = async (mode: NonNullable<Banner['animationMode']>) => {
     const normalizedMode = normalizeAnimationMode(mode);
     setAnnouncementSettings((prev) => ({ ...prev, animationMode: normalizedMode }));
     try {
-      await Promise.all(
-        banners.map((banner) =>
-          setDoc(doc(db, 'banners', banner.id), { animationMode: normalizedMode }, { merge: true })
-        )
-      );
+      const batch = writeBatch(db);
+      banners.forEach((banner) => {
+        batch.set(doc(db, 'banners', banner.id), { animationMode: normalizedMode }, { merge: true });
+      });
+      await batch.commit();
       const updatedBanners = banners.map(banner => ({ ...banner, animationMode: normalizedMode }));
       setBanners(updatedBanners);
       syncPublicBannerPreview(updatedBanners);
-    } catch (err: any) {
-      alert('Hareket modu güncellenemedi: ' + err.message);
+    } catch (err: unknown) {
+      alert('Hareket modu güncellenemedi: ' + getErrorMessage(err));
       loadBanners();
     }
   };
@@ -179,16 +229,42 @@ export default function AdminAnnouncements({
     setAnnouncementSettings((prev) => ({ ...prev, animationSpeed: normalizedSpeed }));
 
     try {
-      await Promise.all(
-        banners.map((banner) =>
-          setDoc(doc(db, 'banners', banner.id), { animationSpeed: normalizedSpeed }, { merge: true })
-        )
-      );
+      const batch = writeBatch(db);
+      banners.forEach((banner) => {
+        batch.set(doc(db, 'banners', banner.id), { animationSpeed: normalizedSpeed }, { merge: true });
+      });
+      await batch.commit();
       const updatedBanners = banners.map(banner => ({ ...banner, animationSpeed: normalizedSpeed }));
       setBanners(updatedBanners);
       syncPublicBannerPreview(updatedBanners);
-    } catch (err: any) {
-      alert('Hareket hızı güncellenemedi: ' + err.message);
+    } catch (err: unknown) {
+      alert('Hareket hızı güncellenemedi: ' + getErrorMessage(err));
+      loadBanners();
+    }
+  };
+
+  const handleStyleSettingChange = async (patch: Partial<Pick<Banner, 'backgroundColor' | 'textColor' | 'fontSize'>>) => {
+    const normalizedPatch = {
+      ...(patch.backgroundColor ? { backgroundColor: normalizeColor(patch.backgroundColor, DEFAULT_ANNOUNCEMENT_BACKGROUND) } : {}),
+      ...(patch.textColor ? { textColor: normalizeColor(patch.textColor, DEFAULT_ANNOUNCEMENT_TEXT) } : {}),
+      ...(typeof patch.fontSize === 'number' ? { fontSize: normalizeFontSize(patch.fontSize) } : {}),
+    };
+
+    if (Object.keys(normalizedPatch).length === 0) return;
+
+    setAnnouncementSettings((prev) => ({ ...prev, ...normalizedPatch }));
+
+    try {
+      const batch = writeBatch(db);
+      banners.forEach((banner) => {
+        batch.set(doc(db, 'banners', banner.id), normalizedPatch, { merge: true });
+      });
+      await batch.commit();
+      const updatedBanners = banners.map((banner) => ({ ...banner, ...normalizedPatch }));
+      setBanners(updatedBanners);
+      syncPublicBannerPreview(updatedBanners);
+    } catch (err: unknown) {
+      alert('Duyuru tasarımı güncellenemedi: ' + getErrorMessage(err));
       loadBanners();
     }
   };
@@ -203,7 +279,20 @@ export default function AdminAnnouncements({
       );
       setBanners(updatedBanners);
       syncPublicBannerPreview(updatedBanners);
-    } catch (err: any) { alert('Güncellenemedi: ' + err.message); }
+    } catch (err: unknown) { alert('Güncellenemedi: ' + getErrorMessage(err)); }
+  };
+
+  const handleBannerPatch = async (id: string, patch: Partial<Banner>) => {
+    try {
+      await setDoc(doc(db, 'banners', id), patch, { merge: true });
+      const updatedBanners = banners.map((banner) =>
+        banner.id === id ? { ...banner, ...patch } : banner
+      );
+      setBanners(updatedBanners);
+      syncPublicBannerPreview(updatedBanners);
+    } catch (err: unknown) {
+      alert('Duyuru güncellenemedi: ' + getErrorMessage(err));
+    }
   };
 
   return (
@@ -246,10 +335,10 @@ export default function AdminAnnouncements({
                 className="w-full cursor-pointer rounded-xl border border-stone-300 bg-white p-3 text-sm outline-none transition-all focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/20"
               >
                 <option value="marquee">Sürekli şerit</option>
-                <option value="marqueeFast">Hızlı şerit</option>
-                <option value="marqueeSlow">Yavaş şerit</option>
                 <option value="marqueeReverse">Ters yönde şerit</option>
                 <option value="marqueeSingle">Tek tek kayan</option>
+                <option value="slider">Slider</option>
+                <option value="countdown">Geri sayım</option>
               </select>
             </div>
 
@@ -282,6 +371,89 @@ export default function AdminAnnouncements({
             </div>
           </div>
 
+          {/* Duyuru tasarımı */}
+          <div className="grid gap-4 rounded-xl border border-stone-200 bg-stone-50 p-5 md:grid-cols-3">
+            <div>
+              <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-stone-500">
+                Arka plan rengi
+              </label>
+              <div className="flex items-center gap-3">
+                <input
+                  type="color"
+                  value={normalizeColor(announcementSettings.backgroundColor, DEFAULT_ANNOUNCEMENT_BACKGROUND)}
+                  onChange={(e) => setAnnouncementSettings((prev) => ({ ...prev, backgroundColor: e.target.value }))}
+                  onBlur={(e) => handleStyleSettingChange({ backgroundColor: e.currentTarget.value })}
+                  className="h-11 w-14 cursor-pointer rounded-lg border border-stone-300 bg-white p-1"
+                  aria-label="Duyuru arka plan rengi"
+                />
+                <input
+                  type="text"
+                  value={announcementSettings.backgroundColor}
+                  onChange={(e) => setAnnouncementSettings((prev) => ({ ...prev, backgroundColor: e.target.value }))}
+                  onBlur={(e) => handleStyleSettingChange({ backgroundColor: e.currentTarget.value })}
+                  className="min-w-0 flex-1 rounded-xl border border-stone-300 bg-white p-3 text-sm font-mono outline-none focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/20"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-stone-500">
+                Yazı rengi
+              </label>
+              <div className="flex items-center gap-3">
+                <input
+                  type="color"
+                  value={normalizeColor(announcementSettings.textColor, DEFAULT_ANNOUNCEMENT_TEXT)}
+                  onChange={(e) => setAnnouncementSettings((prev) => ({ ...prev, textColor: e.target.value }))}
+                  onBlur={(e) => handleStyleSettingChange({ textColor: e.currentTarget.value })}
+                  className="h-11 w-14 cursor-pointer rounded-lg border border-stone-300 bg-white p-1"
+                  aria-label="Duyuru yazı rengi"
+                />
+                <input
+                  type="text"
+                  value={announcementSettings.textColor}
+                  onChange={(e) => setAnnouncementSettings((prev) => ({ ...prev, textColor: e.target.value }))}
+                  onBlur={(e) => handleStyleSettingChange({ textColor: e.currentTarget.value })}
+                  className="min-w-0 flex-1 rounded-xl border border-stone-300 bg-white p-3 text-sm font-mono outline-none focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/20"
+                />
+              </div>
+            </div>
+
+            <div>
+              <div className="mb-2 flex items-center justify-between gap-3">
+                <label className="block text-xs font-bold uppercase tracking-wider text-stone-500">
+                  Font boyutu
+                </label>
+                <span className="rounded-full bg-white px-2.5 py-1 text-xs font-bold text-stone-600">
+                  {announcementSettings.fontSize}px
+                </span>
+              </div>
+              <input
+                type="range"
+                min={9}
+                max={18}
+                step={1}
+                value={announcementSettings.fontSize}
+                onChange={(e) => setAnnouncementSettings((prev) => ({ ...prev, fontSize: Number(e.target.value) }))}
+                onMouseUp={(e) => handleStyleSettingChange({ fontSize: Number(e.currentTarget.value) })}
+                onTouchEnd={(e) => handleStyleSettingChange({ fontSize: Number(e.currentTarget.value) })}
+                onBlur={(e) => handleStyleSettingChange({ fontSize: Number(e.currentTarget.value) })}
+                className="w-full accent-[#0a261d]"
+              />
+            </div>
+
+            <div
+              className="md:col-span-3 rounded-xl px-4 py-3 text-center text-xs font-bold uppercase tracking-[0.16em]"
+              style={{
+                backgroundColor: normalizeColor(announcementSettings.backgroundColor, DEFAULT_ANNOUNCEMENT_BACKGROUND),
+                color: normalizeColor(announcementSettings.textColor, DEFAULT_ANNOUNCEMENT_TEXT),
+                fontSize: `${normalizeFontSize(announcementSettings.fontSize)}px`,
+              }}
+            >
+              Duyuru önizleme
+            </div>
+          </div>
+
           {/* Yeni duyuru ekle */}
           <div className="bg-stone-50 border border-stone-200 rounded-xl p-5">
             <h3 className="font-bold text-sm text-stone-800 mb-3 flex items-center gap-2">
@@ -290,7 +462,7 @@ export default function AdminAnnouncements({
             <div className="space-y-3">
               <input
                 type="text"
-                placeholder="Örn: 6000 TL VE ÜZERİ SİPARİşžLERDE KARGO BEDAVA!"
+                placeholder="Örn: 6000 TL VE ÜZERİ SİPARİŞLERDE KARGO BEDAVA!"
                 value={newBannerText}
                 onChange={e => setNewBannerText(e.target.value)}
                 onKeyDown={async e => {
@@ -301,6 +473,19 @@ export default function AdminAnnouncements({
                 }}
                 className="w-full border border-stone-300 focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/20 p-3 rounded-xl text-sm outline-none transition-all"
               />
+              {announcementSettings.animationMode === 'countdown' && (
+                <div>
+                  <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-stone-500">
+                    Geri sayım bitiş tarihi
+                  </label>
+                  <input
+                    type="datetime-local"
+                    value={newBannerCountdownEndsAt}
+                    onChange={(e) => setNewBannerCountdownEndsAt(e.target.value)}
+                    className="w-full rounded-xl border border-stone-300 bg-white p-3 text-sm outline-none transition-all focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/20"
+                  />
+                </div>
+              )}
               <div className="flex flex-wrap gap-3">
                 <label className="flex items-center gap-2 cursor-pointer px-4 border border-stone-300 rounded-xl bg-white hover:bg-stone-50 transition-colors select-none h-[42px]">
                   <input
@@ -309,7 +494,10 @@ export default function AdminAnnouncements({
                     onChange={e => setNewBannerSticky(e.target.checked)}
                     className="w-4 h-4 rounded accent-[#0a261d]"
                   />
-                  <span className="text-sm font-medium text-stone-700 whitespace-nowrap">ðŸ“Œ Sabit (Sticky)</span>
+                  <span className="inline-flex items-center gap-1.5 text-sm font-medium text-stone-700 whitespace-nowrap">
+                    <Pin className="h-3.5 w-3.5" />
+                    Sabit (Sticky)
+                  </span>
                 </label>
                 <button
                   onClick={handleAddBanner}
@@ -393,19 +581,38 @@ export default function AdminAnnouncements({
                         </button>
                       </div>
                     ) : (
-                      <span
-                        className="text-sm font-medium text-stone-800 cursor-pointer hover:text-[#0a261d] transition-colors block truncate"
-                        onDoubleClick={() => { setEditingAnnouncementId(b.id); setEditAnnouncementText(b.text); }}
-                        title="Düzenlemek için çift tıklayın"
-                      >
-                        {b.text}
-                      </span>
+                      <div className="space-y-2">
+                        <span
+                          className="block truncate text-sm font-medium text-stone-800 cursor-pointer hover:text-[#0a261d] transition-colors"
+                          onDoubleClick={() => { setEditingAnnouncementId(b.id); setEditAnnouncementText(b.text); }}
+                          title="Düzenlemek için çift tıklayın"
+                        >
+                          {b.text}
+                        </span>
+                        {announcementSettings.animationMode === 'countdown' && (
+                          <label className="flex max-w-sm items-center gap-2 text-[11px] font-semibold text-stone-500">
+                            <span className="shrink-0">Bitiş</span>
+                            <input
+                              type="datetime-local"
+                              value={toDatetimeLocalValue(b.countdownEndsAt)}
+                              onChange={(event) => {
+                                const nextValue = event.target.value
+                                  ? new Date(event.target.value).toISOString()
+                                  : '';
+                                void handleBannerPatch(b.id, { countdownEndsAt: nextValue });
+                              }}
+                              className="min-w-0 flex-1 rounded-lg border border-stone-200 bg-stone-50 px-2 py-1.5 text-xs outline-none focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/20"
+                            />
+                          </label>
+                        )}
+                      </div>
                     )}
                   </div>
 
                   {b.isSticky && (
-                    <span className="shrink-0 text-[10px] font-bold bg-amber-50 text-amber-600 border border-amber-200 px-2 py-0.5 rounded-full" title="Sticky (sabit)">
-                      ðŸ“Œ
+                    <span className="inline-flex shrink-0 items-center gap-1 text-[10px] font-bold bg-amber-50 text-amber-600 border border-amber-200 px-2 py-0.5 rounded-full" title="Sticky (sabit)">
+                      <Pin className="h-3 w-3" />
+                      Sabit
                     </span>
                   )}
 
@@ -428,7 +635,7 @@ export default function AdminAnnouncements({
                               .map((banner, nextIndex) => ({ ...banner, order: nextIndex }));
                             setBanners(updatedBanners);
                             syncPublicBannerPreview(updatedBanners);
-                          } catch (e: any) { alert('Silinemedi: ' + e.message); }
+                          } catch (e: unknown) { alert('Silinemedi: ' + getErrorMessage(e)); }
                         }
                       }}
                       className="text-stone-300 hover:text-red-500 p-1.5 rounded-lg hover:bg-red-50 transition-colors"

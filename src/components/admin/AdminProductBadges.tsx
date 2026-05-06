@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { collection, doc, getDoc, getDocs, serverTimestamp, setDoc } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, serverTimestamp, setDoc, writeBatch } from 'firebase/firestore';
 import { Award, ChevronDown, ChevronUp, Clock, PencilLine, Percent, Plus, Save, Sparkles, Trash2, TrendingDown } from 'lucide-react';
 import type {
   Product,
@@ -27,6 +27,7 @@ interface AdminProductBadgesProps {
 }
 
 const getBadgeSettingsDoc = () => doc(db, 'settings', 'productBadges');
+const PRODUCT_BADGE_WRITE_BATCH_LIMIT = 500;
 
 const SYSTEM_BADGES: {
   key: ProductSystemBadgeKey;
@@ -103,6 +104,30 @@ const normalizeCustomBadges = (badges: ProductCustomBadge[] = []) => {
       seen.add(badge.id);
       return true;
     });
+};
+
+const serializeBadgeSettings = (value: unknown) => JSON.stringify(value ?? null);
+
+const hasProductBadgeAssignmentsChanged = (
+  product: Product,
+  nextSystemSettings: NonNullable<Product['systemBadgeSettings']>,
+  nextCustomBadges: ProductCustomBadge[]
+) =>
+  serializeBadgeSettings(normalizeSystemBadgeSettings(product.systemBadgeSettings)) !== serializeBadgeSettings(nextSystemSettings) ||
+  serializeBadgeSettings(normalizeCustomBadges(product.customBadges || [])) !== serializeBadgeSettings(nextCustomBadges);
+
+const commitProductBadgeUpdates = async (productsToUpdate: Product[]) => {
+  for (let index = 0; index < productsToUpdate.length; index += PRODUCT_BADGE_WRITE_BATCH_LIMIT) {
+    const batch = writeBatch(db);
+    productsToUpdate.slice(index, index + PRODUCT_BADGE_WRITE_BATCH_LIMIT).forEach((product) => {
+      batch.set(doc(db, 'products', product.id), {
+        systemBadgeSettings: product.systemBadgeSettings,
+        customBadges: product.customBadges || [],
+        updatedAt: serverTimestamp(),
+      }, { merge: true });
+    });
+    await batch.commit();
+  }
 };
 
 export default function AdminProductBadges({
@@ -227,6 +252,9 @@ export default function AdminProductBadges({
           customBadges: nextCustomBadges,
         };
       });
+      const changedProducts = updatedProducts.filter((product, index) =>
+        hasProductBadgeAssignmentsChanged(products[index], product.systemBadgeSettings || {}, product.customBadges || [])
+      );
 
       await setDoc(getBadgeSettingsDoc(), {
         systemBadgeSettings: normalizedSystemSettings,
@@ -234,13 +262,7 @@ export default function AdminProductBadges({
         updatedAt: serverTimestamp(),
       }, { merge: true });
 
-      await Promise.all(updatedProducts.map((product) =>
-        setDoc(doc(db, 'products', product.id), {
-          systemBadgeSettings: product.systemBadgeSettings,
-          customBadges: product.customBadges || [],
-          updatedAt: serverTimestamp(),
-        }, { merge: true })
-      ));
+      await commitProductBadgeUpdates(changedProducts);
 
       await writeHomepageProductSnapshot(updatedProducts);
       void requestSeoDeploy({
@@ -586,29 +608,6 @@ export default function AdminProductBadges({
                       key={item.key}
                       className={`group inline-flex max-w-full items-center gap-1.5 rounded-xl border px-2 py-1.5 transition-all ${getBadgeRowClasses(isEditing)}`}
                     >
-                      <div className="hidden">
-                        <span className="h-2.5 w-2.5" style={{ backgroundColor: setting.bgColor || '#0A261D' }} />
-                        <span className="h-2.5 w-2.5" style={{ backgroundColor: setting.textColor || '#FFFFFF' }} />
-                        <span className="h-2.5 w-2.5" style={{ backgroundColor: setting.borderColor || '#D4AF37' }} />
-                      </div>
-                      <div className="hidden">
-                        <button
-                          type="button"
-                          onClick={() => setEditingBadgeId(badgeId)}
-                          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg transition-colors ${isEditing ? 'bg-[#0A261D] text-white' : 'bg-white text-stone-400 shadow-sm hover:text-[#0A261D]'}`}
-                          title="Rozeti düzenle"
-                        >
-                          <PencilLine className="h-3.5 w-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => hideSystemBadge(item.key)}
-                          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-white text-stone-400 shadow-sm transition-colors hover:bg-red-50 hover:text-red-500"
-                          title="Rozeti kart ve detayda gizle"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
-                      </div>
                       <button
                         type="button"
                         onClick={() => setEditingBadgeId(badgeId)}
@@ -657,29 +656,6 @@ export default function AdminProductBadges({
                       key={badge.id}
                       className={`group inline-flex max-w-full items-center gap-1.5 rounded-xl border px-2 py-1.5 transition-all ${getBadgeRowClasses(isEditing)}`}
                     >
-                      <div className="hidden">
-                        <span className="h-2.5 w-2.5" style={{ backgroundColor: badge.bgColor || '#0A261D' }} />
-                        <span className="h-2.5 w-2.5" style={{ backgroundColor: badge.textColor || '#FFFFFF' }} />
-                        <span className="h-2.5 w-2.5" style={{ backgroundColor: badge.borderColor || '#D4AF37' }} />
-                      </div>
-                      <div className="hidden">
-                        <button
-                          type="button"
-                          onClick={() => setEditingBadgeId(badgeId)}
-                          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg transition-colors ${isEditing ? 'bg-[#0A261D] text-white' : 'bg-white text-stone-400 shadow-sm hover:text-[#0A261D]'}`}
-                          title="Rozeti düzenle"
-                        >
-                          <PencilLine className="h-3.5 w-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => removeCustomBadge(badge.id)}
-                          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-white text-stone-400 shadow-sm transition-colors hover:bg-red-50 hover:text-red-500"
-                          title="Rozeti kaldır"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
-                      </div>
                       <button
                         type="button"
                         onClick={() => setEditingBadgeId(badgeId)}

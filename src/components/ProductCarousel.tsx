@@ -116,7 +116,7 @@ const ProductCarousel = React.memo(function ProductCarousel({
   }
 
   return (
-    <div className="relative group/carousel">
+    <div className="product-carousel relative group/carousel">
       {/* Sol Ok Butonu - Sadece PC'de görünür, mobilde gizli */}
       <div className={`absolute top-1/2 -left-4 md:-left-5 -translate-y-1/2 z-20 hidden md:block transition-opacity duration-300 ${!canScrollLeft ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
         <button
@@ -168,32 +168,32 @@ const ProductCarousel = React.memo(function ProductCarousel({
         >
           <Link
             to={seeAllLink}
-            className="relative flex flex-col items-center justify-center flex-1 overflow-hidden rounded-[10px] md:rounded-lg group/see"
+            className="product-carousel-see-all-card relative flex flex-col items-center justify-center flex-1 overflow-hidden rounded-[10px] md:rounded-lg group/see"
           >
             {/* Arka plan gradyanı */}
-            <div className="absolute inset-0 bg-gradient-to-br from-[#0a261d] via-[#0e3328] to-[#1a4a36]" />
+            <div className="product-carousel-see-all-bg absolute inset-0 bg-gradient-to-br from-[#0a261d] via-[#0e3328] to-[#1a4a36]" />
             {/* Altın dekoratif daire */}
-            <div className="absolute -bottom-8 -right-8 w-32 h-32 rounded-full bg-[#D4AF37]/10 blur-xl" />
-            <div className="absolute -top-6 -left-6 w-24 h-24 rounded-full bg-white/5 blur-lg" />
+            <div className="product-carousel-see-all-gold absolute -bottom-8 -right-8 w-32 h-32 rounded-full bg-[#D4AF37]/10 blur-xl" />
+            <div className="product-carousel-see-all-light absolute -top-6 -left-6 w-24 h-24 rounded-full bg-white/5 blur-lg" />
 
             {/* İçerik */}
             <div className="relative z-10 flex flex-col items-center gap-4 p-6 text-center">
               {/* İkon halkası */}
-              <div className="w-14 h-14 rounded-full border-2 border-[#D4AF37]/60 flex items-center justify-center group-hover/see:border-[#D4AF37] group-hover/see:bg-[#D4AF37]/10 transition-all duration-300">
+              <div className="product-carousel-see-all-icon w-14 h-14 rounded-full border-2 border-[#D4AF37]/60 flex items-center justify-center group-hover/see:border-[#D4AF37] group-hover/see:bg-[#D4AF37]/10 transition-all duration-300">
                 <Sparkles className="w-6 h-6 text-[#D4AF37] group-hover/see:scale-110 transition-transform duration-300" />
               </div>
 
               <div className="flex flex-col gap-1">
-                <span className="text-white font-sans font-semibold text-lg leading-tight">
+                <span className="product-carousel-see-all-title text-white font-sans font-semibold text-lg leading-tight">
                   {seeAllLabel}
                 </span>
-                <span className="text-[#D4AF37]/70 text-xs font-medium tracking-wider uppercase">
+                <span className="product-carousel-see-all-count text-[#D4AF37]/70 text-xs font-medium tracking-wider uppercase">
                   {products.length}+ ürün
                 </span>
               </div>
 
               {/* Buton */}
-              <div className="flex items-center gap-1.5 px-4 py-2 bg-[#D4AF37] rounded-full text-[#0a261d] text-xs font-bold uppercase tracking-wider group-hover/see:bg-white transition-colors duration-300">
+              <div className="product-carousel-see-all-button flex items-center gap-1.5 px-4 py-2 bg-[#D4AF37] rounded-full text-[#0a261d] text-xs font-bold uppercase tracking-wider group-hover/see:bg-white transition-colors duration-300">
                 Keşfet
                 <ArrowRight className="w-3.5 h-3.5 group-hover/see:translate-x-0.5 transition-transform duration-300" />
               </div>

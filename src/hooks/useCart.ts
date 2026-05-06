@@ -4,31 +4,70 @@ import { writeJsonLocalStorageIfChanged } from '../utils/localStorage';
 import { openWhatsAppMessage, showWhatsAppUnavailableMessage } from '../utils/whatsapp';
 
 const CART_STORAGE_KEY = 'cart';
+const MAX_CART_ITEM_QUANTITY = 99;
+const MAX_CART_ITEMS = 100;
+const MAX_CART_TEXT_LENGTH = 500;
+const MAX_CART_URL_LENGTH = 2048;
+
+const clampCartQuantity = (quantity: number) =>
+  Math.min(MAX_CART_ITEM_QUANTITY, Math.max(1, Math.floor(quantity)));
+
+const sanitizeCartString = (value: unknown, maxLength = MAX_CART_TEXT_LENGTH) =>
+  typeof value === 'string' ? value.trim().slice(0, maxLength) : '';
+
+const isValidCartNumber = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isFinite(value) && value >= 0;
+
+const sanitizeCartItem = (value: unknown): CartItem | null => {
+  if (value === null || typeof value !== 'object') return null;
+
+  const record = value as Record<string, unknown>;
+  const id = sanitizeCartString(record.id, 120);
+  const name = sanitizeCartString(record.name, 180);
+  const imageUrl = sanitizeCartString(record.imageUrl, MAX_CART_URL_LENGTH);
+
+  if (!id || !name || !imageUrl || !isValidCartNumber(record.price) || !isValidCartNumber(record.quantity)) {
+    return null;
+  }
+
+  const oldPrice = isValidCartNumber(record.oldPrice) ? record.oldPrice : undefined;
+
+  return {
+    id,
+    name,
+    description: sanitizeCartString(record.description, 1000),
+    price: record.price,
+    oldPrice,
+    discount: sanitizeCartString(record.discount, 32) || undefined,
+    imageUrl,
+    category: sanitizeCartString(record.category, 120),
+    categoryId: sanitizeCartString(record.categoryId, 120) || undefined,
+    categoryName: sanitizeCartString(record.categoryName, 120) || undefined,
+    seoSlug: sanitizeCartString(record.seoSlug, 160) || undefined,
+    quantity: clampCartQuantity(record.quantity),
+  };
+};
 
 const parseCartValue = (saved: string | null): CartItem[] => {
   if (!saved) return [];
 
-  const parsed = JSON.parse(saved);
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(saved);
+  } catch {
+    return [];
+  }
+
   if (!Array.isArray(parsed)) return [];
 
-  return parsed.filter((item): item is CartItem =>
-    item !== null &&
-    typeof item === 'object' &&
-    typeof item.id === 'string' && item.id.length > 0 &&
-    typeof item.name === 'string' &&
-    typeof item.price === 'number' && item.price >= 0 &&
-    typeof item.quantity === 'number' && item.quantity > 0 &&
-    typeof item.imageUrl === 'string'
-  );
+  return parsed
+    .slice(0, MAX_CART_ITEMS)
+    .map(sanitizeCartItem)
+    .filter((item): item is CartItem => item !== null);
 };
 
 const readInitialCart = (): CartItem[] => {
-  try {
-    return parseCartValue(localStorage.getItem(CART_STORAGE_KEY));
-  } catch (error) {
-    console.error('Cart parse error', error);
-    return [];
-  }
+  return parseCartValue(localStorage.getItem(CART_STORAGE_KEY));
 };
 
 export const useCart = () => {
@@ -36,12 +75,14 @@ export const useCart = () => {
   const [isCartOpen, setIsCartOpen] = React.useState(false);
 
   const addToCart = React.useCallback((product: Product, quantity = 1) => {
-    const quantityToAdd = Number.isFinite(quantity) ? Math.max(1, Math.floor(quantity)) : 1;
+    const quantityToAdd = Number.isFinite(quantity) ? clampCartQuantity(quantity) : 1;
     setCart((prev) => {
       const existing = prev.find((item) => item.id === product.id);
       if (existing) {
         return prev.map((item) =>
-          item.id === product.id ? { ...item, quantity: item.quantity + quantityToAdd } : item
+          item.id === product.id
+            ? { ...item, quantity: clampCartQuantity(item.quantity + quantityToAdd) }
+            : item
         );
       }
       return [...prev, { ...product, quantity: quantityToAdd }];
@@ -52,7 +93,11 @@ export const useCart = () => {
   const updateQuantity = React.useCallback((id: string, delta: number) => {
     setCart((prev) =>
       prev
-        .map((item) => item.id === id ? { ...item, quantity: item.quantity + delta } : item)
+        .map((item) => {
+          if (item.id !== id) return item;
+          const nextQuantity = item.quantity + delta;
+          return { ...item, quantity: nextQuantity > 0 ? clampCartQuantity(nextQuantity) : 0 };
+        })
         .filter((item) => item.quantity > 0)
     );
   }, []);
@@ -68,13 +113,7 @@ export const useCart = () => {
   React.useEffect(() => {
     const handleStorage = (event: StorageEvent) => {
       if (event.storageArea !== localStorage || event.key !== CART_STORAGE_KEY) return;
-
-      try {
-        setCart(parseCartValue(event.newValue));
-      } catch (error) {
-        console.error('Cart storage sync error', error);
-        setCart([]);
-      }
+      setCart(parseCartValue(event.newValue));
     };
 
     window.addEventListener('storage', handleStorage);

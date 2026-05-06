@@ -54,7 +54,7 @@ const TestimonialsSection: React.FC = () => {
               </div>
 
               <div className="flex gap-1 mb-3 md:mb-4">
-                {[...Array(item.rating)].map((_, i) => (
+                {Array.from({ length: Math.max(0, Math.min(5, item.rating || 5)) }, (_, i) => (
                   <Star key={i} className="w-3.5 h-3.5 md:w-4 md:h-4 fill-[#D4AF37] text-[#D4AF37]" />
                 ))}
               </div>

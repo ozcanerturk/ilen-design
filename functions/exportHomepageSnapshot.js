@@ -2,6 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { getApps, initializeApp } = require('firebase-admin/app');
 const { getFirestore, FieldValue } = require('firebase-admin/firestore');
+const { staticSitemapRoutes } = require('../scripts/seoRoutes.cjs');
 
 const SNAPSHOT_PRODUCT_LIMIT = 8;
 const SNAPSHOT_HERO_LIMIT = 8;
@@ -70,15 +71,6 @@ const getProductPath = (product) =>
 
 const getCategoryPath = (category) =>
   `/urunler/${encodeURIComponent(slugifySeo(category, 'kategori'))}`;
-
-const staticSitemapRoutes = [
-  { path: '/' },
-  { path: '/urunler' },
-  { path: '/calismalarimiz' },
-  { path: '/hakkimizda' },
-  { path: '/iletisim' },
-  { path: '/cerez-politikasi' },
-];
 
 const writeSeoFiles = (products) => {
   const activeIndexableProducts = (products || [])
@@ -154,6 +146,9 @@ const LOCAL_HERO_ASSET_OVERRIDES = [
       'https://image-uploader.ilendesignn.workers.dev/380ab478-1675-449b-9d7c-16a7fa1d81fe-whatsapp-image-2026-04-30-at-19-18-13-1-800w.webp',
       'https://image-uploader.ilendesignn.workers.dev/6f1b7b50-956d-4238-95d9-e124d7748ea5-whatsapp-image-2026-04-30-at-19-18-13-1.webp',
     ]),
+    sourceUrlIncludes: [
+      'whatsapp-image-2026-04-30-at-19-18-13-1',
+    ],
     imageUrl: '/homepage-assets/home-hero-lcp.webp',
     imageVariants: [
       { width: 400, url: '/homepage-assets/home-hero-lcp-400w.webp' },
@@ -164,6 +159,14 @@ const LOCAL_HERO_ASSET_OVERRIDES = [
   },
 ];
 
+const heroUrlMatchesOverride = (url, override) => {
+  const normalizedUrl = url.toLowerCase();
+  return override.sourceUrls.has(url) ||
+    (override.sourceUrlIncludes || []).some((pattern) =>
+      normalizedUrl.includes(pattern.toLowerCase())
+    );
+};
+
 const getLocalHeroAssetOverride = (hero) => {
   const heroUrls = [
     hero?.imageUrl,
@@ -171,7 +174,7 @@ const getLocalHeroAssetOverride = (hero) => {
   ].filter((url) => typeof url === 'string');
 
   const override = LOCAL_HERO_ASSET_OVERRIDES.find((item) =>
-    heroUrls.some((url) => item.sourceUrls.has(url))
+    heroUrls.some((url) => heroUrlMatchesOverride(url, item))
   );
   if (!override) return null;
   if (!fileExistsForPublicUrl(override.imageUrl)) return null;
@@ -367,6 +370,26 @@ const compactProduct = (product) => stripUndefined({
   order: typeof product.order === 'number' ? product.order : 9999,
 });
 
+const compactSeoProduct = (product) => stripUndefined({
+  id: product.id,
+  name: product.name,
+  description: product.description || '',
+  price: Number(product.price || 0),
+  imageUrl: product.imageUrl,
+  gallery: Array.isArray(product.gallery) ? product.gallery.slice(0, 2) : [],
+  category: product.category || product.categoryName || '',
+  categoryName: product.categoryName || product.category || '',
+  seoTitle: product.seoTitle,
+  seoDescription: product.seoDescription,
+  seoSlug: product.seoSlug,
+  seoImageAlt: product.seoImageAlt,
+  seoNoIndex: product.seoNoIndex || false,
+  sku: product.sku,
+  brand: product.brand,
+  isActive: product.isActive !== false,
+  isAvailable: product.isAvailable !== false,
+});
+
 const compactHeroBanner = (banner) => {
   const compact = { ...banner };
   delete compact.createdAt;
@@ -394,6 +417,7 @@ const buildProductSnapshot = (products) => {
   const orderedProducts = sortByOrder(activeProducts);
 
   return {
+    allProducts: orderedProducts.map(compactSeoProduct),
     homeProducts: {
       deals: orderedProducts
         .filter(isDiscountedProduct)
@@ -582,6 +606,7 @@ async function main() {
     heroBanners,
     stories,
     productCategories,
+    allProducts: productSnapshot.allProducts,
     homeProducts,
   };
 

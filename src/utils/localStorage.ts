@@ -41,6 +41,15 @@ export const writeLocalStorageIfChanged = (key: string, value: string) => {
   }
 };
 
+export const readLocalStorage = (key: string) => {
+  try {
+    return localStorage.getItem(key);
+  } catch (error) {
+    warnStorageFailureOnce('read', key, error);
+    return null;
+  }
+};
+
 export const writeJsonLocalStorageIfChanged = (key: string, value: unknown) => {
   try {
     const serialized = stringifyJsonValue(value);

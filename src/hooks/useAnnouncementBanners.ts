@@ -38,6 +38,10 @@ const areBannerMessagesEqual = (a: TopBannerMessage[], b: TopBannerMessage[]) =>
     item.position === b[index]?.position &&
     item.animationMode === b[index]?.animationMode &&
     item.animationSpeed === b[index]?.animationSpeed &&
+    item.backgroundColor === b[index]?.backgroundColor &&
+    item.textColor === b[index]?.textColor &&
+    item.fontSize === b[index]?.fontSize &&
+    item.countdownEndsAt === b[index]?.countdownEndsAt &&
     item.isSticky === b[index]?.isSticky &&
     item.order === b[index]?.order
   );
@@ -48,18 +52,30 @@ const normalizeAnnouncementSpeed = (speed?: number) => {
 };
 
 const normalizeAnnouncementMode = (mode?: unknown): BannerAnimationMode => {
+  if (mode === 'marqueeFast' || mode === 'marqueeSlow') return 'marquee';
+
   if (
     mode === 'marquee' ||
-    mode === 'marqueeFast' ||
-    mode === 'marqueeSlow' ||
     mode === 'marqueeReverse' ||
     mode === 'marqueeSingle' ||
-    mode === 'marqueeSingleFast'
+    mode === 'marqueeSingleFast' ||
+    mode === 'slider' ||
+    mode === 'countdown'
   ) {
     return mode;
   }
   return 'marquee';
 };
+
+const normalizeAnnouncementColor = (value: unknown, fallback: string) =>
+  typeof value === 'string' && /^#[0-9a-f]{6}$/iu.test(value.trim())
+    ? value.trim()
+    : fallback;
+
+const normalizeAnnouncementFontSize = (value: unknown) =>
+  typeof value === 'number' && Number.isFinite(value)
+    ? Math.min(18, Math.max(9, Math.round(value)))
+    : 12;
 
 const cacheBannerMessages = (items: TopBannerMessage[]) => {
   try {
@@ -92,6 +108,10 @@ export const useAnnouncementBanners = (disableRemoteFetch = false) => {
         position: item.position || 'center',
         animationMode: normalizeAnnouncementMode(item.animationMode),
         animationSpeed: normalizeAnnouncementSpeed(item.animationSpeed),
+        backgroundColor: normalizeAnnouncementColor(item.backgroundColor, '#0a261d'),
+        textColor: normalizeAnnouncementColor(item.textColor, '#D4AF37'),
+        fontSize: normalizeAnnouncementFontSize(item.fontSize),
+        countdownEndsAt: typeof item.countdownEndsAt === 'string' ? item.countdownEndsAt : undefined,
         order: item.order ?? 0,
       }))
       .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
@@ -132,6 +152,10 @@ export const useAnnouncementBanners = (disableRemoteFetch = false) => {
               position: (d.data().position as 'left' | 'center' | 'right') || 'center',
               animationMode: normalizeAnnouncementMode(d.data().animationMode),
               animationSpeed: normalizeAnnouncementSpeed(d.data().animationSpeed as number | undefined),
+              backgroundColor: normalizeAnnouncementColor(d.data().backgroundColor, '#0a261d'),
+              textColor: normalizeAnnouncementColor(d.data().textColor, '#D4AF37'),
+              fontSize: normalizeAnnouncementFontSize(d.data().fontSize),
+              countdownEndsAt: typeof d.data().countdownEndsAt === 'string' ? d.data().countdownEndsAt as string : undefined,
               isSticky: !!d.data().isSticky,
               order: d.data().order as number ?? 0,
             }))
@@ -177,12 +201,12 @@ export const useAnnouncementBanners = (disableRemoteFetch = false) => {
   const activeBannerAnimationMode = normalizeAnnouncementMode(bannerMessages[0]?.animationMode);
   const activeBannerAnimationSpeed = normalizeAnnouncementSpeed(bannerMessages[0]?.animationSpeed);
   const shouldUseSingleMarqueeBanner = ['marqueeSingle', 'marqueeSingleFast'].includes(activeBannerAnimationMode);
-  const shouldUseMarqueeBanner = ['marquee', 'marqueeFast', 'marqueeSlow', 'marqueeReverse'].includes(activeBannerAnimationMode);
+  const shouldUseMarqueeBanner = ['marquee', 'marqueeReverse'].includes(activeBannerAnimationMode);
+  const shouldUseSliderBanner = activeBannerAnimationMode === 'slider';
+  const shouldUseCountdownBanner = activeBannerAnimationMode === 'countdown';
   const marqueeBannerDuration = React.useMemo(() => {
-    if (activeBannerAnimationMode === 'marqueeFast') return 9;
-    if (activeBannerAnimationMode === 'marqueeSlow') return 35;
     return Math.max(8, 46 - activeBannerAnimationSpeed * 3.8);
-  }, [activeBannerAnimationMode, activeBannerAnimationSpeed]);
+  }, [activeBannerAnimationSpeed]);
   const marqueeBannerAnimationName = React.useMemo(
     () => activeBannerAnimationMode === 'marqueeReverse'
       ? 'announcement-marquee-left'
@@ -215,6 +239,53 @@ export const useAnnouncementBanners = (disableRemoteFetch = false) => {
       isDuplicateHalf: repeat >= 8,
     }));
   }, [bannerMessages]);
+  const sliderDurationMs = Math.max(1800, 9000 - activeBannerAnimationSpeed * 650);
+  const activeSliderMessage = bannerMessages.length > 0
+    ? bannerMessages[bannerIndex % bannerMessages.length]
+    : undefined;
+  const [countdownNow, setCountdownNow] = React.useState(() => Date.now());
+
+  React.useEffect(() => {
+    if (!shouldUseSliderBanner || bannerMessages.length <= 1) return;
+    const timer = window.setInterval(() => {
+      setBannerIndex((prevIndex) => (prevIndex + 1) % bannerMessages.length);
+    }, sliderDurationMs);
+
+    return () => window.clearInterval(timer);
+  }, [bannerMessages.length, shouldUseSliderBanner, sliderDurationMs]);
+
+  React.useEffect(() => {
+    if (!shouldUseCountdownBanner) return;
+    const timer = window.setInterval(() => setCountdownNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [shouldUseCountdownBanner]);
+
+  const activeCountdownMessage = bannerMessages.find((message) => message.countdownEndsAt) || bannerMessages[0];
+  const countdownTargetMs = activeCountdownMessage?.countdownEndsAt
+    ? Date.parse(activeCountdownMessage.countdownEndsAt)
+    : Number.NaN;
+  const countdownRemainingMs = Number.isNaN(countdownTargetMs)
+    ? 0
+    : Math.max(0, countdownTargetMs - countdownNow);
+  const countdownParts = {
+    days: Math.floor(countdownRemainingMs / 86400000),
+    hours: Math.floor((countdownRemainingMs % 86400000) / 3600000),
+    minutes: Math.floor((countdownRemainingMs % 3600000) / 60000),
+    seconds: Math.floor((countdownRemainingMs % 60000) / 1000),
+  };
+  const activeCountdownText = activeCountdownMessage
+    ? `${activeCountdownMessage.text} ${countdownParts.days}g ${String(countdownParts.hours).padStart(2, '0')}s ${String(countdownParts.minutes).padStart(2, '0')}dk ${String(countdownParts.seconds).padStart(2, '0')}sn`
+    : undefined;
+  const activeBannerStyleSource = shouldUseCountdownBanner
+    ? activeCountdownMessage
+    : shouldUseSliderBanner
+      ? activeSliderMessage
+      : activeSingleMarqueeMessage || bannerMessages[0];
+  const activeBannerStyle = {
+    backgroundColor: normalizeAnnouncementColor(activeBannerStyleSource?.backgroundColor, '#0a261d'),
+    color: normalizeAnnouncementColor(activeBannerStyleSource?.textColor, '#D4AF37'),
+    fontSize: `${normalizeAnnouncementFontSize(activeBannerStyleSource?.fontSize)}px`,
+  };
 
   return {
     hadBannerLastSession,
@@ -226,6 +297,11 @@ export const useAnnouncementBanners = (disableRemoteFetch = false) => {
     activeSingleMarqueeDuration,
     activeSingleMarqueeMessage,
     handleSingleMarqueeEnd,
+    shouldUseSliderBanner,
+    activeSliderMessage,
+    shouldUseCountdownBanner,
+    activeCountdownText,
+    activeBannerStyle,
     shouldUseMarqueeBanner,
     marqueeBannerAnimationName,
     marqueeBannerDuration,

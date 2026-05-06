@@ -52,6 +52,9 @@ let activeProductsCache: Product[] | null = null;
 let homeProductsCache: HomeProducts | null = null;
 const ACTIVE_PRODUCTS_PREVIEW_LIMIT = 80;
 const FIRESTORE_IN_QUERY_LIMIT = 10;
+const ACTIVE_PRODUCT_COUNT_CACHE_TTL_MS = 5 * 60 * 1000;
+
+const activeProductCountCache = new Map<string, { count: number; expiresAt: number }>();
 
 export interface ProductPageOptions {
   pageSize?: number;
@@ -78,6 +81,31 @@ const readProducts = async (constraints: QueryConstraint[]): Promise<Product[]> 
   await ensureAppCheck();
   const snapshot = await getDocs(query(collection(dbLite, 'products'), ...constraints));
   return snapshot.docs.map((d) => ({ ...(d.data() as Product), id: d.id }));
+};
+
+const getCachedActiveProductCount = async (
+  cacheKey: string,
+  constraints: QueryConstraint[]
+): Promise<number | null> => {
+  const cached = activeProductCountCache.get(cacheKey);
+  const now = Date.now();
+
+  if (cached && cached.expiresAt > now) {
+    return cached.count;
+  }
+
+  try {
+    const countSnapshot = await getCount(query(collection(dbLite, 'products'), ...constraints));
+    const count = countSnapshot.data().count;
+    activeProductCountCache.set(cacheKey, {
+      count,
+      expiresAt: now + ACTIVE_PRODUCT_COUNT_CACHE_TTL_MS,
+    });
+    return count;
+  } catch (err) {
+    console.warn('Urun toplam sayisi alinamadi:', err);
+    return null;
+  }
 };
 
 const chunkIds = (ids: string[], chunkSize = FIRESTORE_IN_QUERY_LIMIT) => {
@@ -328,6 +356,7 @@ export const fetchActiveProductPage = async ({
   }
 
   const countConstraints = [...constraints];
+  const countCacheKey = `active:${category || 'all'}`;
 
   if (sortBy === 'price-asc') {
     constraints.push(orderBy('price', 'asc'));
@@ -349,16 +378,12 @@ export const fetchActiveProductPage = async ({
 
   await ensureAppCheck();
   const productsQuery = query(collection(dbLite, 'products'), ...constraints);
-  const countQuery = query(collection(dbLite, 'products'), ...countConstraints);
-  const countSnapshotPromise = includeTotalCount
-    ? getCount(countQuery).catch((err) => {
-        console.warn('Urun toplam sayisi alinamadi:', err);
-        return null;
-      })
+  const countPromise = includeTotalCount
+    ? getCachedActiveProductCount(countCacheKey, countConstraints)
     : Promise.resolve(null);
-  const [snapshot, countSnapshot] = await Promise.all([
+  const [snapshot, totalCount] = await Promise.all([
     getDocs(productsQuery),
-    countSnapshotPromise,
+    countPromise,
   ]);
   const products = snapshot.docs.map((d) => ({ ...(d.data() as Product), id: d.id }));
 
@@ -366,6 +391,6 @@ export const fetchActiveProductPage = async ({
     products,
     lastDoc: snapshot.docs[snapshot.docs.length - 1] ?? null,
     hasMore: snapshot.docs.length === pageSize,
-    totalCount: countSnapshot?.data().count ?? null,
+    totalCount,
   };
 };

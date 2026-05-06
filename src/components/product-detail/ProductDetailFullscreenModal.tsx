@@ -2,6 +2,7 @@ import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import LiteYouTube from '../LiteYouTube';
 import { getResponsiveImageProps } from '../../utils/imageVariants';
 import { extractYoutubeId } from '../../utils/youtube';
+import { useModalAccessibility } from '../../hooks/useModalAccessibility';
 import type { ProductDetailMedia } from './types';
 
 type ProductDetailFullscreenModalProps = {
@@ -23,18 +24,28 @@ export default function ProductDetailFullscreenModal({
   onPrevious,
   onSelect,
 }: ProductDetailFullscreenModalProps) {
+  const modalRef = useModalAccessibility<HTMLDivElement>({ enabled: allMedia.length > 0, onClose });
+
   if (allMedia.length === 0) return null;
 
   const activeMedia = allMedia[currentImageIndex];
 
   return (
-    <div className="fixed inset-0 z-[100] bg-black/95 flex flex-col items-center justify-center backdrop-blur-sm transition-opacity duration-300">
+    <div
+      ref={modalRef}
+      className="fixed inset-0 z-[100] bg-black/95 flex flex-col items-center justify-center backdrop-blur-sm transition-opacity duration-300"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Ürün görsel galerisi"
+      tabIndex={-1}
+    >
       <div className="absolute top-0 inset-x-0 h-24 bg-gradient-to-b from-black/80 to-transparent pointer-events-none z-[105]"></div>
 
       <button
         onClick={onClose}
         className="absolute top-6 right-6 w-12 h-12 bg-white/10 hover:bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center text-white/90 hover:text-white transition-all z-[110] shadow-xl"
         title="Kapat"
+        aria-label="Galeriyi kapat"
       >
         <X className="w-6 h-6" />
       </button>
@@ -48,12 +59,14 @@ export default function ProductDetailFullscreenModal({
           <button
             onClick={(event) => { event.stopPropagation(); onPrevious(); }}
             className="absolute left-4 md:left-10 top-1/2 -translate-y-1/2 w-14 h-14 bg-white/10 backdrop-blur-md hover:bg-white/20 rounded-full flex items-center justify-center text-white transition-all z-[110] shadow-xl"
+            aria-label="Önceki görsel"
           >
             <ChevronLeft className="w-8 h-8" />
           </button>
           <button
             onClick={(event) => { event.stopPropagation(); onNext(); }}
             className="absolute right-4 md:right-10 top-1/2 -translate-y-1/2 w-14 h-14 bg-white/10 backdrop-blur-md hover:bg-white/20 rounded-full flex items-center justify-center text-white transition-all z-[110] shadow-xl"
+            aria-label="Sonraki görsel"
           >
             <ChevronRight className="w-8 h-8" />
           </button>

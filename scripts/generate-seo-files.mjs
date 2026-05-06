@@ -1,22 +1,13 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { slugifySeo } from '../src/utils/seoPath.js';
+import seoRoutes from './seoRoutes.cjs';
 
 const rootDir = process.cwd();
 const publicDir = join(rootDir, 'public');
 const siteUrl = (process.env.VITE_SITE_URL || 'https://www.ilendesign.com').replace(/\/+$/, '');
 const snapshotPath = join(publicDir, 'homepage-snapshot.json');
-
-const staticRoutes = [
-  { path: '/' },
-  { path: '/urunler' },
-  { path: '/calismalarimiz' },
-  { path: '/musteri-yorumlari' },
-  { path: '/sikca-sorulan-sorular' },
-  { path: '/hakkimizda' },
-  { path: '/iletisim' },
-  { path: '/cerez-politikasi' },
-];
+const { staticSitemapRoutes: staticRoutes } = seoRoutes;
 
 const escapeXml = (value) =>
   String(value)

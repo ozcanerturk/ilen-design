@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { Phone, Mail, MapPin, CheckCircle, AlertCircle, Loader2, ShieldCheck, RefreshCw } from 'lucide-react';
+import { Phone, Mail, MapPin, CheckCircle, AlertCircle, Loader2, ShieldCheck } from 'lucide-react';
 import Seo from '../components/Seo';
 import { buildLocalBusinessSchema, buildWebPageSchema, canonicalUrl } from '../utils/seo';
 import { getWhatsAppHref, showWhatsAppUnavailableMessage } from '../utils/whatsapp';
@@ -17,12 +17,47 @@ function InstagramIcon({ className }: { className?: string }) {
 const EMAILJS_SERVICE_ID = import.meta.env.VITE_EMAILJS_SERVICE_ID;
 const EMAILJS_TEMPLATE_ID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
 const EMAILJS_PUBLIC_KEY = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
+const RECAPTCHA_SITE_KEY = import.meta.env.VITE_RECAPTCHA_SITE_KEY;
+const EMAILJS_CONFIG_ERROR_MESSAGE = 'İletişim formu şu anda yapılandırılmamış. Lütfen WhatsApp, telefon veya e-posta ile iletişime geçin.';
+const EMAILJS_SEND_ERROR_MESSAGE = 'Mesaj gönderilemedi. Lütfen WhatsApp, telefon veya e-posta ile iletişime geçin.';
+const RECAPTCHA_REQUIRED_MESSAGE = 'Lütfen reCAPTCHA doğrulamasını tamamlayın.';
+
+const isConfiguredEnvValue = (value: unknown): value is string =>
+  typeof value === 'string' && value.trim().length > 0;
+
+const hasEmailJsConfig =
+  isConfiguredEnvValue(EMAILJS_SERVICE_ID) &&
+  isConfiguredEnvValue(EMAILJS_TEMPLATE_ID) &&
+  isConfiguredEnvValue(EMAILJS_PUBLIC_KEY);
+const hasRecaptchaConfig = isConfiguredEnvValue(RECAPTCHA_SITE_KEY);
+const hasContactFormConfig = hasEmailJsConfig && hasRecaptchaConfig;
 
 type SendStatus = 'idle' | 'sending' | 'success' | 'error';
+
+declare global {
+  interface Window {
+    grecaptcha?: {
+      ready?: (callback: () => void) => void;
+      render?: (
+        container: HTMLElement,
+        parameters: {
+          sitekey: string;
+          theme?: 'light' | 'dark';
+          callback: (token: string) => void;
+          'expired-callback': () => void;
+          'error-callback': () => void;
+        }
+      ) => number;
+      reset: (widgetId?: number) => void;
+      getResponse: (widgetId?: number) => string;
+    };
+  }
+}
 
 export default function Contact() {
   const formRef = useRef<HTMLFormElement>(null);
   const [status, setStatus] = useState<SendStatus>('idle');
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const seoDescription = 'ilen Design ile ahşap saksı, bahçe çiti, özel ölçü dış mekan tasarımları ve sipariş süreçleri için telefon, WhatsApp, e-posta veya iletişim formu üzerinden bağlantı kurun.';
   const structuredData = React.useMemo(() => [
     buildLocalBusinessSchema(),
@@ -33,39 +68,94 @@ export default function Contact() {
     []
   );
 
-  // Matematiksel CAPTCHA
-  const generateCaptcha = () => {
-    const a = Math.floor(Math.random() * 9) + 1;
-    const b = Math.floor(Math.random() * 9) + 1;
-    const ops = ['+', '-', 'x'] as const;
-    const op = ops[Math.floor(Math.random() * ops.length)];
-    let answer: number;
-    if (op === '+') answer = a + b;
-    else if (op === '-') answer = Math.max(a, b) - Math.min(a, b);
-    else answer = a * b;
-    const q = op === '-' ? `${Math.max(a, b)} - ${Math.min(a, b)}` : `${a} ${op} ${b}`;
-    return { question: q, answer };
-  };
-
-  const [captcha, setCaptcha] = useState(generateCaptcha);
-  const [captchaInput, setCaptchaInput] = useState('');
+  const recaptchaRef = useRef<HTMLDivElement>(null);
+  const recaptchaWidgetIdRef = useRef<number | null>(null);
+  const [recaptchaToken, setRecaptchaToken] = useState('');
   const [captchaError, setCaptchaError] = useState(false);
   const [kvkkAccepted, setKvkkAccepted] = useState(false);
   const [kvkkError, setKvkkError] = useState(false);
 
+  React.useEffect(() => {
+    if (!hasRecaptchaConfig || !recaptchaRef.current || recaptchaWidgetIdRef.current !== null) return;
+
+    let isCancelled = false;
+    let renderRetryTimer: number | undefined;
+    const renderRecaptcha = () => {
+      if (isCancelled || !window.grecaptcha || !recaptchaRef.current || recaptchaWidgetIdRef.current !== null) return;
+
+      const renderWidget = (attempt = 0) => {
+        if (isCancelled || !window.grecaptcha || !recaptchaRef.current || recaptchaWidgetIdRef.current !== null) return;
+
+        if (typeof window.grecaptcha.render !== 'function') {
+          if (attempt < 30) {
+            renderRetryTimer = window.setTimeout(() => renderWidget(attempt + 1), 100);
+            return;
+          }
+
+          setCaptchaError(true);
+          if (import.meta.env.DEV) {
+            console.warn('reCAPTCHA v2 render API hazir degil. App Check reCAPTCHA v3 scriptiyle yukleme sirasi cakismis olabilir.');
+          }
+          return;
+        }
+
+        recaptchaWidgetIdRef.current = window.grecaptcha.render(recaptchaRef.current, {
+          sitekey: RECAPTCHA_SITE_KEY.trim(),
+          theme: document.querySelector('.public-dark-theme') ? 'dark' : 'light',
+          callback: (token) => {
+            setRecaptchaToken(token);
+            setCaptchaError(false);
+          },
+          'expired-callback': () => {
+            setRecaptchaToken('');
+            setCaptchaError(true);
+          },
+          'error-callback': () => {
+            setRecaptchaToken('');
+            setCaptchaError(true);
+          },
+        });
+      };
+
+      if (typeof window.grecaptcha.ready === 'function') {
+        window.grecaptcha.ready(() => renderWidget());
+      } else {
+        renderWidget();
+      }
+    };
+
+    const existingScript = document.querySelector<HTMLScriptElement>('script[src^="https://www.google.com/recaptcha/api.js"]');
+    if (existingScript) {
+      if (window.grecaptcha) {
+        renderRecaptcha();
+      } else {
+        existingScript.addEventListener('load', renderRecaptcha, { once: true });
+      }
+
+      return () => {
+        isCancelled = true;
+        if (renderRetryTimer) window.clearTimeout(renderRetryTimer);
+        existingScript.removeEventListener('load', renderRecaptcha);
+      };
+    }
+
+    const script = document.createElement('script');
+    script.src = 'https://www.google.com/recaptcha/api.js?render=explicit';
+    script.async = true;
+    script.defer = true;
+    script.onload = renderRecaptcha;
+    document.head.appendChild(script);
+
+    return () => {
+      isCancelled = true;
+      if (renderRetryTimer) window.clearTimeout(renderRetryTimer);
+      script.onload = null;
+    };
+  }, []);
+
   const handleSubmit = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!formRef.current) return;
-
-    // CAPTCHA doğrulama
-    const captchaValue = Number(captchaInput.trim());
-    if (!Number.isInteger(captchaValue) || captchaValue !== captcha.answer) {
-      setCaptchaError(true);
-      setCaptchaInput('');
-      setCaptcha(generateCaptcha());
-      return;
-    }
-    setCaptchaError(false);
 
     // KVKK doğrulama
     if (!kvkkAccepted) {
@@ -75,22 +165,46 @@ export default function Contact() {
     setKvkkError(false);
 
     setStatus('sending');
+    setStatusMessage(null);
+
+    if (!hasContactFormConfig) {
+      console.error('İletişim formu env yapılandırması eksik.');
+      setStatus('error');
+      setStatusMessage(EMAILJS_CONFIG_ERROR_MESSAGE);
+      return;
+    }
+
+    if (!recaptchaToken) {
+      setCaptchaError(true);
+      setStatus('idle');
+      return;
+    }
+    setCaptchaError(false);
+
     try {
       const emailjs = await import('@emailjs/browser');
       await emailjs.sendForm(
-        EMAILJS_SERVICE_ID,
-        EMAILJS_TEMPLATE_ID,
+        EMAILJS_SERVICE_ID.trim(),
+        EMAILJS_TEMPLATE_ID.trim(),
         formRef.current,
-        EMAILJS_PUBLIC_KEY
+        EMAILJS_PUBLIC_KEY.trim()
       );
       setStatus('success');
+      setStatusMessage(null);
       formRef.current.reset();
-      setCaptchaInput('');
-      setCaptcha(generateCaptcha());
+      setRecaptchaToken('');
+      if (recaptchaWidgetIdRef.current !== null) {
+        window.grecaptcha?.reset(recaptchaWidgetIdRef.current);
+      }
       setKvkkAccepted(false);
     } catch (err) {
       console.error('EmailJS gönderim hatası:', err);
       setStatus('error');
+      setStatusMessage(EMAILJS_SEND_ERROR_MESSAGE);
+      setRecaptchaToken('');
+      if (recaptchaWidgetIdRef.current !== null) {
+        window.grecaptcha?.reset(recaptchaWidgetIdRef.current);
+      }
     }
   };
 
@@ -202,7 +316,15 @@ export default function Contact() {
                       className="flex items-center gap-3 bg-red-50 border border-red-200 text-red-700 rounded-xl px-5 py-4 mb-6 text-sm font-medium"
                     >
                       <AlertCircle className="w-5 h-5 shrink-0" />
-                      Mesaj gönderilemedi. Lütfen WhatsApp veya e-posta ile iletişime geçin.
+                      {statusMessage ?? EMAILJS_SEND_ERROR_MESSAGE}
+                    </div>
+                  )}
+                  {!hasContactFormConfig && status !== 'error' && (
+                    <div
+                      className="flex items-center gap-3 bg-amber-50 border border-amber-200 text-amber-800 rounded-xl px-5 py-4 mb-6 text-sm font-medium"
+                    >
+                      <AlertCircle className="w-5 h-5 shrink-0" />
+                      {EMAILJS_CONFIG_ERROR_MESSAGE}
                     </div>
                   )}
                 </>
@@ -258,57 +380,52 @@ export default function Contact() {
                     ></textarea>
                   </div>
 
-                  {/* CAPTCHA Güvenlik Doğrulaması */}
-                  <div className={`border rounded-xl overflow-hidden transition-all ${captchaError ? 'border-red-300' : 'border-stone-200'}`}>
-                    {/* Header */}
-                    <div className="bg-stone-50 border-b border-stone-200 px-4 py-2.5 flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <ShieldCheck className="w-3.5 h-3.5 text-[#D4AF37]" />
-                        <span className="text-[10px] uppercase tracking-widest font-bold text-stone-500">CAPTCHA Doğrulaması</span>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => { setCaptcha(generateCaptcha()); setCaptchaInput(''); setCaptchaError(false); }}
-                        title="Yeni soru üret"
-                        className="flex items-center gap-1 text-[10px] text-stone-400 hover:text-[#D4AF37] transition-colors"
+                  {/* reCAPTCHA Güvenlik Doğrulaması */}
+                  <div
+                    className={`contact-recaptcha-panel rounded-2xl border p-4 transition-all ${
+                      captchaError
+                        ? 'border-red-300 bg-red-50/60'
+                        : recaptchaToken
+                          ? 'border-emerald-200 bg-emerald-50/50'
+                          : 'border-stone-200 bg-stone-50/80'
+                    }`}
+                  >
+                    <div className="mb-3 flex items-start gap-3">
+                      <div
+                        className={`contact-recaptcha-icon mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
+                          captchaError
+                            ? 'bg-red-100 text-red-500'
+                            : recaptchaToken
+                              ? 'bg-emerald-100 text-emerald-600'
+                              : 'bg-white text-[#D4AF37] shadow-sm ring-1 ring-stone-100'
+                        }`}
                       >
-                        <RefreshCw className="w-3 h-3" />
-                        Yenile
-                      </button>
-                    </div>
-
-                    {/* Body */}
-                    <div className="px-4 py-4 bg-white flex items-center gap-4">
-                      <div className="flex-1">
-                        <p className="text-xs text-stone-500 mb-2">Aşağıdaki işlemi çözün:</p>
-                        <div className="flex items-center gap-3">
-                          {/* Soru kutusu */}
-                          <div className="inline-flex items-center justify-center bg-gradient-to-br from-stone-100 to-stone-200 border border-stone-300 rounded-lg px-5 py-2.5 font-mono font-bold text-stone-800 text-xl tracking-widest select-none shadow-inner min-w-[120px] text-center">
-                            {captcha.question} = ?
-                          </div>
-                          <input
-                            type="text"
-                            inputMode="numeric"
-                            pattern="[0-9]*"
-                            value={captchaInput}
-                            onChange={e => { const v = e.target.value.replace(/[^0-9]/g, ''); setCaptchaInput(v); setCaptchaError(false); }}
-                            required
-                            maxLength={3}
-                            placeholder="?"
-                            className={`w-20 px-3 py-2.5 border-2 rounded-lg text-center font-bold text-stone-800 text-lg focus:outline-none transition-all [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none ${captchaError
-                                ? 'border-red-400 bg-red-50 focus:border-red-400'
-                                : 'border-stone-200 bg-white focus:border-[#D4AF37]'
-                              }`}
-                          />
-                        </div>
+                        {captchaError ? <AlertCircle className="h-4 w-4" /> : <ShieldCheck className="h-4 w-4" />}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-stone-500">Güvenlik Doğrulaması</p>
+                        <p className="mt-1 text-xs leading-5 text-stone-500">
+                          Mesajınızı göndermeden önce kısa bir doğrulama gerekiyor.
+                        </p>
                       </div>
                     </div>
 
-                    {/* Error */}
+                    <div className="flex justify-center pt-1">
+                      {hasRecaptchaConfig ? (
+                        <div className="contact-recaptcha-widget-shell">
+                          <div ref={recaptchaRef} className="contact-recaptcha-widget min-h-[78px]" />
+                        </div>
+                      ) : (
+                        <p className="px-2 py-3 text-center text-xs leading-5 text-amber-700">
+                          reCAPTCHA site anahtarı eksik. Lütfen WhatsApp, telefon veya e-posta ile iletişime geçin.
+                        </p>
+                      )}
+                    </div>
+
                     {captchaError && (
-                      <div className="px-4 py-2.5 bg-red-50 border-t border-red-200 flex items-center gap-2">
-                        <AlertCircle className="w-3.5 h-3.5 text-red-500 flex-shrink-0" />
-                        <p className="text-xs text-red-500">Yanlış cevap. Lütfen tekrar deneyin.</p>
+                      <div className="mt-3 flex items-center gap-2 rounded-xl bg-white/80 px-3 py-2 ring-1 ring-red-100">
+                        <AlertCircle className="h-3.5 w-3.5 flex-shrink-0 text-red-500" />
+                        <p className="text-xs font-medium text-red-500">{RECAPTCHA_REQUIRED_MESSAGE}</p>
                       </div>
                     )}
                   </div>

@@ -100,6 +100,11 @@ const ProductDetail = React.memo(function ProductDetail({ addToCart, favorites, 
       ]),
     ];
   }, [product]);
+  const productId = product?.id;
+  const isProductFavorite = React.useMemo(
+    () => (productId ? favorites.includes(productId) : false),
+    [favorites, productId]
+  );
 
   const nextImage = () => {
     setCurrentImageIndex((prev) => (prev + 1) % allMedia.length);
@@ -493,13 +498,13 @@ const ProductDetail = React.memo(function ProductDetail({ addToCart, favorites, 
                   type="button"
                   onClick={() => toggleFavorite(product.id)}
                   className={`h-12 w-12 sm:h-14 sm:w-14 border rounded-xl transition-all duration-300 flex items-center justify-center shrink-0 active:scale-[0.96] ${
-                    favorites.includes(product.id)
+                    isProductFavorite
                     ? 'bg-[#D4AF37]/10 border-[#D4AF37] text-[#D4AF37]'
                     : 'bg-white border-stone-200 text-stone-400 hover:text-[#D4AF37] hover:border-[#D4AF37]/50'
                   }`}
-                  title={favorites.includes(product.id) ? "Favorilerden Çıkar" : "Favorilere Ekle"}
+                  title={isProductFavorite ? "Favorilerden Çıkar" : "Favorilere Ekle"}
                 >
-                  <Heart className={`w-5 h-5 ${favorites.includes(product.id) ? 'fill-current' : ''}`} />
+                  <Heart className={`w-5 h-5 ${isProductFavorite ? 'fill-current' : ''}`} />
                 </button>
                 <a
                   href={productWhatsAppHref ?? undefined}

@@ -25,6 +25,8 @@ export function Footer() {
               <Link to="/" className="transition-colors hover:text-[#D4AF37]">Ana Sayfa</Link>
               <Link to="/calismalarimiz" className="transition-colors hover:text-[#D4AF37]">Önceki Çalışmalarımız</Link>
               <Link to="/hakkimizda" className="transition-colors hover:text-[#D4AF37]">Hakkımızda</Link>
+              <Link to="/sikca-sorulan-sorular" className="transition-colors hover:text-[#D4AF37]">S.S.S.</Link>
+              <Link to="/musteri-yorumlari" className="transition-colors hover:text-[#D4AF37]">Müşteri Yorumları</Link>
               <Link to="/iletisim" className="transition-colors hover:text-[#D4AF37]">İletişim</Link>
             </div>
           </div>

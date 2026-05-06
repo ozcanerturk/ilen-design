@@ -40,6 +40,9 @@ const isFresh = <T,>(entry: CacheEntry<T> | null) =>
 const shouldThrottleRetry = (failure: { error: unknown; failedAt: number } | null) =>
   Boolean(failure && Date.now() - failure.failedAt < PUBLIC_CONTENT_RETRY_COOLDOWN_MS);
 
+const readFreshCachedItems = <T,>(entry: CacheEntry<T> | null) =>
+  isFresh(entry) ? entry!.items : null;
+
 const readCachedCollection = <T,>(
   cache: CacheEntry<T> | null,
   request: Promise<T[]> | null,
@@ -109,6 +112,8 @@ const loadTestimonials = async () => {
   return items.sort((a, b) => (a.order || 0) - (b.order || 0));
 };
 
+export const readCachedPublicFaqs = () => readFreshCachedItems(faqsCache);
+
 export const fetchPublicFaqs = () =>
   readCachedCollection(
     faqsCache,
@@ -120,6 +125,8 @@ export const fetchPublicFaqs = () =>
     (nextFailure) => { faqsFailure = nextFailure; }
   );
 
+export const readCachedPublicTestimonials = () => readFreshCachedItems(testimonialsCache);
+
 export const fetchPublicTestimonials = () =>
   readCachedCollection(
     testimonialsCache,
@@ -130,4 +137,3 @@ export const fetchPublicTestimonials = () =>
     (nextRequest) => { testimonialsRequest = nextRequest; },
     (nextFailure) => { testimonialsFailure = nextFailure; }
   );
-

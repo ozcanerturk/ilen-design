@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { Quote, Star } from 'lucide-react';
 import Seo from '../components/Seo';
-import { fetchPublicTestimonials, type PublicTestimonial } from '../services/publicContentQueries';
+import { fetchPublicTestimonials, readCachedPublicTestimonials, type PublicTestimonial } from '../services/publicContentQueries';
 import { runAfterPageSettled } from '../utils/runAfterCriticalPaint';
 import { buildWebPageSchema, canonicalUrl } from '../utils/seo';
 
 const Testimonials = () => {
-  const [testimonials, setTestimonials] = useState<PublicTestimonial[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const initialTestimonials = React.useMemo(() => readCachedPublicTestimonials(), []);
+  const [testimonials, setTestimonials] = useState<PublicTestimonial[]>(() => initialTestimonials ?? []);
+  const [isLoading, setIsLoading] = useState(() => !initialTestimonials);
   const seoDescription = 'ilen Design müşterilerinin ahşap saksı, bahçe çiti ve özel dış mekan tasarımları hakkındaki yorumlarını inceleyin.';
   const seoCanonicalUrl = React.useMemo(() => canonicalUrl('/musteri-yorumlari'), []);
   const seoStructuredData = React.useMemo(
@@ -18,7 +19,9 @@ const Testimonials = () => {
   useEffect(() => {
     let isMounted = true;
 
-    const cancelFetch = runAfterPageSettled(() => {
+    const loadTestimonials = (updateLoading: boolean) => {
+      if (updateLoading) setIsLoading(true);
+
       fetchPublicTestimonials()
         .then((items) => {
           if (isMounted) setTestimonials(items);
@@ -27,15 +30,28 @@ const Testimonials = () => {
           console.error('Yorumlar yuklenirken hata:', err);
         })
         .finally(() => {
-          if (isMounted) setIsLoading(false);
+          if (isMounted && updateLoading) setIsLoading(false);
         });
-    }, 600);
+    };
+
+    if (initialTestimonials) {
+      setIsLoading(false);
+      const cancelRefresh = runAfterPageSettled(() => {
+        loadTestimonials(false);
+      }, 600);
+
+      return () => {
+        isMounted = false;
+        cancelRefresh();
+      };
+    }
+
+    loadTestimonials(true);
 
     return () => {
       isMounted = false;
-      cancelFetch();
     };
-  }, []);
+  }, [initialTestimonials]);
 
   return (
     <div className="min-h-screen bg-stone-50 pt-[calc(var(--app-header-height,6rem)+1rem)]">

@@ -20,15 +20,17 @@ export const getBannerImageSizes = (width?: string) => {
     return '(max-width: 768px) 100vw, (max-width: 1280px) 67vw, 840px';
   }
   if (width === 'full') {
-    return '(max-width: 768px) 100vw, (max-width: 1280px) 100vw, 1280px';
+    return '(max-width: 768px) 100vw, (max-width: 1280px) 100vw, 1600px';
   }
-  return '(max-width: 768px) 100vw, (max-width: 1280px) 67vw, 1200px';
+  return '(max-width: 768px) 100vw, (max-width: 1280px) 67vw, 1440px';
 };
 
 export const BANNER_VARIANTS: VariantConfig[] = [
   { width: 400, suffix: '400w', quality: 0.82 },
   { width: 800, suffix: '800w', quality: 0.82 },
   { width: 1200, suffix: '1200w', quality: 0.85 },
+  { width: 1600, suffix: '1600w', quality: 0.84 },
+  { width: 1920, suffix: '1920w', quality: 0.82 },
 ];
 
 export const PRODUCT_VARIANTS: VariantConfig[] = [

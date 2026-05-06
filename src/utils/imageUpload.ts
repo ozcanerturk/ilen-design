@@ -301,7 +301,8 @@ export const uploadResponsiveImageToCloudflareR2 = async (
     throw new Error(`Gorsel ${MAX_SOURCE_IMAGE_SIZE_MB} MB sinirini asiyor.`);
   }
 
-  const prepared = await prepareCompressedImage(file, 0.84, 1600);
+  const maxVariantWidth = variants.reduce((maxWidth, variant) => Math.max(maxWidth, variant.width), 0);
+  const prepared = await prepareCompressedImage(file, 0.84, Math.max(1600, maxVariantWidth));
   if (prepared.file.size > MAX_UPLOAD_IMAGE_SIZE_MB * 1024 * 1024) {
     prepared.cleanup();
     throw new Error(`Sikistirilmis gorsel ${MAX_UPLOAD_IMAGE_SIZE_MB} MB sinirini asiyor.`);

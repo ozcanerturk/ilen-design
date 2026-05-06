@@ -1,14 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { Minus, Plus } from 'lucide-react';
 import Seo from '../components/Seo';
-import { fetchPublicFaqs, type PublicFaq } from '../services/publicContentQueries';
+import { fetchPublicFaqs, readCachedPublicFaqs, type PublicFaq } from '../services/publicContentQueries';
 import { runAfterPageSettled } from '../utils/runAfterCriticalPaint';
 import { buildWebPageSchema, canonicalUrl } from '../utils/seo';
 
 const Faqs = () => {
-  const [faqs, setFaqs] = useState<PublicFaq[]>([]);
+  const initialFaqs = React.useMemo(() => readCachedPublicFaqs(), []);
+  const [faqs, setFaqs] = useState<PublicFaq[]>(() => initialFaqs ?? []);
   const [openFaqId, setOpenFaqId] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(() => !initialFaqs);
   const seoDescription = 'ilen Design ürünleri, özel ölçü üretim, teslimat ve bakım süreci hakkında sıkça sorulan soruların yanıtlarını inceleyin.';
   const seoCanonicalUrl = React.useMemo(() => canonicalUrl('/sikca-sorulan-sorular'), []);
   const seoStructuredData = React.useMemo(
@@ -19,7 +20,9 @@ const Faqs = () => {
   useEffect(() => {
     let isMounted = true;
 
-    const cancelFetch = runAfterPageSettled(() => {
+    const loadFaqs = (updateLoading: boolean) => {
+      if (updateLoading) setIsLoading(true);
+
       fetchPublicFaqs()
         .then((items) => {
           if (isMounted) setFaqs(items);
@@ -28,15 +31,28 @@ const Faqs = () => {
           console.error('SSS yuklenirken hata:', err);
         })
         .finally(() => {
-          if (isMounted) setIsLoading(false);
+          if (isMounted && updateLoading) setIsLoading(false);
         });
-    }, 600);
+    };
+
+    if (initialFaqs) {
+      setIsLoading(false);
+      const cancelRefresh = runAfterPageSettled(() => {
+        loadFaqs(false);
+      }, 600);
+
+      return () => {
+        isMounted = false;
+        cancelRefresh();
+      };
+    }
+
+    loadFaqs(true);
 
     return () => {
       isMounted = false;
-      cancelFetch();
     };
-  }, []);
+  }, [initialFaqs]);
 
   return (
     <div className="min-h-screen bg-stone-50 pt-[calc(var(--app-header-height,6rem)+1rem)]">

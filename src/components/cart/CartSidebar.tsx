@@ -1,4 +1,5 @@
 import { Minus, Phone, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
+import { useModalAccessibility } from '../../hooks/useModalAccessibility';
 import type { CartItem } from '../../types';
 
 type CartSidebarProps = {
@@ -22,6 +23,8 @@ export function CartSidebar({
   onRemove,
   onUpdateQuantity,
 }: CartSidebarProps) {
+  const sidebarRef = useModalAccessibility<HTMLDivElement>({ onClose });
+
   return (
     <>
       <div
@@ -29,15 +32,21 @@ export function CartSidebar({
         className="fixed inset-0 bg-stone-900/60 z-50 backdrop-blur-sm"
       />
       <div
-        className="fixed inset-y-0 right-0 w-full max-w-md bg-white z-50 shadow-2xl flex flex-col transition-colors duration-300"
+        ref={sidebarRef}
+        className="cart-sidebar-panel fixed inset-y-0 right-0 w-full max-w-md bg-white z-50 shadow-2xl flex flex-col transition-colors duration-300"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="cart-sidebar-title"
+        tabIndex={-1}
       >
-        <div className="px-6 py-5 border-b border-stone-100 flex items-center justify-between">
-          <h2 className="font-sans font-bold text-xl text-stone-900 flex items-center gap-2">
+        <div className="cart-sidebar-header px-6 py-5 border-b border-stone-100 flex items-center justify-between">
+          <h2 id="cart-sidebar-title" className="cart-sidebar-title font-sans font-bold text-xl text-stone-900 flex items-center gap-2">
             Sepetiniz <span className="text-stone-500 text-base font-normal">({totalItems} Ürün)</span>
           </h2>
           <button
             onClick={onClose}
-            className="p-2 text-stone-400 hover:text-stone-800 rounded-full hover:bg-stone-100 transition-colors"
+            className="cart-sidebar-close p-2 text-stone-400 hover:text-stone-800 rounded-full hover:bg-stone-100 transition-colors"
+            aria-label="Sepeti kapat"
           >
             <X className="w-5 h-5" />
           </button>
@@ -45,7 +54,7 @@ export function CartSidebar({
 
         <div className="flex-1 overflow-y-auto p-6">
           {cart.length === 0 ? (
-            <div className="h-full flex flex-col items-center justify-center text-stone-400 text-center">
+            <div className="cart-sidebar-empty h-full flex flex-col items-center justify-center text-stone-400 text-center">
               <ShoppingBag className="w-16 h-16 mb-4 text-stone-200" />
               <p className="text-lg mb-2 text-stone-600 font-medium">Sepetiniz şu an boş.</p>
               <p className="text-sm text-stone-500">Doğal tasarımlarımızı hemen keşfedin.</p>
@@ -59,8 +68,8 @@ export function CartSidebar({
           ) : (
             <div className="space-y-6">
               {cart.map((item) => (
-                <div key={`cart-${item.id}`} className="flex gap-4">
-                  <div className="w-20 h-20 rounded-lg overflow-hidden shrink-0 border border-stone-100 bg-stone-50">
+                <div key={`cart-${item.id}`} className="cart-sidebar-item flex gap-4">
+                  <div className="cart-sidebar-image w-20 h-20 rounded-lg overflow-hidden shrink-0 border border-stone-100 bg-stone-50">
                     <img
                       src={item.imageUrl}
                       alt={item.name}
@@ -75,17 +84,17 @@ export function CartSidebar({
                       </h4>
                       <button
                         onClick={() => onRemove(item.id)}
-                        className="text-stone-400 hover:text-red-500 transition-colors p-1"
+                        className="cart-sidebar-remove text-stone-400 hover:text-red-500 transition-colors p-1"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
 
                     <div className="flex items-center justify-between mt-2">
-                      <div className="flex items-center border border-stone-200 rounded-lg p-0.5 bg-stone-50">
+                      <div className="cart-sidebar-quantity flex items-center border border-stone-200 rounded-lg p-0.5 bg-stone-50">
                         <button
                           onClick={() => onUpdateQuantity(item.id, -1)}
-                          className="w-6 h-6 flex items-center justify-center text-stone-500 hover:text-stone-900 bg-white shadow-sm rounded-md transition-colors"
+                          className="cart-sidebar-quantity-button w-6 h-6 flex items-center justify-center text-stone-500 hover:text-stone-900 bg-white shadow-sm rounded-md transition-colors"
                         >
                           <Minus className="w-3 h-3" />
                         </button>
@@ -94,7 +103,7 @@ export function CartSidebar({
                         </span>
                         <button
                           onClick={() => onUpdateQuantity(item.id, 1)}
-                          className="w-6 h-6 flex items-center justify-center text-stone-500 hover:text-stone-900 bg-white shadow-sm rounded-md transition-colors"
+                          className="cart-sidebar-quantity-button w-6 h-6 flex items-center justify-center text-stone-500 hover:text-stone-900 bg-white shadow-sm rounded-md transition-colors"
                         >
                           <Plus className="w-3 h-3" />
                         </button>
@@ -118,9 +127,9 @@ export function CartSidebar({
         </div>
 
         {cart.length > 0 && (
-          <div className="p-6 bg-white border-t border-stone-100 shadow-[0_-10px_20px_-10px_rgba(0,0,0,0.05)] transition-colors duration-300">
+          <div className="cart-sidebar-footer p-6 bg-white border-t border-stone-100 shadow-[0_-10px_20px_-10px_rgba(0,0,0,0.05)] transition-colors duration-300">
             {totalSavings > 0 && (
-              <div className="flex justify-between items-center mb-2 px-3 py-2 bg-green-50/50 rounded-lg border border-green-100">
+              <div className="cart-sidebar-savings flex justify-between items-center mb-2 px-3 py-2 bg-green-50/50 rounded-lg border border-green-100">
                 <span className="text-green-600 font-medium text-sm">Sepetteki Kazancınız</span>
                 <span className="text-green-600 font-bold text-sm">
                   {totalSavings.toLocaleString('tr-TR')} TL
@@ -142,7 +151,7 @@ export function CartSidebar({
             </div>
             <button
               onClick={onCheckout}
-              className="w-full py-4 bg-[#25D366] hover:bg-[#20b958] text-white rounded-xl font-medium tracking-wide flex items-center justify-center gap-2 transition-all duration-200 shadow-lg shadow-green-500/20"
+              className="cart-sidebar-checkout w-full py-4 bg-[#25D366] hover:bg-[#20b958] text-white rounded-xl font-medium tracking-wide flex items-center justify-center gap-2 transition-all duration-200 shadow-lg shadow-green-500/20"
             >
               <Phone className="w-5 h-5 fill-current" />
               WhatsApp İle Sipariş Ver

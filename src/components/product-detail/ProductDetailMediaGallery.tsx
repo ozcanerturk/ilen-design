@@ -32,12 +32,12 @@ export default function ProductDetailMediaGallery({
   return (
     <div className="w-full md:w-5/12 lg:w-5/12 mx-auto relative flex-shrink-0">
       {showImageBadges && (
-        <div className="absolute top-4 left-4 z-10 flex max-w-[calc(100%-5rem)] flex-col items-start gap-2 pointer-events-none">
+        <div className="product-detail-image-badges absolute top-4 left-4 z-10 flex max-w-[calc(100%-5rem)] flex-col items-start gap-2 pointer-events-none">
           {imageBadges}
         </div>
       )}
 
-      <div className="aspect-square bg-stone-200 rounded-3xl overflow-hidden shadow-2xl border border-stone-100 relative group">
+      <div className="product-detail-media-frame aspect-square bg-stone-200 rounded-3xl overflow-hidden shadow-2xl border border-stone-100 relative group">
         {activeMedia?.type === 'youtube' ? (
           <LiteYouTube
             videoId={extractYoutubeId(activeMedia.url)!}
@@ -64,7 +64,7 @@ export default function ProductDetailMediaGallery({
             />
             <button
               onClick={onOpenFullscreen}
-              className="absolute top-4 right-4 w-10 h-10 bg-white/80 backdrop-blur rounded-full flex items-center justify-center text-stone-800 opacity-0 group-hover:opacity-100 transition-opacity hover:bg-white hover:text-[#0a261d] shadow-md z-20"
+              className="product-detail-gallery-control product-detail-gallery-expand absolute top-4 right-4 w-10 h-10 bg-white/80 backdrop-blur rounded-full flex items-center justify-center text-stone-800 opacity-0 group-hover:opacity-100 transition-opacity hover:bg-white hover:text-[#0a261d] shadow-md z-20"
             >
               <Maximize2 className="w-5 h-5" />
             </button>
@@ -75,13 +75,13 @@ export default function ProductDetailMediaGallery({
           <>
             <button
               onClick={onPrevious}
-              className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/80 backdrop-blur rounded-full flex items-center justify-center text-stone-800 opacity-0 group-hover:opacity-100 transition-opacity hover:bg-white hover:text-[#0a261d] shadow-md z-20"
+              className="product-detail-gallery-control absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/80 backdrop-blur rounded-full flex items-center justify-center text-stone-800 opacity-0 group-hover:opacity-100 transition-opacity hover:bg-white hover:text-[#0a261d] shadow-md z-20"
             >
               <ChevronLeft className="w-6 h-6" />
             </button>
             <button
               onClick={onNext}
-              className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/80 backdrop-blur rounded-full flex items-center justify-center text-stone-800 opacity-0 group-hover:opacity-100 transition-opacity hover:bg-white hover:text-[#0a261d] shadow-md z-20"
+              className="product-detail-gallery-control absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/80 backdrop-blur rounded-full flex items-center justify-center text-stone-800 opacity-0 group-hover:opacity-100 transition-opacity hover:bg-white hover:text-[#0a261d] shadow-md z-20"
             >
               <ChevronRight className="w-6 h-6" />
             </button>
@@ -90,7 +90,8 @@ export default function ProductDetailMediaGallery({
                 <button
                   key={index}
                   onClick={() => onSelect(index)}
-                  className={`w-2 h-2 rounded-full transition-all ${currentImageIndex === index ? 'bg-[#0a261d] w-4' : 'bg-white/60 hover:bg-white'}`}
+                  data-active={currentImageIndex === index}
+                  className={`product-detail-gallery-dot w-2 h-2 rounded-full transition-all ${currentImageIndex === index ? 'bg-[#0a261d] w-4' : 'bg-white/60 hover:bg-white'}`}
                 />
               ))}
             </div>
@@ -104,7 +105,8 @@ export default function ProductDetailMediaGallery({
             <button
               key={`${media.type}-${media.url}-${index}`}
               onClick={() => onSelect(index)}
-              className={`relative w-20 h-20 rounded-xl overflow-hidden flex-shrink-0 border-2 transition-all ${currentImageIndex === index ? 'border-[#0a261d]' : 'border-transparent hover:border-stone-300'}`}
+              data-active={currentImageIndex === index}
+              className={`product-detail-thumbnail relative w-20 h-20 rounded-xl overflow-hidden flex-shrink-0 border-2 transition-all ${currentImageIndex === index ? 'border-[#0a261d]' : 'border-transparent hover:border-stone-300'}`}
             >
               {media.type === 'youtube' ? (
                 <div className="w-full h-full bg-stone-800 flex items-center justify-center relative">

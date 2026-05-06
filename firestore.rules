@@ -19,6 +19,27 @@ service cloud.firestore {
       return request.resource.data.size() < 60;
     }
 
+    function isReasonableHomepageSnapshotLists() {
+      return (!('heroBanners' in request.resource.data) || (request.resource.data.heroBanners is list && request.resource.data.heroBanners.size() <= 8)) &&
+             (!('promoPosters' in request.resource.data) || (request.resource.data.promoPosters is list && request.resource.data.promoPosters.size() <= 6)) &&
+             (!('productCategories' in request.resource.data) || (request.resource.data.productCategories is list && request.resource.data.productCategories.size() <= 40)) &&
+             (!('allProducts' in request.resource.data) || (request.resource.data.allProducts is list && request.resource.data.allProducts.size() <= 80)) &&
+             (!('stories' in request.resource.data) || (request.resource.data.stories is list && request.resource.data.stories.size() <= 12)) &&
+             (!('faqs' in request.resource.data) || (request.resource.data.faqs is list && request.resource.data.faqs.size() <= 20)) &&
+             (!('testimonials' in request.resource.data) || (request.resource.data.testimonials is list && request.resource.data.testimonials.size() <= 20)) &&
+             (!('homeProducts' in request.resource.data) || (
+               request.resource.data.homeProducts is map &&
+               (!('deals' in request.resource.data.homeProducts) || (request.resource.data.homeProducts.deals is list && request.resource.data.homeProducts.deals.size() <= 8)) &&
+               (!('bestSellers' in request.resource.data.homeProducts) || (request.resource.data.homeProducts.bestSellers is list && request.resource.data.homeProducts.bestSellers.size() <= 8)) &&
+               (!('newArrivals' in request.resource.data.homeProducts) || (request.resource.data.homeProducts.newArrivals is list && request.resource.data.homeProducts.newArrivals.size() <= 8))
+             ));
+    }
+
+    function isValidNavbarTheme() {
+      return !('navbarTheme' in request.resource.data) ||
+             request.resource.data.navbarTheme in ['light', 'dark', 'footer'];
+    }
+
     match /products/{productId} {
       allow read: if resource.data.isActive == true || isAdmin();
 
@@ -57,6 +78,10 @@ service cloud.firestore {
                             request.resource.data.text is string &&
                             (!("animationMode" in request.resource.data) || request.resource.data.animationMode is string) &&
                             (!("animationSpeed" in request.resource.data) || request.resource.data.animationSpeed is number) &&
+                            (!("backgroundColor" in request.resource.data) || request.resource.data.backgroundColor is string) &&
+                            (!("textColor" in request.resource.data) || request.resource.data.textColor is string) &&
+                            (!("fontSize" in request.resource.data) || request.resource.data.fontSize is number) &&
+                            (!("countdownEndsAt" in request.resource.data) || request.resource.data.countdownEndsAt is string) &&
                             (!("isSticky" in request.resource.data) || request.resource.data.isSticky is bool) &&
                             (!("order" in request.resource.data) || request.resource.data.order is number);
       allow delete: if isAdmin();
@@ -141,18 +166,27 @@ service cloud.firestore {
 
     match /settings/general {
       allow read: if true;
-      allow write: if isAdmin() &&
-                   isReasonableSize() &&
-                   request.resource.data.keys().hasOnly([
-                     'navbarTheme', 'siteName', 'logoUrl', 'updatedAt'
-                   ]) &&
-                   request.resource.data.updatedAt == request.time;
+      allow create: if isAdmin() &&
+                    isReasonableSize() &&
+                    request.resource.data.keys().hasOnly([
+                      'navbarTheme', 'siteName', 'logoUrl', 'updatedAt'
+                    ]) &&
+                    isValidNavbarTheme() &&
+                    request.resource.data.updatedAt == request.time;
+      allow update: if isAdmin() &&
+                    isReasonableSize() &&
+                    request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                      'navbarTheme', 'siteName', 'logoUrl', 'updatedAt'
+                    ]) &&
+                    isValidNavbarTheme() &&
+                    request.resource.data.updatedAt == request.time;
     }
 
     match /settings/homepageSnapshot {
       allow read: if true;
       allow write: if isAdmin() &&
                    isReasonableSize() &&
+                  isReasonableHomepageSnapshotLists() &&
                   request.resource.data.keys().hasOnly([
                     'version',
                     'heroLayout',

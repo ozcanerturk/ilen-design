@@ -19,27 +19,27 @@ export function InstagramIcon({ className }: { className?: string }) {
 export function BrandLogo({ variant = 'desktop', align = 'center', className = '' }: BrandLogoProps) {
   const sizeClasses = {
     desktop: {
-      word: 'text-[56px]',
+      word: 'text-[52px]',
       divider: 'w-[9.25rem] mt-1.5 mb-2',
-      diamond: 'h-2.5 w-2.5',
+      diamond: 'h-2 w-2',
       label: 'text-[13px] tracking-[0.68em] pl-[0.68em] font-sans uppercase group-hover/logo:tracking-[0.72em] group-hover/logo:pl-[0.72em]',
     },
     mobile: {
       word: 'text-[38px]',
       divider: 'w-[6.7rem] mt-1 mb-1.5',
-      diamond: 'h-2 w-2',
+      diamond: 'h-1.5 w-1.5',
       label: 'text-[9px] tracking-[0.58em] pl-[0.58em] font-sans uppercase group-hover/logo:tracking-[0.64em] group-hover/logo:pl-[0.64em]',
     },
     drawer: {
-      word: 'text-[50px]',
+      word: 'text-[47px]',
       divider: 'w-[8.6rem] mt-1.5 mb-2',
-      diamond: 'h-2.5 w-2.5',
+      diamond: 'h-2 w-2',
       label: 'text-[12px] tracking-[0.66em] pl-[0.66em] font-sans uppercase group-hover/logo:tracking-[0.72em] group-hover/logo:pl-[0.72em]',
     },
     footer: {
       word: 'text-[60px]',
       divider: 'w-[9.75rem] mt-1.5 mb-2',
-      diamond: 'h-2.5 w-2.5',
+      diamond: 'h-2 w-2',
       label: 'text-[13px] tracking-[0.68em] pl-[0.68em] font-sans uppercase group-hover/logo:tracking-[0.72em] group-hover/logo:pl-[0.72em]',
     },
   }[variant];

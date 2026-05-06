@@ -111,41 +111,55 @@ const ProductCard = memo(function ProductCard({
 
     return '';
   }, [product.discount, product.oldPrice, product.price]);
+  const badgeSettingsProduct = React.useMemo(
+    () => ({
+      cardBadgeVisibility: product.cardBadgeVisibility,
+      systemBadgeSettings: product.systemBadgeSettings,
+    }),
+    [product.cardBadgeVisibility, product.systemBadgeSettings]
+  );
   const systemBadges = React.useMemo(() => ([
     discountValue && {
       key: 'discount',
       label: `%${discountValue} İndirim`,
       shortLabel: `%${discountValue}`,
       icon: Percent,
-      settings: getProductSystemBadgeSettings(product, 'discount'),
+      settings: getProductSystemBadgeSettings(badgeSettingsProduct, 'discount'),
     },
     product.isPriceDropped && {
       key: 'priceDropped',
       label: 'Fiyat Düştü',
       shortLabel: 'Düştü',
       icon: TrendingDown,
-      settings: getProductSystemBadgeSettings(product, 'priceDropped'),
+      settings: getProductSystemBadgeSettings(badgeSettingsProduct, 'priceDropped'),
     },
     product.isNewArrival && {
       key: 'newArrival',
       label: 'Yeni',
       icon: Sparkles,
-      settings: getProductSystemBadgeSettings(product, 'newArrival'),
+      settings: getProductSystemBadgeSettings(badgeSettingsProduct, 'newArrival'),
     },
     product.isBestSeller && {
       key: 'bestSeller',
       label: 'Popüler',
       icon: Award,
-      settings: getProductSystemBadgeSettings(product, 'bestSeller'),
+      settings: getProductSystemBadgeSettings(badgeSettingsProduct, 'bestSeller'),
     },
     product.isLowStock && {
       key: 'lowStock',
       label: 'Az Kaldı',
       shortLabel: 'Az',
       icon: Clock,
-      settings: getProductSystemBadgeSettings(product, 'lowStock'),
+      settings: getProductSystemBadgeSettings(badgeSettingsProduct, 'lowStock'),
     },
-  ].filter(Boolean) as ProductCardSystemBadge[]), [discountValue, product]);
+  ].filter(Boolean) as ProductCardSystemBadge[]), [
+    badgeSettingsProduct,
+    discountValue,
+    product.isBestSeller,
+    product.isLowStock,
+    product.isNewArrival,
+    product.isPriceDropped,
+  ]);
   const customBadges = React.useMemo(
     () => getVisibleCustomProductBadges(product.customBadges),
     [product.customBadges]
@@ -384,7 +398,7 @@ const ProductCard = memo(function ProductCard({
   }, []);
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-[10px] border border-stone-100 bg-white shadow-[0_8px_20px_rgba(28,25,23,0.07)] transition-all duration-300 [contain:layout_paint_style] [content-visibility:auto] [contain-intrinsic-size:330px_480px] hover:border-[#D4AF37]/50 focus-within:border-[#D4AF37]/70 md:rounded-lg md:border-stone-200 md:shadow-[0_10px_28px_rgba(28,25,23,0.06)] md:[contain-intrinsic-size:360px_540px] md:hover:-translate-y-0.5 md:hover:border-[#D4AF37]/60 md:hover:shadow-[0_18px_42px_rgba(28,25,23,0.12)]">
+    <article className="product-card group flex h-full flex-col overflow-hidden rounded-[10px] border border-stone-100 bg-white shadow-[0_8px_20px_rgba(28,25,23,0.07)] transition-all duration-300 [contain:layout_paint_style] [content-visibility:auto] [contain-intrinsic-size:330px_480px] hover:border-[#D4AF37]/50 focus-within:border-[#D4AF37]/70 md:rounded-lg md:border-stone-200 md:shadow-[0_10px_28px_rgba(28,25,23,0.06)] md:[contain-intrinsic-size:360px_540px] md:hover:-translate-y-0.5 md:hover:border-[#D4AF37]/60 md:hover:shadow-[0_18px_42px_rgba(28,25,23,0.12)]">
       <div
         ref={cardRef}
         onPointerEnter={handleGalleryPointerEnter}

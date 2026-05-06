@@ -1,24 +1,27 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Info } from 'lucide-react';
+import { readLocalStorage, writeLocalStorageIfChanged } from '../utils/localStorage';
+
+const COOKIE_CONSENT_KEY = 'cookie-consent';
 
 export default function CookieConsent() {
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
-    const consent = localStorage.getItem('cookie-consent');
+    const consent = readLocalStorage(COOKIE_CONSENT_KEY);
     if (!consent) {
       setIsVisible(true);
     }
   }, []);
 
   const handleAccept = () => {
-    localStorage.setItem('cookie-consent', 'accepted');
+    writeLocalStorageIfChanged(COOKIE_CONSENT_KEY, 'accepted');
     setIsVisible(false);
   };
 
   const handleDecline = () => {
-    localStorage.setItem('cookie-consent', 'declined');
+    writeLocalStorageIfChanged(COOKIE_CONSENT_KEY, 'declined');
     setIsVisible(false);
   };
 

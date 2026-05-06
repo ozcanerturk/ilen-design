@@ -1,8 +1,8 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Heart, Menu, Search, ShoppingBag, X } from 'lucide-react';
+import { Heart, Menu, Moon, Search, ShoppingBag, Sun, X } from 'lucide-react';
 import type { Product } from '../../types';
-import { BrandLogo } from './BrandLogo';
+import { BrandLogo, InstagramIcon } from './BrandLogo';
 import { DealButton } from './DealButton';
 import { NavLinks } from './NavLinks';
 import type { NavbarTheme, TopBannerMessage } from './appHeaderTypes';
@@ -24,6 +24,11 @@ type AppHeaderProps = {
   activeSingleMarqueeDuration: number;
   activeSingleMarqueeMessage?: TopBannerMessage;
   onSingleMarqueeEnd: () => void;
+  shouldUseSliderBanner: boolean;
+  activeSliderMessage?: TopBannerMessage;
+  shouldUseCountdownBanner: boolean;
+  activeCountdownText?: string;
+  activeBannerStyle: React.CSSProperties;
   shouldUseMarqueeBanner: boolean;
   marqueeBannerAnimationName: string;
   marqueeBannerDuration: number;
@@ -47,7 +52,12 @@ type AppHeaderProps = {
   favorites: string[];
   totalItems: number;
   onOpenCart: () => void;
+  showThemeToggle?: boolean;
+  isDarkTheme?: boolean;
+  onToggleDarkTheme?: () => void;
 };
+
+const INSTAGRAM_URL = 'https://www.instagram.com/ilen.designn/';
 
 export function AppHeader({
   headerRef,
@@ -60,6 +70,11 @@ export function AppHeader({
   activeSingleMarqueeDuration,
   activeSingleMarqueeMessage,
   onSingleMarqueeEnd,
+  shouldUseSliderBanner,
+  activeSliderMessage,
+  shouldUseCountdownBanner,
+  activeCountdownText,
+  activeBannerStyle,
   shouldUseMarqueeBanner,
   marqueeBannerAnimationName,
   marqueeBannerDuration,
@@ -83,6 +98,9 @@ export function AppHeader({
   favorites,
   totalItems,
   onOpenCart,
+  showThemeToggle = false,
+  isDarkTheme = false,
+  onToggleDarkTheme,
 }: AppHeaderProps) {
   const navigate = useNavigate();
   const [activeSearchItemIndex, setActiveSearchItemIndex] = React.useState(-1);
@@ -98,12 +116,13 @@ export function AppHeader({
       ? (isScrolled ? 'bg-stone-950/95 shadow-lg shadow-black/10' : 'bg-stone-950')
       : (isScrolled ? 'bg-white/95 shadow-lg shadow-stone-900/[0.08]' : 'bg-white');
   const searchShellClass = isDarkNavbarSurface
-    ? 'border-white/10 bg-white/10 text-white focus-within:border-[#D4AF37]/55 focus-within:ring-[#D4AF37]/15'
+    ? 'border-[#D4AF37]/20 bg-white/[0.08] text-white shadow-inner shadow-black/20 focus-within:border-[#D4AF37]/60 focus-within:bg-white/[0.12] focus-within:ring-[#D4AF37]/20'
     : 'border-transparent bg-stone-100 text-stone-900 focus-within:border-[#D4AF37]/50 focus-within:bg-white focus-within:ring-[#D4AF37]/10';
   const iconButtonClass = isDarkNavbarSurface
     ? 'text-stone-200 hover:bg-white/10 hover:text-[#D4AF37]'
     : 'text-stone-700 hover:bg-stone-100 hover:text-[#D4AF37]';
   const counterBorderClass = isDarkNavbarSurface ? 'border-[#0a261d]' : 'border-white';
+  const headerActionLinkClass = `group/action relative inline-flex h-10 w-10 items-center justify-center rounded-full transition-all sm:h-11 sm:w-11 ${iconButtonClass}`;
 
   const openSearchIfNeeded = () => {
     if (!isSearchOpen) onToggleSearch();
@@ -164,26 +183,50 @@ export function AppHeader({
     onSearchQueryChange(activeSuggestion);
   };
 
+  const desktopSearchListboxId = 'header-search-desktop-listbox';
+  const mobileSearchListboxId = 'header-search-mobile-listbox';
+
   const renderSearchDropdown = (mobile = false) => {
-    const listboxId = mobile ? 'header-search-mobile-listbox' : 'header-search-desktop-listbox';
+    const listboxId = mobile ? mobileSearchListboxId : desktopSearchListboxId;
     const getOptionId = (index: number) => `${listboxId}-option-${index}`;
+    const dropdownBorderClass = isDarkNavbarSurface
+      ? 'rounded-2xl border-white/10'
+      : mobile
+        ? 'rounded-2xl border-stone-200/70'
+        : 'rounded-2xl border-stone-100';
+    const dropdownSurfaceClass = isDarkNavbarSurface
+      ? 'bg-stone-950/95 text-stone-100 shadow-black/40'
+      : 'bg-white/95 text-stone-900 shadow-stone-900/15';
+    const quickLinkClass = isDarkNavbarSurface
+      ? 'text-[#D4AF37] hover:text-[#f0d56b]'
+      : 'text-[#0a261d] hover:text-[#c09d2f]';
+    const metaTextClass = isDarkNavbarSurface ? 'text-stone-300' : 'text-stone-500';
+    const mutedTextClass = isDarkNavbarSurface ? 'text-stone-400' : 'text-stone-400';
+    const productImageShellClass = isDarkNavbarSurface
+      ? 'border-white/10 bg-white/10'
+      : 'border-stone-100 bg-stone-100';
+    const productTitleClass = isDarkNavbarSurface ? 'text-stone-100' : 'text-stone-900';
+    const footerClass = isDarkNavbarSurface
+      ? 'border-white/10 bg-white/[0.04]'
+      : 'border-stone-100 bg-stone-50/90';
+    const footerLinkClass = isDarkNavbarSurface
+      ? 'text-stone-300 hover:text-[#D4AF37]'
+      : 'text-stone-500 hover:text-[#0a261d]';
 
     return (
         <div
-          className={`absolute left-0 right-0 top-[calc(100%+0.55rem)] z-50 overflow-hidden border bg-white/95 shadow-2xl shadow-stone-900/15 backdrop-blur-xl transition-colors duration-300 ${
-            mobile ? 'rounded-2xl border-stone-200/70' : 'rounded-2xl border-stone-100'
-          }`}
+          className={`absolute left-0 right-0 top-[calc(100%+0.55rem)] z-50 overflow-hidden border shadow-2xl backdrop-blur-xl transition-colors duration-300 ${dropdownBorderClass} ${dropdownSurfaceClass}`}
         >
           <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#0a261d] via-[#D4AF37] to-[#0a261d]" />
           <div className={mobile ? 'p-2 pt-3' : 'p-3 pt-4'}>
             {!hasSearchTerm && (
               <div>
                 <div className="mb-3 flex items-center justify-between gap-3 px-1">
-                  <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-stone-400">Populer aramalar</span>
+                  <span className={`text-[11px] font-bold uppercase tracking-[0.18em] ${mutedTextClass}`}>Populer aramalar</span>
                   <Link
                     to="/urunler"
                     onClick={onCloseSearch}
-                    className="shrink-0 text-xs font-semibold text-[#0a261d] transition-colors hover:text-[#c09d2f]"
+                    className={`shrink-0 text-xs font-semibold transition-colors ${quickLinkClass}`}
                   >
                     Tum urunler
                   </Link>
@@ -201,8 +244,12 @@ export function AppHeader({
                         onClick={() => onSearchQueryChange(suggestion)}
                         className={`max-w-full rounded-full border px-3 py-2 text-xs font-semibold transition-all ${
                           isActive
-                            ? 'border-[#D4AF37]/70 bg-[#D4AF37]/15 text-[#0a261d]'
-                            : 'border-stone-200 bg-white text-stone-600 hover:border-[#D4AF37]/60 hover:bg-[#D4AF37]/10 hover:text-[#0a261d]'
+                            ? isDarkNavbarSurface
+                              ? 'border-[#D4AF37]/70 bg-[#D4AF37]/20 text-[#f4dc72]'
+                              : 'border-[#D4AF37]/70 bg-[#D4AF37]/15 text-[#0a261d]'
+                            : isDarkNavbarSurface
+                              ? 'border-white/10 bg-white/[0.06] text-stone-200 hover:border-[#D4AF37]/55 hover:bg-[#D4AF37]/12 hover:text-[#f4dc72]'
+                              : 'border-stone-200 bg-white text-stone-600 hover:border-[#D4AF37]/60 hover:bg-[#D4AF37]/10 hover:text-[#0a261d]'
                         }`}
                       >
                         <span className="block truncate">{suggestion}</span>
@@ -216,7 +263,7 @@ export function AppHeader({
             {hasSearchTerm && (
               <div>
                 <div className="mb-2 flex items-center justify-between gap-3 px-1">
-                  <span className="text-xs font-semibold text-stone-500">
+                  <span className={`text-xs font-semibold ${metaTextClass}`}>
                     {isSearchLoading
                       ? 'Araniyor...'
                       : filteredSearchProducts.length > 0
@@ -224,7 +271,7 @@ export function AppHeader({
                         : 'Sonuc bulunamadi'}
                   </span>
                   {!isSearchLoading && filteredSearchProducts.length > visibleSearchProducts.length && (
-                    <span className="hidden text-[11px] text-stone-400 sm:inline">Ilk {visibleSearchProducts.length} gosteriliyor</span>
+                    <span className={`hidden text-[11px] sm:inline ${mutedTextClass}`}>Ilk {visibleSearchProducts.length} gosteriliyor</span>
                   )}
                 </div>
                 <div id={listboxId} role="listbox" className={mobile ? 'max-h-[300px] overflow-y-auto pr-1' : 'max-h-[400px] overflow-y-auto pr-1'}>
@@ -239,16 +286,20 @@ export function AppHeader({
                         aria-selected={isActive}
                         onClick={onCloseSearch}
                         className={`group flex min-w-0 items-center gap-3 rounded-xl p-2 transition-colors ${
-                          isActive ? 'bg-[#D4AF37]/10' : 'hover:bg-stone-50'
+                          isActive
+                            ? 'bg-[#D4AF37]/12'
+                            : isDarkNavbarSurface
+                              ? 'hover:bg-white/[0.06]'
+                              : 'hover:bg-stone-50'
                         }`}
                       >
-                        <div className={mobile ? 'h-10 w-10 shrink-0 overflow-hidden rounded-lg border border-stone-100 bg-stone-100' : 'h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-stone-100 bg-stone-100'}>
+                        <div className={`${mobile ? 'h-10 w-10' : 'h-12 w-12'} shrink-0 overflow-hidden rounded-lg border ${productImageShellClass}`}>
                           <img src={product.imageUrl} alt={product.name} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" referrerPolicy="no-referrer" />
                         </div>
                         <div className="min-w-0 flex-1">
-                          <h4 className={mobile ? 'truncate text-xs font-bold text-stone-900' : 'truncate text-sm font-bold text-stone-900'}>{product.name}</h4>
+                          <h4 className={`${mobile ? 'text-xs' : 'text-sm'} truncate font-bold ${productTitleClass}`}>{product.name}</h4>
                           <div className="mt-0.5 flex min-w-0 items-center justify-between gap-3">
-                            <p className="min-w-0 truncate text-[10px] font-semibold uppercase tracking-wider text-stone-400">{product.category}</p>
+                            <p className={`min-w-0 truncate text-[10px] font-semibold uppercase tracking-wider ${mutedTextClass}`}>{product.category}</p>
                             <p className={mobile ? 'shrink-0 whitespace-nowrap text-xs font-bold text-[#D4AF37]' : 'shrink-0 whitespace-nowrap text-sm font-bold text-[#D4AF37]'}>
                               {product.price.toLocaleString('tr-TR')} TL
                             </p>
@@ -258,12 +309,12 @@ export function AppHeader({
                     );
                   })}
                   {isSearchLoading && (
-                    <div className="flex flex-col items-center justify-center py-8 text-center text-sm font-semibold text-stone-400">
+                    <div className={`flex flex-col items-center justify-center py-8 text-center text-sm font-semibold ${mutedTextClass}`}>
                       Araniyor...
                     </div>
                   )}
                   {!isSearchLoading && filteredSearchProducts.length === 0 && (
-                    <div className="flex flex-col items-center justify-center px-4 py-8 text-center text-sm font-semibold text-stone-500">
+                    <div className={`flex flex-col items-center justify-center px-4 py-8 text-center text-sm font-semibold ${metaTextClass}`}>
                       Sonuc bulunamadi.
                     </div>
                   )}
@@ -271,8 +322,8 @@ export function AppHeader({
               </div>
             )}
           </div>
-          <div className="border-t border-stone-100 bg-stone-50/90 px-4 py-3 text-center transition-colors duration-300">
-            <Link to="/urunler" onClick={onCloseSearch} className="text-[11px] font-bold uppercase tracking-[0.18em] text-stone-500 transition-colors hover:text-[#0a261d]">
+          <div className={`border-t px-4 py-3 text-center transition-colors duration-300 ${footerClass}`}>
+            <Link to="/urunler" onClick={onCloseSearch} className={`text-[11px] font-bold uppercase tracking-[0.18em] transition-colors ${footerLinkClass}`}>
               Tum Urunleri Gor
             </Link>
           </div>
@@ -284,7 +335,10 @@ export function AppHeader({
     <div ref={headerRef} className="fixed top-0 left-0 right-0 z-50 w-full">
       {(hadBannerLastSession || bannerMessages.length > 0) && (
         <div
-          style={{ display: (bannerLoaded && bannerMessages.length === 0) ? 'none' : 'flex' }}
+          style={{
+            display: (bannerLoaded && bannerMessages.length === 0) ? 'none' : 'flex',
+            ...activeBannerStyle,
+          }}
           className="relative flex min-h-[36px] items-center justify-center overflow-hidden bg-[#0a261d] px-4 py-2 text-center text-[9px] font-bold leading-tight tracking-[0.1em] text-[#D4AF37] sm:text-xs sm:tracking-[0.2em]"
         >
           {shouldUseSingleMarqueeBanner ? (
@@ -299,6 +353,21 @@ export function AppHeader({
             >
               {activeSingleMarqueeMessage?.text || '\u00A0'}
             </div>
+          ) : shouldUseSliderBanner ? (
+            <div
+              key={`announcement-slider-${bannerIndex}-${activeSliderMessage?.text || ''}`}
+              className="relative mx-auto flex max-w-5xl items-center justify-center text-balance px-2 animate-[announcement-fade-slide_420ms_ease-out_both]"
+              style={{ visibility: (bannerLoaded && bannerMessages.length > 0) ? 'visible' : 'hidden' }}
+            >
+              {activeSliderMessage?.text || '\u00A0'}
+            </div>
+          ) : shouldUseCountdownBanner ? (
+            <div
+              className="relative mx-auto flex max-w-5xl items-center justify-center text-balance px-2 tabular-nums"
+              style={{ visibility: (bannerLoaded && bannerMessages.length > 0) ? 'visible' : 'hidden' }}
+            >
+              {activeCountdownText || activeSliderMessage?.text || '\u00A0'}
+            </div>
           ) : shouldUseMarqueeBanner ? (
             <div
               className="absolute inset-y-0 left-0 flex w-max shrink-0 items-center whitespace-nowrap will-change-transform hover:[animation-play-state:paused]"
@@ -312,7 +381,7 @@ export function AppHeader({
                   {loop.items.map((message, idx) => (
                     <span key={`${loop.repeat}-${idx}`} className="inline-flex items-center gap-8">
                       <span>{message.text}</span>
-                      <span className="text-[#D4AF37]/45">&bull;</span>
+                      <span className="opacity-45">&bull;</span>
                     </span>
                   ))}
                 </div>
@@ -328,12 +397,12 @@ export function AppHeader({
           className={`relative border-b transition-[background-color,border-color,box-shadow] duration-300 ${navSurfaceClass} ${navBackgroundClass}`}
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 xl:px-0">
-            <div className={`flex items-center justify-between gap-3 md:gap-7 ${isScrolled ? 'py-2 md:py-3' : 'py-3 md:py-4'}`}>
-              <div className="flex min-w-0 items-center gap-3 md:w-44 lg:w-52">
+            <div className={`app-header-main-row flex items-center justify-between gap-3 min-[767px]:gap-7 ${isScrolled ? 'py-2 min-[767px]:py-3' : 'py-3 min-[767px]:py-4'}`}>
+              <div className="app-header-logo-col flex min-w-0 items-center justify-start gap-3 min-[767px]:w-44 lg:w-52 xl:-ml-8">
                 <button
                   type="button"
                   onClick={onOpenMobileMenu}
-                  className={`-ml-1 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border shadow-sm transition-all duration-200 active:scale-95 md:hidden ${
+                  className={`app-header-mobile-menu-button -ml-1 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border shadow-sm transition-all duration-200 active:scale-95 min-[767px]:hidden ${
                     isDarkNavbarSurface
                       ? 'border-white/10 bg-white/10 text-stone-100 hover:bg-white/15 hover:text-[#D4AF37]'
                       : 'border-stone-200 bg-white/90 text-stone-800 hover:border-[#D4AF37]/35 hover:text-black'
@@ -344,13 +413,13 @@ export function AppHeader({
                 </button>
 
                 <Link to="/" className="group/logo flex shrink-0 cursor-pointer select-none items-center justify-center" aria-label="ilen Design ana sayfa">
-                  <BrandLogo variant="drawer" darkSurface={isDarkNavbarSurface} className="hidden w-36 md:flex lg:w-40" />
-                  <BrandLogo variant="mobile" darkSurface={isDarkNavbarSurface} className="flex w-28 md:hidden" />
+                  <BrandLogo variant="drawer" darkSurface={isDarkNavbarSurface} className="app-header-desktop-logo hidden w-36 min-[767px]:flex lg:w-40" />
+                  <BrandLogo variant="mobile" darkSurface={isDarkNavbarSurface} className="app-header-mobile-logo flex w-28 min-[767px]:hidden" />
                 </Link>
               </div>
 
-              <div className="relative hidden min-w-0 flex-1 md:flex">
-                <div className={`relative flex h-12 w-full items-center gap-3 overflow-hidden rounded-full border px-5 ring-4 ring-transparent transition-all duration-300 ${searchShellClass}`}>
+              <div className="app-header-search-col relative hidden min-w-0 flex-1 min-[767px]:flex min-[767px]:justify-center">
+                <div className={`app-header-search-shell relative flex h-12 w-full max-w-[540px] items-center gap-3 overflow-hidden rounded-full border px-5 ring-4 ring-transparent transition-all duration-300 min-[1025px]:max-w-none ${searchShellClass}`}>
                   <input
                     type="text"
                     placeholder={placeholderText}
@@ -368,8 +437,8 @@ export function AppHeader({
                     aria-label="Urun ara"
                     aria-expanded={isSearchOpen}
                     aria-autocomplete="list"
-                    aria-controls="header-search-mobile-listbox"
-                    aria-activedescendant={activeSearchItemIndex >= 0 ? `header-search-mobile-listbox-option-${activeSearchItemIndex}` : undefined}
+                    aria-controls={desktopSearchListboxId}
+                    aria-activedescendant={activeSearchItemIndex >= 0 ? `${desktopSearchListboxId}-option-${activeSearchItemIndex}` : undefined}
                   />
                   {searchQuery ? (
                     <button
@@ -390,20 +459,46 @@ export function AppHeader({
                 {isSearchOpen && renderSearchDropdown()}
               </div>
 
-              <div className="flex shrink-0 items-center justify-end gap-1 sm:gap-2 md:w-[220px] lg:w-[300px]">
+              <div className="app-header-actions-col flex shrink-0 items-center justify-end gap-1 sm:gap-2 min-[767px]:w-[220px] lg:w-[300px]">
+                <a
+                  href={INSTAGRAM_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={headerActionLinkClass}
+                  aria-label="Instagram hesabını aç"
+                >
+                  <InstagramIcon className="h-5 w-5 transition-all group-hover/action:scale-110 min-[767px]:h-6 min-[767px]:w-6" />
+                </a>
+
+                {showThemeToggle && (
+                  <button
+                    type="button"
+                    onClick={onToggleDarkTheme}
+                    className={headerActionLinkClass}
+                    aria-label={isDarkTheme ? 'Acik temaya gec' : 'Koyu temaya gec'}
+                    aria-pressed={isDarkTheme}
+                  >
+                    {isDarkTheme ? (
+                      <Sun className="h-5 w-5 transition-all group-hover/action:scale-110 min-[767px]:h-6 min-[767px]:w-6" />
+                    ) : (
+                      <Moon className="h-5 w-5 transition-all group-hover/action:scale-110 min-[767px]:h-6 min-[767px]:w-6" />
+                    )}
+                  </button>
+                )}
+
                 <DealButton
                   to="/urunler?kategori=indirimli"
                   label="FIRSATLAR"
                   mobileLabel="FIRSAT"
-                  className="mr-0 hidden shrink-0 transition-transform duration-500 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]/45 md:inline-flex lg:mr-1"
+                  className="mr-0 hidden shrink-0 transition-transform duration-500 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]/45 min-[767px]:inline-flex lg:mr-1"
                 />
 
                 <Link
                   to="/favoriler"
-                  className={`group/action relative inline-flex h-10 w-10 items-center justify-center rounded-full transition-all sm:h-11 sm:w-11 ${iconButtonClass}`}
+                  className={headerActionLinkClass}
                   aria-label="Favoriler"
                 >
-                  <Heart className={`h-5 w-5 transition-all group-hover/action:scale-110 md:h-6 md:w-6 ${favorites.length > 0 ? 'fill-[#D4AF37] text-[#D4AF37]' : ''}`} />
+                  <Heart className={`h-5 w-5 transition-all group-hover/action:scale-110 min-[767px]:h-6 min-[767px]:w-6 ${favorites.length > 0 ? 'fill-[#D4AF37] text-[#D4AF37]' : ''}`} />
                   {favorites.length > 0 && (
                     <span className={`absolute right-0 top-0 flex h-4 min-w-4 translate-x-1/4 -translate-y-1/4 items-center justify-center rounded-full border-2 bg-[#D4AF37] px-1 text-[9px] font-black text-[#0a261d] shadow-sm md:right-1 md:top-1 ${counterBorderClass}`}>
                       {favorites.length}
@@ -414,10 +509,10 @@ export function AppHeader({
                 <button
                   type="button"
                   onClick={onOpenCart}
-                  className={`group/action relative inline-flex h-10 w-10 items-center justify-center rounded-full transition-all sm:h-11 sm:w-11 ${iconButtonClass}`}
+                  className={headerActionLinkClass}
                   aria-label="Sepeti ac"
                 >
-                  <ShoppingBag className="h-5 w-5 transition-all group-hover/action:scale-110 md:h-6 md:w-6" />
+                  <ShoppingBag className="h-5 w-5 transition-all group-hover/action:scale-110 min-[767px]:h-6 min-[767px]:w-6" />
                   {totalItems > 0 && (
                     <span className={`absolute right-0 top-0 flex h-5 min-w-5 translate-x-1/4 -translate-y-1/4 items-center justify-center rounded-full border-2 bg-[#D4AF37] px-1 text-[10px] font-black text-[#0a261d] shadow-sm md:right-1 md:top-1 ${counterBorderClass}`}>
                       {totalItems}
@@ -427,7 +522,7 @@ export function AppHeader({
               </div>
             </div>
 
-            <div className="pb-4 md:hidden">
+            <div className="app-header-mobile-search pb-4 min-[767px]:hidden">
               <div className="flex items-center gap-2">
                 <div className={`relative flex h-10 min-w-0 flex-1 items-center gap-3 overflow-visible rounded-full border px-4 ring-2 ring-transparent transition-all duration-300 ${searchShellClass}`}>
                   <input
@@ -447,8 +542,8 @@ export function AppHeader({
                     aria-label="Urun ara"
                     aria-expanded={isSearchOpen}
                     aria-autocomplete="list"
-                    aria-controls="header-search-desktop-listbox"
-                    aria-activedescendant={activeSearchItemIndex >= 0 ? `header-search-desktop-listbox-option-${activeSearchItemIndex}` : undefined}
+                    aria-controls={mobileSearchListboxId}
+                    aria-activedescendant={activeSearchItemIndex >= 0 ? `${mobileSearchListboxId}-option-${activeSearchItemIndex}` : undefined}
                   />
                   {searchQuery ? (
                     <button

@@ -6,7 +6,13 @@ const FAVORITES_STORAGE_KEY = 'favorites';
 const parseFavoritesValue = (saved: string | null): string[] => {
   if (!saved) return [];
 
-  const parsed = JSON.parse(saved);
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(saved);
+  } catch {
+    return [];
+  }
+
   return Array.isArray(parsed)
     ? parsed.filter((id): id is string => typeof id === 'string' && id.trim() !== '')
     : [];

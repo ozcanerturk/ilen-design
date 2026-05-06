@@ -268,8 +268,10 @@ const ProductsPage = React.memo(function ProductsPage({
   const activeProductTotal = hasLiveProductsStarted ? liveProductTotal : activeSnapshotCategoryCount;
   const shouldShowProductTotal = typeof activeProductTotal === 'number' && activeProductTotal !== products.length;
   const getCategoryDisplayCount = React.useCallback((category: string) => {
+    if (category !== activeCategory) return null;
+
     if (hasLiveProductsStarted) {
-      return category === activeCategory ? liveProductTotal : null;
+      return liveProductTotal ?? categoryCounts.get(category) ?? null;
     }
 
     return categoryCounts.get(category) ?? 0;
@@ -432,7 +434,7 @@ const ProductsPage = React.memo(function ProductsPage({
     if (shouldWaitForCategoryResolution) return;
 
     setLastProductDoc(null);
-    setHasMoreProducts(true);
+    setHasMoreProducts(false);
     void loadProductPage(true);
   }, [activeCategory, hasLiveProductsStarted, loadProductPage, shouldWaitForCategoryResolution, sortBy]);
 
@@ -481,7 +483,7 @@ const ProductsPage = React.memo(function ProductsPage({
   };
 
   return (
-    <div className="pt-[calc(var(--app-header-height,6rem)+1rem)] min-h-screen bg-stone-50 transition-colors duration-300 pb-12 md:pb-24">
+    <div className="pt-[calc(var(--app-header-height,6rem)+0.35rem)] min-h-screen bg-stone-50 transition-colors duration-300 pb-12 md:pb-24">
       <Seo
         title={seoTitle}
         description={seoDescription}
@@ -494,9 +496,10 @@ const ProductsPage = React.memo(function ProductsPage({
         structuredData={seoStructuredData}
       />
 
-      <main className="mx-auto max-w-7xl px-4 pb-6 pt-6 sm:px-6 lg:px-8 xl:px-0 md:pb-8">
+      <main className="mx-auto max-w-7xl px-4 pb-6 pt-4 sm:px-6 lg:px-8 xl:px-0 md:pb-8 md:pt-5">
         <div className="mb-5 lg:hidden">
-          <div className="max-w-full overflow-hidden rounded-2xl border border-stone-200/80 bg-white p-2 shadow-sm shadow-stone-900/[0.04]">
+          <div className="products-category-panel relative max-w-full overflow-hidden rounded-2xl border border-stone-200/80 bg-white p-2 shadow-sm shadow-stone-900/[0.04]">
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-[4px] bg-gradient-to-r from-[#0a261d] via-[#D4AF37] to-[#0a261d] opacity-95" />
             <div className="mb-2 flex items-center justify-between gap-3 px-1.5 pt-1">
               <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-stone-500 sm:text-[11px] sm:tracking-[0.16em]">KATEGORİLER</span>
               <Menu className="h-4 w-4 shrink-0 text-[#D4AF37]" />
@@ -523,7 +526,7 @@ const ProductsPage = React.memo(function ProductsPage({
                     type="button"
                     onClick={() => handleCategoryChange(category)}
                     aria-pressed={isActive}
-                    className={`group inline-flex h-9 max-w-[138px] shrink-0 snap-start appearance-none items-center justify-center gap-1.5 overflow-hidden rounded-full border px-2.5 text-[9px] font-medium uppercase leading-none tracking-[0.08em] transition-all duration-200 ease-out focus:outline-none sm:h-10 sm:max-w-[190px] sm:gap-2 sm:px-3 sm:text-[11px] sm:font-semibold sm:tracking-[0.12em] ${
+                    className={`products-category-option group inline-flex h-9 max-w-[138px] shrink-0 snap-start appearance-none items-center justify-center gap-1.5 overflow-hidden rounded-full border px-2.5 text-[9px] font-medium uppercase leading-none tracking-[0.08em] transition-all duration-200 ease-out focus:outline-none sm:h-10 sm:max-w-[190px] sm:gap-2 sm:px-3 sm:text-[11px] sm:font-semibold sm:tracking-[0.12em] ${
                       isActive
                         ? 'border-black bg-black text-white shadow-md shadow-black/10'
                         : 'border-stone-200 bg-stone-50 text-stone-600 hover:border-[#D4AF37]/45 hover:bg-[#D4AF37]/10 hover:text-black'
@@ -531,7 +534,7 @@ const ProductsPage = React.memo(function ProductsPage({
                   >
                     <span className="min-w-0 truncate whitespace-nowrap">{formatCategoryLabel(category)}</span>
                     {count !== null && (
-                      <span className={`flex h-4 min-w-4 shrink-0 items-center justify-center rounded-full px-1 text-[9px] font-bold tracking-normal transition-colors sm:h-5 sm:min-w-5 sm:px-1.5 sm:text-[10px] ${
+                      <span className={`products-category-count flex h-4 min-w-4 shrink-0 items-center justify-center rounded-full px-1 text-[9px] font-bold tracking-normal transition-colors sm:h-5 sm:min-w-5 sm:px-1.5 sm:text-[10px] ${
                         isActive ? 'bg-[#D4AF37] text-black' : 'bg-white text-stone-400 group-hover:bg-white group-hover:text-black'
                       }`}>
                         {count}
@@ -545,10 +548,14 @@ const ProductsPage = React.memo(function ProductsPage({
         </div>
 
         <div className="grid gap-6 lg:grid-cols-[230px_minmax(0,1fr)] xl:grid-cols-[250px_minmax(0,1fr)]">
-          <aside className="hidden lg:block">
-            <div className="sticky top-[calc(var(--app-header-height,7rem)+1rem)]">
-              <div className="overflow-hidden rounded-2xl border border-stone-200/80 bg-white shadow-sm shadow-stone-900/[0.04]">
-                <div className="border-b border-stone-100 bg-gradient-to-b from-white to-stone-50 px-4 py-4">
+          <aside className="hidden lg:block lg:self-start">
+            <div
+              className="sticky transition-[top] duration-300 ease-out"
+              style={{ top: 'calc(var(--app-header-height, 7rem) + 0.75rem)' }}
+            >
+              <div className="products-category-panel relative overflow-hidden rounded-2xl border border-stone-200/80 bg-white shadow-sm shadow-stone-900/[0.04]">
+                <div className="pointer-events-none absolute inset-x-0 top-0 h-[4px] bg-gradient-to-r from-[#0a261d] via-[#D4AF37] to-[#0a261d] opacity-95" />
+                <div className="products-category-header border-b border-stone-100 bg-gradient-to-b from-white to-stone-50 px-4 py-4">
                   <div className="flex items-center justify-between gap-3">
                     <div className="min-w-0">
                       <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#D4AF37]">Filtrele</span>
@@ -577,7 +584,7 @@ const ProductsPage = React.memo(function ProductsPage({
                       type="button"
                       onClick={() => handleCategoryChange(category)}
                       aria-pressed={isActive}
-                      className={`group mb-1.5 flex w-full min-w-0 items-center justify-between gap-3 rounded-xl border px-3 py-3 text-left text-[12px] font-semibold uppercase tracking-[0.12em] transition-all duration-200 focus:outline-none ${
+                      className={`products-category-option group mb-1.5 flex w-full min-w-0 items-center justify-between gap-3 rounded-xl border px-3 py-3 text-left text-[12px] font-semibold uppercase tracking-[0.12em] transition-all duration-200 focus:outline-none ${
                         isActive
                           ? 'border-black bg-black text-white shadow-md shadow-black/12'
                           : 'border-transparent text-stone-600 hover:border-[#D4AF37]/40 hover:bg-[#D4AF37]/10 hover:text-black'
@@ -586,7 +593,7 @@ const ProductsPage = React.memo(function ProductsPage({
                       <span className={`h-2 w-2 shrink-0 rounded-full transition-colors duration-200 ${isActive ? 'bg-[#D4AF37]' : 'bg-stone-200 group-hover:bg-[#D4AF37]'}`} />
                       <span className="min-w-0 flex-1 truncate">{formatCategoryLabel(category)}</span>
                       {count !== null && (
-                        <span className={`flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full px-2 text-[11px] font-bold tracking-normal transition-colors ${
+                        <span className={`products-category-count flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full px-2 text-[11px] font-bold tracking-normal transition-colors ${
                           isActive ? 'bg-[#D4AF37] text-black' : 'bg-stone-100 text-stone-400 group-hover:bg-white group-hover:text-black'
                         }`}>
                           {count}
@@ -619,7 +626,7 @@ const ProductsPage = React.memo(function ProductsPage({
             <button
               type="button"
               onClick={() => setIsSortMenuOpen((isOpen) => !isOpen)}
-              className="flex w-full items-center justify-between gap-2.5 rounded-xl border border-stone-200 bg-white px-4 py-3 text-left transition-colors hover:border-stone-300 hover:bg-stone-50 focus:outline-none sm:w-60"
+              className="flex w-full items-center justify-between gap-2 rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-left transition-colors hover:border-stone-300 hover:bg-stone-50 focus:outline-none sm:w-52"
               aria-haspopup="listbox"
               aria-expanded={isSortMenuOpen}
             >
@@ -694,7 +701,7 @@ const ProductsPage = React.memo(function ProductsPage({
           </div>
         )}
 
-        <div className={`grid grid-cols-2 items-stretch gap-3 gap-y-7 transition-opacity duration-150 ease-out sm:gap-6 sm:gap-y-10 md:grid-cols-3 md:gap-5 md:gap-y-9 xl:grid-cols-4 ${shouldSettleProductGrid ? 'opacity-90' : 'opacity-100'}`}>
+        <div className={`grid grid-cols-2 items-stretch gap-3 gap-y-5 transition-opacity duration-150 ease-out sm:gap-6 sm:gap-y-8 md:grid-cols-3 md:gap-5 md:gap-y-7 xl:grid-cols-4 ${shouldSettleProductGrid ? 'opacity-90' : 'opacity-100'}`}>
           {shouldShowInitialProductPlaceholders ? Array.from({ length: INITIAL_PRODUCT_PLACEHOLDER_COUNT }, (_, idx) => (
             <ProductCardPlaceholder key={`product-placeholder-${idx}`} />
           )) : products.map((product, idx) => (

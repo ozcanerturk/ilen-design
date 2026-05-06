@@ -66,7 +66,7 @@ const getHomepageSnapshotFreshness = () => {
 const writeHomepageOnlyMarkup = (markup: string) => {
   if (!markup) return '';
   const snapshotFreshness = getHomepageSnapshotFreshness();
-  return `<script>(function(){var path=window.location.pathname.replace(/\\/+$/, '') || '/';if(path!=='/')return;try{var cached=JSON.parse(localStorage.getItem('homepageSnapshot')||'null');var rawFresh=(cached&&(cached.updatedAt||cached.generatedAt))||0;var localFresh=typeof rawFresh==='string'?Date.parse(rawFresh):(typeof rawFresh==='number'?(rawFresh>1000000000000?rawFresh:rawFresh*1000):0);if(localFresh>${snapshotFreshness})return;}catch(e){}document.write(${escapeInlineScriptString(markup)});})();</script>`;
+  return `<script>(function(){var path=window.location.pathname.replace(/\\/+$/, '') || '/';if(path!=='/')return;try{var cached=JSON.parse(localStorage.getItem('homepageSnapshot')||'null');var rawFresh=(cached&&(cached.updatedAt||cached.generatedAt))||0;var localFresh=typeof rawFresh==='string'?Date.parse(rawFresh):(typeof rawFresh==='number'?(rawFresh>1000000000000?rawFresh:rawFresh*1000):0);if(localFresh>${snapshotFreshness})return;}catch(e){}var script=document.currentScript;if(!script)return;script.insertAdjacentHTML('beforebegin',${escapeInlineScriptString(markup)});script.remove();})();</script>`;
 };
 
 const getHomepageSnapshotJson = () => {
@@ -373,16 +373,16 @@ export default defineConfig(({ mode }) => {
               const normalizedId = id.replace(/\\/g, '/');
 
               if (
-                id.includes('firebase/firestore/lite') ||
-                id.includes('firebase-firestore-lite') ||
-                id.includes('@firebase/firestore/dist/lite') ||
-                id.includes('@firebase/firestore/dist/firestore/lite') ||
-                id.includes('\\firestore\\lite\\')
+                normalizedId.includes('firebase/firestore/lite') ||
+                normalizedId.includes('firebase-firestore-lite') ||
+                normalizedId.includes('@firebase/firestore/dist/lite') ||
+                normalizedId.includes('@firebase/firestore/dist/firestore/lite') ||
+                normalizedId.includes('/firestore/lite/')
               ) return 'firebase-firestore-lite';
-              if (id.includes('@firebase/firestore') || id.includes('firebase/firestore')) return 'firebase-firestore';
-              if (id.includes('@firebase/auth') || id.includes('firebase/auth')) return 'firebase-auth';
-              if (id.includes('@firebase/app-check') || id.includes('firebase/app-check')) return 'firebase-app-check';
-              if (id.includes('@firebase') || id.includes('firebase/app')) return 'firebase-core';
+              if (normalizedId.includes('@firebase/firestore') || normalizedId.includes('firebase/firestore')) return 'firebase-firestore';
+              if (normalizedId.includes('@firebase/auth') || normalizedId.includes('firebase/auth')) return 'firebase-auth';
+              if (normalizedId.includes('@firebase/app-check') || normalizedId.includes('firebase/app-check')) return 'firebase-app-check';
+              if (normalizedId.includes('@firebase') || normalizedId.includes('firebase/app')) return 'firebase-core';
               if (
                 normalizedId.includes('/node_modules/react/') ||
                 normalizedId.includes('/node_modules/react-dom/') ||

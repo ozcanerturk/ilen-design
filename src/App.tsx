@@ -11,6 +11,7 @@ import { useFavorites } from './hooks/useFavorites';
 import { useHeaderCategories } from './hooks/useHeaderCategories';
 import { useHeaderSearch } from './hooks/useHeaderSearch';
 import { useNavbarTheme } from './hooks/useNavbarTheme';
+import { writeLocalStorageIfChanged } from './utils/localStorage';
 
 const CookieConsent = React.lazy(() => import('./components/CookieConsent'));
 const CartSidebar = React.lazy(() => import('./components/cart/CartSidebar').then((module) => ({ default: module.CartSidebar })));
@@ -71,6 +72,15 @@ function AppScrollRestoration() {
 }
 
 const normalizePathname = (pathname: string) => pathname.replace(/\/+$/, '') || '/';
+const PUBLIC_DARK_THEME_STORAGE_KEY = 'homeDarkTheme';
+
+const readPublicDarkThemePreference = () => {
+  try {
+    return localStorage.getItem(PUBLIC_DARK_THEME_STORAGE_KEY) === 'true';
+  } catch {
+    return false;
+  }
+};
 
 const isAdminPath = (pathname: string) => {
   const normalizedPathname = normalizePathname(pathname);
@@ -79,9 +89,11 @@ const isAdminPath = (pathname: string) => {
 
 function AppShell() {
   const { pathname } = useLocation();
+  const isHomeRoute = normalizePathname(pathname) === '/';
   const isAdminRoute = isAdminPath(pathname);
   const disablePublicShellRemoteFetch = isAdminRoute;
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isPublicDarkTheme, setIsPublicDarkTheme] = useState(readPublicDarkThemePreference);
   const navCategories = useHeaderCategories(disablePublicShellRemoteFetch);
   const navbarTheme = useNavbarTheme(disablePublicShellRemoteFetch);
   const {
@@ -100,6 +112,11 @@ function AppShell() {
     activeSingleMarqueeDuration,
     activeSingleMarqueeMessage,
     handleSingleMarqueeEnd,
+    shouldUseSliderBanner,
+    activeSliderMessage,
+    shouldUseCountdownBanner,
+    activeCountdownText,
+    activeBannerStyle,
     shouldUseMarqueeBanner,
     marqueeBannerAnimationName,
     marqueeBannerDuration,
@@ -139,11 +156,26 @@ function AppShell() {
 
   const shouldRenderPublicPeripheralUi = !isAdminRoute && shouldLoadPeripheralUi;
   const shouldRenderCookieConsent = !isAdminRoute && shouldLoadCookieConsent;
+  const shouldUsePublicDarkTheme = !isAdminRoute && isPublicDarkTheme;
+
+  const togglePublicDarkTheme = React.useCallback(() => {
+    setIsPublicDarkTheme((currentValue) => {
+      const nextValue = !currentValue;
+
+      try {
+        writeLocalStorageIfChanged(PUBLIC_DARK_THEME_STORAGE_KEY, String(nextValue));
+      } catch {
+        // ignore
+      }
+
+      return nextValue;
+    });
+  }, []);
 
   return (
     <>
       <AppScrollRestoration />
-      <div className="flex flex-col min-h-screen bg-stone-50 font-sans text-stone-800 transition-colors duration-300">
+      <div className={`flex min-h-screen flex-col font-sans transition-colors duration-300 ${shouldUsePublicDarkTheme ? 'public-dark-theme bg-[#141414] text-white' : 'bg-stone-50 text-stone-800'}`}>
         {toastMessage && <FavoriteToast message={toastMessage} />}
 
         <AppHeader
@@ -157,6 +189,11 @@ function AppShell() {
           activeSingleMarqueeDuration={activeSingleMarqueeDuration}
           activeSingleMarqueeMessage={activeSingleMarqueeMessage}
           onSingleMarqueeEnd={handleSingleMarqueeEnd}
+          shouldUseSliderBanner={shouldUseSliderBanner}
+          activeSliderMessage={activeSliderMessage}
+          shouldUseCountdownBanner={shouldUseCountdownBanner}
+          activeCountdownText={activeCountdownText}
+          activeBannerStyle={activeBannerStyle}
           shouldUseMarqueeBanner={shouldUseMarqueeBanner}
           marqueeBannerAnimationName={marqueeBannerAnimationName}
           marqueeBannerDuration={marqueeBannerDuration}
@@ -180,6 +217,9 @@ function AppShell() {
           favorites={favorites}
           totalItems={totalItems}
           onOpenCart={() => setIsCartOpen(true)}
+          showThemeToggle={!isAdminRoute}
+          isDarkTheme={shouldUsePublicDarkTheme}
+          onToggleDarkTheme={togglePublicDarkTheme}
         />
 
         {isMobileMenuOpen && (
@@ -188,7 +228,7 @@ function AppShell() {
           </React.Suspense>
         )}
 
-        <div className="flex-1">
+        <div className="public-page-surface flex-1 transition-colors duration-300">
           <AppRoutes addToCart={handleAddToCart} favorites={favorites} toggleFavorite={toggleFavorite} />
         </div>
 

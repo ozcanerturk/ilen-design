@@ -28,8 +28,6 @@ export const useProductDetailData = (id?: string) => {
     let isMounted = true;
     let cancelSimilarLoad: (() => void) | undefined;
 
-    window.scrollTo(0, 0);
-
     if (!id) {
       setProduct(null);
       setSimilarProducts([]);

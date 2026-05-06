@@ -1,19 +1,22 @@
 export type BannerAnimationMode =
   | 'marquee'
-  | 'marqueeFast'
-  | 'marqueeSlow'
   | 'marqueeReverse'
   | 'marqueeSingle'
-  | 'marqueeSingleFast';
+  | 'marqueeSingleFast'
+  | 'slider'
+  | 'countdown';
 
 export type TopBannerMessage = {
   text: string;
   position?: 'left' | 'center' | 'right';
   animationMode?: BannerAnimationMode;
   animationSpeed?: number;
+  backgroundColor?: string;
+  textColor?: string;
+  fontSize?: number;
+  countdownEndsAt?: string;
   isSticky?: boolean;
   order?: number;
 };
 
 export type NavbarTheme = 'light' | 'dark' | 'footer';
-

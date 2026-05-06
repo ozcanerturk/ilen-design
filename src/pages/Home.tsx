@@ -165,81 +165,83 @@ const Home = React.memo(function Home({ addToCart, favorites, toggleFavorite }: 
         structuredData={structuredData}
       />
 
-      <div className="pt-[calc(var(--app-header-height,112px)+1px)]">
-        <StoriesSection reserveHeaderSpace={false} onStoriesLoaded={ignoreStoriesLoaded} />
+      <div className="home-page-surface transition-colors duration-300">
+        <div className="pt-[calc(var(--app-header-height,112px)+1px)]">
+          <StoriesSection reserveHeaderSpace={false} onStoriesLoaded={ignoreStoriesLoaded} />
 
-        <PromoPostersSection hasStories />
+          <PromoPostersSection hasStories />
 
-        {shouldLoadHeroBanners ? (
-          <React.Suspense fallback={<DeferredHeroBannersFallback hasStories />}>
-            <HeroBannersSection hasStories />
-          </React.Suspense>
-        ) : (
-          <DeferredHeroBannersFallback hasStories />
-        )}
-      </div>
+          {shouldLoadHeroBanners ? (
+            <React.Suspense fallback={<DeferredHeroBannersFallback hasStories />}>
+              <HeroBannersSection hasStories />
+            </React.Suspense>
+          ) : (
+            <DeferredHeroBannersFallback hasStories />
+          )}
+        </div>
 
-      {shouldLoadDeals ? (
-        <React.Suspense fallback={<DeferredHomeSectionFallback heightClass="min-h-[520px]" />}>
-          <DealsSection
-            products={dealsProducts}
-            isLoading={isHomeProductsLoading}
-            addToCart={addToCart}
-            favorites={favorites}
-            toggleFavorite={toggleFavorite}
-            eagerImagesCount={shouldPrioritizeDealImages ? 4 : 0}
-          />
-        </React.Suspense>
-      ) : (
-        <DeferredHomeSectionFallback heightClass="min-h-[520px]" />
-      )}
-
-      <div ref={bestSellersGateRef}>
-        {canLoadBestSellers ? (
-          <React.Suspense fallback={<DeferredHomeSectionFallback />}>
-            <BestSellersSection
-              products={bestSellerProducts}
+        {shouldLoadDeals ? (
+          <React.Suspense fallback={<DeferredHomeSectionFallback heightClass="min-h-[520px]" />}>
+            <DealsSection
+              products={dealsProducts}
               isLoading={isHomeProductsLoading}
               addToCart={addToCart}
               favorites={favorites}
               toggleFavorite={toggleFavorite}
+              eagerImagesCount={shouldPrioritizeDealImages ? 4 : 0}
             />
           </React.Suspense>
         ) : (
-          <DeferredHomeSectionFallback />
+          <DeferredHomeSectionFallback heightClass="min-h-[520px]" />
         )}
-      </div>
 
-      <div ref={newArrivalsGateRef}>
-        {canLoadNewArrivals ? (
-          <React.Suspense fallback={<DeferredHomeSectionFallback />}>
-            <NewArrivalsSection
-              products={newArrivalProducts}
-              isLoading={isHomeProductsLoading}
-              addToCart={addToCart}
-              favorites={favorites}
-              toggleFavorite={toggleFavorite}
-            />
-          </React.Suspense>
-        ) : (
-          <DeferredHomeSectionFallback />
-        )}
-      </div>
+        <div ref={bestSellersGateRef}>
+          {canLoadBestSellers ? (
+            <React.Suspense fallback={<DeferredHomeSectionFallback />}>
+              <BestSellersSection
+                products={bestSellerProducts}
+                isLoading={isHomeProductsLoading}
+                addToCart={addToCart}
+                favorites={favorites}
+                toggleFavorite={toggleFavorite}
+              />
+            </React.Suspense>
+          ) : (
+            <DeferredHomeSectionFallback />
+          )}
+        </div>
 
-      <div ref={testimonialsGateRef}>
-        {shouldLoadTestimonials && (
-          <React.Suspense fallback={null}>
-            <TestimonialsSection />
-          </React.Suspense>
-        )}
-      </div>
+        <div ref={newArrivalsGateRef}>
+          {canLoadNewArrivals ? (
+            <React.Suspense fallback={<DeferredHomeSectionFallback />}>
+              <NewArrivalsSection
+                products={newArrivalProducts}
+                isLoading={isHomeProductsLoading}
+                addToCart={addToCart}
+                favorites={favorites}
+                toggleFavorite={toggleFavorite}
+              />
+            </React.Suspense>
+          ) : (
+            <DeferredHomeSectionFallback />
+          )}
+        </div>
 
-      <div ref={faqsGateRef}>
-        {shouldLoadFaqs && (
-          <React.Suspense fallback={null}>
-            <FaqsSection />
-          </React.Suspense>
-        )}
+        <div ref={testimonialsGateRef}>
+          {shouldLoadTestimonials && (
+            <React.Suspense fallback={null}>
+              <TestimonialsSection />
+            </React.Suspense>
+          )}
+        </div>
+
+        <div ref={faqsGateRef}>
+          {shouldLoadFaqs && (
+            <React.Suspense fallback={null}>
+              <FaqsSection />
+            </React.Suspense>
+          )}
+        </div>
       </div>
     </>
   );

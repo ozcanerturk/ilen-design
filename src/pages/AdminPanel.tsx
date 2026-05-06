@@ -162,6 +162,7 @@ function AdminPanelContent() {
   const { user, loading, isAdmin } = useAuth();
   const [isRefreshingSnapshot, setIsRefreshingSnapshot] = useState(false);
   const [isPublishingSeo, setIsPublishingSeo] = useState(false);
+  const [isSigningOut, setIsSigningOut] = useState(false);
   const [snapshotMessage, setSnapshotMessage] = useState('');
   const [seoDeployMessage, setSeoDeployMessage] = useState('');
 
@@ -204,6 +205,19 @@ function AdminPanelContent() {
       await signInWithPopup(auth, provider);
     } catch (err) {
       setErrorMsg(`Giriş başarısız: ${getSettledErrorMessage(err)}`);
+    }
+  };
+
+  const handleSignOut = async () => {
+    setIsSigningOut(true);
+    setErrorMsg('');
+
+    try {
+      await signOut(auth);
+    } catch (err) {
+      setErrorMsg(`Çıkış yapılamadı: ${getSettledErrorMessage(err)}`);
+    } finally {
+      setIsSigningOut(false);
     }
   };
 
@@ -338,8 +352,10 @@ function AdminPanelContent() {
             <strong>{user.email}</strong> adresi yönetici olarak tanımlı değil.
           </p>
           <button
-            onClick={() => signOut(auth)}
-            className="w-full py-3 bg-red-600 text-white font-bold rounded hover:bg-red-700 transition-colors"
+            type="button"
+            onClick={handleSignOut}
+            disabled={isSigningOut}
+            className="w-full py-3 bg-red-600 text-white font-bold rounded hover:bg-red-700 transition-colors disabled:cursor-not-allowed disabled:opacity-60"
           >
             Çıkış Yap
           </button>
@@ -387,8 +403,10 @@ function AdminPanelContent() {
             </div>
             <span className="text-sm font-medium text-stone-700 truncate max-w-[150px]">{user.email}</span>
             <button
-              onClick={() => signOut(auth)}
-              className="ml-2 text-stone-400 hover:text-red-600 transition-colors p-1"
+              type="button"
+              onClick={handleSignOut}
+              disabled={isSigningOut}
+              className="ml-2 text-stone-400 hover:text-red-600 transition-colors p-1 disabled:cursor-not-allowed disabled:opacity-50"
               title="Çıkış Yap"
             >
               <LogOut className="w-5 h-5" />

@@ -80,6 +80,11 @@ export const useNavbarTheme = (disableRemoteFetch = false) => {
 
           setNavbarTheme(theme);
           writeLocalStorageIfChanged('navbarTheme', theme);
+        })
+        .catch((error) => {
+          if (import.meta.env.DEV) {
+            console.warn('Navbar tema ayarı yüklenemedi:', error);
+          }
         });
     }, NAVBAR_THEME_REFRESH_DELAY_MS);
 

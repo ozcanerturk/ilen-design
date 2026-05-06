@@ -357,20 +357,6 @@ const clearHomepageHeroPreloads = () => {
   document.querySelectorAll<HTMLLinkElement>('link[data-hero-preload]').forEach((link) => link.remove());
 };
 
-export const preloadHomepageHeroImage = (snapshot: HomepageSnapshot | null | undefined) => {
-  if (!isHomepagePath()) {
-    clearHomepageHeroPreloads();
-    return;
-  }
-
-  const heroBanners = snapshot?.heroBanners || [];
-  const mobileBanner = heroBanners.find(isMobileOnlyHeroBanner) || heroBanners.find((heroBanner) => !isMobileOnlyHeroBanner(heroBanner));
-  const desktopBanner = heroBanners.find((heroBanner) => !isMobileOnlyHeroBanner(heroBanner));
-
-  preloadHomepageHeroBannerImage(mobileBanner, 'hero-mobile', HERO_MOBILE_MEDIA);
-  preloadHomepageHeroBannerImage(desktopBanner, 'hero-desktop', HERO_DESKTOP_MEDIA);
-};
-
 export const preloadHomepageHeroImages = (snapshot: HomepageSnapshot | null | undefined) => {
   if (!isHomepagePath()) {
     clearHomepageHeroPreloads();
@@ -384,6 +370,8 @@ export const preloadHomepageHeroImages = (snapshot: HomepageSnapshot | null | un
   preloadHomepageHeroBannerImage(mobileBanner, 'hero-mobile', HERO_MOBILE_MEDIA);
   preloadHomepageHeroBannerImage(desktopBanner, 'hero-desktop', HERO_DESKTOP_MEDIA);
 };
+
+export const preloadHomepageHeroImage = preloadHomepageHeroImages;
 
 export const preloadHomepageHeroBannerImage = (
   banner: NonNullable<HomepageSnapshot['heroBanners']>[number] | null | undefined,
