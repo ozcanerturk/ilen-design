@@ -89,7 +89,6 @@ const isAdminPath = (pathname: string) => {
 
 function AppShell() {
   const { pathname } = useLocation();
-  const isHomeRoute = normalizePathname(pathname) === '/';
   const isAdminRoute = isAdminPath(pathname);
   const disablePublicShellRemoteFetch = isAdminRoute;
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);

@@ -5,6 +5,9 @@ import { Plus, Trash2, Image as ImageIcon, X, ChevronDown, ChevronUp, BriefcaseB
 import { uploadResponsiveImageToCloudflareR2, uploadToCloudflareR2 } from '../../utils/imageUpload';
 import { BANNER_VARIANTS, type ResponsiveImageVariant } from '../../utils/imageVariants';
 import { extractYoutubeId } from '../../utils/youtube';
+import { useObjectUrl, useObjectUrls } from '../../hooks/useObjectUrls';
+import { invalidatePublicPortfolioCache } from '../../services/publicContentQueries';
+import { showAdminToast } from '../ui/AdminToast';
 
 interface PortfolioImage {
   id: string;
@@ -25,40 +28,6 @@ interface AdminPortfolioProps {
   openSections: { [key: string]: boolean };
   toggleSection: (section: string) => void;
 }
-
-const useObjectUrl = (file: File | null) => {
-  const [url, setUrl] = useState('');
-
-  useEffect(() => {
-    if (!file) {
-      setUrl('');
-      return;
-    }
-
-    const objectUrl = URL.createObjectURL(file);
-    setUrl(objectUrl);
-    return () => URL.revokeObjectURL(objectUrl);
-  }, [file]);
-
-  return url;
-};
-
-const useObjectUrls = (files: File[]) => {
-  const [urls, setUrls] = useState<string[]>([]);
-
-  useEffect(() => {
-    if (files.length === 0) {
-      setUrls([]);
-      return;
-    }
-
-    const objectUrls = files.map(file => URL.createObjectURL(file));
-    setUrls(objectUrls);
-    return () => objectUrls.forEach(url => URL.revokeObjectURL(url));
-  }, [files]);
-
-  return urls;
-};
 
 const getAdminPortfolioAspectClass = (index: number) => {
   const variants = ['aspect-[4/5]', 'aspect-[3/4]', 'aspect-[1/1]', 'aspect-[4/6]', 'aspect-[5/6]'];
@@ -102,7 +71,8 @@ export default function AdminPortfolio({
         batch.set(doc(db, 'portfolio', item.id), { order: index }, { merge: true });
       });
       await batch.commit();
-    } catch (err: any) { alert('Sıralama güncellenemedi: ' + err.message); }
+      invalidatePublicPortfolioCache();
+    } catch (err: any) { showAdminToast('Sıralama güncellenemedi: ' + err.message); }
   };
   const [portfolioImages, setPortfolioImages] = useState<PortfolioImage[]>([]);
   const [editingPortfolioId, setEditingPortfolioId] = useState<string | null>(null);
@@ -198,10 +168,11 @@ export default function AdminPortfolio({
       setEditingPortfolioId(null);
       setPortfolioImageFile(null);
       setPortfolioGalleryFiles([]);
+      invalidatePublicPortfolioCache();
       await loadPortfolio();
-      alert("Çalışma başarıyla kaydedildi!");
+      showAdminToast("Çalışma başarıyla kaydedildi!");
     } catch (err: any) {
-      alert("Kaydedilemedi: " + err.message);
+      showAdminToast("Kaydedilemedi: " + err.message);
     } finally {
       setPortfolioUploading(false);
     }
@@ -211,9 +182,10 @@ export default function AdminPortfolio({
     if (confirm("Bu çalışmayı silmek istediğinize emin misiniz?")) {
       try {
         await deleteDoc(doc(db, 'portfolio', id));
+        invalidatePublicPortfolioCache();
         loadPortfolio();
       } catch (err: any) {
-        alert("Silinemedi: " + err.message);
+        showAdminToast("Silinemedi: " + err.message);
       }
     }
   };
@@ -239,9 +211,10 @@ export default function AdminPortfolio({
         }
       });
       if (writeCount > 0) await batch.commit();
+      invalidatePublicPortfolioCache();
     } catch (err: any) {
       setPortfolioImages(previousImages);
-      alert('Sıralama güncellenemedi: ' + err.message);
+      showAdminToast('Sıralama güncellenemedi: ' + err.message);
     }
   };
 

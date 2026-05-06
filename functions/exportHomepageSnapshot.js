@@ -6,7 +6,9 @@ const { staticSitemapRoutes } = require('../scripts/seoRoutes.cjs');
 
 const SNAPSHOT_PRODUCT_LIMIT = 8;
 const SNAPSHOT_HERO_LIMIT = 8;
+const SNAPSHOT_POSTER_LIMIT = 6;
 const SNAPSHOT_STORY_LIMIT = 12;
+const SNAPSHOT_PUBLIC_CONTENT_LIMIT = 20;
 const outputPath = path.resolve(__dirname, '../public/homepage-snapshot.json');
 const sitemapOutputPath = path.resolve(__dirname, '../public/sitemap.xml');
 const robotsOutputPath = path.resolve(__dirname, '../public/robots.txt');
@@ -396,6 +398,13 @@ const compactHeroBanner = (banner) => {
   return stripUndefined(compact);
 };
 
+const compactPromoPoster = (poster) => {
+  const compact = { ...poster };
+  delete compact.createdAt;
+  delete compact.updatedAt;
+  return stripUndefined(compact);
+};
+
 const compactStory = (story) => stripUndefined({
   id: story.id,
   title: story.title || '',
@@ -410,6 +419,22 @@ const compactStory = (story) => stripUndefined({
         .filter((item) => item.url)
     : [],
   order: typeof story.order === 'number' ? story.order : 9999,
+});
+
+const compactFaq = (faq) => stripUndefined({
+  id: faq.id,
+  question: faq.question || '',
+  answer: faq.answer || '',
+  order: typeof faq.order === 'number' ? faq.order : 9999,
+});
+
+const compactTestimonial = (testimonial) => stripUndefined({
+  id: testimonial.id,
+  name: testimonial.name || '',
+  role: testimonial.role || '',
+  comment: testimonial.comment || '',
+  rating: typeof testimonial.rating === 'number' ? testimonial.rating : 5,
+  order: typeof testimonial.order === 'number' ? testimonial.order : 9999,
 });
 
 const buildProductSnapshot = (products) => {
@@ -552,11 +577,22 @@ const readActiveProductsWithRest = async () => {
 };
 
 const readSnapshotWithAdmin = async () => {
-  const [heroSnapshot, productsSnapshot, storiesSnapshot, categoriesSnapshot] = await Promise.all([
+  const [
+    heroSnapshot,
+    productsSnapshot,
+    storiesSnapshot,
+    categoriesSnapshot,
+    promoPostersSnapshot,
+    faqsSnapshot,
+    testimonialsSnapshot,
+  ] = await Promise.all([
     db.collection('heroBanners').get(),
     db.collection('products').get(),
     db.collection('stories').get(),
     db.collection('categories').get(),
+    db.collection('promoPosters').get(),
+    db.collection('faqs').get(),
+    db.collection('testimonials').get(),
   ]);
 
   return {
@@ -564,6 +600,9 @@ const readSnapshotWithAdmin = async () => {
     products: productsSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() })),
     stories: storiesSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() })),
     categories: categoriesSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() })),
+    promoPosters: promoPostersSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() })),
+    faqs: faqsSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() })),
+    testimonials: testimonialsSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() })),
     canWriteFirestoreSnapshot: true,
   };
 };
@@ -573,6 +612,9 @@ const readSnapshotWithRest = async () => ({
   products: await readActiveProductsWithRest(),
   stories: await readCollectionWithRest('stories'),
   categories: await readCollectionWithRest('categories'),
+  promoPosters: await readCollectionWithRest('promoPosters'),
+  faqs: await readCollectionWithRest('faqs'),
+  testimonials: await readCollectionWithRest('testimonials'),
   canWriteFirestoreSnapshot: false,
 });
 
@@ -600,11 +642,29 @@ async function main() {
   const productSnapshot = buildProductSnapshot(source.products);
   const productCategories = buildCategorySnapshot(source.categories, source.products);
   const homeProducts = preserveLocalProductAssets(productSnapshot.homeProducts, existingSnapshot);
+  const promoPosters = sortByOrder(source.promoPosters || [])
+    .filter((poster) => poster?.isActive !== false)
+    .slice(0, SNAPSHOT_POSTER_LIMIT)
+    .map(compactPromoPoster);
+  const faqs = sortByOrder(source.faqs || [])
+    .filter((faq) => faq?.question && faq?.answer)
+    .slice(0, SNAPSHOT_PUBLIC_CONTENT_LIMIT)
+    .map(compactFaq);
+  const testimonials = sortByOrder(source.testimonials || [])
+    .filter((testimonial) => testimonial?.name && testimonial?.comment)
+    .slice(0, SNAPSHOT_PUBLIC_CONTENT_LIMIT)
+    .map(compactTestimonial);
   const snapshot = {
     version: 1,
     generatedAt: new Date().toISOString(),
     heroBanners,
+    promoPosters,
     stories,
+    storiesKnown: true,
+    faqs,
+    faqsKnown: true,
+    testimonials,
+    testimonialsKnown: true,
     productCategories,
     allProducts: productSnapshot.allProducts,
     homeProducts,
@@ -617,7 +677,13 @@ async function main() {
     await db.collection('settings').doc('homepageSnapshot').set({
       version: 1,
       heroBanners: snapshot.heroBanners,
+      promoPosters: snapshot.promoPosters,
       stories: snapshot.stories,
+      storiesKnown: snapshot.storiesKnown,
+      faqs: snapshot.faqs,
+      faqsKnown: snapshot.faqsKnown,
+      testimonials: snapshot.testimonials,
+      testimonialsKnown: snapshot.testimonialsKnown,
       productCategories: snapshot.productCategories,
       allProducts: FieldValue.delete(),
       homeProducts: snapshot.homeProducts,

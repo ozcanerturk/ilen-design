@@ -13,13 +13,52 @@ interface FavoritesProps {
   toggleFavorite: (id: string) => void;
 }
 
+const getUniqueFavoriteIds = (favorites: string[]) =>
+  Array.from(new Set(favorites.filter(Boolean)));
+
 export default function FavoritesPage({ addToCart, favorites, toggleFavorite }: FavoritesProps) {
   const [products, setProducts] = React.useState<Product[]>([]);
   const [isLoading, setIsLoading] = React.useState(false);
+  const productsByIdRef = React.useRef(new Map<string, Product>());
+  const unavailableFavoriteIdsRef = React.useRef(new Set<string>());
+  const fetchRequestRef = React.useRef(0);
 
   React.useEffect(() => {
-    if (favorites.length === 0) {
+    const favoriteIds = getUniqueFavoriteIds(favorites);
+    const favoriteIdSet = new Set(favoriteIds);
+    const requestId = fetchRequestRef.current + 1;
+    fetchRequestRef.current = requestId;
+
+    productsByIdRef.current.forEach((_, id) => {
+      if (!favoriteIdSet.has(id)) {
+        productsByIdRef.current.delete(id);
+      }
+    });
+    unavailableFavoriteIdsRef.current.forEach((id) => {
+      if (!favoriteIdSet.has(id)) {
+        unavailableFavoriteIdsRef.current.delete(id);
+      }
+    });
+
+    if (favoriteIds.length === 0) {
+      productsByIdRef.current.clear();
+      unavailableFavoriteIdsRef.current.clear();
       setProducts([]);
+      setIsLoading(false);
+      return;
+    }
+
+    setProducts(
+      favoriteIds
+        .map((id) => productsByIdRef.current.get(id))
+        .filter((product): product is Product => product !== undefined)
+    );
+
+    const missingIds = favoriteIds.filter(
+      (id) => !productsByIdRef.current.has(id) && !unavailableFavoriteIdsRef.current.has(id)
+    );
+
+    if (missingIds.length === 0) {
       setIsLoading(false);
       return;
     }
@@ -28,15 +67,31 @@ export default function FavoritesPage({ addToCart, favorites, toggleFavorite }: 
     setIsLoading(true);
 
     const cancelFetch = runAfterPageSettled(() => {
-      fetchActiveProductsByIds(favorites)
+      fetchActiveProductsByIds(missingIds)
         .then((items) => {
-          if (isMounted) setProducts(items);
+          if (!isMounted || fetchRequestRef.current !== requestId) return;
+
+          const fetchedIds = new Set(items.map((item) => item.id));
+          items.forEach((item) => {
+            productsByIdRef.current.set(item.id, item);
+          });
+          missingIds.forEach((id) => {
+            if (!fetchedIds.has(id)) {
+              unavailableFavoriteIdsRef.current.add(id);
+            }
+          });
+
+          setProducts(
+            favoriteIds
+              .map((id) => productsByIdRef.current.get(id))
+              .filter((product): product is Product => product !== undefined)
+          );
         })
         .catch((err) => {
           console.error('Favori ürünler çekilirken hata:', err);
         })
         .finally(() => {
-          if (isMounted) setIsLoading(false);
+          if (isMounted && fetchRequestRef.current === requestId) setIsLoading(false);
         });
     });
 
@@ -66,7 +121,7 @@ export default function FavoritesPage({ addToCart, favorites, toggleFavorite }: 
           <div className="h-px w-24 bg-[#D4AF37] mb-8"></div>
         </div>
 
-        {isLoading ? (
+        {isLoading && products.length === 0 ? (
           <div
             className="flex flex-col items-center justify-center py-20 bg-white rounded-[3rem] border border-stone-100 shadow-sm px-6 text-center"
           >

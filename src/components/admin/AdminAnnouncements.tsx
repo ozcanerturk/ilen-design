@@ -3,6 +3,7 @@ import { db } from '../../services/firebaseDb';
 import { collection, getDocs, deleteDoc, doc, setDoc, addDoc, writeBatch } from 'firebase/firestore';
 import { Plus, Trash2, Edit2, Pencil, X, CheckCircle, ChevronDown, ChevronUp, Pin } from 'lucide-react';
 import { removeLocalStorageIfPresent, writeJsonLocalStorageIfChanged, writeLocalStorageIfChanged } from '../../utils/localStorage';
+import { showAdminToast } from '../ui/AdminToast';
 
 interface Banner {
   id: string;
@@ -147,7 +148,7 @@ export default function AdminAnnouncements({
         batch.set(doc(db, 'banners', banner.id), { order: index }, { merge: true });
       });
       await batch.commit();
-    } catch (err: unknown) { alert('Sıralama güncellenemedi: ' + getErrorMessage(err)); }
+    } catch (err: unknown) { showAdminToast('Sıralama güncellenemedi: ' + getErrorMessage(err)); }
   };
   const [banners, setBanners] = useState<Banner[]>([]);
   const [newBannerText, setNewBannerText] = useState('');
@@ -203,7 +204,7 @@ export default function AdminAnnouncements({
       setNewBannerSticky(false);
       setNewBannerCountdownEndsAt('');
       await loadBanners();
-    } catch (e: unknown) { alert('Eklenemedi: ' + getErrorMessage(e)); }
+    } catch (e: unknown) { showAdminToast('Eklenemedi: ' + getErrorMessage(e)); }
   };
 
   const handleAnimationModeChange = async (mode: NonNullable<Banner['animationMode']>) => {
@@ -219,7 +220,7 @@ export default function AdminAnnouncements({
       setBanners(updatedBanners);
       syncPublicBannerPreview(updatedBanners);
     } catch (err: unknown) {
-      alert('Hareket modu güncellenemedi: ' + getErrorMessage(err));
+      showAdminToast('Hareket modu güncellenemedi: ' + getErrorMessage(err));
       loadBanners();
     }
   };
@@ -238,7 +239,7 @@ export default function AdminAnnouncements({
       setBanners(updatedBanners);
       syncPublicBannerPreview(updatedBanners);
     } catch (err: unknown) {
-      alert('Hareket hızı güncellenemedi: ' + getErrorMessage(err));
+      showAdminToast('Hareket hızı güncellenemedi: ' + getErrorMessage(err));
       loadBanners();
     }
   };
@@ -264,7 +265,7 @@ export default function AdminAnnouncements({
       setBanners(updatedBanners);
       syncPublicBannerPreview(updatedBanners);
     } catch (err: unknown) {
-      alert('Duyuru tasarımı güncellenemedi: ' + getErrorMessage(err));
+      showAdminToast('Duyuru tasarımı güncellenemedi: ' + getErrorMessage(err));
       loadBanners();
     }
   };
@@ -279,7 +280,7 @@ export default function AdminAnnouncements({
       );
       setBanners(updatedBanners);
       syncPublicBannerPreview(updatedBanners);
-    } catch (err: unknown) { alert('Güncellenemedi: ' + getErrorMessage(err)); }
+    } catch (err: unknown) { showAdminToast('Güncellenemedi: ' + getErrorMessage(err)); }
   };
 
   const handleBannerPatch = async (id: string, patch: Partial<Banner>) => {
@@ -291,7 +292,7 @@ export default function AdminAnnouncements({
       setBanners(updatedBanners);
       syncPublicBannerPreview(updatedBanners);
     } catch (err: unknown) {
-      alert('Duyuru güncellenemedi: ' + getErrorMessage(err));
+      showAdminToast('Duyuru güncellenemedi: ' + getErrorMessage(err));
     }
   };
 
@@ -635,7 +636,7 @@ export default function AdminAnnouncements({
                               .map((banner, nextIndex) => ({ ...banner, order: nextIndex }));
                             setBanners(updatedBanners);
                             syncPublicBannerPreview(updatedBanners);
-                          } catch (e: unknown) { alert('Silinemedi: ' + getErrorMessage(e)); }
+                          } catch (e: unknown) { showAdminToast('Silinemedi: ' + getErrorMessage(e)); }
                         }
                       }}
                       className="text-stone-300 hover:text-red-500 p-1.5 rounded-lg hover:bg-red-50 transition-colors"

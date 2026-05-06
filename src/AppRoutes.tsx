@@ -14,6 +14,7 @@ const Faqs = React.lazy(() => import('./pages/Faqs'));
 const AdminPanel = React.lazy(() => import('./pages/AdminPanel'));
 const FavoritesPage = React.lazy(() => import('./pages/Favorites'));
 const CookiePolicy = React.lazy(() => import('./pages/CookiePolicy'));
+const TermsOfUse = React.lazy(() => import('./pages/TermsOfUse'));
 
 type AppRoutesProps = {
   addToCart: AddToCart;
@@ -53,6 +54,7 @@ export function AppRoutes({ addToCart, favorites, toggleFavorite }: AppRoutesPro
         <Route path="/iletisim" element={<Contact />} />
         <Route path="/favoriler" element={<FavoritesPage addToCart={addToCart} favorites={favorites} toggleFavorite={toggleFavorite} />} />
         <Route path="/admin" element={<AdminPanel />} />
+        <Route path="/kullanim-sartlari" element={<TermsOfUse />} />
         <Route path="/cerez-politikasi" element={<CookiePolicy />} />
         <Route path="*" element={<NotFound />} />
       </Routes>

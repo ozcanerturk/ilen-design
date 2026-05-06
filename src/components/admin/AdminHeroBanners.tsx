@@ -31,7 +31,9 @@ import {
   type HomepageHeroLayout,
   type HomepageHeroSliderSettings,
 } from '../../services/homepageSnapshot';
+import { showAdminToast } from '../ui/AdminToast';
 import { extractYoutubeId } from '../../utils/youtube';
+import { useObjectUrl, useObjectUrls } from '../../hooks/useObjectUrls';
 
 type HeroBannerType = 'image' | 'video' | 'text';
 type HeroBannerTextAlign = 'left' | 'center' | 'right';
@@ -389,40 +391,6 @@ const isPermissionError = (err: unknown) => {
   return message.includes('insufficient permissions') || message.includes('permission-denied');
 };
 
-const useObjectUrl = (file: File | null) => {
-  const [url, setUrl] = useState('');
-
-  useEffect(() => {
-    if (!file) {
-      setUrl('');
-      return;
-    }
-
-    const objectUrl = URL.createObjectURL(file);
-    setUrl(objectUrl);
-    return () => URL.revokeObjectURL(objectUrl);
-  }, [file]);
-
-  return url;
-};
-
-const useObjectUrls = (files: File[]) => {
-  const [urls, setUrls] = useState<string[]>([]);
-
-  useEffect(() => {
-    if (files.length === 0) {
-      setUrls([]);
-      return;
-    }
-
-    const objectUrls = files.map(file => URL.createObjectURL(file));
-    setUrls(objectUrls);
-    return () => objectUrls.forEach(url => URL.revokeObjectURL(url));
-  }, [files]);
-
-  return urls;
-};
-
 export default function AdminHeroBanners({ openSections, toggleSection }: AdminHeroBannersProps) {
   const [draggedHeroIdx, setDraggedHeroIdx] = useState<number | null>(null);
   const [heroBanners, setHeroBanners] = useState<HeroBanner[]>([]);
@@ -646,7 +614,7 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
       await saveHeroBannerOrder(updated);
     } catch (err: any) {
       setHeroBanners(heroBanners);
-      alert('Sıralama güncellenemedi: ' + err.message);
+      showAdminToast('Sıralama güncellenemedi: ' + err.message);
     }
   }, [draggedHeroIdx, heroBanners, saveHeroBannerOrder, visibleAdminHeroBanners]);
 
@@ -688,7 +656,7 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
       await saveHeroBannerOrder(updated);
     } catch (err: any) {
       setHeroBanners(heroBanners);
-      alert('Sıralama güncellenemedi: ' + err.message);
+      showAdminToast('Sıralama güncellenemedi: ' + err.message);
     }
   }, [heroBanners, saveHeroBannerOrder, visibleAdminHeroBanners]);
 
@@ -700,7 +668,7 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
       await safeWriteHomepageHeroSnapshot(heroBanners, nextLayout, heroSliderSettings);
     } catch (err: any) {
       setHeroLayout(previousLayout);
-      alert('Hero görünümü kaydedilemedi: ' + err.message);
+      showAdminToast('Hero görünümü kaydedilemedi: ' + err.message);
     }
   }, [heroBanners, heroLayout, heroSliderSettings, safeWriteHomepageHeroSnapshot]);
 
@@ -715,7 +683,7 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
       await safeWriteHomepageHeroSnapshot(heroBanners, heroLayout, nextSettings);
     } catch (err: any) {
       setHeroSliderSettings(previousSettings);
-      alert('Slider ayarları kaydedilemedi: ' + err.message);
+      showAdminToast('Slider ayarları kaydedilemedi: ' + err.message);
     }
   }, [heroBanners, heroLayout, heroSliderSettings, safeWriteHomepageHeroSnapshot]);
 
@@ -736,7 +704,7 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
       await safeWriteHomepageHeroSnapshot(nextHeroBanners, heroLayout, heroSliderSettings);
       setDeletingBannerId(null);
     } catch (e: any) {
-      alert('Hata: ' + e.message);
+      showAdminToast('Hata: ' + e.message);
     }
   }, [deletingBannerId, heroBanners, heroLayout, heroSliderSettings, safeWriteHomepageHeroSnapshot]);
 
@@ -805,7 +773,7 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
       isSavingMobileOnly
     );
     if (!isSavingMobileOnly && totalWidth > 100) {
-      alert(`Hata: Banner genişlikleri toplamı %100'ü geçiyor (şu an: %${totalWidth})`);
+      showAdminToast(`Hata: Banner genişlikleri toplamı %100'ü geçiyor (şu an: %${totalWidth})`);
       return;
     }
     setBannerUploading(true);
@@ -878,7 +846,7 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
       const latestHeroBanners = await loadHeroBanners();
       await safeWriteHomepageHeroSnapshot(latestHeroBanners, heroLayout, heroSliderSettings);
     } catch (err: any) {
-      alert('Kaydedilemedi: ' + err.message);
+      showAdminToast('Kaydedilemedi: ' + err.message);
     } finally {
       setBannerUploading(false);
     }

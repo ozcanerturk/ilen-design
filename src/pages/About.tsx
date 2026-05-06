@@ -1,12 +1,20 @@
 import React from 'react';
 import Seo from '../components/Seo';
-import { buildWebPageSchema, canonicalUrl } from '../utils/seo';
+import { buildAboutPageSchema, canonicalUrl } from '../utils/seo';
+
+const ABOUT_IMAGE_URL = 'https://image-uploader.ilendesignn.workers.dev/bbb42237-d6c2-47b1-ba8b-d04ca7b4a174-whatsapp-image-2026-04-30-at-19-18-12-800w.webp';
+const ABOUT_IMAGE_SRCSET = [
+  'https://image-uploader.ilendesignn.workers.dev/69c90030-037f-4738-a004-5bc5453f9bc4-whatsapp-image-2026-04-30-at-19-18-12-400w.webp 400w',
+  'https://image-uploader.ilendesignn.workers.dev/bbb42237-d6c2-47b1-ba8b-d04ca7b4a174-whatsapp-image-2026-04-30-at-19-18-12-800w.webp 800w',
+  'https://image-uploader.ilendesignn.workers.dev/d9281616-b0d2-40aa-893a-bf3d430bb3e7-whatsapp-image-2026-04-30-at-19-18-12.webp 1200w',
+].join(', ');
+const ABOUT_IMAGE_SIZES = '(min-width: 1024px) 50vw, 100vw';
 
 export default function About() {
   const seoDescription = 'ilen Design, el işçiliği ahşap saksı, bahçe çiti ve dış mekan tasarımlarında doğal malzeme, dayanıklılık ve özel ölçü üretimi bir araya getirir.';
   const seoCanonicalUrl = React.useMemo(() => canonicalUrl('/hakkimizda'), []);
   const seoStructuredData = React.useMemo(
-    () => buildWebPageSchema('Hakkımızda | ilen Design', seoDescription, '/hakkimizda', 'AboutPage'),
+    () => buildAboutPageSchema('Hakkımızda | ilen Design', seoDescription, '/hakkimizda', ABOUT_IMAGE_URL),
     [seoDescription]
   );
 
@@ -46,11 +54,17 @@ export default function About() {
                  <div className="relative">
                    <div className="absolute -inset-4 bg-[#0a261d] transform -rotate-2 rounded-3xl opacity-10"></div>
                    <div className="absolute -inset-4 bg-[#D4AF37] transform rotate-2 rounded-3xl opacity-20"></div>
-                   <img 
-                     src="https://images.unsplash.com/photo-1585320806297-9794b3e4eeae?auto=format&fit=crop&q=80&w=1200&fm=webp" loading="lazy" 
+                   <img
+                     src={ABOUT_IMAGE_URL}
+                     srcSet={ABOUT_IMAGE_SRCSET}
+                     sizes={ABOUT_IMAGE_SIZES}
+                     width={800}
+                     height={1000}
+                     loading="eager"
+                     fetchPriority="high"
+                     decoding="async"
                      alt="İlen Design Ahşap Saksılar" 
                      className="relative w-full aspect-[4/5] object-cover rounded-2xl shadow-2xl"
-                     referrerPolicy="no-referrer"
                    />
                  </div>
               </div>

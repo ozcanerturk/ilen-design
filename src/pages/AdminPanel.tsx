@@ -2,16 +2,24 @@ import React, { useEffect, useState } from 'react';
 import '../admin.css';
 import { FirebaseProvider, useAuth } from '../components/FirebaseProvider';
 import { signInWithPopup, GoogleAuthProvider, signOut } from 'firebase/auth';
-import { collection, getDocs } from 'firebase/firestore';
+import { collection, getDocs, limit, query, where } from 'firebase/firestore';
 import { auth } from '../services/firebaseAuth';
 import { db } from '../services/firebaseDb';
 import { CheckCircle, ChevronDown, LogOut, RefreshCw, UploadCloud } from 'lucide-react';
 import type { Product } from '../types';
 import type { HeroBanner } from '../components/admin/AdminHeroBanners';
-import { writeHomepageHeroSnapshot, writeHomepageProductSnapshot, writeHomepagePromoPosterSnapshot, writeHomepageStorySnapshot } from '../services/homepageSnapshotAdmin';
-import type { HomepageStory, PromoPoster } from '../services/homepageSnapshot';
+import {
+  writeHomepageFaqSnapshot,
+  writeHomepageHeroSnapshot,
+  writeHomepageProductSnapshot,
+  writeHomepagePromoPosterSnapshot,
+  writeHomepageStorySnapshot,
+  writeHomepageTestimonialSnapshot,
+} from '../services/homepageSnapshotAdmin';
+import type { HomepageFaq, HomepageStory, HomepageTestimonial, PromoPoster } from '../services/homepageSnapshot';
 import { requestSeoDeploy } from '../services/seoDeploy';
 import Seo from '../components/Seo';
+import { AdminToastViewport } from '../components/ui/AdminToast';
 
 type AdminSectionKey =
   | 'productBadges'
@@ -39,6 +47,18 @@ type AdminSectionConfig = {
 
 const getSettledErrorMessage = (reason: unknown) =>
   reason instanceof Error ? reason.message : 'Bilinmeyen hata';
+
+const HOMEPAGE_SNAPSHOT_PRODUCT_READ_LIMIT = 80;
+
+const readHomepageSnapshotProducts = async () => {
+  const snapshot = await getDocs(query(
+    collection(db, 'products'),
+    where('isActive', '==', true),
+    limit(HOMEPAGE_SNAPSHOT_PRODUCT_READ_LIMIT)
+  ));
+
+  return snapshot.docs.map((docSnap) => ({ id: docSnap.id, ...docSnap.data() } as Product));
+};
 
 const AdminSettings = React.lazy(() => import('../components/admin/AdminSettings'));
 const AdminProductBadges = React.lazy(() => import('../components/admin/AdminProductBadges'));
@@ -226,11 +246,13 @@ function AdminPanelContent() {
     setSnapshotMessage('');
 
     try {
-      const [heroResult, productsResult, storiesResult, posterResult] = await Promise.allSettled([
+      const [heroResult, productsResult, storiesResult, posterResult, faqResult, testimonialResult] = await Promise.allSettled([
         getDocs(collection(db, 'heroBanners')),
-        getDocs(collection(db, 'products')),
+        readHomepageSnapshotProducts(),
         getDocs(collection(db, 'stories')),
         getDocs(collection(db, 'promoPosters')),
+        getDocs(collection(db, 'faqs')),
+        getDocs(collection(db, 'testimonials')),
       ]);
 
       const readErrors: string[] = [];
@@ -246,8 +268,7 @@ function AdminPanelContent() {
       }
 
       if (productsResult.status === 'fulfilled') {
-        const products = productsResult.value.docs.map((docSnap) => ({ id: docSnap.id, ...docSnap.data() } as Product));
-        writeTasks.push(writeHomepageProductSnapshot(products).then(() => 'Ürünler'));
+        writeTasks.push(writeHomepageProductSnapshot(productsResult.value).then(() => 'Ürünler'));
       } else {
         readErrors.push(`Ürünler: ${getSettledErrorMessage(productsResult.reason)}`);
       }
@@ -268,6 +289,24 @@ function AdminPanelContent() {
         writeTasks.push(writeHomepagePromoPosterSnapshot(promoPosters).then(() => 'Posterler'));
       } else {
         readErrors.push(`Posterler: ${getSettledErrorMessage(posterResult.reason)}`);
+      }
+
+      if (faqResult.status === 'fulfilled') {
+        const faqs = faqResult.value.docs
+          .map((docSnap) => ({ id: docSnap.id, ...docSnap.data() } as HomepageFaq))
+          .sort((a, b) => (a.order || 0) - (b.order || 0));
+        writeTasks.push(writeHomepageFaqSnapshot(faqs).then(() => 'SSS'));
+      } else {
+        readErrors.push(`SSS: ${getSettledErrorMessage(faqResult.reason)}`);
+      }
+
+      if (testimonialResult.status === 'fulfilled') {
+        const testimonials = testimonialResult.value.docs
+          .map((docSnap) => ({ id: docSnap.id, ...docSnap.data() } as HomepageTestimonial))
+          .sort((a, b) => (a.order || 0) - (b.order || 0));
+        writeTasks.push(writeHomepageTestimonialSnapshot(testimonials).then(() => 'Yorumlar'));
+      } else {
+        readErrors.push(`Yorumlar: ${getSettledErrorMessage(testimonialResult.reason)}`);
       }
 
       if (writeTasks.length === 0) {
@@ -471,6 +510,7 @@ export default function AdminPanel() {
     <>
       <Seo title="Yönetici Paneli | ilen Design" robots="noindex,nofollow,noarchive" />
       <FirebaseProvider>
+        <AdminToastViewport />
         <AdminPanelContent />
       </FirebaseProvider>
     </>

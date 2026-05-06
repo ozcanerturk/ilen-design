@@ -3,6 +3,7 @@ import { db } from '../../services/firebaseDb';
 import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { Settings } from 'lucide-react';
 import { writeLocalStorageIfChanged } from '../../utils/localStorage';
+import { showAdminToast } from '../ui/AdminToast';
 
 type NavbarTheme = 'light' | 'dark' | 'footer';
 type GeneralSettings = {
@@ -89,7 +90,7 @@ export default function AdminSettings() {
       generalSettingsPromise = Promise.resolve(cachedGeneralSettings);
     } catch (err: any) {
       publishNavbarTheme(previousTheme);
-      alert('Hata: ' + err.message);
+      showAdminToast('Hata: ' + err.message);
     } finally {
       setIsSavingNavbarTheme(false);
     }

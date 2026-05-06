@@ -85,6 +85,9 @@ export const useCart = () => {
             : item
         );
       }
+      if (prev.length >= MAX_CART_ITEMS) {
+        return prev;
+      }
       return [...prev, { ...product, quantity: quantityToAdd }];
     });
     setIsCartOpen(true);

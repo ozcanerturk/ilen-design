@@ -38,12 +38,14 @@ const PosterImage = ({
   title,
   sizes,
   compact,
+  priority,
 }: {
   url?: string;
   variants?: PromoPoster['imageVariants'];
   title?: string;
   sizes: string;
   compact?: boolean;
+  priority?: boolean;
 }) => {
   if (!url) {
     return <div className={`${compact ? 'min-h-[104px]' : 'min-h-[118px]'} h-full rounded-lg border-2 border-dashed border-white/45 bg-white/10`} />;
@@ -51,15 +53,17 @@ const PosterImage = ({
 
   return (
     <img
-      {...getResponsiveImageProps(url, 'banner', `${compact ? 'min-h-[104px]' : 'min-h-[118px]'} h-full w-full rounded-lg border-[3px] border-white/85 object-cover shadow-sm`, undefined, variants, sizes)}
+      {...getResponsiveImageProps(url, 'banner', `${compact ? 'min-h-[104px]' : 'min-h-[118px]'} h-full w-full rounded-lg border-[3px] border-white/85 object-cover shadow-sm`, { aspectRatio: 'auto' }, variants, sizes)}
       alt={title}
       width={420}
       height={300}
+      loading={priority ? 'eager' : 'lazy'}
+      fetchPriority={priority ? 'high' : 'auto'}
     />
   );
 };
 
-const PromoPosterCard = React.memo(({ poster }: { poster: PromoPoster }) => {
+const PromoPosterCard = React.memo(({ poster, priority = false }: { poster: PromoPoster; priority?: boolean }) => {
   const layout = poster.layout || 'image-left';
   const isCompact = poster.width === '1/4' || poster.width === '1/3' || !poster.width;
   const isBackground = layout === 'background-cover';
@@ -116,9 +120,10 @@ const PromoPosterCard = React.memo(({ poster }: { poster: PromoPoster }) => {
       {isBackground && poster.imageUrl && (
         <>
           <img
-            {...getResponsiveImageProps(poster.imageUrl, 'banner', 'absolute inset-0 h-full w-full object-cover', undefined, poster.imageVariants, '(max-width: 767px) 100vw, 760px')}
+            {...getResponsiveImageProps(poster.imageUrl, 'banner', 'absolute inset-0 h-full w-full object-cover', { objectPosition: poster.imageObjectPosition || 'center', aspectRatio: 'auto' }, poster.imageVariants, '(max-width: 767px) 100vw, 760px')}
             alt=""
-            style={{ objectPosition: poster.imageObjectPosition || 'center' }}
+            loading={priority ? 'eager' : 'lazy'}
+            fetchPriority={priority ? 'high' : 'auto'}
           />
           <div className="absolute inset-0 z-10 bg-black" style={{ opacity: Math.max(0, Math.min(90, Number(poster.overlayOpacity) || 0)) / 100 }} />
         </>
@@ -131,11 +136,12 @@ const PromoPosterCard = React.memo(({ poster }: { poster: PromoPoster }) => {
       )}
       {isProductCutout && poster.imageUrl && (
         <img
-          {...getResponsiveImageProps(poster.imageUrl, 'banner', `absolute z-10 object-contain drop-shadow-[0_22px_28px_rgba(0,0,0,0.32)] ${cutoutPositionClass}`, undefined, poster.imageVariants, sizes)}
+          {...getResponsiveImageProps(poster.imageUrl, 'banner', `absolute z-10 object-contain drop-shadow-[0_22px_28px_rgba(0,0,0,0.32)] ${cutoutPositionClass}`, { objectPosition: poster.imageObjectPosition || 'bottom', aspectRatio: 'auto' }, poster.imageVariants, sizes)}
           alt=""
           width={420}
           height={300}
-          style={{ objectPosition: poster.imageObjectPosition || 'bottom' }}
+          loading={priority ? 'eager' : 'lazy'}
+          fetchPriority={priority ? 'high' : 'auto'}
         />
       )}
       {badge && poster.badgePosition !== 'text-top' && (
@@ -151,16 +157,16 @@ const PromoPosterCard = React.memo(({ poster }: { poster: PromoPoster }) => {
       <div className={`relative z-20 flex w-full items-center gap-4 ${layout === 'logo-top' ? 'justify-end pt-10' : ''} ${isImageRight ? 'flex-row-reverse' : ''} ${isBackground || isTextOnly || isProductCutout ? 'px-4' : ''}`}>
         {isCatalog && (
           <div className="grid w-full grid-cols-[1fr_minmax(120px,0.9fr)_1fr] items-center gap-3">
-            <PosterImage url={poster.imageUrl} variants={poster.imageVariants} title={poster.title} sizes={sizes} compact={isCompact} />
+            <PosterImage url={poster.imageUrl} variants={poster.imageVariants} title={poster.title} sizes={sizes} compact={isCompact} priority={priority} />
             {textBlock}
-            <PosterImage url={poster.secondImageUrl} variants={poster.secondImageVariants} title={poster.title} sizes={sizes} compact={isCompact} />
+            <PosterImage url={poster.secondImageUrl} variants={poster.secondImageVariants} title={poster.title} sizes={sizes} compact={isCompact} priority={priority} />
           </div>
         )}
         {!isCatalog && !isBackground && !isTextOnly && !isProductCutout && layout !== 'logo-top' && (
           <div className={`grid shrink-0 gap-2 ${imageWidthClass}`}>
-            <PosterImage url={poster.imageUrl} variants={poster.imageVariants} title={poster.title} sizes={sizes} compact={isCompact} />
+            <PosterImage url={poster.imageUrl} variants={poster.imageVariants} title={poster.title} sizes={sizes} compact={isCompact} priority={priority} />
             {layout === 'two-images-left' && (
-              <PosterImage url={poster.secondImageUrl} variants={poster.secondImageVariants} title={poster.title} sizes={sizes} compact={isCompact} />
+              <PosterImage url={poster.secondImageUrl} variants={poster.secondImageVariants} title={poster.title} sizes={sizes} compact={isCompact} priority={priority} />
             )}
           </div>
         )}
@@ -229,9 +235,9 @@ const PromoPostersSection: React.FC<PromoPostersSectionProps> = ({ hasStories = 
       style={{ paddingTop: hasStories ? 16 : 'calc(var(--app-header-height, 112px) + 12px)' }}
     >
       <div className="flex flex-wrap gap-3">
-        {activePosters.map((poster) => (
+        {activePosters.map((poster, index) => (
           <div key={poster.id} className={`w-full ${posterWidthClass(poster.width)}`}>
-            <PromoPosterCard poster={poster} />
+            <PromoPosterCard poster={poster} priority={index === 0} />
           </div>
         ))}
       </div>

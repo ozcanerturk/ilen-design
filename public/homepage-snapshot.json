@@ -1,292 +1,657 @@
 {
   "version": 1,
-  "generatedAt": "2026-05-04T18:22:05.055Z",
+  "generatedAt": "2026-05-06T20:00:02.379Z",
   "heroBanners": [
     {
-      "id": "banner_1777705058979",
-      "width": "1/2",
-      "borderWidth": "0",
-      "subtitleTransform": "none",
-      "titleOffsetY": "0",
-      "badgeOffsetY": "0",
-      "buttonOffsetX": "0",
-      "borderColor": "#D4AF37",
-      "subtitle": "Alt Yazı ",
-      "overlayColor": "#000000",
-      "paddingX": "48",
-      "bannerHeight": "auto",
+      "id": "banner_1777988167733",
+      "buttonFontSize": "13",
+      "subtitleLetterSpacing": "0",
       "textShadowOffsetX": "2",
-      "gapSubtitleButton": "20",
-      "textColor": "#FFFFFF",
-      "buttonFontFamily": "sans-serif",
-      "buttonBorderRadius": "8",
-      "subtitleAlign": "right-mid",
-      "buttonText": "Buton Yazısı",
-      "buttonPaddingX": "24",
-      "fontFamily": "sans-serif",
-      "buttonStyle": "filled",
-      "buttonAlign": "center",
+      "badgeOffsetX": "0",
+      "badge": "YENİ KOLEKSİYON",
+      "subtitleVAlign": "center",
+      "textStrokeWidth": "1",
+      "titleVAlign": "center",
       "textShadowOffsetY": "2",
-      "buttonIconRight": "",
-      "subtitleVAlign": "bottom-mid",
-      "bgTransparent": false,
-      "textShadowColor": "#000000",
-      "buttonOffsetY": "0",
+      "buttonPaddingX": "34",
+      "badgeFontFamily": "sans-serif",
+      "buttonText": "KEŞFET",
+      "buttonIconLeft": "",
+      "gapSubtitleButton": "20",
+      "subtitleSize": "18",
+      "buttonAlign": "center",
+      "splitStackOnMobile": true,
+      "subtitleFontWeight": "700",
+      "contentMaxWidth": "600",
+      "fontFamily": "'Playfair Display', serif",
+      "buttonFontWeight": "800",
+      "subtitleTransform": "none",
+      "splitMediaWidth": "50",
+      "bannerHeight": "620",
+      "buttonAlignH": "center",
+      "gallery": [],
+      "buttonAlignV": "center",
+      "imageObjectPosition": "center",
+      "textColor": "#FFFFFF",
+      "subtitleFontFamily": "sans-serif",
+      "buttonBorderColor": "#FFFFFF",
+      "paddingY": "86",
+      "badgeAlign": "center",
+      "showOnlyOnMobile": false,
+      "buttonPaddingY": "16",
+      "textPosition": "center",
+      "buttonOffsetX": "0",
+      "textSize": "86",
+      "titleTransform": "none",
+      "splitMediaSide": "right",
+      "overlayColor": "#000000",
+      "designTemplate": "luxury-card",
+      "splitGap": "0",
       "updatedAt": {
-        "seconds": 1777866865,
+        "seconds": 1777990205,
         "nanoseconds": 0
       },
-      "titleTransform": "none",
-      "imageUrl": "/homepage-assets/home-hero-lcp.webp",
-      "badge": "badge",
-      "overlayBlendMode": "normal",
-      "gallery": [],
-      "buttonPaddingY": "12",
-      "letterSpacing": "0",
-      "type": "image",
-      "borderRadius": "0",
-      "badgeBgColor": "#DC2626",
-      "contentMaxWidth": "640",
-      "badgeVAlign": "top-mid",
-      "title": "Başlık",
-      "badgeFontFamily": "sans-serif",
-      "buttonAlignH": "center",
-      "titleOffsetX": "0",
-      "subtitleOffsetX": "0",
-      "subtitleSize": "20",
-      "gapTitleSubtitle": "12",
       "textStroke": false,
-      "paddingY": "48",
-      "fontWeight": "700",
-      "textAlign": "center",
+      "splitContentPadding": "64",
+      "subtitleAlign": "center",
+      "badgeBgColor": "#384044",
+      "splitProductScale": "88",
+      "paddingX": "96",
+      "gapTitleSubtitle": "12",
+      "badgePosition": "above-title",
+      "buttonFontFamily": "sans-serif",
+      "buttonBgColor": "#FFFFFF",
+      "splitProductObjectPosition": "center",
+      "buttonStyle": "filled",
+      "titleOffsetX": "0",
+      "textShadowColor": "#000000",
+      "buttonPosition": "after-subtitle",
+      "buttonOffsetY": "0",
       "subtitleOffsetY": "0",
+      "letterSpacing": "0",
+      "titleAlign": "center",
+      "textShadow": false,
+      "borderColor": "#D4AF37",
+      "subtitleOffsetX": "0",
+      "buttonBorderRadius": "999",
+      "bgTransparent": false,
+      "gapBadgeTitle": "12",
+      "title": "Doğanın\nŞekli",
+      "type": "image",
+      "overlayOpacity": 52,
+      "titleOffsetY": "0",
+      "textShadowBlur": "8",
+      "overlayGradient": "left",
+      "borderRadius": "32",
+      "overlayBlendMode": "normal",
       "imageVariants": [
         {
           "width": 400,
-          "url": "/homepage-assets/home-hero-lcp-400w.webp"
-        },
-        {
-          "width": 768,
-          "url": "/homepage-assets/home-hero-lcp-768w.webp"
+          "url": "https://image-uploader.ilendesignn.workers.dev/69c90030-037f-4738-a004-5bc5453f9bc4-whatsapp-image-2026-04-30-at-19-18-12-400w.webp"
         },
         {
           "width": 800,
-          "url": "/homepage-assets/home-hero-lcp-800w.webp"
-        },
-        {
-          "width": 900,
-          "url": "/homepage-assets/home-hero-lcp.webp"
-        }
-      ],
-      "badgeColor": "#FFFFFF",
-      "buttonPosition": "after-subtitle",
-      "badgeOffsetX": "0",
-      "badgeSize": "12",
-      "textShadow": false,
-      "badgeAlign": "left",
-      "buttonBorderColor": "#D4AF37",
-      "textPosition": "center",
-      "textShadowBlur": "8",
-      "link": "",
-      "buttonBgColor": "#D4AF37",
-      "subtitleFontWeight": "400",
-      "imageObjectPosition": "center",
-      "titleVAlign": "bottom-mid",
-      "textStrokeColor": "#000000",
-      "textSize": "48",
-      "subtitleLetterSpacing": "0",
-      "order": 0,
-      "buttonFontSize": "14",
-      "buttonFontWeight": "700",
-      "buttonIconLeft": "",
-      "titleAlign": "left-mid",
-      "buttonAlignV": "top-mid",
-      "badgePosition": "above-title",
-      "gapBadgeTitle": "12",
-      "youtubeUrl": "",
-      "lineHeight": "1.2",
-      "bgColor": "#0a261d",
-      "subtitleColor": "#CCCCCC",
-      "overlayOpacity": 30,
-      "overlayGradient": "none",
-      "subtitleFontFamily": "sans-serif",
-      "buttonTextColor": "#0a261d",
-      "textStrokeWidth": "1"
-    },
-    {
-      "id": "banner_1777826625668",
-      "subtitleSize": "20",
-      "subtitleOffsetX": "19",
-      "buttonAlignH": "right",
-      "badgeFontFamily": "sans-serif",
-      "title": "Başlık ",
-      "titleOffsetX": "15",
-      "contentMaxWidth": "640",
-      "borderRadius": "0",
-      "badgeBgColor": "#DC2626",
-      "badgeVAlign": "center",
-      "buttonPaddingY": "12",
-      "gallery": [
-        "https://image-uploader.ilendesignn.workers.dev/d37046aa-c775-44ee-8598-4e6bb2641f35-whatsapp-image-2026-04-30-at-19-18-13.webp",
-        "https://image-uploader.ilendesignn.workers.dev/d798b722-6cdf-4da8-9da8-56ecc9886eb2-whatsapp-image-2026-04-30-at-19-17-48-8.webp"
-      ],
-      "type": "image",
-      "letterSpacing": "0",
-      "badge": "Badge ",
-      "imageUrl": "https://image-uploader.ilendesignn.workers.dev/37c1654e-2185-4bc9-92b1-c7cef26ec8b5-whatsapp-image-2026-04-30-at-19-18-12.webp",
-      "overlayBlendMode": "normal",
-      "titleTransform": "none",
-      "updatedAt": {
-        "seconds": 1777840182,
-        "nanoseconds": 0
-      },
-      "buttonOffsetY": "-16",
-      "textShadowColor": "#000000",
-      "bgTransparent": false,
-      "textShadowOffsetY": "2",
-      "buttonStyle": "filled",
-      "buttonAlign": "center",
-      "buttonIconRight": "",
-      "subtitleVAlign": "bottom",
-      "fontFamily": "sans-serif",
-      "buttonPaddingX": "24",
-      "buttonBorderRadius": "8",
-      "textColor": "#FFFFFF",
-      "buttonFontFamily": "sans-serif",
-      "buttonText": "Buton",
-      "subtitleAlign": "left",
-      "textShadowOffsetX": "2",
-      "bannerHeight": "auto",
-      "gapSubtitleButton": "20",
-      "borderColor": "#D4AF37",
-      "titleOffsetY": "0",
-      "badgeOffsetY": "0",
-      "buttonOffsetX": "-11",
-      "overlayColor": "#000000",
-      "paddingX": "48",
-      "subtitle": "Alt Yazı",
-      "subtitleTransform": "none",
-      "width": "auto",
-      "borderWidth": "0",
-      "textStrokeWidth": "1",
-      "buttonTextColor": "#0a261d",
-      "overlayOpacity": 30,
-      "overlayGradient": "none",
-      "subtitleFontFamily": "sans-serif",
-      "bgColor": "#0a261d",
-      "subtitleColor": "#CCCCCC",
-      "gapBadgeTitle": "12",
-      "badgePosition": "above-title",
-      "youtubeUrl": "",
-      "lineHeight": "1.2",
-      "buttonFontWeight": "700",
-      "buttonIconLeft": "",
-      "titleAlign": "left",
-      "buttonFontSize": "14",
-      "order": 1,
-      "buttonAlignV": "bottom",
-      "textSize": "48",
-      "textStrokeColor": "#000000",
-      "titleVAlign": "bottom-mid",
-      "subtitleLetterSpacing": "0",
-      "imageObjectPosition": "center",
-      "subtitleFontWeight": "400",
-      "buttonBgColor": "#D4AF37",
-      "textPosition": "center",
-      "buttonBorderColor": "#D4AF37",
-      "link": "",
-      "textShadowBlur": "8",
-      "badgeAlign": "left",
-      "badgeSize": "12",
-      "textShadow": false,
-      "badgeOffsetX": "18",
-      "buttonPosition": "after-subtitle",
-      "imageVariants": [
-        {
-          "url": "https://image-uploader.ilendesignn.workers.dev/2acf90ef-32cc-4f10-bec9-9f65aff113c0-whatsapp-image-2026-04-30-at-19-18-12-400w.webp",
-          "width": 400
-        },
-        {
-          "width": 800,
-          "url": "https://image-uploader.ilendesignn.workers.dev/90c0f8c8-a9b3-4811-ba05-5c31e8581448-whatsapp-image-2026-04-30-at-19-18-12-800w.webp"
+          "url": "https://image-uploader.ilendesignn.workers.dev/bbb42237-d6c2-47b1-ba8b-d04ca7b4a174-whatsapp-image-2026-04-30-at-19-18-12-800w.webp"
         },
         {
           "width": 1200,
-          "url": "https://image-uploader.ilendesignn.workers.dev/eb934223-2e6d-4ccd-80f2-429e56e52f7a-whatsapp-image-2026-04-30-at-19-18-12.webp"
+          "url": "https://image-uploader.ilendesignn.workers.dev/d9281616-b0d2-40aa-893a-bf3d430bb3e7-whatsapp-image-2026-04-30-at-19-18-12.webp"
         }
       ],
+      "subtitleColor": "#F3F4F6",
+      "splitProductBgColor": "#FFFFFF",
+      "subtitle": "El işçiliği ile şekillenen özgün ahşap tasarımları. Organik formlar ve eşsiz dokularla mekanlarınızı dönüştürün.",
+      "width": "1/2",
+      "link": "",
+      "order": 0,
+      "badgeVAlign": "center",
+      "buttonTextColor": "#111111",
       "badgeColor": "#FFFFFF",
+      "badgeOffsetY": "0",
+      "borderWidth": "0",
+      "buttonIconRight": "→",
+      "textStrokeColor": "#000000",
+      "youtubeUrl": "",
+      "splitMediaObjectPosition": "center",
       "textAlign": "center",
-      "fontWeight": "700",
-      "paddingY": "48",
-      "textStroke": false,
-      "gapTitleSubtitle": "12",
-      "subtitleOffsetY": "-17"
-    }
-  ],
-  "stories": [
+      "imageUrl": "https://image-uploader.ilendesignn.workers.dev/b9e0613f-1411-4afa-a771-786c51f2074c-whatsapp-image-2026-04-30-at-19-18-12.webp",
+      "lineHeight": "0.98",
+      "bgColor": "#061016",
+      "badgeSize": "12",
+      "fontWeight": "400"
+    },
     {
-      "id": "MD8A9jA1YGmzi8xmwevN",
-      "title": "sdsd",
-      "imageUrl": "",
-      "thumbnailUrl": "/homepage-assets/story-thumb-1-128.webp",
-      "items": [
+      "id": "banner_1777990985604",
+      "subtitleFontFamily": "sans-serif",
+      "buttonBorderColor": "#FFFFFF",
+      "textColor": "#FFFFFF",
+      "buttonAlignV": "center",
+      "imageObjectPosition": "bottom",
+      "gallery": [],
+      "buttonShadowOpacity": "18",
+      "badgeAlign": "center",
+      "showOnlyOnMobile": false,
+      "paddingY": "86",
+      "fontFamily": "'Playfair Display', serif",
+      "contentMaxWidth": "600",
+      "subtitleFontWeight": "700",
+      "splitMediaWidth": "50",
+      "buttonAlignH": "center",
+      "bannerHeight": "520",
+      "subtitleTransform": "none",
+      "splitContentBgOverlayOpacity": "30",
+      "buttonFontWeight": "800",
+      "splitContentBgObjectPosition": "center",
+      "overlayColor": "#000000",
+      "splitMediaSide": "right",
+      "designTemplate": "luxury-card",
+      "textPosition": "center",
+      "buttonPaddingY": "16",
+      "textSize": "86",
+      "buttonOffsetX": "0",
+      "titleTransform": "none",
+      "textStrokeWidth": "1",
+      "titleVAlign": "center",
+      "badgeBorderRadius": "999",
+      "subtitleLetterSpacing": "0",
+      "splitContentBgImageUrl": "",
+      "textShadowOffsetX": "2",
+      "buttonFontSize": "13",
+      "badgeOffsetX": "0",
+      "badge": "Rozet",
+      "subtitleVAlign": "center",
+      "subtitleSize": "18",
+      "buttonShadowBlur": "22",
+      "splitStackOnMobile": true,
+      "buttonAlign": "center",
+      "buttonText": "Buton Yazısı",
+      "buttonPaddingX": "34",
+      "badgeFontFamily": "sans-serif",
+      "textShadowOffsetY": "2",
+      "gapSubtitleButton": "20",
+      "buttonIconLeft": "",
+      "buttonShadowOffsetY": "12",
+      "badgeVAlign": "center",
+      "link": "",
+      "order": 1,
+      "splitProductBgColor": "#FFFFFF",
+      "subtitle": "Alt Yazı Alt Yazı Alt Yazı Alt Yazı Alt Yazı Alt Yazı Alt Yazı Alt Yazı Alt Yazı Alt Yazı Alt Yazı Alt Yazı",
+      "width": "full",
+      "badgeOffsetY": "0",
+      "badgeColor": "#FFFFFF",
+      "buttonTextColor": "#111111",
+      "borderRadius": "10",
+      "overlayGradient": "left",
+      "textShadowBlur": "8",
+      "titleOffsetY": "0",
+      "overlayOpacity": 52,
+      "subtitleColor": "#F3F4F6",
+      "imageVariants": [
         {
-          "type": "image",
-          "url": "https://image-uploader.ilendesignn.workers.dev/12383e35-50fe-4be2-8e38-a31fe61e9aa2-whatsapp-image-2026-04-30-at-19-18-13-1.webp"
+          "width": 400,
+          "url": "https://image-uploader.ilendesignn.workers.dev/de7caa67-661f-4eb5-b506-3ef54d8c05f0-whatsapp-image-2026-04-30-at-19-18-13-1-400w.webp"
         },
         {
-          "type": "image",
-          "url": "https://image-uploader.ilendesignn.workers.dev/a88ac2f5-e732-43be-a3f5-38185e60c4fc-whatsapp-image-2026-04-30-at-19-18-13-2.webp"
+          "width": 800,
+          "url": "https://image-uploader.ilendesignn.workers.dev/255968f1-e8a5-4b58-b49d-4ba1db6f8fbe-whatsapp-image-2026-04-30-at-19-18-13-1-800w.webp"
         },
         {
-          "type": "image",
-          "url": "https://image-uploader.ilendesignn.workers.dev/0de971c0-e913-481c-96e9-a6ab81b503ae-whatsapp-image-2026-04-30-at-19-18-13-3.webp"
-        },
-        {
-          "type": "image",
-          "url": "https://image-uploader.ilendesignn.workers.dev/c5c301b5-7799-458f-b5d7-b12e90cc4da6-whatsapp-image-2026-04-30-at-19-17-47.webp"
-        },
-        {
-          "type": "image",
-          "url": "https://image-uploader.ilendesignn.workers.dev/bcefd03f-5066-4dfe-8a1f-d04745b6c9b6-whatsapp-image-2026-04-30-at-19-17-48-1.webp"
-        },
-        {
-          "type": "image",
-          "url": "https://image-uploader.ilendesignn.workers.dev/369ce2d6-fa50-4a0c-af07-9edaaf738457-whatsapp-image-2026-04-30-at-19-17-48-2.webp"
-        },
-        {
-          "type": "image",
-          "url": "https://image-uploader.ilendesignn.workers.dev/40f65389-b62f-41c3-82c0-915ddc0f29fa-whatsapp-image-2026-04-30-at-19-17-48-3.webp"
-        },
-        {
-          "type": "image",
-          "url": "https://image-uploader.ilendesignn.workers.dev/70dfe399-e9b8-4753-893b-80d1a2a19ffc-whatsapp-image-2026-04-30-at-19-17-48-4.webp"
-        },
-        {
-          "type": "image",
-          "url": "https://image-uploader.ilendesignn.workers.dev/f8dd36f2-8834-4bb9-8273-6d0f5facf227-whatsapp-image-2026-04-30-at-19-17-48-5.webp"
-        },
-        {
-          "type": "image",
-          "url": "https://image-uploader.ilendesignn.workers.dev/541b5b60-44ba-415c-8ca4-4f7ad3680fbb-whatsapp-image-2026-04-30-at-19-17-48-6.webp"
-        },
-        {
-          "type": "image",
-          "url": "https://image-uploader.ilendesignn.workers.dev/632506ac-028d-43c6-b5b3-0f3c381eba9d-whatsapp-image-2026-04-30-at-19-17-48-7.webp"
-        },
-        {
-          "type": "image",
-          "url": "https://image-uploader.ilendesignn.workers.dev/d66aaecc-ae3e-479c-9e97-513c4f0cf01b-whatsapp-image-2026-04-30-at-19-17-48-8.webp"
-        },
-        {
-          "type": "image",
-          "url": "https://image-uploader.ilendesignn.workers.dev/40e1ea41-58c5-4fb2-ae0a-087feff38082-whatsapp-image-2026-04-30-at-19-17-48.webp"
+          "width": 1200,
+          "url": "https://image-uploader.ilendesignn.workers.dev/7cf38bd2-804d-43f2-af4b-d5d97c53a91b-whatsapp-image-2026-04-30-at-19-18-13-1.webp"
         }
       ],
-      "order": 0
+      "overlayBlendMode": "normal",
+      "bgColor": "#061016",
+      "lineHeight": "0.98",
+      "imageUrl": "https://image-uploader.ilendesignn.workers.dev/50b653ec-7623-4e57-88e1-f18fb80a3224-whatsapp-image-2026-04-30-at-19-18-13-1.webp",
+      "fontWeight": "400",
+      "badgeSize": "12",
+      "badgeBorderColor": "#FFFFFF",
+      "youtubeUrl": "",
+      "buttonIconRight": "",
+      "textStrokeColor": "#000000",
+      "borderWidth": "0",
+      "textAlign": "center",
+      "splitMediaObjectPosition": "center",
+      "buttonShadowColor": "#000000",
+      "buttonFontFamily": "sans-serif",
+      "buttonBgColor": "#FFFFFF",
+      "updatedAt": {
+        "seconds": 1777994683,
+        "nanoseconds": 0
+      },
+      "splitGap": "0",
+      "gapTitleSubtitle": "12",
+      "badgePosition": "above-title",
+      "splitProductScale": "88",
+      "paddingX": "96",
+      "textStroke": false,
+      "splitContentPadding": "64",
+      "subtitleAlign": "center",
+      "badgeBgColor": "#DC2626",
+      "buttonBorderRadius": "999",
+      "subtitleOffsetX": "0",
+      "borderColor": "#D4AF37",
+      "textShadow": false,
+      "type": "image",
+      "gapBadgeTitle": "12",
+      "title": "Başlık",
+      "bgTransparent": false,
+      "buttonStyle": "filled",
+      "splitProductObjectPosition": "center",
+      "subtitleOffsetY": "0",
+      "letterSpacing": "0",
+      "titleAlign": "center",
+      "buttonOffsetY": "0",
+      "titleOffsetX": "0",
+      "textShadowColor": "#000000",
+      "buttonPosition": "after-subtitle"
+    },
+    {
+      "id": "banner_1777992731094",
+      "buttonPaddingX": "34",
+      "badgeFontFamily": "sans-serif",
+      "buttonText": "KEŞFET",
+      "textShadowOffsetY": "2",
+      "buttonIconLeft": "",
+      "buttonShadowOffsetY": "18",
+      "gapSubtitleButton": "20",
+      "subtitleSize": "18",
+      "buttonShadowBlur": "38",
+      "buttonAlign": "center",
+      "splitStackOnMobile": true,
+      "subtitleLetterSpacing": "0",
+      "textShadowOffsetX": "2",
+      "splitContentBgImageUrl": "https://image-uploader.ilendesignn.workers.dev/f9ffddd2-4ba3-4abf-b814-388af6ca6af3-whatsapp-image-2026-04-30-at-19-17-48-2.webp",
+      "buttonFontSize": "13",
+      "badgeOffsetX": "0",
+      "badge": "YENİ",
+      "subtitleVAlign": "center",
+      "textStrokeWidth": "1",
+      "titleVAlign": "center",
+      "badgeBorderRadius": "999",
+      "buttonPaddingY": "16",
+      "textPosition": "center",
+      "textSize": "86",
+      "buttonOffsetX": "0",
+      "titleTransform": "none",
+      "overlayColor": "#000000",
+      "splitContentBgObjectPosition": "center",
+      "splitMediaSide": "right",
+      "designTemplate": "luxury-card",
+      "contentMaxWidth": "600",
+      "mobileHeight": "auto",
+      "fontFamily": "'Playfair Display', serif",
+      "subtitleFontWeight": "700",
+      "splitMediaWidth": "50",
+      "buttonAlignH": "center",
+      "bannerHeight": "620",
+      "splitContentBgOverlayOpacity": "30",
+      "buttonFontWeight": "800",
+      "subtitleTransform": "none",
+      "textColor": "#FFFFFF",
+      "buttonBorderColor": "#FFFFFF",
+      "subtitleFontFamily": "sans-serif",
+      "gallery": [
+        "https://image-uploader.ilendesignn.workers.dev/81f21dae-b87e-4116-8c0f-8f24fcc441f5-whatsapp-image-2026-04-30-at-19-18-13-1.webp"
+      ],
+      "buttonAlignV": "center",
+      "imageObjectPosition": "center",
+      "paddingY": "86",
+      "buttonShadowOpacity": "22",
+      "showOnlyOnMobile": false,
+      "badgeAlign": "center",
+      "splitProductObjectPosition": "center",
+      "buttonStyle": "filled",
+      "letterSpacing": "0",
+      "subtitleOffsetY": "0",
+      "titleAlign": "center",
+      "textShadowColor": "#000000",
+      "titleOffsetX": "0",
+      "buttonPosition": "after-subtitle",
+      "buttonOffsetY": "0",
+      "subtitleOffsetX": "0",
+      "buttonBorderRadius": "999",
+      "textShadow": false,
+      "borderColor": "#D4AF37",
+      "gapBadgeTitle": "12",
+      "title": "Doğanın Şekli",
+      "type": "image",
+      "bgTransparent": false,
+      "updatedAt": {
+        "seconds": 1777999248,
+        "nanoseconds": 0
+      },
+      "splitGap": "0",
+      "gapTitleSubtitle": "12",
+      "badgePosition": "above-title",
+      "textStroke": false,
+      "subtitleAlign": "center",
+      "splitContentPadding": "64",
+      "badgeBgColor": "#384044",
+      "splitProductScale": "88",
+      "paddingX": "96",
+      "buttonFontFamily": "sans-serif",
+      "buttonBgColor": "#FFFFFF",
+      "buttonIconRight": "→",
+      "textStrokeColor": "#000000",
+      "youtubeUrl": "",
+      "borderWidth": "0",
+      "splitMediaObjectPosition": "center",
+      "textAlign": "center",
+      "buttonShadowColor": "#000000",
+      "bgColor": "#061016",
+      "lineHeight": "0.98",
+      "imageUrl": "https://image-uploader.ilendesignn.workers.dev/9b3638ed-ca62-4466-ae09-eb2a881ecebf-whatsapp-image-2026-04-30-at-19-18-13-1.webp",
+      "fontWeight": "400",
+      "badgeSize": "12",
+      "badgeBorderColor": "#FFFFFF",
+      "textShadowBlur": "8",
+      "borderRadius": "32",
+      "overlayGradient": "left",
+      "overlayOpacity": 52,
+      "titleOffsetY": "0",
+      "subtitleColor": "#F3F4F6",
+      "overlayBlendMode": "normal",
+      "imageVariants": [
+        {
+          "width": 400,
+          "url": "https://image-uploader.ilendesignn.workers.dev/46eccb84-119b-4124-bc76-a4e23325acdf-whatsapp-image-2026-04-30-at-19-18-13-1-400w.webp"
+        },
+        {
+          "width": 800,
+          "url": "https://image-uploader.ilendesignn.workers.dev/5d25fdb8-4afd-422b-97aa-3525c955fb1b-whatsapp-image-2026-04-30-at-19-18-13-1-800w.webp"
+        },
+        {
+          "width": 1200,
+          "url": "https://image-uploader.ilendesignn.workers.dev/06729553-56bf-41fe-82be-63196e0d843c-whatsapp-image-2026-04-30-at-19-18-13-1.webp"
+        }
+      ],
+      "link": "",
+      "order": 2,
+      "badgeVAlign": "center",
+      "subtitle": "El işçiliği ile şekillenen özgün ahşap tasarımları. Organik formlar ve eşsiz dokularla mekanlarınızı dönüştürün.",
+      "splitProductBgColor": "#FFFFFF",
+      "width": "full",
+      "badgeOffsetY": "0",
+      "buttonTextColor": "#111111",
+      "badgeColor": "#FFFFFF"
     }
   ],
+  "promoPosters": [
+    {
+      "id": "5SpxX62Nc0odacRwa5u2",
+      "dateLabel": "Tarih rozeti",
+      "badgePosition": "top-edge",
+      "logoText": "Logo/metin",
+      "link": "",
+      "layout": "two-images-left",
+      "borderRadius": "14",
+      "posterHeight": "170",
+      "eyebrowSize": "12",
+      "order": 0,
+      "secondImageVariants": [
+        {
+          "width": 400,
+          "url": "https://image-uploader.ilendesignn.workers.dev/88fe4ff8-e44f-4f97-b8df-a8832de8174a-whatsapp-image-2026-04-30-at-19-18-12-400w.webp"
+        },
+        {
+          "width": 800,
+          "url": "https://image-uploader.ilendesignn.workers.dev/7fde39db-5283-4f87-a05a-43a87c6cd4ce-whatsapp-image-2026-04-30-at-19-18-12-800w.webp"
+        },
+        {
+          "width": 1200,
+          "url": "https://image-uploader.ilendesignn.workers.dev/4a09d15b-0121-4a93-b5cd-dd5eec264f62-whatsapp-image-2026-04-30-at-19-18-12.webp"
+        }
+      ],
+      "accentColor": "#0a261d",
+      "secondImageUrl": "https://image-uploader.ilendesignn.workers.dev/c5c20f38-b78e-45a3-bff5-bab70fa0683a-whatsapp-image-2026-04-30-at-19-18-12.webp",
+      "dateSize": "12",
+      "subtitle": "Alt metin",
+      "imageUrl": "https://image-uploader.ilendesignn.workers.dev/d3ab57d6-6b78-469d-abeb-bf4506ab823a-whatsapp-image-2026-04-30-at-19-17-47.webp",
+      "bgColor": "#e0b72f",
+      "logoSize": "20",
+      "isActive": true,
+      "width": "1/2",
+      "imageVariants": [
+        {
+          "width": 400,
+          "url": "https://image-uploader.ilendesignn.workers.dev/49099654-de7c-4044-add9-2cb4e0103ce4-whatsapp-image-2026-04-30-at-19-17-47-400w.webp"
+        },
+        {
+          "width": 800,
+          "url": "https://image-uploader.ilendesignn.workers.dev/ee206f8b-9acb-4afa-8fb1-d7de4c70a0eb-whatsapp-image-2026-04-30-at-19-17-47-800w.webp"
+        },
+        {
+          "width": 1200,
+          "url": "https://image-uploader.ilendesignn.workers.dev/d9dd9a37-5cd5-459e-aa80-25af5c0e95c7-whatsapp-image-2026-04-30-at-19-17-47.webp"
+        }
+      ],
+      "textColor": "#fafffd",
+      "eyebrow": "Kucuk etiket",
+      "textAlign": "center",
+      "overlayOpacity": "34",
+      "subtitleSize": "15",
+      "imageObjectPosition": "bottom",
+      "title": "Baslik",
+      "titleSize": "30"
+    },
+    {
+      "id": "gRbkHcPF29GOKooSPxT6",
+      "dateSize": "11",
+      "secondImageUrl": "https://image-uploader.ilendesignn.workers.dev/fea83b89-f9eb-46d4-95de-0989b7f24c05-whatsapp-image-2026-04-30-at-19-18-13-2.webp",
+      "accentColor": "#D4AF37",
+      "secondImageVariants": [
+        {
+          "width": 400,
+          "url": "https://image-uploader.ilendesignn.workers.dev/4410236f-a934-4f86-9521-1633774bdf84-whatsapp-image-2026-04-30-at-19-18-13-2-400w.webp"
+        },
+        {
+          "width": 800,
+          "url": "https://image-uploader.ilendesignn.workers.dev/ff0d19b6-62a7-4bb0-8a54-6b1d9baeccf1-whatsapp-image-2026-04-30-at-19-18-13-2-800w.webp"
+        },
+        {
+          "width": 1200,
+          "url": "https://image-uploader.ilendesignn.workers.dev/5a326d2c-0097-486b-a33f-4303bc2889bf-whatsapp-image-2026-04-30-at-19-18-13-2.webp"
+        }
+      ],
+      "order": 1,
+      "eyebrowSize": "12",
+      "posterHeight": "170",
+      "borderRadius": "16",
+      "layout": "catalog-center",
+      "link": "",
+      "logoText": "",
+      "badgePosition": "text-top",
+      "dateLabel": "Tarih rozeti",
+      "titleSize": "28",
+      "title": "Baslik",
+      "imageObjectPosition": "center",
+      "subtitleSize": "15",
+      "overlayOpacity": "44",
+      "textAlign": "center",
+      "eyebrow": "Kucuk etiket",
+      "textColor": "#17251e",
+      "width": "1/2",
+      "imageVariants": [
+        {
+          "width": 400,
+          "url": "https://image-uploader.ilendesignn.workers.dev/bc8df10c-b9e4-4da7-aa37-98cf9d7e5dac-whatsapp-image-2026-04-30-at-19-18-12-400w.webp"
+        },
+        {
+          "width": 800,
+          "url": "https://image-uploader.ilendesignn.workers.dev/fc7809fc-24d0-441f-b8cd-49133613af3b-whatsapp-image-2026-04-30-at-19-18-12-800w.webp"
+        },
+        {
+          "width": 1200,
+          "url": "https://image-uploader.ilendesignn.workers.dev/de2b6b04-b6e1-4820-8511-63defc1b29db-whatsapp-image-2026-04-30-at-19-18-12.webp"
+        }
+      ],
+      "isActive": true,
+      "logoSize": "20",
+      "bgColor": "#f1e4c3",
+      "imageUrl": "https://image-uploader.ilendesignn.workers.dev/fbeaedca-9afb-4c9f-9f08-a7c241aa625c-whatsapp-image-2026-04-30-at-19-18-12.webp",
+      "subtitle": "Alt metin"
+    }
+  ],
+  "stories": [],
+  "storiesKnown": true,
+  "faqs": [
+    {
+      "id": "QHNWUE4cnHNhx0BTbz88",
+      "question": "fenaaaa",
+      "answer": "sotufsaf",
+      "order": 0
+    },
+    {
+      "id": "7sKoMOeTwO8AEqplXFal",
+      "question": "Ürünlerinizde hangi ağaç türlerini kullanıyorsunuz?",
+      "answer": "Tasarımlarımızda genellikle uzun ömürlü ve dış mekana dayanıklı olan çam, meşe, iroko ve tik ağaçlarını tercih ediyoruz. Tüm ahşaplarımız özel koruyucu yağlar ile ahşap sağlığına uygun emprenye edilmektedir.",
+      "order": 1
+    },
+    {
+      "id": "bcatD7jOGOpUgGHd4qAd",
+      "question": "Ürünlerinizde hangi ağaç türlerini kullanıyorsunuz?",
+      "answer": "Tasarımlarımızda genellikle uzun ömürlü ve dış mekana dayanıklı olan çam, meşe, iroko ve tik ağaçlarını tercih ediyoruz. Tüm ahşaplarımız özel koruyucu yağlar ile ahşap sağlığına uygun emprenye edilmektedir.",
+      "order": 2
+    },
+    {
+      "id": "5yH6tOxpySM9nNhmg9Dp",
+      "question": "Özel ölçü sipariş verebilir miyim?",
+      "answer": "Kesinlikle! Yaşam alanınıza ve ihtiyaçlarınıza en uygun ölçülerde kişiye özel üretim yapmaktayız. Detaylar için iletişim sayfasından ya da WhatsApp üzerinden bize anında ulaşabilirsiniz.",
+      "order": 3
+    },
+    {
+      "id": "Lsifbp27zonDt2soLoWw",
+      "question": "Özel ölçü sipariş verebilir miyim?",
+      "answer": "Kesinlikle! Yaşam alanınıza ve ihtiyaçlarınıza en uygun ölçülerde kişiye özel üretim yapmaktayız. Detaylar için iletişim sayfasından ya da WhatsApp üzerinden bize anında ulaşabilirsiniz.",
+      "order": 4
+    },
+    {
+      "id": "7HoAvsYTwS2EsvKkSqYX",
+      "question": "Türkiye'nin her yerine kargo gönderiminiz var mı?",
+      "answer": "Evet, 81 ilimize anlaşmalı kargo firmalarımızla güvenli ve sağlam paketlenmiş şekilde gönderim sağlıyoruz. Üstelik 6000 TL ve üzeri siparişlerinizde kargo ücreti bize ait.",
+      "order": 5
+    },
+    {
+      "id": "T9CTSaLhHFw34itgDave",
+      "question": "Türkiye'nin her yerine kargo gönderiminiz var mı?",
+      "answer": "Evet, 81 ilimize anlaşmalı kargo firmalarımızla güvenli ve sağlam paketlenmiş şekilde gönderim sağlıyoruz. Üstelik 6000 TL ve üzeri siparişlerinizde kargo ücreti bize ait.",
+      "order": 6
+    },
+    {
+      "id": "WFGEu7nL3W7caKvtjB7m",
+      "question": "Ürünlerin bakımı nasıl yapılmalıdır?",
+      "answer": "Ahşabın nefes alan, canlı yapısını korumak için ürünlerimizin uzun ömürlü ve sağlıklı kalması adına yılda bir kez doğal ahşap koruyucu yağ veya vernik ile bakım yapmanızı öneririz. Ayrıca ahşap ürünler saksı sulamalarında veya yağmur altında doğrudan uzun süreli su birikintisinden korunmalıdır.",
+      "order": 7
+    },
+    {
+      "id": "kCfmB0Jo1TPyY1yQDfR1",
+      "question": "Ürünlerin bakımı nasıl yapılmalıdır?",
+      "answer": "Ahşabın nefes alan, canlı yapısını korumak için ürünlerimizin uzun ömürlü ve sağlıklı kalması adına yılda bir kez doğal ahşap koruyucu yağ veya vernik ile bakım yapmanızı öneririz. Ayrıca ahşap ürünler saksı sulamalarında veya yağmur altında doğrudan uzun süreli su birikintisinden korunmalıdır.",
+      "order": 8
+    }
+  ],
+  "faqsKnown": true,
+  "testimonials": [
+    {
+      "id": "Kk2o3BuFFa1JCkeObUAl",
+      "name": "Ayşe Yılmaz",
+      "role": "İç Mimar",
+      "comment": "Saksıların kalitesi ve dokusu gerçekten muazzam. Bahçemizin havası bir anda değişti.",
+      "rating": 5,
+      "order": 0
+    },
+    {
+      "id": "y4IaAR1zMJnDv1cm2Bbd",
+      "name": "Mehmet Demir",
+      "role": "Ev Sahibi",
+      "comment": "Özel ölçü çit siparişi vermiştim, tam istediğim gibi geldi. Montajı çok kolaydı.",
+      "rating": 5,
+      "order": 0
+    },
+    {
+      "id": "JdszzzJIgjNvpfGcsZuM",
+      "name": "Mehmet Demir",
+      "role": "Ev Sahibi",
+      "comment": "Özel ölçü çit siparişi vermiştim, tam istediğim gibi geldi. Montajı çok kolaydı.",
+      "rating": 5,
+      "order": 1
+    },
+    {
+      "id": "ODfAKhVqWnOymv4hpOy8",
+      "name": "Selin Kaya",
+      "role": "Peyzaj Mimarı",
+      "comment": "Projelerimde sürekli tercih ettiğim bir marka. Estetik ve dayanıklılık harika.",
+      "rating": 5,
+      "order": 1
+    },
+    {
+      "id": "X8nqYQjO1dCuguOIMkXD",
+      "name": "Mehmet Demir",
+      "role": "Ev Sahibi",
+      "comment": "Özel ölçü çit siparişi vermiştim, tam istediğim gibi geldi. Montajı çok kolaydı.",
+      "rating": 5,
+      "order": 1
+    },
+    {
+      "id": "d93r8WlOFBRHj4XGDYan",
+      "name": "Mehmet Demir",
+      "role": "Ev Sahibi",
+      "comment": "Özel ölçü çit siparişi vermiştim, tam istediğim gibi geldi. Montajı çok kolaydı.",
+      "rating": 5,
+      "order": 1
+    },
+    {
+      "id": "YkIXqrhkgrZxGt3uvvhE",
+      "name": "Selin Kaya",
+      "role": "Peyzaj Mimarı",
+      "comment": "Projelerimde sürekli tercih ettiğim bir marka. Estetik ve dayanıklılık harika.",
+      "rating": 5,
+      "order": 2
+    },
+    {
+      "id": "hcq6wFSzIcYWjMwIllwn",
+      "name": "Selin Kaya",
+      "role": "Peyzaj Mimarı",
+      "comment": "Projelerimde sürekli tercih ettiğim bir marka. Estetik ve dayanıklılık harika.",
+      "rating": 5,
+      "order": 2
+    },
+    {
+      "id": "i2jKFogcsOxvnPfBb1gV",
+      "name": "Selin Kaya",
+      "role": "Peyzaj Mimarı",
+      "comment": "Projelerimde sürekli tercih ettiğim bir marka. Estetik ve dayanıklılık harika.",
+      "rating": 5,
+      "order": 2
+    },
+    {
+      "id": "zyAOvACys2TV7R12rfdN",
+      "name": "Ayşe Yılmaz",
+      "role": "İç Mimar",
+      "comment": "Saksıların kalitesi ve dokusu gerçekten muazzam. Bahçemizin havası bir anda değişti.",
+      "rating": 5,
+      "order": 2
+    },
+    {
+      "id": "aTwNq5tUR4sYM9vGMRed",
+      "name": "Mehmet Demir",
+      "role": "Ev Sahibi",
+      "comment": "Özel ölçü çit siparişi vermiştim, tam istediğim gibi geldi. Montajı çok kolaydı.",
+      "rating": 5,
+      "order": 3
+    },
+    {
+      "id": "zWuaXoIv56R88Co1m0kz",
+      "name": "sda",
+      "role": "dsd",
+      "comment": "dsd",
+      "rating": 3,
+      "order": 4
+    }
+  ],
+  "testimonialsKnown": true,
   "productCategories": [
     "Kategori 1",
     "Yeni Mekan",
@@ -298,31 +663,146 @@
     "Kategori 6",
     "Kategori 7"
   ],
+  "allProducts": [
+    {
+      "id": "tahta-saksi",
+      "name": "Tahta Saksı",
+      "description": "Açıklama Açıklama Açıklama Açıklama Açıklama Açıklama\nAçıklama Açıklama Açıklama Açıklama Açıklama Açıklama\nAçıklama Açıklama Açıklama Açıklama Açıklama Açıklama",
+      "price": 1000,
+      "imageUrl": "https://image-uploader.ilendesignn.workers.dev/b2ad0a68-c31b-4a0a-9732-a4d159ad1004-whatsapp-image-2026-04-30-at-19-17-47.webp",
+      "gallery": [
+        "https://image-uploader.ilendesignn.workers.dev/63555492-c898-4b01-816f-c6e45d32c213-whatsapp-image-2026-04-30-at-19-18-12.webp",
+        "https://image-uploader.ilendesignn.workers.dev/ca2a3f69-71ad-4735-b263-33b97012cf40-whatsapp-image-2026-04-30-at-19-18-13-2.webp"
+      ],
+      "category": "Kategori 1",
+      "categoryName": "Kategori 1",
+      "seoTitle": "",
+      "seoDescription": "",
+      "seoSlug": "tahta-saksi",
+      "seoImageAlt": " - ilen Design",
+      "seoNoIndex": false,
+      "sku": "tahta-saksi",
+      "brand": "ilen Design",
+      "isActive": true,
+      "isAvailable": true
+    },
+    {
+      "id": "tahta-saksi-kopya-1778096074164",
+      "name": "Tahta Saksı (Kopya)",
+      "description": "Açıklama Açıklama Açıklama Açıklama Açıklama Açıklama\nAçıklama Açıklama Açıklama Açıklama Açıklama Açıklama\nAçıklama Açıklama Açıklama Açıklama Açıklama Açıklama",
+      "price": 1000,
+      "imageUrl": "https://image-uploader.ilendesignn.workers.dev/d318e1e5-5972-4f1a-8034-e330d16a884d-whatsapp-image-2026-04-30-at-19-18-12.webp",
+      "gallery": [
+        "https://image-uploader.ilendesignn.workers.dev/63555492-c898-4b01-816f-c6e45d32c213-whatsapp-image-2026-04-30-at-19-18-12.webp",
+        "https://image-uploader.ilendesignn.workers.dev/ca2a3f69-71ad-4735-b263-33b97012cf40-whatsapp-image-2026-04-30-at-19-18-13-2.webp"
+      ],
+      "category": "Kategori 1",
+      "categoryName": "Kategori 1",
+      "seoTitle": "",
+      "seoDescription": "",
+      "seoSlug": "tahta-saksi-kopya",
+      "seoImageAlt": " - ilen Design",
+      "seoNoIndex": false,
+      "sku": "tahta-saksi-copy",
+      "brand": "ilen Design",
+      "isActive": true,
+      "isAvailable": true
+    },
+    {
+      "id": "tahta-saksi-kopya-1778096074164-kopya-1778096125515",
+      "name": "Tahta Saksı (Kopya) (Kopya)",
+      "description": "Açıklama Açıklama Açıklama Açıklama Açıklama Açıklama\nAçıklama Açıklama Açıklama Açıklama Açıklama Açıklama\nAçıklama Açıklama Açıklama Açıklama Açıklama Açıklama",
+      "price": 1000,
+      "imageUrl": "https://image-uploader.ilendesignn.workers.dev/d318e1e5-5972-4f1a-8034-e330d16a884d-whatsapp-image-2026-04-30-at-19-18-12.webp",
+      "gallery": [
+        "https://image-uploader.ilendesignn.workers.dev/63555492-c898-4b01-816f-c6e45d32c213-whatsapp-image-2026-04-30-at-19-18-12.webp",
+        "https://image-uploader.ilendesignn.workers.dev/ca2a3f69-71ad-4735-b263-33b97012cf40-whatsapp-image-2026-04-30-at-19-18-13-2.webp"
+      ],
+      "category": "Kategori 1",
+      "categoryName": "Kategori 1",
+      "seoTitle": "",
+      "seoDescription": "",
+      "seoSlug": "tahta-saksi-kopya-kopya",
+      "seoImageAlt": " - ilen Design",
+      "seoNoIndex": false,
+      "sku": "tahta-saksi-copy-copy",
+      "brand": "ilen Design",
+      "isActive": true,
+      "isAvailable": true
+    },
+    {
+      "id": "tahta-saksi-kopya-1778096074164-kopya-1778096125515-kopya-1778096137846",
+      "name": "Tahta Saksı (Kopya) (Kopya) (Kopya)",
+      "description": "Açıklama Açıklama Açıklama Açıklama Açıklama Açıklama\nAçıklama Açıklama Açıklama Açıklama Açıklama Açıklama\nAçıklama Açıklama Açıklama Açıklama Açıklama Açıklama",
+      "price": 1000,
+      "imageUrl": "https://image-uploader.ilendesignn.workers.dev/680b4bb5-1009-4279-884a-1b31ba5b5f40-whatsapp-image-2026-04-30-at-19-18-13.webp",
+      "gallery": [
+        "https://image-uploader.ilendesignn.workers.dev/63555492-c898-4b01-816f-c6e45d32c213-whatsapp-image-2026-04-30-at-19-18-12.webp",
+        "https://image-uploader.ilendesignn.workers.dev/ca2a3f69-71ad-4735-b263-33b97012cf40-whatsapp-image-2026-04-30-at-19-18-13-2.webp"
+      ],
+      "category": "Dış Mekan",
+      "categoryName": "Dış Mekan",
+      "seoTitle": "",
+      "seoDescription": "",
+      "seoSlug": "tahta-saksi-kopya-kopya-kopya",
+      "seoImageAlt": " - ilen Design",
+      "seoNoIndex": false,
+      "sku": "tahta-saksi-copy-copy-copy",
+      "brand": "ilen Design",
+      "isActive": true,
+      "isAvailable": true
+    },
+    {
+      "id": "tahta-saksi-kopya-1778096074164-kopya-1778096125515-kopya-1778096142982",
+      "name": "Tahta Saksı (Kopya) (Kopya) (Kopya)",
+      "description": "Açıklama Açıklama Açıklama Açıklama Açıklama Açıklama\nAçıklama Açıklama Açıklama Açıklama Açıklama Açıklama\nAçıklama Açıklama Açıklama Açıklama Açıklama Açıklama",
+      "price": 1000,
+      "imageUrl": "https://image-uploader.ilendesignn.workers.dev/d318e1e5-5972-4f1a-8034-e330d16a884d-whatsapp-image-2026-04-30-at-19-18-12.webp",
+      "gallery": [
+        "https://image-uploader.ilendesignn.workers.dev/63555492-c898-4b01-816f-c6e45d32c213-whatsapp-image-2026-04-30-at-19-18-12.webp",
+        "https://image-uploader.ilendesignn.workers.dev/ca2a3f69-71ad-4735-b263-33b97012cf40-whatsapp-image-2026-04-30-at-19-18-13-2.webp"
+      ],
+      "category": "Kategori 1",
+      "categoryName": "Kategori 1",
+      "seoTitle": "",
+      "seoDescription": "",
+      "seoSlug": "tahta-saksi-kopya-kopya-kopya",
+      "seoImageAlt": " - ilen Design",
+      "seoNoIndex": false,
+      "sku": "tahta-saksi-copy-copy-copy",
+      "brand": "ilen Design",
+      "isActive": true,
+      "isAvailable": true
+    }
+  ],
   "homeProducts": {
     "deals": [
       {
-        "id": "sd",
-        "name": "sd",
-        "description": "sda",
+        "id": "tahta-saksi",
+        "name": "Tahta Saksı",
+        "description": "Açıklama Açıklama Açıklama Açıklama Açıklama Açıklama\nAçıklama Açıklama Açıklama Açıklama Açıklama Açıklama\nAçıklama Açıklama Açıklama Açıklama Açıklama Açıklama",
         "price": 1000,
-        "oldPrice": 10000,
-        "discount": "%90",
-        "imageUrl": "/homepage-assets/home-product-sd-750w.webp",
+        "oldPrice": 1200,
+        "discount": "%17",
+        "imageUrl": "https://image-uploader.ilendesignn.workers.dev/b2ad0a68-c31b-4a0a-9732-a4d159ad1004-whatsapp-image-2026-04-30-at-19-17-47.webp",
         "imageVariants": [
           {
             "width": 250,
-            "url": "/homepage-assets/home-product-sd-250w.webp"
+            "url": "https://image-uploader.ilendesignn.workers.dev/5cc4bd38-6fdd-454b-baa8-15da7ea14d47-whatsapp-image-2026-04-30-at-19-17-47-250w.webp"
           },
           {
             "width": 500,
-            "url": "/homepage-assets/home-product-sd-500w.webp"
+            "url": "https://image-uploader.ilendesignn.workers.dev/09c26bc5-210f-407e-93df-780d412c5190-whatsapp-image-2026-04-30-at-19-17-47-500w.webp"
           },
           {
             "width": 750,
-            "url": "/homepage-assets/home-product-sd-750w.webp"
+            "url": "https://image-uploader.ilendesignn.workers.dev/f4a98c50-0493-4249-8744-dfa49cc5374d-whatsapp-image-2026-04-30-at-19-17-47-750w.webp"
           }
         ],
-        "gallery": [],
+        "gallery": [
+          "https://image-uploader.ilendesignn.workers.dev/63555492-c898-4b01-816f-c6e45d32c213-whatsapp-image-2026-04-30-at-19-18-12.webp",
+          "https://image-uploader.ilendesignn.workers.dev/ca2a3f69-71ad-4735-b263-33b97012cf40-whatsapp-image-2026-04-30-at-19-18-13-2.webp"
+        ],
         "category": "Kategori 1",
         "categoryId": "HaipdrCX4XEf8PJ20OvI",
         "categoryName": "Kategori 1",
@@ -350,9 +830,9 @@
             "borderRadius": "999",
             "fontSize": "10",
             "showDot": false,
+            "fontWeight": "600",
             "showIcon": true,
-            "paddingY": "4",
-            "fontWeight": "800"
+            "paddingY": "4"
           },
           "bestSeller": {
             "uppercase": true,
@@ -365,9 +845,9 @@
             "borderRadius": "999",
             "fontSize": "10",
             "showDot": false,
+            "fontWeight": "600",
             "showIcon": false,
-            "paddingY": "4",
-            "fontWeight": "800"
+            "paddingY": "4"
           },
           "discount": {
             "uppercase": true,
@@ -380,9 +860,9 @@
             "borderRadius": "999",
             "fontSize": "11",
             "showDot": false,
+            "fontWeight": "600",
             "showIcon": false,
-            "paddingY": "5",
-            "fontWeight": "800"
+            "paddingY": "5"
           },
           "lowStock": {
             "uppercase": true,
@@ -395,9 +875,9 @@
             "borderRadius": "999",
             "fontSize": "10",
             "showDot": false,
+            "fontWeight": "600",
             "showIcon": true,
-            "paddingY": "4",
-            "fontWeight": "800"
+            "paddingY": "4"
           },
           "priceDropped": {
             "uppercase": true,
@@ -410,554 +890,572 @@
             "borderRadius": "999",
             "fontSize": "10",
             "showDot": false,
+            "fontWeight": "600",
             "showIcon": true,
-            "paddingY": "4",
-            "fontWeight": "800"
+            "paddingY": "4"
           }
         },
         "customBadges": [],
         "seoTitle": "",
         "seoDescription": "",
-        "seoSlug": "sd",
-        "seoImageAlt": "",
+        "seoSlug": "tahta-saksi",
+        "seoImageAlt": " - ilen Design",
         "seoKeywords": "",
         "seoNoIndex": false,
-        "sku": "sd",
+        "sku": "tahta-saksi",
         "brand": "ilen Design",
         "isAvailable": true,
         "order": 1
       },
       {
-        "id": "rtret",
-        "name": "rtret",
-        "description": "dfsfsd",
-        "price": 800,
-        "oldPrice": 950,
-        "discount": "%16",
-        "imageUrl": "/homepage-assets/home-product-rtret-750w.webp",
-        "imageVariants": [
-          {
-            "width": 250,
-            "url": "/homepage-assets/home-product-rtret-250w.webp"
-          },
-          {
-            "width": 500,
-            "url": "/homepage-assets/home-product-rtret-500w.webp"
-          },
-          {
-            "width": 750,
-            "url": "/homepage-assets/home-product-rtret-750w.webp"
-          }
-        ],
-        "gallery": [
-          "https://image-uploader.ilendesignn.workers.dev/d81dae72-ef26-4c9b-89f1-73f498acef77-whatsapp-image-2026-04-30-at-19-18-13-1.webp",
-          "https://image-uploader.ilendesignn.workers.dev/59c1ae70-ba5c-4ff0-b7a3-eb4d6364de29-whatsapp-image-2026-04-30-at-19-18-13-2.webp"
-        ],
-        "category": "Dış Mekan",
-        "categoryName": "Dış Mekan",
-        "isBestSeller": true,
-        "isNewArrival": true,
-        "isLowStock": true,
-        "isActive": true,
-        "isPriceDropped": true,
-        "cardBadgeVisibility": {
-          "newArrival": true,
-          "bestSeller": true,
-          "discount": true,
-          "lowStock": true,
-          "priceDropped": true
-        },
-        "systemBadgeSettings": {
-          "newArrival": {
-            "uppercase": true,
-            "borderColor": "#E2E8F0",
-            "cardPlacement": "info-under-title",
-            "detailPlacement": "title-under",
-            "textColor": "#475569",
-            "paddingX": "10",
-            "bgColor": "#F8FAFC",
-            "borderRadius": "999",
-            "fontSize": "10",
-            "showDot": false,
-            "fontWeight": "900",
-            "showIcon": true,
-            "paddingY": "4"
-          },
-          "bestSeller": {
-            "uppercase": true,
-            "borderColor": "#D4AF37",
-            "cardPlacement": "info-under-title",
-            "detailPlacement": "title-under",
-            "textColor": "#0A261D",
-            "paddingX": "10",
-            "bgColor": "#FFF8E1",
-            "borderRadius": "999",
-            "fontSize": "10",
-            "showDot": false,
-            "fontWeight": "900",
-            "showIcon": false,
-            "paddingY": "4"
-          },
-          "discount": {
-            "uppercase": true,
-            "borderColor": "#FFE28A",
-            "cardPlacement": "image-top-left",
-            "detailPlacement": "image-top-left",
-            "textColor": "#0A261D",
-            "paddingX": "12",
-            "bgColor": "#D4AF37",
-            "borderRadius": "999",
-            "fontSize": "11",
-            "showDot": false,
-            "fontWeight": "900",
-            "showIcon": false,
-            "paddingY": "5"
-          },
-          "lowStock": {
-            "uppercase": true,
-            "borderColor": "#FECACA",
-            "cardPlacement": "info-under-title",
-            "detailPlacement": "title-under",
-            "textColor": "#DC2626",
-            "paddingX": "10",
-            "bgColor": "#FEF2F2",
-            "borderRadius": "999",
-            "fontSize": "10",
-            "showDot": false,
-            "fontWeight": "900",
-            "showIcon": true,
-            "paddingY": "4"
-          },
-          "priceDropped": {
-            "uppercase": true,
-            "borderColor": "#A7F3D0",
-            "cardPlacement": "info-under-title",
-            "detailPlacement": "title-under",
-            "textColor": "#047857",
-            "paddingX": "10",
-            "bgColor": "#ECFDF5",
-            "borderRadius": "999",
-            "fontSize": "10",
-            "showDot": false,
-            "fontWeight": "900",
-            "showIcon": true,
-            "paddingY": "4"
-          }
-        },
-        "customBadges": [],
-        "seoTitle": "",
-        "seoDescription": "",
-        "seoSlug": "rtret",
-        "seoImageAlt": "",
-        "seoKeywords": "",
-        "seoNoIndex": false,
-        "sku": "rtret",
-        "brand": "ilen Design",
-        "isAvailable": true,
-        "order": 8
-      },
-      {
-        "id": "sasd",
-        "name": "sasd",
-        "description": "asdas",
-        "price": 500,
-        "oldPrice": 1200,
-        "discount": "%58",
-        "imageUrl": "/homepage-assets/home-product-sasd-750w.webp",
-        "imageVariants": [
-          {
-            "width": 250,
-            "url": "/homepage-assets/home-product-sasd-250w.webp"
-          },
-          {
-            "width": 500,
-            "url": "/homepage-assets/home-product-sasd-500w.webp"
-          },
-          {
-            "width": 750,
-            "url": "/homepage-assets/home-product-sasd-750w.webp"
-          }
-        ],
-        "gallery": [],
-        "category": "Dış Mekan",
-        "categoryName": "Dış Mekan",
-        "isBestSeller": true,
-        "isNewArrival": true,
-        "isLowStock": true,
-        "isActive": true,
-        "isPriceDropped": true,
-        "systemBadgeSettings": {
-          "newArrival": {
-            "uppercase": true,
-            "borderColor": "#E2E8F0",
-            "cardPlacement": "info-under-title",
-            "detailPlacement": "title-under",
-            "textColor": "#475569",
-            "paddingX": "10",
-            "bgColor": "#F8FAFC",
-            "borderRadius": "999",
-            "fontSize": "10",
-            "showDot": false,
-            "fontWeight": "900",
-            "showIcon": true,
-            "paddingY": "4"
-          },
-          "bestSeller": {
-            "uppercase": true,
-            "borderColor": "#D4AF37",
-            "cardPlacement": "info-under-title",
-            "detailPlacement": "title-under",
-            "textColor": "#0A261D",
-            "paddingX": "10",
-            "bgColor": "#FFF8E1",
-            "borderRadius": "999",
-            "fontSize": "10",
-            "showDot": false,
-            "fontWeight": "900",
-            "showIcon": false,
-            "paddingY": "4"
-          },
-          "discount": {
-            "uppercase": true,
-            "borderColor": "#FFE28A",
-            "cardPlacement": "image-top-left",
-            "detailPlacement": "image-top-left",
-            "textColor": "#0A261D",
-            "paddingX": "12",
-            "bgColor": "#D4AF37",
-            "borderRadius": "999",
-            "fontSize": "11",
-            "showDot": false,
-            "fontWeight": "900",
-            "showIcon": false,
-            "paddingY": "5"
-          },
-          "lowStock": {
-            "uppercase": true,
-            "borderColor": "#FECACA",
-            "cardPlacement": "info-under-title",
-            "detailPlacement": "title-under",
-            "textColor": "#DC2626",
-            "paddingX": "10",
-            "bgColor": "#FEF2F2",
-            "borderRadius": "999",
-            "fontSize": "10",
-            "showDot": false,
-            "fontWeight": "900",
-            "showIcon": true,
-            "paddingY": "4"
-          },
-          "priceDropped": {
-            "uppercase": true,
-            "borderColor": "#A7F3D0",
-            "cardPlacement": "info-under-title",
-            "detailPlacement": "title-under",
-            "textColor": "#047857",
-            "paddingX": "10",
-            "bgColor": "#ECFDF5",
-            "borderRadius": "999",
-            "fontSize": "10",
-            "showDot": false,
-            "fontWeight": "900",
-            "showIcon": true,
-            "paddingY": "4"
-          }
-        },
-        "customBadges": [],
-        "seoTitle": "",
-        "seoDescription": "",
-        "seoNoIndex": false,
-        "isAvailable": true,
-        "order": 10
-      },
-      {
-        "id": "uurn",
-        "name": "Üürn",
-        "description": "sd",
+        "id": "tahta-saksi-kopya-1778096074164",
+        "name": "Tahta Saksı (Kopya)",
+        "description": "Açıklama Açıklama Açıklama Açıklama Açıklama Açıklama\nAçıklama Açıklama Açıklama Açıklama Açıklama Açıklama\nAçıklama Açıklama Açıklama Açıklama Açıklama Açıklama",
         "price": 1000,
         "oldPrice": 1200,
         "discount": "%17",
-        "imageUrl": "https://image-uploader.ilendesignn.workers.dev/b5e1a648-1f0e-4497-9ded-e097528e0669-whatsapp-image-2026-04-30-at-19-17-48.webp",
+        "imageUrl": "https://image-uploader.ilendesignn.workers.dev/d318e1e5-5972-4f1a-8034-e330d16a884d-whatsapp-image-2026-04-30-at-19-18-12.webp",
         "imageVariants": [
           {
             "width": 250,
-            "url": "https://image-uploader.ilendesignn.workers.dev/e0744859-6313-4081-b77a-6c53f2a80551-whatsapp-image-2026-04-30-at-19-17-48-250w.webp"
+            "url": "https://image-uploader.ilendesignn.workers.dev/f87df0ac-67eb-43f1-9ecc-0b66c80d3344-whatsapp-image-2026-04-30-at-19-18-12-250w.webp"
           },
           {
             "width": 500,
-            "url": "https://image-uploader.ilendesignn.workers.dev/6a7dfaaa-0f82-4e57-9e57-9a0cf1959a9f-whatsapp-image-2026-04-30-at-19-17-48-500w.webp"
+            "url": "https://image-uploader.ilendesignn.workers.dev/8e104dc2-5861-48d6-9d61-1c9a08d3c139-whatsapp-image-2026-04-30-at-19-18-12-500w.webp"
           },
           {
             "width": 750,
-            "url": "https://image-uploader.ilendesignn.workers.dev/91235dd8-320f-45ff-a15d-09cf88688bf1-whatsapp-image-2026-04-30-at-19-17-48-750w.webp"
+            "url": "https://image-uploader.ilendesignn.workers.dev/e7f9b979-8d56-4248-9d1c-85a7842e5e89-whatsapp-image-2026-04-30-at-19-18-12-750w.webp"
           }
         ],
         "gallery": [
-          "https://image-uploader.ilendesignn.workers.dev/494630d5-2346-4aa5-b504-02d3fcedcdbb-whatsapp-image-2026-04-30-at-19-18-13-2.webp",
-          "https://image-uploader.ilendesignn.workers.dev/1078ce1a-0c3e-4919-b3c5-eb140a08fd3d-whatsapp-image-2026-04-30-at-19-17-47.webp",
-          "https://image-uploader.ilendesignn.workers.dev/fb4e0fc1-41ae-4359-8173-1ec83071b9d4-whatsapp-image-2026-04-30-at-19-17-48-1.webp",
-          "https://image-uploader.ilendesignn.workers.dev/dc30e647-a447-4d5e-9cea-2b8cce1b1317-whatsapp-image-2026-04-30-at-19-17-48-2.webp",
-          "https://image-uploader.ilendesignn.workers.dev/52a7cf21-2365-41e3-ae94-d504f495f0ec-whatsapp-image-2026-04-30-at-19-17-48-3.webp",
-          "https://image-uploader.ilendesignn.workers.dev/773819fe-a211-4e23-ba87-990eeb3fce3c-whatsapp-image-2026-04-30-at-19-17-48-4.webp"
+          "https://image-uploader.ilendesignn.workers.dev/63555492-c898-4b01-816f-c6e45d32c213-whatsapp-image-2026-04-30-at-19-18-12.webp",
+          "https://image-uploader.ilendesignn.workers.dev/ca2a3f69-71ad-4735-b263-33b97012cf40-whatsapp-image-2026-04-30-at-19-18-13-2.webp"
         ],
-        "category": "Kategori 4",
-        "categoryId": "iwahsbcOXnApy7dlxk6c",
-        "categoryName": "Kategori 4",
+        "category": "Kategori 1",
+        "categoryId": "HaipdrCX4XEf8PJ20OvI",
+        "categoryName": "Kategori 1",
         "isBestSeller": true,
-        "isNewArrival": false,
-        "isLowStock": false,
-        "isActive": true,
-        "isPriceDropped": true,
-        "cardBadgeVisibility": {
-          "newArrival": true,
-          "bestSeller": true,
-          "discount": true,
-          "lowStock": true,
-          "priceDropped": true
-        },
-        "systemBadgeSettings": {
-          "newArrival": {
-            "uppercase": true,
-            "borderColor": "#E2E8F0",
-            "cardPlacement": "info-under-title",
-            "detailPlacement": "title-under",
-            "textColor": "#475569",
-            "paddingX": "10",
-            "bgColor": "#F8FAFC",
-            "borderRadius": "999",
-            "fontSize": "10",
-            "showDot": false,
-            "fontWeight": "800",
-            "showIcon": true,
-            "paddingY": "4"
-          },
-          "bestSeller": {
-            "uppercase": true,
-            "borderColor": "#D4AF37",
-            "cardPlacement": "info-under-title",
-            "detailPlacement": "title-under",
-            "textColor": "#0A261D",
-            "paddingX": "10",
-            "bgColor": "#FFF8E1",
-            "borderRadius": "999",
-            "fontSize": "10",
-            "showDot": false,
-            "fontWeight": "800",
-            "showIcon": false,
-            "paddingY": "4"
-          },
-          "discount": {
-            "uppercase": true,
-            "borderColor": "#FFE28A",
-            "cardPlacement": "image-top-left",
-            "detailPlacement": "image-top-left",
-            "textColor": "#0A261D",
-            "paddingX": "12",
-            "bgColor": "#D4AF37",
-            "borderRadius": "999",
-            "fontSize": "11",
-            "showDot": false,
-            "fontWeight": "800",
-            "showIcon": false,
-            "paddingY": "5"
-          },
-          "lowStock": {
-            "uppercase": true,
-            "borderColor": "#FECACA",
-            "cardPlacement": "info-under-title",
-            "detailPlacement": "title-under",
-            "textColor": "#DC2626",
-            "paddingX": "10",
-            "bgColor": "#FEF2F2",
-            "borderRadius": "999",
-            "fontSize": "10",
-            "showDot": false,
-            "fontWeight": "800",
-            "showIcon": true,
-            "paddingY": "4"
-          },
-          "priceDropped": {
-            "uppercase": true,
-            "borderColor": "#A7F3D0",
-            "cardPlacement": "info-under-title",
-            "detailPlacement": "title-under",
-            "textColor": "#047857",
-            "paddingX": "10",
-            "bgColor": "#ECFDF5",
-            "borderRadius": "999",
-            "fontSize": "10",
-            "showDot": false,
-            "fontWeight": "800",
-            "showIcon": true,
-            "paddingY": "4"
-          }
-        },
-        "customBadges": [],
-        "seoTitle": "",
-        "seoDescription": "",
-        "seoSlug": "uurn",
-        "seoImageAlt": "Üürn - ilen Design",
-        "seoKeywords": "",
-        "seoNoIndex": false,
-        "sku": "uurn",
-        "brand": "ilen Design",
-        "isAvailable": true,
-        "order": 12
-      },
-      {
-        "id": "abuu",
-        "name": "abuu",
-        "description": "sdasd",
-        "price": 1000,
-        "oldPrice": 800,
-        "discount": null,
-        "imageUrl": "https://image-uploader.ilendesignn.workers.dev/6380af0f-4569-4320-98b9-de2c42d04346-whatsapp-image-2026-04-30-at-19-17-48-2.webp",
-        "imageVariants": [
-          {
-            "width": 250,
-            "url": "https://image-uploader.ilendesignn.workers.dev/4f887381-2236-42f2-819c-7d599089eb47-whatsapp-image-2026-04-30-at-19-17-48-2-250w.webp"
-          },
-          {
-            "width": 500,
-            "url": "https://image-uploader.ilendesignn.workers.dev/6d2fdc45-52f6-424f-96d0-4ddd5712eb9b-whatsapp-image-2026-04-30-at-19-17-48-2-500w.webp"
-          },
-          {
-            "width": 750,
-            "url": "https://image-uploader.ilendesignn.workers.dev/ae0e622c-010d-4000-9f16-5a93159ee9ee-whatsapp-image-2026-04-30-at-19-17-48-2-750w.webp"
-          }
-        ],
-        "gallery": [
-          "https://image-uploader.ilendesignn.workers.dev/33982292-30c7-4698-ac6c-8586849de5ee-whatsapp-image-2026-04-30-at-19-17-48-6.webp"
-        ],
-        "category": "Yeni Mekan",
-        "categoryId": "vC1J4tdHkt5diudEoiek",
-        "categoryName": "Yeni Mekan",
-        "isBestSeller": false,
         "isNewArrival": true,
         "isLowStock": false,
         "isActive": true,
         "isPriceDropped": true,
         "cardBadgeVisibility": {
-          "newArrival": false,
-          "bestSeller": true,
           "discount": true,
+          "priceDropped": true,
+          "newArrival": true,
+          "bestSeller": true,
+          "lowStock": false
+        },
+        "systemBadgeSettings": {
+          "discount": {
+            "cardPlacement": "image-top-left",
+            "detailPlacement": "image-top-left",
+            "bgColor": "#D4AF37",
+            "textColor": "#0A261D",
+            "borderColor": "#FFE28A",
+            "fontSize": "11",
+            "fontWeight": "600",
+            "borderRadius": "999",
+            "paddingX": "12",
+            "paddingY": "5",
+            "uppercase": true,
+            "showDot": false,
+            "showIcon": false
+          },
+          "priceDropped": {
+            "cardPlacement": "info-under-title",
+            "detailPlacement": "title-under",
+            "bgColor": "#ECFDF5",
+            "textColor": "#047857",
+            "borderColor": "#A7F3D0",
+            "fontSize": "10",
+            "fontWeight": "600",
+            "borderRadius": "999",
+            "paddingX": "10",
+            "paddingY": "4",
+            "uppercase": true,
+            "showDot": false,
+            "showIcon": true
+          },
+          "newArrival": {
+            "cardPlacement": "info-under-title",
+            "detailPlacement": "title-under",
+            "bgColor": "#F8FAFC",
+            "textColor": "#475569",
+            "borderColor": "#E2E8F0",
+            "fontSize": "10",
+            "fontWeight": "600",
+            "borderRadius": "999",
+            "paddingX": "10",
+            "paddingY": "4",
+            "uppercase": true,
+            "showDot": false,
+            "showIcon": true
+          },
+          "bestSeller": {
+            "cardPlacement": "info-under-title",
+            "detailPlacement": "title-under",
+            "bgColor": "#FFF8E1",
+            "textColor": "#0A261D",
+            "borderColor": "#D4AF37",
+            "fontSize": "10",
+            "fontWeight": "600",
+            "borderRadius": "999",
+            "paddingX": "10",
+            "paddingY": "4",
+            "uppercase": true,
+            "showDot": false,
+            "showIcon": false
+          },
+          "lowStock": {
+            "bgColor": "#FEF2F2",
+            "textColor": "#DC2626",
+            "borderColor": "#FECACA",
+            "fontSize": "10",
+            "fontWeight": "600",
+            "borderRadius": "999",
+            "paddingX": "10",
+            "paddingY": "4",
+            "uppercase": true,
+            "showDot": false,
+            "showIcon": true,
+            "cardPlacement": "hidden",
+            "detailPlacement": "hidden"
+          }
+        },
+        "customBadges": [],
+        "seoTitle": "",
+        "seoDescription": "",
+        "seoSlug": "tahta-saksi-kopya",
+        "seoImageAlt": " - ilen Design",
+        "seoKeywords": "",
+        "seoNoIndex": false,
+        "sku": "tahta-saksi-copy",
+        "brand": "ilen Design",
+        "isAvailable": true,
+        "order": 1
+      },
+      {
+        "id": "tahta-saksi-kopya-1778096074164-kopya-1778096125515",
+        "name": "Tahta Saksı (Kopya) (Kopya)",
+        "description": "Açıklama Açıklama Açıklama Açıklama Açıklama Açıklama\nAçıklama Açıklama Açıklama Açıklama Açıklama Açıklama\nAçıklama Açıklama Açıklama Açıklama Açıklama Açıklama",
+        "price": 1000,
+        "oldPrice": 1200,
+        "discount": "%17",
+        "imageUrl": "https://image-uploader.ilendesignn.workers.dev/d318e1e5-5972-4f1a-8034-e330d16a884d-whatsapp-image-2026-04-30-at-19-18-12.webp",
+        "imageVariants": [
+          {
+            "width": 250,
+            "url": "https://image-uploader.ilendesignn.workers.dev/f87df0ac-67eb-43f1-9ecc-0b66c80d3344-whatsapp-image-2026-04-30-at-19-18-12-250w.webp"
+          },
+          {
+            "width": 500,
+            "url": "https://image-uploader.ilendesignn.workers.dev/8e104dc2-5861-48d6-9d61-1c9a08d3c139-whatsapp-image-2026-04-30-at-19-18-12-500w.webp"
+          },
+          {
+            "width": 750,
+            "url": "https://image-uploader.ilendesignn.workers.dev/e7f9b979-8d56-4248-9d1c-85a7842e5e89-whatsapp-image-2026-04-30-at-19-18-12-750w.webp"
+          }
+        ],
+        "gallery": [
+          "https://image-uploader.ilendesignn.workers.dev/63555492-c898-4b01-816f-c6e45d32c213-whatsapp-image-2026-04-30-at-19-18-12.webp",
+          "https://image-uploader.ilendesignn.workers.dev/ca2a3f69-71ad-4735-b263-33b97012cf40-whatsapp-image-2026-04-30-at-19-18-13-2.webp"
+        ],
+        "category": "Kategori 1",
+        "categoryId": "HaipdrCX4XEf8PJ20OvI",
+        "categoryName": "Kategori 1",
+        "isBestSeller": true,
+        "isNewArrival": true,
+        "isLowStock": false,
+        "isActive": true,
+        "isPriceDropped": true,
+        "cardBadgeVisibility": {
+          "discount": true,
+          "priceDropped": true,
+          "newArrival": true,
+          "bestSeller": true,
+          "lowStock": false
+        },
+        "systemBadgeSettings": {
+          "discount": {
+            "cardPlacement": "image-top-left",
+            "detailPlacement": "image-top-left",
+            "bgColor": "#D4AF37",
+            "textColor": "#0A261D",
+            "borderColor": "#FFE28A",
+            "fontSize": "11",
+            "fontWeight": "600",
+            "borderRadius": "999",
+            "paddingX": "12",
+            "paddingY": "5",
+            "uppercase": true,
+            "showDot": false,
+            "showIcon": false
+          },
+          "priceDropped": {
+            "cardPlacement": "info-under-title",
+            "detailPlacement": "title-under",
+            "bgColor": "#ECFDF5",
+            "textColor": "#047857",
+            "borderColor": "#A7F3D0",
+            "fontSize": "10",
+            "fontWeight": "600",
+            "borderRadius": "999",
+            "paddingX": "10",
+            "paddingY": "4",
+            "uppercase": true,
+            "showDot": false,
+            "showIcon": true
+          },
+          "newArrival": {
+            "cardPlacement": "info-under-title",
+            "detailPlacement": "title-under",
+            "bgColor": "#F8FAFC",
+            "textColor": "#475569",
+            "borderColor": "#E2E8F0",
+            "fontSize": "10",
+            "fontWeight": "600",
+            "borderRadius": "999",
+            "paddingX": "10",
+            "paddingY": "4",
+            "uppercase": true,
+            "showDot": false,
+            "showIcon": true
+          },
+          "bestSeller": {
+            "cardPlacement": "info-under-title",
+            "detailPlacement": "title-under",
+            "bgColor": "#FFF8E1",
+            "textColor": "#0A261D",
+            "borderColor": "#D4AF37",
+            "fontSize": "10",
+            "fontWeight": "600",
+            "borderRadius": "999",
+            "paddingX": "10",
+            "paddingY": "4",
+            "uppercase": true,
+            "showDot": false,
+            "showIcon": false
+          },
+          "lowStock": {
+            "cardPlacement": "hidden",
+            "detailPlacement": "hidden",
+            "bgColor": "#FEF2F2",
+            "textColor": "#DC2626",
+            "borderColor": "#FECACA",
+            "fontSize": "10",
+            "fontWeight": "600",
+            "borderRadius": "999",
+            "paddingX": "10",
+            "paddingY": "4",
+            "uppercase": true,
+            "showDot": false,
+            "showIcon": true
+          }
+        },
+        "customBadges": [],
+        "seoTitle": "",
+        "seoDescription": "",
+        "seoSlug": "tahta-saksi-kopya-kopya",
+        "seoImageAlt": " - ilen Design",
+        "seoKeywords": "",
+        "seoNoIndex": false,
+        "sku": "tahta-saksi-copy-copy",
+        "brand": "ilen Design",
+        "isAvailable": true,
+        "order": 1
+      },
+      {
+        "id": "tahta-saksi-kopya-1778096074164-kopya-1778096125515-kopya-1778096137846",
+        "name": "Tahta Saksı (Kopya) (Kopya) (Kopya)",
+        "description": "Açıklama Açıklama Açıklama Açıklama Açıklama Açıklama\nAçıklama Açıklama Açıklama Açıklama Açıklama Açıklama\nAçıklama Açıklama Açıklama Açıklama Açıklama Açıklama",
+        "price": 1000,
+        "oldPrice": 1200,
+        "discount": "%17",
+        "imageUrl": "https://image-uploader.ilendesignn.workers.dev/680b4bb5-1009-4279-884a-1b31ba5b5f40-whatsapp-image-2026-04-30-at-19-18-13.webp",
+        "imageVariants": [
+          {
+            "width": 250,
+            "url": "https://image-uploader.ilendesignn.workers.dev/227627c3-b399-44fc-b2ee-f39999412346-whatsapp-image-2026-04-30-at-19-18-13-250w.webp"
+          },
+          {
+            "width": 500,
+            "url": "https://image-uploader.ilendesignn.workers.dev/440dc561-f2c0-480d-8ef2-78146ee1ea0b-whatsapp-image-2026-04-30-at-19-18-13-500w.webp"
+          },
+          {
+            "width": 750,
+            "url": "https://image-uploader.ilendesignn.workers.dev/e35aa357-9d12-4b54-9934-1045780d150c-whatsapp-image-2026-04-30-at-19-18-13-750w.webp"
+          }
+        ],
+        "gallery": [
+          "https://image-uploader.ilendesignn.workers.dev/63555492-c898-4b01-816f-c6e45d32c213-whatsapp-image-2026-04-30-at-19-18-12.webp",
+          "https://image-uploader.ilendesignn.workers.dev/ca2a3f69-71ad-4735-b263-33b97012cf40-whatsapp-image-2026-04-30-at-19-18-13-2.webp",
+          "https://image-uploader.ilendesignn.workers.dev/5977a70e-facb-4857-b7da-c6873813c3b4-whatsapp-image-2026-04-30-at-19-18-13-2.webp"
+        ],
+        "category": "Dış Mekan",
+        "categoryId": "ZLnxHGIQCT8ufOfAIyhi",
+        "categoryName": "Dış Mekan",
+        "isBestSeller": true,
+        "isNewArrival": true,
+        "isLowStock": true,
+        "isActive": true,
+        "isPriceDropped": true,
+        "cardBadgeVisibility": {
+          "discount": true,
+          "newArrival": false,
+          "bestSeller": false,
+          "lowStock": true,
+          "priceDropped": false
+        },
+        "systemBadgeSettings": {
+          "discount": {
+            "cardPlacement": "image-top-left",
+            "detailPlacement": "image-top-left",
+            "bgColor": "#D4AF37",
+            "textColor": "#0A261D",
+            "borderColor": "#FFE28A",
+            "fontSize": "11",
+            "fontWeight": "600",
+            "borderRadius": "999",
+            "paddingX": "12",
+            "paddingY": "5",
+            "uppercase": true,
+            "showDot": false,
+            "showIcon": false
+          },
+          "newArrival": {
+            "detailPlacement": "title-under",
+            "bgColor": "#F8FAFC",
+            "textColor": "#475569",
+            "borderColor": "#E2E8F0",
+            "fontSize": "10",
+            "fontWeight": "600",
+            "borderRadius": "999",
+            "paddingX": "10",
+            "paddingY": "4",
+            "uppercase": true,
+            "showDot": false,
+            "showIcon": true,
+            "cardPlacement": "hidden"
+          },
+          "bestSeller": {
+            "detailPlacement": "title-under",
+            "bgColor": "#FFF8E1",
+            "textColor": "#0A261D",
+            "borderColor": "#D4AF37",
+            "fontSize": "10",
+            "fontWeight": "600",
+            "borderRadius": "999",
+            "paddingX": "10",
+            "paddingY": "4",
+            "uppercase": true,
+            "showDot": false,
+            "showIcon": false,
+            "cardPlacement": "hidden"
+          },
+          "lowStock": {
+            "detailPlacement": "hidden",
+            "bgColor": "#FEF2F2",
+            "textColor": "#DC2626",
+            "borderColor": "#FECACA",
+            "fontSize": "10",
+            "fontWeight": "600",
+            "borderRadius": "999",
+            "paddingX": "10",
+            "paddingY": "4",
+            "uppercase": true,
+            "showDot": false,
+            "showIcon": true,
+            "cardPlacement": "info-under-title"
+          },
+          "priceDropped": {
+            "detailPlacement": "title-under",
+            "bgColor": "#ECFDF5",
+            "textColor": "#047857",
+            "borderColor": "#A7F3D0",
+            "fontSize": "10",
+            "fontWeight": "600",
+            "borderRadius": "999",
+            "paddingX": "10",
+            "paddingY": "4",
+            "uppercase": true,
+            "showDot": false,
+            "showIcon": true,
+            "cardPlacement": "hidden"
+          }
+        },
+        "customBadges": [],
+        "seoTitle": "",
+        "seoDescription": "",
+        "seoSlug": "tahta-saksi-kopya-kopya-kopya",
+        "seoImageAlt": " - ilen Design",
+        "seoKeywords": "",
+        "seoNoIndex": false,
+        "sku": "tahta-saksi-copy-copy-copy",
+        "brand": "ilen Design",
+        "isAvailable": true,
+        "order": 1
+      },
+      {
+        "id": "tahta-saksi-kopya-1778096074164-kopya-1778096125515-kopya-1778096142982",
+        "name": "Tahta Saksı (Kopya) (Kopya) (Kopya)",
+        "description": "Açıklama Açıklama Açıklama Açıklama Açıklama Açıklama\nAçıklama Açıklama Açıklama Açıklama Açıklama Açıklama\nAçıklama Açıklama Açıklama Açıklama Açıklama Açıklama",
+        "price": 1000,
+        "oldPrice": 1200,
+        "discount": "%17",
+        "imageUrl": "https://image-uploader.ilendesignn.workers.dev/d318e1e5-5972-4f1a-8034-e330d16a884d-whatsapp-image-2026-04-30-at-19-18-12.webp",
+        "imageVariants": [
+          {
+            "width": 250,
+            "url": "https://image-uploader.ilendesignn.workers.dev/f87df0ac-67eb-43f1-9ecc-0b66c80d3344-whatsapp-image-2026-04-30-at-19-18-12-250w.webp"
+          },
+          {
+            "width": 500,
+            "url": "https://image-uploader.ilendesignn.workers.dev/8e104dc2-5861-48d6-9d61-1c9a08d3c139-whatsapp-image-2026-04-30-at-19-18-12-500w.webp"
+          },
+          {
+            "width": 750,
+            "url": "https://image-uploader.ilendesignn.workers.dev/e7f9b979-8d56-4248-9d1c-85a7842e5e89-whatsapp-image-2026-04-30-at-19-18-12-750w.webp"
+          }
+        ],
+        "gallery": [
+          "https://image-uploader.ilendesignn.workers.dev/63555492-c898-4b01-816f-c6e45d32c213-whatsapp-image-2026-04-30-at-19-18-12.webp",
+          "https://image-uploader.ilendesignn.workers.dev/ca2a3f69-71ad-4735-b263-33b97012cf40-whatsapp-image-2026-04-30-at-19-18-13-2.webp"
+        ],
+        "category": "Kategori 1",
+        "categoryId": "HaipdrCX4XEf8PJ20OvI",
+        "categoryName": "Kategori 1",
+        "isBestSeller": true,
+        "isNewArrival": true,
+        "isLowStock": false,
+        "isActive": true,
+        "isPriceDropped": false,
+        "cardBadgeVisibility": {
+          "discount": true,
+          "newArrival": true,
+          "bestSeller": true,
           "lowStock": false,
           "priceDropped": false
         },
         "systemBadgeSettings": {
-          "newArrival": {
-            "uppercase": true,
-            "borderColor": "#E2E8F0",
-            "cardPlacement": "hidden",
-            "detailPlacement": "title-under",
-            "textColor": "#475569",
-            "paddingX": "10",
-            "bgColor": "#F8FAFC",
-            "borderRadius": "999",
-            "fontSize": "10",
-            "showDot": false,
-            "fontWeight": "800",
-            "showIcon": true,
-            "paddingY": "4"
-          },
-          "bestSeller": {
-            "uppercase": true,
-            "borderColor": "#D4AF37",
-            "cardPlacement": "info-under-title",
-            "detailPlacement": "title-under",
-            "textColor": "#0A261D",
-            "paddingX": "10",
-            "bgColor": "#FFF8E1",
-            "borderRadius": "999",
-            "fontSize": "10",
-            "showDot": false,
-            "fontWeight": "800",
-            "showIcon": false,
-            "paddingY": "4"
-          },
           "discount": {
-            "uppercase": true,
-            "borderColor": "#FFE28A",
             "cardPlacement": "image-top-left",
             "detailPlacement": "image-top-left",
-            "textColor": "#0A261D",
-            "paddingX": "12",
             "bgColor": "#D4AF37",
-            "borderRadius": "999",
+            "textColor": "#0A261D",
+            "borderColor": "#FFE28A",
             "fontSize": "11",
+            "fontWeight": "600",
+            "borderRadius": "999",
+            "paddingX": "12",
+            "paddingY": "5",
+            "uppercase": true,
             "showDot": false,
-            "fontWeight": "800",
-            "showIcon": false,
-            "paddingY": "5"
+            "showIcon": false
+          },
+          "newArrival": {
+            "cardPlacement": "info-under-title",
+            "detailPlacement": "title-under",
+            "bgColor": "#F8FAFC",
+            "textColor": "#475569",
+            "borderColor": "#E2E8F0",
+            "fontSize": "10",
+            "fontWeight": "600",
+            "borderRadius": "999",
+            "paddingX": "10",
+            "paddingY": "4",
+            "uppercase": true,
+            "showDot": false,
+            "showIcon": true
+          },
+          "bestSeller": {
+            "cardPlacement": "info-under-title",
+            "detailPlacement": "title-under",
+            "bgColor": "#FFF8E1",
+            "textColor": "#0A261D",
+            "borderColor": "#D4AF37",
+            "fontSize": "10",
+            "fontWeight": "600",
+            "borderRadius": "999",
+            "paddingX": "10",
+            "paddingY": "4",
+            "uppercase": true,
+            "showDot": false,
+            "showIcon": false
           },
           "lowStock": {
-            "uppercase": true,
-            "borderColor": "#FECACA",
             "cardPlacement": "hidden",
             "detailPlacement": "hidden",
-            "textColor": "#DC2626",
-            "paddingX": "10",
             "bgColor": "#FEF2F2",
-            "borderRadius": "999",
+            "textColor": "#DC2626",
+            "borderColor": "#FECACA",
             "fontSize": "10",
+            "fontWeight": "600",
+            "borderRadius": "999",
+            "paddingX": "10",
+            "paddingY": "4",
+            "uppercase": true,
             "showDot": false,
-            "fontWeight": "800",
-            "showIcon": true,
-            "paddingY": "4"
+            "showIcon": true
           },
           "priceDropped": {
-            "uppercase": true,
-            "borderColor": "#A7F3D0",
-            "cardPlacement": "hidden",
-            "detailPlacement": "title-under",
-            "textColor": "#047857",
-            "paddingX": "10",
             "bgColor": "#ECFDF5",
-            "borderRadius": "999",
+            "textColor": "#047857",
+            "borderColor": "#A7F3D0",
             "fontSize": "10",
+            "fontWeight": "600",
+            "borderRadius": "999",
+            "paddingX": "10",
+            "paddingY": "4",
+            "uppercase": true,
             "showDot": false,
-            "fontWeight": "800",
             "showIcon": true,
-            "paddingY": "4"
+            "cardPlacement": "hidden",
+            "detailPlacement": "hidden"
           }
         },
         "customBadges": [],
         "seoTitle": "",
         "seoDescription": "",
-        "seoSlug": "abuu",
-        "seoImageAlt": "abuu - ilen Design",
+        "seoSlug": "tahta-saksi-kopya-kopya-kopya",
+        "seoImageAlt": " - ilen Design",
         "seoKeywords": "",
         "seoNoIndex": false,
-        "sku": "abuu",
+        "sku": "tahta-saksi-copy-copy-copy",
         "brand": "ilen Design",
         "isAvailable": true,
-        "order": 9999
+        "order": 1
       }
     ],
     "bestSellers": [
       {
-        "id": "sd",
-        "name": "sd",
-        "description": "sda",
+        "id": "tahta-saksi",
+        "name": "Tahta Saksı",
+        "description": "Açıklama Açıklama Açıklama Açıklama Açıklama Açıklama\nAçıklama Açıklama Açıklama Açıklama Açıklama Açıklama\nAçıklama Açıklama Açıklama Açıklama Açıklama Açıklama",
         "price": 1000,
-        "oldPrice": 10000,
-        "discount": "%90",
-        "imageUrl": "/homepage-assets/home-product-sd-750w.webp",
+        "oldPrice": 1200,
+        "discount": "%17",
+        "imageUrl": "https://image-uploader.ilendesignn.workers.dev/b2ad0a68-c31b-4a0a-9732-a4d159ad1004-whatsapp-image-2026-04-30-at-19-17-47.webp",
         "imageVariants": [
           {
             "width": 250,
-            "url": "/homepage-assets/home-product-sd-250w.webp"
+            "url": "https://image-uploader.ilendesignn.workers.dev/5cc4bd38-6fdd-454b-baa8-15da7ea14d47-whatsapp-image-2026-04-30-at-19-17-47-250w.webp"
           },
           {
             "width": 500,
-            "url": "/homepage-assets/home-product-sd-500w.webp"
+            "url": "https://image-uploader.ilendesignn.workers.dev/09c26bc5-210f-407e-93df-780d412c5190-whatsapp-image-2026-04-30-at-19-17-47-500w.webp"
           },
           {
             "width": 750,
-            "url": "/homepage-assets/home-product-sd-750w.webp"
+            "url": "https://image-uploader.ilendesignn.workers.dev/f4a98c50-0493-4249-8744-dfa49cc5374d-whatsapp-image-2026-04-30-at-19-17-47-750w.webp"
           }
         ],
-        "gallery": [],
+        "gallery": [
+          "https://image-uploader.ilendesignn.workers.dev/63555492-c898-4b01-816f-c6e45d32c213-whatsapp-image-2026-04-30-at-19-18-12.webp",
+          "https://image-uploader.ilendesignn.workers.dev/ca2a3f69-71ad-4735-b263-33b97012cf40-whatsapp-image-2026-04-30-at-19-18-13-2.webp"
+        ],
         "category": "Kategori 1",
         "categoryId": "HaipdrCX4XEf8PJ20OvI",
         "categoryName": "Kategori 1",
@@ -985,9 +1483,9 @@
             "borderRadius": "999",
             "fontSize": "10",
             "showDot": false,
+            "fontWeight": "600",
             "showIcon": true,
-            "paddingY": "4",
-            "fontWeight": "800"
+            "paddingY": "4"
           },
           "bestSeller": {
             "uppercase": true,
@@ -1000,9 +1498,9 @@
             "borderRadius": "999",
             "fontSize": "10",
             "showDot": false,
+            "fontWeight": "600",
             "showIcon": false,
-            "paddingY": "4",
-            "fontWeight": "800"
+            "paddingY": "4"
           },
           "discount": {
             "uppercase": true,
@@ -1015,9 +1513,9 @@
             "borderRadius": "999",
             "fontSize": "11",
             "showDot": false,
+            "fontWeight": "600",
             "showIcon": false,
-            "paddingY": "5",
-            "fontWeight": "800"
+            "paddingY": "5"
           },
           "lowStock": {
             "uppercase": true,
@@ -1030,9 +1528,9 @@
             "borderRadius": "999",
             "fontSize": "10",
             "showDot": false,
+            "fontWeight": "600",
             "showIcon": true,
-            "paddingY": "4",
-            "fontWeight": "800"
+            "paddingY": "4"
           },
           "priceDropped": {
             "uppercase": true,
@@ -1045,941 +1543,705 @@
             "borderRadius": "999",
             "fontSize": "10",
             "showDot": false,
+            "fontWeight": "600",
             "showIcon": true,
-            "paddingY": "4",
-            "fontWeight": "800"
+            "paddingY": "4"
           }
         },
         "customBadges": [],
         "seoTitle": "",
         "seoDescription": "",
-        "seoSlug": "sd",
-        "seoImageAlt": "",
+        "seoSlug": "tahta-saksi",
+        "seoImageAlt": " - ilen Design",
         "seoKeywords": "",
         "seoNoIndex": false,
-        "sku": "sd",
+        "sku": "tahta-saksi",
         "brand": "ilen Design",
         "isAvailable": true,
         "order": 1
       },
       {
-        "id": "rtret",
-        "name": "rtret",
-        "description": "dfsfsd",
-        "price": 800,
-        "oldPrice": 950,
-        "discount": "%16",
-        "imageUrl": "/homepage-assets/home-product-rtret-750w.webp",
-        "imageVariants": [
-          {
-            "width": 250,
-            "url": "/homepage-assets/home-product-rtret-250w.webp"
-          },
-          {
-            "width": 500,
-            "url": "/homepage-assets/home-product-rtret-500w.webp"
-          },
-          {
-            "width": 750,
-            "url": "/homepage-assets/home-product-rtret-750w.webp"
-          }
-        ],
-        "gallery": [
-          "https://image-uploader.ilendesignn.workers.dev/d81dae72-ef26-4c9b-89f1-73f498acef77-whatsapp-image-2026-04-30-at-19-18-13-1.webp",
-          "https://image-uploader.ilendesignn.workers.dev/59c1ae70-ba5c-4ff0-b7a3-eb4d6364de29-whatsapp-image-2026-04-30-at-19-18-13-2.webp"
-        ],
-        "category": "Dış Mekan",
-        "categoryName": "Dış Mekan",
-        "isBestSeller": true,
-        "isNewArrival": true,
-        "isLowStock": true,
-        "isActive": true,
-        "isPriceDropped": true,
-        "cardBadgeVisibility": {
-          "newArrival": true,
-          "bestSeller": true,
-          "discount": true,
-          "lowStock": true,
-          "priceDropped": true
-        },
-        "systemBadgeSettings": {
-          "newArrival": {
-            "uppercase": true,
-            "borderColor": "#E2E8F0",
-            "cardPlacement": "info-under-title",
-            "detailPlacement": "title-under",
-            "textColor": "#475569",
-            "paddingX": "10",
-            "bgColor": "#F8FAFC",
-            "borderRadius": "999",
-            "fontSize": "10",
-            "showDot": false,
-            "fontWeight": "900",
-            "showIcon": true,
-            "paddingY": "4"
-          },
-          "bestSeller": {
-            "uppercase": true,
-            "borderColor": "#D4AF37",
-            "cardPlacement": "info-under-title",
-            "detailPlacement": "title-under",
-            "textColor": "#0A261D",
-            "paddingX": "10",
-            "bgColor": "#FFF8E1",
-            "borderRadius": "999",
-            "fontSize": "10",
-            "showDot": false,
-            "fontWeight": "900",
-            "showIcon": false,
-            "paddingY": "4"
-          },
-          "discount": {
-            "uppercase": true,
-            "borderColor": "#FFE28A",
-            "cardPlacement": "image-top-left",
-            "detailPlacement": "image-top-left",
-            "textColor": "#0A261D",
-            "paddingX": "12",
-            "bgColor": "#D4AF37",
-            "borderRadius": "999",
-            "fontSize": "11",
-            "showDot": false,
-            "fontWeight": "900",
-            "showIcon": false,
-            "paddingY": "5"
-          },
-          "lowStock": {
-            "uppercase": true,
-            "borderColor": "#FECACA",
-            "cardPlacement": "info-under-title",
-            "detailPlacement": "title-under",
-            "textColor": "#DC2626",
-            "paddingX": "10",
-            "bgColor": "#FEF2F2",
-            "borderRadius": "999",
-            "fontSize": "10",
-            "showDot": false,
-            "fontWeight": "900",
-            "showIcon": true,
-            "paddingY": "4"
-          },
-          "priceDropped": {
-            "uppercase": true,
-            "borderColor": "#A7F3D0",
-            "cardPlacement": "info-under-title",
-            "detailPlacement": "title-under",
-            "textColor": "#047857",
-            "paddingX": "10",
-            "bgColor": "#ECFDF5",
-            "borderRadius": "999",
-            "fontSize": "10",
-            "showDot": false,
-            "fontWeight": "900",
-            "showIcon": true,
-            "paddingY": "4"
-          }
-        },
-        "customBadges": [],
-        "seoTitle": "",
-        "seoDescription": "",
-        "seoSlug": "rtret",
-        "seoImageAlt": "",
-        "seoKeywords": "",
-        "seoNoIndex": false,
-        "sku": "rtret",
-        "brand": "ilen Design",
-        "isAvailable": true,
-        "order": 8
-      },
-      {
-        "id": "sad",
-        "name": "sad",
-        "description": "sad",
-        "price": 10,
-        "oldPrice": 7,
-        "discount": null,
-        "imageUrl": "https://image-uploader.ilendesignn.workers.dev/1cb86f07-d1f0-4caa-ae85-b0529c4ea411-whatsapp-image-2026-04-30-at-19-18-13-5.webp",
-        "imageVariants": [
-          {
-            "width": 250,
-            "url": "https://image-uploader.ilendesignn.workers.dev/00ae028b-b9c1-45ee-bc84-6bfb27f9cbaa-whatsapp-image-2026-04-30-at-19-18-13-5-250w.webp"
-          },
-          {
-            "width": 500,
-            "url": "https://image-uploader.ilendesignn.workers.dev/6058371a-a65c-4af5-bd80-e806596d040d-whatsapp-image-2026-04-30-at-19-18-13-5-500w.webp"
-          },
-          {
-            "width": 750,
-            "url": "https://image-uploader.ilendesignn.workers.dev/3b6d3c34-072a-4773-a9ee-77c9d0ad778f-whatsapp-image-2026-04-30-at-19-18-13-5-750w.webp"
-          }
-        ],
-        "gallery": [],
-        "category": "Kategori 1",
-        "categoryId": "HaipdrCX4XEf8PJ20OvI",
-        "categoryName": "Kategori 1",
-        "isBestSeller": true,
-        "isNewArrival": true,
-        "isLowStock": true,
-        "isActive": true,
-        "isPriceDropped": false,
-        "cardBadgeVisibility": {
-          "newArrival": true,
-          "bestSeller": false,
-          "discount": true,
-          "lowStock": true,
-          "priceDropped": true
-        },
-        "systemBadgeSettings": {
-          "newArrival": {
-            "uppercase": true,
-            "borderColor": "#E2E8F0",
-            "cardPlacement": "info-under-title",
-            "detailPlacement": "hidden",
-            "textColor": "#475569",
-            "paddingX": "10",
-            "bgColor": "#F8FAFC",
-            "borderRadius": "999",
-            "fontSize": "10",
-            "showDot": false,
-            "fontWeight": "800",
-            "showIcon": true,
-            "paddingY": "4"
-          },
-          "bestSeller": {
-            "uppercase": true,
-            "borderColor": "#D4AF37",
-            "cardPlacement": "hidden",
-            "detailPlacement": "title-under",
-            "textColor": "#0A261D",
-            "paddingX": "10",
-            "bgColor": "#FFF8E1",
-            "borderRadius": "999",
-            "fontSize": "10",
-            "showDot": false,
-            "fontWeight": "800",
-            "showIcon": false,
-            "paddingY": "4"
-          },
-          "discount": {
-            "uppercase": true,
-            "borderColor": "#FFE28A",
-            "cardPlacement": "image-top-left",
-            "detailPlacement": "image-top-left",
-            "textColor": "#0A261D",
-            "paddingX": "12",
-            "bgColor": "#D4AF37",
-            "borderRadius": "999",
-            "fontSize": "11",
-            "showDot": false,
-            "fontWeight": "800",
-            "showIcon": false,
-            "paddingY": "5"
-          },
-          "lowStock": {
-            "uppercase": true,
-            "borderColor": "#FECACA",
-            "cardPlacement": "info-under-title",
-            "detailPlacement": "title-under",
-            "textColor": "#DC2626",
-            "paddingX": "10",
-            "bgColor": "#FEF2F2",
-            "borderRadius": "999",
-            "fontSize": "10",
-            "showDot": false,
-            "fontWeight": "800",
-            "showIcon": true,
-            "paddingY": "4"
-          },
-          "priceDropped": {
-            "uppercase": true,
-            "borderColor": "#A7F3D0",
-            "cardPlacement": "info-under-title",
-            "detailPlacement": "title-under",
-            "textColor": "#047857",
-            "paddingX": "10",
-            "bgColor": "#ECFDF5",
-            "borderRadius": "999",
-            "fontSize": "10",
-            "showDot": false,
-            "fontWeight": "800",
-            "showIcon": true,
-            "paddingY": "4"
-          }
-        },
-        "customBadges": [],
-        "seoTitle": "",
-        "seoDescription": "",
-        "seoSlug": "sad",
-        "seoImageAlt": "sad - ilen Design",
-        "seoKeywords": "",
-        "seoNoIndex": false,
-        "sku": "sad",
-        "brand": "ilen Design",
-        "isAvailable": true,
-        "order": 10
-      },
-      {
-        "id": "sasd",
-        "name": "sasd",
-        "description": "asdas",
-        "price": 500,
-        "oldPrice": 1200,
-        "discount": "%58",
-        "imageUrl": "/homepage-assets/home-product-sasd-750w.webp",
-        "imageVariants": [
-          {
-            "width": 250,
-            "url": "/homepage-assets/home-product-sasd-250w.webp"
-          },
-          {
-            "width": 500,
-            "url": "/homepage-assets/home-product-sasd-500w.webp"
-          },
-          {
-            "width": 750,
-            "url": "/homepage-assets/home-product-sasd-750w.webp"
-          }
-        ],
-        "gallery": [],
-        "category": "Dış Mekan",
-        "categoryName": "Dış Mekan",
-        "isBestSeller": true,
-        "isNewArrival": true,
-        "isLowStock": true,
-        "isActive": true,
-        "isPriceDropped": true,
-        "systemBadgeSettings": {
-          "newArrival": {
-            "uppercase": true,
-            "borderColor": "#E2E8F0",
-            "cardPlacement": "info-under-title",
-            "detailPlacement": "title-under",
-            "textColor": "#475569",
-            "paddingX": "10",
-            "bgColor": "#F8FAFC",
-            "borderRadius": "999",
-            "fontSize": "10",
-            "showDot": false,
-            "fontWeight": "900",
-            "showIcon": true,
-            "paddingY": "4"
-          },
-          "bestSeller": {
-            "uppercase": true,
-            "borderColor": "#D4AF37",
-            "cardPlacement": "info-under-title",
-            "detailPlacement": "title-under",
-            "textColor": "#0A261D",
-            "paddingX": "10",
-            "bgColor": "#FFF8E1",
-            "borderRadius": "999",
-            "fontSize": "10",
-            "showDot": false,
-            "fontWeight": "900",
-            "showIcon": false,
-            "paddingY": "4"
-          },
-          "discount": {
-            "uppercase": true,
-            "borderColor": "#FFE28A",
-            "cardPlacement": "image-top-left",
-            "detailPlacement": "image-top-left",
-            "textColor": "#0A261D",
-            "paddingX": "12",
-            "bgColor": "#D4AF37",
-            "borderRadius": "999",
-            "fontSize": "11",
-            "showDot": false,
-            "fontWeight": "900",
-            "showIcon": false,
-            "paddingY": "5"
-          },
-          "lowStock": {
-            "uppercase": true,
-            "borderColor": "#FECACA",
-            "cardPlacement": "info-under-title",
-            "detailPlacement": "title-under",
-            "textColor": "#DC2626",
-            "paddingX": "10",
-            "bgColor": "#FEF2F2",
-            "borderRadius": "999",
-            "fontSize": "10",
-            "showDot": false,
-            "fontWeight": "900",
-            "showIcon": true,
-            "paddingY": "4"
-          },
-          "priceDropped": {
-            "uppercase": true,
-            "borderColor": "#A7F3D0",
-            "cardPlacement": "info-under-title",
-            "detailPlacement": "title-under",
-            "textColor": "#047857",
-            "paddingX": "10",
-            "bgColor": "#ECFDF5",
-            "borderRadius": "999",
-            "fontSize": "10",
-            "showDot": false,
-            "fontWeight": "900",
-            "showIcon": true,
-            "paddingY": "4"
-          }
-        },
-        "customBadges": [],
-        "seoTitle": "",
-        "seoDescription": "",
-        "seoNoIndex": false,
-        "isAvailable": true,
-        "order": 10
-      },
-      {
-        "id": "uurn",
-        "name": "Üürn",
-        "description": "sd",
+        "id": "tahta-saksi-kopya-1778096074164",
+        "name": "Tahta Saksı (Kopya)",
+        "description": "Açıklama Açıklama Açıklama Açıklama Açıklama Açıklama\nAçıklama Açıklama Açıklama Açıklama Açıklama Açıklama\nAçıklama Açıklama Açıklama Açıklama Açıklama Açıklama",
         "price": 1000,
         "oldPrice": 1200,
         "discount": "%17",
-        "imageUrl": "https://image-uploader.ilendesignn.workers.dev/b5e1a648-1f0e-4497-9ded-e097528e0669-whatsapp-image-2026-04-30-at-19-17-48.webp",
+        "imageUrl": "https://image-uploader.ilendesignn.workers.dev/d318e1e5-5972-4f1a-8034-e330d16a884d-whatsapp-image-2026-04-30-at-19-18-12.webp",
         "imageVariants": [
           {
             "width": 250,
-            "url": "https://image-uploader.ilendesignn.workers.dev/e0744859-6313-4081-b77a-6c53f2a80551-whatsapp-image-2026-04-30-at-19-17-48-250w.webp"
+            "url": "https://image-uploader.ilendesignn.workers.dev/f87df0ac-67eb-43f1-9ecc-0b66c80d3344-whatsapp-image-2026-04-30-at-19-18-12-250w.webp"
           },
           {
             "width": 500,
-            "url": "https://image-uploader.ilendesignn.workers.dev/6a7dfaaa-0f82-4e57-9e57-9a0cf1959a9f-whatsapp-image-2026-04-30-at-19-17-48-500w.webp"
+            "url": "https://image-uploader.ilendesignn.workers.dev/8e104dc2-5861-48d6-9d61-1c9a08d3c139-whatsapp-image-2026-04-30-at-19-18-12-500w.webp"
           },
           {
             "width": 750,
-            "url": "https://image-uploader.ilendesignn.workers.dev/91235dd8-320f-45ff-a15d-09cf88688bf1-whatsapp-image-2026-04-30-at-19-17-48-750w.webp"
+            "url": "https://image-uploader.ilendesignn.workers.dev/e7f9b979-8d56-4248-9d1c-85a7842e5e89-whatsapp-image-2026-04-30-at-19-18-12-750w.webp"
           }
         ],
         "gallery": [
-          "https://image-uploader.ilendesignn.workers.dev/494630d5-2346-4aa5-b504-02d3fcedcdbb-whatsapp-image-2026-04-30-at-19-18-13-2.webp",
-          "https://image-uploader.ilendesignn.workers.dev/1078ce1a-0c3e-4919-b3c5-eb140a08fd3d-whatsapp-image-2026-04-30-at-19-17-47.webp",
-          "https://image-uploader.ilendesignn.workers.dev/fb4e0fc1-41ae-4359-8173-1ec83071b9d4-whatsapp-image-2026-04-30-at-19-17-48-1.webp",
-          "https://image-uploader.ilendesignn.workers.dev/dc30e647-a447-4d5e-9cea-2b8cce1b1317-whatsapp-image-2026-04-30-at-19-17-48-2.webp",
-          "https://image-uploader.ilendesignn.workers.dev/52a7cf21-2365-41e3-ae94-d504f495f0ec-whatsapp-image-2026-04-30-at-19-17-48-3.webp",
-          "https://image-uploader.ilendesignn.workers.dev/773819fe-a211-4e23-ba87-990eeb3fce3c-whatsapp-image-2026-04-30-at-19-17-48-4.webp"
+          "https://image-uploader.ilendesignn.workers.dev/63555492-c898-4b01-816f-c6e45d32c213-whatsapp-image-2026-04-30-at-19-18-12.webp",
+          "https://image-uploader.ilendesignn.workers.dev/ca2a3f69-71ad-4735-b263-33b97012cf40-whatsapp-image-2026-04-30-at-19-18-13-2.webp"
         ],
-        "category": "Kategori 4",
-        "categoryId": "iwahsbcOXnApy7dlxk6c",
-        "categoryName": "Kategori 4",
-        "isBestSeller": true,
-        "isNewArrival": false,
-        "isLowStock": false,
-        "isActive": true,
-        "isPriceDropped": true,
-        "cardBadgeVisibility": {
-          "newArrival": true,
-          "bestSeller": true,
-          "discount": true,
-          "lowStock": true,
-          "priceDropped": true
-        },
-        "systemBadgeSettings": {
-          "newArrival": {
-            "uppercase": true,
-            "borderColor": "#E2E8F0",
-            "cardPlacement": "info-under-title",
-            "detailPlacement": "title-under",
-            "textColor": "#475569",
-            "paddingX": "10",
-            "bgColor": "#F8FAFC",
-            "borderRadius": "999",
-            "fontSize": "10",
-            "showDot": false,
-            "fontWeight": "800",
-            "showIcon": true,
-            "paddingY": "4"
-          },
-          "bestSeller": {
-            "uppercase": true,
-            "borderColor": "#D4AF37",
-            "cardPlacement": "info-under-title",
-            "detailPlacement": "title-under",
-            "textColor": "#0A261D",
-            "paddingX": "10",
-            "bgColor": "#FFF8E1",
-            "borderRadius": "999",
-            "fontSize": "10",
-            "showDot": false,
-            "fontWeight": "800",
-            "showIcon": false,
-            "paddingY": "4"
-          },
-          "discount": {
-            "uppercase": true,
-            "borderColor": "#FFE28A",
-            "cardPlacement": "image-top-left",
-            "detailPlacement": "image-top-left",
-            "textColor": "#0A261D",
-            "paddingX": "12",
-            "bgColor": "#D4AF37",
-            "borderRadius": "999",
-            "fontSize": "11",
-            "showDot": false,
-            "fontWeight": "800",
-            "showIcon": false,
-            "paddingY": "5"
-          },
-          "lowStock": {
-            "uppercase": true,
-            "borderColor": "#FECACA",
-            "cardPlacement": "info-under-title",
-            "detailPlacement": "title-under",
-            "textColor": "#DC2626",
-            "paddingX": "10",
-            "bgColor": "#FEF2F2",
-            "borderRadius": "999",
-            "fontSize": "10",
-            "showDot": false,
-            "fontWeight": "800",
-            "showIcon": true,
-            "paddingY": "4"
-          },
-          "priceDropped": {
-            "uppercase": true,
-            "borderColor": "#A7F3D0",
-            "cardPlacement": "info-under-title",
-            "detailPlacement": "title-under",
-            "textColor": "#047857",
-            "paddingX": "10",
-            "bgColor": "#ECFDF5",
-            "borderRadius": "999",
-            "fontSize": "10",
-            "showDot": false,
-            "fontWeight": "800",
-            "showIcon": true,
-            "paddingY": "4"
-          }
-        },
-        "customBadges": [],
-        "seoTitle": "",
-        "seoDescription": "",
-        "seoSlug": "uurn",
-        "seoImageAlt": "Üürn - ilen Design",
-        "seoKeywords": "",
-        "seoNoIndex": false,
-        "sku": "uurn",
-        "brand": "ilen Design",
-        "isAvailable": true,
-        "order": 12
-      }
-    ],
-    "newArrivals": [
-      {
-        "id": "sad",
-        "name": "sad",
-        "description": "sad",
-        "price": 10,
-        "oldPrice": 7,
-        "discount": null,
-        "imageUrl": "https://image-uploader.ilendesignn.workers.dev/1cb86f07-d1f0-4caa-ae85-b0529c4ea411-whatsapp-image-2026-04-30-at-19-18-13-5.webp",
-        "imageVariants": [
-          {
-            "width": 250,
-            "url": "https://image-uploader.ilendesignn.workers.dev/00ae028b-b9c1-45ee-bc84-6bfb27f9cbaa-whatsapp-image-2026-04-30-at-19-18-13-5-250w.webp"
-          },
-          {
-            "width": 500,
-            "url": "https://image-uploader.ilendesignn.workers.dev/6058371a-a65c-4af5-bd80-e806596d040d-whatsapp-image-2026-04-30-at-19-18-13-5-500w.webp"
-          },
-          {
-            "width": 750,
-            "url": "https://image-uploader.ilendesignn.workers.dev/3b6d3c34-072a-4773-a9ee-77c9d0ad778f-whatsapp-image-2026-04-30-at-19-18-13-5-750w.webp"
-          }
-        ],
-        "gallery": [],
         "category": "Kategori 1",
         "categoryId": "HaipdrCX4XEf8PJ20OvI",
         "categoryName": "Kategori 1",
         "isBestSeller": true,
         "isNewArrival": true,
-        "isLowStock": true,
+        "isLowStock": false,
         "isActive": true,
-        "isPriceDropped": false,
+        "isPriceDropped": true,
         "cardBadgeVisibility": {
-          "newArrival": true,
-          "bestSeller": false,
           "discount": true,
-          "lowStock": true,
-          "priceDropped": true
+          "priceDropped": true,
+          "newArrival": true,
+          "bestSeller": true,
+          "lowStock": false
         },
         "systemBadgeSettings": {
-          "newArrival": {
-            "uppercase": true,
-            "borderColor": "#E2E8F0",
-            "cardPlacement": "info-under-title",
-            "detailPlacement": "hidden",
-            "textColor": "#475569",
-            "paddingX": "10",
-            "bgColor": "#F8FAFC",
-            "borderRadius": "999",
-            "fontSize": "10",
-            "showDot": false,
-            "fontWeight": "800",
-            "showIcon": true,
-            "paddingY": "4"
-          },
-          "bestSeller": {
-            "uppercase": true,
-            "borderColor": "#D4AF37",
-            "cardPlacement": "hidden",
-            "detailPlacement": "title-under",
-            "textColor": "#0A261D",
-            "paddingX": "10",
-            "bgColor": "#FFF8E1",
-            "borderRadius": "999",
-            "fontSize": "10",
-            "showDot": false,
-            "fontWeight": "800",
-            "showIcon": false,
-            "paddingY": "4"
-          },
           "discount": {
-            "uppercase": true,
-            "borderColor": "#FFE28A",
             "cardPlacement": "image-top-left",
             "detailPlacement": "image-top-left",
-            "textColor": "#0A261D",
-            "paddingX": "12",
             "bgColor": "#D4AF37",
-            "borderRadius": "999",
+            "textColor": "#0A261D",
+            "borderColor": "#FFE28A",
             "fontSize": "11",
-            "showDot": false,
-            "fontWeight": "800",
-            "showIcon": false,
-            "paddingY": "5"
-          },
-          "lowStock": {
-            "uppercase": true,
-            "borderColor": "#FECACA",
-            "cardPlacement": "info-under-title",
-            "detailPlacement": "title-under",
-            "textColor": "#DC2626",
-            "paddingX": "10",
-            "bgColor": "#FEF2F2",
+            "fontWeight": "600",
             "borderRadius": "999",
-            "fontSize": "10",
+            "paddingX": "12",
+            "paddingY": "5",
+            "uppercase": true,
             "showDot": false,
-            "fontWeight": "800",
-            "showIcon": true,
-            "paddingY": "4"
+            "showIcon": false
           },
           "priceDropped": {
-            "uppercase": true,
-            "borderColor": "#A7F3D0",
             "cardPlacement": "info-under-title",
             "detailPlacement": "title-under",
-            "textColor": "#047857",
-            "paddingX": "10",
             "bgColor": "#ECFDF5",
-            "borderRadius": "999",
+            "textColor": "#047857",
+            "borderColor": "#A7F3D0",
             "fontSize": "10",
+            "fontWeight": "600",
+            "borderRadius": "999",
+            "paddingX": "10",
+            "paddingY": "4",
+            "uppercase": true,
             "showDot": false,
-            "fontWeight": "800",
+            "showIcon": true
+          },
+          "newArrival": {
+            "cardPlacement": "info-under-title",
+            "detailPlacement": "title-under",
+            "bgColor": "#F8FAFC",
+            "textColor": "#475569",
+            "borderColor": "#E2E8F0",
+            "fontSize": "10",
+            "fontWeight": "600",
+            "borderRadius": "999",
+            "paddingX": "10",
+            "paddingY": "4",
+            "uppercase": true,
+            "showDot": false,
+            "showIcon": true
+          },
+          "bestSeller": {
+            "cardPlacement": "info-under-title",
+            "detailPlacement": "title-under",
+            "bgColor": "#FFF8E1",
+            "textColor": "#0A261D",
+            "borderColor": "#D4AF37",
+            "fontSize": "10",
+            "fontWeight": "600",
+            "borderRadius": "999",
+            "paddingX": "10",
+            "paddingY": "4",
+            "uppercase": true,
+            "showDot": false,
+            "showIcon": false
+          },
+          "lowStock": {
+            "bgColor": "#FEF2F2",
+            "textColor": "#DC2626",
+            "borderColor": "#FECACA",
+            "fontSize": "10",
+            "fontWeight": "600",
+            "borderRadius": "999",
+            "paddingX": "10",
+            "paddingY": "4",
+            "uppercase": true,
+            "showDot": false,
             "showIcon": true,
-            "paddingY": "4"
+            "cardPlacement": "hidden",
+            "detailPlacement": "hidden"
           }
         },
         "customBadges": [],
         "seoTitle": "",
         "seoDescription": "",
-        "seoSlug": "sad",
-        "seoImageAlt": "sad - ilen Design",
+        "seoSlug": "tahta-saksi-kopya",
+        "seoImageAlt": " - ilen Design",
         "seoKeywords": "",
         "seoNoIndex": false,
-        "sku": "sad",
+        "sku": "tahta-saksi-copy",
         "brand": "ilen Design",
         "isAvailable": true,
-        "order": 10
+        "order": 1
       },
       {
-        "id": "abuu",
-        "name": "abuu",
-        "description": "sdasd",
+        "id": "tahta-saksi-kopya-1778096074164-kopya-1778096125515",
+        "name": "Tahta Saksı (Kopya) (Kopya)",
+        "description": "Açıklama Açıklama Açıklama Açıklama Açıklama Açıklama\nAçıklama Açıklama Açıklama Açıklama Açıklama Açıklama\nAçıklama Açıklama Açıklama Açıklama Açıklama Açıklama",
         "price": 1000,
-        "oldPrice": 800,
-        "discount": null,
-        "imageUrl": "https://image-uploader.ilendesignn.workers.dev/6380af0f-4569-4320-98b9-de2c42d04346-whatsapp-image-2026-04-30-at-19-17-48-2.webp",
+        "oldPrice": 1200,
+        "discount": "%17",
+        "imageUrl": "https://image-uploader.ilendesignn.workers.dev/d318e1e5-5972-4f1a-8034-e330d16a884d-whatsapp-image-2026-04-30-at-19-18-12.webp",
         "imageVariants": [
           {
             "width": 250,
-            "url": "https://image-uploader.ilendesignn.workers.dev/4f887381-2236-42f2-819c-7d599089eb47-whatsapp-image-2026-04-30-at-19-17-48-2-250w.webp"
+            "url": "https://image-uploader.ilendesignn.workers.dev/f87df0ac-67eb-43f1-9ecc-0b66c80d3344-whatsapp-image-2026-04-30-at-19-18-12-250w.webp"
           },
           {
             "width": 500,
-            "url": "https://image-uploader.ilendesignn.workers.dev/6d2fdc45-52f6-424f-96d0-4ddd5712eb9b-whatsapp-image-2026-04-30-at-19-17-48-2-500w.webp"
+            "url": "https://image-uploader.ilendesignn.workers.dev/8e104dc2-5861-48d6-9d61-1c9a08d3c139-whatsapp-image-2026-04-30-at-19-18-12-500w.webp"
           },
           {
             "width": 750,
-            "url": "https://image-uploader.ilendesignn.workers.dev/ae0e622c-010d-4000-9f16-5a93159ee9ee-whatsapp-image-2026-04-30-at-19-17-48-2-750w.webp"
+            "url": "https://image-uploader.ilendesignn.workers.dev/e7f9b979-8d56-4248-9d1c-85a7842e5e89-whatsapp-image-2026-04-30-at-19-18-12-750w.webp"
           }
         ],
         "gallery": [
-          "https://image-uploader.ilendesignn.workers.dev/33982292-30c7-4698-ac6c-8586849de5ee-whatsapp-image-2026-04-30-at-19-17-48-6.webp"
+          "https://image-uploader.ilendesignn.workers.dev/63555492-c898-4b01-816f-c6e45d32c213-whatsapp-image-2026-04-30-at-19-18-12.webp",
+          "https://image-uploader.ilendesignn.workers.dev/ca2a3f69-71ad-4735-b263-33b97012cf40-whatsapp-image-2026-04-30-at-19-18-13-2.webp"
         ],
-        "category": "Yeni Mekan",
-        "categoryId": "vC1J4tdHkt5diudEoiek",
-        "categoryName": "Yeni Mekan",
-        "isBestSeller": false,
+        "category": "Kategori 1",
+        "categoryId": "HaipdrCX4XEf8PJ20OvI",
+        "categoryName": "Kategori 1",
+        "isBestSeller": true,
         "isNewArrival": true,
         "isLowStock": false,
         "isActive": true,
         "isPriceDropped": true,
         "cardBadgeVisibility": {
-          "newArrival": false,
-          "bestSeller": true,
           "discount": true,
+          "priceDropped": true,
+          "newArrival": true,
+          "bestSeller": true,
+          "lowStock": false
+        },
+        "systemBadgeSettings": {
+          "discount": {
+            "cardPlacement": "image-top-left",
+            "detailPlacement": "image-top-left",
+            "bgColor": "#D4AF37",
+            "textColor": "#0A261D",
+            "borderColor": "#FFE28A",
+            "fontSize": "11",
+            "fontWeight": "600",
+            "borderRadius": "999",
+            "paddingX": "12",
+            "paddingY": "5",
+            "uppercase": true,
+            "showDot": false,
+            "showIcon": false
+          },
+          "priceDropped": {
+            "cardPlacement": "info-under-title",
+            "detailPlacement": "title-under",
+            "bgColor": "#ECFDF5",
+            "textColor": "#047857",
+            "borderColor": "#A7F3D0",
+            "fontSize": "10",
+            "fontWeight": "600",
+            "borderRadius": "999",
+            "paddingX": "10",
+            "paddingY": "4",
+            "uppercase": true,
+            "showDot": false,
+            "showIcon": true
+          },
+          "newArrival": {
+            "cardPlacement": "info-under-title",
+            "detailPlacement": "title-under",
+            "bgColor": "#F8FAFC",
+            "textColor": "#475569",
+            "borderColor": "#E2E8F0",
+            "fontSize": "10",
+            "fontWeight": "600",
+            "borderRadius": "999",
+            "paddingX": "10",
+            "paddingY": "4",
+            "uppercase": true,
+            "showDot": false,
+            "showIcon": true
+          },
+          "bestSeller": {
+            "cardPlacement": "info-under-title",
+            "detailPlacement": "title-under",
+            "bgColor": "#FFF8E1",
+            "textColor": "#0A261D",
+            "borderColor": "#D4AF37",
+            "fontSize": "10",
+            "fontWeight": "600",
+            "borderRadius": "999",
+            "paddingX": "10",
+            "paddingY": "4",
+            "uppercase": true,
+            "showDot": false,
+            "showIcon": false
+          },
+          "lowStock": {
+            "cardPlacement": "hidden",
+            "detailPlacement": "hidden",
+            "bgColor": "#FEF2F2",
+            "textColor": "#DC2626",
+            "borderColor": "#FECACA",
+            "fontSize": "10",
+            "fontWeight": "600",
+            "borderRadius": "999",
+            "paddingX": "10",
+            "paddingY": "4",
+            "uppercase": true,
+            "showDot": false,
+            "showIcon": true
+          }
+        },
+        "customBadges": [],
+        "seoTitle": "",
+        "seoDescription": "",
+        "seoSlug": "tahta-saksi-kopya-kopya",
+        "seoImageAlt": " - ilen Design",
+        "seoKeywords": "",
+        "seoNoIndex": false,
+        "sku": "tahta-saksi-copy-copy",
+        "brand": "ilen Design",
+        "isAvailable": true,
+        "order": 1
+      },
+      {
+        "id": "tahta-saksi-kopya-1778096074164-kopya-1778096125515-kopya-1778096137846",
+        "name": "Tahta Saksı (Kopya) (Kopya) (Kopya)",
+        "description": "Açıklama Açıklama Açıklama Açıklama Açıklama Açıklama\nAçıklama Açıklama Açıklama Açıklama Açıklama Açıklama\nAçıklama Açıklama Açıklama Açıklama Açıklama Açıklama",
+        "price": 1000,
+        "oldPrice": 1200,
+        "discount": "%17",
+        "imageUrl": "https://image-uploader.ilendesignn.workers.dev/680b4bb5-1009-4279-884a-1b31ba5b5f40-whatsapp-image-2026-04-30-at-19-18-13.webp",
+        "imageVariants": [
+          {
+            "width": 250,
+            "url": "https://image-uploader.ilendesignn.workers.dev/227627c3-b399-44fc-b2ee-f39999412346-whatsapp-image-2026-04-30-at-19-18-13-250w.webp"
+          },
+          {
+            "width": 500,
+            "url": "https://image-uploader.ilendesignn.workers.dev/440dc561-f2c0-480d-8ef2-78146ee1ea0b-whatsapp-image-2026-04-30-at-19-18-13-500w.webp"
+          },
+          {
+            "width": 750,
+            "url": "https://image-uploader.ilendesignn.workers.dev/e35aa357-9d12-4b54-9934-1045780d150c-whatsapp-image-2026-04-30-at-19-18-13-750w.webp"
+          }
+        ],
+        "gallery": [
+          "https://image-uploader.ilendesignn.workers.dev/63555492-c898-4b01-816f-c6e45d32c213-whatsapp-image-2026-04-30-at-19-18-12.webp",
+          "https://image-uploader.ilendesignn.workers.dev/ca2a3f69-71ad-4735-b263-33b97012cf40-whatsapp-image-2026-04-30-at-19-18-13-2.webp",
+          "https://image-uploader.ilendesignn.workers.dev/5977a70e-facb-4857-b7da-c6873813c3b4-whatsapp-image-2026-04-30-at-19-18-13-2.webp"
+        ],
+        "category": "Dış Mekan",
+        "categoryId": "ZLnxHGIQCT8ufOfAIyhi",
+        "categoryName": "Dış Mekan",
+        "isBestSeller": true,
+        "isNewArrival": true,
+        "isLowStock": true,
+        "isActive": true,
+        "isPriceDropped": true,
+        "cardBadgeVisibility": {
+          "discount": true,
+          "newArrival": false,
+          "bestSeller": false,
+          "lowStock": true,
+          "priceDropped": false
+        },
+        "systemBadgeSettings": {
+          "discount": {
+            "cardPlacement": "image-top-left",
+            "detailPlacement": "image-top-left",
+            "bgColor": "#D4AF37",
+            "textColor": "#0A261D",
+            "borderColor": "#FFE28A",
+            "fontSize": "11",
+            "fontWeight": "600",
+            "borderRadius": "999",
+            "paddingX": "12",
+            "paddingY": "5",
+            "uppercase": true,
+            "showDot": false,
+            "showIcon": false
+          },
+          "newArrival": {
+            "detailPlacement": "title-under",
+            "bgColor": "#F8FAFC",
+            "textColor": "#475569",
+            "borderColor": "#E2E8F0",
+            "fontSize": "10",
+            "fontWeight": "600",
+            "borderRadius": "999",
+            "paddingX": "10",
+            "paddingY": "4",
+            "uppercase": true,
+            "showDot": false,
+            "showIcon": true,
+            "cardPlacement": "hidden"
+          },
+          "bestSeller": {
+            "detailPlacement": "title-under",
+            "bgColor": "#FFF8E1",
+            "textColor": "#0A261D",
+            "borderColor": "#D4AF37",
+            "fontSize": "10",
+            "fontWeight": "600",
+            "borderRadius": "999",
+            "paddingX": "10",
+            "paddingY": "4",
+            "uppercase": true,
+            "showDot": false,
+            "showIcon": false,
+            "cardPlacement": "hidden"
+          },
+          "lowStock": {
+            "detailPlacement": "hidden",
+            "bgColor": "#FEF2F2",
+            "textColor": "#DC2626",
+            "borderColor": "#FECACA",
+            "fontSize": "10",
+            "fontWeight": "600",
+            "borderRadius": "999",
+            "paddingX": "10",
+            "paddingY": "4",
+            "uppercase": true,
+            "showDot": false,
+            "showIcon": true,
+            "cardPlacement": "info-under-title"
+          },
+          "priceDropped": {
+            "detailPlacement": "title-under",
+            "bgColor": "#ECFDF5",
+            "textColor": "#047857",
+            "borderColor": "#A7F3D0",
+            "fontSize": "10",
+            "fontWeight": "600",
+            "borderRadius": "999",
+            "paddingX": "10",
+            "paddingY": "4",
+            "uppercase": true,
+            "showDot": false,
+            "showIcon": true,
+            "cardPlacement": "hidden"
+          }
+        },
+        "customBadges": [],
+        "seoTitle": "",
+        "seoDescription": "",
+        "seoSlug": "tahta-saksi-kopya-kopya-kopya",
+        "seoImageAlt": " - ilen Design",
+        "seoKeywords": "",
+        "seoNoIndex": false,
+        "sku": "tahta-saksi-copy-copy-copy",
+        "brand": "ilen Design",
+        "isAvailable": true,
+        "order": 1
+      },
+      {
+        "id": "tahta-saksi-kopya-1778096074164-kopya-1778096125515-kopya-1778096142982",
+        "name": "Tahta Saksı (Kopya) (Kopya) (Kopya)",
+        "description": "Açıklama Açıklama Açıklama Açıklama Açıklama Açıklama\nAçıklama Açıklama Açıklama Açıklama Açıklama Açıklama\nAçıklama Açıklama Açıklama Açıklama Açıklama Açıklama",
+        "price": 1000,
+        "oldPrice": 1200,
+        "discount": "%17",
+        "imageUrl": "https://image-uploader.ilendesignn.workers.dev/d318e1e5-5972-4f1a-8034-e330d16a884d-whatsapp-image-2026-04-30-at-19-18-12.webp",
+        "imageVariants": [
+          {
+            "width": 250,
+            "url": "https://image-uploader.ilendesignn.workers.dev/f87df0ac-67eb-43f1-9ecc-0b66c80d3344-whatsapp-image-2026-04-30-at-19-18-12-250w.webp"
+          },
+          {
+            "width": 500,
+            "url": "https://image-uploader.ilendesignn.workers.dev/8e104dc2-5861-48d6-9d61-1c9a08d3c139-whatsapp-image-2026-04-30-at-19-18-12-500w.webp"
+          },
+          {
+            "width": 750,
+            "url": "https://image-uploader.ilendesignn.workers.dev/e7f9b979-8d56-4248-9d1c-85a7842e5e89-whatsapp-image-2026-04-30-at-19-18-12-750w.webp"
+          }
+        ],
+        "gallery": [
+          "https://image-uploader.ilendesignn.workers.dev/63555492-c898-4b01-816f-c6e45d32c213-whatsapp-image-2026-04-30-at-19-18-12.webp",
+          "https://image-uploader.ilendesignn.workers.dev/ca2a3f69-71ad-4735-b263-33b97012cf40-whatsapp-image-2026-04-30-at-19-18-13-2.webp"
+        ],
+        "category": "Kategori 1",
+        "categoryId": "HaipdrCX4XEf8PJ20OvI",
+        "categoryName": "Kategori 1",
+        "isBestSeller": true,
+        "isNewArrival": true,
+        "isLowStock": false,
+        "isActive": true,
+        "isPriceDropped": false,
+        "cardBadgeVisibility": {
+          "discount": true,
+          "newArrival": true,
+          "bestSeller": true,
           "lowStock": false,
           "priceDropped": false
         },
         "systemBadgeSettings": {
-          "newArrival": {
-            "uppercase": true,
-            "borderColor": "#E2E8F0",
-            "cardPlacement": "hidden",
-            "detailPlacement": "title-under",
-            "textColor": "#475569",
-            "paddingX": "10",
-            "bgColor": "#F8FAFC",
-            "borderRadius": "999",
-            "fontSize": "10",
-            "showDot": false,
-            "fontWeight": "800",
-            "showIcon": true,
-            "paddingY": "4"
-          },
-          "bestSeller": {
-            "uppercase": true,
-            "borderColor": "#D4AF37",
-            "cardPlacement": "info-under-title",
-            "detailPlacement": "title-under",
-            "textColor": "#0A261D",
-            "paddingX": "10",
-            "bgColor": "#FFF8E1",
-            "borderRadius": "999",
-            "fontSize": "10",
-            "showDot": false,
-            "fontWeight": "800",
-            "showIcon": false,
-            "paddingY": "4"
-          },
           "discount": {
-            "uppercase": true,
-            "borderColor": "#FFE28A",
             "cardPlacement": "image-top-left",
             "detailPlacement": "image-top-left",
-            "textColor": "#0A261D",
-            "paddingX": "12",
             "bgColor": "#D4AF37",
-            "borderRadius": "999",
+            "textColor": "#0A261D",
+            "borderColor": "#FFE28A",
             "fontSize": "11",
+            "fontWeight": "600",
+            "borderRadius": "999",
+            "paddingX": "12",
+            "paddingY": "5",
+            "uppercase": true,
             "showDot": false,
-            "fontWeight": "800",
-            "showIcon": false,
-            "paddingY": "5"
+            "showIcon": false
+          },
+          "newArrival": {
+            "cardPlacement": "info-under-title",
+            "detailPlacement": "title-under",
+            "bgColor": "#F8FAFC",
+            "textColor": "#475569",
+            "borderColor": "#E2E8F0",
+            "fontSize": "10",
+            "fontWeight": "600",
+            "borderRadius": "999",
+            "paddingX": "10",
+            "paddingY": "4",
+            "uppercase": true,
+            "showDot": false,
+            "showIcon": true
+          },
+          "bestSeller": {
+            "cardPlacement": "info-under-title",
+            "detailPlacement": "title-under",
+            "bgColor": "#FFF8E1",
+            "textColor": "#0A261D",
+            "borderColor": "#D4AF37",
+            "fontSize": "10",
+            "fontWeight": "600",
+            "borderRadius": "999",
+            "paddingX": "10",
+            "paddingY": "4",
+            "uppercase": true,
+            "showDot": false,
+            "showIcon": false
           },
           "lowStock": {
-            "uppercase": true,
-            "borderColor": "#FECACA",
             "cardPlacement": "hidden",
             "detailPlacement": "hidden",
-            "textColor": "#DC2626",
-            "paddingX": "10",
             "bgColor": "#FEF2F2",
-            "borderRadius": "999",
+            "textColor": "#DC2626",
+            "borderColor": "#FECACA",
             "fontSize": "10",
+            "fontWeight": "600",
+            "borderRadius": "999",
+            "paddingX": "10",
+            "paddingY": "4",
+            "uppercase": true,
             "showDot": false,
-            "fontWeight": "800",
-            "showIcon": true,
-            "paddingY": "4"
+            "showIcon": true
           },
           "priceDropped": {
-            "uppercase": true,
-            "borderColor": "#A7F3D0",
-            "cardPlacement": "hidden",
-            "detailPlacement": "title-under",
-            "textColor": "#047857",
-            "paddingX": "10",
             "bgColor": "#ECFDF5",
-            "borderRadius": "999",
+            "textColor": "#047857",
+            "borderColor": "#A7F3D0",
             "fontSize": "10",
+            "fontWeight": "600",
+            "borderRadius": "999",
+            "paddingX": "10",
+            "paddingY": "4",
+            "uppercase": true,
             "showDot": false,
-            "fontWeight": "800",
             "showIcon": true,
-            "paddingY": "4"
+            "cardPlacement": "hidden",
+            "detailPlacement": "hidden"
           }
         },
         "customBadges": [],
         "seoTitle": "",
         "seoDescription": "",
-        "seoSlug": "abuu",
-        "seoImageAlt": "abuu - ilen Design",
+        "seoSlug": "tahta-saksi-kopya-kopya-kopya",
+        "seoImageAlt": " - ilen Design",
         "seoKeywords": "",
         "seoNoIndex": false,
-        "sku": "abuu",
+        "sku": "tahta-saksi-copy-copy-copy",
         "brand": "ilen Design",
         "isAvailable": true,
-        "order": 9999
-      },
+        "order": 1
+      }
+    ],
+    "newArrivals": [
       {
-        "id": "urun-diper",
-        "name": "Ürün diper",
-        "description": "Açıklama *",
-        "price": 8000,
-        "oldPrice": null,
-        "discount": null,
-        "imageUrl": "https://image-uploader.ilendesignn.workers.dev/ed0d92f0-2cef-44e2-90be-31a61ac7480f-whatsapp-image-2026-04-30-at-19-17-48.webp",
+        "id": "tahta-saksi-kopya-1778096074164-kopya-1778096125515-kopya-1778096142982",
+        "name": "Tahta Saksı (Kopya) (Kopya) (Kopya)",
+        "description": "Açıklama Açıklama Açıklama Açıklama Açıklama Açıklama\nAçıklama Açıklama Açıklama Açıklama Açıklama Açıklama\nAçıklama Açıklama Açıklama Açıklama Açıklama Açıklama",
+        "price": 1000,
+        "oldPrice": 1200,
+        "discount": "%17",
+        "imageUrl": "https://image-uploader.ilendesignn.workers.dev/d318e1e5-5972-4f1a-8034-e330d16a884d-whatsapp-image-2026-04-30-at-19-18-12.webp",
         "imageVariants": [
           {
             "width": 250,
-            "url": "https://image-uploader.ilendesignn.workers.dev/fcd7c6a3-49bc-436e-ae39-dd4957bfd416-whatsapp-image-2026-04-30-at-19-17-48-250w.webp"
+            "url": "https://image-uploader.ilendesignn.workers.dev/f87df0ac-67eb-43f1-9ecc-0b66c80d3344-whatsapp-image-2026-04-30-at-19-18-12-250w.webp"
           },
           {
             "width": 500,
-            "url": "https://image-uploader.ilendesignn.workers.dev/6ef86315-382c-4e6e-a407-e11a14c99980-whatsapp-image-2026-04-30-at-19-17-48-500w.webp"
+            "url": "https://image-uploader.ilendesignn.workers.dev/8e104dc2-5861-48d6-9d61-1c9a08d3c139-whatsapp-image-2026-04-30-at-19-18-12-500w.webp"
           },
           {
             "width": 750,
-            "url": "https://image-uploader.ilendesignn.workers.dev/a8a44488-fb96-4164-93e8-f7bb832e7bd5-whatsapp-image-2026-04-30-at-19-17-48-750w.webp"
+            "url": "https://image-uploader.ilendesignn.workers.dev/e7f9b979-8d56-4248-9d1c-85a7842e5e89-whatsapp-image-2026-04-30-at-19-18-12-750w.webp"
           }
         ],
         "gallery": [
-          "https://image-uploader.ilendesignn.workers.dev/ba1210c5-7204-42ef-9673-985f95df9a03-whatsapp-image-2026-04-30-at-19-18-13-3.webp"
+          "https://image-uploader.ilendesignn.workers.dev/63555492-c898-4b01-816f-c6e45d32c213-whatsapp-image-2026-04-30-at-19-18-12.webp",
+          "https://image-uploader.ilendesignn.workers.dev/ca2a3f69-71ad-4735-b263-33b97012cf40-whatsapp-image-2026-04-30-at-19-18-13-2.webp"
         ],
-        "category": "Yeni Mekan",
-        "categoryId": "vC1J4tdHkt5diudEoiek",
-        "categoryName": "Yeni Mekan",
-        "isBestSeller": false,
+        "category": "Kategori 1",
+        "categoryId": "HaipdrCX4XEf8PJ20OvI",
+        "categoryName": "Kategori 1",
+        "isBestSeller": true,
         "isNewArrival": true,
         "isLowStock": false,
         "isActive": true,
         "isPriceDropped": false,
         "cardBadgeVisibility": {
+          "discount": true,
           "newArrival": true,
           "bestSeller": true,
-          "discount": true,
-          "lowStock": true,
-          "priceDropped": true
+          "lowStock": false,
+          "priceDropped": false
         },
         "systemBadgeSettings": {
-          "newArrival": {
-            "uppercase": true,
-            "borderColor": "#E2E8F0",
-            "cardPlacement": "info-under-title",
-            "detailPlacement": "hidden",
-            "textColor": "#475569",
-            "paddingX": "10",
-            "bgColor": "#F8FAFC",
-            "borderRadius": "999",
-            "fontSize": "10",
-            "showDot": false,
-            "fontWeight": "800",
-            "showIcon": true,
-            "paddingY": "4"
-          },
-          "bestSeller": {
-            "uppercase": true,
-            "borderColor": "#D4AF37",
-            "cardPlacement": "info-under-title",
-            "detailPlacement": "title-under",
-            "textColor": "#0A261D",
-            "paddingX": "10",
-            "bgColor": "#FFF8E1",
-            "borderRadius": "999",
-            "fontSize": "10",
-            "showDot": false,
-            "fontWeight": "800",
-            "showIcon": false,
-            "paddingY": "4"
-          },
           "discount": {
-            "uppercase": true,
-            "borderColor": "#FFE28A",
             "cardPlacement": "image-top-left",
             "detailPlacement": "image-top-left",
-            "textColor": "#0A261D",
-            "paddingX": "12",
             "bgColor": "#D4AF37",
-            "borderRadius": "999",
+            "textColor": "#0A261D",
+            "borderColor": "#FFE28A",
             "fontSize": "11",
+            "fontWeight": "600",
+            "borderRadius": "999",
+            "paddingX": "12",
+            "paddingY": "5",
+            "uppercase": true,
             "showDot": false,
-            "fontWeight": "800",
-            "showIcon": false,
-            "paddingY": "5"
+            "showIcon": false
+          },
+          "newArrival": {
+            "cardPlacement": "info-under-title",
+            "detailPlacement": "title-under",
+            "bgColor": "#F8FAFC",
+            "textColor": "#475569",
+            "borderColor": "#E2E8F0",
+            "fontSize": "10",
+            "fontWeight": "600",
+            "borderRadius": "999",
+            "paddingX": "10",
+            "paddingY": "4",
+            "uppercase": true,
+            "showDot": false,
+            "showIcon": true
+          },
+          "bestSeller": {
+            "cardPlacement": "info-under-title",
+            "detailPlacement": "title-under",
+            "bgColor": "#FFF8E1",
+            "textColor": "#0A261D",
+            "borderColor": "#D4AF37",
+            "fontSize": "10",
+            "fontWeight": "600",
+            "borderRadius": "999",
+            "paddingX": "10",
+            "paddingY": "4",
+            "uppercase": true,
+            "showDot": false,
+            "showIcon": false
           },
           "lowStock": {
-            "uppercase": true,
-            "borderColor": "#FECACA",
-            "cardPlacement": "info-under-title",
-            "detailPlacement": "title-under",
-            "textColor": "#DC2626",
-            "paddingX": "10",
+            "cardPlacement": "hidden",
+            "detailPlacement": "hidden",
             "bgColor": "#FEF2F2",
-            "borderRadius": "999",
+            "textColor": "#DC2626",
+            "borderColor": "#FECACA",
             "fontSize": "10",
+            "fontWeight": "600",
+            "borderRadius": "999",
+            "paddingX": "10",
+            "paddingY": "4",
+            "uppercase": true,
             "showDot": false,
-            "fontWeight": "800",
-            "showIcon": true,
-            "paddingY": "4"
+            "showIcon": true
           },
           "priceDropped": {
-            "uppercase": true,
-            "borderColor": "#A7F3D0",
-            "cardPlacement": "info-under-title",
-            "detailPlacement": "title-under",
-            "textColor": "#047857",
-            "paddingX": "10",
             "bgColor": "#ECFDF5",
-            "borderRadius": "999",
+            "textColor": "#047857",
+            "borderColor": "#A7F3D0",
             "fontSize": "10",
+            "fontWeight": "600",
+            "borderRadius": "999",
+            "paddingX": "10",
+            "paddingY": "4",
+            "uppercase": true,
             "showDot": false,
-            "fontWeight": "800",
             "showIcon": true,
-            "paddingY": "4"
+            "cardPlacement": "hidden",
+            "detailPlacement": "hidden"
           }
         },
         "customBadges": [],
         "seoTitle": "",
         "seoDescription": "",
-        "seoSlug": "urun-diper",
-        "seoImageAlt": "Ürün diper - ilen Design",
+        "seoSlug": "tahta-saksi-kopya-kopya-kopya",
+        "seoImageAlt": " - ilen Design",
         "seoKeywords": "",
         "seoNoIndex": false,
-        "sku": "urun-diper",
+        "sku": "tahta-saksi-copy-copy-copy",
         "brand": "ilen Design",
         "isAvailable": true,
-        "order": 122
+        "order": 1
       },
       {
-        "id": "rtret",
-        "name": "rtret",
-        "description": "dfsfsd",
-        "price": 800,
-        "oldPrice": 950,
-        "discount": "%16",
-        "imageUrl": "/homepage-assets/home-product-rtret-750w.webp",
+        "id": "tahta-saksi-kopya-1778096074164-kopya-1778096125515-kopya-1778096137846",
+        "name": "Tahta Saksı (Kopya) (Kopya) (Kopya)",
+        "description": "Açıklama Açıklama Açıklama Açıklama Açıklama Açıklama\nAçıklama Açıklama Açıklama Açıklama Açıklama Açıklama\nAçıklama Açıklama Açıklama Açıklama Açıklama Açıklama",
+        "price": 1000,
+        "oldPrice": 1200,
+        "discount": "%17",
+        "imageUrl": "https://image-uploader.ilendesignn.workers.dev/680b4bb5-1009-4279-884a-1b31ba5b5f40-whatsapp-image-2026-04-30-at-19-18-13.webp",
         "imageVariants": [
           {
             "width": 250,
-            "url": "/homepage-assets/home-product-rtret-250w.webp"
+            "url": "https://image-uploader.ilendesignn.workers.dev/227627c3-b399-44fc-b2ee-f39999412346-whatsapp-image-2026-04-30-at-19-18-13-250w.webp"
           },
           {
             "width": 500,
-            "url": "/homepage-assets/home-product-rtret-500w.webp"
+            "url": "https://image-uploader.ilendesignn.workers.dev/440dc561-f2c0-480d-8ef2-78146ee1ea0b-whatsapp-image-2026-04-30-at-19-18-13-500w.webp"
           },
           {
             "width": 750,
-            "url": "/homepage-assets/home-product-rtret-750w.webp"
+            "url": "https://image-uploader.ilendesignn.workers.dev/e35aa357-9d12-4b54-9934-1045780d150c-whatsapp-image-2026-04-30-at-19-18-13-750w.webp"
           }
         ],
         "gallery": [
-          "https://image-uploader.ilendesignn.workers.dev/d81dae72-ef26-4c9b-89f1-73f498acef77-whatsapp-image-2026-04-30-at-19-18-13-1.webp",
-          "https://image-uploader.ilendesignn.workers.dev/59c1ae70-ba5c-4ff0-b7a3-eb4d6364de29-whatsapp-image-2026-04-30-at-19-18-13-2.webp"
+          "https://image-uploader.ilendesignn.workers.dev/63555492-c898-4b01-816f-c6e45d32c213-whatsapp-image-2026-04-30-at-19-18-12.webp",
+          "https://image-uploader.ilendesignn.workers.dev/ca2a3f69-71ad-4735-b263-33b97012cf40-whatsapp-image-2026-04-30-at-19-18-13-2.webp",
+          "https://image-uploader.ilendesignn.workers.dev/5977a70e-facb-4857-b7da-c6873813c3b4-whatsapp-image-2026-04-30-at-19-18-13-2.webp"
         ],
         "category": "Dış Mekan",
+        "categoryId": "ZLnxHGIQCT8ufOfAIyhi",
         "categoryName": "Dış Mekan",
         "isBestSeller": true,
         "isNewArrival": true,
@@ -1987,238 +2249,387 @@
         "isActive": true,
         "isPriceDropped": true,
         "cardBadgeVisibility": {
-          "newArrival": true,
-          "bestSeller": true,
           "discount": true,
+          "newArrival": false,
+          "bestSeller": false,
           "lowStock": true,
-          "priceDropped": true
+          "priceDropped": false
         },
         "systemBadgeSettings": {
-          "newArrival": {
-            "uppercase": true,
-            "borderColor": "#E2E8F0",
-            "cardPlacement": "info-under-title",
-            "detailPlacement": "title-under",
-            "textColor": "#475569",
-            "paddingX": "10",
-            "bgColor": "#F8FAFC",
-            "borderRadius": "999",
-            "fontSize": "10",
-            "showDot": false,
-            "fontWeight": "900",
-            "showIcon": true,
-            "paddingY": "4"
-          },
-          "bestSeller": {
-            "uppercase": true,
-            "borderColor": "#D4AF37",
-            "cardPlacement": "info-under-title",
-            "detailPlacement": "title-under",
-            "textColor": "#0A261D",
-            "paddingX": "10",
-            "bgColor": "#FFF8E1",
-            "borderRadius": "999",
-            "fontSize": "10",
-            "showDot": false,
-            "fontWeight": "900",
-            "showIcon": false,
-            "paddingY": "4"
-          },
           "discount": {
-            "uppercase": true,
-            "borderColor": "#FFE28A",
             "cardPlacement": "image-top-left",
             "detailPlacement": "image-top-left",
-            "textColor": "#0A261D",
-            "paddingX": "12",
             "bgColor": "#D4AF37",
-            "borderRadius": "999",
+            "textColor": "#0A261D",
+            "borderColor": "#FFE28A",
             "fontSize": "11",
+            "fontWeight": "600",
+            "borderRadius": "999",
+            "paddingX": "12",
+            "paddingY": "5",
+            "uppercase": true,
             "showDot": false,
-            "fontWeight": "900",
+            "showIcon": false
+          },
+          "newArrival": {
+            "detailPlacement": "title-under",
+            "bgColor": "#F8FAFC",
+            "textColor": "#475569",
+            "borderColor": "#E2E8F0",
+            "fontSize": "10",
+            "fontWeight": "600",
+            "borderRadius": "999",
+            "paddingX": "10",
+            "paddingY": "4",
+            "uppercase": true,
+            "showDot": false,
+            "showIcon": true,
+            "cardPlacement": "hidden"
+          },
+          "bestSeller": {
+            "detailPlacement": "title-under",
+            "bgColor": "#FFF8E1",
+            "textColor": "#0A261D",
+            "borderColor": "#D4AF37",
+            "fontSize": "10",
+            "fontWeight": "600",
+            "borderRadius": "999",
+            "paddingX": "10",
+            "paddingY": "4",
+            "uppercase": true,
+            "showDot": false,
             "showIcon": false,
-            "paddingY": "5"
+            "cardPlacement": "hidden"
           },
           "lowStock": {
-            "uppercase": true,
-            "borderColor": "#FECACA",
-            "cardPlacement": "info-under-title",
-            "detailPlacement": "title-under",
-            "textColor": "#DC2626",
-            "paddingX": "10",
+            "detailPlacement": "hidden",
             "bgColor": "#FEF2F2",
-            "borderRadius": "999",
+            "textColor": "#DC2626",
+            "borderColor": "#FECACA",
             "fontSize": "10",
+            "fontWeight": "600",
+            "borderRadius": "999",
+            "paddingX": "10",
+            "paddingY": "4",
+            "uppercase": true,
             "showDot": false,
-            "fontWeight": "900",
             "showIcon": true,
-            "paddingY": "4"
+            "cardPlacement": "info-under-title"
           },
           "priceDropped": {
-            "uppercase": true,
-            "borderColor": "#A7F3D0",
-            "cardPlacement": "info-under-title",
             "detailPlacement": "title-under",
-            "textColor": "#047857",
-            "paddingX": "10",
             "bgColor": "#ECFDF5",
-            "borderRadius": "999",
+            "textColor": "#047857",
+            "borderColor": "#A7F3D0",
             "fontSize": "10",
+            "fontWeight": "600",
+            "borderRadius": "999",
+            "paddingX": "10",
+            "paddingY": "4",
+            "uppercase": true,
             "showDot": false,
-            "fontWeight": "900",
             "showIcon": true,
-            "paddingY": "4"
+            "cardPlacement": "hidden"
           }
         },
         "customBadges": [],
         "seoTitle": "",
         "seoDescription": "",
-        "seoSlug": "rtret",
-        "seoImageAlt": "",
+        "seoSlug": "tahta-saksi-kopya-kopya-kopya",
+        "seoImageAlt": " - ilen Design",
         "seoKeywords": "",
         "seoNoIndex": false,
-        "sku": "rtret",
+        "sku": "tahta-saksi-copy-copy-copy",
         "brand": "ilen Design",
         "isAvailable": true,
-        "order": 8
+        "order": 1
       },
       {
-        "id": "sasd",
-        "name": "sasd",
-        "description": "asdas",
-        "price": 500,
+        "id": "tahta-saksi-kopya-1778096074164-kopya-1778096125515",
+        "name": "Tahta Saksı (Kopya) (Kopya)",
+        "description": "Açıklama Açıklama Açıklama Açıklama Açıklama Açıklama\nAçıklama Açıklama Açıklama Açıklama Açıklama Açıklama\nAçıklama Açıklama Açıklama Açıklama Açıklama Açıklama",
+        "price": 1000,
         "oldPrice": 1200,
-        "discount": "%58",
-        "imageUrl": "/homepage-assets/home-product-sasd-750w.webp",
+        "discount": "%17",
+        "imageUrl": "https://image-uploader.ilendesignn.workers.dev/d318e1e5-5972-4f1a-8034-e330d16a884d-whatsapp-image-2026-04-30-at-19-18-12.webp",
         "imageVariants": [
           {
             "width": 250,
-            "url": "/homepage-assets/home-product-sasd-250w.webp"
+            "url": "https://image-uploader.ilendesignn.workers.dev/f87df0ac-67eb-43f1-9ecc-0b66c80d3344-whatsapp-image-2026-04-30-at-19-18-12-250w.webp"
           },
           {
             "width": 500,
-            "url": "/homepage-assets/home-product-sasd-500w.webp"
+            "url": "https://image-uploader.ilendesignn.workers.dev/8e104dc2-5861-48d6-9d61-1c9a08d3c139-whatsapp-image-2026-04-30-at-19-18-12-500w.webp"
           },
           {
             "width": 750,
-            "url": "/homepage-assets/home-product-sasd-750w.webp"
+            "url": "https://image-uploader.ilendesignn.workers.dev/e7f9b979-8d56-4248-9d1c-85a7842e5e89-whatsapp-image-2026-04-30-at-19-18-12-750w.webp"
           }
         ],
-        "gallery": [],
-        "category": "Dış Mekan",
-        "categoryName": "Dış Mekan",
+        "gallery": [
+          "https://image-uploader.ilendesignn.workers.dev/63555492-c898-4b01-816f-c6e45d32c213-whatsapp-image-2026-04-30-at-19-18-12.webp",
+          "https://image-uploader.ilendesignn.workers.dev/ca2a3f69-71ad-4735-b263-33b97012cf40-whatsapp-image-2026-04-30-at-19-18-13-2.webp"
+        ],
+        "category": "Kategori 1",
+        "categoryId": "HaipdrCX4XEf8PJ20OvI",
+        "categoryName": "Kategori 1",
         "isBestSeller": true,
         "isNewArrival": true,
-        "isLowStock": true,
+        "isLowStock": false,
         "isActive": true,
         "isPriceDropped": true,
+        "cardBadgeVisibility": {
+          "discount": true,
+          "priceDropped": true,
+          "newArrival": true,
+          "bestSeller": true,
+          "lowStock": false
+        },
         "systemBadgeSettings": {
-          "newArrival": {
-            "uppercase": true,
-            "borderColor": "#E2E8F0",
-            "cardPlacement": "info-under-title",
-            "detailPlacement": "title-under",
-            "textColor": "#475569",
-            "paddingX": "10",
-            "bgColor": "#F8FAFC",
-            "borderRadius": "999",
-            "fontSize": "10",
-            "showDot": false,
-            "fontWeight": "900",
-            "showIcon": true,
-            "paddingY": "4"
-          },
-          "bestSeller": {
-            "uppercase": true,
-            "borderColor": "#D4AF37",
-            "cardPlacement": "info-under-title",
-            "detailPlacement": "title-under",
-            "textColor": "#0A261D",
-            "paddingX": "10",
-            "bgColor": "#FFF8E1",
-            "borderRadius": "999",
-            "fontSize": "10",
-            "showDot": false,
-            "fontWeight": "900",
-            "showIcon": false,
-            "paddingY": "4"
-          },
           "discount": {
-            "uppercase": true,
-            "borderColor": "#FFE28A",
             "cardPlacement": "image-top-left",
             "detailPlacement": "image-top-left",
-            "textColor": "#0A261D",
-            "paddingX": "12",
             "bgColor": "#D4AF37",
-            "borderRadius": "999",
+            "textColor": "#0A261D",
+            "borderColor": "#FFE28A",
             "fontSize": "11",
-            "showDot": false,
-            "fontWeight": "900",
-            "showIcon": false,
-            "paddingY": "5"
-          },
-          "lowStock": {
-            "uppercase": true,
-            "borderColor": "#FECACA",
-            "cardPlacement": "info-under-title",
-            "detailPlacement": "title-under",
-            "textColor": "#DC2626",
-            "paddingX": "10",
-            "bgColor": "#FEF2F2",
+            "fontWeight": "600",
             "borderRadius": "999",
-            "fontSize": "10",
+            "paddingX": "12",
+            "paddingY": "5",
+            "uppercase": true,
             "showDot": false,
-            "fontWeight": "900",
-            "showIcon": true,
-            "paddingY": "4"
+            "showIcon": false
           },
           "priceDropped": {
-            "uppercase": true,
-            "borderColor": "#A7F3D0",
             "cardPlacement": "info-under-title",
             "detailPlacement": "title-under",
-            "textColor": "#047857",
-            "paddingX": "10",
             "bgColor": "#ECFDF5",
-            "borderRadius": "999",
+            "textColor": "#047857",
+            "borderColor": "#A7F3D0",
             "fontSize": "10",
+            "fontWeight": "600",
+            "borderRadius": "999",
+            "paddingX": "10",
+            "paddingY": "4",
+            "uppercase": true,
             "showDot": false,
-            "fontWeight": "900",
-            "showIcon": true,
-            "paddingY": "4"
+            "showIcon": true
+          },
+          "newArrival": {
+            "cardPlacement": "info-under-title",
+            "detailPlacement": "title-under",
+            "bgColor": "#F8FAFC",
+            "textColor": "#475569",
+            "borderColor": "#E2E8F0",
+            "fontSize": "10",
+            "fontWeight": "600",
+            "borderRadius": "999",
+            "paddingX": "10",
+            "paddingY": "4",
+            "uppercase": true,
+            "showDot": false,
+            "showIcon": true
+          },
+          "bestSeller": {
+            "cardPlacement": "info-under-title",
+            "detailPlacement": "title-under",
+            "bgColor": "#FFF8E1",
+            "textColor": "#0A261D",
+            "borderColor": "#D4AF37",
+            "fontSize": "10",
+            "fontWeight": "600",
+            "borderRadius": "999",
+            "paddingX": "10",
+            "paddingY": "4",
+            "uppercase": true,
+            "showDot": false,
+            "showIcon": false
+          },
+          "lowStock": {
+            "cardPlacement": "hidden",
+            "detailPlacement": "hidden",
+            "bgColor": "#FEF2F2",
+            "textColor": "#DC2626",
+            "borderColor": "#FECACA",
+            "fontSize": "10",
+            "fontWeight": "600",
+            "borderRadius": "999",
+            "paddingX": "10",
+            "paddingY": "4",
+            "uppercase": true,
+            "showDot": false,
+            "showIcon": true
           }
         },
         "customBadges": [],
         "seoTitle": "",
         "seoDescription": "",
+        "seoSlug": "tahta-saksi-kopya-kopya",
+        "seoImageAlt": " - ilen Design",
+        "seoKeywords": "",
         "seoNoIndex": false,
+        "sku": "tahta-saksi-copy-copy",
+        "brand": "ilen Design",
         "isAvailable": true,
-        "order": 10
+        "order": 1
       },
       {
-        "id": "sd",
-        "name": "sd",
-        "description": "sda",
+        "id": "tahta-saksi-kopya-1778096074164",
+        "name": "Tahta Saksı (Kopya)",
+        "description": "Açıklama Açıklama Açıklama Açıklama Açıklama Açıklama\nAçıklama Açıklama Açıklama Açıklama Açıklama Açıklama\nAçıklama Açıklama Açıklama Açıklama Açıklama Açıklama",
         "price": 1000,
-        "oldPrice": 10000,
-        "discount": "%90",
-        "imageUrl": "/homepage-assets/home-product-sd-750w.webp",
+        "oldPrice": 1200,
+        "discount": "%17",
+        "imageUrl": "https://image-uploader.ilendesignn.workers.dev/d318e1e5-5972-4f1a-8034-e330d16a884d-whatsapp-image-2026-04-30-at-19-18-12.webp",
         "imageVariants": [
           {
             "width": 250,
-            "url": "/homepage-assets/home-product-sd-250w.webp"
+            "url": "https://image-uploader.ilendesignn.workers.dev/f87df0ac-67eb-43f1-9ecc-0b66c80d3344-whatsapp-image-2026-04-30-at-19-18-12-250w.webp"
           },
           {
             "width": 500,
-            "url": "/homepage-assets/home-product-sd-500w.webp"
+            "url": "https://image-uploader.ilendesignn.workers.dev/8e104dc2-5861-48d6-9d61-1c9a08d3c139-whatsapp-image-2026-04-30-at-19-18-12-500w.webp"
           },
           {
             "width": 750,
-            "url": "/homepage-assets/home-product-sd-750w.webp"
+            "url": "https://image-uploader.ilendesignn.workers.dev/e7f9b979-8d56-4248-9d1c-85a7842e5e89-whatsapp-image-2026-04-30-at-19-18-12-750w.webp"
           }
         ],
-        "gallery": [],
+        "gallery": [
+          "https://image-uploader.ilendesignn.workers.dev/63555492-c898-4b01-816f-c6e45d32c213-whatsapp-image-2026-04-30-at-19-18-12.webp",
+          "https://image-uploader.ilendesignn.workers.dev/ca2a3f69-71ad-4735-b263-33b97012cf40-whatsapp-image-2026-04-30-at-19-18-13-2.webp"
+        ],
+        "category": "Kategori 1",
+        "categoryId": "HaipdrCX4XEf8PJ20OvI",
+        "categoryName": "Kategori 1",
+        "isBestSeller": true,
+        "isNewArrival": true,
+        "isLowStock": false,
+        "isActive": true,
+        "isPriceDropped": true,
+        "cardBadgeVisibility": {
+          "discount": true,
+          "priceDropped": true,
+          "newArrival": true,
+          "bestSeller": true,
+          "lowStock": false
+        },
+        "systemBadgeSettings": {
+          "discount": {
+            "cardPlacement": "image-top-left",
+            "detailPlacement": "image-top-left",
+            "bgColor": "#D4AF37",
+            "textColor": "#0A261D",
+            "borderColor": "#FFE28A",
+            "fontSize": "11",
+            "fontWeight": "600",
+            "borderRadius": "999",
+            "paddingX": "12",
+            "paddingY": "5",
+            "uppercase": true,
+            "showDot": false,
+            "showIcon": false
+          },
+          "priceDropped": {
+            "cardPlacement": "info-under-title",
+            "detailPlacement": "title-under",
+            "bgColor": "#ECFDF5",
+            "textColor": "#047857",
+            "borderColor": "#A7F3D0",
+            "fontSize": "10",
+            "fontWeight": "600",
+            "borderRadius": "999",
+            "paddingX": "10",
+            "paddingY": "4",
+            "uppercase": true,
+            "showDot": false,
+            "showIcon": true
+          },
+          "newArrival": {
+            "cardPlacement": "info-under-title",
+            "detailPlacement": "title-under",
+            "bgColor": "#F8FAFC",
+            "textColor": "#475569",
+            "borderColor": "#E2E8F0",
+            "fontSize": "10",
+            "fontWeight": "600",
+            "borderRadius": "999",
+            "paddingX": "10",
+            "paddingY": "4",
+            "uppercase": true,
+            "showDot": false,
+            "showIcon": true
+          },
+          "bestSeller": {
+            "cardPlacement": "info-under-title",
+            "detailPlacement": "title-under",
+            "bgColor": "#FFF8E1",
+            "textColor": "#0A261D",
+            "borderColor": "#D4AF37",
+            "fontSize": "10",
+            "fontWeight": "600",
+            "borderRadius": "999",
+            "paddingX": "10",
+            "paddingY": "4",
+            "uppercase": true,
+            "showDot": false,
+            "showIcon": false
+          },
+          "lowStock": {
+            "bgColor": "#FEF2F2",
+            "textColor": "#DC2626",
+            "borderColor": "#FECACA",
+            "fontSize": "10",
+            "fontWeight": "600",
+            "borderRadius": "999",
+            "paddingX": "10",
+            "paddingY": "4",
+            "uppercase": true,
+            "showDot": false,
+            "showIcon": true,
+            "cardPlacement": "hidden",
+            "detailPlacement": "hidden"
+          }
+        },
+        "customBadges": [],
+        "seoTitle": "",
+        "seoDescription": "",
+        "seoSlug": "tahta-saksi-kopya",
+        "seoImageAlt": " - ilen Design",
+        "seoKeywords": "",
+        "seoNoIndex": false,
+        "sku": "tahta-saksi-copy",
+        "brand": "ilen Design",
+        "isAvailable": true,
+        "order": 1
+      },
+      {
+        "id": "tahta-saksi",
+        "name": "Tahta Saksı",
+        "description": "Açıklama Açıklama Açıklama Açıklama Açıklama Açıklama\nAçıklama Açıklama Açıklama Açıklama Açıklama Açıklama\nAçıklama Açıklama Açıklama Açıklama Açıklama Açıklama",
+        "price": 1000,
+        "oldPrice": 1200,
+        "discount": "%17",
+        "imageUrl": "https://image-uploader.ilendesignn.workers.dev/b2ad0a68-c31b-4a0a-9732-a4d159ad1004-whatsapp-image-2026-04-30-at-19-17-47.webp",
+        "imageVariants": [
+          {
+            "width": 250,
+            "url": "https://image-uploader.ilendesignn.workers.dev/5cc4bd38-6fdd-454b-baa8-15da7ea14d47-whatsapp-image-2026-04-30-at-19-17-47-250w.webp"
+          },
+          {
+            "width": 500,
+            "url": "https://image-uploader.ilendesignn.workers.dev/09c26bc5-210f-407e-93df-780d412c5190-whatsapp-image-2026-04-30-at-19-17-47-500w.webp"
+          },
+          {
+            "width": 750,
+            "url": "https://image-uploader.ilendesignn.workers.dev/f4a98c50-0493-4249-8744-dfa49cc5374d-whatsapp-image-2026-04-30-at-19-17-47-750w.webp"
+          }
+        ],
+        "gallery": [
+          "https://image-uploader.ilendesignn.workers.dev/63555492-c898-4b01-816f-c6e45d32c213-whatsapp-image-2026-04-30-at-19-18-12.webp",
+          "https://image-uploader.ilendesignn.workers.dev/ca2a3f69-71ad-4735-b263-33b97012cf40-whatsapp-image-2026-04-30-at-19-18-13-2.webp"
+        ],
         "category": "Kategori 1",
         "categoryId": "HaipdrCX4XEf8PJ20OvI",
         "categoryName": "Kategori 1",
@@ -2246,9 +2657,9 @@
             "borderRadius": "999",
             "fontSize": "10",
             "showDot": false,
+            "fontWeight": "600",
             "showIcon": true,
-            "paddingY": "4",
-            "fontWeight": "800"
+            "paddingY": "4"
           },
           "bestSeller": {
             "uppercase": true,
@@ -2261,9 +2672,9 @@
             "borderRadius": "999",
             "fontSize": "10",
             "showDot": false,
+            "fontWeight": "600",
             "showIcon": false,
-            "paddingY": "4",
-            "fontWeight": "800"
+            "paddingY": "4"
           },
           "discount": {
             "uppercase": true,
@@ -2276,9 +2687,9 @@
             "borderRadius": "999",
             "fontSize": "11",
             "showDot": false,
+            "fontWeight": "600",
             "showIcon": false,
-            "paddingY": "5",
-            "fontWeight": "800"
+            "paddingY": "5"
           },
           "lowStock": {
             "uppercase": true,
@@ -2291,9 +2702,9 @@
             "borderRadius": "999",
             "fontSize": "10",
             "showDot": false,
+            "fontWeight": "600",
             "showIcon": true,
-            "paddingY": "4",
-            "fontWeight": "800"
+            "paddingY": "4"
           },
           "priceDropped": {
             "uppercase": true,
@@ -2306,19 +2717,19 @@
             "borderRadius": "999",
             "fontSize": "10",
             "showDot": false,
+            "fontWeight": "600",
             "showIcon": true,
-            "paddingY": "4",
-            "fontWeight": "800"
+            "paddingY": "4"
           }
         },
         "customBadges": [],
         "seoTitle": "",
         "seoDescription": "",
-        "seoSlug": "sd",
-        "seoImageAlt": "",
+        "seoSlug": "tahta-saksi",
+        "seoImageAlt": " - ilen Design",
         "seoKeywords": "",
         "seoNoIndex": false,
-        "sku": "sd",
+        "sku": "tahta-saksi",
         "brand": "ilen Design",
         "isAvailable": true,
         "order": 1

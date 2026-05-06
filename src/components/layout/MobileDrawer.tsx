@@ -1,4 +1,5 @@
 import { X } from 'lucide-react';
+import { useModalAccessibility } from '../../hooks/useModalAccessibility';
 import { BrandLogo } from './BrandLogo';
 import { MobileNavLinks } from './NavLinks';
 
@@ -8,14 +9,22 @@ type MobileDrawerProps = {
 };
 
 export function MobileDrawer({ categories, onClose }: MobileDrawerProps) {
+  const drawerRef = useModalAccessibility<HTMLDivElement>({ onClose });
+
   return (
     <>
       <div
         onClick={onClose}
+        aria-hidden="true"
         className="mobile-drawer-backdrop fixed inset-0 z-50 bg-stone-950/35 backdrop-blur-sm lg:hidden"
       />
       <div
+        ref={drawerRef}
         className="mobile-drawer-panel fixed inset-y-0 left-0 z-50 flex w-[min(86vw,340px)] flex-col overflow-hidden border-r border-stone-100 bg-white shadow-xl shadow-stone-950/15 transition-colors duration-300 lg:hidden"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Mobil menü"
+        tabIndex={-1}
       >
         <div className="mobile-drawer-header flex items-center justify-between border-b border-stone-100 bg-white px-5 py-5">
           <div className="min-w-0">

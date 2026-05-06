@@ -4,6 +4,7 @@ import { Info } from 'lucide-react';
 import { readLocalStorage, writeLocalStorageIfChanged } from '../utils/localStorage';
 
 const COOKIE_CONSENT_KEY = 'cookie-consent';
+const COOKIE_CONSENT_ACKNOWLEDGED_VALUE = 'essential_acknowledged';
 
 export default function CookieConsent() {
   const [isVisible, setIsVisible] = useState(false);
@@ -15,13 +16,8 @@ export default function CookieConsent() {
     }
   }, []);
 
-  const handleAccept = () => {
-    writeLocalStorageIfChanged(COOKIE_CONSENT_KEY, 'accepted');
-    setIsVisible(false);
-  };
-
-  const handleDecline = () => {
-    writeLocalStorageIfChanged(COOKIE_CONSENT_KEY, 'declined');
+  const handleAcknowledge = () => {
+    writeLocalStorageIfChanged(COOKIE_CONSENT_KEY, COOKIE_CONSENT_ACKNOWLEDGED_VALUE);
     setIsVisible(false);
   };
 
@@ -33,9 +29,9 @@ export default function CookieConsent() {
             <div className="flex flex-1 items-start gap-3">
               <Info className="mt-0.5 h-5 w-5 shrink-0 text-[#c09d2f]" />
               <div className="min-w-0">
-                <h3 className="text-sm font-bold leading-5 text-stone-900 md:text-base">Çerez (Cookie) Kullanımı</h3>
+                <h3 className="text-sm font-bold leading-5 text-stone-900 md:text-base">Zorunlu Çerez ve Depolama Kullanımı</h3>
                 <p className="mt-1 text-xs leading-5 text-stone-600 md:text-sm">
-                  Sitemizin düzgün çalışması ve tercihlerinizi hatırlamak için çerezler kullanıyoruz. Detaylı bilgi için{' '}
+                  Sepet, favoriler, tema tercihi, iletişim formu güvenliği ve Firebase App Check doğrulamaları için zorunlu çerezler/localStorage kullanıyoruz. Analitik veya pazarlama çerezleri şu anda yüklenmez. Detaylı bilgi için{' '}
                   <Link to="/cerez-politikasi" className="font-medium text-[#c09d2f] hover:underline">
                     Çerez Politikamızı
                   </Link>
@@ -44,18 +40,12 @@ export default function CookieConsent() {
               </div>
             </div>
 
-            <div className="grid w-full grid-cols-2 gap-2 md:w-auto md:min-w-[260px] md:shrink-0">
+            <div className="grid w-full gap-2 md:w-auto md:min-w-[150px] md:shrink-0">
               <button
-                onClick={handleDecline}
-                className="h-10 rounded-xl bg-stone-100 px-4 text-xs font-medium text-stone-600 transition-colors hover:bg-stone-200 md:text-sm"
-              >
-                Sadece Zorunlular
-              </button>
-              <button
-                onClick={handleAccept}
+                onClick={handleAcknowledge}
                 className="h-10 rounded-xl bg-[#0a261d] px-4 text-xs font-bold text-white shadow-lg transition-colors hover:bg-[#0f382a] md:text-sm"
               >
-                Tümünü Kabul Et
+                Anladım
               </button>
             </div>
 

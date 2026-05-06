@@ -35,14 +35,30 @@ const upsertMeta = (selector: string, attrs: Record<string, string>) => {
 };
 
 const removeManagedTag = (selector: string) => {
-  const el = document.head.querySelector<HTMLElement>(`${selector}[data-seo="true"]`);
-  el?.remove();
+  document.head
+    .querySelectorAll<HTMLElement>(`${selector}[data-seo="true"], ${selector}[data-prerender-seo="true"]`)
+    .forEach((el) => el.remove());
 };
 
 const removeManagedStructuredData = () => {
   document.head
     .querySelectorAll<HTMLScriptElement>(
       'script[type="application/ld+json"][data-seo="true"], script[type="application/ld+json"][data-prerender-seo="true"]'
+    )
+    .forEach((el) => el.remove());
+};
+
+const removeAllManagedSeoTags = () => {
+  document.head
+    .querySelectorAll<HTMLElement>(
+      [
+        'meta[data-seo="true"]',
+        'meta[data-prerender-seo="true"]',
+        'link[rel="canonical"][data-seo="true"]',
+        'link[rel="canonical"][data-prerender-seo="true"]',
+        'script[type="application/ld+json"][data-seo="true"]',
+        'script[type="application/ld+json"][data-prerender-seo="true"]',
+      ].join(', ')
     )
     .forEach((el) => el.remove());
 };
@@ -116,6 +132,7 @@ export default function Seo({
 
   useEffect(() => {
     document.title = title;
+    removeAllManagedSeoTags();
 
     if (description) {
       upsertMeta('meta[name="description"]', { name: 'description', content: description });

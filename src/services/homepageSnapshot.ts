@@ -11,10 +11,14 @@ export interface HomepageSnapshot {
   heroSliderSettings?: HomepageHeroSliderSettings;
   storySettings?: HomepageStorySettings;
   storiesKnown?: boolean;
+  faqsKnown?: boolean;
+  testimonialsKnown?: boolean;
   productCategories?: string[];
   heroBanners?: HeroBanner[];
   promoPosters?: PromoPoster[];
   stories?: HomepageStory[];
+  faqs?: HomepageFaq[];
+  testimonials?: HomepageTestimonial[];
   allProducts?: Product[];
   homeProducts?: {
     deals?: Product[];
@@ -89,6 +93,22 @@ export interface HomepageStory {
   order?: number;
 }
 
+export interface HomepageFaq {
+  id: string;
+  question: string;
+  answer: string;
+  order?: number;
+}
+
+export interface HomepageTestimonial {
+  id: string;
+  name: string;
+  role?: string;
+  comment: string;
+  rating?: number;
+  order?: number;
+}
+
 const SNAPSHOT_CACHE_KEY = 'homepageSnapshot';
 const INLINE_SNAPSHOT_ID = 'homepage-snapshot-inline';
 const PUBLIC_SNAPSHOT_URL = '/homepage-snapshot.json';
@@ -97,6 +117,7 @@ const HERO_DESKTOP_MEDIA = '(min-width: 768px)';
 
 let publicSnapshotPromise: Promise<HomepageSnapshot | null> | null = null;
 let firestoreSnapshotPromise: Promise<HomepageSnapshot | null> | null = null;
+const homepageSnapshotCacheListeners = new Set<(snapshot: HomepageSnapshot) => void>();
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === 'object' && !Array.isArray(value);
@@ -134,6 +155,28 @@ const sanitizeStories = (value: unknown): HomepageStory[] => {
       typeof story.thumbnailUrl === 'string' ||
       Array.isArray(story.items)
     )
+  );
+};
+
+const sanitizeFaqs = (value: unknown): HomepageFaq[] => {
+  if (!Array.isArray(value)) return [];
+
+  return value.filter((faq): faq is HomepageFaq =>
+    isRecord(faq) &&
+    typeof faq.id === 'string' &&
+    typeof faq.question === 'string' &&
+    typeof faq.answer === 'string'
+  );
+};
+
+const sanitizeTestimonials = (value: unknown): HomepageTestimonial[] => {
+  if (!Array.isArray(value)) return [];
+
+  return value.filter((testimonial): testimonial is HomepageTestimonial =>
+    isRecord(testimonial) &&
+    typeof testimonial.id === 'string' &&
+    typeof testimonial.name === 'string' &&
+    typeof testimonial.comment === 'string'
   );
 };
 
@@ -203,6 +246,10 @@ export const normalizeHomepageSnapshot = (value: unknown): HomepageSnapshot | nu
   const promoPosters = sanitizePromoPosters(value.promoPosters);
   const storiesKnown = hasOwn(value, 'stories') && Array.isArray(value.stories);
   const stories = sanitizeStories(value.stories);
+  const faqsKnown = hasOwn(value, 'faqs') && Array.isArray(value.faqs);
+  const faqs = sanitizeFaqs(value.faqs);
+  const testimonialsKnown = hasOwn(value, 'testimonials') && Array.isArray(value.testimonials);
+  const testimonials = sanitizeTestimonials(value.testimonials);
   const allProducts = sanitizeProducts(value.allProducts);
   const productCategories = sanitizeCategoryNames(value.productCategories);
   const rawHomeProducts = isRecord(value.homeProducts) ? value.homeProducts : {};
@@ -217,6 +264,10 @@ export const normalizeHomepageSnapshot = (value: unknown): HomepageSnapshot | nu
     promoPosters.length === 0 &&
     stories.length === 0 &&
     !storiesKnown &&
+    faqs.length === 0 &&
+    !faqsKnown &&
+    testimonials.length === 0 &&
+    !testimonialsKnown &&
     productCategories.length === 0 &&
     allProducts.length === 0 &&
     homeProducts.deals.length === 0 &&
@@ -234,10 +285,14 @@ export const normalizeHomepageSnapshot = (value: unknown): HomepageSnapshot | nu
     heroSliderSettings: sanitizeHeroSliderSettings(value.heroSliderSettings),
     storySettings: sanitizeStorySettings(value.storySettings),
     storiesKnown,
+    faqsKnown,
+    testimonialsKnown,
     productCategories,
     heroBanners,
     promoPosters,
     stories,
+    faqs,
+    testimonials,
     allProducts,
     homeProducts,
   };
@@ -281,8 +336,10 @@ const timestampToMillis = (value: unknown): number => {
   return seconds > 0 ? seconds * 1000 + Math.floor(nanoseconds / 1_000_000) : 0;
 };
 
-const snapshotFreshness = (snapshot: HomepageSnapshot | null) =>
+const snapshotFreshness = (snapshot: HomepageSnapshot | null | undefined) =>
   timestampToMillis(snapshot?.updatedAt) || timestampToMillis(snapshot?.generatedAt);
+
+export const getHomepageSnapshotFreshness = snapshotFreshness;
 
 const parseSnapshotJson = (text: string | null | undefined) => {
   if (!text) return null;
@@ -323,12 +380,34 @@ export const readCachedHomepageSnapshot = (): HomepageSnapshot | null => {
 export const cacheHomepageSnapshot = (snapshot: HomepageSnapshot | null) => {
   if (!snapshot) return;
   try {
+    const cachedSnapshot = readCachedHomepageSnapshot();
+    const cachedFreshness = snapshotFreshness(cachedSnapshot);
+    const nextFreshness = snapshotFreshness(snapshot);
+
+    if (cachedSnapshot && cachedFreshness > 0 && nextFreshness > 0 && cachedFreshness > nextFreshness) {
+      return;
+    }
+
     writeJsonLocalStorageIfChanged(SNAPSHOT_CACHE_KEY, snapshot);
     publicSnapshotPromise = null;
     firestoreSnapshotPromise = null;
+    homepageSnapshotCacheListeners.forEach((listener) => {
+      try {
+        listener(snapshot);
+      } catch {
+        // Cache listeners must not break snapshot hydration.
+      }
+    });
   } catch {
     // Ignore storage quota/privacy mode errors.
   }
+};
+
+export const onHomepageSnapshotCached = (listener: (snapshot: HomepageSnapshot) => void) => {
+  homepageSnapshotCacheListeners.add(listener);
+  return () => {
+    homepageSnapshotCacheListeners.delete(listener);
+  };
 };
 
 export const snapshotStoriesKnown = (snapshot: HomepageSnapshot | null | undefined) =>
@@ -345,6 +424,9 @@ export const hasSnapshotHomeProducts = (snapshot: HomepageSnapshot | null | unde
     (products.newArrivals?.length || 0) > 0
   );
 };
+
+export const snapshotHomeProductsKnown = (snapshot: HomepageSnapshot | null | undefined) =>
+  !!snapshot?.homeProducts;
 
 const isHomepagePath = () => {
   if (typeof window === 'undefined') return false;
@@ -388,10 +470,19 @@ export const preloadHomepageHeroBannerImage = (
     .filter((variant) => variant.url && variant.width > 0)
     .sort((a, b) => a.width - b.width);
   const preloadHref = sortedVariants[0]?.url || banner.imageUrl;
+  const srcSet = buildImageSrcSet(banner.imageVariants);
+  const imageSizes = srcSet ? getBannerImageSizes(banner.width) : '';
 
   const absolutePreloadHref = new URL(preloadHref, window.location.href).href;
   const existing = document.querySelector<HTMLLinkElement>(`link[data-hero-preload="${preloadKey}"]`);
-  if (existing?.href === absolutePreloadHref && (existing.media || undefined) === media) return;
+  if (
+    existing?.href === absolutePreloadHref &&
+    (existing.media || undefined) === media &&
+    (existing.getAttribute('imagesrcset') || '') === srcSet &&
+    (existing.getAttribute('imagesizes') || '') === imageSizes
+  ) {
+    return;
+  }
   existing?.remove();
 
   const link = document.createElement('link');
@@ -404,10 +495,9 @@ export const preloadHomepageHeroBannerImage = (
     link.media = media;
   }
 
-  const srcSet = buildImageSrcSet(banner.imageVariants);
   if (srcSet) {
     link.setAttribute('imagesrcset', srcSet);
-    link.setAttribute('imagesizes', getBannerImageSizes(banner.width));
+    link.setAttribute('imagesizes', imageSizes);
   }
 
   document.head.appendChild(link);
@@ -498,4 +588,5 @@ export const warmHomepageSnapshot = () => {
   const cached = readCachedHomepageSnapshot();
   preloadHomepageHeroImages(cached);
   void fetchPublicHomepageSnapshot();
+  void fetchFirestoreHomepageSnapshot();
 };

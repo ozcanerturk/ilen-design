@@ -76,7 +76,7 @@ export const useNavbarTheme = (disableRemoteFetch = false) => {
 
           const data = docSnap.data();
           const theme = isNavbarTheme(data.navbarTheme) ? data.navbarTheme : 'light';
-          if (lastNavbarThemeUpdateRef.current > requestStartedAt) return;
+          if (lastNavbarThemeUpdateRef.current >= requestStartedAt) return;
 
           setNavbarTheme(theme);
           writeLocalStorageIfChanged('navbarTheme', theme);

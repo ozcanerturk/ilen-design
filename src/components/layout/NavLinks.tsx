@@ -1,8 +1,7 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ChevronDown, ChevronRight, Menu } from 'lucide-react';
-
-const getCategoryPath = (cat: string) => `/urunler?kategori=${encodeURIComponent(cat)}`;
+import { getCategoryPath } from '../../utils/seo';
 
 export type NavLinksProps = {
   categories?: string[];

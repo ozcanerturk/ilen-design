@@ -26,6 +26,7 @@ import {
   fetchFirestoreHomepageSnapshot,
   fetchPublicHomepageSnapshot,
   hasSnapshotHomeProducts,
+  onHomepageSnapshotCached,
   readCachedHomepageSnapshot,
 } from './homepageSnapshot';
 
@@ -50,9 +51,11 @@ const isDiscountedProduct = (product: Product) => {
 
 let activeProductsCache: Product[] | null = null;
 let homeProductsCache: HomeProducts | null = null;
+let homeProductsCacheExpiresAt = 0;
 const ACTIVE_PRODUCTS_PREVIEW_LIMIT = 80;
 const FIRESTORE_IN_QUERY_LIMIT = 10;
 const ACTIVE_PRODUCT_COUNT_CACHE_TTL_MS = 5 * 60 * 1000;
+const HOME_PRODUCTS_CACHE_TTL_MS = 5 * 60 * 1000;
 
 const activeProductCountCache = new Map<string, { count: number; expiresAt: number }>();
 
@@ -76,6 +79,19 @@ export interface HomeProducts {
   bestSellers: Product[];
   newArrivals: Product[];
 }
+
+const clearHomeProductsCache = () => {
+  homeProductsCache = null;
+  homeProductsCacheExpiresAt = 0;
+};
+
+const setHomeProductsCache = (products: HomeProducts) => {
+  homeProductsCache = products;
+  homeProductsCacheExpiresAt = Date.now() + HOME_PRODUCTS_CACHE_TTL_MS;
+  return homeProductsCache;
+};
+
+onHomepageSnapshotCached(clearHomeProductsCache);
 
 const readProducts = async (constraints: QueryConstraint[]): Promise<Product[]> => {
   await ensureAppCheck();
@@ -214,39 +230,38 @@ export const fetchSimilarProducts = async (
 };
 
 export const fetchHomeProducts = async (forceRefresh = false): Promise<HomeProducts> => {
-  if (homeProductsCache && !forceRefresh) {
+  if (forceRefresh) {
+    clearHomeProductsCache();
+  } else if (homeProductsCache && homeProductsCacheExpiresAt > Date.now()) {
     return homeProductsCache;
   }
 
   if (!forceRefresh) {
     const cachedSnapshot = readCachedHomepageSnapshot();
     if (hasSnapshotHomeProducts(cachedSnapshot)) {
-      homeProductsCache = {
+      return setHomeProductsCache({
         deals: cachedSnapshot?.homeProducts?.deals || [],
         bestSellers: cachedSnapshot?.homeProducts?.bestSellers || [],
         newArrivals: cachedSnapshot?.homeProducts?.newArrivals || [],
-      };
-      return homeProductsCache;
+      });
     }
 
     const publicSnapshot = await fetchPublicHomepageSnapshot();
     if (hasSnapshotHomeProducts(publicSnapshot)) {
-      homeProductsCache = {
+      return setHomeProductsCache({
         deals: publicSnapshot?.homeProducts?.deals || [],
         bestSellers: publicSnapshot?.homeProducts?.bestSellers || [],
         newArrivals: publicSnapshot?.homeProducts?.newArrivals || [],
-      };
-      return homeProductsCache;
+      });
     }
 
     const firestoreSnapshot = await fetchFirestoreHomepageSnapshot();
     if (hasSnapshotHomeProducts(firestoreSnapshot)) {
-      homeProductsCache = {
+      return setHomeProductsCache({
         deals: firestoreSnapshot?.homeProducts?.deals || [],
         bestSellers: firestoreSnapshot?.homeProducts?.bestSellers || [],
         newArrivals: firestoreSnapshot?.homeProducts?.newArrivals || [],
-      };
-      return homeProductsCache;
+      });
     }
   }
 
@@ -293,13 +308,11 @@ export const fetchHomeProducts = async (forceRefresh = false): Promise<HomeProdu
       .slice(0, 8);
   }
 
-  homeProductsCache = {
+  return setHomeProductsCache({
     deals,
     bestSellers,
     newArrivals,
-  };
-
-  return homeProductsCache;
+  });
 };
 
 export const fetchActiveProductPage = async ({

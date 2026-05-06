@@ -3,7 +3,7 @@ import { Minus, Plus } from 'lucide-react';
 import Seo from '../components/Seo';
 import { fetchPublicFaqs, readCachedPublicFaqs, type PublicFaq } from '../services/publicContentQueries';
 import { runAfterPageSettled } from '../utils/runAfterCriticalPaint';
-import { buildWebPageSchema, canonicalUrl } from '../utils/seo';
+import { buildFaqPageSchema, canonicalUrl } from '../utils/seo';
 
 const Faqs = () => {
   const initialFaqs = React.useMemo(() => readCachedPublicFaqs(), []);
@@ -13,8 +13,8 @@ const Faqs = () => {
   const seoDescription = 'ilen Design ürünleri, özel ölçü üretim, teslimat ve bakım süreci hakkında sıkça sorulan soruların yanıtlarını inceleyin.';
   const seoCanonicalUrl = React.useMemo(() => canonicalUrl('/sikca-sorulan-sorular'), []);
   const seoStructuredData = React.useMemo(
-    () => buildWebPageSchema('Sıkça Sorulan Sorular | ilen Design', seoDescription, '/sikca-sorulan-sorular', 'FAQPage'),
-    [seoDescription]
+    () => buildFaqPageSchema('Sıkça Sorulan Sorular | ilen Design', seoDescription, '/sikca-sorulan-sorular', faqs),
+    [faqs, seoDescription]
   );
 
   useEffect(() => {

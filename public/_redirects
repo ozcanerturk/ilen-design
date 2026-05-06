@@ -1,3 +1,3 @@
-# Cloudflare Pages SPA fallback.
-# Static files are served normally; unknown client routes fall back to React.
-/* /index.html 200
+# Cloudflare Pages serves generated static routes first.
+# Unknown URLs should return a real 404 instead of an SPA soft-404.
+/* /404.html 404

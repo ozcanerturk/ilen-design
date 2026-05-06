@@ -1,9 +1,14 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import type { AddToCart, Product } from '../types';
 import {
+  fetchFirestoreHomepageSnapshot,
   fetchPublicHomepageSnapshot,
-  hasSnapshotHomeProducts,
+  getHomepageSnapshotFreshness,
+  onHomepageSnapshotCached,
   readCachedHomepageSnapshot,
+  snapshotHomeProductsKnown,
+  type HomepageSnapshot,
 } from '../services/homepageSnapshot';
 import { useIntersectionLoader } from '../utils/useIntersectionLoader';
 import {
@@ -36,6 +41,26 @@ const DeferredHomeSectionFallback = ({ heightClass = 'min-h-[520px]' }: { height
   <div className={heightClass} aria-hidden="true" />
 );
 
+const HomeProductsUnavailable = ({ message }: { message: string }) => (
+  <section className="bg-stone-100 py-8 transition-colors duration-300 md:py-10">
+    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 xl:px-0">
+      <div className="rounded-2xl border border-amber-200 bg-white px-5 py-5 shadow-sm shadow-stone-900/[0.04] md:flex md:items-center md:justify-between md:gap-6 md:px-7">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#c09d2f]">Ürün vitrini</p>
+          <h2 className="mt-2 text-lg font-semibold text-stone-950 md:text-xl">Öne çıkan ürünler şu anda gösterilemiyor</h2>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-stone-600">{message}</p>
+        </div>
+        <Link
+          to="/urunler"
+          className="mt-4 inline-flex h-11 items-center justify-center rounded-xl bg-[#0a261d] px-5 text-xs font-bold uppercase tracking-[0.08em] text-white transition-colors hover:bg-[#D4AF37] hover:text-stone-950 md:mt-0 md:shrink-0"
+        >
+          Ürünlere Git
+        </Link>
+      </div>
+    </div>
+  </section>
+);
+
 const DeferredHeroBannersFallback = ({ hasStories = false }: { hasStories?: boolean }) => (
   <header
     className="pb-4 px-4 sm:px-6 lg:px-8 xl:px-0 max-w-7xl mx-auto w-full overflow-hidden"
@@ -46,19 +71,86 @@ const DeferredHeroBannersFallback = ({ hasStories = false }: { hasStories?: bool
   </header>
 );
 
+const stableHomeProductValue = (value: unknown): unknown => {
+  if (Array.isArray(value)) return value.map(stableHomeProductValue);
+  if (!value || typeof value !== 'object') return value;
+
+  const record = value as Record<string, unknown>;
+  const normalized: Record<string, unknown> = {};
+  Object.keys(record).sort().forEach((key) => {
+    const item = record[key];
+    if (typeof item !== 'function') {
+      normalized[key] = stableHomeProductValue(item);
+    }
+  });
+
+  return normalized;
+};
+
+const getHomeProductSignature = (product: Product) =>
+  JSON.stringify(stableHomeProductValue(product));
+
 const areHomeProductListsEqual = (current: Product[], next: Product[]) =>
   current.length === next.length &&
   current.every((product, index) => {
     const nextProduct = next[index];
     if (!nextProduct) return false;
 
-    return (
-      product.id === nextProduct.id &&
-      product.imageUrl === nextProduct.imageUrl &&
-      product.price === nextProduct.price &&
-      product.oldPrice === nextProduct.oldPrice
-    );
+    return getHomeProductSignature(product) === getHomeProductSignature(nextProduct);
   });
+
+type HomeProductLists = Required<NonNullable<HomepageSnapshot['homeProducts']>>;
+
+const OPTIMISTIC_HOME_PRODUCTS_MAX_AGE_MS = 5 * 60 * 1000;
+const EMPTY_HOME_PRODUCTS_MESSAGE = 'Ana sayfada gösterilecek aktif vitrin ürünü bulunamadı. Ürün ekleyip aktif/fırsat/yeni/popüler alanlarını işaretlediğinizde bu bölüm otomatik güncellenir.';
+
+const getSnapshotHomeProductLists = (snapshot: HomepageSnapshot | null | undefined): HomeProductLists | null => {
+  if (!snapshotHomeProductsKnown(snapshot)) return null;
+
+  return {
+    deals: snapshot?.homeProducts?.deals || [],
+    bestSellers: snapshot?.homeProducts?.bestSellers || [],
+    newArrivals: snapshot?.homeProducts?.newArrivals || [],
+  };
+};
+
+const hasAnyHomeProduct = (products: HomeProductLists) =>
+  products.deals.length > 0 || products.bestSellers.length > 0 || products.newArrivals.length > 0;
+
+const canUseSnapshotHomeProductsOptimistically = (snapshot: HomepageSnapshot | null | undefined) => {
+  const freshness = getHomepageSnapshotFreshness(snapshot);
+  const age = Date.now() - freshness;
+
+  return freshness > 0 && age >= 0 && age <= OPTIMISTIC_HOME_PRODUCTS_MAX_AGE_MS;
+};
+
+const getUniqueHomeProductIds = (products: HomeProductLists) => (
+  Array.from(new Set([
+    ...products.deals,
+    ...products.bestSellers,
+    ...products.newArrivals,
+  ].map((product) => product.id).filter(Boolean)))
+);
+
+const isDealProduct = (product: Product) => {
+  if (product.isPriceDropped) return true;
+  if (product.oldPrice && product.oldPrice > product.price) return true;
+  if (!product.discount) return false;
+
+  const discountValue = parseInt(product.discount.replace(/[^0-9]/g, ''), 10);
+  return !Number.isNaN(discountValue) && discountValue > 0;
+};
+
+const filterHomeProductsByActiveDocs = (products: HomeProductLists, activeProducts: Product[]): HomeProductLists => {
+  const activeProductsById = new Map(activeProducts.map((product) => [product.id, product]));
+  const getActiveProduct = (product: Product) => activeProductsById.get(product.id);
+
+  return {
+    deals: products.deals.map(getActiveProduct).filter((product): product is Product => !!product && isDealProduct(product)),
+    bestSellers: products.bestSellers.map(getActiveProduct).filter((product): product is Product => !!product?.isBestSeller),
+    newArrivals: products.newArrivals.map(getActiveProduct).filter((product): product is Product => !!product?.isNewArrival),
+  };
+};
 
 interface HomeProps {
   addToCart: AddToCart;
@@ -68,22 +160,27 @@ interface HomeProps {
 
 const Home = React.memo(function Home({ addToCart, favorites, toggleFavorite }: HomeProps) {
   const cachedSnapshot = readCachedHomepageSnapshot();
-  const cachedHomeProducts = cachedSnapshot?.homeProducts;
-  const hasCachedHomeProducts = hasSnapshotHomeProducts(cachedSnapshot);
-  const [dealsProducts, setDealsProducts] = useState<Product[]>(() => cachedHomeProducts?.deals || []);
-  const [bestSellerProducts, setBestSellerProducts] = useState<Product[]>(() => cachedHomeProducts?.bestSellers || []);
-  const [newArrivalProducts, setNewArrivalProducts] = useState<Product[]>(() => cachedHomeProducts?.newArrivals || []);
-  const [isHomeProductsLoading, setIsHomeProductsLoading] = useState(!hasCachedHomeProducts);
+  const cachedHomeProducts = getSnapshotHomeProductLists(cachedSnapshot);
+  const canUseCachedHomeProducts = cachedHomeProducts && canUseSnapshotHomeProductsOptimistically(cachedSnapshot);
+  const [dealsProducts, setDealsProducts] = useState<Product[]>(() => canUseCachedHomeProducts ? cachedHomeProducts.deals : []);
+  const [bestSellerProducts, setBestSellerProducts] = useState<Product[]>(() => canUseCachedHomeProducts ? cachedHomeProducts.bestSellers : []);
+  const [newArrivalProducts, setNewArrivalProducts] = useState<Product[]>(() => canUseCachedHomeProducts ? cachedHomeProducts.newArrivals : []);
+  const [isHomeProductsLoading, setIsHomeProductsLoading] = useState(!canUseCachedHomeProducts);
+  const [homeProductsLoadError, setHomeProductsLoadError] = useState<string | null>(() => (
+    canUseCachedHomeProducts && !hasAnyHomeProduct(cachedHomeProducts) ? EMPTY_HOME_PRODUCTS_MESSAGE : null
+  ));
   const [bestSellersGateRef, shouldLoadBestSellers] = useIntersectionLoader<HTMLDivElement>('650px');
   const [newArrivalsGateRef, shouldLoadNewArrivals] = useIntersectionLoader<HTMLDivElement>('650px');
   const [testimonialsGateRef, shouldLoadTestimonials] = useIntersectionLoader<HTMLDivElement>('900px');
   const [faqsGateRef, shouldLoadFaqs] = useIntersectionLoader<HTMLDivElement>('900px');
-  const [shouldLoadDeals, setShouldLoadDeals] = useState(hasCachedHomeProducts);
+  const [shouldLoadDeals, setShouldLoadDeals] = useState(!!canUseCachedHomeProducts);
   const [shouldLoadHeroBanners, setShouldLoadHeroBanners] = useState(false);
   const [shouldPrioritizeDealImages, setShouldPrioritizeDealImages] = useState(false);
   const [shouldReleaseDeferredSections, setShouldReleaseDeferredSections] = useState(false);
   const canLoadBestSellers = shouldReleaseDeferredSections && shouldLoadBestSellers;
   const canLoadNewArrivals = shouldReleaseDeferredSections && shouldLoadNewArrivals;
+  const hasVisibleHomeProducts = dealsProducts.length > 0 || bestSellerProducts.length > 0 || newArrivalProducts.length > 0;
+  const shouldShowHomeProductsUnavailable = !isHomeProductsLoading && !hasVisibleHomeProducts && !!homeProductsLoadError;
   const seoDescription = 'Doğallığın ve tasarımın buluştuğu nokta. Yaşam alanlarınıza estetik, dayanıklılık ve doğallığı bir arada sunuyoruz. %100 el işçiliği saksı ve çit modelleri.';
   const structuredData = React.useMemo(() => [
     buildOrganizationSchema(),
@@ -92,39 +189,99 @@ const Home = React.memo(function Home({ addToCart, favorites, toggleFavorite }: 
     buildWebPageSchema('ilen Design | Doğal Dokunuş, Özgün Tasarım', seoDescription, '/'),
   ], [seoDescription]);
   const ignoreStoriesLoaded = React.useCallback(() => undefined, []);
+  const latestAppliedSnapshotFreshnessRef = React.useRef(getHomepageSnapshotFreshness(cachedSnapshot));
+  const homeProductValidationRequestRef = React.useRef(0);
 
   React.useEffect(() => {
     let isMounted = true;
 
-    const applySnapshotProducts = (snapshot: Awaited<ReturnType<typeof fetchPublicHomepageSnapshot>>) => {
-      if (!isMounted || !hasSnapshotHomeProducts(snapshot)) return false;
-      const nextDeals = snapshot?.homeProducts?.deals || [];
-      const nextBestSellers = snapshot?.homeProducts?.bestSellers || [];
-      const nextNewArrivals = snapshot?.homeProducts?.newArrivals || [];
+    const applyHomeProductLists = (
+      products: HomeProductLists,
+      freshness: number,
+      options: { keepExistingError?: boolean } = {}
+    ) => {
+      if (!isMounted) return;
+      if (freshness > 0 && latestAppliedSnapshotFreshnessRef.current > freshness) return;
 
-      setDealsProducts((prev) => areHomeProductListsEqual(prev, nextDeals) ? prev : nextDeals);
-      setBestSellerProducts((prev) => areHomeProductListsEqual(prev, nextBestSellers) ? prev : nextBestSellers);
-      setNewArrivalProducts((prev) => areHomeProductListsEqual(prev, nextNewArrivals) ? prev : nextNewArrivals);
+      latestAppliedSnapshotFreshnessRef.current = Math.max(latestAppliedSnapshotFreshnessRef.current, freshness);
+
+      setDealsProducts((prev) => areHomeProductListsEqual(prev, products.deals) ? prev : products.deals);
+      setBestSellerProducts((prev) => areHomeProductListsEqual(prev, products.bestSellers) ? prev : products.bestSellers);
+      setNewArrivalProducts((prev) => areHomeProductListsEqual(prev, products.newArrivals) ? prev : products.newArrivals);
       setIsHomeProductsLoading(false);
+      if (!options.keepExistingError) {
+        setHomeProductsLoadError(hasAnyHomeProduct(products) ? null : EMPTY_HOME_PRODUCTS_MESSAGE);
+      }
       setShouldLoadDeals(true);
+    };
+
+    const validateHomeProductLists = async (products: HomeProductLists, freshness: number) => {
+      const productIds = getUniqueHomeProductIds(products);
+      const requestId = ++homeProductValidationRequestRef.current;
+
+      if (productIds.length === 0) {
+        applyHomeProductLists(products, freshness);
+        return;
+      }
+
+      try {
+        const { fetchActiveProductsByIds } = await import('../services/productQueries');
+        const activeProducts = await fetchActiveProductsByIds(productIds);
+        if (!isMounted || requestId !== homeProductValidationRequestRef.current) return;
+        applyHomeProductLists(filterHomeProductsByActiveDocs(products, activeProducts), freshness);
+      } catch (err) {
+        console.warn('Ana sayfa snapshot urunleri dogrulanamadi:', err);
+      }
+    };
+
+    const applySnapshotProducts = (snapshot: HomepageSnapshot | null) => {
+      if (!isMounted) return false;
+      const homeProducts = getSnapshotHomeProductLists(snapshot);
+      if (!homeProducts) return false;
+      const freshness = getHomepageSnapshotFreshness(snapshot);
+      const shouldValidateBeforeRender = hasAnyHomeProduct(homeProducts) && !canUseSnapshotHomeProductsOptimistically(snapshot);
+
+      void validateHomeProductLists(homeProducts, freshness);
+      if (!shouldValidateBeforeRender) {
+        applyHomeProductLists(homeProducts, freshness);
+      }
       return true;
     };
+
+    const unsubscribeSnapshotCache = onHomepageSnapshotCached((snapshot) => {
+      applySnapshotProducts(snapshot);
+    });
 
     fetchPublicHomepageSnapshot()
       .then((snapshot) => {
         if (!applySnapshotProducts(snapshot) && isMounted) {
+          setHomeProductsLoadError('Ana sayfa ürün özeti boş veya geçici olarak okunamadı. Tüm ürünler sayfasından koleksiyonu görüntüleyebilirsiniz.');
           setIsHomeProductsLoading(false);
         }
       })
       .catch((err) => {
         console.error('Ana sayfa snapshot verisi okunurken hata:', err);
-        if (isMounted) setIsHomeProductsLoading(false);
+        if (isMounted) {
+          setHomeProductsLoadError('Ana sayfa ürünleri şu anda yüklenemedi. Bağlantınızı kontrol edip ürünler sayfasını deneyebilirsiniz.');
+          setIsHomeProductsLoading(false);
+        }
+      });
+
+    fetchFirestoreHomepageSnapshot(true)
+      .then((snapshot) => {
+        if (snapshot) {
+          applySnapshotProducts(snapshot);
+        }
+      })
+      .catch((err) => {
+        console.warn('Guncel ana sayfa snapshot verisi okunamadi:', err);
       });
 
     return () => {
       isMounted = false;
+      unsubscribeSnapshotCache();
     };
-  }, [hasCachedHomeProducts]);
+  }, []);
 
   React.useEffect(() => {
     return scheduleHomeDeferredSections(() => setShouldReleaseDeferredSections(true));
@@ -180,7 +337,9 @@ const Home = React.memo(function Home({ addToCart, favorites, toggleFavorite }: 
           )}
         </div>
 
-        {shouldLoadDeals ? (
+        {shouldShowHomeProductsUnavailable ? (
+          <HomeProductsUnavailable message={homeProductsLoadError} />
+        ) : shouldLoadDeals ? (
           <React.Suspense fallback={<DeferredHomeSectionFallback heightClass="min-h-[520px]" />}>
             <DealsSection
               products={dealsProducts}
@@ -195,37 +354,41 @@ const Home = React.memo(function Home({ addToCart, favorites, toggleFavorite }: 
           <DeferredHomeSectionFallback heightClass="min-h-[520px]" />
         )}
 
-        <div ref={bestSellersGateRef}>
-          {canLoadBestSellers ? (
-            <React.Suspense fallback={<DeferredHomeSectionFallback />}>
-              <BestSellersSection
-                products={bestSellerProducts}
-                isLoading={isHomeProductsLoading}
-                addToCart={addToCart}
-                favorites={favorites}
-                toggleFavorite={toggleFavorite}
-              />
-            </React.Suspense>
-          ) : (
-            <DeferredHomeSectionFallback />
-          )}
-        </div>
+        {!shouldShowHomeProductsUnavailable && (
+          <>
+            <div ref={bestSellersGateRef}>
+              {canLoadBestSellers ? (
+                <React.Suspense fallback={<DeferredHomeSectionFallback />}>
+                  <BestSellersSection
+                    products={bestSellerProducts}
+                    isLoading={isHomeProductsLoading}
+                    addToCart={addToCart}
+                    favorites={favorites}
+                    toggleFavorite={toggleFavorite}
+                  />
+                </React.Suspense>
+              ) : (
+                <DeferredHomeSectionFallback />
+              )}
+            </div>
 
-        <div ref={newArrivalsGateRef}>
-          {canLoadNewArrivals ? (
-            <React.Suspense fallback={<DeferredHomeSectionFallback />}>
-              <NewArrivalsSection
-                products={newArrivalProducts}
-                isLoading={isHomeProductsLoading}
-                addToCart={addToCart}
-                favorites={favorites}
-                toggleFavorite={toggleFavorite}
-              />
-            </React.Suspense>
-          ) : (
-            <DeferredHomeSectionFallback />
-          )}
-        </div>
+            <div ref={newArrivalsGateRef}>
+              {canLoadNewArrivals ? (
+                <React.Suspense fallback={<DeferredHomeSectionFallback />}>
+                  <NewArrivalsSection
+                    products={newArrivalProducts}
+                    isLoading={isHomeProductsLoading}
+                    addToCart={addToCart}
+                    favorites={favorites}
+                    toggleFavorite={toggleFavorite}
+                  />
+                </React.Suspense>
+              ) : (
+                <DeferredHomeSectionFallback />
+              )}
+            </div>
+          </>
+        )}
 
         <div ref={testimonialsGateRef}>
           {shouldLoadTestimonials && (

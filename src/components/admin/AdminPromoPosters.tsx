@@ -6,6 +6,8 @@ import { writeHomepagePromoPosterSnapshot } from '../../services/homepageSnapsho
 import type { PromoPoster } from '../../services/homepageSnapshot';
 import { BANNER_VARIANTS, type ResponsiveImageVariant } from '../../utils/imageVariants';
 import { uploadResponsiveImageToCloudflareR2 } from '../../utils/imageUpload';
+import { useObjectUrl } from '../../hooks/useObjectUrls';
+import { showAdminToast } from '../ui/AdminToast';
 
 interface AdminPromoPostersProps {
   openSections: { [key: string]: boolean };
@@ -47,23 +49,6 @@ const defaultPosterForm = {
 
 const sortPostersByOrder = (items: PromoPoster[]) =>
   [...items].sort((a, b) => (typeof a.order === 'number' ? a.order : 9999) - (typeof b.order === 'number' ? b.order : 9999));
-
-const useObjectUrl = (file: File | null) => {
-  const [url, setUrl] = useState('');
-
-  useEffect(() => {
-    if (!file) {
-      setUrl('');
-      return;
-    }
-
-    const objectUrl = URL.createObjectURL(file);
-    setUrl(objectUrl);
-    return () => URL.revokeObjectURL(objectUrl);
-  }, [file]);
-
-  return url;
-};
 
 const Field = ({
   label,
@@ -446,7 +431,7 @@ export default function AdminPromoPosters({ openSections, toggleSection }: Admin
       const latest = await loadPosters();
       await syncSnapshot(latest);
     } catch (err: any) {
-      alert('Poster kaydedilemedi: ' + err.message);
+      showAdminToast('Poster kaydedilemedi: ' + err.message);
     } finally {
       setIsSaving(false);
     }
@@ -460,7 +445,7 @@ export default function AdminPromoPosters({ openSections, toggleSection }: Admin
       setPosters(latest);
       await syncSnapshot(latest);
     } catch (err: any) {
-      alert('Poster silinemedi: ' + err.message);
+      showAdminToast('Poster silinemedi: ' + err.message);
     }
   };
 
@@ -482,7 +467,7 @@ export default function AdminPromoPosters({ openSections, toggleSection }: Admin
       await syncSnapshot(updated);
     } catch (err: any) {
       setPosters(previous);
-      alert('Siralama guncellenemedi: ' + err.message);
+      showAdminToast('Siralama guncellenemedi: ' + err.message);
     }
   };
 

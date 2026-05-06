@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { db } from '../../services/firebaseDb';
 import { collection, getDocs, deleteDoc, doc, addDoc, updateDoc, writeBatch } from 'firebase/firestore';
 import { Plus, Trash2, Star, Pencil, X, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, GripVertical, MessageSquareQuote, Quote, Save } from 'lucide-react';
+import { writeHomepageTestimonialSnapshot } from '../../services/homepageSnapshotAdmin';
+import { showAdminToast } from '../ui/AdminToast';
 
 interface Testimonial {
   id: string;
@@ -27,6 +29,15 @@ const normalizeTestimonialOrder = (value: unknown, fallback: number) =>
   typeof value === 'number' && Number.isFinite(value) ? value : fallback;
 
 const sortTestimonialsByOrder = (items: Testimonial[]) => [...items].sort((a, b) => a.order - b.order);
+
+const syncHomepageTestimonialSnapshot = async (items: Testimonial[]) => {
+  try {
+    await writeHomepageTestimonialSnapshot(sortTestimonialsByOrder(items));
+  } catch (err) {
+    console.warn('Yorum snapshot guncellenemedi:', err);
+    showAdminToast('Yorum kaydedildi ancak ana sayfa snapshot guncellenemedi. Gerekirse Snapshot Yenile butonunu kullanin.');
+  }
+};
 
 export default function AdminTestimonials({
   openSections,
@@ -58,6 +69,7 @@ export default function AdminTestimonials({
     const item = newList.splice(draggedIdx, 1)[0];
     newList.splice(dropIdx, 0, item);
     const updatedList = newList.map((b, i) => ({ ...b, order: i }));
+    const previousTestimonials = testimonials;
     setTestimonials(updatedList);
     try {
       const batch = writeBatch(db);
@@ -65,7 +77,11 @@ export default function AdminTestimonials({
         batch.set(doc(db, 'testimonials', testimonial.id), { order: index }, { merge: true });
       });
       await batch.commit();
-    } catch (err: any) { alert('Sıralama güncellenemedi: ' + err.message); }
+      await syncHomepageTestimonialSnapshot(updatedList);
+    } catch (err: any) {
+      setTestimonials(previousTestimonials);
+      showAdminToast('Sıralama güncellenemedi: ' + err.message);
+    }
   };
   const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
   const [newTestimonial, setNewTestimonial] = useState<TestimonialFormData>(DEFAULT_TESTIMONIAL_FORM);
@@ -108,11 +124,13 @@ export default function AdminTestimonials({
     if (!newTestimonial.name.trim() || !newTestimonial.comment.trim()) return;
     try {
       const order = testimonials.length > 0 ? Math.max(...testimonials.map(t => t.order || 0)) + 1 : 0;
-      await addDoc(collection(db, 'testimonials'), { ...newTestimonial, order });
+      const docRef = await addDoc(collection(db, 'testimonials'), { ...newTestimonial, order });
+      const nextTestimonials = sortTestimonialsByOrder([...testimonials, { id: docRef.id, ...newTestimonial, order }]);
+      setTestimonials(nextTestimonials);
       setNewTestimonial(DEFAULT_TESTIMONIAL_FORM);
-      loadTestimonials();
-      alert('Yorum başarıyla eklendi!');
-    } catch (err: any) { alert('Hata: ' + err.message); }
+      await syncHomepageTestimonialSnapshot(nextTestimonials);
+      showAdminToast('Yorum başarıyla eklendi!');
+    } catch (err: any) { showAdminToast('Hata: ' + err.message); }
   };
 
   const handleUpdateTestimonial = async () => {
@@ -121,18 +139,22 @@ export default function AdminTestimonials({
     try {
       const { id, ...data } = editingTestimonial;
       await updateDoc(doc(db, 'testimonials', id), data);
+      const nextTestimonials = testimonials.map((item) => item.id === id ? { ...item, ...data } : item);
+      setTestimonials(nextTestimonials);
       setEditingTestimonial(null);
-      loadTestimonials();
-      alert('Yorum güncellendi!');
-    } catch (err: any) { alert('Hata: ' + err.message); }
+      await syncHomepageTestimonialSnapshot(nextTestimonials);
+      showAdminToast('Yorum güncellendi!');
+    } catch (err: any) { showAdminToast('Hata: ' + err.message); }
   };
 
   const handleDeleteTestimonial = async (id: string) => {
     if (!confirm("Bu yorumu silmek istediğinize emin misiniz?")) return;
     try {
       await deleteDoc(doc(db, 'testimonials', id));
-      loadTestimonials();
-    } catch (err: any) { alert('Hata: ' + err.message); }
+      const nextTestimonials = testimonials.filter((item) => item.id !== id);
+      setTestimonials(nextTestimonials);
+      await syncHomepageTestimonialSnapshot(nextTestimonials);
+    } catch (err: any) { showAdminToast('Hata: ' + err.message); }
   };
 
   return (

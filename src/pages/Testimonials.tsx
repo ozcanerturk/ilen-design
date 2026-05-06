@@ -3,7 +3,7 @@ import { Quote, Star } from 'lucide-react';
 import Seo from '../components/Seo';
 import { fetchPublicTestimonials, readCachedPublicTestimonials, type PublicTestimonial } from '../services/publicContentQueries';
 import { runAfterPageSettled } from '../utils/runAfterCriticalPaint';
-import { buildWebPageSchema, canonicalUrl } from '../utils/seo';
+import { buildTestimonialsCollectionSchema, canonicalUrl } from '../utils/seo';
 
 const Testimonials = () => {
   const initialTestimonials = React.useMemo(() => readCachedPublicTestimonials(), []);
@@ -12,8 +12,8 @@ const Testimonials = () => {
   const seoDescription = 'ilen Design müşterilerinin ahşap saksı, bahçe çiti ve özel dış mekan tasarımları hakkındaki yorumlarını inceleyin.';
   const seoCanonicalUrl = React.useMemo(() => canonicalUrl('/musteri-yorumlari'), []);
   const seoStructuredData = React.useMemo(
-    () => buildWebPageSchema('Müşteri Yorumları | ilen Design', seoDescription, '/musteri-yorumlari', 'CollectionPage'),
-    [seoDescription]
+    () => buildTestimonialsCollectionSchema('Müşteri Yorumları | ilen Design', seoDescription, '/musteri-yorumlari', testimonials),
+    [seoDescription, testimonials]
   );
 
   useEffect(() => {

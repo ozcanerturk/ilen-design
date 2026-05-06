@@ -6,6 +6,7 @@ import { uploadToCloudflareR2 } from '../../utils/imageUpload';
 import { writeHomepageStorySettingsSnapshot, writeHomepageStorySnapshot } from '../../services/homepageSnapshotAdmin';
 import { DEFAULT_HOMEPAGE_STORY_SETTINGS, readCachedHomepageSnapshot } from '../../services/homepageSnapshot';
 import { extractYoutubeId } from '../../utils/youtube';
+import { showAdminToast } from '../ui/AdminToast';
 
 interface StoryItem {
   type: 'image' | 'video' | 'youtube';
@@ -96,9 +97,9 @@ export default function AdminStories({
       await batch.commit();
       const snapshotSynced = await syncHomepageStorySnapshot(updatedList);
       if (!snapshotSynced) {
-        alert('Sıralama güncellendi, ancak anasayfa hikaye önbelleği güncellenemedi. Firestore rules yayında değilse rules deploy edilmelidir.');
+        showAdminToast('Sıralama güncellendi, ancak anasayfa hikaye önbelleği güncellenemedi. Firestore rules yayında değilse rules deploy edilmelidir.');
       }
-    } catch (err: any) { alert('Sıralama güncellenemedi: ' + err.message); }
+    } catch (err: any) { showAdminToast('Sıralama güncellenemedi: ' + err.message); }
   };
   const handleStoryReorder = async (index: number, direction: 'up' | 'down') => {
     if ((direction === 'up' && index === 0) || (direction === 'down' && index === stories.length - 1)) return;
@@ -117,11 +118,11 @@ export default function AdminStories({
       await batch.commit();
       const snapshotSynced = await syncHomepageStorySnapshot(updatedStories);
       if (!snapshotSynced) {
-        alert('Sıralama güncellendi, ancak anasayfa hikaye önbelleği güncellenemedi. Firestore rules yayında değilse rules deploy edilmelidir.');
+        showAdminToast('Sıralama güncellendi, ancak anasayfa hikaye önbelleği güncellenemedi. Firestore rules yayında değilse rules deploy edilmelidir.');
       }
     } catch (err: any) {
       setStories(previousStories);
-      alert('Sıralama güncellenemedi: ' + err.message);
+      showAdminToast('Sıralama güncellenemedi: ' + err.message);
     }
   };
   const [stories, setStories] = useState<Story[]>([]);
@@ -190,7 +191,7 @@ export default function AdminStories({
       await writeHomepageStorySettingsSnapshot({ showTitles: nextValue });
     } catch (err: any) {
       setShowStoryTitles(previousValue);
-      alert('Hikaye baslik ayari kaydedilemedi: ' + err.message);
+      showAdminToast('Hikaye baslik ayari kaydedilemedi: ' + err.message);
     } finally {
       setStoryTitlesSaving(false);
     }
@@ -235,10 +236,10 @@ export default function AdminStories({
       setNewStoryYoutube('');
       const latestStories = await loadStories();
       const snapshotSynced = await syncHomepageStorySnapshot(latestStories);
-      alert(snapshotSynced
+      showAdminToast(snapshotSynced
         ? 'Hikaye eklendi!'
         : 'Hikaye eklendi, ancak anasayfa hikaye önbelleği güncellenemedi. Firestore rules yayında değilse rules deploy edilmelidir.');
-    } catch (err: any) { alert('Hata: ' + err.message); }
+    } catch (err: any) { showAdminToast('Hata: ' + err.message); }
     finally { setStoryUploading(false); }
   };
 
@@ -280,10 +281,10 @@ export default function AdminStories({
       setNewStoryYoutube('');
       const latestStories = await loadStories();
       const snapshotSynced = await syncHomepageStorySnapshot(latestStories);
-      alert(snapshotSynced
+      showAdminToast(snapshotSynced
         ? 'Hikaye güncellendi!'
         : 'Hikaye güncellendi, ancak anasayfa hikaye önbelleği güncellenemedi. Firestore rules yayında değilse rules deploy edilmelidir.');
-    } catch (err: any) { alert('Hata: ' + err.message); }
+    } catch (err: any) { showAdminToast('Hata: ' + err.message); }
     finally { setStoryUploading(false); }
   };
 
@@ -505,7 +506,7 @@ export default function AdminStories({
                             const latestStories = await loadStories();
                             const snapshotSynced = await syncHomepageStorySnapshot(latestStories);
                             if (!snapshotSynced) {
-                              alert('Hikaye silindi, ancak anasayfa hikaye önbelleği güncellenemedi. Firestore rules yayında değilse rules deploy edilmelidir.');
+                              showAdminToast('Hikaye silindi, ancak anasayfa hikaye önbelleği güncellenemedi. Firestore rules yayında değilse rules deploy edilmelidir.');
                             }
                           }}
                           className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-red-50 text-red-600 transition-colors hover:bg-red-100"

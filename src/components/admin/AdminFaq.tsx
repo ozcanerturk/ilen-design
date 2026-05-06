@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { db } from '../../services/firebaseDb';
 import { collection, getDocs, deleteDoc, doc, setDoc, addDoc, writeBatch } from 'firebase/firestore';
 import { ArrowUp, ArrowDown, Edit2, Trash2, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, GripVertical, HelpCircle, Plus, Save, X } from 'lucide-react';
+import { writeHomepageFaqSnapshot } from '../../services/homepageSnapshotAdmin';
+import { showAdminToast } from '../ui/AdminToast';
 
 interface Faq {
   id: string;
@@ -30,6 +32,15 @@ const moveFaqToIndex = (items: Faq[], fromIndex: number, toIndex: number) => {
   const [item] = nextItems.splice(fromIndex, 1);
   nextItems.splice(toIndex, 0, item);
   return nextItems.map((faq, order) => ({ ...faq, order }));
+};
+
+const syncHomepageFaqSnapshot = async (items: Faq[]) => {
+  try {
+    await writeHomepageFaqSnapshot(sortFaqsByOrder(items));
+  } catch (err) {
+    console.warn('SSS snapshot guncellenemedi:', err);
+    showAdminToast('SSS kaydedildi ancak ana sayfa snapshot guncellenemedi. Gerekirse Snapshot Yenile butonunu kullanin.');
+  }
 };
 
 export default function AdminFaq({
@@ -67,9 +78,10 @@ export default function AdminFaq({
         batch.set(doc(db, 'faqs', faq.id), { order: index }, { merge: true });
       });
       await batch.commit();
+      await syncHomepageFaqSnapshot(updatedList);
     } catch (err: any) {
       setFaqs(previousFaqs);
-      alert('Sıralama güncellenemedi: ' + err.message);
+      showAdminToast('Sıralama güncellenemedi: ' + err.message);
     }
   };
   const [faqs, setFaqs] = useState<Faq[]>([]);
@@ -117,18 +129,22 @@ export default function AdminFaq({
     try {
       const order = getNextFaqOrder(faqs);
       const docRef = await addDoc(collection(db, 'faqs'), { question, answer, order });
-      setFaqs((prev) => sortFaqsByOrder([...prev, { id: docRef.id, question, answer, order }]));
+      const nextFaqs = sortFaqsByOrder([...faqs, { id: docRef.id, question, answer, order }]);
+      setFaqs(nextFaqs);
       setNewFaqQuestion('');
       setNewFaqAnswer('');
-    } catch (err: any) { alert('Hata: ' + err.message); }
+      await syncHomepageFaqSnapshot(nextFaqs);
+    } catch (err: any) { showAdminToast('Hata: ' + err.message); }
   };
 
   const handleDeleteFaq = async (id: string) => {
     if (!window.confirm("Bu soruyu silmek istediğinize emin misiniz?")) return;
     try {
       await deleteDoc(doc(db, 'faqs', id));
-      setFaqs((prev) => prev.filter((faq) => faq.id !== id));
-    } catch (err: any) { alert('Hata: ' + err.message); }
+      const nextFaqs = faqs.filter((faq) => faq.id !== id);
+      setFaqs(nextFaqs);
+      await syncHomepageFaqSnapshot(nextFaqs);
+    } catch (err: any) { showAdminToast('Hata: ' + err.message); }
   };
 
   const handleSaveEditFaq = async (id: string) => {
@@ -138,8 +154,10 @@ export default function AdminFaq({
       const answer = editFaqAnswer.trim();
       await setDoc(doc(db, 'faqs', id), { question, answer }, { merge: true });
       setEditingFaqId(null);
-      setFaqs((prev) => prev.map((faq) => faq.id === id ? { ...faq, question, answer } : faq));
-    } catch (err: any) { alert('Hata: ' + err.message); }
+      const nextFaqs = faqs.map((faq) => faq.id === id ? { ...faq, question, answer } : faq);
+      setFaqs(nextFaqs);
+      await syncHomepageFaqSnapshot(nextFaqs);
+    } catch (err: any) { showAdminToast('Hata: ' + err.message); }
   };
 
   const handleMoveFaq = async (index: number, direction: 'up' | 'down') => {
@@ -154,9 +172,10 @@ export default function AdminFaq({
         batch.set(doc(db, 'faqs', faq.id), { order: faq.order }, { merge: true });
       });
       await batch.commit();
+      await syncHomepageFaqSnapshot(updatedFaqs);
     } catch (err: any) {
       setFaqs(previousFaqs);
-      alert('Hata: ' + err.message);
+      showAdminToast('Hata: ' + err.message);
     }
   };
 

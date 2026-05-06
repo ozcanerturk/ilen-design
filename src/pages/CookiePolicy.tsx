@@ -4,7 +4,7 @@ import Seo from '../components/Seo';
 import { buildWebPageSchema, canonicalUrl } from '../utils/seo';
 
 export default function CookiePolicy() {
-  const seoDescription = 'ilen Design çerez politikası, site deneyimi, güvenlik, sepet, favoriler ve analitik tercihleri hakkında bilgilendirme metni.';
+  const seoDescription = 'ilen Design çerez politikası, site deneyimi, güvenlik doğrulaması, sepet, favoriler, zorunlu depolama ve teknik üçüncü taraf servis kullanımı hakkında bilgilendirme metni.';
   const seoCanonicalUrl = React.useMemo(() => canonicalUrl('/cerez-politikasi'), []);
   const seoStructuredData = React.useMemo(
     () => buildWebPageSchema('Çerez Politikası | ilen Design', seoDescription, '/cerez-politikasi'),
@@ -48,15 +48,27 @@ export default function CookiePolicy() {
             <h2 className="mb-4 text-2xl font-normal text-stone-950">2. Hangi Çerezleri Kullanıyoruz?</h2>
             <div className="space-y-4">
               <div>
-                <h3 className="font-normal text-stone-950">Zorunlu Çerezler (Teknik ve İşlevsel Çerezler)</h3>
+                <h3 className="font-normal text-stone-950">Zorunlu Çerezler ve Yerel Depolama (Teknik ve İşlevsel)</h3>
                 <p className="leading-relaxed mt-1">
-                  Web sitemizin düzgün çalışması için kesinlikle gerekli olan çerezlerdir. Sepetinizdeki ürünleri hatırlamak (localStorage kullanarak) ve favori ürünlerinizi cihazınızda tutmak için kullanılırlar. Bu çerezler onayınıza tabi değildir, reddedilmeleri halinde site işlevlerini tam olarak yerine getiremeyebilir.
+                  Web sitemizin düzgün çalışması için kesinlikle gerekli olan çerezler ve localStorage kayıtlarıdır. Sepetinizdeki ürünleri, favori ürünlerinizi, tema tercihinizi ve çerez bilgilendirme tercihinizi cihazınızda tutmak için kullanılırlar. Bu teknik kayıtlar onayınıza tabi değildir; tarayıcıdan engellenmeleri halinde site işlevlerini tam olarak yerine getiremeyebilir.
                 </p>
               </div>
               <div>
-                <h3 className="font-normal text-stone-950">Analitik Çerezler</h3>
+                <h3 className="font-normal text-stone-950">Güvenlik ve Form Doğrulama Servisleri</h3>
                 <p className="leading-relaxed mt-1">
-                  Sitemizin nasıl kullanıldığını analiz etmek ve performansını artırmak için kullanılır. Ziyaretçi sayıları, en çok incelenen ürünler gibi istatistiki bilgileri (örneğin Firebase/Google Analytics üzerinden) toplar. Bu çerezler sadece açık rızanız ile kullanılır.
+                  Firebase App Check, kötüye kullanımı azaltmak için Google reCAPTCHA v3 tabanlı doğrulama token'ı kullanabilir. İletişim formu açık olduğunda Google reCAPTCHA v2 doğrulaması yüklenebilir; formu gönderdiğinizde ad, iletişim bilgisi ve mesaj içeriği EmailJS üzerinden iletilebilir. Bu servisler analitik veya pazarlama amacıyla kullanılmaz; güvenlik ve form gönderimi için zorunlu teknik süreçlerdir.
+                </p>
+              </div>
+              <div>
+                <h3 className="font-normal text-stone-950">Görsel ve İçerik Teslimi</h3>
+                <p className="leading-relaxed mt-1">
+                  Ürün ve sayfa görselleri, performanslı teslimat ve görsel optimizasyon için Cloudflare tabanlı image worker/R2 altyapısı üzerinden yüklenebilir. Bu isteklerde IP adresi, tarayıcı bilgisi, yönlendiren sayfa ve istenen görsel URL'i gibi teknik erişim kayıtları ilgili servis sağlayıcıya iletilebilir.
+                </p>
+              </div>
+              <div>
+                <h3 className="font-normal text-stone-950">Analitik ve Pazarlama Çerezleri</h3>
+                <p className="leading-relaxed mt-1">
+                  Şu anda sitede Firebase/Google Analytics, reklam pikseli veya pazarlama çerezi yüklenmemektedir. İleride opsiyonel analitik veya pazarlama kanalı eklenirse, bu kanallar yalnızca açık rızanızdan sonra çalıştırılır.
                 </p>
               </div>
             </div>
@@ -67,8 +79,9 @@ export default function CookiePolicy() {
             <ul className="list-disc pl-5 space-y-2 leading-relaxed">
               <li>Sepet ve favoriler gibi temel alışveriş fonksiyonlarını sağlamak.</li>
               <li>Site tasarım tercihlerinizi hatırlamak.</li>
-              <li>Site güvenliğini sağlamak (Firebase Authentication).</li>
-              <li>Ziyaretçi alışkanlıklarını anlayarak hizmetlerimizi iyileştirmek.</li>
+              <li>Site güvenliğini sağlamak (Firebase Authentication, Firebase App Check ve reCAPTCHA).</li>
+              <li>İletişim formu üzerinden güvenli mesaj gönderimini desteklemek.</li>
+              <li>Ürün ve sayfa görsellerini hızlı ve güvenli şekilde sunmak.</li>
             </ul>
           </section>
 
@@ -78,7 +91,7 @@ export default function CookiePolicy() {
               Çoğu web tarayıcısı, çerezleri otomatik olarak kabul edecek şekilde ayarlanmıştır. Ancak, tarayıcınızın ayarlarını değiştirerek çerezleri reddedebilir veya silebilirsiniz. Çerezleri devre dışı bırakmanın sitemizin bazı özelliklerinin (örneğin sepet ve favoriler) düzgün çalışmamasına neden olabileceğini lütfen unutmayın.
             </p>
             <p className="leading-relaxed mt-2">
-              Sitemize ilk girdiğinizde karşınıza çıkan Çerez Onay penceresinden (Banner) analitik ve pazarlama çerezlerine onay verebilir veya reddedebilirsiniz.
+              Sitemize ilk girdiğinizde karşınıza çıkan çerez bilgilendirme penceresi, mevcut durumda yalnızca zorunlu teknik çerezler/localStorage ve güvenlik doğrulamaları hakkında bilgilendirme yapar. Analitik veya pazarlama çerezleri kullanılmaya başlanırsa, bunlar için ayrı ve açık rıza alınmadan yükleme yapılmaz.
             </p>
           </section>
 

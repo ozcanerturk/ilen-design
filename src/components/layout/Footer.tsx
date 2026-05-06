@@ -59,7 +59,7 @@ export function Footer() {
         <div className="mt-8 flex flex-col items-center justify-between border-t border-white/10 pt-7 text-xs text-stone-500 md:flex-row md:gap-6 md:pt-8">
           <span className="mb-4 md:mb-0">&copy; 2026 ilen Design. Tüm hakları saklıdır.</span>
           <div className="flex gap-4">
-            <Link to="/cerez-politikasi" className="transition-colors hover:text-stone-300">Kullanım Şartları</Link>
+            <Link to="/kullanim-sartlari" className="transition-colors hover:text-stone-300">Kullanım Şartları</Link>
             <Link to="/cerez-politikasi" className="transition-colors hover:text-stone-300">Çerez Politikası</Link>
           </div>
         </div>

@@ -40,8 +40,41 @@ type ProductCardSystemBadge = {
 const deferredImageCallbacks = new Map<Element, () => void>();
 let deferredImageObserver: IntersectionObserver | null = null;
 
+type DeferredImageObserverOptions = IntersectionObserverInit & { scrollMargin?: string };
+
+const DEFERRED_IMAGE_VERTICAL_MARGIN = 360;
+const DEFERRED_IMAGE_HORIZONTAL_MARGIN = 720;
+const DEFERRED_IMAGE_OBSERVER_OPTIONS: DeferredImageObserverOptions = {
+  rootMargin: `${DEFERRED_IMAGE_VERTICAL_MARGIN}px ${DEFERRED_IMAGE_HORIZONTAL_MARGIN}px`,
+  scrollMargin: `${DEFERRED_IMAGE_VERTICAL_MARGIN}px ${DEFERRED_IMAGE_HORIZONTAL_MARGIN}px`,
+};
+
+const isElementWithinDeferredImageBounds = (element: Element) => {
+  const rect = element.getBoundingClientRect();
+  const viewportWidth = window.innerWidth || document.documentElement.clientWidth;
+  const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
+
+  return (
+    rect.bottom >= -DEFERRED_IMAGE_VERTICAL_MARGIN &&
+    rect.top <= viewportHeight + DEFERRED_IMAGE_VERTICAL_MARGIN &&
+    rect.right >= -DEFERRED_IMAGE_HORIZONTAL_MARGIN &&
+    rect.left <= viewportWidth + DEFERRED_IMAGE_HORIZONTAL_MARGIN
+  );
+};
+
+const disconnectDeferredImageObserverIfIdle = () => {
+  if (deferredImageCallbacks.size > 0) return;
+  deferredImageObserver?.disconnect();
+  deferredImageObserver = null;
+};
+
 const observeDeferredProductImage = (element: Element, onVisible: () => void) => {
   if (typeof IntersectionObserver === 'undefined') {
+    onVisible();
+    return () => undefined;
+  }
+
+  if (isElementWithinDeferredImageBounds(element)) {
     onVisible();
     return () => undefined;
   }
@@ -56,9 +89,10 @@ const observeDeferredProductImage = (element: Element, onVisible: () => void) =>
 
         deferredImageCallbacks.delete(entry.target);
         deferredImageObserver?.unobserve(entry.target);
+        disconnectDeferredImageObserverIfIdle();
         callback();
       });
-    }, { rootMargin: '220px' });
+    }, DEFERRED_IMAGE_OBSERVER_OPTIONS);
   }
 
   deferredImageCallbacks.set(element, onVisible);
@@ -67,6 +101,7 @@ const observeDeferredProductImage = (element: Element, onVisible: () => void) =>
   return () => {
     deferredImageCallbacks.delete(element);
     deferredImageObserver?.unobserve(element);
+    disconnectDeferredImageObserverIfIdle();
   };
 };
 
@@ -420,29 +455,33 @@ const ProductCard = memo(function ProductCard({
                   Görsel yüklenemedi
                 </div>
               )}
-              {renderedGalleryIndexes.map((galleryIndex) => (
-              <img
-                key={`${galleryIndex}:${gallery[galleryIndex]}`}
-                {...getResponsiveImageProps(
-                  gallery[galleryIndex],
-                  'product',
-                  `absolute inset-0 h-full w-full object-cover transition-all duration-500 ease-out group-hover:scale-[1.035] ${galleryIndex === activeIndex ? 'opacity-100 z-10' : 'opacity-0 z-0'}`,
-                  undefined,
-                  galleryIndex === 0 ? product.imageVariants : undefined
-                )}
-                alt={galleryIndex === 0 ? productImageAlt : `${product.name} - ${galleryIndex + 1}`}
-                width={500}
-                height={625}
-                referrerPolicy="no-referrer"
-                loading={deferImages || galleryIndex > 0 ? 'lazy' : 'eager'}
-                fetchPriority={deferImages || galleryIndex > 0 ? 'auto' : prioritizeImage ? 'high' : 'auto'}
-                decoding="async"
-                onError={(event) => {
-                  event.currentTarget.style.visibility = 'hidden';
-                  markImageAsFailed(galleryIndex);
-                }}
-              />
-              ))}
+              {renderedGalleryIndexes.map((galleryIndex) => {
+                const isPrimaryGalleryImage = galleryIndex === 0;
+
+                return (
+                  <img
+                    key={`${galleryIndex}:${gallery[galleryIndex]}`}
+                    {...getResponsiveImageProps(
+                      gallery[galleryIndex],
+                      'product',
+                      `absolute inset-0 h-full w-full object-cover transition-all duration-500 ease-out group-hover:scale-[1.035] ${galleryIndex === activeIndex ? 'opacity-100 z-10' : 'opacity-0 z-0'}`,
+                      undefined,
+                      isPrimaryGalleryImage ? product.imageVariants : undefined
+                    )}
+                    alt={isPrimaryGalleryImage ? productImageAlt : `${product.name} - ${galleryIndex + 1}`}
+                    width={500}
+                    height={625}
+                    referrerPolicy="no-referrer"
+                    loading={isPrimaryGalleryImage ? 'eager' : 'lazy'}
+                    fetchPriority={isPrimaryGalleryImage && prioritizeImage ? 'high' : 'auto'}
+                    decoding="async"
+                    onError={(event) => {
+                      event.currentTarget.style.visibility = 'hidden';
+                      markImageAsFailed(galleryIndex);
+                    }}
+                  />
+                );
+              })}
             </>
           ) : (
             <div className="absolute inset-0 bg-stone-100" aria-hidden="true" />

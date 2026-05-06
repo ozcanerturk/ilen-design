@@ -11,12 +11,15 @@ import {
   type HomepageStorySettings,
   type PromoPoster,
   type HomepageStory,
+  type HomepageFaq,
+  type HomepageTestimonial,
 } from './homepageSnapshot';
 
 const SNAPSHOT_PRODUCT_LIMIT = 8;
 const SNAPSHOT_HERO_LIMIT = 8;
 const SNAPSHOT_POSTER_LIMIT = 6;
 const SNAPSHOT_STORY_LIMIT = 12;
+const SNAPSHOT_PUBLIC_CONTENT_LIMIT = 20;
 
 const sortByOrder = <T extends { order?: number }>(items: T[]) =>
   [...items].sort((a, b) => (typeof a.order === 'number' ? a.order : 9999) - (typeof b.order === 'number' ? b.order : 9999));
@@ -112,6 +115,22 @@ const compactStory = (story: HomepageStory): HomepageStory => stripUndefined({
       })).filter((item) => item.url)
     : [],
   order: typeof story.order === 'number' ? story.order : 9999,
+});
+
+const compactFaq = (faq: HomepageFaq): HomepageFaq => stripUndefined({
+  id: faq.id,
+  question: faq.question || '',
+  answer: faq.answer || '',
+  order: typeof faq.order === 'number' ? faq.order : 9999,
+});
+
+const compactTestimonial = (testimonial: HomepageTestimonial): HomepageTestimonial => stripUndefined({
+  id: testimonial.id,
+  name: testimonial.name || '',
+  role: testimonial.role || '',
+  comment: testimonial.comment || '',
+  rating: typeof testimonial.rating === 'number' ? testimonial.rating : 5,
+  order: typeof testimonial.order === 'number' ? testimonial.order : 9999,
 });
 
 const cacheHomepageSnapshotPatch = (
@@ -216,4 +235,22 @@ export const writeHomepageStorySnapshot = async (stories: HomepageStory[]) => {
 
 export const writeHomepageStorySettingsSnapshot = async (storySettings: HomepageStorySettings) => {
   await writeHomepageSnapshotPatch({ storySettings });
+};
+
+export const writeHomepageFaqSnapshot = async (faqs: HomepageFaq[]) => {
+  const sortedFaqs = sortByOrder(faqs)
+    .filter((faq) => faq.question && faq.answer)
+    .slice(0, SNAPSHOT_PUBLIC_CONTENT_LIMIT)
+    .map(compactFaq);
+
+  await writeHomepageSnapshotPatch({ faqs: sortedFaqs, faqsKnown: true });
+};
+
+export const writeHomepageTestimonialSnapshot = async (testimonials: HomepageTestimonial[]) => {
+  const sortedTestimonials = sortByOrder(testimonials)
+    .filter((testimonial) => testimonial.name && testimonial.comment)
+    .slice(0, SNAPSHOT_PUBLIC_CONTENT_LIMIT)
+    .map(compactTestimonial);
+
+  await writeHomepageSnapshotPatch({ testimonials: sortedTestimonials, testimonialsKnown: true });
 };

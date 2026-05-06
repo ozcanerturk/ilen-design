@@ -31,6 +31,7 @@ import {
 import AdminProductCategoryManager from './products/AdminProductCategoryManager';
 import AdminProductListPanel from './products/AdminProductListPanel';
 import AdminProductSeoFields from './products/AdminProductSeoFields';
+import { showAdminToast } from '../ui/AdminToast';
 import type {
   AdminProductCardBadgeVisibility,
   AdminProductFormData,
@@ -357,7 +358,7 @@ export default function AdminProducts({
       await batch.commit();
       invalidateCategoryCache();
     } catch (err: any) {
-      alert('Sıralama güncellenemedi: ' + err.message);
+      showAdminToast('Sıralama güncellenemedi: ' + err.message);
     }
   }, [categories]);
   const customBadgeLibrary = React.useMemo(
@@ -483,7 +484,7 @@ export default function AdminProducts({
     e.preventDefault();
     if (!formData.name || !formData.price || !formData.id) return;
     if (!formData.imageUrl && !imageFile) {
-      alert("Lütfen bir görsel yükleyin veya URL girin.");
+      showAdminToast("Lütfen bir görsel yükleyin veya URL girin.");
       return;
     }
     setUploading(true);
@@ -610,7 +611,7 @@ export default function AdminProducts({
     } catch (err: any) {
       console.error(err);
       setUploading(false);
-      alert("Kaydedilemedi: " + err.message);
+      showAdminToast("Kaydedilemedi: " + err.message);
     }
   };
 
@@ -622,7 +623,7 @@ export default function AdminProducts({
         await syncHomepageProductSnapshot(nextProducts);
         void triggerSeoDeployAfterProductChange('admin:product-deleted', `${id} urunu silindi`);
       } catch (err: any) {
-        alert("Silinemedi: " + err.message);
+        showAdminToast("Silinemedi: " + err.message);
       }
     }
   }, [products, syncHomepageProductSnapshot, triggerSeoDeployAfterProductChange]);
@@ -715,8 +716,8 @@ export default function AdminProducts({
       } as Product;
       const nextProducts = [...products, duplicatedProduct];
       await syncHomepageProductSnapshot(nextProducts);
-      alert(`"${p.name}" kopyalandı. Düzenleyebilirsiniz.`);
-    } catch (err: any) { alert('Kopyalanamadı: ' + err.message); }
+      showAdminToast(`"${p.name}" kopyalandı. Düzenleyebilirsiniz.`);
+    } catch (err: any) { showAdminToast('Kopyalanamadı: ' + err.message); }
   }, [products, syncHomepageProductSnapshot]);
 
   const handleToggleProductActive = React.useCallback(async (product: Product) => {
@@ -858,11 +859,11 @@ export default function AdminProducts({
     if (!categoryName) return;
     const normalizedCategoryName = normalizeCategoryNameForCompare(categoryName);
     if (RESERVED_PRODUCT_FILTER_CATEGORY_NAMES.has(normalizedCategoryName)) {
-      alert('Bu isim ürün filtreleri tarafından kullanılıyor. Lütfen farklı bir kategori adı girin.');
+      showAdminToast('Bu isim ürün filtreleri tarafından kullanılıyor. Lütfen farklı bir kategori adı girin.');
       return;
     }
     if (categories.some((category) => normalizeCategoryNameForCompare(category.name) === normalizedCategoryName)) {
-      alert('Bu kategori zaten var.');
+      showAdminToast('Bu kategori zaten var.');
       return;
     }
     try {
@@ -872,7 +873,7 @@ export default function AdminProducts({
       setNewCategoryName('');
       loadCategories();
     } catch (err: any) {
-      alert("Kategori eklenemedi: " + err.message);
+      showAdminToast("Kategori eklenemedi: " + err.message);
     }
   }, [categories, loadCategories, newCategoryName]);
 
@@ -896,7 +897,7 @@ export default function AdminProducts({
       invalidateCategoryCache();
       loadCategories();
     } catch (err: any) {
-      alert('Sıralama güncellenemedi: ' + err.message);
+      showAdminToast('Sıralama güncellenemedi: ' + err.message);
     }
   }, [categories, loadCategories]);
 
@@ -907,7 +908,7 @@ export default function AdminProducts({
         invalidateCategoryCache();
         loadCategories();
       } catch (err: any) {
-        alert('Silinemedi: ' + err.message);
+        showAdminToast('Silinemedi: ' + err.message);
       }
     }
   }, [loadCategories]);

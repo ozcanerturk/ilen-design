@@ -40,6 +40,30 @@ type BreadcrumbItem = {
   path: string;
 };
 
+type WebPageSchemaExtras = Record<string, unknown>;
+
+type FaqSchemaInput = {
+  id?: string;
+  question?: string;
+  answer?: string;
+};
+
+type TestimonialSchemaInput = {
+  id?: string;
+  name?: string;
+  role?: string;
+  comment?: string;
+  rating?: number;
+};
+
+const normalizeSchemaText = (value: unknown) =>
+  typeof value === 'string' ? value.replace(/\s+/g, ' ').trim() : '';
+
+const clampReviewRating = (value: unknown) => {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return null;
+  return Math.max(1, Math.min(5, value));
+};
+
 export const absoluteUrl = (value: string) => {
   if (!value) return SITE_URL;
   if (/^https?:\/\//i.test(value)) return value;
@@ -119,7 +143,13 @@ export const buildLocalBusinessSchema = () => LOCAL_BUSINESS_SCHEMA;
 
 export const buildWebSiteSchema = () => WEB_SITE_SCHEMA;
 
-export const buildWebPageSchema = (name: string, description: string, path: string, type = 'WebPage') => {
+export const buildWebPageSchema = (
+  name: string,
+  description: string,
+  path: string,
+  type = 'WebPage',
+  extras: WebPageSchemaExtras = {}
+) => {
   const url = canonicalUrl(path);
 
   return {
@@ -136,8 +166,128 @@ export const buildWebPageSchema = (name: string, description: string, path: stri
     publisher: {
       '@id': `${SITE_URL}/#organization`,
     },
+    ...extras,
   };
 };
+
+export const buildFaqPageSchema = (
+  name: string,
+  description: string,
+  path: string,
+  faqs: FaqSchemaInput[]
+) => {
+  const url = canonicalUrl(path);
+  const mainEntity = faqs
+    .map((faq, index) => {
+      const question = normalizeSchemaText(faq.question);
+      const answer = normalizeSchemaText(faq.answer);
+      if (!question || !answer) return null;
+
+      const questionId = normalizeSchemaText(faq.id) || String(index + 1);
+      return {
+        '@type': 'Question',
+        '@id': `${url}#question-${encodeURIComponent(questionId)}`,
+        name: question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: answer,
+        },
+      };
+    })
+    .filter((item) => item !== null);
+
+  return buildWebPageSchema(
+    name,
+    description,
+    path,
+    mainEntity.length > 0 ? 'FAQPage' : 'WebPage',
+    mainEntity.length > 0 ? { mainEntity } : {}
+  );
+};
+
+export const buildTestimonialsCollectionSchema = (
+  name: string,
+  description: string,
+  path: string,
+  testimonials: TestimonialSchemaInput[]
+) => {
+  const url = canonicalUrl(path);
+  const itemListElement: Record<string, unknown>[] = [];
+
+  testimonials.forEach((testimonial, index) => {
+    const authorName = normalizeSchemaText(testimonial.name);
+    const reviewBody = normalizeSchemaText(testimonial.comment);
+    if (!authorName || !reviewBody) return;
+
+    const reviewId = normalizeSchemaText(testimonial.id) || String(index + 1);
+    const author: Record<string, unknown> = {
+      '@type': 'Person',
+      name: authorName,
+    };
+    const role = normalizeSchemaText(testimonial.role);
+    if (role) {
+      author.description = role;
+    }
+
+    const review: Record<string, unknown> = {
+      '@type': 'Review',
+      '@id': `${url}#review-${encodeURIComponent(reviewId)}`,
+      itemReviewed: {
+        '@id': `${SITE_URL}/#organization`,
+      },
+      author,
+      reviewBody,
+    };
+    const ratingValue = clampReviewRating(testimonial.rating);
+    if (ratingValue !== null) {
+      review.reviewRating = {
+        '@type': 'Rating',
+        ratingValue,
+        bestRating: 5,
+        worstRating: 1,
+      };
+    }
+
+    itemListElement.push({
+      '@type': 'ListItem',
+      position: itemListElement.length + 1,
+      item: review,
+    });
+  });
+
+  return buildWebPageSchema(
+    name,
+    description,
+    path,
+    'CollectionPage',
+    itemListElement.length > 0
+      ? {
+          mainEntity: {
+            '@type': 'ItemList',
+            itemListElement,
+          },
+        }
+      : {}
+  );
+};
+
+export const buildAboutPageSchema = (
+  name: string,
+  description: string,
+  path: string,
+  imageUrl = DEFAULT_OG_IMAGE
+) => buildWebPageSchema(name, description, path, 'AboutPage', {
+  about: {
+    '@id': `${SITE_URL}/#organization`,
+  },
+  mainEntity: {
+    '@id': `${SITE_URL}/#organization`,
+  },
+  primaryImageOfPage: {
+    '@type': 'ImageObject',
+    url: absoluteUrl(imageUrl),
+  },
+});
 
 export const buildBreadcrumbSchema = (items: BreadcrumbItem[]) => ({
   '@context': 'https://schema.org',

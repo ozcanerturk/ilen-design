@@ -6,6 +6,7 @@ const staticSitemapRoutes = Object.freeze([
   { path: '/sikca-sorulan-sorular' },
   { path: '/hakkimizda' },
   { path: '/iletisim' },
+  { path: '/kullanim-sartlari' },
   { path: '/cerez-politikasi' },
 ]);
 

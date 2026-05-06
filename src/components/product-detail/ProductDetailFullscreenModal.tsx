@@ -87,11 +87,13 @@ export default function ProductDetailFullscreenModal({
               activeMedia.url,
               'product',
               'max-w-[96vw] max-h-[calc(100vh-9rem)] md:max-w-[92vw] md:max-h-[calc(100vh-10rem)] object-contain select-none drop-shadow-2xl rounded-lg',
-              undefined,
+              { aspectRatio: 'auto' },
               activeMedia.variants,
               '100vw'
             )}
             alt={productImageAlt}
+            loading="eager"
+            fetchPriority="high"
             onClick={(event) => event.stopPropagation()}
           />
         )}

@@ -9,6 +9,7 @@ const indexPath = join(distDir, 'index.html');
 const snapshotPath = join(distDir, 'homepage-snapshot.json');
 const siteUrl = (process.env.VITE_SITE_URL || 'https://www.ilendesign.com').replace(/\/+$/, '');
 const defaultImage = `${siteUrl}/favicon-512.png`;
+const aboutImage = 'https://image-uploader.ilendesignn.workers.dev/bbb42237-d6c2-47b1-ba8b-d04ca7b4a174-whatsapp-image-2026-04-30-at-19-18-12-800w.webp';
 
 const staticRoutes = [
   {
@@ -48,6 +49,7 @@ const staticRoutes = [
     title: 'Hakkımızda | ilen Design',
     description: 'ilen Design ekibini, doğal ahşap tasarım yaklaşımını ve üretim sürecini yakından tanıyın.',
     type: 'website',
+    image: aboutImage,
   },
   {
     path: '/iletisim',
@@ -56,12 +58,40 @@ const staticRoutes = [
     type: 'website',
   },
   {
+    path: '/kullanim-sartlari',
+    title: 'Kullanım Şartları | ilen Design',
+    description: 'ilen Design kullanım şartları, ürün bilgileri, sipariş süreci ve iletişim kanalları hakkında bilgilendirme metni.',
+    type: 'website',
+  },
+  {
     path: '/cerez-politikasi',
     title: 'Çerez Politikası | ilen Design',
     description: 'ilen Design çerez kullanımı ve gizlilik tercihleri hakkında bilgi alın.',
     type: 'website',
   },
+  {
+    path: '/favoriler',
+    title: 'Favorilerim | ilen Design',
+    description: 'ilen Design favori urun listenizi goruntuleyin.',
+    type: 'website',
+    robots: 'noindex,nofollow,noarchive',
+  },
+  {
+    path: '/admin',
+    title: 'Admin Paneli | ilen Design',
+    description: 'ilen Design yonetim paneli.',
+    type: 'website',
+    robots: 'noindex,nofollow,noarchive',
+  },
 ];
+
+const notFoundRoute = {
+  path: '/404',
+  title: 'Sayfa Bulunamadi | ilen Design',
+  description: 'Aradiginiz sayfa bulunamadi. ilen Design urunlerini ve tasarimlarini kesfetmek icin ana sayfaya donebilirsiniz.',
+  type: 'website',
+  robots: 'noindex,nofollow,noarchive',
+};
 
 const escapeHtml = (value) =>
   String(value || '')
@@ -79,6 +109,14 @@ const truncateDescription = (value = '', maxLength = 155) => {
   const normalized = String(value).replace(/\s+/g, ' ').trim();
   if (normalized.length <= maxLength) return normalized;
   return `${normalized.slice(0, maxLength - 1).replace(/\s+\S*$/, '')}...`;
+};
+
+const normalizeSchemaText = (value) =>
+  typeof value === 'string' ? value.replace(/\s+/g, ' ').trim() : '';
+
+const clampReviewRating = (value) => {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return null;
+  return Math.max(1, Math.min(5, value));
 };
 
 const absoluteUrl = (value) => {
@@ -137,6 +175,112 @@ const buildWebPageSchema = (route) => ({
   inLanguage: 'tr-TR',
   isPartOf: {
     '@id': `${siteUrl}/#website`,
+  },
+});
+
+const buildFaqPageSchema = (route, faqs = []) => {
+  const mainEntity = [];
+
+  faqs.forEach((faq, index) => {
+    const question = normalizeSchemaText(faq?.question);
+    const answer = normalizeSchemaText(faq?.answer);
+    if (!question || !answer) return;
+
+    const questionId = normalizeSchemaText(faq.id) || String(index + 1);
+    mainEntity.push({
+      '@type': 'Question',
+      '@id': `${siteUrl}${route.path}#question-${encodeURIComponent(questionId)}`,
+      name: question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: answer,
+      },
+    });
+  });
+
+  return {
+    ...buildWebPageSchema({
+      ...route,
+      schemaType: mainEntity.length > 0 ? 'FAQPage' : 'WebPage',
+    }),
+    ...(mainEntity.length > 0 ? { mainEntity } : {}),
+  };
+};
+
+const buildTestimonialsCollectionSchema = (route, testimonials = []) => {
+  const itemListElement = [];
+
+  testimonials.forEach((testimonial, index) => {
+    const authorName = normalizeSchemaText(testimonial?.name);
+    const reviewBody = normalizeSchemaText(testimonial?.comment);
+    if (!authorName || !reviewBody) return;
+
+    const author = {
+      '@type': 'Person',
+      name: authorName,
+    };
+    const role = normalizeSchemaText(testimonial.role);
+    if (role) {
+      author.description = role;
+    }
+
+    const reviewId = normalizeSchemaText(testimonial.id) || String(index + 1);
+    const review = {
+      '@type': 'Review',
+      '@id': `${siteUrl}${route.path}#review-${encodeURIComponent(reviewId)}`,
+      itemReviewed: {
+        '@id': `${siteUrl}/#organization`,
+      },
+      author,
+      reviewBody,
+    };
+    const ratingValue = clampReviewRating(testimonial.rating);
+    if (ratingValue !== null) {
+      review.reviewRating = {
+        '@type': 'Rating',
+        ratingValue,
+        bestRating: 5,
+        worstRating: 1,
+      };
+    }
+
+    itemListElement.push({
+      '@type': 'ListItem',
+      position: itemListElement.length + 1,
+      item: review,
+    });
+  });
+
+  return {
+    ...buildWebPageSchema({
+      ...route,
+      schemaType: itemListElement.length > 0 ? 'CollectionPage' : 'WebPage',
+    }),
+    ...(itemListElement.length > 0
+      ? {
+          mainEntity: {
+            '@type': 'ItemList',
+            itemListElement,
+          },
+        }
+      : {}),
+  };
+};
+
+const buildAboutPageSchema = (route) => ({
+  ...buildWebPageSchema({
+    ...route,
+    schemaType: 'AboutPage',
+  }),
+  about: {
+    '@id': `${siteUrl}/#organization`,
+  },
+  mainEntity: {
+    '@id': `${siteUrl}/#organization`,
+  },
+  primaryImageOfPage: {
+    '@type': 'ImageObject',
+    url: absoluteUrl(route.image || aboutImage),
   },
 });
 
@@ -302,7 +446,7 @@ const removeManagedStructuredData = (html) => {
 
 const applyRouteMeta = (baseHtml, route) => {
   const canonical = `${siteUrl}${route.path}`;
-  const image = route.image || defaultImage;
+  const image = absoluteUrl(route.image || defaultImage);
   const imageAlt = route.imageAlt || route.title;
   const robots = route.robots || 'index,follow';
   const jsonLd = (route.structuredData || [buildWebPageSchema(route)])
@@ -349,6 +493,12 @@ const writeRouteHtml = (route, html) => {
 
   mkdirSync(dirname(outputPath), { recursive: true });
   const routeBaseHtml = route.path === '/' ? html : stripInlineHomepageSnapshot(html);
+  writeFileSync(outputPath, applyRouteMeta(routeBaseHtml, route), 'utf8');
+};
+
+const writeStandaloneHtml = (filename, route, html) => {
+  const outputPath = join(distDir, filename);
+  const routeBaseHtml = stripInlineHomepageSnapshot(html);
   writeFileSync(outputPath, applyRouteMeta(routeBaseHtml, route), 'utf8');
 };
 
@@ -408,8 +558,43 @@ const productRoutes = products.map((product) => {
   };
 });
 
-[...staticRoutes, ...categoryRoutes, ...productRoutes].forEach((route) => {
+const hydrateStaticRouteStructuredData = (route) => {
+  if (route.path === '/sikca-sorulan-sorular') {
+    return {
+      ...route,
+      structuredData: [buildFaqPageSchema(route, Array.isArray(snapshot?.faqs) ? snapshot.faqs : [])],
+    };
+  }
+
+  if (route.path === '/musteri-yorumlari') {
+    return {
+      ...route,
+      structuredData: [
+        buildTestimonialsCollectionSchema(
+          route,
+          Array.isArray(snapshot?.testimonials) ? snapshot.testimonials : []
+        ),
+      ],
+    };
+  }
+
+  if (route.path === '/hakkimizda') {
+    return {
+      ...route,
+      structuredData: [buildAboutPageSchema(route)],
+    };
+  }
+
+  return route;
+};
+
+const staticPrerenderRoutes = staticRoutes.map(hydrateStaticRouteStructuredData);
+
+[...staticPrerenderRoutes, ...categoryRoutes, ...productRoutes].forEach((route) => {
   writeRouteHtml(route, baseHtml);
 });
 
-console.log(`SEO prerender routes generated: ${staticRoutes.length + categoryRoutes.length + productRoutes.length}`);
+writeRouteHtml(notFoundRoute, baseHtml);
+writeStandaloneHtml('404.html', notFoundRoute, baseHtml);
+
+console.log(`SEO prerender routes generated: ${staticPrerenderRoutes.length + categoryRoutes.length + productRoutes.length + 1}`);

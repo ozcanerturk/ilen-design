@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Images, Instagram, X } from 'lucide-react';
 import LiteYouTube from '../components/LiteYouTube';
 import Seo from '../components/Seo';
+import { fetchPublicPortfolioItems, readCachedPublicPortfolioItems, type PublicPortfolioItem } from '../services/publicContentQueries';
 import { buildWebPageSchema, canonicalUrl } from '../utils/seo';
 import { runAfterPageSettled } from '../utils/runAfterCriticalPaint';
 import { extractYoutubeId } from '../utils/youtube';
@@ -11,20 +12,7 @@ import {
   type ResponsiveImageVariant,
 } from '../utils/imageVariants';
 
-interface PortfolioItem {
-  id: string;
-  imageUrl: string;
-  imageVariants?: ResponsiveImageVariant[];
-  gallery?: string[];
-  projectName?: string;
-  category?: string;
-  location?: string;
-  year?: string;
-  description?: string;
-  caption?: string;
-  order?: number;
-  youtubeUrl?: string;
-}
+type PortfolioItem = PublicPortfolioItem;
 
 type SelectedPortfolioImage = Pick<
   PortfolioItem,
@@ -265,8 +253,9 @@ const PortfolioCard = React.memo(function PortfolioCard({
 });
 
 const Portfolio = React.memo(function Portfolio() {
-  const [portfolioImages, setPortfolioImages] = useState<PortfolioItem[]>([]);
-  const [loading, setLoading] = useState(true);
+  const initialPortfolioImages = React.useMemo(() => readCachedPublicPortfolioItems(), []);
+  const [portfolioImages, setPortfolioImages] = useState<PortfolioItem[]>(() => initialPortfolioImages ?? []);
+  const [loading, setLoading] = useState(() => !initialPortfolioImages);
   const [loadError, setLoadError] = useState(false);
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [selectedImage, setSelectedImage] = useState<SelectedPortfolioImage | null>(null);
@@ -282,75 +271,45 @@ const Portfolio = React.memo(function Portfolio() {
 
   useEffect(() => {
     let isMounted = true;
-    setLoading(true);
-    setLoadError(false);
-    const cancelFetch = runAfterPageSettled(() => {
-      void (async () => {
-        try {
-          const [{ collection, getDocs, orderBy, query }, { dbLite }, { ensureAppCheck }] = await Promise.all([
-            import('firebase/firestore/lite'),
-            import('../services/firebaseDbLite'),
-            import('../services/firebaseAppCheck'),
-          ]);
 
-          await ensureAppCheck();
-          const portfolioQuery = query(collection(dbLite, 'portfolio'), orderBy('order', 'asc'));
-          const snapshot = await getDocs(portfolioQuery);
-          const images: PortfolioItem[] = snapshot.docs.map((portfolioDoc) => {
-            const d = portfolioDoc.data();
-            return {
-              id: portfolioDoc.id,
-              imageUrl: typeof d.imageUrl === 'string' ? d.imageUrl : '',
-              imageVariants: Array.isArray(d.imageVariants)
-                ? d.imageVariants.filter((variant): variant is ResponsiveImageVariant => (
-                  typeof variant?.url === 'string' &&
-                  typeof variant?.width === 'number' &&
-                  variant.width > 0
-                ))
-                : [],
-              gallery: Array.isArray(d.gallery) ? d.gallery.filter((item): item is string => typeof item === 'string') : [],
-              projectName: typeof d.projectName === 'string' ? d.projectName : '',
-              location:
-                typeof d.location === 'string'
-                  ? d.location
-                  : typeof d.clientLocation === 'string'
-                    ? d.clientLocation
-                    : '',
-              category:
-                typeof d.category === 'string'
-                  ? d.category
-                  : typeof d.caption === 'string'
-                    ? d.caption
-                    : '',
-              description: typeof d.description === 'string' ? d.description : '',
-              caption:
-                typeof d.caption === 'string'
-                  ? d.caption
-                  : typeof d.category === 'string'
-                    ? d.category
-                    : '',
-              youtubeUrl: typeof d.youtubeUrl === 'string' ? d.youtubeUrl : '',
-              year: typeof d.year === 'string' ? d.year : '',
-              order: typeof d.order === 'number' ? d.order : 9999,
-            };
-          });
+    const loadPortfolioImages = (updateLoading: boolean) => {
+      if (updateLoading) setLoading(true);
+      setLoadError(false);
 
-          images.sort((a, b) => (a.order ?? 9999) - (b.order ?? 9999));
+      fetchPublicPortfolioItems()
+        .then((images) => {
           if (isMounted) setPortfolioImages(images);
-        } catch (err) {
-          console.error('Portfolyo çekilemedi', err);
-          if (isMounted) setLoadError(true);
-        } finally {
-          if (isMounted) setLoading(false);
-        }
-      })();
+        })
+        .catch((err) => {
+          console.error('Portfolyo cekilemedi', err);
+          if (isMounted && updateLoading) setLoadError(true);
+        })
+        .finally(() => {
+          if (isMounted && updateLoading) setLoading(false);
+        });
+    };
+
+    if (initialPortfolioImages) {
+      setLoading(false);
+      const cancelRefresh = runAfterPageSettled(() => {
+        loadPortfolioImages(false);
+      }, 600);
+
+      return () => {
+        isMounted = false;
+        cancelRefresh();
+      };
+    }
+
+    const cancelFetch = runAfterPageSettled(() => {
+      loadPortfolioImages(true);
     });
 
     return () => {
       isMounted = false;
       cancelFetch();
     };
-  }, [loadAttempt]);
+  }, [initialPortfolioImages, loadAttempt]);
 
   const selectedGalleryLength = selectedImage?.gallery?.length || 0;
 

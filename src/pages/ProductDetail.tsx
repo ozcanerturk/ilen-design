@@ -57,16 +57,26 @@ const ProductDetail = React.memo(function ProductDetail({ addToCart, favorites, 
     const clampedQuantity = Math.min(99, Math.max(1, nextQuantity));
     setQuantity(clampedQuantity);
     setQuantityInput(String(clampedQuantity));
+    return clampedQuantity;
   }, []);
+
+  const commitQuantityInput = React.useCallback(() => {
+    const parsedQuantity = Number.parseInt(quantityInput, 10);
+    return setQuantityValue(Number.isNaN(parsedQuantity) ? 1 : parsedQuantity);
+  }, [quantityInput, setQuantityValue]);
 
   React.useEffect(() => {
     setCurrentImageIndex(0);
     setQuantityValue(1);
   }, [product?.id, setQuantityValue]);
 
-  const changeQuantity = (delta: number) => {
-    setQuantityValue(quantity + delta);
-  };
+  const decreaseQuantity = React.useCallback(() => {
+    setQuantityValue(quantity - 1);
+  }, [quantity, setQuantityValue]);
+
+  const increaseQuantity = React.useCallback(() => {
+    setQuantityValue(quantity + 1);
+  }, [quantity, setQuantityValue]);
 
   const allMedia = React.useMemo(
     (): ProductDetailMedia[] => {
@@ -437,7 +447,7 @@ const ProductDetail = React.memo(function ProductDetail({ addToCart, favorites, 
               <div className="flex h-11 items-center border border-stone-200 rounded-xl overflow-hidden bg-white shadow-sm">
                 <button
                   type="button"
-                  onClick={() => changeQuantity(-1)}
+                  onClick={decreaseQuantity}
                   disabled={quantity <= 1}
                   className="w-11 h-11 flex items-center justify-center text-stone-500 hover:text-stone-900 hover:bg-stone-100 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                 >
@@ -460,15 +470,19 @@ const ProductDetail = React.memo(function ProductDetail({ addToCart, favorites, 
                     setQuantityValue(parsedQuantity);
                   }}
                   onBlur={() => {
-                    if (quantityInput.trim() === '') {
-                      setQuantityValue(1);
-                    }
+                    commitQuantityInput();
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key !== 'Enter') return;
+                    event.preventDefault();
+                    commitQuantityInput();
+                    event.currentTarget.blur();
                   }}
                   className="w-14 text-center text-base font-bold text-stone-900 bg-transparent border-x border-stone-100 focus:outline-none focus:ring-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                 />
                 <button
                   type="button"
-                  onClick={() => changeQuantity(1)}
+                  onClick={increaseQuantity}
                   disabled={quantity >= 99}
                   className="w-11 h-11 flex items-center justify-center text-stone-500 hover:text-stone-900 hover:bg-stone-100 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                 >
@@ -487,7 +501,7 @@ const ProductDetail = React.memo(function ProductDetail({ addToCart, favorites, 
                 <button
                   type="button"
                   onClick={() => {
-                    addToCart(product, quantity);
+                    addToCart(product, commitQuantityInput());
                   }}
                   className="h-12 sm:h-14 w-full bg-[#0a261d] hover:bg-[#D4AF37] hover:text-stone-900 text-white rounded-xl font-bold tracking-[0.08em] uppercase flex items-center justify-center gap-2 transition-all duration-300 shadow-lg shadow-[#0a261d]/10 text-xs sm:text-sm active:scale-[0.98]"
                 >
