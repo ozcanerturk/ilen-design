@@ -1,10 +1,36 @@
 ﻿import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { db } from '../../services/firebaseDb';
-import { collection, getDocs, deleteDoc, doc, setDoc, serverTimestamp, writeBatch } from 'firebase/firestore';
-import { Plus, Trash2, Image as ImageIcon, X, CheckCircle, ChevronLeft, ChevronRight, ChevronDown, ChevronUp, Type, Layers, Palette, Settings2, Move, Eye } from 'lucide-react';
+import { collection, getDoc, getDocs, deleteDoc, doc, setDoc, serverTimestamp, writeBatch } from 'firebase/firestore';
+import { Plus, Image as ImageIcon, X, CheckCircle, ChevronDown, ChevronUp, Eye } from 'lucide-react';
 import { uploadResponsiveImageToCloudflareR2, uploadToCloudflareR2 } from '../../utils/imageUpload';
 import { BANNER_VARIANTS, type ResponsiveImageVariant } from '../../utils/imageVariants';
 import { writeHomepageHeroSnapshot } from '../../services/homepageSnapshotAdmin';
+import AdminHeroBannerListPanel from './heroBanners/AdminHeroBannerListPanel';
+import {
+  BANNER_EDIT_TABS,
+  ColorRow,
+  IMAGE_ACCEPT,
+  MEDIA_TYPE_OPTIONS,
+  NumberRow,
+  SIMPLE_HERO_EDITOR,
+  SectionDivider,
+  SelectRow,
+  ToggleRow,
+  isMobileOnlyBannerValue,
+} from './heroBanners/formControls';
+import {
+  SimpleHeroContentFields,
+  SimpleHeroDesignFields,
+  SimpleHeroMediaFields,
+  SimpleHeroPreviewPanel,
+} from './heroBanners/SimpleHeroEditorFields';
+import {
+  DEFAULT_HOMEPAGE_HERO_SLIDER_SETTINGS,
+  readCachedHomepageSnapshot,
+  sanitizeHeroSliderSettings,
+  type HomepageHeroLayout,
+  type HomepageHeroSliderSettings,
+} from '../../services/homepageSnapshot';
 import { extractYoutubeId } from '../../utils/youtube';
 
 type HeroBannerType = 'image' | 'video' | 'text';
@@ -14,6 +40,9 @@ type HeroBannerButtonStyle = 'filled' | 'outline' | 'ghost';
 type HeroBannerAnimationType = 'none' | 'fade' | 'slide-left' | 'slide-up' | 'zoom';
 type HeroBannerTextTransform = 'none' | 'uppercase' | 'lowercase' | 'capitalize';
 type HeroBannerButtonPosition = 'after-subtitle' | 'after-title' | 'bottom-fixed';
+type HeroBannerDesignTemplate = 'split-showcase' | 'luxury-card' | 'product-spotlight';
+type HeroBannerSplitMediaSide = 'right' | 'left';
+type HeroBannerSplitMediaWidth = '45' | '50' | '55' | '60';
 
 interface HeroBannerContentFields {
   id: string;
@@ -42,6 +71,7 @@ interface HeroBannerLayoutFields {
   width?: string;
   bannerHeight?: string;
   mobileHeight?: string;
+  showOnlyOnMobile?: boolean | string;
   borderWidth?: string;
   borderColor?: string;
   borderRadius?: string;
@@ -79,6 +109,10 @@ interface HeroBannerButtonFields {
   buttonBgColor?: string;
   buttonTextColor?: string;
   buttonBorderColor?: string;
+  buttonShadowColor?: string;
+  buttonShadowBlur?: string;
+  buttonShadowOffsetY?: string;
+  buttonShadowOpacity?: string;
   buttonBorderRadius?: string;
   buttonFontSize?: string;
   buttonPaddingX?: string;
@@ -104,6 +138,8 @@ interface HeroBannerBadgeFields {
   badgeColor?: string;
   badgeSize?: string;
   badgeBgColor?: string;
+  badgeBorderColor?: string;
+  badgeBorderRadius?: string;
   badgePosition?: string;
 }
 
@@ -139,6 +175,27 @@ interface HeroBannerSpacingFields {
   buttonOffsetY?: string;
 }
 
+interface HeroBannerDesignFields {
+  designTemplate?: HeroBannerDesignTemplate;
+  splitMediaSide?: HeroBannerSplitMediaSide;
+  splitMediaWidth?: HeroBannerSplitMediaWidth;
+  splitGap?: string;
+  splitProductScale?: string;
+  splitProductBgColor?: string;
+  splitProductObjectPosition?: string;
+  splitMediaObjectPosition?: string;
+  splitContentBgImageUrl?: string;
+  splitContentBgObjectPosition?: string;
+  splitContentBgOverlayOpacity?: string;
+  splitContentPadding?: string;
+  splitStackOnMobile?: boolean;
+  spotlightImageScale?: string;
+  spotlightImageWidth?: string;
+  spotlightImageOffsetX?: string;
+  spotlightImageOffsetY?: string;
+  spotlightContentWidth?: string;
+}
+
 export interface HeroBanner
   extends HeroBannerContentFields,
     HeroBannerMediaFields,
@@ -147,7 +204,8 @@ export interface HeroBanner
     HeroBannerButtonFields,
     HeroBannerBadgeFields,
     HeroBannerVisualEffectFields,
-    HeroBannerSpacingFields {}
+    HeroBannerSpacingFields,
+    HeroBannerDesignFields {}
 
 const FONT_OPTIONS = [
   { value: 'sans-serif', label: 'Varsayılan (Sans-serif)' },
@@ -179,7 +237,7 @@ const defaultFormData = {
   textSize: '48', subtitleSize: '20',
   bgColor: '#0a261d', textColor: '#FFFFFF', subtitleColor: '#CCCCCC', width: 'full',
   buttonText: '', fontFamily: 'sans-serif', subtitleFontFamily: 'sans-serif', bgTransparent: false,
-  badgeFontFamily: 'sans-serif', badgeColor: '#FFFFFF', badgeSize: '12', badgeBgColor: '#DC2626', badgePosition: 'above-title',
+  badgeFontFamily: 'sans-serif', badgeColor: '#FFFFFF', badgeSize: '12', badgeBgColor: '#DC2626', badgeBorderColor: '#FFFFFF', badgeBorderRadius: '999', badgePosition: 'above-title',
   overlayColor: '#000000', overlayOpacity: 30, overlayGradient: 'none',
   imageObjectPosition: 'center',
   textShadow: false, textShadowColor: '#000000',
@@ -187,6 +245,7 @@ const defaultFormData = {
   fontWeight: '700', subtitleFontWeight: '400',
   textStroke: false, textStrokeColor: '#000000', textStrokeWidth: '1',
   buttonBgColor: '#D4AF37', buttonTextColor: '#0a261d', buttonBorderColor: '#D4AF37',
+  buttonShadowColor: '#000000', buttonShadowBlur: '22', buttonShadowOffsetY: '12', buttonShadowOpacity: '18',
   buttonBorderRadius: '8', buttonFontSize: '14', buttonPaddingX: '24', buttonPaddingY: '12',
   buttonStyle: 'filled' as 'filled' | 'outline' | 'ghost',
   bannerHeight: 'auto',
@@ -226,94 +285,109 @@ const defaultFormData = {
   subtitleOffsetX: '0', subtitleOffsetY: '0',
   badgeOffsetX: '0', badgeOffsetY: '0',
   buttonOffsetX: '0', buttonOffsetY: '0',
+  showOnlyOnMobile: false,
+  designTemplate: 'luxury-card' as HeroBannerDesignTemplate,
+  splitMediaSide: 'right' as HeroBannerSplitMediaSide,
+  splitMediaWidth: '50' as HeroBannerSplitMediaWidth,
+  splitGap: '0',
+  splitProductScale: '88',
+  splitProductBgColor: '#FFFFFF',
+  splitProductObjectPosition: 'center',
+  splitMediaObjectPosition: 'center',
+  splitContentBgImageUrl: '',
+  splitContentBgObjectPosition: 'center',
+  splitContentBgOverlayOpacity: '30',
+  splitContentPadding: '64',
+  splitStackOnMobile: true,
 };
+
+export type HeroBannerFormData = typeof defaultFormData;
+
+const defaultLuxuryHeroFormData = {
+  ...defaultFormData,
+  designTemplate: 'luxury-card' as HeroBannerDesignTemplate,
+  bannerHeight: '620',
+  borderRadius: '32',
+  paddingX: '96',
+  paddingY: '86',
+  contentMaxWidth: '600',
+  bgColor: '#061016',
+  textColor: '#FFFFFF',
+  subtitleColor: '#F3F4F6',
+  overlayColor: '#000000',
+  overlayOpacity: 52,
+  overlayGradient: 'left',
+  overlayBlendMode: 'normal',
+  fontFamily: "'Playfair Display', serif",
+  subtitleFontFamily: 'sans-serif',
+  textSize: '86',
+  subtitleSize: '18',
+  fontWeight: '400',
+  subtitleFontWeight: '700',
+  lineHeight: '0.98',
+  buttonBgColor: '#FFFFFF',
+  buttonTextColor: '#111111',
+  buttonBorderColor: '#FFFFFF',
+  buttonBorderRadius: '999',
+  buttonPaddingX: '34',
+  buttonPaddingY: '16',
+  buttonFontSize: '13',
+  buttonFontWeight: '800',
+  buttonStyle: 'filled' as HeroBannerButtonStyle,
+};
+
+const getMobileHeroFormData = () => ({
+  ...defaultLuxuryHeroFormData,
+  showOnlyOnMobile: true,
+  width: 'full',
+  bannerHeight: '520',
+  mobileHeight: '520',
+  borderRadius: '24',
+  paddingX: '28',
+  paddingY: '42',
+  contentMaxWidth: '330',
+  textAlign: 'left' as HeroBannerTextAlign,
+  textPosition: 'center' as HeroBannerTextPosition,
+  titleAlign: 'left',
+  subtitleAlign: 'left',
+  buttonAlignH: 'left',
+  textSize: '48',
+  subtitleSize: '15',
+  buttonFontSize: '12',
+  buttonPaddingX: '24',
+  buttonPaddingY: '13',
+  gapBadgeTitle: '14',
+  gapTitleSubtitle: '14',
+  gapSubtitleButton: '22',
+});
 
 interface AdminHeroBannersProps {
   openSections: { [key: string]: boolean };
   toggleSection: (section: string) => void;
 }
 
-const ColorRow = React.memo(({ label, value, name, onChange }: { label: string; value: string; name: string; onChange: (n: string, v: string) => void }) => (
-  <div>
-    {label && <label className="block text-[10px] font-bold uppercase text-stone-500 mb-1">{label}</label>}
-    <div className="flex items-center gap-2">
-      <input type="color" value={value || '#000000'} onChange={e => onChange(name, e.target.value)}
-        className="w-9 h-9 border border-stone-200 rounded-lg cursor-pointer p-0.5 shrink-0 bg-white" />
-      <input type="text" value={value || ''} onChange={e => onChange(name, e.target.value)}
-        className="flex-1 min-w-0 text-xs border border-stone-300 p-2 rounded-lg outline-none focus:border-[#D4AF37] font-mono" />
-    </div>
-  </div>
-));
-
-const NumberRow = React.memo(({ label, value, name, onChange, min, max, unit }: {
-  label: string; value: string | number; name: string; onChange: (n: string, v: string) => void;
-  min?: number; max?: number; unit?: string;
-}) => (
-  <div>
-    <label className="block text-[10px] font-bold uppercase text-stone-500 mb-1">
-      {label}{unit && <span className="ml-1 font-normal text-stone-400">({unit})</span>}
-    </label>
-    <input type="number" value={value ?? ''} min={min} max={max} onChange={e => onChange(name, e.target.value)}
-      className="w-full text-xs border border-stone-300 p-2 rounded-lg outline-none focus:border-[#D4AF37]" />
-  </div>
-));
-
-const SelectRow = React.memo(({ label, value, name, onChange, options }: {
-  label: string; value: string; name: string;
-  onChange: (n: string, v: string) => void;
-  options: { value: string; label: string }[];
-}) => (
-  <div>
-    <label className="block text-[10px] font-bold uppercase text-stone-500 mb-1">{label}</label>
-    <select value={value || ''} onChange={e => onChange(name, e.target.value)}
-      className="w-full text-xs border border-stone-300 p-2 rounded-lg outline-none focus:border-[#D4AF37] bg-white">
-      {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
-    </select>
-  </div>
-));
-
-const ToggleRow = React.memo(({ label, checked, name, onChange, desc }: {
-  label: string; checked: boolean; name: string; onChange: (n: string, v: boolean) => void; desc?: string;
-}) => (
-  <label className="flex items-start gap-2 cursor-pointer">
-    <div className="relative mt-0.5 shrink-0">
-      <input type="checkbox" className="sr-only" checked={!!checked} onChange={e => onChange(name, e.target.checked)} />
-      <div className={`w-9 h-5 rounded-full transition-colors ${checked ? 'bg-[#0a261d]' : 'bg-stone-300'}`} />
-      <div className={`absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform ${checked ? 'translate-x-4' : ''}`} />
-    </div>
-    <div>
-      <span className="text-xs font-bold text-stone-700">{label}</span>
-      {desc && <p className="text-[10px] text-stone-400">{desc}</p>}
-    </div>
-  </label>
-));
-
-const SectionDivider = React.memo(({ title }: { title: string }) => (
-  <div className="flex items-center gap-2 pt-1">
-    <span className="text-[10px] font-bold uppercase tracking-widest text-stone-400">{title}</span>
-    <div className="flex-1 h-px bg-stone-200" />
-  </div>
-));
+const hexToRgba = (hex: string | undefined, opacity: string | number | undefined, fallback = 'rgba(0,0,0,0.18)') => {
+  const raw = (hex || '').trim();
+  if (!/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(raw)) return fallback;
+  const full = raw.length === 4
+    ? `#${raw[1]}${raw[1]}${raw[2]}${raw[2]}${raw[3]}${raw[3]}`
+    : raw;
+  const alpha = Math.max(0, Math.min(100, Number(opacity ?? 18))) / 100;
+  const r = parseInt(full.slice(1, 3), 16);
+  const g = parseInt(full.slice(3, 5), 16);
+  const b = parseInt(full.slice(5, 7), 16);
+  return `rgba(${r},${g},${b},${alpha})`;
+};
 
 const V_POS_MAP: Record<string, string> = { 'top': '0%', 'top-mid': '25%', 'center': '50%', 'bottom-mid': '75%', 'bottom': '100%' };
 const H_POS_MAP: Record<string, string> = { 'left': '0%', 'left-mid': '25%', 'center': '50%', 'right-mid': '75%', 'right': '100%' };
 const V_TRANS: Record<string, string> = { 'top': '0%', 'top-mid': '-25%', 'center': '-50%', 'bottom-mid': '-75%', 'bottom': '-100%' };
 const H_TRANS: Record<string, string> = { 'left': '0%', 'left-mid': '-25%', 'center': '-50%', 'right-mid': '-75%', 'right': '-100%' };
 const TEXT_ALIGN: Record<string, any> = { 'left': 'left', 'left-mid': 'left', 'center': 'center', 'right-mid': 'right', 'right': 'right' };
-const IMAGE_ACCEPT = 'image/jpeg,image/png,image/webp';
-const MEDIA_TYPE_OPTIONS = [
-  { value: 'image', label: '🖼️ Görsel', desc: 'Fotoğraf / galeri' },
-  { value: 'video', label: '▶ Video', desc: 'YouTube linki' },
-  { value: 'text', label: 'T Yazı Bandı', desc: 'Renk + metin' },
-] as const;
-const BANNER_EDIT_TABS = [
-  { key: 'media', label: 'Medya', icon: ImageIcon },
-  { key: 'content', label: 'İçerik', icon: Type },
-  { key: 'typography', label: 'Yazı', icon: Layers },
-  { key: 'layout', label: 'Düzen', icon: Move },
-  { key: 'button', label: 'Buton', icon: Settings2 },
-  { key: 'advanced', label: 'Gelişmiş', icon: Palette },
-] as const;
+const isPermissionError = (err: unknown) => {
+  const message = String((err as { message?: unknown })?.message || err || '').toLowerCase();
+  return message.includes('insufficient permissions') || message.includes('permission-denied');
+};
 
 const useObjectUrl = (file: File | null) => {
   const [url, setUrl] = useState('');
@@ -352,19 +426,33 @@ const useObjectUrls = (files: File[]) => {
 export default function AdminHeroBanners({ openSections, toggleSection }: AdminHeroBannersProps) {
   const [draggedHeroIdx, setDraggedHeroIdx] = useState<number | null>(null);
   const [heroBanners, setHeroBanners] = useState<HeroBanner[]>([]);
+  const [heroLayout, setHeroLayout] = useState<HomepageHeroLayout>(() => readCachedHomepageSnapshot()?.heroLayout || 'flex');
+  const [heroSliderSettings, setHeroSliderSettings] = useState<HomepageHeroSliderSettings>(() =>
+    readCachedHomepageSnapshot()?.heroSliderSettings || DEFAULT_HOMEPAGE_HERO_SLIDER_SETTINGS
+  );
+  const [heroDeviceTab, setHeroDeviceTab] = useState<'desktop' | 'mobile'>('desktop');
   const [editingBannerId, setEditingBannerId] = useState<string | null>(null);
   const [bannerFormData, setBannerFormData] = useState({ ...defaultFormData });
   const [bannerImageFile, setBannerImageFile] = useState<File | null>(null);
   const [bannerGalleryFiles, setBannerGalleryFiles] = useState<File[]>([]);
+  const [splitContentBgFile, setSplitContentBgFile] = useState<File | null>(null);
   const [bannerMediaType, setBannerMediaType] = useState<'image' | 'video' | 'text'>('image');
   const [bannerUploading, setBannerUploading] = useState(false);
   const [deletingBannerId, setDeletingBannerId] = useState<string | null>(null);
-  const [bannerEditTab, setBannerEditTab] = useState<'media' | 'content' | 'typography' | 'layout' | 'button' | 'advanced'>('media');
+  const [bannerEditTab, setBannerEditTab] = useState<'media' | 'content' | 'design' | 'typography' | 'layout' | 'button' | 'advanced'>('media');
   const [previewMode, setPreviewMode] = useState(false);
   const [selectedElement, setSelectedElement] = useState<'badge' | 'title' | 'subtitle' | 'button' | null>('title');
   const bannerImagePreviewUrl = useObjectUrl(bannerImageFile);
+  const splitContentBgPreviewUrl = useObjectUrl(splitContentBgFile);
   const bannerGalleryPreviewUrls = useObjectUrls(bannerGalleryFiles);
   const bannerPreviewImageUrl = bannerImagePreviewUrl || bannerFormData.imageUrl;
+  const splitContentBgUrl = splitContentBgPreviewUrl || bannerFormData.splitContentBgImageUrl || '';
+  const isSplitShowcaseTemplate = bannerFormData.designTemplate === 'split-showcase';
+  const isLuxuryCardTemplate = bannerFormData.designTemplate === 'luxury-card';
+  const isEditingMobileHero = isMobileOnlyBannerValue(bannerFormData.showOnlyOnMobile);
+  const desktopHeroBanners = useMemo(() => heroBanners.filter(banner => !isMobileOnlyBannerValue(banner.showOnlyOnMobile)), [heroBanners]);
+  const mobileHeroBanners = useMemo(() => heroBanners.filter(banner => isMobileOnlyBannerValue(banner.showOnlyOnMobile)), [heroBanners]);
+  const visibleAdminHeroBanners = heroDeviceTab === 'mobile' ? mobileHeroBanners : desktopHeroBanners;
 
   const set = useCallback((patch: Partial<typeof bannerFormData>) => {
     setBannerFormData(prev => ({ ...prev, ...patch }));
@@ -374,10 +462,123 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
     setBannerFormData(prev => ({ ...prev, [name]: value }));
   }, []);
 
+  const applySplitShowcaseTemplate = useCallback(() => {
+    const mobileMode = isMobileOnlyBannerValue(bannerFormData.showOnlyOnMobile);
+    setBannerMediaType('image');
+    setPreviewMode(false);
+    setBannerEditTab('design');
+    set({
+      designTemplate: 'split-showcase',
+      width: 'full',
+      bannerHeight: mobileMode ? '540' : '600',
+      mobileHeight: mobileMode ? (bannerFormData.mobileHeight && bannerFormData.mobileHeight !== 'auto' ? bannerFormData.mobileHeight : '560') : bannerFormData.mobileHeight,
+      bgColor: '#FFFFFF',
+      textColor: '#111111',
+      subtitleColor: '#4B5563',
+      buttonBgColor: '#000000',
+      buttonTextColor: '#FFFFFF',
+      buttonBorderColor: '#000000',
+      buttonShadowColor: '#000000',
+      buttonShadowBlur: '18',
+      buttonShadowOffsetY: '10',
+      buttonShadowOpacity: '14',
+      buttonBorderRadius: '0',
+      buttonPaddingX: '28',
+      buttonPaddingY: '13',
+      buttonStyle: 'filled',
+      textAlign: 'left',
+      textPosition: 'bottom',
+      titleAlign: 'left',
+      subtitleAlign: 'left',
+      buttonAlignH: 'left',
+      fontWeight: '500',
+      subtitleFontWeight: '400',
+      textSize: mobileMode ? '34' : '44',
+      subtitleSize: mobileMode ? '14' : '16',
+      overlayOpacity: 0,
+      splitMediaSide: 'right',
+      splitMediaWidth: '50',
+      splitGap: '0',
+      splitProductScale: '88',
+      splitProductBgColor: '#FFFFFF',
+      splitProductObjectPosition: 'center',
+      splitMediaObjectPosition: 'center',
+      splitContentBgImageUrl: bannerFormData.splitContentBgImageUrl || '',
+      splitContentBgObjectPosition: bannerFormData.splitContentBgObjectPosition || 'center',
+      splitContentBgOverlayOpacity: bannerFormData.splitContentBgOverlayOpacity || '30',
+      splitContentPadding: mobileMode ? '28' : '64',
+      splitStackOnMobile: true,
+    });
+  }, [bannerFormData.mobileHeight, bannerFormData.showOnlyOnMobile, bannerFormData.splitContentBgImageUrl, bannerFormData.splitContentBgObjectPosition, bannerFormData.splitContentBgOverlayOpacity, set]);
+
+  const applyLuxuryCardTemplate = useCallback(() => {
+    const mobileMode = isMobileOnlyBannerValue(bannerFormData.showOnlyOnMobile);
+    setBannerMediaType('image');
+    setPreviewMode(false);
+    setBannerEditTab('design');
+    set({
+      designTemplate: 'luxury-card',
+      width: 'full',
+      bannerHeight: mobileMode ? '520' : '620',
+      mobileHeight: mobileMode ? (bannerFormData.mobileHeight && bannerFormData.mobileHeight !== 'auto' ? bannerFormData.mobileHeight : '520') : bannerFormData.mobileHeight,
+      borderRadius: mobileMode ? '24' : '32',
+      paddingX: mobileMode ? '28' : '96',
+      paddingY: mobileMode ? '42' : '86',
+      contentMaxWidth: mobileMode ? '330' : '600',
+      bgColor: '#061016',
+      textColor: '#FFFFFF',
+      subtitleColor: '#F3F4F6',
+      overlayColor: '#000000',
+      overlayOpacity: 52,
+      overlayGradient: 'left',
+      overlayBlendMode: 'normal',
+      imageObjectPosition: 'center',
+      textAlign: 'left',
+      textPosition: 'center',
+      titleAlign: 'left',
+      subtitleAlign: 'left',
+      buttonAlignH: 'left',
+      badge: bannerFormData.badge || 'YENİ KOLEKSİYON',
+      badgeColor: '#FFFFFF',
+      badgeBgColor: '#384044',
+      badgeBorderColor: '#FFFFFF',
+      badgeBorderRadius: '999',
+      badgeSize: '12',
+      title: bannerFormData.title || 'Doğanın\nŞekli',
+      subtitle: bannerFormData.subtitle || 'El işçiliği ile şekillenen özgün ahşap tasarımları. Organik formlar ve eşsiz dokularla mekanlarınızı dönüştürün.',
+      fontFamily: "'Playfair Display', serif",
+      subtitleFontFamily: 'sans-serif',
+      textSize: mobileMode ? '48' : '86',
+      subtitleSize: mobileMode ? '15' : '18',
+      fontWeight: '400',
+      subtitleFontWeight: '700',
+      lineHeight: '0.98',
+      letterSpacing: '0',
+      titleTransform: 'none',
+      subtitleTransform: 'none',
+      buttonText: bannerFormData.buttonText || 'KEŞFET',
+      buttonIconRight: bannerFormData.buttonIconRight || '→',
+      buttonBgColor: '#FFFFFF',
+      buttonTextColor: '#111111',
+      buttonBorderColor: '#FFFFFF',
+      buttonShadowColor: '#000000',
+      buttonShadowBlur: '38',
+      buttonShadowOffsetY: '18',
+      buttonShadowOpacity: '22',
+      buttonBorderRadius: '999',
+      buttonPaddingX: mobileMode ? '24' : '34',
+      buttonPaddingY: mobileMode ? '13' : '16',
+      buttonFontSize: mobileMode ? '12' : '13',
+      buttonFontWeight: '800',
+      buttonStyle: 'filled',
+    });
+  }, [bannerFormData.badge, bannerFormData.buttonIconRight, bannerFormData.buttonText, bannerFormData.mobileHeight, bannerFormData.showOnlyOnMobile, bannerFormData.subtitle, bannerFormData.title, set]);
+
   const closeBannerForm = useCallback(() => {
     setEditingBannerId(null);
     setBannerImageFile(null);
     setBannerGalleryFiles([]);
+    setSplitContentBgFile(null);
     setPreviewMode(false);
     setBannerEditTab('media');
     setSelectedElement('title');
@@ -395,30 +596,51 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
     e.currentTarget.value = '';
   }, []);
 
+  const safeWriteHomepageHeroSnapshot = useCallback(async (
+    banners: HeroBanner[],
+    layout: HomepageHeroLayout = heroLayout,
+    sliderSettings: HomepageHeroSliderSettings = heroSliderSettings
+  ) => {
+    try {
+      await writeHomepageHeroSnapshot(banners, layout, sliderSettings);
+      return true;
+    } catch (err) {
+      if (isPermissionError(err)) {
+        console.warn('Homepage hero snapshot yazılamadı. Firestore kuralları güncellenince kalıcı yayın akışı da çalışacak.', err);
+        return false;
+      }
+      throw err;
+    }
+  }, [heroLayout, heroSliderSettings]);
+
   const saveHeroBannerOrder = useCallback(async (banners: HeroBanner[]) => {
     const batch = writeBatch(db);
     banners.forEach((banner, index) => {
       batch.set(doc(db, 'heroBanners', banner.id), { order: index }, { merge: true });
     });
     await batch.commit();
-    await writeHomepageHeroSnapshot(banners.map((banner, order) => ({ ...banner, order })));
-  }, []);
+    await safeWriteHomepageHeroSnapshot(banners.map((banner, order) => ({ ...banner, order })));
+  }, [safeWriteHomepageHeroSnapshot]);
 
-  const handleDragStart = (e: React.DragEvent, idx: number) => {
+  const handleDragStart = useCallback((e: React.DragEvent, idx: number) => {
     e.dataTransfer.setData('text/plain', idx.toString());
     setDraggedHeroIdx(idx);
-  };
-  const handleDragOver = (e: React.DragEvent) => e.preventDefault();
-  const handleDropItem = async (e: React.DragEvent, dropIdx: number) => {
+  }, []);
+  const handleDragOver = useCallback((e: React.DragEvent) => e.preventDefault(), []);
+  const handleDropItem = useCallback(async (e: React.DragEvent, dropIdx: number) => {
     e.preventDefault();
     if (draggedHeroIdx === null) return;
+    const sourceList = visibleAdminHeroBanners;
     const draggedIdx = parseInt(e.dataTransfer.getData('text/plain'), 10);
-    if (isNaN(draggedIdx) || draggedIdx === dropIdx) { setDraggedHeroIdx(null); return; }
+    if (isNaN(draggedIdx) || draggedIdx === dropIdx || !sourceList[draggedIdx]) { setDraggedHeroIdx(null); return; }
     setDraggedHeroIdx(null);
-    const newList = [...heroBanners];
-    const item = newList.splice(draggedIdx, 1)[0];
-    newList.splice(dropIdx, 0, item);
-    const updated = newList.map((b, i) => ({ ...b, order: i }));
+    const reorderedDeviceList = [...sourceList];
+    const item = reorderedDeviceList.splice(draggedIdx, 1)[0];
+    reorderedDeviceList.splice(dropIdx, 0, item);
+    const reorderedIds = new Set(reorderedDeviceList.map(banner => banner.id));
+    const updatedDeviceList = reorderedDeviceList.map((b, i) => ({ ...b, order: i }));
+    const untouchedList = heroBanners.filter(banner => !reorderedIds.has(banner.id));
+    const updated = [...untouchedList, ...updatedDeviceList].sort((a, b) => (a.order || 0) - (b.order || 0));
     setHeroBanners(updated);
     try {
       await saveHeroBannerOrder(updated);
@@ -426,15 +648,23 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
       setHeroBanners(heroBanners);
       alert('Sıralama güncellenemedi: ' + err.message);
     }
-  };
+  }, [draggedHeroIdx, heroBanners, saveHeroBannerOrder, visibleAdminHeroBanners]);
 
   const loadHeroBanners = useCallback(async () => {
     try {
-      const snapshot = await getDocs(collection(db, 'heroBanners'));
+      const [snapshot, settingsSnapshot] = await Promise.all([
+        getDocs(collection(db, 'heroBanners')),
+        getDoc(doc(db, 'settings', 'homepageSnapshot')),
+      ]);
       const items: HeroBanner[] = [];
       snapshot.forEach(d => items.push({ id: d.id, ...d.data() } as HeroBanner));
       const sortedItems = items.sort((a, b) => (a.order || 0) - (b.order || 0));
+      const settingsData = settingsSnapshot.exists() ? settingsSnapshot.data() : {};
+      const nextHeroLayout: HomepageHeroLayout = settingsData.heroLayout === 'slider' ? 'slider' : (readCachedHomepageSnapshot()?.heroLayout || 'flex');
+      const cachedHeroSliderSettings = readCachedHomepageSnapshot()?.heroSliderSettings;
       setHeroBanners(sortedItems);
+      setHeroLayout(nextHeroLayout);
+      setHeroSliderSettings(sanitizeHeroSliderSettings(settingsData.heroSliderSettings || cachedHeroSliderSettings));
       return sortedItems;
     } catch (err) {
       console.error('Banner yükleme hatası:', err);
@@ -443,22 +673,76 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
   }, []);
   useEffect(() => { loadHeroBanners(); }, [loadHeroBanners]);
 
-  const handleHeroBannerReorder = async (index: number, direction: 'up' | 'down') => {
-    if ((direction === 'up' && index === 0) || (direction === 'down' && index === heroBanners.length - 1)) return;
+  const handleHeroBannerReorder = useCallback(async (index: number, direction: 'up' | 'down') => {
+    const sourceList = visibleAdminHeroBanners;
+    if ((direction === 'up' && index === 0) || (direction === 'down' && index === sourceList.length - 1)) return;
     const swapIndex = direction === 'up' ? index - 1 : index + 1;
     try {
-      const reordered = [...heroBanners];
-      [reordered[index], reordered[swapIndex]] = [reordered[swapIndex], reordered[index]];
-      const updated = reordered.map((banner, order) => ({ ...banner, order }));
+      const reorderedDeviceList = [...sourceList];
+      [reorderedDeviceList[index], reorderedDeviceList[swapIndex]] = [reorderedDeviceList[swapIndex], reorderedDeviceList[index]];
+      const reorderedIds = new Set(reorderedDeviceList.map(banner => banner.id));
+      const updatedDeviceList = reorderedDeviceList.map((banner, order) => ({ ...banner, order }));
+      const untouchedList = heroBanners.filter(banner => !reorderedIds.has(banner.id));
+      const updated = [...untouchedList, ...updatedDeviceList].sort((a, b) => (a.order || 0) - (b.order || 0));
       setHeroBanners(updated);
       await saveHeroBannerOrder(updated);
     } catch (err: any) {
       setHeroBanners(heroBanners);
       alert('Sıralama güncellenemedi: ' + err.message);
     }
-  };
+  }, [heroBanners, saveHeroBannerOrder, visibleAdminHeroBanners]);
 
-  const handleEditBanner = (banner: HeroBanner) => {
+  const handleHeroLayoutChange = useCallback(async (nextLayout: HomepageHeroLayout) => {
+    if (nextLayout === heroLayout) return;
+    const previousLayout = heroLayout;
+    setHeroLayout(nextLayout);
+    try {
+      await safeWriteHomepageHeroSnapshot(heroBanners, nextLayout, heroSliderSettings);
+    } catch (err: any) {
+      setHeroLayout(previousLayout);
+      alert('Hero görünümü kaydedilemedi: ' + err.message);
+    }
+  }, [heroBanners, heroLayout, heroSliderSettings, safeWriteHomepageHeroSnapshot]);
+
+  const handleHeroSliderSettingChange = useCallback(async (name: keyof HomepageHeroSliderSettings, value: string | boolean) => {
+    const nextSettings: HomepageHeroSliderSettings = {
+      ...heroSliderSettings,
+      [name]: name === 'autoplayMs' ? Math.max(3000, Math.min(15000, Number(value) || 5000)) : Boolean(value),
+    };
+    const previousSettings = heroSliderSettings;
+    setHeroSliderSettings(nextSettings);
+    try {
+      await safeWriteHomepageHeroSnapshot(heroBanners, heroLayout, nextSettings);
+    } catch (err: any) {
+      setHeroSliderSettings(previousSettings);
+      alert('Slider ayarları kaydedilemedi: ' + err.message);
+    }
+  }, [heroBanners, heroLayout, heroSliderSettings, safeWriteHomepageHeroSnapshot]);
+
+  const handleRequestDeleteBanner = useCallback((id: string) => {
+    setDeletingBannerId(id);
+  }, []);
+
+  const handleCancelDeleteBanner = useCallback(() => {
+    setDeletingBannerId(null);
+  }, []);
+
+  const handleConfirmDeleteBanner = useCallback(async () => {
+    if (!deletingBannerId) return;
+    try {
+      await deleteDoc(doc(db, 'heroBanners', deletingBannerId));
+      const nextHeroBanners = heroBanners.filter(banner => banner.id !== deletingBannerId);
+      setHeroBanners(nextHeroBanners);
+      await safeWriteHomepageHeroSnapshot(nextHeroBanners, heroLayout, heroSliderSettings);
+      setDeletingBannerId(null);
+    } catch (e: any) {
+      alert('Hata: ' + e.message);
+    }
+  }, [deletingBannerId, heroBanners, heroLayout, heroSliderSettings, safeWriteHomepageHeroSnapshot]);
+
+  const handleEditBanner = useCallback((banner: HeroBanner) => {
+    const mobileBanner = isMobileOnlyBannerValue(banner.showOnlyOnMobile);
+    setHeroDeviceTab(mobileBanner ? 'mobile' : 'desktop');
     setEditingBannerId(banner.id);
     setBannerFormData({
       ...defaultFormData,
@@ -468,27 +752,34 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
       videoMuted: banner.videoMuted ?? true,
       videoLoop: banner.videoLoop ?? true,
       showSecondButton: banner.showSecondButton ?? false,
+      showOnlyOnMobile: mobileBanner,
+      designTemplate: banner.designTemplate === 'split-showcase' ? 'split-showcase' : 'luxury-card',
     });
-    setBannerMediaType(banner.type || (banner.youtubeUrl ? 'video' : 'image'));
+    setBannerMediaType(SIMPLE_HERO_EDITOR ? 'image' : (banner.type || (banner.youtubeUrl ? 'video' : 'image')));
     setBannerImageFile(null);
     setBannerGalleryFiles([]);
+    setSplitContentBgFile(null);
     setBannerEditTab('media');
     setPreviewMode(false);
     setSelectedElement('title');
-  };
+  }, []);
 
-  const openNewBannerForm = () => {
+  const openNewBannerForm = useCallback((device: 'desktop' | 'mobile' = heroDeviceTab) => {
+    const isMobileDevice = device === 'mobile';
+    setHeroDeviceTab(device);
     setEditingBannerId('new');
-    setBannerFormData({ ...defaultFormData });
+    setBannerFormData(isMobileDevice ? getMobileHeroFormData() : { ...defaultLuxuryHeroFormData, showOnlyOnMobile: false });
     setBannerMediaType('image');
     setBannerImageFile(null);
     setBannerGalleryFiles([]);
+    setSplitContentBgFile(null);
     setBannerEditTab('media');
     setPreviewMode(false);
     setSelectedElement('title');
-  };
+  }, [heroDeviceTab]);
 
-  const calculateWidthStatus = (currentBannerId: string | null, newWidth?: string) => {
+  const calculateWidthStatus = (currentBannerId: string | null, newWidth?: string, showOnlyOnMobile?: unknown) => {
+    if (heroLayout === 'slider') return 0;
     let total = 0;
     const countWidth = (w?: string) => {
       if (w === '1/4') total += 25;
@@ -497,16 +788,23 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
       else if (w === '2/3') total += 66.67;
       else if (w === 'full') total += 100;
     };
-    heroBanners.forEach(b => { if (b.id !== currentBannerId) countWidth(b.width); });
-    if (newWidth) countWidth(newWidth);
+    heroBanners.forEach(b => {
+      if (b.id !== currentBannerId && !isMobileOnlyBannerValue(b.showOnlyOnMobile)) countWidth(b.width);
+    });
+    if (newWidth && !isMobileOnlyBannerValue(showOnlyOnMobile)) countWidth(newWidth);
     return Math.round(total);
   };
 
   const handleSaveBanner = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingBannerId) return;
-    const totalWidth = calculateWidthStatus(editingBannerId === 'new' ? null : editingBannerId, bannerFormData.width);
-    if (totalWidth > 100) {
+    const isSavingMobileOnly = isMobileOnlyBannerValue(bannerFormData.showOnlyOnMobile);
+    const totalWidth = isSavingMobileOnly ? 0 : calculateWidthStatus(
+      editingBannerId === 'new' ? null : editingBannerId,
+      bannerFormData.width,
+      isSavingMobileOnly
+    );
+    if (!isSavingMobileOnly && totalWidth > 100) {
       alert(`Hata: Banner genişlikleri toplamı %100'ü geçiyor (şu an: %${totalWidth})`);
       return;
     }
@@ -514,6 +812,7 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
     try {
       let finalImageUrl = bannerFormData.imageUrl;
       let finalImageVariants = bannerFormData.imageVariants || [];
+      let finalSplitContentBgImageUrl = bannerFormData.splitContentBgImageUrl || '';
       const finalGalleryUrls = [...(bannerFormData.gallery || [])];
       
       if (bannerMediaType === 'image' || bannerMediaType === 'text') {
@@ -529,7 +828,9 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
           finalGalleryUrls.push(...uploadedGalleryUrls);
         }
       }
-      
+      if (splitContentBgFile) {
+        finalSplitContentBgImageUrl = await uploadToCloudflareR2(splitContentBgFile);
+      }
       if (bannerMediaType === 'image' && !finalImageUrl && finalGalleryUrls.length === 0)
         throw new Error('Lütfen en az bir görsel seçin.');
       if (bannerMediaType === 'video' && !bannerFormData.youtubeUrl)
@@ -539,7 +840,6 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
 
       const {
         animationType: _animationType,
-        mobileHeight: _mobileHeight,
         videoAutoplay: _videoAutoplay,
         videoMuted: _videoMuted,
         videoLoop: _videoLoop,
@@ -555,9 +855,11 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
 
       const updateData = {
         ...persistedBannerFormData,
+        showOnlyOnMobile: isSavingMobileOnly,
         imageUrl: (bannerMediaType === 'image' || bannerMediaType === 'text') ? (finalImageUrl || '') : '',
         imageVariants: (bannerMediaType === 'image' || bannerMediaType === 'text') ? finalImageVariants : [],
         gallery: bannerMediaType === 'image' ? finalGalleryUrls : [],
+        splitContentBgImageUrl: finalSplitContentBgImageUrl,
         youtubeUrl: bannerMediaType === 'video' ? (bannerFormData.youtubeUrl || '') : '',
         type: bannerMediaType,
         updatedAt: serverTimestamp(),
@@ -574,7 +876,7 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
 
       closeBannerForm();
       const latestHeroBanners = await loadHeroBanners();
-      await writeHomepageHeroSnapshot(latestHeroBanners);
+      await safeWriteHomepageHeroSnapshot(latestHeroBanners, heroLayout, heroSliderSettings);
     } catch (err: any) {
       alert('Kaydedilemedi: ' + err.message);
     } finally {
@@ -603,6 +905,15 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
     fontWeight: bannerFormData.subtitleFontWeight || '400',
     letterSpacing: bannerFormData.subtitleLetterSpacing ? `${bannerFormData.subtitleLetterSpacing}px` : undefined,
     textTransform: bannerFormData.subtitleTransform !== 'none' ? bannerFormData.subtitleTransform as any : undefined,
+  }), [bannerFormData]);
+
+  const previewBadgeStyle = useMemo((): React.CSSProperties => ({
+    color: bannerFormData.badgeColor || '#FFFFFF',
+    backgroundColor: bannerFormData.badgeBgColor || '#384044',
+    border: `1px solid ${bannerFormData.badgeBorderColor || 'transparent'}`,
+    borderRadius: `${bannerFormData.badgeBorderRadius || 999}px`,
+    fontFamily: bannerFormData.badgeFontFamily || 'sans-serif',
+    fontSize: `${bannerFormData.badgeSize || 12}px`,
   }), [bannerFormData]);
 
   const overlayStyle = useMemo((): React.CSSProperties => {
@@ -636,6 +947,7 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
       fontFamily: bannerFormData.buttonFontFamily || 'sans-serif',
       cursor: 'pointer',
       border: `2px solid ${borderColor || bgColor || '#D4AF37'}`,
+      boxShadow: `0 ${bannerFormData.buttonShadowOffsetY || 12}px ${bannerFormData.buttonShadowBlur || 22}px ${hexToRgba(bannerFormData.buttonShadowColor, bannerFormData.buttonShadowOpacity)}`,
       display: 'inline-flex',
       alignItems: 'center',
       gap: '6px',
@@ -646,6 +958,81 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
     if (style === 'ghost') return { ...base, backgroundColor: 'transparent', border: 'none', color: textColor || '#FFFFFF' };
     return { ...base, backgroundColor: bgColor || '#D4AF37', color: textColor || '#0a261d' };
   }, [bannerFormData]);
+
+  const splitPreviewStyles = useMemo(() => {
+    const mediaWidth = Number(bannerFormData.splitMediaWidth || 50);
+    const contentWidth = `${100 - mediaWidth}%`;
+    const imageWidth = `${mediaWidth}%`;
+    const mediaFirst = bannerFormData.splitMediaSide === 'left';
+    const gap = `${Math.max(0, Number(bannerFormData.splitGap || 0))}px`;
+    const padding = `${Math.max(20, Number(bannerFormData.splitContentPadding || 64))}px`;
+
+    return {
+      root: {
+        backgroundColor: bannerFormData.bgTransparent ? 'transparent' : (bannerFormData.bgColor || '#FFFFFF'),
+        gap,
+      } satisfies React.CSSProperties,
+      contentPanel: {
+        width: contentWidth,
+        order: mediaFirst ? 2 : 1,
+        padding,
+        position: 'relative',
+        overflow: 'hidden',
+        backgroundColor: bannerFormData.splitProductBgColor || '#FFFFFF',
+        backgroundImage: splitContentBgUrl ? `url(${splitContentBgUrl})` : undefined,
+        backgroundSize: 'cover',
+        backgroundPosition: bannerFormData.splitContentBgObjectPosition || 'center',
+      } satisfies React.CSSProperties,
+      mediaPanel: {
+        width: imageWidth,
+        order: mediaFirst ? 1 : 2,
+      } satisfies React.CSSProperties,
+      contentOverlay: {
+        backgroundColor: splitContentBgUrl
+          ? `rgba(0,0,0,${Math.max(0, Math.min(90, Number(bannerFormData.splitContentBgOverlayOpacity || 30))) / 100})`
+          : 'transparent',
+      } satisfies React.CSSProperties,
+      mediaImage: {
+        objectPosition: bannerFormData.splitMediaObjectPosition || bannerFormData.imageObjectPosition || 'center',
+      } satisfies React.CSSProperties,
+    };
+  }, [
+    bannerFormData.bgColor,
+    bannerFormData.bgTransparent,
+    bannerFormData.imageObjectPosition,
+    bannerFormData.splitContentBgObjectPosition,
+    bannerFormData.splitContentBgOverlayOpacity,
+    bannerFormData.splitContentPadding,
+    bannerFormData.splitGap,
+    bannerFormData.splitMediaObjectPosition,
+    bannerFormData.splitMediaSide,
+    bannerFormData.splitMediaWidth,
+    bannerFormData.splitProductBgColor,
+    splitContentBgUrl,
+  ]);
+
+  const simplePreviewShellClass = isEditingMobileHero ? 'mx-auto w-full max-w-[390px]' : 'w-full';
+  const livePreviewBanner = useMemo<HeroBanner>(() => ({
+    id: editingBannerId || 'hero-preview',
+    ...bannerFormData,
+    imageUrl: bannerPreviewImageUrl || bannerFormData.imageUrl || '',
+    gallery: [
+      ...(bannerFormData.gallery || []),
+      ...bannerGalleryPreviewUrls.filter(Boolean),
+    ],
+    splitContentBgImageUrl: splitContentBgUrl || bannerFormData.splitContentBgImageUrl || '',
+    type: bannerMediaType,
+    showOnlyOnMobile: isEditingMobileHero,
+    width: isEditingMobileHero ? 'full' : (bannerFormData.width || 'full'),
+  } as HeroBanner), [
+    bannerFormData,
+    bannerGalleryPreviewUrls,
+    bannerMediaType,
+    bannerPreviewImageUrl,
+    editingBannerId,
+    isEditingMobileHero,
+    splitContentBgUrl,
+  ]);
 
   return (
     <div className="mb-6 bg-white rounded-xl shadow-sm border border-stone-100 overflow-hidden">
@@ -658,13 +1045,13 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
             <ImageIcon className="w-5 h-5 text-[#0a261d]" />
           </div>
           <div className="text-left">
-            <h2 className="text-xl font-bold text-stone-900">Anasayfa Banner Yönetimi</h2>
-            <p className="text-sm text-stone-500 font-normal">Hero bölümündeki slayt bannerlarını yönetin - görsel, video veya yazı bandı</p>
+            <h2 className="text-xl font-bold text-stone-900">Anasayfa Hero Yönetimi</h2>
+            <p className="text-sm text-stone-500 font-normal">Hero alanını flex veya slider olarak yönetin; her hero kendi taslağını kullanır.</p>
           </div>
         </div>
         <div className="flex items-center gap-3 shrink-0 ml-4">
           <span className="bg-[#0a261d]/10 text-[#0a261d] text-xs font-bold px-2.5 py-1 rounded-full">
-            {heroBanners.length} banner
+            {desktopHeroBanners.length} desktop / {mobileHeroBanners.length} mobil
           </span>
           {openSections.hero ? <ChevronUp className="w-5 h-5 text-stone-500" /> : <ChevronDown className="w-5 h-5 text-stone-500" />}
         </div>
@@ -672,153 +1059,46 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
 
       {openSections.hero && (
         <div className="p-6 border-t border-stone-100">
-          <div className="flex items-center justify-between mb-6">
-            <p className="text-sm text-stone-400">Bannerları sürükleyerek yeniden sıralayabilirsiniz.</p>
-            <button type="button" onClick={openNewBannerForm}
-              className="flex items-center gap-2 bg-[#0a261d] text-white px-5 py-2.5 rounded-xl font-bold hover:bg-[#D4AF37] hover:text-[#0a261d] transition-colors shadow-sm">
-              <Plus className="w-4 h-4" /> Yeni Banner Ekle
-            </button>
-          </div>
-
-          {heroBanners.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-16 border-2 border-dashed border-stone-200 rounded-xl bg-stone-50">
-              <ImageIcon className="w-12 h-12 text-stone-300 mb-3" />
-              <p className="text-stone-500 font-medium mb-1">Henüz banner eklenmemiş</p>
-              <p className="text-stone-400 text-sm mb-5">İlk bannerınızı ekleyerek anasayfanızı özelleştirin.</p>
-              <button type="button" onClick={openNewBannerForm}
-                className="flex items-center gap-2 bg-[#0a261d] text-white px-5 py-2.5 rounded-xl font-bold hover:bg-[#D4AF37] hover:text-[#0a261d] transition-colors">
-                <Plus className="w-4 h-4" /> İlk Bannerı Ekle
-              </button>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-              {heroBanners.map((banner, idx) => (
-                <div key={banner.id} draggable onDragStart={(e) => handleDragStart(e, idx)}
-                  onDragOver={handleDragOver} onDrop={(e) => handleDropItem(e, idx)}
-                  className={`bg-white border border-stone-200 rounded-xl overflow-hidden flex flex-col shadow-sm group ${draggedHeroIdx === idx ? 'opacity-40 scale-[0.98]' : ''}`}>
-                  <div className="relative w-full aspect-video overflow-hidden bg-stone-100 shrink-0">
-                    <div className={`absolute top-2 left-2 z-10 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider shadow-sm ${banner.type === 'video' ? 'bg-red-600 text-white' : banner.type === 'text' ? 'bg-purple-600 text-white' : 'bg-[#0a261d] text-white'}`}>
-                      {banner.type === 'video' ? '▶ Video' : banner.type === 'text' ? 'T Yazı' : '🖼️ Görsel'}
-                    </div>
-                    <div className="absolute bottom-2 left-2 z-10 bg-black/60 text-white text-[10px] px-2 py-0.5 rounded-full font-mono font-bold">
-                      #{idx + 1}
-                    </div>
-                    <div className="absolute top-2 right-2 z-10 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                      <button disabled={idx === 0} onClick={() => handleHeroBannerReorder(idx, 'up')}
-                        className="bg-white/90 text-stone-700 p-1.5 rounded-full hover:bg-[#0a261d] hover:text-white disabled:opacity-30 disabled:cursor-not-allowed shadow-sm transition-colors">
-                        <ChevronLeft className="w-3 h-3" />
-                      </button>
-                      <button disabled={idx === heroBanners.length - 1} onClick={() => handleHeroBannerReorder(idx, 'down')}
-                        className="bg-white/90 text-stone-700 p-1.5 rounded-full hover:bg-[#0a261d] hover:text-white disabled:opacity-30 disabled:cursor-not-allowed shadow-sm transition-colors">
-                        <ChevronRight className="w-3 h-3" />
-                      </button>
-                      <button onClick={() => setDeletingBannerId(banner.id)}
-                        className="p-1.5 bg-red-500 text-white rounded-full hover:bg-red-600 shadow-sm transition-colors">
-                        <Trash2 className="w-3 h-3" />
-                      </button>
-                    </div>
-                    {banner.type === 'video' || banner.youtubeUrl ? (
-                      <>
-                        <img
-                          src={`https://img.youtube.com/vi/${extractYoutubeId(banner.youtubeUrl)}/maxresdefault.jpg`}
-                          alt="Video Thumbnail" className="w-full h-full object-cover opacity-70"
-                          onError={(e) => {
-                            if (banner.youtubeUrl)
-                              (e.target as HTMLImageElement).src = `https://img.youtube.com/vi/${extractYoutubeId(banner.youtubeUrl)}/hqdefault.jpg`;
-                          }}
-                        />
-                        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                          <div className="w-9 h-9 bg-red-600/90 rounded-full flex items-center justify-center shadow-lg">
-                            <div className="w-0 h-0 border-t-[6px] border-t-transparent border-l-[10px] border-l-white border-b-[6px] border-b-transparent ml-0.5" />
-                          </div>
-                        </div>
-                      </>
-                    ) : banner.type === 'text' ? (
-                      <div className="w-full h-full flex flex-col items-center justify-center p-4"
-                        style={{ backgroundColor: banner.bgTransparent ? 'transparent' : (banner.bgColor || '#0a261d') }}>
-                        <span className="font-bold text-center break-words line-clamp-2"
-                          style={{ color: banner.textColor || '#fff', fontSize: '0.9rem', fontFamily: banner.fontFamily || 'sans-serif' }}>
-                          {banner.title || 'Yazı Bandı'}
-                        </span>
-                      </div>
-                    ) : (
-                      <img src={banner.imageUrl || ''} alt={banner.title} className="absolute inset-0 w-full h-full object-cover"
-                        style={{ objectPosition: banner.imageObjectPosition || 'center' }} />
-                    )}
-                  </div>
-                  <div className="p-3 flex-1 flex flex-col">
-                    {banner.badge && <span className="text-[10px] font-bold text-red-600 uppercase tracking-widest mb-1">{banner.badge}</span>}
-                    <h3 className="font-bold text-sm text-stone-900 leading-tight line-clamp-2 mb-1">
-                      {banner.title || <span className="text-stone-400 italic font-normal">Başlık yok</span>}
-                    </h3>
-                    {banner.subtitle && <p className="text-xs text-stone-400 line-clamp-1 mb-2">{banner.subtitle}</p>}
-                    <div className="flex flex-wrap items-center gap-1 mt-auto pt-2 border-t border-stone-100 mb-2">
-                      {banner.link && (
-                        <span className="text-[10px] text-green-700 bg-green-50 px-1.5 py-0.5 rounded-full truncate max-w-[80px]" title={banner.link}>
-                          ðŸ”— {banner.link}
-                        </span>
-                      )}
-                      {banner.buttonText && (
-                        <span className="text-[10px] text-purple-700 bg-purple-50 px-1.5 py-0.5 rounded-full">Btn: {banner.buttonText}</span>
-                      )}
-                      {banner.gallery && banner.gallery.length > 0 && (
-                        <span className="text-[10px] text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded-full">+{banner.gallery.length} görsel</span>
-                      )}
-                    </div>
-                    <button onClick={() => handleEditBanner(banner)}
-                      className="w-full py-2 bg-stone-100 hover:bg-[#0a261d] hover:text-white transition-colors text-xs font-bold rounded-lg">
-                      Düzenle
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {deletingBannerId && (
-            <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[200] flex items-center justify-center p-4">
-              <div className="bg-white rounded-2xl w-full max-w-sm p-6 shadow-2xl">
-                <div className="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center mx-auto mb-4">
-                  <Trash2 className="w-6 h-6 text-red-600" />
-                </div>
-                <h3 className="text-lg font-bold text-stone-900 text-center mb-2">Banner'ı Sil</h3>
-                <p className="text-stone-500 text-sm text-center mb-6">Bu banner kalıcı olarak silinecek. Bu işlem geri alınamaz.</p>
-                <div className="flex gap-3">
-                  <button onClick={() => setDeletingBannerId(null)}
-                    className="flex-1 py-2.5 border border-stone-200 rounded-xl font-bold text-stone-600 hover:bg-stone-50 transition-colors">
-                    İptal
-                  </button>
-                  <button onClick={async () => {
-                    try {
-                      await deleteDoc(doc(db, 'heroBanners', deletingBannerId));
-                      const nextHeroBanners = heroBanners.filter(banner => banner.id !== deletingBannerId);
-                      setHeroBanners(nextHeroBanners);
-                      await writeHomepageHeroSnapshot(nextHeroBanners);
-                      setDeletingBannerId(null);
-                    } catch (e: any) { alert('Hata: ' + e.message); }
-                  }} className="flex-1 py-2.5 bg-red-600 text-white rounded-xl font-bold hover:bg-red-700 transition-colors">
-                    Evet, Sil
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
+          <AdminHeroBannerListPanel
+            heroDeviceTab={heroDeviceTab}
+            desktopHeroCount={desktopHeroBanners.length}
+            mobileHeroCount={mobileHeroBanners.length}
+            heroLayout={heroLayout}
+            heroSliderSettings={heroSliderSettings}
+            visibleBanners={visibleAdminHeroBanners}
+            draggedHeroIdx={draggedHeroIdx}
+            deletingBannerId={deletingBannerId}
+            onDeviceTabChange={setHeroDeviceTab}
+            onNewBanner={openNewBannerForm}
+            onHeroLayoutChange={handleHeroLayoutChange}
+            onHeroSliderSettingChange={handleHeroSliderSettingChange}
+            onDragStart={handleDragStart}
+            onDragOver={handleDragOver}
+            onDropItem={handleDropItem}
+            onReorder={handleHeroBannerReorder}
+            onEditBanner={handleEditBanner}
+            onRequestDeleteBanner={handleRequestDeleteBanner}
+            onCancelDeleteBanner={handleCancelDeleteBanner}
+            onConfirmDeleteBanner={handleConfirmDeleteBanner}
+          />
 
           {editingBannerId && (
             <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
-              <div className="bg-white rounded-2xl w-full max-w-4xl max-h-[95vh] flex flex-col overflow-hidden shadow-2xl">
+              <div className="bg-white rounded-2xl w-full max-w-[min(96vw,1500px)] max-h-[95vh] flex flex-col overflow-hidden shadow-2xl">
                 <div className="px-6 py-4 border-b border-stone-100 flex justify-between items-center bg-stone-50 shrink-0">
                   <div>
                     <h3 className="font-bold text-stone-900 text-lg">
-                      {editingBannerId === 'new' ? 'Yeni Banner Ekle' : 'Banner Düzenle'}
+                      {editingBannerId === 'new'
+                        ? (isEditingMobileHero ? 'Yeni Mobil Hero Ekle' : 'Yeni Hero Ekle')
+                        : (isEditingMobileHero ? 'Mobil Hero Düzenle' : 'Hero Düzenle')}
                     </h3>
                     <p className="text-xs text-stone-400 mt-0.5">Kaydet butonuna basana kadar değişiklikler yayınlanmaz.</p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <button type="button" onClick={() => setPreviewMode(p => !p)}
+                    {!SIMPLE_HERO_EDITOR && <button type="button" onClick={() => setPreviewMode(p => !p)}
                       className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${previewMode ? 'bg-[#0a261d] text-white' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'}`}>
                       <Eye className="w-3.5 h-3.5" /> Önizleme
-                    </button>
+                    </button>}
                     <button onClick={closeBannerForm}
                       className="text-stone-400 hover:text-stone-900 p-2 rounded-xl hover:bg-stone-200 transition-colors">
                       <X className="w-5 h-5" />
@@ -826,6 +1106,7 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
                   </div>
                 </div>
 
+                {!SIMPLE_HERO_EDITOR && (
                 <div className="px-6 pt-5 pb-3 shrink-0 border-b border-stone-100 bg-stone-50/50">
                   <p className="text-[10px] font-bold uppercase tracking-wider text-stone-400 mb-2">Banner Tipi</p>
                   <div className="grid grid-cols-3 gap-2">
@@ -837,8 +1118,19 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
                       </button>
                     ))}
                   </div>
+                  <div className="mt-3 p-3 bg-white border border-stone-200 rounded-xl">
+                    <ToggleRow
+                      label="Sadece mobilde göster"
+                      checked={isMobileOnlyBannerValue(bannerFormData.showOnlyOnMobile)}
+                      name="showOnlyOnMobile"
+                      onChange={handleChange}
+                      desc="Açık olduğunda masaüstü genişlik limiti uygulanmaz."
+                    />
+                  </div>
                 </div>
+                )}
 
+                {!SIMPLE_HERO_EDITOR && (
                 <div className="px-6 border-b border-stone-100 flex gap-0 shrink-0 overflow-x-auto">
                   {BANNER_EDIT_TABS.map(tab => {
                     const TabIcon = tab.icon;
@@ -850,9 +1142,56 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
                     );
                   })}
                 </div>
+                )}
 
                 <form onSubmit={handleSaveBanner} className="flex flex-col flex-1 overflow-hidden">
                   <div className="flex-1 overflow-y-auto p-6">
+                    {SIMPLE_HERO_EDITOR ? (
+                      <div className={`grid gap-6 ${isEditingMobileHero ? 'xl:grid-cols-[minmax(420px,0.9fr)_minmax(420px,0.8fr)]' : 'xl:grid-cols-[minmax(420px,0.85fr)_minmax(620px,1.25fr)]'}`}>
+                        <div className="space-y-5">
+                          <SimpleHeroMediaFields
+                            bannerFormData={bannerFormData}
+                            bannerGalleryFiles={bannerGalleryFiles}
+                            bannerGalleryPreviewUrls={bannerGalleryPreviewUrls}
+                            bannerPreviewImageUrl={bannerPreviewImageUrl}
+                            splitContentBgUrl={splitContentBgUrl}
+                            isSplitShowcaseTemplate={isSplitShowcaseTemplate}
+                            set={set}
+                            setBannerGalleryFiles={setBannerGalleryFiles}
+                            setBannerImageFile={setBannerImageFile}
+                            setSplitContentBgFile={setSplitContentBgFile}
+                            handleChange={handleChange}
+                            handleMainImageSelect={handleMainImageSelect}
+                            handleGalleryFilesSelect={handleGalleryFilesSelect}
+                            applyLuxuryCardTemplate={applyLuxuryCardTemplate}
+                            applySplitShowcaseTemplate={applySplitShowcaseTemplate}
+                          />
+
+                          <SimpleHeroContentFields
+                            bannerFormData={bannerFormData}
+                            set={set}
+                          />
+
+                          <SimpleHeroDesignFields
+                            bannerFormData={bannerFormData}
+                            heroLayout={heroLayout}
+                            isEditingMobileHero={isEditingMobileHero}
+                            isLuxuryCardTemplate={isLuxuryCardTemplate}
+                            isSplitShowcaseTemplate={isSplitShowcaseTemplate}
+                            set={set}
+                            handleChange={handleChange}
+                          />
+                        </div>
+
+                        <SimpleHeroPreviewPanel
+                          editingBannerId={editingBannerId}
+                          isEditingMobileHero={isEditingMobileHero}
+                          livePreviewBanner={livePreviewBanner}
+                          simplePreviewShellClass={simplePreviewShellClass}
+                        />
+                      </div>
+                    ) : (
+                      <>
                     {previewMode && (() => {
                       const elems = [
                         { key: 'badge' as const, label: 'Etiket', color: '#DC2626', show: !!bannerFormData.badge },
@@ -892,6 +1231,109 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
                           zIndex: 30,
                         };
                       };
+
+                      if (isLuxuryCardTemplate) {
+                        return (
+                          <div className="flex gap-4">
+                            <div className="w-52 shrink-0 space-y-3">
+                              <p className="text-[10px] font-bold uppercase tracking-wider text-stone-400">Taslak Önizleme</p>
+                              <div className="p-3 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-500 space-y-2">
+                                <p>Büyük yuvarlatılmış görsel kart, solda serif başlık, etiket, açıklama çizgisi ve kapsül buton kullanır.</p>
+                                <button type="button" onClick={() => { setPreviewMode(false); setBannerEditTab('design'); }}
+                                  className="w-full py-2 rounded-lg bg-[#0a261d] text-white font-bold hover:bg-[#D4AF37] hover:text-[#0a261d] transition-colors">
+                                  Tasarım ayarlarına git
+                                </button>
+                              </div>
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <p className="text-[10px] text-stone-400 mb-2 font-medium">Önizleme</p>
+                              <div
+                                className="relative min-h-[420px] overflow-hidden border border-stone-200 bg-[#061016]"
+                                style={{ borderRadius: `${bannerFormData.borderRadius || 32}px` }}
+                              >
+                                {bannerPreviewImageUrl && (
+                                  <img src={bannerPreviewImageUrl} alt="Hero önizleme" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: bannerFormData.imageObjectPosition || 'center' }} />
+                                )}
+                                <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/35 to-black/10" />
+                                <div className="relative z-10 flex min-h-[420px] max-w-xl flex-col justify-center px-12 py-10 text-white">
+                                  {bannerFormData.badge && (
+                                    <span className="mb-7 w-fit px-5 py-2 font-bold uppercase tracking-[0.24em]" style={previewBadgeStyle}>
+                                      {bannerFormData.badge}
+                                    </span>
+                                  )}
+                                  <div style={previewTitleStyle} className="whitespace-pre-line break-words">{bannerFormData.title || 'Doğanın\nŞekli'}</div>
+                                  <div style={previewSubtitleStyle} className="mt-6 border-l-2 border-[#D4AF37] pl-5 whitespace-pre-line break-words">
+                                    {bannerFormData.subtitle || 'El işçiliği ile şekillenen özgün ahşap tasarımları.'}
+                                  </div>
+                                  <div className="mt-8"><span style={buttonStyle}>{bannerFormData.buttonText || 'KEŞFET'} {bannerFormData.buttonIconRight || '→'}</span></div>
+                                </div>
+                                <div className="absolute bottom-5 left-1/2 z-20 flex -translate-x-1/2 gap-2">
+                                  <span className="h-1.5 w-9 rounded-full bg-white" />
+                                  <span className="h-1.5 w-2 rounded-full bg-white/45" />
+                                  <span className="h-1.5 w-2 rounded-full bg-white/45" />
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      }
+
+                      if (isSplitShowcaseTemplate) {
+                        return (
+                          <div className="flex gap-4">
+                            <div className="w-52 shrink-0 space-y-3">
+                              <p className="text-[10px] font-bold uppercase tracking-wider text-stone-400">Taslak Önizleme</p>
+                              <div className="p-3 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-500 space-y-2">
+                                <p>Bu modda ana görsel büyük fotoğraf olarak kalır; metin paneline ayrıca arka plan görseli seçebilirsin.</p>
+                                <button type="button" onClick={() => { setPreviewMode(false); setBannerEditTab('design'); }}
+                                  className="w-full py-2 rounded-lg bg-[#0a261d] text-white font-bold hover:bg-[#D4AF37] hover:text-[#0a261d] transition-colors">
+                                  Tasarım ayarlarına git
+                                </button>
+                              </div>
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <p className="text-[10px] text-stone-400 mb-2 font-medium">Önizleme</p>
+                              <div className="w-full rounded-xl overflow-hidden relative border border-stone-200"
+                                style={{
+                                  minHeight: bannerFormData.bannerHeight !== 'auto' ? `${bannerFormData.bannerHeight}px` : '360px',
+                                  borderWidth: `${bannerFormData.borderWidth || 0}px`,
+                                  borderColor: bannerFormData.borderColor || '#D4AF37',
+                                  borderRadius: `${bannerFormData.borderRadius || 0}px`,
+                                }}>
+                                <div className="flex h-full min-h-[360px]" style={splitPreviewStyles.root}>
+                                  <div className="flex flex-col justify-center min-w-0" style={splitPreviewStyles.contentPanel}>
+                                    {splitContentBgUrl && <div className="absolute inset-0" style={splitPreviewStyles.contentOverlay} />}
+                                    <div className="relative z-10 max-w-md">
+                                      {bannerFormData.badge && (
+                                        <span className="inline-block mb-3 font-bold uppercase tracking-widest"
+                                          style={{ ...previewBadgeStyle, padding: '3px 12px' }}>
+                                          {bannerFormData.badge}
+                                        </span>
+                                      )}
+                                      <div style={previewTitleStyle} className="whitespace-pre-line break-words">{bannerFormData.title || 'Dream Your Way to Radiant Skin'}</div>
+                                      <div style={previewSubtitleStyle} className="mt-3 whitespace-pre-line break-words">{bannerFormData.subtitle || 'Kısa açıklama metni bu alanda görünür.'}</div>
+                                      {(bannerFormData.buttonText || bannerFormData.link) && (
+                                        <div className="mt-5">
+                                          <span style={buttonStyle}>{bannerFormData.buttonText || 'Shop Now'}</span>
+                                        </div>
+                                      )}
+                                    </div>
+                                  </div>
+                                  <div className="min-w-0" style={splitPreviewStyles.mediaPanel}>
+                                    {bannerPreviewImageUrl ? (
+                                      <img src={bannerPreviewImageUrl} alt="Ana görsel" className="w-full h-full object-cover" style={splitPreviewStyles.mediaImage} />
+                                    ) : (
+                                      <div className="w-full h-full min-h-[360px] bg-stone-100 flex items-center justify-center text-xs text-stone-400">
+                                        Ana görsel ekleyin
+                                      </div>
+                                    )}
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      }
 
                       return (
                         <div className="flex gap-4">
@@ -988,7 +1430,7 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
                                   style={elStyle('badge')} className={`cursor-pointer select-none ${selectedElement === 'badge' ? 'ring-2 ring-offset-1 rounded' : ''}`}
                                   onClick={() => setSelectedElement('badge')}>
                                   <span className="font-bold uppercase tracking-widest inline-block"
-                                    style={{ color: bannerFormData.badgeColor || '#FFFFFF', fontFamily: bannerFormData.badgeFontFamily || 'sans-serif', fontSize: `${bannerFormData.badgeSize || 12}px`, backgroundColor: bannerFormData.badgeBgColor || '#DC2626', padding: '3px 12px', borderRadius: '4px' }}
+                                    style={{ ...previewBadgeStyle, padding: '3px 12px' }}
                                   >{bannerFormData.badge}</span>
                                 </div>
                               )}
@@ -1111,6 +1553,11 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
 
                             <div>
                               <SectionDivider title="Galeri Görselleri (Opsiyonel)" />
+                              {isSplitShowcaseTemplate && (
+                                <div className="mb-3 p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-800">
+                                  Bu taslakta metin alanı arka planı Tasarım sekmesinden ayrı seçilir.
+                                </div>
+                              )}
                               <label className="flex items-center justify-center gap-2 cursor-pointer w-full border-2 border-dashed border-stone-300 hover:border-[#D4AF37] p-3 rounded-xl text-sm text-stone-500 hover:text-[#D4AF37] transition-all bg-stone-50 mt-3 mb-3">
                                 <Plus className="w-4 h-4" />
                                 <span className="font-bold">Ek Görsel Ekle</span>
@@ -1231,6 +1678,8 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
                             <div className="grid grid-cols-2 gap-3">
                               <ColorRow label="Arka Plan Rengi" value={bannerFormData.badgeBgColor || '#DC2626'} name="badgeBgColor" onChange={handleChange} />
                               <ColorRow label="Yazı Rengi" value={bannerFormData.badgeColor || '#FFFFFF'} name="badgeColor" onChange={handleChange} />
+                              <ColorRow label="Kenarlık Rengi" value={bannerFormData.badgeBorderColor || '#FFFFFF'} name="badgeBorderColor" onChange={handleChange} />
+                              <NumberRow label="Köşe Yuvarlama" value={bannerFormData.badgeBorderRadius || '999'} name="badgeBorderRadius" unit="px" onChange={handleChange} min={0} max={999} />
                               <NumberRow label="Yazı Boyutu" value={bannerFormData.badgeSize || '12'} name="badgeSize" unit="px" onChange={handleChange} />
                               <SelectRow label="Font" value={bannerFormData.badgeFontFamily || 'sans-serif'} name="badgeFontFamily" onChange={handleChange} options={FONT_OPTIONS} />
                             </div>
@@ -1268,6 +1717,222 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
                             className="w-full border border-stone-300 focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/20 p-3 rounded-xl text-sm outline-none transition-all"
                             placeholder="/urunler veya /calismalarimiz" />
                         </div>
+                      </div>
+                    )}
+
+                    {!previewMode && bannerEditTab === 'design' && (
+                      <div className="space-y-5">
+                        <SectionDivider title="Hero Taslak Modu" />
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                          <button type="button" onClick={applyLuxuryCardTemplate}
+                            className={`p-4 rounded-xl border-2 text-left transition-all ${bannerFormData.designTemplate === 'luxury-card' ? 'border-[#0a261d] bg-[#0a261d] text-white' : 'border-stone-200 bg-white text-stone-600 hover:border-stone-300'}`}>
+                            <span className="block text-sm font-bold">Lüks Kart</span>
+                            <span className={`block text-xs mt-1 ${bannerFormData.designTemplate === 'luxury-card' ? 'text-white/70' : 'text-stone-400'}`}>Büyük görsel, koyu vurgu.</span>
+                          </button>
+                          <button type="button" onClick={applySplitShowcaseTemplate}
+                            className={`p-4 rounded-xl border-2 text-left transition-all ${bannerFormData.designTemplate === 'split-showcase' ? 'border-[#0a261d] bg-[#0a261d] text-white' : 'border-stone-200 bg-white text-stone-600 hover:border-stone-300'}`}>
+                            <span className="block text-sm font-bold">Ürünlü</span>
+                            <span className={`block text-xs mt-1 ${bannerFormData.designTemplate === 'split-showcase' ? 'text-white/70' : 'text-stone-400'}`}>Metin paneli, ürün görseli.</span>
+                          </button>
+                        </div>
+
+                        <SectionDivider title="Metin Konumu ve Hizalama" />
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                          <SelectRow label="Yazı Bloğu Tarafı" value={bannerFormData.textAlign || 'left'} name="textAlign" onChange={handleChange}
+                            options={[
+                              { value: 'left', label: 'Sol tarafta' },
+                              { value: 'center', label: 'Ortada' },
+                              { value: 'right', label: 'Sağ tarafta' },
+                            ]} />
+                          <SelectRow label="Dikey Konum" value={bannerFormData.textPosition || 'center'} name="textPosition" onChange={handleChange}
+                            options={[
+                              { value: 'top', label: 'Üstte' },
+                              { value: 'center', label: 'Ortada' },
+                              { value: 'bottom', label: 'Altta' },
+                            ]} />
+                          <SelectRow label="Buton Hizası" value={bannerFormData.buttonAlignH || bannerFormData.titleAlign || 'left'} name="buttonAlignH" onChange={handleChange}
+                            options={[
+                              { value: 'left', label: 'Sola hizalı' },
+                              { value: 'center', label: 'Ortalı' },
+                              { value: 'right', label: 'Sağa hizalı' },
+                            ]} />
+                        </div>
+                        <div>
+                          <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-stone-500">Yazı Hizası</label>
+                          <div className="grid grid-cols-3 gap-2">
+                            {[
+                              { value: 'left', label: 'Sol' },
+                              { value: 'center', label: 'Orta' },
+                              { value: 'right', label: 'Sağ' },
+                            ].map((option) => {
+                              const active = (bannerFormData.titleAlign || bannerFormData.textAlign || 'left') === option.value;
+                              return (
+                                <button
+                                  key={option.value}
+                                  type="button"
+                                  onClick={() => set({ titleAlign: option.value, subtitleAlign: option.value, buttonAlignH: option.value })}
+                                  className={`rounded-xl border-2 px-3 py-2 text-xs font-bold transition-all ${active ? 'border-[#0a261d] bg-[#0a261d] text-white' : 'border-stone-200 bg-white text-stone-500 hover:border-stone-300'}`}
+                                >
+                                  {option.label}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                        <div className="rounded-xl border border-stone-200 bg-stone-50 p-3 text-xs leading-relaxed text-stone-500">
+                          Yazı bloğu tarafı metin kutusunun hero içinde nerede duracağını belirler. Yazı hizası başlık ve açıklamanın kendi içinde sola, ortaya veya sağa hizalanmasını ayarlar.
+                        </div>
+
+                        {isLuxuryCardTemplate && (
+                          <>
+                            <div className="p-4 rounded-xl border border-[#D4AF37]/35 bg-[#D4AF37]/10 text-xs text-stone-700">
+                              Bu taslakta ana görsel arka plan olur. Başlıkta satır kırmak için Enter kullanabilir, galeriye ek görseller koyarak alttaki nokta geçişlerini kullanabilirsin.
+                            </div>
+
+                            <SectionDivider title="Lüks Görsel Kart Ayarları" />
+                            <div className="grid grid-cols-2 gap-4">
+                              <SelectRow label="Yükseklik" value={bannerFormData.bannerHeight || '620'} name="bannerHeight" onChange={handleChange}
+                                options={[
+                                  { value: '520', label: '520px' },
+                                  { value: '620', label: '620px' },
+                                  { value: '700', label: '700px' },
+                                  { value: '760', label: '760px' },
+                                ]} />
+                              <NumberRow label="Köşe Yuvarlama" value={bannerFormData.borderRadius || '32'} name="borderRadius" unit="px" onChange={handleChange} min={0} max={56} />
+                              <NumberRow label="Sol İç Boşluk" value={bannerFormData.paddingX || '96'} name="paddingX" unit="px" onChange={handleChange} min={24} max={160} />
+                              <NumberRow label="Üst/Alt İç Boşluk" value={bannerFormData.paddingY || '86'} name="paddingY" unit="px" onChange={handleChange} min={24} max={140} />
+                              <NumberRow label="Metin Genişliği" value={bannerFormData.contentMaxWidth || '600'} name="contentMaxWidth" unit="px" onChange={handleChange} min={320} max={900} />
+                              <NumberRow label="Koyu Overlay" value={bannerFormData.overlayOpacity ?? 52} name="overlayOpacity" unit="%" onChange={handleChange} min={0} max={90} />
+                              <SelectRow label="Görsel Odak Noktası" value={bannerFormData.imageObjectPosition || 'center'} name="imageObjectPosition" onChange={handleChange}
+                                options={[
+                                  { value: 'center', label: 'Merkez' },
+                                  { value: 'top', label: 'Üst' },
+                                  { value: 'bottom', label: 'Alt' },
+                                  { value: 'left', label: 'Sol' },
+                                  { value: 'right', label: 'Sağ' },
+                                ]} />
+                              <ColorRow label="Buton Rengi" value={bannerFormData.buttonBgColor || '#FFFFFF'} name="buttonBgColor" onChange={handleChange} />
+                            </div>
+                          </>
+                        )}
+
+                        {isSplitShowcaseTemplate && (
+                          <>
+                            <div className="p-4 rounded-xl border border-amber-200 bg-amber-50 text-xs text-amber-800">
+                              Ana görsel büyük fotoğraf olarak kullanılır. Metin paneline ayrı bir arka plan görseli seçebilir, görsel yoksa düz arka plan rengi kullanabilirsin.
+                            </div>
+
+                            <SectionDivider title="Bölünmüş Taslak Ayarları" />
+                            <div className="grid grid-cols-2 gap-4">
+                              <SelectRow label="Büyük Görsel Tarafı" value={bannerFormData.splitMediaSide || 'right'} name="splitMediaSide" onChange={handleChange}
+                                options={[
+                                  { value: 'right', label: 'Sağda' },
+                                  { value: 'left', label: 'Solda' },
+                                ]} />
+                              <SelectRow label="Büyük Görsel Genişliği" value={bannerFormData.splitMediaWidth || '50'} name="splitMediaWidth" onChange={handleChange}
+                                options={[
+                                  { value: '45', label: '%45' },
+                                  { value: '50', label: '%50' },
+                                  { value: '55', label: '%55' },
+                                  { value: '60', label: '%60' },
+                                ]} />
+                              <NumberRow label="Blok Aralığı" value={bannerFormData.splitGap || '0'} name="splitGap" unit="px" onChange={handleChange} min={0} max={64} />
+                              <NumberRow label="İç Boşluk" value={bannerFormData.splitContentPadding || '64'} name="splitContentPadding" unit="px" onChange={handleChange} min={20} max={120} />
+                              <ColorRow label="Metin Alanı Rengi" value={bannerFormData.splitProductBgColor || '#FFFFFF'} name="splitProductBgColor" onChange={handleChange} />
+                              <ColorRow label="Genel Arka Plan" value={bannerFormData.bgColor || '#FFFFFF'} name="bgColor" onChange={handleChange} />
+                              <ToggleRow
+                                label="Mobilde alt alta göster"
+                                checked={bannerFormData.splitStackOnMobile !== false}
+                                name="splitStackOnMobile"
+                                onChange={handleChange}
+                                desc="Mobilde iki kolon yerine daha hafif, okunabilir tek kolon düzeni kullanılır."
+                              />
+                            </div>
+
+                            <SectionDivider title="Metin Alanı Arka Planı" />
+                            <div className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1fr)_220px]">
+                              <div className="space-y-3">
+                                <label className="flex min-h-[120px] cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-stone-300 bg-white p-4 text-center text-stone-500 transition-colors hover:border-[#D4AF37] hover:text-[#D4AF37]">
+                                  <ImageIcon className="mb-2 h-5 w-5" />
+                                  <span className="text-sm font-bold">Metin alanı arka plan görseli seç</span>
+                                  <span className="mt-1 text-xs text-stone-400">Yazıların olduğu panelde arka plan olarak kullanılır.</span>
+                                  <input
+                                    type="file"
+                                    accept={IMAGE_ACCEPT}
+                                    className="hidden"
+                                    onChange={(event) => {
+                                      const file = event.target.files?.[0] || null;
+                                      setSplitContentBgFile(file);
+                                      event.currentTarget.value = '';
+                                    }}
+                                  />
+                                </label>
+                                {splitContentBgUrl && (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setSplitContentBgFile(null);
+                                      set({ splitContentBgImageUrl: '' });
+                                    }}
+                                    className="inline-flex h-9 items-center justify-center rounded-lg border border-red-200 bg-red-50 px-3 text-xs font-bold text-red-600 transition-colors hover:bg-red-100"
+                                  >
+                                    Arka plan görselini kaldır
+                                  </button>
+                                )}
+                              </div>
+                              <div className="overflow-hidden rounded-xl border border-stone-200 bg-stone-100">
+                                {splitContentBgUrl ? (
+                                  <img src={splitContentBgUrl} alt="Metin alanı arka planı" className="h-full min-h-[160px] w-full object-cover" style={{ objectPosition: bannerFormData.splitContentBgObjectPosition || 'center' }} />
+                                ) : (
+                                  <div className="flex h-full min-h-[160px] items-center justify-center px-4 text-center text-xs text-stone-400">Henüz arka plan görseli seçilmedi</div>
+                                )}
+                              </div>
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-4">
+                              <SelectRow label="Metin Arka Plan Pozisyonu" value={bannerFormData.splitContentBgObjectPosition || 'center'} name="splitContentBgObjectPosition" onChange={handleChange}
+                                options={[
+                                  { value: 'center', label: 'Merkez' },
+                                  { value: 'top', label: 'Üst' },
+                                  { value: 'bottom', label: 'Alt' },
+                                  { value: 'left', label: 'Sol' },
+                                  { value: 'right', label: 'Sağ' },
+                                ]} />
+                              <NumberRow label="Metin Alanı Karartma" value={bannerFormData.splitContentBgOverlayOpacity || '30'} name="splitContentBgOverlayOpacity" unit="%" onChange={handleChange} min={0} max={90} />
+                              <SelectRow label="Büyük Görsel Pozisyonu" value={bannerFormData.splitMediaObjectPosition || 'center'} name="splitMediaObjectPosition" onChange={handleChange}
+                                options={[
+                                  { value: 'center', label: 'Merkez' },
+                                  { value: 'top', label: 'Üst' },
+                                  { value: 'bottom', label: 'Alt' },
+                                  { value: 'left', label: 'Sol' },
+                                  { value: 'right', label: 'Sağ' },
+                                ]} />
+                            </div>
+
+                            <div>
+                              <p className="text-[10px] text-stone-400 mb-2 font-bold uppercase tracking-wider">Hızlı Önizleme</p>
+                              <div className="rounded-xl overflow-hidden border border-stone-200">
+                                <div className="flex min-h-[300px]" style={splitPreviewStyles.root}>
+                                  <div className="flex flex-col justify-center min-w-0" style={splitPreviewStyles.contentPanel}>
+                                    {splitContentBgUrl && <div className="absolute inset-0" style={splitPreviewStyles.contentOverlay} />}
+                                    <div className="relative z-10">
+                                      <div style={previewTitleStyle} className="whitespace-pre-line break-words">{bannerFormData.title || 'Dream Your Way to Radiant Skin'}</div>
+                                      <div style={previewSubtitleStyle} className="mt-3 whitespace-pre-line break-words">{bannerFormData.subtitle || 'Lavish Dream Cream anti-wrinkle and firming...'}</div>
+                                      <div className="mt-5"><span style={buttonStyle}>{bannerFormData.buttonText || 'Shop Now'}</span></div>
+                                    </div>
+                                  </div>
+                                  <div className="min-w-0" style={splitPreviewStyles.mediaPanel}>
+                                    {bannerPreviewImageUrl ? (
+                                      <img src={bannerPreviewImageUrl} alt="Ana görsel" className="w-full h-full object-cover" style={splitPreviewStyles.mediaImage} />
+                                    ) : (
+                                      <div className="w-full h-full bg-stone-100 flex items-center justify-center text-xs text-stone-400">Ana görsel ekleyin</div>
+                                    )}
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </>
+                        )}
                       </div>
                     )}
 
@@ -1342,6 +2007,17 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
 
                     {!previewMode && bannerEditTab === 'layout' && (
                       <div className="space-y-5">
+                        <SectionDivider title="Görünürlük" />
+                        <div className="p-4 bg-stone-50 border border-stone-200 rounded-xl">
+                          <ToggleRow
+                            label="Sadece mobilde göster"
+                            checked={isMobileOnlyBannerValue(bannerFormData.showOnlyOnMobile)}
+                            name="showOnlyOnMobile"
+                            onChange={handleChange}
+                            desc="Açık olduğunda bu banner tablet ve masaüstünde gizlenir, yalnızca mobil ekranda görünür."
+                          />
+                        </div>
+
                         <SectionDivider title="Banner Boyutu" />
                         <div className="grid grid-cols-2 gap-4">
                           <div>
@@ -1406,6 +2082,10 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
                           <SelectRow label="Font Ailesi" value={bannerFormData.buttonFontFamily || 'sans-serif'} name="buttonFontFamily" onChange={handleChange} options={FONT_OPTIONS} />
                           <NumberRow label="Yatay Dolgu" value={bannerFormData.buttonPaddingX || '24'} name="buttonPaddingX" unit="px" onChange={handleChange} min={0} max={80} />
                           <NumberRow label="Dikey Dolgu" value={bannerFormData.buttonPaddingY || '12'} name="buttonPaddingY" unit="px" onChange={handleChange} min={0} max={40} />
+                          <ColorRow label="Gölge Rengi" value={bannerFormData.buttonShadowColor || '#000000'} name="buttonShadowColor" onChange={handleChange} />
+                          <NumberRow label="Gölge Opaklığı" value={bannerFormData.buttonShadowOpacity || '18'} name="buttonShadowOpacity" unit="%" onChange={handleChange} min={0} max={80} />
+                          <NumberRow label="Gölge Y Kayması" value={bannerFormData.buttonShadowOffsetY || '12'} name="buttonShadowOffsetY" unit="px" onChange={handleChange} min={0} max={60} />
+                          <NumberRow label="Gölge Blur" value={bannerFormData.buttonShadowBlur || '22'} name="buttonShadowBlur" unit="px" onChange={handleChange} min={0} max={80} />
                         </div>
 
                         <SectionDivider title="Buton İkonları" />
@@ -1485,6 +2165,8 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
                           ]} />
 
                       </div>
+                    )}
+                      </>
                     )}
                   </div>
 

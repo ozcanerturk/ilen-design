@@ -3,28 +3,26 @@
 @source "./AppRoutes.tsx";
 @source "./main.tsx";
 @source "./components";
-@source not "./components/admin";
 @source "./hooks";
 @source "./pages";
-@source not "./pages/AdminPanel.tsx";
 @source "./services";
 @source "./utils";
 
 @font-face {
-  font-family: "Geist";
+  font-family: "Inter";
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("@fontsource-variable/geist/files/geist-latin-wght-normal.woff2") format("woff2-variations");
+  src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2-variations");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @font-face {
-  font-family: "Geist";
+  font-family: "Inter";
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("@fontsource-variable/geist/files/geist-latin-ext-wght-normal.woff2") format("woff2-variations");
+  src: url("@fontsource-variable/inter/files/inter-latin-ext-wght-normal.woff2") format("woff2-variations");
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
@@ -38,8 +36,8 @@
 }
 
 @theme {
-  --font-sans: "Geist", sans-serif;
-  --font-serif: "Geist", sans-serif;
+  --font-sans: "Inter", sans-serif;
+  --font-serif: "Inter", sans-serif;
   
   --color-stone-900: #1c1917;
   --color-stone-950: #0c0a09;
@@ -53,12 +51,12 @@
     overflow-y: scroll;
     scrollbar-gutter: stable;
     scroll-behavior: smooth;
-    font-family: "Geist", sans-serif;
+    font-family: "Inter", sans-serif;
     font-synthesis: none;
     text-rendering: optimizeLegibility;
   }
 
-  @media (min-width: 1024px) {
+  @media (min-width: 768px) {
     html {
       --app-header-height: 106px;
     }
@@ -73,15 +71,15 @@
   }
 
   .ilen-brand-logo__word {
-    font-family: "IlenLogoSerif", Georgia, serif;
+    font-family: "IlenLogoSerif", "Playfair Display", Georgia, serif;
     font-style: italic;
     font-weight: 500;
     letter-spacing: 0;
-    line-height: 0.9;
+    line-height: 0.84;
   }
 
   .ilen-brand-logo__label {
-    font-family: "Geist", sans-serif;
+    font-family: "Inter", sans-serif;
     font-weight: 500;
     line-height: 1;
   }
@@ -111,11 +109,6 @@
     background: #a8a29e; 
   }
 
-  @keyframes sweep {
-    0% { transform: translateX(0) skewX(12deg); }
-    100% { transform: translateX(200%) skewX(12deg); }
-  }
-
   @keyframes announcement-marquee-right {
     0% { transform: translateX(0); }
     100% { transform: translateX(-50%); }
@@ -133,8 +126,81 @@
 
 }
 
+@keyframes deal-button-shine {
+  0% {
+    opacity: 0;
+    transform: translateX(-160%) skewX(-25deg);
+  }
+
+  10% {
+    opacity: 0.45;
+  }
+
+  22% {
+    opacity: 0.62;
+  }
+
+  58% {
+    opacity: 0.62;
+    transform: translateX(360%) skewX(-25deg);
+  }
+
+  76%,
+  100% {
+    opacity: 0;
+    transform: translateX(430%) skewX(-25deg);
+  }
+}
+
+.deal-button-shine {
+  animation: deal-button-shine 2.8s ease-in-out infinite;
+  background: linear-gradient(
+    100deg,
+    transparent 0%,
+    rgba(212, 175, 55, 0) 18%,
+    rgba(212, 175, 55, 0.28) 35%,
+    rgba(255, 255, 255, 0.72) 50%,
+    rgba(212, 175, 55, 0.32) 65%,
+    transparent 100%
+  );
+  border-left: 1px solid rgba(212, 175, 55, 0.18);
+  border-right: 1px solid rgba(255, 255, 255, 0.42);
+  filter: blur(0.25px);
+  box-shadow:
+    0 0 10px rgba(212, 175, 55, 0.22),
+    0 0 3px rgba(255, 255, 255, 0.58);
+}
+
+.mobile-header-grid {
+  grid-template-columns: 80px minmax(0, 1fr) 80px;
+}
+
+@media (min-width: 640px) {
+  .mobile-header-grid {
+    grid-template-columns: 88px minmax(0, 1fr) 88px;
+  }
+}
+
+@media (min-width: 768px) {
+  .mobile-header-grid {
+    grid-template-columns: 150px minmax(0, 1fr) 208px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .mobile-header-grid {
+    grid-template-columns: 200px minmax(0, 1fr) 200px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .mobile-header-grid {
+    grid-template-columns: 220px minmax(0, 1fr) 220px;
+  }
+}
+
 .home-section-heading {
-  font-family: "Geist", sans-serif;
+  font-family: "Inter", sans-serif;
   font-size: 24px;
   font-weight: 560;
   letter-spacing: 0;
@@ -142,7 +208,7 @@
 }
 
 .home-section-eyebrow {
-  font-family: "Geist", sans-serif;
+  font-family: "Inter", sans-serif;
   font-weight: 700;
   letter-spacing: 0.08em;
   line-height: 1;

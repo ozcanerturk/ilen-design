@@ -1,0 +1,43 @@
+{
+  "_note": "Admin authentication now uses Firebase Auth custom claims (token.admin === true). This file is schema documentation only; it is not a Firebase deploy config. Deployable Firebase config remains in ../firebase.json.",
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "A single product definition.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "price": { "type": "number" },
+        "oldPrice": { "type": "number" },
+        "discount": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "category": { "type": "string" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "number", "description": "Server timestamp of creation." },
+        "updatedAt": { "type": "number", "description": "Server timestamp of last update." }
+      },
+      "required": ["id", "name", "description", "price", "imageUrl", "category", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Stores the catalog of all products. Public read, admin-only write.",
+      "access": {
+        "read": "public",
+        "write": "admin (token.admin === true custom claim)"
+      }
+    },
+    "/categories/{id}": {
+      "description": "Product categories. Public read, admin-only write."
+    },
+    "/settings/general": {
+      "description": "Site-wide settings (navbarTheme etc.). Public read, admin-only write."
+    },
+    "/adminAuditLog/{id}": {
+      "description": "Admin action audit trail. Admin read only, Cloud Function writes only."
+    }
+  }
+}

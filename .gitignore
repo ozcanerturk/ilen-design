@@ -34,8 +34,8 @@ newproject-key.json
 *.p12
 
 # Local Firebase/app config exports that may contain project-specific secrets
-firebase-applet-config.json
-firebase-blueprint.json
+/firebase-applet-config.json
+/firebase-blueprint.json
 
 # Admin/bootstrap scripts that can contain UID or credential references
 functions/grant-admin.js
@@ -46,6 +46,10 @@ bootstrap-admin.js
 # Local reports, screenshots, and temporary verification output
 lighthouse-*.json
 *-homepage-*.png
+/*-check*.png
+/mobile-navbar-*.png
+/navbar-*.png
+/maxw7xl-*.png
 initial-shell-*.png
 desktop-homepage-*.png
 *.har

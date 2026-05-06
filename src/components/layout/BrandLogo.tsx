@@ -1,6 +1,8 @@
 type BrandLogoProps = {
   variant?: 'desktop' | 'mobile' | 'drawer' | 'footer';
   darkSurface?: boolean;
+  useHoverColor?: boolean;
+  align?: 'start' | 'center';
   className?: string;
 };
 
@@ -14,42 +16,48 @@ export function InstagramIcon({ className }: { className?: string }) {
   );
 }
 
-export function BrandLogo({ variant = 'desktop', darkSurface = false, className = '' }: BrandLogoProps) {
+export function BrandLogo({ variant = 'desktop', align = 'center', className = '' }: BrandLogoProps) {
   const sizeClasses = {
     desktop: {
-      word: 'text-[40px] mb-0.5',
-      divider: 'w-full my-0.5',
-      label: 'text-[13px] tracking-[0.5em] pt-0.5 pl-[1em]',
+      word: 'text-[56px]',
+      divider: 'w-[9.25rem] mt-1.5 mb-2',
+      diamond: 'h-2.5 w-2.5',
+      label: 'text-[13px] tracking-[0.68em] pl-[0.68em] font-sans uppercase group-hover/logo:tracking-[0.72em] group-hover/logo:pl-[0.72em]',
     },
     mobile: {
-      word: 'text-[28px] mb-0.5',
-      divider: 'w-20 my-0.5',
-      label: 'text-[9px] tracking-[0.4em] pt-0.5 pl-[0.4em]',
+      word: 'text-[38px]',
+      divider: 'w-[6.7rem] mt-1 mb-1.5',
+      diamond: 'h-2 w-2',
+      label: 'text-[9px] tracking-[0.58em] pl-[0.58em] font-sans uppercase group-hover/logo:tracking-[0.64em] group-hover/logo:pl-[0.64em]',
     },
     drawer: {
-      word: 'text-[32px] mb-1',
-      divider: 'w-24 my-1',
-      label: 'text-[10px] tracking-[0.45em] pt-0.5 pl-[0.45em]',
+      word: 'text-[50px]',
+      divider: 'w-[8.6rem] mt-1.5 mb-2',
+      diamond: 'h-2.5 w-2.5',
+      label: 'text-[12px] tracking-[0.66em] pl-[0.66em] font-sans uppercase group-hover/logo:tracking-[0.72em] group-hover/logo:pl-[0.72em]',
     },
     footer: {
-      word: 'text-4xl mb-2',
-      divider: 'w-full my-1',
-      label: 'text-[11px] tracking-[0.4em] pt-1 pl-[0.4em]',
+      word: 'text-[60px]',
+      divider: 'w-[9.75rem] mt-1.5 mb-2',
+      diamond: 'h-2.5 w-2.5',
+      label: 'text-[13px] tracking-[0.68em] pl-[0.68em] font-sans uppercase group-hover/logo:tracking-[0.72em] group-hover/logo:pl-[0.72em]',
     },
   }[variant];
-  const colorClass = darkSurface ? 'text-[#D4AF37]' : 'text-[#c09d2f]';
-  const diamondClass = darkSurface ? 'bg-[#D4AF37]' : 'bg-[#c09d2f]';
-  const dividerClass = darkSurface ? 'bg-[#D4AF37]/30' : 'bg-[#0a261d]/20';
+  const colorClass = 'text-[#D4AF37] transition-colors duration-500 group-hover/logo:text-[#D4AF37]';
+  const diamondClass = 'bg-[#D4AF37] transition-all duration-500 group-hover/logo:scale-125 group-hover/logo:bg-[#D4AF37]';
+  const dividerClass = 'bg-[#D4AF37]/60 transition-[background-color,opacity] duration-500 group-hover/logo:bg-[#D4AF37]/90';
+
+  const alignClass = align === 'start' ? 'items-start' : 'items-center';
 
   return (
-    <span className={`ilen-brand-logo flex flex-col items-center justify-center ${className}`} aria-label="ilen Design">
-      <span className={`ilen-brand-logo__word ${sizeClasses.word} ${colorClass}`}>ilen</span>
-      <span className={`flex items-center ${sizeClasses.divider}`} aria-hidden="true">
+    <span className={`ilen-brand-logo flex flex-col ${alignClass} justify-center transition-transform duration-500 group-hover/logo:scale-105 ${className}`} aria-label="ilen Design">
+      <span className={`ilen-brand-logo__word leading-none ${sizeClasses.word} ${colorClass}`}>ilen</span>
+      <span className={`flex items-center ${sizeClasses.divider} transition-opacity duration-500 group-hover/logo:opacity-100`} aria-hidden="true">
         <span className={`h-[1px] flex-1 ${dividerClass}`} />
-        <span className={`mx-1 h-1.5 w-1.5 rotate-45 ${diamondClass}`} />
+        <span className={`mx-2 ${sizeClasses.diamond} rotate-45 ${diamondClass}`} />
         <span className={`h-[1px] flex-1 ${dividerClass}`} />
       </span>
-      <span className={`ilen-brand-logo__label ${sizeClasses.label} ${colorClass}`}>DESIGN</span>
+      <span className={`ilen-brand-logo__label leading-none ${sizeClasses.label} ${colorClass} transition-[letter-spacing,padding-left,color] duration-500 ease-out`}>DESIGN</span>
     </span>
   );
 }

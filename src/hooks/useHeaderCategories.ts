@@ -70,11 +70,11 @@ export const useHeaderCategories = (disableRemoteFetch = false) => {
   );
 
   React.useEffect(() => {
-    if (initialCategoryCache.isFresh) return;
+    if (initialCategoryCache.isFresh) return undefined;
 
     if (disableRemoteFetch) {
       setNavCategories((prev) => prev.length > 0 ? prev : readSnapshotNavCategories());
-      return;
+      return undefined;
     }
 
     let isMounted = true;

@@ -11,6 +11,8 @@ const staticRoutes = [
   { path: '/' },
   { path: '/urunler' },
   { path: '/calismalarimiz' },
+  { path: '/musteri-yorumlari' },
+  { path: '/sikca-sorulan-sorular' },
   { path: '/hakkimizda' },
   { path: '/iletisim' },
   { path: '/cerez-politikasi' },

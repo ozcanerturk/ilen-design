@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react';
 import { Phone, Mail, MapPin, CheckCircle, AlertCircle, Loader2, ShieldCheck, RefreshCw } from 'lucide-react';
 import Seo from '../components/Seo';
 import { buildLocalBusinessSchema, buildWebPageSchema, canonicalUrl } from '../utils/seo';
+import { getWhatsAppHref, showWhatsAppUnavailableMessage } from '../utils/whatsapp';
 
 function InstagramIcon({ className }: { className?: string }) {
   return (
@@ -27,6 +28,10 @@ export default function Contact() {
     buildLocalBusinessSchema(),
     buildWebPageSchema('İletişim | ilen Design', seoDescription, '/iletisim', 'ContactPage'),
   ], [seoDescription]);
+  const contactWhatsAppHref = React.useMemo(
+    () => getWhatsAppHref('Merhaba, ilen Design\'den ürünleriniz hakkında bilgi almak istiyorum. Fiyat ve sipariş detayları için yardımcı olabilir misiniz?'),
+    []
+  );
 
   // Matematiksel CAPTCHA
   const generateCaptcha = () => {
@@ -90,7 +95,7 @@ export default function Contact() {
   };
 
   return (
-    <div className="pt-[calc(var(--app-header-height,5rem)+1rem)] min-h-screen bg-stone-50 transition-colors duration-300">
+    <div className="pt-[calc(var(--app-header-height,6rem)+1rem)] min-h-screen bg-stone-50 transition-colors duration-300">
       <Seo
         title="İletişim | ilen Design"
         description={seoDescription}
@@ -102,24 +107,24 @@ export default function Contact() {
         ogUrl={canonicalUrl('/iletisim')}
         structuredData={structuredData}
       />
-      <section className="pt-0 pb-6 md:pb-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="pt-6 pb-6 md:pb-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-0">
 
           <div className="text-center mb-10 md:mb-12">
             <span
-              className="text-[#c09d2f] font-sans font-bold uppercase tracking-[0.2em] text-xs mb-3 block"
+              className="mb-3 block font-sans text-[10px] font-normal uppercase tracking-[0.24em] text-[#D4AF37] md:text-xs"
             >
               Bize Ulaşın
             </span>
             <h1
-              className="font-serif text-2xl md:text-4xl lg:text-5xl text-stone-900 mb-4 md:mb-6"
+              className="mb-4 font-sans text-3xl font-normal tracking-tight text-stone-950 md:mb-6 md:text-5xl"
             >
               İletişim Bilgileri
             </h1>
             <div className="h-px w-24 bg-[#D4AF37] mx-auto"></div>
           </div>
 
-          <div className="max-w-4xl mx-auto">
+          <div className="mx-auto max-w-5xl">
             <div className="bg-white rounded-3xl shadow-xl overflow-hidden flex flex-col md:flex-row border border-stone-100 transition-colors duration-300">
 
               {/* Contact Info Cards */}
@@ -127,7 +132,7 @@ export default function Contact() {
                 <div className="absolute top-0 right-0 w-64 h-64 bg-white opacity-5 rounded-full blur-3xl transform translate-x-1/2 -translate-y-1/2"></div>
                 <div className="absolute bottom-0 left-0 w-48 h-48 bg-[#D4AF37] opacity-10 rounded-full blur-3xl transform -translate-x-1/2 translate-y-1/2"></div>
 
-                <h3 className="font-serif text-2xl md:text-3xl text-[#D4AF37] mb-8 relative z-10">Bize Ulaşın</h3>
+                <h3 className="relative z-10 mb-8 font-sans text-2xl font-normal text-[#D4AF37] md:text-3xl">Bize Ulaşın</h3>
                 <p className="text-stone-300 font-sans mb-12 relative z-10">
                   Projeleriniz, sipariş durumları veya özel tasarım saksı/çit ölçüleri için bizimle her zaman iletişime geçebilirsiniz. Size en hızlı şekilde dönüş yapacağız.
                 </p>
@@ -177,7 +182,7 @@ export default function Contact() {
 
               {/* Contact Form */}
               <div className="flex-1 p-10 md:p-14 bg-white">
-                <h3 className="font-serif text-2xl text-stone-900 mb-2">Mesaj Gönderin</h3>
+                <h3 className="mb-2 font-sans text-2xl font-normal text-stone-950">Mesaj Gönderin</h3>
                 <p className="text-stone-500 text-sm mb-8">
                   Sorularınız için formu doldurabilirsiniz. Size en kısa sürede dönüş yapacağız.
                 </p>
@@ -258,14 +263,14 @@ export default function Contact() {
                     {/* Header */}
                     <div className="bg-stone-50 border-b border-stone-200 px-4 py-2.5 flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <ShieldCheck className="w-3.5 h-3.5 text-[#c09d2f]" />
+                        <ShieldCheck className="w-3.5 h-3.5 text-[#D4AF37]" />
                         <span className="text-[10px] uppercase tracking-widest font-bold text-stone-500">CAPTCHA Doğrulaması</span>
                       </div>
                       <button
                         type="button"
                         onClick={() => { setCaptcha(generateCaptcha()); setCaptchaInput(''); setCaptchaError(false); }}
                         title="Yeni soru üret"
-                        className="flex items-center gap-1 text-[10px] text-stone-400 hover:text-[#c09d2f] transition-colors"
+                        className="flex items-center gap-1 text-[10px] text-stone-400 hover:text-[#D4AF37] transition-colors"
                       >
                         <RefreshCw className="w-3 h-3" />
                         Yenile
@@ -358,10 +363,20 @@ export default function Contact() {
                     </div>
 
                     <a
-                      href={`https://wa.me/${import.meta.env.VITE_WHATSAPP_NUMBER}?text=${encodeURIComponent('Merhaba, ilen Design\'den ürünleriniz hakkında bilgi almak istiyorum. Fiyat ve sipariş detayları için yardımcı olabilir misiniz?')}`}
-                      target="_blank"
+                      href={contactWhatsAppHref ?? undefined}
+                      target={contactWhatsAppHref ? '_blank' : undefined}
                       rel="noopener noreferrer"
-                      className="w-full py-4 bg-[#25D366] hover:bg-[#20b958] text-white rounded-xl font-bold tracking-widest uppercase text-xs transition-all duration-300 shadow-lg shadow-green-500/10 flex items-center justify-center gap-2 group"
+                      aria-disabled={!contactWhatsAppHref}
+                      onClick={(event) => {
+                        if (contactWhatsAppHref) return;
+                        event.preventDefault();
+                        showWhatsAppUnavailableMessage();
+                      }}
+                      className={`w-full py-4 rounded-xl font-bold tracking-widest uppercase text-xs transition-all duration-300 shadow-lg shadow-green-500/10 flex items-center justify-center gap-2 group ${
+                        contactWhatsAppHref
+                          ? 'bg-[#25D366] hover:bg-[#20b958] text-white'
+                          : 'bg-stone-200 text-stone-500 cursor-not-allowed'
+                      }`}
                     >
                       <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.438 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.149-.174.198-.298.298-.497.099-.198.05-.372-.025-.521-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413z" /></svg>
                       WhatsApp ile Hızlı Bağlan

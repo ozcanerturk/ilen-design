@@ -4,6 +4,7 @@ import {
   documentId,
   getDoc,
   getDocs,
+  getCount,
   limit,
   orderBy,
   query,
@@ -50,7 +51,6 @@ const isDiscountedProduct = (product: Product) => {
 let activeProductsCache: Product[] | null = null;
 let homeProductsCache: HomeProducts | null = null;
 const ACTIVE_PRODUCTS_PREVIEW_LIMIT = 80;
-const SEARCH_FALLBACK_LIMIT = 72;
 const FIRESTORE_IN_QUERY_LIMIT = 10;
 
 export interface ProductPageOptions {
@@ -58,12 +58,14 @@ export interface ProductPageOptions {
   category?: string;
   sortBy?: string;
   after?: QueryDocumentSnapshot<DocumentData> | null;
+  includeTotalCount?: boolean;
 }
 
 export interface ProductPageResult {
   products: Product[];
   lastDoc: QueryDocumentSnapshot<DocumentData> | null;
   hasMore: boolean;
+  totalCount: number | null;
 }
 
 export interface HomeProducts {
@@ -113,45 +115,20 @@ export const fetchActiveProductSearchResults = async (
   const searchToken = getProductSearchToken(normalizedSearchTerm);
   if (!searchToken) return [];
 
-  const dedupeProducts = (products: Product[]) => {
-    const seenIds = new Set<string>();
-    return products.filter((product) => {
-      if (seenIds.has(product.id)) return false;
-      seenIds.add(product.id);
-      return true;
-    });
-  };
-
-  let indexedMatches: Product[] = [];
-
   try {
-    indexedMatches = await readProducts([
+    const indexedMatches = await readProducts([
       where('isActive', '==', true),
       where('searchTerms', 'array-contains', searchToken),
       limit(pageSize * 2),
     ]);
+
+    return indexedMatches
+      .filter((product) => productMatchesSearch(product, normalizedSearchTerm))
+      .slice(0, pageSize);
   } catch (err) {
-    console.warn('Urun arama indeksi kullanilamadi, sinirli yedek sorguya geciliyor:', err);
+    console.warn('Urun arama indeksi kullanilamadi:', err);
+    return [];
   }
-
-  const filteredIndexedMatches = indexedMatches.filter((product) =>
-    productMatchesSearch(product, normalizedSearchTerm)
-  );
-
-  if (filteredIndexedMatches.length >= pageSize) {
-    return filteredIndexedMatches.slice(0, pageSize);
-  }
-
-  const fallbackProducts = await readProducts([
-    where('isActive', '==', true),
-    orderBy('order', 'asc'),
-    orderBy('__name__', 'asc'),
-    limit(SEARCH_FALLBACK_LIMIT),
-  ]);
-
-  return dedupeProducts([...filteredIndexedMatches, ...fallbackProducts])
-    .filter((product) => productMatchesSearch(product, normalizedSearchTerm))
-    .slice(0, pageSize);
 };
 
 export const fetchActiveProductById = async (id: string): Promise<Product | null> => {
@@ -302,6 +279,7 @@ export const fetchActiveProductPage = async ({
   category,
   sortBy = 'default',
   after,
+  includeTotalCount = false,
 }: ProductPageOptions = {}): Promise<ProductPageResult> => {
   const constraints: QueryConstraint[] = [where('isActive', '==', true)];
   const shouldFilterDiscounted = isDiscountedCategory(category);
@@ -337,6 +315,7 @@ export const fetchActiveProductPage = async ({
       products,
       lastDoc: snapshot.docs[snapshot.docs.length - 1] ?? null,
       hasMore: snapshot.docs.length === queryLimit,
+      totalCount: null,
     };
   }
 
@@ -347,6 +326,8 @@ export const fetchActiveProductPage = async ({
       constraints.push(where('category', '==', category));
     }
   }
+
+  const countConstraints = [...constraints];
 
   if (sortBy === 'price-asc') {
     constraints.push(orderBy('price', 'asc'));
@@ -367,12 +348,24 @@ export const fetchActiveProductPage = async ({
   constraints.push(limit(pageSize));
 
   await ensureAppCheck();
-  const snapshot = await getDocs(query(collection(dbLite, 'products'), ...constraints));
+  const productsQuery = query(collection(dbLite, 'products'), ...constraints);
+  const countQuery = query(collection(dbLite, 'products'), ...countConstraints);
+  const countSnapshotPromise = includeTotalCount
+    ? getCount(countQuery).catch((err) => {
+        console.warn('Urun toplam sayisi alinamadi:', err);
+        return null;
+      })
+    : Promise.resolve(null);
+  const [snapshot, countSnapshot] = await Promise.all([
+    getDocs(productsQuery),
+    countSnapshotPromise,
+  ]);
   const products = snapshot.docs.map((d) => ({ ...(d.data() as Product), id: d.id }));
 
   return {
     products,
     lastDoc: snapshot.docs[snapshot.docs.length - 1] ?? null,
     hasMore: snapshot.docs.length === pageSize,
+    totalCount: countSnapshot?.data().count ?? null,
   };
 };

@@ -1,9 +1,15 @@
-import React, { useState, useRef, memo, useEffect } from 'react';
+import React, { memo, useEffect, useRef, useState } from 'react';
+import { Award, Clock, Heart, Percent, ShoppingBag, Sparkles, TrendingDown } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { ShoppingBag, Heart, TrendingDown, Clock, Percent, Sparkles, Award } from 'lucide-react';
-import { Product, ProductSystemBadgeKey, ProductSystemBadgeSettings } from '../types';
+import type {
+  AddToCart,
+  Product,
+  ProductCustomBadge,
+  ProductCustomBadgeCardPlacement,
+  ProductSystemBadgeKey,
+  ProductSystemBadgeSettings,
+} from '../types';
 import { getResponsiveImageProps } from '../utils/imageVariants';
-import { getProductPath } from '../utils/seo';
 import {
   getCustomProductBadgeStyle,
   getCustomProductBadgeText,
@@ -12,17 +18,18 @@ import {
   getProductSystemBadgeText,
   getVisibleCustomProductBadges,
 } from '../utils/productCustomBadges';
+import { getProductPath } from '../utils/seo';
 
 interface ProductCardProps {
   product: Product;
-  addToCart: (product: Product) => void;
+  addToCart: AddToCart;
   isFavorite?: boolean;
   toggleFavorite?: (id: string) => void;
   deferImages?: boolean;
   prioritizeImage?: boolean;
 }
 
-type ProductBadge = {
+type ProductCardSystemBadge = {
   key: ProductSystemBadgeKey;
   label: string;
   shortLabel?: string;
@@ -63,6 +70,11 @@ const observeDeferredProductImage = (element: Element, onVisible: () => void) =>
   };
 };
 
+const isBadgeAt = (
+  placement: ProductCustomBadgeCardPlacement | undefined,
+  target: ProductCustomBadgeCardPlacement
+) => placement === target;
+
 const ProductCard = memo(function ProductCard({
   product,
   addToCart,
@@ -84,15 +96,22 @@ const ProductCard = memo(function ProductCard({
   const preloadedHoverImagesRef = useRef(new Set<string>());
   const [shouldLoadImages, setShouldLoadImages] = useState(!deferImages);
   const [hoverImageIndexes, setHoverImageIndexes] = useState<number[]>([]);
-  const discountValue = React.useMemo(
-    () => product.discount?.replace(/[^0-9]/g, '') ||
-      (product.oldPrice && product.oldPrice > product.price
-        ? String(Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100))
-        : ''),
-    [product.discount, product.oldPrice, product.price]
-  );
-  const hasHighlightedPrice = Boolean(discountValue || product.oldPrice || product.isPriceDropped);
-  const badges = React.useMemo(() => [
+  const [failedImageIndexes, setFailedImageIndexes] = useState<number[]>([]);
+  const productPath = getProductPath(product);
+  const productImageAlt = product.seoImageAlt || `${product.name} - ilen Design`;
+  const productCategoryLabel = product.categoryName || product.category;
+  const hasPriceDrop = Boolean(product.oldPrice && product.oldPrice > product.price);
+  const discountValue = React.useMemo(() => {
+    const explicitDiscount = product.discount?.replace(/[^0-9]/g, '');
+    if (explicitDiscount) return explicitDiscount;
+
+    if (product.oldPrice && product.oldPrice > product.price) {
+      return String(Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100));
+    }
+
+    return '';
+  }, [product.discount, product.oldPrice, product.price]);
+  const systemBadges = React.useMemo(() => ([
     discountValue && {
       key: 'discount',
       label: `%${discountValue} İndirim`,
@@ -115,8 +134,7 @@ const ProductCard = memo(function ProductCard({
     },
     product.isBestSeller && {
       key: 'bestSeller',
-      label: 'Çok Satan',
-      shortLabel: 'Popüler',
+      label: 'Popüler',
       icon: Award,
       settings: getProductSystemBadgeSettings(product, 'bestSeller'),
     },
@@ -127,19 +145,34 @@ const ProductCard = memo(function ProductCard({
       icon: Clock,
       settings: getProductSystemBadgeSettings(product, 'lowStock'),
     },
-  ].filter(Boolean) as ProductBadge[], [discountValue, product]);
+  ].filter(Boolean) as ProductCardSystemBadge[]), [discountValue, product]);
+  const customBadges = React.useMemo(
+    () => getVisibleCustomProductBadges(product.customBadges),
+    [product.customBadges]
+  );
+  const imageLeftSystemBadges = systemBadges.filter((badge) => isBadgeAt(badge.settings.cardPlacement, 'image-top-left'));
+  const imageRightSystemBadges = systemBadges.filter((badge) => isBadgeAt(badge.settings.cardPlacement, 'image-top-right'));
+  const mobileDiscountBadge = systemBadges.find((badge) => badge.key === 'discount');
+  const titleSystemBadges = systemBadges.filter((badge) => isBadgeAt(badge.settings.cardPlacement, 'info-under-title'));
+  const priceSystemBadges = systemBadges.filter((badge) => isBadgeAt(badge.settings.cardPlacement, 'info-above-price'));
+  const imageLeftCustomBadges = customBadges.filter((badge) => isBadgeAt(badge.cardPlacement, 'image-top-left'));
+  const imageRightCustomBadges = customBadges.filter((badge) => isBadgeAt(badge.cardPlacement, 'image-top-right'));
+  const titleCustomBadges = customBadges.filter((badge) => isBadgeAt(badge.cardPlacement, 'info-under-title'));
+  const priceCustomBadges = customBadges.filter((badge) => isBadgeAt(badge.cardPlacement, 'info-above-price'));
+  const shouldShowTitleBadges = titleSystemBadges.length > 0 || titleCustomBadges.length > 0;
+  const shouldShowPriceBadges = priceSystemBadges.length > 0 || priceCustomBadges.length > 0;
 
-  const cardImageLeftBadges = React.useMemo(() => badges.filter((badge) => badge.settings.cardPlacement === 'image-top-left'), [badges]);
-  const cardImageRightBadges = React.useMemo(() => badges.filter((badge) => badge.settings.cardPlacement === 'image-top-right'), [badges]);
-  const cardUnderTitleBadges = React.useMemo(() => badges.filter((badge) => badge.settings.cardPlacement === 'info-under-title'), [badges]);
-  const cardAbovePriceBadges = React.useMemo(() => badges.filter((badge) => badge.settings.cardPlacement === 'info-above-price'), [badges]);
-  const customBadges = React.useMemo(() => getVisibleCustomProductBadges(product.customBadges), [product.customBadges]);
-  const customCardImageLeftBadges = React.useMemo(() => customBadges.filter((badge) => badge.cardPlacement === 'image-top-left'), [customBadges]);
-  const customCardImageRightBadges = React.useMemo(() => customBadges.filter((badge) => badge.cardPlacement === 'image-top-right'), [customBadges]);
-  const customCardUnderTitleBadges = React.useMemo(() => customBadges.filter((badge) => badge.cardPlacement === 'info-under-title'), [customBadges]);
-  const customCardAbovePriceBadges = React.useMemo(() => customBadges.filter((badge) => badge.cardPlacement === 'info-above-price'), [customBadges]);
-  const productPath = getProductPath(product);
-  const productImageAlt = product.seoImageAlt || `${product.name} - ilen Design`;
+  const handleAddToCart = (event: React.MouseEvent<HTMLButtonElement>) => {
+    event.preventDefault();
+    event.stopPropagation();
+    addToCart(product);
+  };
+
+  const handleToggleFavorite = (event: React.MouseEvent<HTMLButtonElement>) => {
+    event.preventDefault();
+    event.stopPropagation();
+    toggleFavorite?.(product.id);
+  };
 
   const updateActiveGalleryIndex = (nextIndex: number) => {
     if (activeIndexRef.current === nextIndex) return;
@@ -211,6 +244,44 @@ const ProductCard = memo(function ProductCard({
     scheduleActiveGalleryIndex(getGalleryIndexFromPointer(event.clientX, event.currentTarget));
   };
 
+  const markImageAsFailed = React.useCallback((galleryIndex: number) => {
+    setFailedImageIndexes((prev) => (
+      prev.includes(galleryIndex) ? prev : [...prev, galleryIndex].sort((a, b) => a - b)
+    ));
+  }, []);
+
+  const setKeyboardGalleryIndex = (nextIndex: number) => {
+    if (gallery.length <= 1) return;
+    setShouldLoadImages(true);
+    pendingActiveIndexRef.current = nextIndex;
+    rememberHoverImageIndex(nextIndex);
+    updateActiveGalleryIndex(nextIndex);
+  };
+
+  const handleGalleryKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (gallery.length <= 1) return;
+
+    if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      setKeyboardGalleryIndex((activeIndexRef.current + 1) % gallery.length);
+    } else if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      setKeyboardGalleryIndex((activeIndexRef.current - 1 + gallery.length) % gallery.length);
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      setKeyboardGalleryIndex(0);
+    } else if (event.key === 'End') {
+      event.preventDefault();
+      setKeyboardGalleryIndex(gallery.length - 1);
+    }
+  };
+
+  const handleGalleryBlur = (event: React.FocusEvent<HTMLDivElement>) => {
+    const nextTarget = event.relatedTarget;
+    if (nextTarget instanceof Node && event.currentTarget.contains(nextTarget)) return;
+    resetGalleryPointerPreview();
+  };
+
   const resetGalleryPointerPreview = () => {
     if (activeIndexFrameRef.current !== null) {
       window.cancelAnimationFrame(activeIndexFrameRef.current);
@@ -225,8 +296,53 @@ const ProductCard = memo(function ProductCard({
     ? [0, ...hoverImageIndexes.filter((index) => index > 0 && index < gallery.length)]
     : [];
 
+  const renderSystemBadge = (
+    badge: ProductCardSystemBadge,
+    options: { compact?: boolean; floating?: boolean; hideDiscountLabel?: boolean } = {}
+  ) => {
+    const BadgeIcon = badge.icon;
+    const badgeText = getProductSystemBadgeText(badge.settings, badge.label, badge.shortLabel, options.compact);
+
+    if (badge.key === 'discount') {
+      return (
+        <span
+          key={badge.key}
+          className="inline-flex h-[26px] max-w-full shrink-0 items-center justify-center gap-0.5 overflow-hidden whitespace-nowrap rounded-full border border-white/80 bg-white/95 px-2 leading-none shadow-md shadow-stone-950/12 md:h-7 md:gap-1 md:px-2.5"
+          title={getProductSystemBadgeText(badge.settings, badge.label, badge.shortLabel)}
+        >
+          <span className="min-w-0 truncate text-[11px] font-semibold text-[#D4AF37] md:text-[12px]">{badgeText}</span>
+          {!options.hideDiscountLabel && (
+            <span className="text-[8.5px] font-medium text-[#0A261D] md:text-[9px]">İndirim</span>
+          )}
+        </span>
+      );
+    }
+
+    return (
+      <span
+        key={badge.key}
+        className="inline-flex max-w-full shrink-0 items-center gap-1.5 whitespace-nowrap border leading-none"
+        style={getProductSystemBadgeStyle(badge.key, badge.settings, options)}
+        title={getProductSystemBadgeText(badge.settings, badge.label, badge.shortLabel)}
+      >
+        {badge.settings.showDot && (
+          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-70" aria-hidden="true" />
+        )}
+        {(badge.key === 'bestSeller' || badge.settings.showIcon !== false) && (
+          <BadgeIcon
+            className={`h-3.5 w-3.5 shrink-0 ${badge.key === 'newArrival' ? 'text-[#D4AF37]' : ''}`}
+            aria-hidden="true"
+          />
+        )}
+        <span className="min-w-0 truncate">
+          {badgeText}
+        </span>
+      </span>
+    );
+  };
+
   const renderCustomBadge = (
-    badge: NonNullable<Product['customBadges']>[number],
+    badge: ProductCustomBadge,
     options: { compact?: boolean; floating?: boolean } = {}
   ) => (
     <span
@@ -236,39 +352,13 @@ const ProductCard = memo(function ProductCard({
       title={badge.label}
     >
       {badge.showDot && (
-        <span
-          className="h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-70"
-          aria-hidden="true"
-        />
+        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-70" aria-hidden="true" />
       )}
       <span className="min-w-0 truncate">
         {getCustomProductBadgeText(badge, options.compact)}
       </span>
     </span>
   );
-
-  const renderSystemBadge = (
-    badge: ProductBadge,
-    options: { compact?: boolean; floating?: boolean } = {}
-  ) => {
-    const BadgeIcon = badge.icon;
-    return (
-      <span
-        key={badge.key}
-        className="inline-flex max-w-full shrink-0 items-center gap-1 whitespace-nowrap border leading-none"
-        style={getProductSystemBadgeStyle(badge.key, badge.settings, options)}
-        title={getProductSystemBadgeText(badge.settings, badge.label, badge.shortLabel)}
-      >
-        {badge.settings.showDot && (
-          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-70" aria-hidden="true" />
-        )}
-        {badge.settings.showIcon !== false && <BadgeIcon className="h-3 w-3 shrink-0" />}
-        <span className="min-w-0 truncate">
-          {getProductSystemBadgeText(badge.settings, badge.label, badge.shortLabel, options.compact)}
-        </span>
-      </span>
-    );
-  };
 
   useEffect(() => {
     if (!deferImages) {
@@ -283,6 +373,10 @@ const ProductCard = memo(function ProductCard({
     return observeDeferredProductImage(el, () => setShouldLoadImages(true));
   }, [deferImages, shouldLoadImages]);
 
+  useEffect(() => {
+    setFailedImageIndexes([]);
+  }, [product.id]);
+
   useEffect(() => () => {
     if (activeIndexFrameRef.current !== null) {
       window.cancelAnimationFrame(activeIndexFrameRef.current);
@@ -290,143 +384,144 @@ const ProductCard = memo(function ProductCard({
   }, []);
 
   return (
-    <div className="group cursor-pointer bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-2xl hover:shadow-stone-900/10 hover:-translate-y-1 transition-all duration-300 border border-stone-100 flex flex-col h-full">
+    <article className="group flex h-full flex-col overflow-hidden rounded-[10px] border border-stone-100 bg-white shadow-[0_8px_20px_rgba(28,25,23,0.07)] transition-all duration-300 [contain:layout_paint_style] [content-visibility:auto] [contain-intrinsic-size:330px_480px] hover:border-[#D4AF37]/50 focus-within:border-[#D4AF37]/70 md:rounded-lg md:border-stone-200 md:shadow-[0_10px_28px_rgba(28,25,23,0.06)] md:[contain-intrinsic-size:360px_540px] md:hover:-translate-y-0.5 md:hover:border-[#D4AF37]/60 md:hover:shadow-[0_18px_42px_rgba(28,25,23,0.12)]">
       <div
         ref={cardRef}
         onPointerEnter={handleGalleryPointerEnter}
         onPointerMove={handleGalleryPointerMove}
         onPointerLeave={resetGalleryPointerPreview}
-        className="relative overflow-hidden bg-stone-100 aspect-[5/4]"
+        onKeyDown={handleGalleryKeyDown}
+        onBlur={handleGalleryBlur}
+        className="relative aspect-square overflow-hidden bg-[#f4f1eb] md:aspect-[4/5]"
       >
-        <Link to={productPath} className="relative block w-full h-full">
+        <Link
+          to={productPath}
+          className="relative block h-full w-full"
+          aria-label={gallery.length > 1 ? `${product.name} ürün detayına git. Galeri görselleri için sağ ve sol ok tuşlarını kullanın.` : product.name}
+        >
           {shouldLoadImages ? (
-            renderedGalleryIndexes.map((galleryIndex) => (
+            <>
+              {failedImageIndexes.includes(activeIndex) && (
+                <div className="absolute inset-0 z-10 flex items-center justify-center bg-[#f4f1eb] px-4 text-center text-xs font-semibold text-stone-400">
+                  Görsel yüklenemedi
+                </div>
+              )}
+              {renderedGalleryIndexes.map((galleryIndex) => (
               <img
                 key={`${galleryIndex}:${gallery[galleryIndex]}`}
                 {...getResponsiveImageProps(
                   gallery[galleryIndex],
                   'product',
-                  `absolute inset-0 w-full h-full object-cover transition-all duration-300 ease-out group-hover:scale-[1.035] ${galleryIndex === activeIndex ? 'opacity-100 z-10' : 'opacity-0 z-0'}`,
+                  `absolute inset-0 h-full w-full object-cover transition-all duration-500 ease-out group-hover:scale-[1.035] ${galleryIndex === activeIndex ? 'opacity-100 z-10' : 'opacity-0 z-0'}`,
                   undefined,
                   galleryIndex === 0 ? product.imageVariants : undefined
                 )}
                 alt={galleryIndex === 0 ? productImageAlt : `${product.name} - ${galleryIndex + 1}`}
                 width={500}
-                height={500}
+                height={625}
                 referrerPolicy="no-referrer"
                 loading={deferImages || galleryIndex > 0 ? 'lazy' : 'eager'}
                 fetchPriority={deferImages || galleryIndex > 0 ? 'auto' : prioritizeImage ? 'high' : 'auto'}
                 decoding="async"
+                onError={(event) => {
+                  event.currentTarget.style.visibility = 'hidden';
+                  markImageAsFailed(galleryIndex);
+                }}
               />
-            ))
+              ))}
+            </>
           ) : (
             <div className="absolute inset-0 bg-stone-100" aria-hidden="true" />
           )}
         </Link>
 
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-20 bg-gradient-to-t from-black/30 via-black/5 to-transparent opacity-70 transition-opacity duration-300 group-hover:opacity-90" />
+        <div className="pointer-events-none absolute inset-0 z-20 bg-gradient-to-t from-stone-950/18 via-transparent to-stone-950/6 opacity-90 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100 md:from-stone-950/30 md:to-stone-950/8" aria-hidden="true" />
 
-        <button
-          type="button"
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            if (toggleFavorite) {
-              toggleFavorite(product.id);
-            }
-          }}
-          aria-label={isFavorite ? 'Favorilerden çıkar' : 'Favorilere ekle'}
-          className="absolute top-2 right-2 md:top-3 md:right-3 z-30 p-1.5 md:p-2 rounded-full bg-white/90 backdrop-blur-md shadow-lg hover:bg-white hover:scale-110 active:scale-95 transition-all duration-300 group/fav border border-white/70 opacity-100 md:opacity-0 md:group-hover:opacity-100 md:translate-y-2 md:group-hover:translate-y-0"
-        >
-          <Heart
-            className={`w-3 md:w-4 h-3 md:h-4 transition-all duration-300 ${
-              isFavorite ? 'fill-[#D4AF37] text-[#D4AF37]' : 'text-stone-400 group-hover/fav:text-[#D4AF37]'
-            }`}
-          />
-        </button>
-
-        {gallery.length > 1 && (
-          <div className="absolute bottom-2 md:bottom-3 left-0 right-0 flex justify-center gap-1 md:gap-1.5 z-20">
-            {gallery.map((_, i) => (
-              <div
-                key={i}
-                className={`h-1 md:h-1.5 rounded-full transition-all duration-300 ${
-                  i === activeIndex ? 'bg-[#D4AF37] w-2 md:w-3' : 'bg-white/60 w-1 md:w-1.5 backdrop-blur-md'
-                }`}
-              />
-            ))}
+        {mobileDiscountBadge && (
+          <div className="absolute left-1.5 top-1.5 z-30 md:hidden">
+            {renderSystemBadge(mobileDiscountBadge, { compact: true, floating: true, hideDiscountLabel: true })}
           </div>
         )}
 
-        {(cardImageLeftBadges.length > 0 || customCardImageLeftBadges.length > 0) && (
-          <div className="absolute top-2 left-2 md:top-3 md:left-3 z-20 flex max-w-[calc(100%-3.25rem)] flex-col items-start gap-1.5">
-            {cardImageLeftBadges.map((badge) => renderSystemBadge(badge, { compact: true, floating: true }))}
-            {customCardImageLeftBadges.map((badge) => renderCustomBadge(badge, { compact: true, floating: true }))}
+        {(imageLeftSystemBadges.length > 0 || imageLeftCustomBadges.length > 0) && (
+          <div className="absolute left-1.5 top-1.5 z-30 hidden max-w-[calc(100%-4.75rem)] flex-col items-start gap-1 md:left-2 md:top-3 md:flex md:gap-1.5" aria-label="Ürün rozetleri">
+            {imageLeftSystemBadges.slice(0, 2).map((badge) => renderSystemBadge(badge, { compact: true, floating: true }))}
+            {imageLeftCustomBadges.slice(0, 2).map((badge) => renderCustomBadge(badge, { compact: true, floating: true }))}
           </div>
         )}
 
-        {(cardImageRightBadges.length > 0 || customCardImageRightBadges.length > 0) && (
-          <div className="absolute right-2 top-12 z-20 flex max-w-[calc(100%-3.25rem)] flex-col items-end gap-1.5 md:right-3 md:top-14">
-            {cardImageRightBadges.map((badge) => renderSystemBadge(badge, { compact: true, floating: true }))}
-            {customCardImageRightBadges.map((badge) => renderCustomBadge(badge, { compact: true, floating: true }))}
+        <div className="absolute right-1.5 top-1.5 z-30 flex max-w-[calc(100%-4.75rem)] flex-col items-end gap-1 md:right-3 md:top-3 md:gap-1.5">
+          {toggleFavorite && (
+            <button
+              type="button"
+              onClick={handleToggleFavorite}
+              aria-label={isFavorite ? `${product.name} favorilerden çıkar` : `${product.name} favorilere ekle`}
+              aria-pressed={isFavorite}
+              title={isFavorite ? 'Favorilerden Çıkar' : 'Favorilere Ekle'}
+              className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/85 bg-white/95 text-stone-950 shadow-lg shadow-stone-950/12 transition-all duration-200 hover:bg-white hover:text-[#D4AF37] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/90 md:h-9 md:w-9 md:translate-y-1 md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100 md:group-focus-within:translate-y-0 md:group-focus-within:opacity-100 ${isFavorite ? 'text-[#D4AF37]' : ''}`}
+            >
+              <Heart className={`h-[15px] w-[15px] transition-colors duration-200 md:h-[17px] md:w-[17px] ${isFavorite ? 'fill-[#D4AF37] text-[#D4AF37]' : 'fill-transparent text-current'}`} aria-hidden="true" />
+            </button>
+          )}
+          <div className="hidden flex-col items-end gap-1 md:flex md:gap-1.5">
+            {imageRightSystemBadges.slice(0, 2).map((badge) => renderSystemBadge(badge, { compact: true, floating: true }))}
+            {imageRightCustomBadges.slice(0, 2).map((badge) => renderCustomBadge(badge, { compact: true, floating: true }))}
           </div>
-        )}
+        </div>
+
       </div>
 
-      <div className="p-3 md:p-4 flex flex-1 flex-col gap-2.5 md:gap-3">
-        <Link to={productPath}>
-          <p className="mb-1 text-[9px] md:text-[10px] text-stone-500 uppercase tracking-[0.08em] font-semibold font-sans line-clamp-1">{product.categoryName || product.category}</p>
-          <h3 className="font-sans font-medium text-stone-950 text-[13px] md:text-[15px] leading-[1.32] tracking-normal group-hover:text-[#b89223] transition-colors line-clamp-2">
+      <div className="flex min-h-[96px] flex-1 flex-col px-2.5 pb-2 pt-1.5 md:min-h-[148px] md:px-4 md:pb-3 md:pt-2.5">
+        <Link to={productPath} className="block min-w-0">
+          <p className="mb-1 line-clamp-1 text-[8px] font-normal uppercase leading-none tracking-normal text-[#D4AF37] md:mb-2 md:text-[10px] md:font-medium">
+            {productCategoryLabel}
+          </p>
+          <h3 className="line-clamp-2 min-h-0 text-[14px] font-semibold leading-[1.25] tracking-normal text-stone-950 transition-colors duration-200 group-hover:text-[#0A261D] md:mb-1 md:line-clamp-1 md:min-h-[23px] md:text-[17px] md:leading-[1.34]">
             {product.name}
           </h3>
         </Link>
 
-        {(cardUnderTitleBadges.length > 0 || customCardUnderTitleBadges.length > 0) && (
-          <div className="-mx-0.5 flex min-h-6 gap-1.5 overflow-x-auto px-0.5 pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {cardUnderTitleBadges.map((badge) => renderSystemBadge(badge, { compact: true }))}
-            {customCardUnderTitleBadges.map((badge) => renderCustomBadge(badge, { compact: true }))}
+        {shouldShowTitleBadges && (
+            <div className="mt-1 hidden flex-wrap items-center gap-1 overflow-hidden md:mt-1 md:flex md:gap-1.5">
+            {titleSystemBadges.slice(0, 2).map((badge) => renderSystemBadge(badge, { compact: true }))}
+            {titleCustomBadges.slice(0, 2).map((badge) => renderCustomBadge(badge, { compact: true }))}
           </div>
         )}
 
-        <div className="mt-auto space-y-2.5">
-          {(cardAbovePriceBadges.length > 0 || customCardAbovePriceBadges.length > 0) && (
-            <div className="-mx-0.5 flex min-h-6 gap-1.5 overflow-x-auto px-0.5 pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              {cardAbovePriceBadges.map((badge) => renderSystemBadge(badge, { compact: true }))}
-              {customCardAbovePriceBadges.map((badge) => renderCustomBadge(badge, { compact: true }))}
+        <div className="mt-auto pt-1 md:pt-1.5">
+          {shouldShowPriceBadges && (
+            <div className="mb-1 hidden flex-wrap items-center gap-1 overflow-hidden md:mb-1 md:flex md:gap-1.5">
+              {priceSystemBadges.slice(0, 2).map((badge) => renderSystemBadge(badge, { compact: true }))}
+              {priceCustomBadges.slice(0, 2).map((badge) => renderCustomBadge(badge, { compact: true }))}
             </div>
           )}
 
-          <div className="flex min-h-9 items-end justify-between gap-2">
+          <div className="flex min-w-0 items-end justify-between gap-1.5 border-t border-stone-100 pt-1.5 md:gap-2 md:pt-2">
             <div className="min-w-0">
-              <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
-                <span className={`font-sans font-semibold tabular-nums text-[17px] md:text-[19px] tracking-normal ${hasHighlightedPrice ? 'text-emerald-900' : 'text-stone-950'}`}>
-                  {product.price.toLocaleString('tr-TR')}
-                </span>
-                <span className={`text-[10px] font-medium uppercase tracking-[0.03em] ${hasHighlightedPrice ? 'text-emerald-700' : 'text-stone-700'}`}>TL</span>
+              <div
+                className={`mb-0.5 min-h-[10px] whitespace-nowrap text-[10px] font-medium leading-none tabular-nums text-stone-400 line-through md:mb-1 md:min-h-[12px] md:text-[12px] ${hasPriceDrop ? '' : 'hidden md:block md:invisible'}`}
+                aria-hidden={!hasPriceDrop}
+              >
+                {hasPriceDrop ? product.oldPrice?.toLocaleString('tr-TR') : product.price.toLocaleString('tr-TR')} ₺
               </div>
-              {product.oldPrice && (
-                <span className="block text-[10px] md:text-xs text-stone-400 line-through font-normal tabular-nums">
-                  {product.oldPrice.toLocaleString('tr-TR')} TL
-                </span>
-              )}
+              <div className="whitespace-nowrap text-[16px] font-semibold leading-tight tabular-nums text-stone-950 md:text-[20px]">
+                {product.price.toLocaleString('tr-TR')} ₺
+              </div>
             </div>
-            {product.oldPrice && product.oldPrice > product.price && (
-              <span className="hidden sm:inline-flex shrink-0 rounded-full border border-emerald-100 bg-emerald-50 px-2 py-1 text-[10px] font-medium text-emerald-700">
-                Kazanç {Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100)}%
-              </span>
-            )}
-          </div>
 
-          <button
-            onClick={(e) => { e.preventDefault(); e.stopPropagation(); addToCart(product); }}
-            className="w-full h-9 md:h-10 bg-[#0A261D] border border-[#0A261D] text-[#D4AF37] hover:bg-[#123b2f] hover:border-[#123b2f] rounded-xl font-bold transition-all duration-300 text-[10px] md:text-[11px] uppercase tracking-[0.08em] flex items-center justify-center gap-1.5 group/btn shadow-sm hover:shadow-md active:scale-[0.98]"
-          >
-            <ShoppingBag className="w-3.5 md:w-4 h-3.5 md:h-4 transition-transform group-hover/btn:-translate-y-0.5" />
-            <span className="hidden md:inline">Sepete </span>Ekle
-          </button>
+            <button
+              type="button"
+              onClick={handleAddToCart}
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#0A261D] p-1 text-white shadow-sm shadow-stone-950/10 transition-colors duration-200 hover:bg-[#D4AF37] hover:text-[#0A261D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]/55 sm:h-9 sm:w-9 sm:p-1 md:h-10 md:w-10 md:p-1"
+              aria-label={`${product.name} sepete ekle`}
+              title="Sepete Ekle"
+            >
+              <ShoppingBag className="h-[20px] w-[20px] shrink-0 sm:h-[22px] sm:w-[22px] md:h-[24px] md:w-[24px]" aria-hidden="true" />
+            </button>
+          </div>
         </div>
       </div>
-    </div>
+    </article>
   );
 });
 

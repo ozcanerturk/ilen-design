@@ -2,10 +2,23 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
-import {defineConfig} from 'vite';
+import {defineConfig, loadEnv} from 'vite';
 
 const escapeHtmlAttribute = (value: string) =>
   value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+
+const IMAGE_UPLOADER_PRECONNECT_MARKER = '<!-- image-uploader-preconnect -->';
+
+const getImageUploaderPreconnectTag = (uploaderUrl: string | undefined) => {
+  if (!uploaderUrl) return '';
+
+  try {
+    const origin = new URL(uploaderUrl).origin;
+    return `<link rel="preconnect" href="${escapeHtmlAttribute(origin)}" crossorigin>`;
+  } catch {
+    return '';
+  }
+};
 
 const escapeInlineScriptString = (value: string) =>
   JSON.stringify(value).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
@@ -78,6 +91,8 @@ const getHeroImageSizes = (hero: any) => {
   return '(max-width: 768px) 100vw, (max-width: 1280px) 67vw, 1200px';
 };
 
+const isMobileOnlyHero = (hero: any) => hero?.showOnlyOnMobile === true || hero?.showOnlyOnMobile === 'true';
+
 const getHomepageHeroPreloadTag = () => {
   try {
     const snapshotJson = getHomepageSnapshotJson();
@@ -102,8 +117,16 @@ const getHomepageHeroPreloadTag = () => {
       return `<link rel="preload" as="image" href="${escapeHtmlAttribute(href)}"${srcSetAttr}${attrs} data-hero-preload="true">`;
     };
 
+    const firstMobileHero = heroBanners.find((hero: any) => isMobileOnlyHero(hero)) || heroBanners.find((hero: any) => !isMobileOnlyHero(hero));
+    const firstDesktopHero = heroBanners.find((hero: any) => !isMobileOnlyHero(hero));
+
+    if (!firstMobileHero || firstMobileHero === firstDesktopHero) {
+      return buildPreload(firstDesktopHero || firstMobileHero, ' fetchpriority="high"');
+    }
+
     return [
-      buildPreload(heroBanners[0], ' fetchpriority="high"'),
+      buildPreload(firstMobileHero, ' fetchpriority="high" media="(max-width: 767px)"'),
+      buildPreload(firstDesktopHero, ' fetchpriority="high" media="(min-width: 768px)"'),
     ].filter(Boolean).join('\n    ');
   } catch {
     return '';
@@ -116,7 +139,8 @@ const getHomepageHeroImageMarkup = (className: string, preferSmallestVariant = f
     if (!snapshotJson) return '';
 
     const snapshot = JSON.parse(snapshotJson);
-    const hero = Array.isArray(snapshot.heroBanners) ? snapshot.heroBanners[0] : null;
+    const heroBanners = Array.isArray(snapshot.heroBanners) ? snapshot.heroBanners : [];
+    const hero = heroBanners.find((item: any) => !isMobileOnlyHero(item)) || heroBanners[0];
     if (!hero?.imageUrl || hero.type === 'video' || hero.type === 'text') return '';
 
     const variants = Array.isArray(hero.imageVariants)
@@ -151,7 +175,8 @@ const getHomepageSecondaryHeroMarkup = () => {
     if (!snapshotJson) return '';
 
     const snapshot = JSON.parse(snapshotJson);
-    const hero = Array.isArray(snapshot.heroBanners) ? snapshot.heroBanners[1] : null;
+    const heroBanners = Array.isArray(snapshot.heroBanners) ? snapshot.heroBanners.filter((item: any) => !isMobileOnlyHero(item)) : [];
+    const hero = heroBanners[1] || null;
     if (!hero?.imageUrl || hero.type === 'video' || hero.type === 'text') return '';
 
     const srcSet = Array.isArray(hero.imageVariants)
@@ -231,11 +256,37 @@ const getHomepageSnapshotInlineJson = () => {
             }))
         : undefined,
     });
+    const compactPoster = (poster: any) => ({
+      id: poster?.id,
+      title: poster?.title,
+      subtitle: poster?.subtitle,
+      eyebrow: poster?.eyebrow,
+      dateLabel: poster?.dateLabel,
+      link: poster?.link,
+      imageUrl: poster?.imageUrl,
+      imageVariants: poster?.imageVariants,
+      secondImageUrl: poster?.secondImageUrl,
+      secondImageVariants: poster?.secondImageVariants,
+      logoText: poster?.logoText,
+      bgColor: poster?.bgColor,
+      textColor: poster?.textColor,
+      accentColor: poster?.accentColor,
+      layout: poster?.layout,
+      width: poster?.width,
+      titleSize: poster?.titleSize,
+      subtitleSize: poster?.subtitleSize,
+      eyebrowSize: poster?.eyebrowSize,
+      dateSize: poster?.dateSize,
+      logoSize: poster?.logoSize,
+      isActive: poster?.isActive !== false,
+      order: poster?.order,
+    });
     const compactSnapshot = {
       version: parsed.version,
       updatedAt: parsed.updatedAt,
       generatedAt: parsed.generatedAt,
       heroBanners: Array.isArray(parsed.heroBanners) ? parsed.heroBanners.slice(0, 4) : [],
+      promoPosters: Array.isArray(parsed.promoPosters) ? parsed.promoPosters.slice(0, 6).map(compactPoster) : [],
       stories: Array.isArray(parsed.stories) ? parsed.stories.slice(0, 8).map(compactStory) : [],
       homeProducts: {
         deals: Array.isArray(parsed.homeProducts?.deals) ? parsed.homeProducts.deals.slice(0, 8).map(compactProduct) : [],
@@ -250,7 +301,10 @@ const getHomepageSnapshotInlineJson = () => {
   }
 };
 
-export default defineConfig(() => {
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), '');
+  const imageUploaderPreconnectTag = getImageUploaderPreconnectTag(env.VITE_IMAGE_UPLOADER_URL);
+
   return {
     plugins: [
       {
@@ -263,9 +317,11 @@ export default defineConfig(() => {
           const secondaryHeroMarkup = writeHomepageOnlyMarkup(getHomepageSecondaryHeroMarkup());
           const initialStoryMarkup = writeHomepageOnlyMarkup(getHomepageInitialStoryMarkup());
           const inlineSnapshot = getHomepageSnapshotInlineJson();
-          const withPreload = preloadTag
-            ? html.replace('<link rel="preconnect" href="https://image-uploader.ilendesignn.workers.dev" crossorigin>', `<link rel="preconnect" href="https://image-uploader.ilendesignn.workers.dev" crossorigin>\n    ${writeHomepageOnlyMarkup(preloadTag)}`)
-            : html;
+          const headResourceHints = [
+            imageUploaderPreconnectTag,
+            preloadTag ? writeHomepageOnlyMarkup(preloadTag) : '',
+          ].filter(Boolean).join('\n    ');
+          const withPreload = html.replace(IMAGE_UPLOADER_PRECONNECT_MARKER, headResourceHints);
           const withInitialHero = initialHeroMarkup
             ? withPreload.replace('<div class="initial-shell__hero"></div>', `<div class="initial-shell__hero">${initialHeroMarkup}</div>`)
             : withPreload;
@@ -293,7 +349,7 @@ export default defineConfig(() => {
                   },
                 ],
               }
-            : withHeroPrimer;
+            : withInitialStory;
         },
       },
       react(),

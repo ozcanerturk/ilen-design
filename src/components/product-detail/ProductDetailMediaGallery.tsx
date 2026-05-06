@@ -104,7 +104,7 @@ export default function ProductDetailMediaGallery({
             <button
               key={`${media.type}-${media.url}-${index}`}
               onClick={() => onSelect(index)}
-              className={`relative w-20 h-20 rounded-xl overflow-hidden flex-shrink-0 border-2 transition-all ${currentImageIndex === index ? 'border-[#0a261d] opacity-100' : 'border-transparent opacity-60 hover:opacity-100'}`}
+              className={`relative w-20 h-20 rounded-xl overflow-hidden flex-shrink-0 border-2 transition-all ${currentImageIndex === index ? 'border-[#0a261d]' : 'border-transparent hover:border-stone-300'}`}
             >
               {media.type === 'youtube' ? (
                 <div className="w-full h-full bg-stone-800 flex items-center justify-center relative">

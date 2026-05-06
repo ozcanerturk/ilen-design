@@ -1,8 +1,12 @@
 import React, { useState, useEffect } from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { HeroBanner } from '../admin/AdminHeroBanners';
 import HeroBannerItem from './HeroBannerItem';
 import {
+  DEFAULT_HOMEPAGE_HERO_SLIDER_SETTINGS,
   fetchPublicHomepageSnapshot,
+  type HomepageHeroLayout,
+  type HomepageHeroSliderSettings,
   preloadHomepageHeroImages,
   readCachedHomepageSnapshot,
 } from '../../services/homepageSnapshot';
@@ -11,24 +15,77 @@ interface HeroBannersSectionProps {
   hasStories?: boolean;
 }
 
-const heroBannerSignature = (banners: HeroBanner[] | undefined) =>
-  (banners || []).map((banner) => `${banner.id}:${banner.imageUrl || ''}:${banner.title || ''}:${banner.order || 0}`).join('|');
+type HeroBannerComparisonFields = HeroBanner & {
+  titleAlign?: unknown;
+  subtitleAlign?: unknown;
+  buttonAlignH?: unknown;
+  gapBadgeTitle?: unknown;
+  gapTitleSubtitle?: unknown;
+  gapSubtitleButton?: unknown;
+};
+
+const isMobileOnlyBanner = (banner: HeroBanner) => {
+  const value = (banner as { showOnlyOnMobile?: unknown }).showOnlyOnMobile;
+  return value === true || value === 'true';
+};
+
+const areHeroBannersEqual = (current: HeroBanner[], next: HeroBanner[]) =>
+  current.length === next.length &&
+  current.every((banner, index) => {
+    const nextBanner = next[index];
+    if (!nextBanner) return false;
+
+    const bannerFields = banner as HeroBannerComparisonFields;
+    const nextBannerFields = nextBanner as HeroBannerComparisonFields;
+
+    return (
+      banner.id === nextBanner?.id &&
+      banner.imageUrl === nextBanner.imageUrl &&
+      banner.title === nextBanner.title &&
+      (banner.order || 0) === (nextBanner.order || 0) &&
+      isMobileOnlyBanner(banner) === isMobileOnlyBanner(nextBanner) &&
+      banner.textAlign === nextBanner.textAlign &&
+      banner.textPosition === nextBanner.textPosition &&
+      bannerFields.titleAlign === nextBannerFields.titleAlign &&
+      bannerFields.subtitleAlign === nextBannerFields.subtitleAlign &&
+      bannerFields.buttonAlignH === nextBannerFields.buttonAlignH &&
+      bannerFields.gapBadgeTitle === nextBannerFields.gapBadgeTitle &&
+      bannerFields.gapTitleSubtitle === nextBannerFields.gapTitleSubtitle &&
+      bannerFields.gapSubtitleButton === nextBannerFields.gapSubtitleButton
+    );
+  });
 
 const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = false }) => {
   const initialSnapshot = React.useMemo(() => readCachedHomepageSnapshot(), []);
   const initialHeroBannersRef = React.useRef<HeroBanner[]>(initialSnapshot?.heroBanners || []);
   const [heroBanners, setHeroBanners] = useState<HeroBanner[]>(() => initialSnapshot?.heroBanners || []);
+  const [heroLayout, setHeroLayout] = useState<HomepageHeroLayout>(() => initialSnapshot?.heroLayout || 'flex');
+  const [heroSliderSettings, setHeroSliderSettings] = useState<HomepageHeroSliderSettings>(() =>
+    initialSnapshot?.heroSliderSettings || DEFAULT_HOMEPAGE_HERO_SLIDER_SETTINGS
+  );
+  const [currentHeroIndex, setCurrentHeroIndex] = useState(0);
   const [isLoadingBanners, setIsLoadingBanners] = useState(() => (initialSnapshot?.heroBanners?.length || 0) === 0);
+  const [isMobileViewport, setIsMobileViewport] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(max-width: 767px)').matches : false
+  );
+  const heroSectionRef = React.useRef<HTMLElement | null>(null);
+  const [isHeroInViewport, setIsHeroInViewport] = useState(() => typeof window === 'undefined');
+  const [isPageVisible, setIsPageVisible] = useState(() =>
+    typeof document === 'undefined' || document.visibilityState === 'visible'
+  );
 
   useEffect(() => {
     preloadHomepageHeroImages({ version: 1, heroBanners: initialHeroBannersRef.current });
 
     let isMounted = true;
     const applySnapshotBanners = (snapshot: Awaited<ReturnType<typeof fetchPublicHomepageSnapshot>>) => {
-      if (!isMounted || !snapshot?.heroBanners?.length) return false;
+      if (!isMounted || !snapshot) return false;
+      setHeroLayout(snapshot.heroLayout || 'flex');
+      setHeroSliderSettings(snapshot.heroSliderSettings || DEFAULT_HOMEPAGE_HERO_SLIDER_SETTINGS);
+      if (!snapshot.heroBanners?.length) return false;
       const nextHeroBanners = snapshot.heroBanners;
       preloadHomepageHeroImages(snapshot);
-      setHeroBanners((prev) => heroBannerSignature(prev) === heroBannerSignature(nextHeroBanners) ? prev : nextHeroBanners);
+      setHeroBanners((prev) => areHeroBannersEqual(prev, nextHeroBanners) ? prev : nextHeroBanners);
       setIsLoadingBanners(false);
       return true;
     };
@@ -49,7 +106,77 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = fa
     };
   }, []);
 
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const mediaQuery = window.matchMedia('(max-width: 767px)');
+    const syncViewport = () => setIsMobileViewport(mediaQuery.matches);
+    syncViewport();
+    mediaQuery.addEventListener('change', syncViewport);
+
+    return () => {
+      mediaQuery.removeEventListener('change', syncViewport);
+    };
+  }, []);
+
+  useEffect(() => {
+    const section = heroSectionRef.current;
+    if (typeof window === 'undefined' || !section || !('IntersectionObserver' in window)) {
+      setIsHeroInViewport(true);
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsHeroInViewport(entry.isIntersecting || entry.intersectionRatio > 0),
+      { rootMargin: '220px 0px', threshold: 0.01 }
+    );
+    observer.observe(section);
+
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return undefined;
+
+    const handleVisibilityChange = () => {
+      setIsPageVisible(document.visibilityState === 'visible');
+    };
+
+    handleVisibilityChange();
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
+  }, []);
+
   const showSkeleton = isLoadingBanners && heroBanners.length === 0;
+  const mobileOnlyHeroBanners = React.useMemo(
+    () => heroBanners.filter(isMobileOnlyBanner),
+    [heroBanners]
+  );
+  const desktopHeroBanners = React.useMemo(
+    () => heroBanners.filter((banner) => !isMobileOnlyBanner(banner)),
+    [heroBanners]
+  );
+  const visibleHeroBanners = isMobileViewport ? mobileOnlyHeroBanners : desktopHeroBanners;
+  const shouldUseSlider = heroLayout === 'slider' && visibleHeroBanners.length > 1;
+  const activeHeroIndex = visibleHeroBanners.length > 0 ? Math.min(currentHeroIndex, visibleHeroBanners.length - 1) : 0;
+  const shouldAnimateHero = isHeroInViewport && isPageVisible;
+
+  useEffect(() => {
+    setCurrentHeroIndex(0);
+  }, [heroLayout, visibleHeroBanners.length, isMobileViewport]);
+
+  useEffect(() => {
+    if (!shouldUseSlider || !shouldAnimateHero) return;
+    const timer = window.setInterval(() => {
+      if (document.visibilityState !== 'visible') return;
+      setCurrentHeroIndex((idx) => (idx + 1) % visibleHeroBanners.length);
+    }, heroSliderSettings.autoplayMs);
+
+    return () => window.clearInterval(timer);
+  }, [heroSliderSettings.autoplayMs, shouldAnimateHero, shouldUseSlider, visibleHeroBanners.length]);
+
+  if (!showSkeleton && visibleHeroBanners.length === 0) return null;
 
   const getBannerShellClass = (banner: Partial<HeroBanner>, idx: number) => {
     const isFirst = idx === 0;
@@ -70,8 +197,9 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = fa
 
   return (
     <header
-      className="pb-4 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full overflow-hidden"
-      style={{ paddingTop: hasStories ? 16 : 'calc(var(--app-header-height, 112px) + 12px)' }}
+      ref={heroSectionRef}
+      className="pb-4 px-4 sm:px-6 lg:px-8 xl:px-0 max-w-7xl mx-auto w-full overflow-hidden"
+      style={{ paddingTop: hasStories ? 8 : 'calc(var(--app-header-height, 112px) + 12px)' }}
     >
       <div className="flex flex-wrap gap-3">
         {showSkeleton ? (
@@ -80,8 +208,69 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = fa
               <div key={`skeleton-${banner.id || idx}`} className={`${getBannerShellClass(banner, idx)} bg-transparent animate-pulse rounded-2xl`}></div>
             );
           })
-        ) : heroBanners.map((banner, idx) => (
-          <HeroBannerItem key={banner.id} banner={banner} isFirst={idx === 0 && heroBanners.length > 1} idx={idx} />
+        ) : shouldUseSlider ? (
+          <div className="relative w-full overflow-hidden">
+            <div
+              className="flex transition-transform duration-500 ease-out"
+              style={{ transform: `translateX(-${activeHeroIndex * 100}%)` }}
+            >
+              {visibleHeroBanners.map((banner, idx) => (
+                <div key={banner.id} className="w-full shrink-0">
+                  <HeroBannerItem
+                    banner={{ ...banner, width: 'full' }}
+                    isFirst
+                    idx={0}
+                    isSliderActive={idx === activeHeroIndex && shouldAnimateHero}
+                    sliderAnimationKey={`${banner.id}-${activeHeroIndex}`}
+                    showSliderArrows={heroSliderSettings.showArrows}
+                    showSliderDots={heroSliderSettings.showDots}
+                    shouldAnimateMedia={shouldAnimateHero}
+                  />
+                </div>
+              ))}
+            </div>
+            {heroSliderSettings.showArrows && (
+              <>
+            <button
+              type="button"
+              aria-label="Önceki hero"
+              onClick={() => setCurrentHeroIndex((idx) => (idx - 1 + visibleHeroBanners.length) % visibleHeroBanners.length)}
+              className="absolute left-4 top-1/2 z-20 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-stone-200 bg-white text-stone-700 shadow-md transition-colors hover:border-[#0a261d] hover:bg-[#0a261d] hover:text-[#D4AF37]"
+            >
+              <ChevronLeft className="h-6 w-6" />
+            </button>
+            <button
+              type="button"
+              aria-label="Sonraki hero"
+              onClick={() => setCurrentHeroIndex((idx) => (idx + 1) % visibleHeroBanners.length)}
+              className="absolute right-4 top-1/2 z-20 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-stone-200 bg-white text-stone-700 shadow-md transition-colors hover:border-[#0a261d] hover:bg-[#0a261d] hover:text-[#D4AF37]"
+            >
+              <ChevronRight className="h-6 w-6" />
+            </button>
+              </>
+            )}
+            {heroSliderSettings.showDots && (
+            <div className="absolute bottom-5 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2">
+              {visibleHeroBanners.map((banner, idx) => (
+                <button
+                  key={`dot-${banner.id}`}
+                  type="button"
+                  aria-label={`${idx + 1}. hero`}
+                  onClick={() => setCurrentHeroIndex(idx)}
+                  className={`h-1.5 rounded-full transition-all ${idx === activeHeroIndex ? 'w-9 bg-white' : 'w-2 bg-white/50 hover:bg-white/75'}`}
+                />
+              ))}
+            </div>
+            )}
+          </div>
+        ) : visibleHeroBanners.map((banner, idx) => (
+          <HeroBannerItem
+            key={banner.id}
+            banner={banner}
+            isFirst={idx === 0 && visibleHeroBanners.length > 1}
+            idx={idx}
+            shouldAnimateMedia={shouldAnimateHero}
+          />
         ))}
       </div>
     </header>

@@ -1,34 +1,19 @@
 import React, { useState, useEffect } from 'react';
-import { Quote, Star } from 'lucide-react';
-import { collection, getDocs } from 'firebase/firestore/lite';
-import { dbLite } from '../../services/firebaseDbLite';
-import { ensureAppCheck } from '../../services/firebaseAppCheck';
+import { ArrowRight, Quote, Star } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { fetchPublicTestimonials, type PublicTestimonial } from '../../services/publicContentQueries';
 import { useResponsiveLimit } from '../../utils/useResponsiveLimit';
 
-type Testimonial = {
-  id: string;
-  name: string;
-  role: string;
-  comment: string;
-  rating: number;
-  order: number;
-};
-
 const TestimonialsSection: React.FC = () => {
-  const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
-  const [showAllTestimonials, setShowAllTestimonials] = useState(false);
+  const [testimonials, setTestimonials] = useState<PublicTestimonial[]>([]);
   const visibleLimit = useResponsiveLimit(2, 6);
 
   useEffect(() => {
     let isMounted = true;
-    ensureAppCheck().then(() => getDocs(collection(dbLite, 'testimonials')))
-      .then((snapshot) => {
-        if (!isMounted) return;
-        const items: Testimonial[] = [];
-        snapshot.forEach((docSnap) => {
-          items.push({ id: docSnap.id, ...docSnap.data() } as Testimonial);
-        });
-        setTestimonials(items.sort((a, b) => (a.order || 0) - (b.order || 0)));
+
+    fetchPublicTestimonials()
+      .then((items) => {
+        if (isMounted) setTestimonials(items);
       })
       .catch((err) => {
         console.error('Yorumlar yuklenirken hata:', err);
@@ -43,7 +28,7 @@ const TestimonialsSection: React.FC = () => {
 
   return (
     <section className="py-6 md:py-8 bg-[#ffffff] overflow-hidden transition-colors duration-300">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-0">
         <div className="text-center mb-5 md:mb-7">
           <span
             className="text-[#c09d2f] font-sans font-medium uppercase tracking-[0.3em] text-[10px] md:text-xs mb-2 block"
@@ -59,7 +44,7 @@ const TestimonialsSection: React.FC = () => {
         </div>
 
         <div className="flex flex-wrap justify-center gap-4 md:gap-8">
-          {(showAllTestimonials ? testimonials : testimonials.slice(0, visibleLimit)).map((item) => (
+          {testimonials.slice(0, visibleLimit).map((item) => (
             <div
               key={item.id}
               className="w-full md:w-[calc(33.33%-2rem)] bg-white p-4 md:p-8 rounded-2xl md:rounded-3xl shadow-sm hover:shadow-xl transition-all duration-500 border border-stone-100 flex flex-col relative group"
@@ -88,12 +73,13 @@ const TestimonialsSection: React.FC = () => {
 
         {testimonials.length > visibleLimit && (
           <div className="mt-5 md:mt-7 text-center">
-            <button
-              onClick={() => setShowAllTestimonials(!showAllTestimonials)}
-              className="inline-flex items-center justify-center px-6 md:px-8 py-2 md:py-3 text-xs md:text-sm font-medium tracking-wider uppercase rounded-full text-[#0a261d] bg-white border border-[#0a261d] hover:bg-[#0a261d] hover:text-white transition-all duration-300 shadow-sm"
+            <Link
+              to="/musteri-yorumlari"
+              className="inline-flex items-center justify-center gap-2 rounded-full border border-[#0a261d] bg-[#0a261d] px-6 py-2 text-xs font-medium uppercase tracking-wider text-white shadow-sm transition-all duration-300 hover:border-[#D4AF37] hover:bg-[#D4AF37] hover:text-[#0a261d] md:px-8 md:py-3 md:text-sm"
             >
-              {showAllTestimonials ? 'Daha Az Göster' : 'Daha Fazla Göster'}
-            </button>
+              Daha Fazla Göster
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
           </div>
         )}
       </div>

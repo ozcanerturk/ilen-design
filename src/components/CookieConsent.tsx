@@ -6,69 +6,58 @@ export default function CookieConsent() {
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
-    // Check if user has already made a choice
     const consent = localStorage.getItem('cookie-consent');
     if (!consent) {
-      // Small delay for better UX
-      const timer = setTimeout(() => setIsVisible(true), 1500);
-      return () => clearTimeout(timer);
+      setIsVisible(true);
     }
   }, []);
 
   const handleAccept = () => {
     localStorage.setItem('cookie-consent', 'accepted');
     setIsVisible(false);
-    // You can initialize analytics here if needed
   };
 
   const handleDecline = () => {
     localStorage.setItem('cookie-consent', 'declined');
     setIsVisible(false);
-    // Disable non-essential cookies/analytics here
   };
 
   return (
     <>
       {isVisible && (
-        <div
-          className="fixed bottom-0 left-0 right-0 z-[100] p-4 pointer-events-none"
-        >
-          <div className="max-w-5xl mx-auto bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl border border-stone-200 p-6 pointer-events-auto flex flex-col md:flex-row items-center gap-6">
-            
-            <div className="flex-1">
-              <div className="flex items-center gap-2 mb-2">
-                <Info className="w-5 h-5 text-[#c09d2f]" />
-                <h3 className="font-bold text-stone-900">Çerez (Cookie) Kullanımı</h3>
+        <div className="fixed bottom-4 left-0 right-0 z-[100] px-3 pointer-events-none md:bottom-5">
+          <div className="mx-auto flex w-full max-w-4xl flex-col gap-4 rounded-2xl border border-stone-200 bg-white/95 p-4 shadow-2xl shadow-stone-950/10 backdrop-blur-md pointer-events-auto md:flex-row md:items-center md:gap-5 md:p-5">
+            <div className="flex flex-1 items-start gap-3">
+              <Info className="mt-0.5 h-5 w-5 shrink-0 text-[#c09d2f]" />
+              <div className="min-w-0">
+                <h3 className="text-sm font-bold leading-5 text-stone-900 md:text-base">Çerez (Cookie) Kullanımı</h3>
+                <p className="mt-1 text-xs leading-5 text-stone-600 md:text-sm">
+                  Sitemizin düzgün çalışması ve tercihlerinizi hatırlamak için çerezler kullanıyoruz. Detaylı bilgi için{' '}
+                  <Link to="/cerez-politikasi" className="font-medium text-[#c09d2f] hover:underline">
+                    Çerez Politikamızı
+                  </Link>
+                  {' '}inceleyebilirsiniz.
+                </p>
               </div>
-              <p className="text-sm text-stone-600 leading-relaxed">
-                Sizlere daha iyi bir alışveriş deneyimi sunabilmek, sitemizin düzgün çalışmasını sağlamak ve tercihlerinizi (sepet, favoriler) hatırlamak için çerezler ve benzeri teknolojiler kullanıyoruz. Detaylı bilgi için{' '}
-                <Link to="/cerez-politikasi" className="text-[#c09d2f] hover:underline font-medium">
-                  Çerez Politikamızı
-                </Link>
-                {' '}inceleyebilirsiniz.
-              </p>
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto shrink-0">
+            <div className="grid w-full grid-cols-2 gap-2 md:w-auto md:min-w-[260px] md:shrink-0">
               <button
                 onClick={handleDecline}
-                className="px-6 py-2.5 rounded-xl text-sm font-medium text-stone-600 bg-stone-100 hover:bg-stone-200 transition-colors w-full sm:w-auto text-center"
+                className="h-10 rounded-xl bg-stone-100 px-4 text-xs font-medium text-stone-600 transition-colors hover:bg-stone-200 md:text-sm"
               >
                 Sadece Zorunlular
               </button>
               <button
                 onClick={handleAccept}
-                className="px-6 py-2.5 rounded-xl text-sm font-bold text-white bg-[#0a261d] hover:bg-[#0f382a] transition-colors w-full sm:w-auto text-center shadow-lg"
+                className="h-10 rounded-xl bg-[#0a261d] px-4 text-xs font-bold text-white shadow-lg transition-colors hover:bg-[#0f382a] md:text-sm"
               >
                 Tümünü Kabul Et
               </button>
             </div>
 
-            {/* F-10 FIX: X butonu kaldırıldı.
-                KVKK/GDPR: Kullanıcı seçim yapmadan modal'ı kapatamaz.
-                Kapatma butonu geçersiz rıza sayılır. */}
+            {/* Kullanıcı seçim yapmadan banner kapanmaz; kapatma butonu bilinçli olarak yok. */}
           </div>
-
         </div>
       )}
     </>

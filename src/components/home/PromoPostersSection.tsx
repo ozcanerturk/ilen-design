@@ -1,0 +1,242 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  fetchPublicHomepageSnapshot,
+  readCachedHomepageSnapshot,
+  type PromoPoster,
+} from '../../services/homepageSnapshot';
+import { getResponsiveImageProps } from '../../utils/imageVariants';
+
+const posterSignature = (posters: PromoPoster[] | undefined) =>
+  (posters || []).map((poster) => `${poster.id}:${poster.title}:${poster.imageUrl || ''}:${poster.order || 0}:${poster.width || ''}:${poster.layout || ''}:${poster.posterHeight || ''}:${poster.borderRadius || ''}:${poster.textAlign || ''}:${poster.badgePosition || ''}:${poster.isActive !== false}`).join('|');
+
+const posterWidthClass = (width?: PromoPoster['width']) => {
+  if (width === '1/4') return 'md:w-[calc(25%-9px)]';
+  if (width === '1/3') return 'md:w-[calc(33.333333%-8px)]';
+  if (width === '1/2') return 'md:w-[calc(50%-6px)]';
+  if (width === '2/3') return 'md:w-[calc(66.666667%-4px)]';
+  if (width === 'full') return 'md:w-full';
+  return 'md:w-[calc(33.333333%-8px)]';
+};
+
+const posterImageSizes = (width?: PromoPoster['width']) => {
+  if (width === '1/4') return '(max-width: 767px) 44vw, (max-width: 1280px) 12vw, 160px';
+  if (width === '1/2') return '(max-width: 767px) 44vw, (max-width: 1280px) 24vw, 300px';
+  if (width === '2/3') return '(max-width: 767px) 44vw, (max-width: 1280px) 32vw, 410px';
+  if (width === 'full') return '(max-width: 767px) 44vw, (max-width: 1280px) 48vw, 620px';
+  return '(max-width: 767px) 44vw, (max-width: 1280px) 16vw, 210px';
+};
+
+const fontSizeStyle = (value?: string, fallback = 16): React.CSSProperties => {
+  const next = Number(value);
+  return { fontSize: `${Number.isFinite(next) ? next : fallback}px` };
+};
+
+const PosterImage = ({
+  url,
+  variants,
+  title,
+  sizes,
+  compact,
+}: {
+  url?: string;
+  variants?: PromoPoster['imageVariants'];
+  title?: string;
+  sizes: string;
+  compact?: boolean;
+}) => {
+  if (!url) {
+    return <div className={`${compact ? 'min-h-[104px]' : 'min-h-[118px]'} h-full rounded-lg border-2 border-dashed border-white/45 bg-white/10`} />;
+  }
+
+  return (
+    <img
+      {...getResponsiveImageProps(url, 'banner', `${compact ? 'min-h-[104px]' : 'min-h-[118px]'} h-full w-full rounded-lg border-[3px] border-white/85 object-cover shadow-sm`, undefined, variants, sizes)}
+      alt={title}
+      width={420}
+      height={300}
+    />
+  );
+};
+
+const PromoPosterCard = React.memo(({ poster }: { poster: PromoPoster }) => {
+  const layout = poster.layout || 'image-left';
+  const isCompact = poster.width === '1/4' || poster.width === '1/3' || !poster.width;
+  const isBackground = layout === 'background-cover';
+  const isProductCutout = layout === 'product-cutout';
+  const isCatalog = layout === 'catalog-center';
+  const isTypography = layout === 'typography';
+  const isTextOnly = layout === 'text-banner' || isTypography;
+  const isImageRight = layout === 'image-right';
+  const sizes = posterImageSizes(poster.width);
+  const minHeight = `${Number(poster.posterHeight) || (isCompact ? 152 : 168)}px`;
+  const radius = `${Number(poster.borderRadius) || 8}px`;
+  const textAlignClass = poster.textAlign === 'left'
+    ? 'items-start text-left'
+    : poster.textAlign === 'right'
+      ? 'items-end text-right'
+      : 'items-center text-center';
+  const imageWidthClass = layout === 'two-images-left'
+    ? isCompact ? 'w-[50%] grid-cols-2' : 'w-[48%] grid-cols-2'
+    : isCompact ? 'w-[42%]' : 'w-[48%]';
+  const dateSpacerWidthClass = layout === 'two-images-left'
+    ? isCompact ? 'w-[50%]' : 'w-[48%]'
+    : isCompact ? 'w-[42%]' : 'w-[48%]';
+  const badge = poster.dateLabel && poster.badgePosition !== 'hidden' ? (
+    <div
+      className={`${poster.badgePosition === 'text-top' ? isTypography ? 'mb-4 rounded-xl' : 'mb-3' : 'w-fit rounded-b-md rounded-t-none'} ${isTypography ? 'px-6 py-2' : 'px-4 py-1'} text-[11px] font-semibold leading-none shadow-sm`}
+      style={{ backgroundColor: poster.accentColor || '#0b6b2e', color: poster.textColor || '#ffffff', ...fontSizeStyle(poster.dateSize, isTypography ? 18 : 11) }}
+    >
+      {poster.dateLabel}
+    </div>
+  ) : null;
+  const textBlock = (
+    <div className={`relative z-20 flex min-w-0 flex-1 self-stretch flex-col justify-center ${layout === 'logo-top' ? 'items-end pr-5 text-right' : textAlignClass}`}>
+      {poster.badgePosition === 'text-top' && badge}
+      {poster.eyebrow && <p className="mb-2 font-bold uppercase tracking-widest opacity-80" style={fontSizeStyle(poster.eyebrowSize, 11)}>{poster.eyebrow}</p>}
+      {poster.title && <h2 className={`${isTypography ? 'max-w-[420px] uppercase tracking-wide' : 'max-w-[260px]'} font-black leading-tight`} style={fontSizeStyle(poster.titleSize, isTypography ? 44 : isCompact ? 20 : 24)}>{poster.title}</h2>}
+      {poster.subtitle && <p className="mt-2 max-w-[260px] font-medium leading-snug opacity-90" style={fontSizeStyle(poster.subtitleSize, isCompact ? 14 : 16)}>{poster.subtitle}</p>}
+    </div>
+  );
+  const cutoutPositionClass = poster.imageObjectPosition === 'center'
+    ? 'left-1/2 top-1/2 max-h-[92%] w-[52%] -translate-x-1/2 -translate-y-1/2'
+    : poster.imageObjectPosition === 'right'
+      ? 'right-4 top-1/2 max-h-[88%] w-[48%] -translate-y-1/2'
+      : 'bottom-[-6%] right-4 max-h-[102%] w-[50%]';
+  const content = (
+    <article
+      className={`relative flex overflow-hidden shadow-sm transition-transform duration-200 hover:-translate-y-0.5 ${isCompact ? 'p-2.5' : 'p-3'}`}
+      style={{
+        minHeight,
+        borderRadius: radius,
+        backgroundColor: poster.bgColor || '#159447',
+        color: poster.textColor || '#ffffff',
+      }}
+    >
+      {isBackground && poster.imageUrl && (
+        <>
+          <img
+            {...getResponsiveImageProps(poster.imageUrl, 'banner', 'absolute inset-0 h-full w-full object-cover', undefined, poster.imageVariants, '(max-width: 767px) 100vw, 760px')}
+            alt=""
+            style={{ objectPosition: poster.imageObjectPosition || 'center' }}
+          />
+          <div className="absolute inset-0 z-10 bg-black" style={{ opacity: Math.max(0, Math.min(90, Number(poster.overlayOpacity) || 0)) / 100 }} />
+        </>
+      )}
+      {layout === 'logo-top' && poster.logoText && (
+        <div className="absolute left-1/2 top-4 z-10 -translate-x-1/2 rounded bg-white px-4 py-2 text-center font-black leading-none text-stone-900 shadow-sm"
+          style={fontSizeStyle(poster.logoSize, 20)}>
+          {poster.logoText}
+        </div>
+      )}
+      {isProductCutout && poster.imageUrl && (
+        <img
+          {...getResponsiveImageProps(poster.imageUrl, 'banner', `absolute z-10 object-contain drop-shadow-[0_22px_28px_rgba(0,0,0,0.32)] ${cutoutPositionClass}`, undefined, poster.imageVariants, sizes)}
+          alt=""
+          width={420}
+          height={300}
+          style={{ objectPosition: poster.imageObjectPosition || 'bottom' }}
+        />
+      )}
+      {badge && poster.badgePosition !== 'text-top' && (
+        <div className={`pointer-events-none absolute inset-x-0 top-0 z-10 flex ${layout === 'logo-top' ? 'justify-end pr-8' : ''}`}>
+          {poster.badgePosition !== 'top-right' && layout !== 'logo-top' && !isBackground && !isTextOnly && !isImageRight && !isProductCutout && !isCatalog && <div className={`shrink-0 ${dateSpacerWidthClass}`} />}
+          {poster.badgePosition !== 'top-right' && layout !== 'logo-top' && !isBackground && !isTextOnly && !isImageRight && !isProductCutout && !isCatalog && <div className="w-4 shrink-0" />}
+          <div className={`flex min-w-0 flex-1 ${poster.badgePosition === 'top-right' || layout === 'logo-top' ? 'justify-end pr-4' : 'justify-center'}`}>
+            {badge}
+          </div>
+        </div>
+      )}
+
+      <div className={`relative z-20 flex w-full items-center gap-4 ${layout === 'logo-top' ? 'justify-end pt-10' : ''} ${isImageRight ? 'flex-row-reverse' : ''} ${isBackground || isTextOnly || isProductCutout ? 'px-4' : ''}`}>
+        {isCatalog && (
+          <div className="grid w-full grid-cols-[1fr_minmax(120px,0.9fr)_1fr] items-center gap-3">
+            <PosterImage url={poster.imageUrl} variants={poster.imageVariants} title={poster.title} sizes={sizes} compact={isCompact} />
+            {textBlock}
+            <PosterImage url={poster.secondImageUrl} variants={poster.secondImageVariants} title={poster.title} sizes={sizes} compact={isCompact} />
+          </div>
+        )}
+        {!isCatalog && !isBackground && !isTextOnly && !isProductCutout && layout !== 'logo-top' && (
+          <div className={`grid shrink-0 gap-2 ${imageWidthClass}`}>
+            <PosterImage url={poster.imageUrl} variants={poster.imageVariants} title={poster.title} sizes={sizes} compact={isCompact} />
+            {layout === 'two-images-left' && (
+              <PosterImage url={poster.secondImageUrl} variants={poster.secondImageVariants} title={poster.title} sizes={sizes} compact={isCompact} />
+            )}
+          </div>
+        )}
+
+        {!isCatalog && textBlock}
+      </div>
+    </article>
+  );
+
+  if (!poster.link) return content;
+
+  return (
+    <Link to={poster.link} className="block focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:ring-offset-2">
+      {content}
+    </Link>
+  );
+});
+
+interface PromoPostersSectionProps {
+  hasStories?: boolean;
+  onPostersLoaded?: (hasPosters: boolean) => void;
+}
+
+const PromoPostersSection: React.FC<PromoPostersSectionProps> = ({ hasStories = false, onPostersLoaded }) => {
+  const initialSnapshot = React.useMemo(() => readCachedHomepageSnapshot(), []);
+  const [posters, setPosters] = useState<PromoPoster[]>(() => initialSnapshot?.promoPosters || []);
+  const onPostersLoadedRef = React.useRef(onPostersLoaded);
+
+  useEffect(() => {
+    onPostersLoadedRef.current = onPostersLoaded;
+  }, [onPostersLoaded]);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    fetchPublicHomepageSnapshot()
+      .then((snapshot) => {
+        if (!isMounted) return;
+        const nextPosters = snapshot?.promoPosters || [];
+        setPosters((prev) => posterSignature(prev) === posterSignature(nextPosters) ? prev : nextPosters);
+      })
+      .catch((err) => {
+        console.error('Posterler yuklenirken hata:', err);
+        if (isMounted) onPostersLoadedRef.current?.(false);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    onPostersLoadedRef.current?.(posters.some((poster) => poster.isActive !== false));
+  }, [posters]);
+
+  const activePosters = useMemo(
+    () => posters.filter((poster) => poster.isActive !== false).slice(0, 6),
+    [posters]
+  );
+
+  if (activePosters.length === 0) return null;
+
+  return (
+    <section
+      className="mx-auto w-full max-w-7xl px-4 pb-2 sm:px-6 lg:px-8 xl:px-0"
+      style={{ paddingTop: hasStories ? 16 : 'calc(var(--app-header-height, 112px) + 12px)' }}
+    >
+      <div className="flex flex-wrap gap-3">
+        {activePosters.map((poster) => (
+          <div key={poster.id} className={`w-full ${posterWidthClass(poster.width)}`}>
+            <PromoPosterCard poster={poster} />
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+};
+
+export default PromoPostersSection;

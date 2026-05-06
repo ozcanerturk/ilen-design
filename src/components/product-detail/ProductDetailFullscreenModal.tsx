@@ -91,7 +91,7 @@ export default function ProductDetailFullscreenModal({
               <button
                 key={`${media.type}-${media.url}-${index}`}
                 onClick={() => onSelect(index)}
-                className={`relative w-16 h-16 md:w-20 md:h-20 rounded-xl overflow-hidden flex-shrink-0 border-2 transition-all duration-300 ${currentImageIndex === index ? 'border-white opacity-100 scale-110 shadow-[0_0_20px_rgba(255,255,255,0.3)]' : 'border-white/10 opacity-50 hover:opacity-100 hover:scale-105 hover:border-white/30'}`}
+                className={`relative w-16 h-16 md:w-20 md:h-20 rounded-xl overflow-hidden flex-shrink-0 border-2 transition-all duration-300 ${currentImageIndex === index ? 'border-white scale-110 shadow-[0_0_20px_rgba(255,255,255,0.3)]' : 'border-white/10 hover:scale-105 hover:border-white/30'}`}
               >
                 {media.type === 'youtube' ? (
                   <div className="w-full h-full bg-stone-900 flex items-center justify-center relative">

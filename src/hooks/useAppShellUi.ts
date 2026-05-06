@@ -2,6 +2,7 @@ import React from 'react';
 import { runAfterCriticalPaint, runAfterPageSettled } from '../utils/runAfterCriticalPaint';
 
 const COOKIE_CONSENT_KEY = 'cookie-consent';
+const COOKIE_CONSENT_IDLE_DELAY_MS = 7000;
 
 const hasCookieConsentChoice = () => {
   try {
@@ -26,11 +27,31 @@ export const useAppShellUi = () => {
 
   React.useEffect(() => {
     if (hasCookieConsentChoice()) return;
-    return runAfterPageSettled(() => {
-      if (!hasCookieConsentChoice()) {
-        setShouldLoadCookieConsent(true);
-      }
+
+    let hasRequestedConsent = false;
+    const requestConsent = () => {
+      if (hasRequestedConsent || hasCookieConsentChoice()) return;
+      hasRequestedConsent = true;
+      setShouldLoadCookieConsent(true);
+    };
+
+    const cancelIdleFallback = runAfterPageSettled(requestConsent, COOKIE_CONSENT_IDLE_DELAY_MS);
+    const interactionEvents = ['pointerdown', 'keydown', 'touchstart', 'wheel'] as const;
+    const handleFirstInteraction = () => {
+      cancelIdleFallback();
+      requestConsent();
+    };
+
+    interactionEvents.forEach((eventName) => {
+      window.addEventListener(eventName, handleFirstInteraction, { passive: true, once: true });
     });
+
+    return () => {
+      cancelIdleFallback();
+      interactionEvents.forEach((eventName) => {
+        window.removeEventListener(eventName, handleFirstInteraction);
+      });
+    };
   }, []);
 
   React.useEffect(() => {
@@ -43,7 +64,10 @@ export const useAppShellUi = () => {
       if (ticking) return;
 
       window.requestAnimationFrame(() => {
-        const nextIsScrolled = window.scrollY > 50;
+        const scrollY = window.scrollY;
+        const nextIsScrolled = isScrolledRef.current
+          ? scrollY > 20
+          : scrollY > 80;
         if (isScrolledRef.current !== nextIsScrolled) {
           isScrolledRef.current = nextIsScrolled;
           setIsScrolled(nextIsScrolled);
@@ -62,18 +86,32 @@ export const useAppShellUi = () => {
     const header = headerRef.current;
     if (!header) return;
 
+    let frameId = 0;
+    let lastHeaderHeight = 0;
+
     const updateHeaderHeight = () => {
-      document.documentElement.style.setProperty('--app-header-height', `${Math.ceil(header.offsetHeight)}px`);
+      frameId = 0;
+      const nextHeaderHeight = Math.ceil(header.offsetHeight);
+      if (nextHeaderHeight === lastHeaderHeight) return;
+
+      lastHeaderHeight = nextHeaderHeight;
+      document.documentElement.style.setProperty('--app-header-height', `${nextHeaderHeight}px`);
+    };
+
+    const scheduleHeaderHeightUpdate = () => {
+      if (frameId) return;
+      frameId = window.requestAnimationFrame(updateHeaderHeight);
     };
 
     updateHeaderHeight();
-    const observer = new ResizeObserver(updateHeaderHeight);
+    const observer = new ResizeObserver(scheduleHeaderHeightUpdate);
     observer.observe(header);
-    window.addEventListener('resize', updateHeaderHeight);
+    window.addEventListener('resize', scheduleHeaderHeightUpdate);
 
     return () => {
+      if (frameId) window.cancelAnimationFrame(frameId);
       observer.disconnect();
-      window.removeEventListener('resize', updateHeaderHeight);
+      window.removeEventListener('resize', scheduleHeaderHeightUpdate);
     };
   }, []);
 

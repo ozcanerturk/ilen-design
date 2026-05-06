@@ -1,12 +1,12 @@
 import React, { useRef, useState, useCallback, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, ArrowRight, Sparkles } from 'lucide-react';
-import { Product } from '../types';
+import type { AddToCart, Product } from '../types';
 import ProductCard from './ProductCard';
 
 interface ProductCarouselProps {
   products: Product[];
-  addToCart: (product: Product) => void;
+  addToCart: AddToCart;
   favorites: string[];
   toggleFavorite: (id: string) => void;
   seeAllLink: string;
@@ -20,20 +20,33 @@ function smoothScrollBy(el: HTMLElement, amount: number, duration = 480) {
   const start = el.scrollLeft;
   const target = Math.max(0, Math.min(start + amount, el.scrollWidth - el.clientWidth));
   const diff = target - start;
-  if (diff === 0) return;
+  if (diff === 0) return () => undefined;
 
   let startTime: number | null = null;
+  let animationFrameId: number | null = null;
+  let isCancelled = false;
 
   const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
 
   const step = (timestamp: number) => {
+    if (isCancelled) return;
     if (!startTime) startTime = timestamp;
     const progress = Math.min((timestamp - startTime) / duration, 1);
     el.scrollLeft = start + diff * easeOutCubic(progress);
-    if (progress < 1) requestAnimationFrame(step);
+    if (progress < 1) {
+      animationFrameId = requestAnimationFrame(step);
+    }
   };
 
-  requestAnimationFrame(step);
+  animationFrameId = requestAnimationFrame(step);
+
+  return () => {
+    isCancelled = true;
+    if (animationFrameId !== null) {
+      window.cancelAnimationFrame(animationFrameId);
+      animationFrameId = null;
+    }
+  };
 }
 
 const ProductCarousel = React.memo(function ProductCarousel({
@@ -47,6 +60,7 @@ const ProductCarousel = React.memo(function ProductCarousel({
   keyPrefix,
 }: ProductCarouselProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
+  const cancelScrollAnimationRef = useRef<(() => void) | null>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
 
@@ -69,10 +83,32 @@ const ProductCarousel = React.memo(function ProductCarousel({
     return () => { el.removeEventListener('scroll', updateArrows); ro.disconnect(); };
   }, [updateArrows, products.length]);
 
+  const cancelScrollAnimation = useCallback(() => {
+    cancelScrollAnimationRef.current?.();
+    cancelScrollAnimationRef.current = null;
+  }, []);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+
+    el.addEventListener('pointerdown', cancelScrollAnimation, { passive: true });
+    el.addEventListener('touchstart', cancelScrollAnimation, { passive: true });
+    el.addEventListener('wheel', cancelScrollAnimation, { passive: true });
+
+    return () => {
+      el.removeEventListener('pointerdown', cancelScrollAnimation);
+      el.removeEventListener('touchstart', cancelScrollAnimation);
+      el.removeEventListener('wheel', cancelScrollAnimation);
+      cancelScrollAnimation();
+    };
+  }, [cancelScrollAnimation]);
+
   const handleScroll = (dir: 'left' | 'right') => {
     const el = scrollRef.current;
     if (!el) return;
-    smoothScrollBy(el, dir === 'right' ? SCROLL_AMOUNT : -SCROLL_AMOUNT);
+    cancelScrollAnimation();
+    cancelScrollAnimationRef.current = smoothScrollBy(el, dir === 'right' ? SCROLL_AMOUNT : -SCROLL_AMOUNT);
   };
 
   if (products.length === 0) {
@@ -82,7 +118,7 @@ const ProductCarousel = React.memo(function ProductCarousel({
   return (
     <div className="relative group/carousel">
       {/* Sol Ok Butonu - Sadece PC'de görünür, mobilde gizli */}
-      <div className={`absolute top-1/2 -left-4 md:-left-5 -translate-y-1/2 z-50 hidden md:block transition-opacity duration-300 ${!canScrollLeft ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
+      <div className={`absolute top-1/2 -left-4 md:-left-5 -translate-y-1/2 z-20 hidden md:block transition-opacity duration-300 ${!canScrollLeft ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
         <button
           onClick={() => handleScroll('left')}
           disabled={!canScrollLeft}
@@ -94,7 +130,7 @@ const ProductCarousel = React.memo(function ProductCarousel({
       </div>
 
       {/* Sağ Ok Butonu - Sadece PC'de görünür, mobilde gizli */}
-      <div className={`absolute top-1/2 -right-4 md:-right-5 -translate-y-1/2 z-50 hidden md:block transition-opacity duration-300 ${!canScrollRight ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
+      <div className={`absolute top-1/2 -right-4 md:-right-5 -translate-y-1/2 z-20 hidden md:block transition-opacity duration-300 ${!canScrollRight ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
         <button
           onClick={() => handleScroll('right')}
           disabled={!canScrollRight}
@@ -132,7 +168,7 @@ const ProductCarousel = React.memo(function ProductCarousel({
         >
           <Link
             to={seeAllLink}
-            className="relative flex flex-col items-center justify-center flex-1 rounded-2xl overflow-hidden group/see"
+            className="relative flex flex-col items-center justify-center flex-1 overflow-hidden rounded-[10px] md:rounded-lg group/see"
           >
             {/* Arka plan gradyanı */}
             <div className="absolute inset-0 bg-gradient-to-br from-[#0a261d] via-[#0e3328] to-[#1a4a36]" />

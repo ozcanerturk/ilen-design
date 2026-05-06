@@ -1,8 +1,9 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
-import { Heart, Menu, Search, ShoppingBag, Tag, X } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Heart, Menu, Search, ShoppingBag, X } from 'lucide-react';
 import type { Product } from '../../types';
 import { BrandLogo } from './BrandLogo';
+import { DealButton } from './DealButton';
 import { NavLinks } from './NavLinks';
 import type { NavbarTheme, TopBannerMessage } from './appHeaderTypes';
 
@@ -83,16 +84,208 @@ export function AppHeader({
   totalItems,
   onOpenCart,
 }: AppHeaderProps) {
+  const navigate = useNavigate();
+  const [activeSearchItemIndex, setActiveSearchItemIndex] = React.useState(-1);
   const isFooterNavbar = navbarTheme === 'footer';
   const isDarkNavbar = navbarTheme === 'dark';
   const isDarkNavbarSurface = isFooterNavbar || isDarkNavbar;
+  const navSurfaceClass = isDarkNavbarSurface
+    ? 'border-[#D4AF37]/20 shadow-black/20'
+    : 'border-stone-100 shadow-stone-900/[0.06]';
+  const navBackgroundClass = navbarTheme === 'footer'
+    ? (isScrolled ? 'bg-[#0a261d]/95 shadow-lg shadow-black/10' : 'bg-[#0a261d]')
+    : navbarTheme === 'dark'
+      ? (isScrolled ? 'bg-stone-950/95 shadow-lg shadow-black/10' : 'bg-stone-950')
+      : (isScrolled ? 'bg-white/95 shadow-lg shadow-stone-900/[0.08]' : 'bg-white');
+  const searchShellClass = isDarkNavbarSurface
+    ? 'border-white/10 bg-white/10 text-white focus-within:border-[#D4AF37]/55 focus-within:ring-[#D4AF37]/15'
+    : 'border-transparent bg-stone-100 text-stone-900 focus-within:border-[#D4AF37]/50 focus-within:bg-white focus-within:ring-[#D4AF37]/10';
+  const iconButtonClass = isDarkNavbarSurface
+    ? 'text-stone-200 hover:bg-white/10 hover:text-[#D4AF37]'
+    : 'text-stone-700 hover:bg-stone-100 hover:text-[#D4AF37]';
+  const counterBorderClass = isDarkNavbarSurface ? 'border-[#0a261d]' : 'border-white';
+
+  const openSearchIfNeeded = () => {
+    if (!isSearchOpen) onToggleSearch();
+  };
+
+  const clearSearch = () => {
+    onSearchQueryChange('');
+    setActiveSearchItemIndex(-1);
+  };
+
+  const searchOptionCount = hasSearchTerm ? visibleSearchProducts.length : searchSuggestions.length;
+
+  React.useEffect(() => {
+    setActiveSearchItemIndex(-1);
+  }, [hasSearchTerm, isSearchOpen, searchQuery]);
+
+  React.useEffect(() => {
+    setActiveSearchItemIndex((currentIndex) => {
+      if (searchOptionCount === 0) return -1;
+      return currentIndex >= searchOptionCount ? searchOptionCount - 1 : currentIndex;
+    });
+  }, [searchOptionCount]);
+
+  const handleSearchInputKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'ArrowDown') {
+      openSearchIfNeeded();
+      if (searchOptionCount === 0) return;
+
+      event.preventDefault();
+      setActiveSearchItemIndex((currentIndex) => currentIndex < 0 ? 0 : (currentIndex + 1) % searchOptionCount);
+      return;
+    }
+
+    if (event.key === 'ArrowUp') {
+      if (searchOptionCount === 0) return;
+
+      event.preventDefault();
+      setActiveSearchItemIndex((currentIndex) => currentIndex <= 0 ? searchOptionCount - 1 : currentIndex - 1);
+      return;
+    }
+
+    if (event.key !== 'Enter' || activeSearchItemIndex < 0) return;
+
+    if (hasSearchTerm) {
+      const activeProduct = visibleSearchProducts[activeSearchItemIndex];
+      if (!activeProduct) return;
+
+      event.preventDefault();
+      onCloseSearch();
+      navigate(`/urun/${activeProduct.id}`);
+      return;
+    }
+
+    const activeSuggestion = searchSuggestions[activeSearchItemIndex];
+    if (!activeSuggestion) return;
+
+    event.preventDefault();
+    onSearchQueryChange(activeSuggestion);
+  };
+
+  const renderSearchDropdown = (mobile = false) => {
+    const listboxId = mobile ? 'header-search-mobile-listbox' : 'header-search-desktop-listbox';
+    const getOptionId = (index: number) => `${listboxId}-option-${index}`;
+
+    return (
+        <div
+          className={`absolute left-0 right-0 top-[calc(100%+0.55rem)] z-50 overflow-hidden border bg-white/95 shadow-2xl shadow-stone-900/15 backdrop-blur-xl transition-colors duration-300 ${
+            mobile ? 'rounded-2xl border-stone-200/70' : 'rounded-2xl border-stone-100'
+          }`}
+        >
+          <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#0a261d] via-[#D4AF37] to-[#0a261d]" />
+          <div className={mobile ? 'p-2 pt-3' : 'p-3 pt-4'}>
+            {!hasSearchTerm && (
+              <div>
+                <div className="mb-3 flex items-center justify-between gap-3 px-1">
+                  <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-stone-400">Populer aramalar</span>
+                  <Link
+                    to="/urunler"
+                    onClick={onCloseSearch}
+                    className="shrink-0 text-xs font-semibold text-[#0a261d] transition-colors hover:text-[#c09d2f]"
+                  >
+                    Tum urunler
+                  </Link>
+                </div>
+                <div id={listboxId} role="listbox" className="flex flex-wrap gap-2">
+                  {searchSuggestions.map((suggestion, index) => {
+                    const isActive = index === activeSearchItemIndex;
+                    return (
+                      <button
+                        id={getOptionId(index)}
+                        key={suggestion}
+                        type="button"
+                        role="option"
+                        aria-selected={isActive}
+                        onClick={() => onSearchQueryChange(suggestion)}
+                        className={`max-w-full rounded-full border px-3 py-2 text-xs font-semibold transition-all ${
+                          isActive
+                            ? 'border-[#D4AF37]/70 bg-[#D4AF37]/15 text-[#0a261d]'
+                            : 'border-stone-200 bg-white text-stone-600 hover:border-[#D4AF37]/60 hover:bg-[#D4AF37]/10 hover:text-[#0a261d]'
+                        }`}
+                      >
+                        <span className="block truncate">{suggestion}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {hasSearchTerm && (
+              <div>
+                <div className="mb-2 flex items-center justify-between gap-3 px-1">
+                  <span className="text-xs font-semibold text-stone-500">
+                    {isSearchLoading
+                      ? 'Araniyor...'
+                      : filteredSearchProducts.length > 0
+                        ? `${filteredSearchProducts.length} sonuc`
+                        : 'Sonuc bulunamadi'}
+                  </span>
+                  {!isSearchLoading && filteredSearchProducts.length > visibleSearchProducts.length && (
+                    <span className="hidden text-[11px] text-stone-400 sm:inline">Ilk {visibleSearchProducts.length} gosteriliyor</span>
+                  )}
+                </div>
+                <div id={listboxId} role="listbox" className={mobile ? 'max-h-[300px] overflow-y-auto pr-1' : 'max-h-[400px] overflow-y-auto pr-1'}>
+                  {visibleSearchProducts.map((product, index) => {
+                    const isActive = index === activeSearchItemIndex;
+                    return (
+                      <Link
+                        id={getOptionId(index)}
+                        key={product.id}
+                        to={`/urun/${product.id}`}
+                        role="option"
+                        aria-selected={isActive}
+                        onClick={onCloseSearch}
+                        className={`group flex min-w-0 items-center gap-3 rounded-xl p-2 transition-colors ${
+                          isActive ? 'bg-[#D4AF37]/10' : 'hover:bg-stone-50'
+                        }`}
+                      >
+                        <div className={mobile ? 'h-10 w-10 shrink-0 overflow-hidden rounded-lg border border-stone-100 bg-stone-100' : 'h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-stone-100 bg-stone-100'}>
+                          <img src={product.imageUrl} alt={product.name} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" referrerPolicy="no-referrer" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <h4 className={mobile ? 'truncate text-xs font-bold text-stone-900' : 'truncate text-sm font-bold text-stone-900'}>{product.name}</h4>
+                          <div className="mt-0.5 flex min-w-0 items-center justify-between gap-3">
+                            <p className="min-w-0 truncate text-[10px] font-semibold uppercase tracking-wider text-stone-400">{product.category}</p>
+                            <p className={mobile ? 'shrink-0 whitespace-nowrap text-xs font-bold text-[#D4AF37]' : 'shrink-0 whitespace-nowrap text-sm font-bold text-[#D4AF37]'}>
+                              {product.price.toLocaleString('tr-TR')} TL
+                            </p>
+                          </div>
+                        </div>
+                      </Link>
+                    );
+                  })}
+                  {isSearchLoading && (
+                    <div className="flex flex-col items-center justify-center py-8 text-center text-sm font-semibold text-stone-400">
+                      Araniyor...
+                    </div>
+                  )}
+                  {!isSearchLoading && filteredSearchProducts.length === 0 && (
+                    <div className="flex flex-col items-center justify-center px-4 py-8 text-center text-sm font-semibold text-stone-500">
+                      Sonuc bulunamadi.
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+          <div className="border-t border-stone-100 bg-stone-50/90 px-4 py-3 text-center transition-colors duration-300">
+            <Link to="/urunler" onClick={onCloseSearch} className="text-[11px] font-bold uppercase tracking-[0.18em] text-stone-500 transition-colors hover:text-[#0a261d]">
+              Tum Urunleri Gor
+            </Link>
+          </div>
+        </div>
+    );
+  };
 
   return (
     <div ref={headerRef} className="fixed top-0 left-0 right-0 z-50 w-full">
       {(hadBannerLastSession || bannerMessages.length > 0) && (
         <div
           style={{ display: (bannerLoaded && bannerMessages.length === 0) ? 'none' : 'flex' }}
-          className="bg-[#0a261d] text-[#D4AF37] text-[9px] sm:text-xs font-bold py-2 px-4 tracking-[0.1em] sm:tracking-[0.2em] relative min-h-[36px] flex items-center justify-center text-center leading-tight overflow-hidden"
+          className="relative flex min-h-[36px] items-center justify-center overflow-hidden bg-[#0a261d] px-4 py-2 text-center text-[9px] font-bold leading-tight tracking-[0.1em] text-[#D4AF37] sm:text-xs sm:tracking-[0.2em]"
         >
           {shouldUseSingleMarqueeBanner ? (
             <div
@@ -119,7 +312,7 @@ export function AppHeader({
                   {loop.items.map((message, idx) => (
                     <span key={`${loop.repeat}-${idx}`} className="inline-flex items-center gap-8">
                       <span>{message.text}</span>
-                      <span className="text-[#D4AF37]/45">•</span>
+                      <span className="text-[#D4AF37]/45">&bull;</span>
                     </span>
                   ))}
                 </div>
@@ -129,200 +322,167 @@ export function AppHeader({
         </div>
       )}
 
-      <div>
-        <nav className={`transition-[background-color,border-color,box-shadow,padding] duration-300 border-b ${
-          isFooterNavbar
-            ? 'border-[#D4AF37]/20'
-            : isDarkNavbar
-              ? 'border-stone-800'
-              : 'border-stone-200'
-        } ${
-          navbarTheme === 'footer'
-            ? (isScrolled ? 'bg-[#0a261d]/95 backdrop-blur-md shadow-sm py-2' : 'bg-[#0a261d] py-4')
-            : navbarTheme === 'dark'
-              ? (isScrolled ? 'bg-stone-950/95 backdrop-blur-md shadow-sm py-2' : 'bg-stone-950 py-4')
-              : (isScrolled ? 'bg-white/95 backdrop-blur-md shadow-sm py-2' : 'bg-white py-4')
-        }`}>
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
-            <div className="lg:hidden w-10 flex justify-start">
-              <button
-                onClick={onOpenMobileMenu}
-                className={`p-2 -ml-2 transition-colors ${isDarkNavbarSurface ? 'text-[#D4AF37] hover:text-white' : 'text-stone-700 hover:text-[#0a261d]'}`}
-              >
-                <Menu className="w-6 h-6" />
-              </button>
-            </div>
-
-            <Link to="/" className="hidden lg:flex w-32 shrink-0 cursor-pointer select-none" aria-label="ilen Design ana sayfa">
-              <BrandLogo variant="desktop" darkSurface={isDarkNavbarSurface} className="w-full" />
-            </Link>
-
-            <Link to="/" className="lg:hidden flex cursor-pointer select-none" aria-label="ilen Design ana sayfa">
-              <BrandLogo variant="mobile" darkSurface={isDarkNavbarSurface} />
-            </Link>
-
-            <NavLinks
-              categories={navCategories}
-              navbarTheme={navbarTheme}
-              isScrolled={isScrolled}
-            />
-
-            <div className="flex items-center justify-end flex-1 lg:w-80 lg:flex-none gap-1.5 lg:gap-2 flex-nowrap">
-              <div ref={searchPanelRef} className="relative hidden lg:flex items-center">
+      <div className="relative w-full">
+        <nav
+          ref={searchPanelRef}
+          className={`relative border-b transition-[background-color,border-color,box-shadow] duration-300 ${navSurfaceClass} ${navBackgroundClass}`}
+        >
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 xl:px-0">
+            <div className={`flex items-center justify-between gap-3 md:gap-7 ${isScrolled ? 'py-2 md:py-3' : 'py-3 md:py-4'}`}>
+              <div className="flex min-w-0 items-center gap-3 md:w-44 lg:w-52">
                 <button
-                  onClick={onToggleSearch}
-                  className={`relative h-11 w-11 rounded-full transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/40 focus:ring-offset-2 focus:ring-offset-white ${
-                    isSearchOpen
-                      ? 'bg-[#0a261d] text-[#D4AF37] shadow-lg shadow-[#0a261d]/20'
-                      : isDarkNavbarSurface
-                        ? 'text-[#D4AF37] hover:bg-white/10 hover:text-white'
-                        : 'text-stone-700 hover:bg-stone-100 hover:text-[#0a261d]'
+                  type="button"
+                  onClick={onOpenMobileMenu}
+                  className={`-ml-1 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border shadow-sm transition-all duration-200 active:scale-95 md:hidden ${
+                    isDarkNavbarSurface
+                      ? 'border-white/10 bg-white/10 text-stone-100 hover:bg-white/15 hover:text-[#D4AF37]'
+                      : 'border-stone-200 bg-white/90 text-stone-800 hover:border-[#D4AF37]/35 hover:text-black'
                   }`}
-                  aria-label="Urun ara"
-                  aria-expanded={isSearchOpen}
+                  aria-label="Menuyu ac"
                 >
-                  <Search className="mx-auto h-5 w-5" />
+                  <Menu className="h-5 w-5" strokeWidth={2.2} />
                 </button>
 
-                {isSearchOpen && (
-                  <div className="absolute right-0 top-full z-50 mt-4 w-[430px] overflow-hidden rounded-[1.75rem] border border-stone-200/80 bg-white shadow-2xl shadow-stone-900/20 ring-1 ring-white/70 transition-colors duration-300">
-                    <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#0a261d] via-[#D4AF37] to-[#0a261d]" />
-                    <div className="p-4">
-                      <div className="flex items-center gap-3 rounded-2xl border border-stone-200 bg-stone-50 px-3 py-2.5 transition-colors focus-within:border-[#D4AF37]/70 focus-within:bg-white focus-within:ring-4 focus-within:ring-[#D4AF37]/10">
-                        <Search className="h-4 w-4 shrink-0 text-[#c09d2f]" />
-                        <input
-                          autoFocus
-                          type="text"
-                          placeholder={placeholderText}
-                          value={searchQuery}
-                          onChange={(e) => onSearchQueryChange(e.target.value)}
-                          className="h-8 w-full bg-transparent text-sm font-medium text-stone-900 outline-none placeholder:text-stone-400"
-                        />
-                        {searchQuery && (
-                          <button
-                            onClick={() => onSearchQueryChange('')}
-                            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-stone-400 transition-colors hover:bg-stone-200 hover:text-stone-800"
-                            aria-label="Aramayi temizle"
-                          >
-                            <X className="h-3.5 w-3.5" />
-                          </button>
-                        )}
-                      </div>
-
-                      {!hasSearchTerm && (
-                        <div className="pt-4">
-                          <div className="mb-3 flex items-center justify-between">
-                            <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-stone-400">Populer aramalar</span>
-                            <Link
-                              to="/urunler"
-                              onClick={onCloseSearch}
-                              className="text-xs font-semibold text-[#0a261d] transition-colors hover:text-[#c09d2f]"
-                            >
-                              Tum urunler
-                            </Link>
-                          </div>
-                          <div className="flex flex-wrap gap-2">
-                            {searchSuggestions.map((suggestion) => (
-                              <button
-                                key={suggestion}
-                                onClick={() => onSearchQueryChange(suggestion)}
-                                className="rounded-full border border-stone-200 bg-white px-3 py-1.5 text-xs font-semibold text-stone-600 transition-all hover:border-[#D4AF37]/60 hover:bg-[#D4AF37]/10 hover:text-[#0a261d]"
-                              >
-                                {suggestion}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-
-                      {hasSearchTerm && (
-                        <div className="pt-4">
-                          <div className="mb-2 flex items-center justify-between px-1">
-                            <span className="text-xs font-semibold text-stone-500">
-                              {isSearchLoading
-                                ? 'Araniyor...'
-                                : filteredSearchProducts.length > 0
-                                  ? `${filteredSearchProducts.length} sonuc`
-                                  : 'Sonuc bulunamadi'}
-                            </span>
-                            {!isSearchLoading && filteredSearchProducts.length > visibleSearchProducts.length && (
-                              <span className="text-[11px] text-stone-400">Ilk {visibleSearchProducts.length} gosteriliyor</span>
-                            )}
-                          </div>
-                          <div className="max-h-[360px] overflow-y-auto pr-1">
-                            {visibleSearchProducts.map((product) => (
-                              <Link
-                                key={product.id}
-                                to={`/urun/${product.id}`}
-                                onClick={onCloseSearch}
-                                className="group flex items-center gap-3 rounded-2xl p-2 transition-colors hover:bg-stone-50"
-                              >
-                                <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-stone-100 bg-stone-100">
-                                  <img src={product.imageUrl} alt={product.name} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" referrerPolicy="no-referrer" />
-                                </div>
-                                <div className="min-w-0 flex-1">
-                                  <h4 className="truncate text-sm font-bold text-stone-900">{product.name}</h4>
-                                  <div className="mt-1 flex items-center justify-between gap-3">
-                                    <p className="truncate text-[11px] font-semibold uppercase tracking-wider text-stone-400">{product.category}</p>
-                                    <p className="shrink-0 text-sm font-bold text-[#c09d2f]">{product.price.toLocaleString('tr-TR')} TL</p>
-                                  </div>
-                                </div>
-                              </Link>
-                            ))}
-                            {isSearchLoading && (
-                              <div className="flex flex-col items-center justify-center py-10 text-center text-sm font-semibold text-stone-400">
-                                Araniyor...
-                              </div>
-                            )}
-                            {!isSearchLoading && filteredSearchProducts.length === 0 && (
-                              <div className="flex flex-col items-center justify-center py-10 text-center">
-                                Sonuc bulunamadi.
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                    <div className="border-t border-stone-100 bg-stone-50/80 px-4 py-3 text-center transition-colors duration-300">
-                      <Link to="/urunler" onClick={onCloseSearch} className="text-[11px] font-bold uppercase tracking-[0.2em] text-stone-500 transition-colors hover:text-[#0a261d]">
-                        Tum Urunleri Gor
-                      </Link>
-                    </div>
-                  </div>
-                )}
+                <Link to="/" className="group/logo flex shrink-0 cursor-pointer select-none items-center justify-center" aria-label="ilen Design ana sayfa">
+                  <BrandLogo variant="drawer" darkSurface={isDarkNavbarSurface} className="hidden w-36 md:flex lg:w-40" />
+                  <BrandLogo variant="mobile" darkSurface={isDarkNavbarSurface} className="flex w-28 md:hidden" />
+                </Link>
               </div>
 
-              <Link to="/favoriler" className={`p-2 transition-colors relative ${isDarkNavbarSurface ? 'text-[#D4AF37] hover:text-white' : 'text-stone-700 hover:text-[#c09d2f]'}`}>
-                <Heart className={`w-5 h-5 transition-colors ${favorites.length > 0 ? 'fill-[#D4AF37] text-[#D4AF37]' : ''}`} />
-                {favorites.length > 0 && (
-                  <span className="absolute -top-1 -right-1 bg-[#D4AF37] text-[#0a261d] text-[9px] font-bold rounded-full w-4 h-4 flex items-center justify-center border-2 border-white">
-                    {favorites.length}
-                  </span>
-                )}
-              </Link>
+              <div className="relative hidden min-w-0 flex-1 md:flex">
+                <div className={`relative flex h-12 w-full items-center gap-3 overflow-hidden rounded-full border px-5 ring-4 ring-transparent transition-all duration-300 ${searchShellClass}`}>
+                  <input
+                    type="text"
+                    placeholder={placeholderText}
+                    value={searchQuery}
+                    onFocus={openSearchIfNeeded}
+                    onKeyDown={handleSearchInputKeyDown}
+                    onChange={(event) => {
+                      openSearchIfNeeded();
+                      onSearchQueryChange(event.target.value);
+                    }}
+                    className={`h-full min-w-0 flex-1 bg-transparent text-sm font-medium outline-none placeholder:font-normal ${
+                      isDarkNavbarSurface ? 'placeholder:text-stone-300/75' : 'placeholder:text-stone-400'
+                    }`}
+                    role="combobox"
+                    aria-label="Urun ara"
+                    aria-expanded={isSearchOpen}
+                    aria-autocomplete="list"
+                    aria-controls="header-search-mobile-listbox"
+                    aria-activedescendant={activeSearchItemIndex >= 0 ? `header-search-mobile-listbox-option-${activeSearchItemIndex}` : undefined}
+                  />
+                  {searchQuery ? (
+                    <button
+                      type="button"
+                      onClick={clearSearch}
+                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors ${
+                        isDarkNavbarSurface ? 'bg-white/10 text-stone-200 hover:bg-white/15 hover:text-white' : 'bg-stone-200 text-stone-500 hover:bg-stone-300 hover:text-stone-900'
+                      }`}
+                      aria-label="Aramayi temizle"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  ) : (
+                    <Search className={`h-5 w-5 shrink-0 transition-colors ${isDarkNavbarSurface ? 'text-stone-300' : 'text-stone-400'}`} />
+                  )}
+                </div>
 
-              <Link
-                to="/urunler?kategori=indirimli"
-                className="relative flex items-center gap-1 lg:gap-1.5 px-2 lg:px-[18px] py-2 rounded-full font-medium text-sm uppercase tracking-wider transition-[background-color,border-color,box-shadow,color,transform] duration-500 ease-out bg-gradient-to-r from-[#D4AF37] to-[#e6c13e] text-white shadow-[0_0_10px_rgba(212,175,55,0.8)] hover:shadow-[0_0_18px_rgba(212,175,55,0.95)] hover:-translate-y-px hover:scale-[1.025] group border border-[#F1D570] overflow-hidden whitespace-nowrap shrink-0"
-              >
-                <span className="absolute top-0 -left-[100%] w-full h-full block bg-gradient-to-r from-transparent via-white/60 to-transparent will-change-transform animate-[sweep_3s_infinite_ease-in-out] z-0" />
-                <Tag className="w-4 h-4 relative z-10" />
-                <span className="relative z-10 drop-shadow-md">FIRSATLAR</span>
-              </Link>
+                {isSearchOpen && renderSearchDropdown()}
+              </div>
 
-              <button
-                onClick={onOpenCart}
-                className={`p-2 -mr-2 md:mr-0 relative flex items-center justify-center transition duration-200 ${isDarkNavbarSurface ? 'text-[#D4AF37] hover:text-white' : 'text-stone-700 hover:text-[#0a261d]'}`}
-              >
-                <ShoppingBag className="w-6 h-6" />
-                {totalItems > 0 && (
-                  <span className="absolute top-0 right-0 bg-[#D4AF37] text-[#0a261d] text-[10px] font-bold rounded-full w-[18px] h-[18px] flex items-center justify-center transform translate-x-1 -translate-y-1 shadow-md border-2 border-white">
-                    {totalItems}
-                  </span>
-                )}
-              </button>
+              <div className="flex shrink-0 items-center justify-end gap-1 sm:gap-2 md:w-[220px] lg:w-[300px]">
+                <DealButton
+                  to="/urunler?kategori=indirimli"
+                  label="FIRSATLAR"
+                  mobileLabel="FIRSAT"
+                  className="mr-0 hidden shrink-0 transition-transform duration-500 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]/45 md:inline-flex lg:mr-1"
+                />
+
+                <Link
+                  to="/favoriler"
+                  className={`group/action relative inline-flex h-10 w-10 items-center justify-center rounded-full transition-all sm:h-11 sm:w-11 ${iconButtonClass}`}
+                  aria-label="Favoriler"
+                >
+                  <Heart className={`h-5 w-5 transition-all group-hover/action:scale-110 md:h-6 md:w-6 ${favorites.length > 0 ? 'fill-[#D4AF37] text-[#D4AF37]' : ''}`} />
+                  {favorites.length > 0 && (
+                    <span className={`absolute right-0 top-0 flex h-4 min-w-4 translate-x-1/4 -translate-y-1/4 items-center justify-center rounded-full border-2 bg-[#D4AF37] px-1 text-[9px] font-black text-[#0a261d] shadow-sm md:right-1 md:top-1 ${counterBorderClass}`}>
+                      {favorites.length}
+                    </span>
+                  )}
+                </Link>
+
+                <button
+                  type="button"
+                  onClick={onOpenCart}
+                  className={`group/action relative inline-flex h-10 w-10 items-center justify-center rounded-full transition-all sm:h-11 sm:w-11 ${iconButtonClass}`}
+                  aria-label="Sepeti ac"
+                >
+                  <ShoppingBag className="h-5 w-5 transition-all group-hover/action:scale-110 md:h-6 md:w-6" />
+                  {totalItems > 0 && (
+                    <span className={`absolute right-0 top-0 flex h-5 min-w-5 translate-x-1/4 -translate-y-1/4 items-center justify-center rounded-full border-2 bg-[#D4AF37] px-1 text-[10px] font-black text-[#0a261d] shadow-sm md:right-1 md:top-1 ${counterBorderClass}`}>
+                      {totalItems}
+                    </span>
+                  )}
+                </button>
+              </div>
+            </div>
+
+            <div className="pb-4 md:hidden">
+              <div className="flex items-center gap-2">
+                <div className={`relative flex h-10 min-w-0 flex-1 items-center gap-3 overflow-visible rounded-full border px-4 ring-2 ring-transparent transition-all duration-300 ${searchShellClass}`}>
+                  <input
+                    type="text"
+                    placeholder={placeholderText}
+                    value={searchQuery}
+                    onFocus={openSearchIfNeeded}
+                    onKeyDown={handleSearchInputKeyDown}
+                    onChange={(event) => {
+                      openSearchIfNeeded();
+                      onSearchQueryChange(event.target.value);
+                    }}
+                    className={`h-full min-w-0 flex-1 bg-transparent text-sm font-medium outline-none placeholder:font-normal ${
+                      isDarkNavbarSurface ? 'placeholder:text-stone-300/75' : 'placeholder:text-stone-400'
+                    }`}
+                    role="combobox"
+                    aria-label="Urun ara"
+                    aria-expanded={isSearchOpen}
+                    aria-autocomplete="list"
+                    aria-controls="header-search-desktop-listbox"
+                    aria-activedescendant={activeSearchItemIndex >= 0 ? `header-search-desktop-listbox-option-${activeSearchItemIndex}` : undefined}
+                  />
+                  {searchQuery ? (
+                    <button
+                      type="button"
+                      onClick={clearSearch}
+                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors ${
+                        isDarkNavbarSurface ? 'bg-white/10 text-stone-200 hover:bg-white/15 hover:text-white' : 'bg-stone-200 text-stone-500 hover:bg-stone-300 hover:text-stone-900'
+                      }`}
+                      aria-label="Aramayi temizle"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  ) : (
+                    <Search className={`h-4 w-4 shrink-0 transition-colors ${isDarkNavbarSurface ? 'text-stone-300' : 'text-stone-400'}`} />
+                  )}
+
+                  {isSearchOpen && renderSearchDropdown(true)}
+                </div>
+
+                <DealButton
+                  to="/urunler?kategori=indirimli"
+                  label="FIRSATLAR"
+                  mobileLabel="FIRSATLAR"
+                  className="inline-flex shrink-0 transition-transform duration-500 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]/45"
+                />
+              </div>
             </div>
           </div>
+
+          <NavLinks
+            categories={navCategories}
+            navbarTheme={navbarTheme}
+            isScrolled={isScrolled}
+          />
         </nav>
       </div>
     </div>

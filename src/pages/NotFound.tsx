@@ -4,7 +4,7 @@ import { canonicalUrl } from '../utils/seo';
 
 export default function NotFound() {
   return (
-    <main className="min-h-[60vh] bg-stone-50 px-4 pb-24 pt-[calc(var(--app-header-height,7rem)+1.5rem)] text-center transition-colors duration-300">
+    <main className="min-h-[60vh] bg-stone-50 px-4 pb-24 pt-[calc(var(--app-header-height,6rem)+2.5rem)] text-center transition-colors duration-300">
       <Seo
         title="Sayfa Bulunamadı | ilen Design"
         description="Aradığınız sayfa bulunamadı. ilen Design ürünlerini ve tasarımlarını keşfetmek için ana sayfaya dönebilirsiniz."
@@ -12,8 +12,8 @@ export default function NotFound() {
         robots="noindex,nofollow,noarchive"
       />
       <div className="mx-auto max-w-xl">
-        <p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-[#c09d2f]">404</p>
-        <h1 className="mb-4 font-serif text-3xl text-stone-950 md:text-5xl">
+        <p className="mb-3 text-xs font-normal uppercase tracking-[0.24em] text-[#D4AF37]">404</p>
+        <h1 className="mb-4 font-sans text-3xl font-normal tracking-tight text-stone-950 md:text-5xl">
           Sayfa bulunamadı
         </h1>
         <p className="mb-8 text-sm leading-relaxed text-stone-500 md:text-base">

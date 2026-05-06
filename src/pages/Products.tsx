@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { type DocumentData, type QueryDocumentSnapshot } from 'firebase/firestore/lite';
-import { ArrowUpDown, ChevronDown } from 'lucide-react';
+import { ArrowUpDown, ChevronDown, Menu } from 'lucide-react';
 import ProductCard from '../components/ProductCard';
 import Seo from '../components/Seo';
 import {
@@ -9,12 +9,12 @@ import {
   readCachedHomepageSnapshot,
   type HomepageSnapshot,
 } from '../services/homepageSnapshot';
-import type { Product } from '../types';
+import type { AddToCart, Product } from '../types';
 import { runAfterPageSettled } from '../utils/runAfterCriticalPaint';
 import { buildWebPageSchema, canonicalUrl, getCategoryPath, getCategorySlug } from '../utils/seo';
 
 interface ProductsProps {
-  addToCart: (product: Product) => void;
+  addToCart: AddToCart;
   favorites: string[];
   toggleFavorite: (id: string) => void;
 }
@@ -30,6 +30,25 @@ const SORT_OPTIONS = [
   { value: 'price-asc', label: 'En Düşük Fiyat' },
   { value: 'price-desc', label: 'En Yüksek Fiyat' },
 ];
+
+const formatCategoryLabel = (category: string) => category.toLocaleUpperCase('tr-TR');
+
+const normalizeCategoryInput = (value: string | null | undefined) => (value || '').trim();
+
+const resolveNamedCategory = (categoryNames: string[], rawValue: string | null | undefined) => {
+  const value = normalizeCategoryInput(rawValue);
+  if (!value) return null;
+
+  const valueSlug = getCategorySlug(value);
+  if (valueSlug === 'indirimli') return DISCOUNTED_CATEGORY;
+
+  const valueLabel = formatCategoryLabel(value);
+  return categoryNames.find((category) => {
+    if (category === value) return true;
+    if (formatCategoryLabel(category) === valueLabel) return true;
+    return getCategorySlug(category) === valueSlug;
+  }) || value;
+};
 
 const mergeUniqueProducts = (existing: Product[], incoming: Product[]) => {
   const seenIds = new Set(existing.map((product) => product.id));
@@ -170,19 +189,14 @@ const getSnapshotCategories = (
 };
 
 const ProductCardPlaceholder = () => (
-  <div className="h-full overflow-hidden rounded-2xl border border-stone-100 bg-white shadow-sm" aria-hidden="true">
-    <div className="aspect-[5/4] bg-stone-100" />
-    <div className="flex flex-col gap-2.5 p-3 md:gap-3 md:p-4">
-      <div className="h-2.5 w-16 rounded-full bg-stone-100" />
-      <div className="space-y-1.5">
-        <div className="h-3.5 w-full rounded-full bg-stone-100" />
-        <div className="h-3.5 w-2/3 rounded-full bg-stone-100" />
+  <div className="h-full rounded-[1.35rem] border border-stone-100 bg-white p-2 shadow-sm" aria-hidden="true">
+    <div className="aspect-[4/5] rounded-[1.05rem] bg-stone-100" />
+    <div className="flex items-start justify-between gap-3 px-3 pb-3 pt-5 md:px-4 md:pb-4">
+      <div className="min-w-0 flex-1">
+        <div className="h-5 w-4/5 rounded-full bg-stone-100" />
+        <div className="mt-3 h-4 w-1/2 rounded-full bg-stone-100" />
       </div>
-      <div className="min-h-9 pt-1">
-        <div className="h-5 w-20 rounded-full bg-stone-100" />
-        <div className="mt-1.5 h-2.5 w-14 rounded-full bg-stone-100" />
-      </div>
-      <div className="h-9 rounded-xl bg-stone-100 md:h-10" />
+      <div className="h-10 w-20 shrink-0 rounded-lg bg-stone-100" />
     </div>
   </div>
 );
@@ -194,6 +208,7 @@ const ProductsPage = React.memo(function ProductsPage({
 }: ProductsProps) {
   const initialSnapshot = React.useMemo(() => readCachedHomepageSnapshot(), []);
   const initialSnapshotProducts = React.useMemo(() => getSnapshotProducts(initialSnapshot), [initialSnapshot]);
+  const deferredCatalogHydrationDelay = initialSnapshotProducts.length > 0 ? 700 : 0;
   const initialSnapshotCategories = React.useMemo(
     () => getSnapshotCategories(initialSnapshot, initialSnapshotProducts),
     [initialSnapshot, initialSnapshotProducts]
@@ -209,39 +224,56 @@ const ProductsPage = React.memo(function ProductsPage({
   const [lastProductDoc, setLastProductDoc] = useState<QueryDocumentSnapshot<DocumentData> | null>(null);
   const [hasMoreProducts, setHasMoreProducts] = useState(false);
   const [isLoadingProducts, setIsLoadingProducts] = useState(false);
+  const [productLoadError, setProductLoadError] = useState<string | null>(null);
+  const [liveProductTotal, setLiveProductTotal] = useState<number | null>(null);
   const [categories, setCategories] = useState<string[]>(initialSnapshotCategories);
   const [isLoadingCategories, setIsLoadingCategories] = useState(initialSnapshotCategories.length <= 1);
-  const hasLiveProductsStarted = false;
+  const [categoryLoadError, setCategoryLoadError] = useState<string | null>(null);
+  const [hasLiveProductsStarted, setHasLiveProductsStarted] = useState(false);
   const [sortBy, setSortBy] = useState('default');
   const [isSortMenuOpen, setIsSortMenuOpen] = useState(false);
   const [isProductTransitionPending, startProductTransition] = React.useTransition();
-  const [isProductGridSettling, setIsProductGridSettling] = useState(false);
   const observerTarget = useRef<HTMLDivElement>(null);
   const sortMenuRef = useRef<HTMLDivElement>(null);
   const isLoadingProductsRef = useRef(false);
   const productRequestIdRef = useRef(0);
-  const didSkipInitialLiveLoadRef = useRef(false);
-  const productGridSettlingTimerRef = useRef<number | null>(null);
   const favoriteIds = React.useMemo(() => new Set(favorites), [favorites]);
   const selectedSortLabel = SORT_OPTIONS.find((option) => option.value === sortBy)?.label || SORT_OPTIONS[0].label;
   const categoryParam = searchParams.get('kategori');
   const shouldShowInitialProductPlaceholders = !hasLiveProductsStarted && products.length === 0 && isSnapshotHydrating;
-  const shouldSettleProductGrid = isProductGridSettling || isProductTransitionPending;
+  const shouldShowCategoryPlaceholders = isLoadingCategories && categories.length <= 1;
+  const shouldSettleProductGrid = isProductTransitionPending;
+  const categoryCounts = React.useMemo(() => {
+    const counts = new Map<string, number>();
+    categories.forEach((category) => {
+      counts.set(category, filterSnapshotProducts(snapshotProducts, category, 'default').length);
+    });
+    return counts;
+  }, [categories, snapshotProducts]);
 
   const resolveCategoryFromUrl = React.useCallback((categoryNames: string[]) => {
-    if (categoryParam === 'indirimli' || categorySlug === 'indirimli') return DISCOUNTED_CATEGORY;
-    if (categoryParam) return categoryParam;
-    if (categorySlug) {
-      return categoryNames.find((category) => getCategorySlug(category) === categorySlug) || categorySlug;
-    }
+    const categoryFromParam = resolveNamedCategory(categoryNames, categoryParam);
+    if (categoryFromParam) return categoryFromParam;
+
+    const categoryFromSlug = resolveNamedCategory(categoryNames, categorySlug);
+    if (categoryFromSlug) return categoryFromSlug;
+
     return ALL_PRODUCTS_CATEGORY;
   }, [categoryParam, categorySlug]);
 
   const [activeCategory, setActiveCategory] = useState(() => {
-    const kategori = categoryParam;
-    if (kategori === 'indirimli' || categorySlug === 'indirimli') return DISCOUNTED_CATEGORY;
-    return kategori || ALL_PRODUCTS_CATEGORY;
+    return resolveCategoryFromUrl(initialSnapshotCategories);
   });
+  const activeSnapshotCategoryCount = categoryCounts.get(activeCategory);
+  const activeProductTotal = hasLiveProductsStarted ? liveProductTotal : activeSnapshotCategoryCount;
+  const shouldShowProductTotal = typeof activeProductTotal === 'number' && activeProductTotal !== products.length;
+  const getCategoryDisplayCount = React.useCallback((category: string) => {
+    if (hasLiveProductsStarted) {
+      return category === activeCategory ? liveProductTotal : null;
+    }
+
+    return categoryCounts.get(category) ?? 0;
+  }, [activeCategory, categoryCounts, hasLiveProductsStarted, liveProductTotal]);
   const resolvedUrlCategory = resolveCategoryFromUrl(categories);
   const isCategoryPage = activeCategory !== ALL_PRODUCTS_CATEGORY;
   const seoCanonicalPath = isCategoryPage ? getCategoryPath(activeCategory) : '/urunler';
@@ -249,6 +281,11 @@ const ProductsPage = React.memo(function ProductsPage({
   const seoDescription = isCategoryPage
     ? `${activeCategory} kategorisindeki el işçiliği ahşap saksı, bahçe çiti ve dekoratif dış mekan tasarımlarını keşfedin.`
     : 'Koleksiyonumuzdaki tüm el işçiliği ahşap saksı, bahçe çiti ve dekoratif tasarımları keşfedin.';
+  const seoCanonicalUrl = React.useMemo(() => canonicalUrl(seoCanonicalPath), [seoCanonicalPath]);
+  const seoStructuredData = React.useMemo(
+    () => buildWebPageSchema(seoTitle, seoDescription, seoCanonicalPath, 'CollectionPage'),
+    [seoDescription, seoTitle, seoCanonicalPath]
+  );
   const shouldWaitForCategoryResolution = Boolean(
     hasLiveProductsStarted &&
     (categorySlug || categoryParam) &&
@@ -263,9 +300,14 @@ const ProductsPage = React.memo(function ProductsPage({
     const applySnapshot = (snapshot: HomepageSnapshot | null) => {
       if (!isMounted) return;
       const nextProducts = getSnapshotProducts(snapshot);
-      if (nextProducts.length === 0) return;
+      if (nextProducts.length === 0) {
+        setCategories(getSnapshotCategories(snapshot, []));
+        setIsLoadingCategories(false);
+        return;
+      }
       setSnapshotProducts(nextProducts);
       setCategories(getSnapshotCategories(snapshot, nextProducts));
+      setProductLoadError(null);
       setIsLoadingCategories(false);
     };
 
@@ -276,11 +318,15 @@ const ProductsPage = React.memo(function ProductsPage({
         .then(applySnapshot)
         .catch((err) => {
           console.error('Snapshot ürünleri yüklenirken hata:', err);
+          if (isMounted && initialSnapshotProducts.length === 0) {
+            setProductLoadError('Ürünler şu anda yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.');
+          }
         })
         .finally(() => {
           if (isMounted) {
             setIsLoadingCategories(false);
             setIsSnapshotHydrating(false);
+            setHasLiveProductsStarted(true);
           }
         });
 
@@ -289,40 +335,27 @@ const ProductsPage = React.memo(function ProductsPage({
         .then((categoryNames) => {
           if (!isMounted) return;
           setCategories((currentCategories) => mergeCategoryLists(categoryNames, currentCategories));
+          setCategoryLoadError(null);
           setIsLoadingCategories(false);
         })
         .catch((err) => {
           console.error('Kategori sekmeleri yüklenirken hata:', err);
+          if (isMounted) {
+            setCategoryLoadError('Kategori filtreleri yüklenemedi. Ürünleri yine de görüntüleyebilirsiniz.');
+            setIsLoadingCategories(false);
+          }
         });
-    }, 700);
+    }, deferredCatalogHydrationDelay);
 
     return () => {
       isMounted = false;
       cancel();
     };
-  }, [initialSnapshot]);
+  }, [deferredCatalogHydrationDelay, initialSnapshot, initialSnapshotProducts.length]);
 
   useEffect(() => {
     setActiveCategory(resolveCategoryFromUrl(categories));
   }, [categories, resolveCategoryFromUrl]);
-
-  const markProductGridSettling = React.useCallback(() => {
-    setIsProductGridSettling(true);
-    if (productGridSettlingTimerRef.current !== null) {
-      window.clearTimeout(productGridSettlingTimerRef.current);
-    }
-
-    productGridSettlingTimerRef.current = window.setTimeout(() => {
-      productGridSettlingTimerRef.current = null;
-      setIsProductGridSettling(false);
-    }, 220);
-  }, []);
-
-  useEffect(() => () => {
-    if (productGridSettlingTimerRef.current !== null) {
-      window.clearTimeout(productGridSettlingTimerRef.current);
-    }
-  }, []);
 
   const loadProductPage = React.useCallback(async (
     reset = false,
@@ -333,6 +366,11 @@ const ProductsPage = React.memo(function ProductsPage({
     if (!forceLive && !hasLiveProductsStarted) return;
     if (shouldWaitForCategoryResolution) return;
     if (!reset && isLoadingProductsRef.current) return;
+
+    if (reset) {
+      setLiveProductTotal(null);
+      setProductLoadError(null);
+    }
 
     const requestId = reset ? productRequestIdRef.current + 1 : productRequestIdRef.current;
     productRequestIdRef.current = requestId;
@@ -345,6 +383,7 @@ const ProductsPage = React.memo(function ProductsPage({
         category: categoryOverride || activeCategory,
         sortBy,
         after: reset ? null : afterDoc,
+        includeTotalCount: reset,
       });
 
       if (requestId !== productRequestIdRef.current) return;
@@ -352,10 +391,20 @@ const ProductsPage = React.memo(function ProductsPage({
       setProducts((prev) => (reset ? result.products : mergeUniqueProducts(prev, result.products)));
       setLastProductDoc(result.lastDoc);
       setHasMoreProducts(result.hasMore);
+      setProductLoadError(null);
+      if (reset || result.totalCount !== null) {
+        setLiveProductTotal(result.totalCount);
+      }
     } catch (err) {
       if (requestId !== productRequestIdRef.current) return;
       console.error('Ürün sayfası yüklenirken hata:', err);
       setHasMoreProducts(false);
+      setProductLoadError(
+        reset
+          ? 'Ürünler şu anda yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.'
+          : 'Daha fazla ürün yüklenemedi. Biraz sonra tekrar deneyin.'
+      );
+      if (reset) setLiveProductTotal(null);
     } finally {
       if (requestId === productRequestIdRef.current) {
         isLoadingProductsRef.current = false;
@@ -373,17 +422,13 @@ const ProductsPage = React.memo(function ProductsPage({
     setLastProductDoc(null);
     setHasMoreProducts(false);
     setIsLoadingProducts(false);
+    setProductLoadError(null);
+    setLiveProductTotal(null);
   }, [activeCategory, hasLiveProductsStarted, snapshotProducts, sortBy, startProductTransition]);
 
   useEffect(() => {
-    if (!hasLiveProductsStarted) {
-      didSkipInitialLiveLoadRef.current = false;
-      return;
-    }
-    if (!didSkipInitialLiveLoadRef.current) {
-      didSkipInitialLiveLoadRef.current = true;
-      return;
-    }
+    if (!hasLiveProductsStarted) return;
+    setLiveProductTotal(null);
     if (shouldWaitForCategoryResolution) return;
 
     setLastProductDoc(null);
@@ -430,7 +475,6 @@ const ProductsPage = React.memo(function ProductsPage({
         ? '/urunler/indirimli'
         : getCategoryPath(category);
 
-    markProductGridSettling();
     startProductTransition(() => {
       navigate(nextPath);
     });
@@ -441,70 +485,151 @@ const ProductsPage = React.memo(function ProductsPage({
       <Seo
         title={seoTitle}
         description={seoDescription}
-        canonical={canonicalUrl(seoCanonicalPath)}
+        canonical={seoCanonicalUrl}
         ogTitle={seoTitle}
         ogDescription={seoDescription}
         ogLocale="tr_TR"
         ogSiteName="ilen Design"
-        ogUrl={canonicalUrl(seoCanonicalPath)}
-        structuredData={buildWebPageSchema(seoTitle, seoDescription, seoCanonicalPath, 'CollectionPage')}
+        ogUrl={seoCanonicalUrl}
+        structuredData={seoStructuredData}
       />
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-0 pb-6 md:pb-8">
-        <div className="mb-5 w-full">
-          <nav
-            aria-label="Product categories"
-            className="flex min-h-[44px] w-full items-center justify-start gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:justify-center md:overflow-visible md:flex-wrap"
-          >
-            {isLoadingCategories ? (
-              Array.from({ length: 5 }, (_, idx) => (
-                <span
-                  key={`category-pill-placeholder-${idx}`}
-                  className="h-9 w-24 shrink-0 rounded-full border border-stone-100 bg-white shadow-sm"
-                  aria-hidden="true"
-                />
-              ))
-            ) : categories.map((category) => {
-              const isActive = activeCategory === category;
+      <main className="mx-auto max-w-7xl px-4 pb-6 pt-6 sm:px-6 lg:px-8 xl:px-0 md:pb-8">
+        <div className="mb-5 lg:hidden">
+          <div className="max-w-full overflow-hidden rounded-2xl border border-stone-200/80 bg-white p-2 shadow-sm shadow-stone-900/[0.04]">
+            <div className="mb-2 flex items-center justify-between gap-3 px-1.5 pt-1">
+              <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-stone-500 sm:text-[11px] sm:tracking-[0.16em]">KATEGORİLER</span>
+              <Menu className="h-4 w-4 shrink-0 text-[#D4AF37]" />
+            </div>
+            <nav
+              aria-label="Product categories"
+              className="flex max-w-full min-w-0 snap-x items-center gap-1.5 overflow-x-auto overscroll-x-contain pb-0.5 [scrollbar-width:none] sm:gap-2 sm:pb-1 [&::-webkit-scrollbar]:hidden"
+            >
+              {shouldShowCategoryPlaceholders ? (
+                Array.from({ length: 5 }, (_, idx) => (
+                  <span
+                    key={`category-pill-placeholder-${idx}`}
+                    className="h-9 w-24 shrink-0 rounded-full bg-stone-100 sm:h-10 sm:w-28"
+                    aria-hidden="true"
+                  />
+                ))
+              ) : categories.map((category) => {
+                const isActive = activeCategory === category;
+                const count = getCategoryDisplayCount(category);
 
-              return (
-                <button
-                  key={category}
-                  type="button"
-                  onClick={() => handleCategoryChange(category)}
-                  aria-pressed={isActive}
-                  className={`inline-flex h-9 shrink-0 appearance-none items-center justify-center rounded-full border-0 px-3.5 text-xs font-medium leading-none tracking-normal transition-colors duration-200 ease-out focus:outline-none focus:ring-2 focus:ring-[#0A261D]/15 md:h-10 md:px-4 md:text-sm ${
-                    isActive
-                      ? 'bg-[#0A261D] text-white [border-color:#0A261D]'
-                      : 'bg-white text-stone-600 hover:bg-stone-100 hover:text-[#0A261D]'
-                  }`}
-                >
-                  <span className="whitespace-nowrap">{category}</span>
-                </button>
-              );
-            })}
-          </nav>
+                return (
+                  <button
+                    key={category}
+                    type="button"
+                    onClick={() => handleCategoryChange(category)}
+                    aria-pressed={isActive}
+                    className={`group inline-flex h-9 max-w-[138px] shrink-0 snap-start appearance-none items-center justify-center gap-1.5 overflow-hidden rounded-full border px-2.5 text-[9px] font-medium uppercase leading-none tracking-[0.08em] transition-all duration-200 ease-out focus:outline-none sm:h-10 sm:max-w-[190px] sm:gap-2 sm:px-3 sm:text-[11px] sm:font-semibold sm:tracking-[0.12em] ${
+                      isActive
+                        ? 'border-black bg-black text-white shadow-md shadow-black/10'
+                        : 'border-stone-200 bg-stone-50 text-stone-600 hover:border-[#D4AF37]/45 hover:bg-[#D4AF37]/10 hover:text-black'
+                    }`}
+                  >
+                    <span className="min-w-0 truncate whitespace-nowrap">{formatCategoryLabel(category)}</span>
+                    {count !== null && (
+                      <span className={`flex h-4 min-w-4 shrink-0 items-center justify-center rounded-full px-1 text-[9px] font-bold tracking-normal transition-colors sm:h-5 sm:min-w-5 sm:px-1.5 sm:text-[10px] ${
+                        isActive ? 'bg-[#D4AF37] text-black' : 'bg-white text-stone-400 group-hover:bg-white group-hover:text-black'
+                      }`}>
+                        {count}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </nav>
+          </div>
         </div>
 
-        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-6 md:mb-8 w-full max-w-7xl">
-          <p className="inline-flex w-fit items-center rounded-full border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-500 shadow-sm md:text-sm">
+        <div className="grid gap-6 lg:grid-cols-[230px_minmax(0,1fr)] xl:grid-cols-[250px_minmax(0,1fr)]">
+          <aside className="hidden lg:block">
+            <div className="sticky top-[calc(var(--app-header-height,7rem)+1rem)]">
+              <div className="overflow-hidden rounded-2xl border border-stone-200/80 bg-white shadow-sm shadow-stone-900/[0.04]">
+                <div className="border-b border-stone-100 bg-gradient-to-b from-white to-stone-50 px-4 py-4">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#D4AF37]">Filtrele</span>
+                      <h2 className="mt-1 text-sm font-bold uppercase leading-none tracking-[0.14em] text-stone-950">KATEGORİLER</h2>
+                    </div>
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-black text-[#D4AF37]">
+                      <Menu className="h-4 w-4" />
+                    </span>
+                  </div>
+                </div>
+              <nav aria-label="Ürün kategorileri" className="max-h-[calc(100vh-var(--app-header-height,7rem)-4rem)] overflow-y-auto p-2">
+                {shouldShowCategoryPlaceholders ? (
+                  Array.from({ length: 7 }, (_, idx) => (
+                    <span
+                      key={`category-sidebar-placeholder-${idx}`}
+                      className="mb-2 block h-12 rounded-xl bg-stone-100"
+                      aria-hidden="true"
+                    />
+                  ))
+                ) : categories.map((category) => {
+                  const isActive = activeCategory === category;
+                  const count = getCategoryDisplayCount(category);
+                  return (
+                    <button
+                      key={category}
+                      type="button"
+                      onClick={() => handleCategoryChange(category)}
+                      aria-pressed={isActive}
+                      className={`group mb-1.5 flex w-full min-w-0 items-center justify-between gap-3 rounded-xl border px-3 py-3 text-left text-[12px] font-semibold uppercase tracking-[0.12em] transition-all duration-200 focus:outline-none ${
+                        isActive
+                          ? 'border-black bg-black text-white shadow-md shadow-black/12'
+                          : 'border-transparent text-stone-600 hover:border-[#D4AF37]/40 hover:bg-[#D4AF37]/10 hover:text-black'
+                      }`}
+                    >
+                      <span className={`h-2 w-2 shrink-0 rounded-full transition-colors duration-200 ${isActive ? 'bg-[#D4AF37]' : 'bg-stone-200 group-hover:bg-[#D4AF37]'}`} />
+                      <span className="min-w-0 flex-1 truncate">{formatCategoryLabel(category)}</span>
+                      {count !== null && (
+                        <span className={`flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full px-2 text-[11px] font-bold tracking-normal transition-colors ${
+                          isActive ? 'bg-[#D4AF37] text-black' : 'bg-stone-100 text-stone-400 group-hover:bg-white group-hover:text-black'
+                        }`}>
+                          {count}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </nav>
+              </div>
+            </div>
+          </aside>
+
+          <section className="min-w-0">
+        <div className="mb-6 flex w-full flex-col gap-3 border-b border-stone-200 pb-4 sm:flex-row sm:items-center sm:justify-between md:mb-8">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="truncate text-lg font-normal text-stone-950 md:text-xl">{activeCategory}</h1>
+              <span className="text-xs font-medium text-stone-500">
             {products.length} ürün gösteriliyor
-          </p>
+              </span>
+              {shouldShowProductTotal && (
+                <span className="text-xs font-medium text-stone-400">
+                  {activeProductTotal} toplam
+                </span>
+              )}
+            </div>
+          </div>
           <div ref={sortMenuRef} className="relative w-full sm:w-auto">
             <button
               type="button"
               onClick={() => setIsSortMenuOpen((isOpen) => !isOpen)}
-              className="flex w-full items-center justify-between gap-2 rounded-xl border border-stone-200 bg-white px-2.5 py-1.5 text-left shadow-sm transition-colors hover:border-[#D4AF37]/70 focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/20 sm:w-48"
+              className="flex w-full items-center justify-between gap-2.5 rounded-xl border border-stone-200 bg-white px-4 py-3 text-left transition-colors hover:border-stone-300 hover:bg-stone-50 focus:outline-none sm:w-60"
               aria-haspopup="listbox"
               aria-expanded={isSortMenuOpen}
             >
               <span className="flex min-w-0 items-center gap-2">
-                <ArrowUpDown className="h-3.5 w-3.5 shrink-0 text-[#c09d2f]" />
-                <span className="min-w-0 truncate text-xs font-semibold text-stone-800">
+                <ArrowUpDown className="h-4 w-4 shrink-0 text-[#D4AF37]" />
+                <span className="min-w-0 truncate text-sm font-normal text-stone-800">
                   {selectedSortLabel}
                 </span>
               </span>
-              <ChevronDown className={`h-3.5 w-3.5 shrink-0 text-stone-400 transition-transform ${isSortMenuOpen ? 'rotate-180' : ''}`} />
+              <ChevronDown className={`h-4 w-4 shrink-0 text-stone-400 transition-transform ${isSortMenuOpen ? 'rotate-180' : ''}`} />
             </button>
 
             {isSortMenuOpen && (
@@ -522,13 +647,12 @@ const ProductsPage = React.memo(function ProductsPage({
                       role="option"
                       aria-selected={isSelected}
                       onClick={() => {
-                        markProductGridSettling();
                         startProductTransition(() => {
                           setSortBy(option.value);
                         });
                         setIsSortMenuOpen(false);
                       }}
-                      className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs font-semibold transition-colors ${
+                      className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-sm font-medium transition-colors ${
                         isSelected
                           ? 'bg-[#D4AF37]/12 text-[#0a261d]'
                           : 'text-stone-600 hover:bg-stone-100'
@@ -544,11 +668,37 @@ const ProductsPage = React.memo(function ProductsPage({
           </div>
         </div>
 
-        <div className={`grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2 gap-y-6 md:gap-4 md:gap-y-8 sm:gap-6 sm:gap-y-10 transition-opacity duration-150 ease-out ${shouldSettleProductGrid ? 'opacity-90' : 'opacity-100'}`}>
+        {(productLoadError || categoryLoadError) && (
+          <div
+            className="mb-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-stone-800"
+            role="alert"
+          >
+            {productLoadError && (
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <p className="font-medium">{productLoadError}</p>
+                <button
+                  type="button"
+                  onClick={() => void loadProductPage(true)}
+                  disabled={isLoadingProducts}
+                  className="inline-flex h-9 shrink-0 items-center justify-center rounded-lg bg-[#0a261d] px-4 text-xs font-bold uppercase tracking-[0.08em] text-white transition-colors hover:bg-[#D4AF37] hover:text-stone-950 disabled:cursor-wait disabled:opacity-60"
+                >
+                  Tekrar Dene
+                </button>
+              </div>
+            )}
+            {categoryLoadError && (
+              <p className={productLoadError ? 'mt-2 text-xs text-stone-600' : 'text-sm font-medium'}>
+                {categoryLoadError}
+              </p>
+            )}
+          </div>
+        )}
+
+        <div className={`grid grid-cols-2 items-stretch gap-3 gap-y-7 transition-opacity duration-150 ease-out sm:gap-6 sm:gap-y-10 md:grid-cols-3 md:gap-5 md:gap-y-9 xl:grid-cols-4 ${shouldSettleProductGrid ? 'opacity-90' : 'opacity-100'}`}>
           {shouldShowInitialProductPlaceholders ? Array.from({ length: INITIAL_PRODUCT_PLACEHOLDER_COUNT }, (_, idx) => (
             <ProductCardPlaceholder key={`product-placeholder-${idx}`} />
           )) : products.map((product, idx) => (
-            <div key={product.id}>
+            <div key={product.id} className="h-full">
               <ProductCard
                 product={product}
                 addToCart={addToCart}
@@ -566,6 +716,8 @@ const ProductsPage = React.memo(function ProductsPage({
             <div className="w-8 h-8 border-4 border-[#D4AF37] border-t-transparent rounded-full animate-spin"></div>
           </div>
         )}
+          </section>
+        </div>
       </main>
     </div>
   );

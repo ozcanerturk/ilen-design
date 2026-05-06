@@ -4,31 +4,36 @@ import { buildWebPageSchema, canonicalUrl } from '../utils/seo';
 
 export default function About() {
   const seoDescription = 'ilen Design, el işçiliği ahşap saksı, bahçe çiti ve dış mekan tasarımlarında doğal malzeme, dayanıklılık ve özel ölçü üretimi bir araya getirir.';
+  const seoCanonicalUrl = React.useMemo(() => canonicalUrl('/hakkimizda'), []);
+  const seoStructuredData = React.useMemo(
+    () => buildWebPageSchema('Hakkımızda | ilen Design', seoDescription, '/hakkimizda', 'AboutPage'),
+    [seoDescription]
+  );
 
   return (
-    <div className="pt-[calc(var(--app-header-height,5rem)+1rem)] min-h-screen bg-stone-50 transition-colors duration-300">
+    <div className="pt-[calc(var(--app-header-height,6rem)+1rem)] min-h-screen bg-stone-50 transition-colors duration-300">
       <Seo
         title="Hakkımızda | ilen Design"
         description={seoDescription}
-        canonical={canonicalUrl('/hakkimizda')}
+        canonical={seoCanonicalUrl}
         ogTitle="Hakkımızda | ilen Design"
         ogDescription={seoDescription}
         ogLocale="tr_TR"
         ogSiteName="ilen Design"
-        ogUrl={canonicalUrl('/hakkimizda')}
-        structuredData={buildWebPageSchema('Hakkımızda | ilen Design', seoDescription, '/hakkimizda', 'AboutPage')}
+        ogUrl={seoCanonicalUrl}
+        structuredData={seoStructuredData}
       />
-      <section className="pt-0 pb-6 md:pb-12 overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="pt-6 pb-6 md:pb-12 overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-0">
            
            <div className="text-center mb-10 md:mb-16">
              <span
-              className="text-[#c09d2f] font-sans font-bold uppercase tracking-[0.2em] text-xs mb-3 block"
+              className="mb-3 block font-sans text-[10px] font-normal uppercase tracking-[0.24em] text-[#D4AF37] md:text-xs"
              >
                Kurumsal Özgeçmişimiz
              </span>
              <h1
-              className="font-serif text-2xl md:text-4xl lg:text-5xl text-stone-900"
+              className="font-sans text-3xl font-normal tracking-tight text-stone-950 md:text-5xl"
              >
                Ahşaba Hayat Veren Tasarımlar
              </h1>
@@ -53,7 +58,7 @@ export default function About() {
               <div
                 className="w-full lg:w-1/2 flex flex-col justify-center"
               >
-                 <h2 className="font-serif text-2xl md:text-4xl text-stone-900 mb-8 leading-tight">
+                 <h2 className="mb-8 font-sans text-2xl font-normal leading-tight tracking-tight text-stone-950 md:text-4xl">
                     Mekanlarınıza Doğal Bir Yaklaşım
                  </h2>
                  
@@ -68,7 +73,7 @@ export default function About() {
                  
                  <div className="mt-6 md:mt-12 grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 pt-6 md:pt-10 border-t border-stone-200">
                     <div>
-                       <h4 className="font-serif font-medium text-2xl text-[#0a261d] mb-4">Kalite ve Dayanıklılık</h4>
+                       <h4 className="mb-4 font-sans text-2xl font-normal text-stone-950">Kalite ve Dayanıklılık</h4>
                        <ul className="text-stone-600 space-y-2 list-disc pl-5">
                          <li>2 kat boya uygulanır.</li>
                          <li>1 kat koruyucu vernik uygulanır.</li>
@@ -77,7 +82,7 @@ export default function About() {
                        </ul>
                     </div>
                     <div>
-                       <h4 className="font-serif font-medium text-2xl text-[#0a261d] mb-4">Teslimat ve Süreç</h4>
+                       <h4 className="mb-4 font-sans text-2xl font-normal text-stone-950">Teslimat ve Süreç</h4>
                        <ul className="text-stone-600 space-y-2 list-disc pl-5">
                          <li>Türkiye'nin her yerine kargo imkanı bulunmaktadır.</li>
                          <li>Sipariş üzerine üretim yapılır.</li>

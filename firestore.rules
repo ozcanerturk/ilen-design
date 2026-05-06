@@ -15,6 +15,10 @@ service cloud.firestore {
       return request.resource.data.size() < 140;
     }
 
+    function isReasonablePromoPosterSize() {
+      return request.resource.data.size() < 60;
+    }
+
     match /products/{productId} {
       allow read: if resource.data.isActive == true || isAdmin();
 
@@ -70,6 +74,41 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    match /promoPosters/{posterId} {
+      allow read: if true;
+      allow create, update: if isAdmin() &&
+                            isReasonablePromoPosterSize() &&
+                            (!("title" in request.resource.data) || request.resource.data.title is string) &&
+                            (!("subtitle" in request.resource.data) || request.resource.data.subtitle is string) &&
+                            (!("eyebrow" in request.resource.data) || request.resource.data.eyebrow is string) &&
+                            (!("dateLabel" in request.resource.data) || request.resource.data.dateLabel is string) &&
+                            (!("link" in request.resource.data) || request.resource.data.link is string) &&
+                            (!("imageUrl" in request.resource.data) || request.resource.data.imageUrl is string) &&
+                            (!("secondImageUrl" in request.resource.data) || request.resource.data.secondImageUrl is string) &&
+                            (!("logoText" in request.resource.data) || request.resource.data.logoText is string) &&
+                            (!("bgColor" in request.resource.data) || request.resource.data.bgColor is string) &&
+                            (!("textColor" in request.resource.data) || request.resource.data.textColor is string) &&
+                            (!("accentColor" in request.resource.data) || request.resource.data.accentColor is string) &&
+                            (!("layout" in request.resource.data) || request.resource.data.layout is string) &&
+                            (!("width" in request.resource.data) || request.resource.data.width is string) &&
+                            (!("titleSize" in request.resource.data) || request.resource.data.titleSize is string) &&
+                            (!("subtitleSize" in request.resource.data) || request.resource.data.subtitleSize is string) &&
+                            (!("eyebrowSize" in request.resource.data) || request.resource.data.eyebrowSize is string) &&
+                            (!("dateSize" in request.resource.data) || request.resource.data.dateSize is string) &&
+                            (!("logoSize" in request.resource.data) || request.resource.data.logoSize is string) &&
+                            (!("posterHeight" in request.resource.data) || request.resource.data.posterHeight is string) &&
+                            (!("borderRadius" in request.resource.data) || request.resource.data.borderRadius is string) &&
+                            (!("overlayOpacity" in request.resource.data) || request.resource.data.overlayOpacity is string) &&
+                            (!("imageObjectPosition" in request.resource.data) || request.resource.data.imageObjectPosition is string) &&
+                            (!("textAlign" in request.resource.data) || request.resource.data.textAlign is string) &&
+                            (!("badgePosition" in request.resource.data) || request.resource.data.badgePosition is string) &&
+                            (!("imageVariants" in request.resource.data) || request.resource.data.imageVariants is list) &&
+                            (!("secondImageVariants" in request.resource.data) || request.resource.data.secondImageVariants is list) &&
+                            (!("isActive" in request.resource.data) || request.resource.data.isActive is bool) &&
+                            (!("order" in request.resource.data) || request.resource.data.order is number);
+      allow delete: if isAdmin();
+    }
+
     match /portfolio/{portfolioId} {
       allow read: if true;
       allow write: if isAdmin() &&
@@ -116,7 +155,12 @@ service cloud.firestore {
                    isReasonableSize() &&
                   request.resource.data.keys().hasOnly([
                     'version',
+                    'heroLayout',
+                    'heroSliderSettings',
+                    'storySettings',
                     'heroBanners',
+                    'promoPosters',
+                    'productCategories',
                     'homeProducts',
                     'allProducts',
                     'stories',
@@ -129,7 +173,12 @@ service cloud.firestore {
                     'updatedAt'
                   ]) &&
                   request.resource.data.version is number &&
+                  (!('heroLayout' in request.resource.data) || request.resource.data.heroLayout in ['flex', 'slider']) &&
+                  (!('heroSliderSettings' in request.resource.data) || request.resource.data.heroSliderSettings is map) &&
+                  (!('storySettings' in request.resource.data) || request.resource.data.storySettings is map) &&
                   (!('heroBanners' in request.resource.data) || request.resource.data.heroBanners is list) &&
+                  (!('promoPosters' in request.resource.data) || request.resource.data.promoPosters is list) &&
+                  (!('productCategories' in request.resource.data) || request.resource.data.productCategories is list) &&
                   (!('allProducts' in request.resource.data) || request.resource.data.allProducts is list) &&
                   (!('stories' in request.resource.data) || request.resource.data.stories is list) &&
                   (!('storiesKnown' in request.resource.data) || request.resource.data.storiesKnown is bool) &&

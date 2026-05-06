@@ -1,34 +1,20 @@
 import React, { useState, useEffect } from 'react';
-import { Plus, Minus } from 'lucide-react';
-import { collection, getDocs } from 'firebase/firestore/lite';
-import { dbLite } from '../../services/firebaseDbLite';
-import { ensureAppCheck } from '../../services/firebaseAppCheck';
+import { ArrowRight, Plus, Minus } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { fetchPublicFaqs, type PublicFaq } from '../../services/publicContentQueries';
 import { useResponsiveLimit } from '../../utils/useResponsiveLimit';
 
-type Faq = {
-  id: string;
-  question: string;
-  answer: string;
-  order: number;
-};
-
 const FaqsSection: React.FC = () => {
-  const [faqs, setFaqs] = useState<Faq[]>([]);
+  const [faqs, setFaqs] = useState<PublicFaq[]>([]);
   const [openFaq, setOpenFaq] = useState<number | null>(null);
-  const [showAllFaqs, setShowAllFaqs] = useState(false);
   const visibleLimit = useResponsiveLimit(2, 4);
 
   useEffect(() => {
     let isMounted = true;
-    ensureAppCheck().then(() => getDocs(collection(dbLite, 'faqs')))
-      .then((snapshot) => {
-        if (!isMounted) return;
-        const items: Faq[] = [];
-        snapshot.forEach((docSnap) => {
-          items.push({ id: docSnap.id, ...docSnap.data() } as Faq);
-        });
-        items.sort((a, b) => a.order - b.order);
-        setFaqs(items);
+
+    fetchPublicFaqs()
+      .then((items) => {
+        if (isMounted) setFaqs(items);
       })
       .catch((err) => {
         console.error('SSS yuklenirken hata:', err);
@@ -42,56 +28,70 @@ const FaqsSection: React.FC = () => {
   if (faqs.length === 0) return null;
 
   return (
-    <section className="py-6 md:py-8 bg-stone-50 border-t border-stone-100 transition-colors duration-300">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-5 md:mb-7">
-          <h2 className="font-sans font-medium tracking-tight text-2xl md:text-4xl text-stone-900 mb-3 drop-shadow-sm">Sıkça Sorulan Sorular</h2>
-          <div className="h-px w-24 bg-[#D4AF37] mx-auto mb-3"></div>
-          <p className="text-stone-500 font-sans md:text-lg">
+    <section className="border-t border-stone-100 bg-stone-50 py-10 transition-colors duration-300 md:py-14">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 xl:px-0">
+        <div className="mx-auto mb-7 max-w-2xl text-center md:mb-10">
+          <span className="mb-3 block text-[10px] font-medium uppercase tracking-[0.3em] text-[#c09d2f] md:text-xs">
+            Yardım
+          </span>
+          <h2 className="font-sans text-2xl font-medium tracking-tight text-stone-900 md:text-4xl">
+            Sıkça Sorulan Sorular
+          </h2>
+          <div className="mx-auto mt-4 h-px w-24 bg-[#D4AF37]" />
+          <p className="mx-auto mt-4 max-w-xl font-sans text-sm leading-6 text-stone-500 md:text-base">
             Aklınıza takılan soruların yanıtlarını sizin için derledik.
           </p>
         </div>
 
-        <div className="space-y-3 md:space-y-4">
-          {(showAllFaqs ? faqs : faqs.slice(0, visibleLimit)).map((faq, index) => (
-            <div
-              key={faq.id}
-              className={`border border-stone-200 rounded-xl md:rounded-2xl overflow-hidden transition-all duration-300 ${openFaq === index ? 'bg-stone-50 shadow-md border-[#D4AF37]/50' : 'bg-white hover:border-stone-300'}`}
-            >
-              <button
-                onClick={() => setOpenFaq(openFaq === index ? null : index)}
-                className="w-full px-4 md:px-6 py-4 md:py-6 flex items-center justify-between focus:outline-none"
-              >
-                <span className={`font-sans text-left font-medium text-sm md:text-lg transition-colors ${openFaq === index ? 'text-[#0a261d]' : 'text-stone-800'}`}>
-                  {faq.question}
-                </span>
-                <div className={`flex-shrink-0 flex items-center justify-center w-6 h-6 md:w-8 md:h-8 rounded-full border transition-colors ${openFaq === index ? 'bg-[#0a261d] text-white border-[#0a261d]' : 'bg-white text-stone-400 border-stone-200'}`}>
-                  {openFaq === index ? <Minus className="w-3 h-3 md:w-4 md:h-4" /> : <Plus className="w-3 h-3 md:w-4 md:h-4" />}
-                </div>
-              </button>
-              <div
-                className={`grid transition-[grid-template-rows,opacity] duration-300 ease-in-out ${openFaq === index ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}
-              >
-                <div className="overflow-hidden">
-                  <div className="px-4 md:px-6 pb-4 md:pb-6 text-sm md:text-base text-stone-600 leading-relaxed font-sans border-t border-stone-200/60 pt-3 md:pt-4">
-                    {faq.answer}
+        <div className="mx-auto max-w-4xl">
+          <div className="space-y-3 md:space-y-4">
+            {faqs.slice(0, visibleLimit).map((faq, index) => {
+              const isOpen = openFaq === index;
+
+              return (
+                <div
+                  key={faq.id}
+                  className={`overflow-hidden rounded-2xl border bg-white transition-all duration-300 ${isOpen ? 'border-[#D4AF37]/55 shadow-lg shadow-stone-900/5' : 'border-stone-200 hover:border-stone-300 hover:shadow-sm'}`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setOpenFaq(isOpen ? null : index)}
+                    className="flex w-full items-center justify-between gap-4 px-4 py-4 text-left focus:outline-none md:px-6 md:py-5"
+                    aria-expanded={isOpen}
+                  >
+                    <span className={`min-w-0 font-sans text-sm font-medium leading-6 transition-colors md:text-lg ${isOpen ? 'text-[#0a261d]' : 'text-stone-800'}`}>
+                      {faq.question}
+                    </span>
+                    <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-colors ${isOpen ? 'border-[#0a261d] bg-[#0a261d] text-white' : 'border-stone-200 bg-white text-stone-400'}`}>
+                      {isOpen ? <Minus className="h-4 w-4" aria-hidden="true" /> : <Plus className="h-4 w-4" aria-hidden="true" />}
+                    </span>
+                  </button>
+                  <div
+                    className={`grid transition-[grid-template-rows,opacity] duration-300 ease-in-out ${isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}
+                  >
+                    <div className="overflow-hidden">
+                      <div className="border-t border-stone-100 px-4 pb-5 pt-4 font-sans text-sm leading-7 text-stone-600 md:px-6 md:text-base">
+                        {faq.answer}
+                      </div>
+                    </div>
                   </div>
                 </div>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {faqs.length > visibleLimit && (
-          <div className="mt-5 md:mt-7 text-center">
-            <button
-              onClick={() => setShowAllFaqs(!showAllFaqs)}
-              className="inline-flex items-center justify-center px-6 md:px-8 py-2 md:py-3 text-xs md:text-sm font-medium tracking-wider uppercase rounded-full text-[#0a261d] bg-white border border-[#0a261d] hover:bg-[#0a261d] hover:text-white transition-all duration-300 shadow-sm"
-            >
-              {showAllFaqs ? 'Daha Az Göster' : 'Tüm Soruları Gör'}
-            </button>
+              );
+            })}
           </div>
-        )}
+
+          {faqs.length > visibleLimit && (
+            <div className="mt-6 text-center md:mt-8">
+              <Link
+                to="/sikca-sorulan-sorular"
+                className="inline-flex items-center justify-center gap-2 rounded-full border border-[#0a261d] bg-[#0a261d] px-6 py-2 text-xs font-medium uppercase tracking-wider text-white shadow-sm transition-all duration-300 hover:border-[#D4AF37] hover:bg-[#D4AF37] hover:text-[#0a261d] md:px-8 md:py-3 md:text-sm"
+              >
+                Tüm Soruları Gör
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </div>
+          )}
+        </div>
       </div>
     </section>
   );

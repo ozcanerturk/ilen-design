@@ -30,6 +30,20 @@ const staticRoutes = [
     type: 'website',
   },
   {
+    path: '/musteri-yorumlari',
+    title: 'Müşteri Yorumları | ilen Design',
+    description: 'ilen Design müşterilerinin ahşap saksı, bahçe çiti ve özel dış mekan tasarımları hakkındaki yorumlarını inceleyin.',
+    type: 'website',
+    schemaType: 'CollectionPage',
+  },
+  {
+    path: '/sikca-sorulan-sorular',
+    title: 'Sıkça Sorulan Sorular | ilen Design',
+    description: 'ilen Design ürünleri, özel ölçü üretim, teslimat ve bakım süreci hakkında sıkça sorulan soruların yanıtlarını inceleyin.',
+    type: 'website',
+    schemaType: 'FAQPage',
+  },
+  {
     path: '/hakkimizda',
     title: 'Hakkımızda | ilen Design',
     description: 'ilen Design ekibini, doğal ahşap tasarım yaklaşımını ve üretim sürecini yakından tanıyın.',

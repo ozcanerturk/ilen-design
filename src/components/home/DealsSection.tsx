@@ -25,13 +25,18 @@ const DealsSection: React.FC<DealsSectionProps> = ({ products, isLoading = false
 
   return (
     <section className="py-6 md:py-8 bg-stone-100 overflow-hidden transition-colors duration-300">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row justify-between items-center md:items-end mb-4 md:mb-6 text-center md:text-left gap-3 md:gap-0">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-0">
+        <div className="mb-5 flex flex-col items-center justify-between gap-3 text-center md:mb-7 md:flex-row md:items-end md:text-left">
           <div className="flex flex-col items-center md:items-start">
-            <div className="home-section-eyebrow inline-flex items-center gap-2 px-4 py-1.5 bg-gradient-to-r from-[#D4AF37] to-[#F1C40F] text-[#0a261d] rounded-full text-xs uppercase mb-3 shadow-lg shadow-[#D4AF37]/40 border border-[#D4AF37] relative">
-              <Percent className="w-4 h-4 animate-pulse text-[#0a261d]" /> <span>En Büyük İndirimler</span>
+            <div className="home-section-eyebrow mb-3 inline-flex h-8 items-center gap-2 rounded-full border border-[#D4AF37]/35 bg-white px-2.5 pr-3 text-[10px] uppercase text-[#0A261D] shadow-sm shadow-stone-900/[0.04]">
+              <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#D4AF37] text-[#0A261D]" aria-hidden="true">
+                <Percent className="h-3.5 w-3.5" />
+              </span>
+              <span>Özel Fiyatlar</span>
             </div>
-            <h2 className="home-section-heading text-stone-900">Ayın Fırsatları</h2>
+            <h2 className="inline-flex text-[26px] font-semibold leading-none tracking-normal text-stone-950 md:text-[38px]">
+              Öne Çıkan Fırsatlar
+            </h2>
           </div>
           <Link
             to="/urunler?kategori=indirimli"

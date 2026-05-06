@@ -4,18 +4,38 @@ import {
   fetchPublicHomepageSnapshot,
   readCachedHomepageSnapshot,
   snapshotStoriesKnown,
+  DEFAULT_HOMEPAGE_STORY_SETTINGS,
   type HomepageStory,
+  type HomepageStorySettings,
 } from '../../services/homepageSnapshot';
 import { extractYoutubeId } from '../../utils/youtube';
 
 interface StoriesSectionProps {
   onStoriesLoaded: (hasStories: boolean) => void;
+  reserveHeaderSpace?: boolean;
 }
 
 type HomepageStoryItem = NonNullable<HomepageStory['items']>[number];
 
 const storySignature = (stories: HomepageStory[] | undefined) =>
   (stories || []).map((story) => `${story.id}:${story.thumbnailUrl || ''}:${story.imageUrl || ''}:${story.order || 0}`).join('|');
+
+const storySettingsSignature = (settings: HomepageStorySettings | undefined) =>
+  `${settings?.showTitles !== false}`;
+
+const MODAL_FOCUSABLE_SELECTOR = [
+  'a[href]',
+  'button:not([disabled])',
+  'iframe',
+  'video[controls]',
+  '[tabindex]:not([tabindex="-1"])',
+].join(',');
+
+const isEditableKeyboardTarget = (target: EventTarget | null) => {
+  if (!(target instanceof HTMLElement)) return false;
+  const tagName = target.tagName.toLowerCase();
+  return tagName === 'input' || tagName === 'textarea' || tagName === 'select' || target.isContentEditable;
+};
 
 const StoryThumbnailImage = ({
   src,
@@ -44,20 +64,25 @@ const StoryThumbnailImage = ({
   </>
 );
 
-const StoriesSection: React.FC<StoriesSectionProps> = ({ onStoriesLoaded }) => {
+const StoriesSection: React.FC<StoriesSectionProps> = ({ onStoriesLoaded, reserveHeaderSpace = true }) => {
   const initialSnapshot = React.useMemo(() => readCachedHomepageSnapshot(), []);
   const initialStoriesKnown = snapshotStoriesKnown(initialSnapshot);
   const [stories, setStories] = useState<HomepageStory[]>(() => initialSnapshot?.stories || []);
+  const [storySettings, setStorySettings] = useState<HomepageStorySettings>(() => initialSnapshot?.storySettings || DEFAULT_HOMEPAGE_STORY_SETTINGS);
   const [isLoadingStories, setIsLoadingStories] = useState(() => !initialStoriesKnown && (initialSnapshot?.stories?.length || 0) === 0);
   const [activeStory, setActiveStory] = useState<number | null>(null);
   const [activeStoryItem, setActiveStoryItem] = useState<number>(0);
+  const modalRef = React.useRef<HTMLDivElement | null>(null);
+  const previousFocusedElementRef = React.useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     let isMounted = true;
     const applySnapshotStories = (snapshot: Awaited<ReturnType<typeof fetchPublicHomepageSnapshot>>) => {
       if (!isMounted || !snapshotStoriesKnown(snapshot)) return false;
       const nextStories = snapshot?.stories || [];
+      const nextStorySettings = snapshot?.storySettings || DEFAULT_HOMEPAGE_STORY_SETTINGS;
       setStories((prev) => storySignature(prev) === storySignature(nextStories) ? prev : nextStories);
+      setStorySettings((prev) => storySettingsSignature(prev) === storySettingsSignature(nextStorySettings) ? prev : nextStorySettings);
       onStoriesLoaded(nextStories.length > 0);
       setIsLoadingStories(false);
       return true;
@@ -81,8 +106,7 @@ const StoriesSection: React.FC<StoriesSectionProps> = ({ onStoriesLoaded }) => {
     };
   }, [initialStoriesKnown, onStoriesLoaded]);
 
-  const handleNextStoryItem = useCallback((e?: React.MouseEvent) => {
-    e?.stopPropagation();
+  const showNextStoryItem = useCallback(() => {
     if (activeStory === null) return;
     const story = stories[activeStory];
     const itemsCount = story.items && story.items.length > 0 ? story.items.length : 1;
@@ -96,8 +120,7 @@ const StoriesSection: React.FC<StoriesSectionProps> = ({ onStoriesLoaded }) => {
     }
   }, [activeStory, activeStoryItem, stories]);
 
-  const handlePrevStoryItem = useCallback((e?: React.MouseEvent) => {
-    e?.stopPropagation();
+  const showPrevStoryItem = useCallback(() => {
     if (activeStory === null) return;
     if (activeStoryItem > 0) {
       setActiveStoryItem(prev => prev - 1);
@@ -109,16 +132,106 @@ const StoriesSection: React.FC<StoriesSectionProps> = ({ onStoriesLoaded }) => {
     }
   }, [activeStory, activeStoryItem, stories]);
 
+  const handleNextStoryItem = useCallback((e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    showNextStoryItem();
+  }, [showNextStoryItem]);
+
+  const handlePrevStoryItem = useCallback((e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    showPrevStoryItem();
+  }, [showPrevStoryItem]);
+
+  const showNextStoryItemRef = React.useRef(showNextStoryItem);
+  const showPrevStoryItemRef = React.useRef(showPrevStoryItem);
+
+  useEffect(() => {
+    showNextStoryItemRef.current = showNextStoryItem;
+    showPrevStoryItemRef.current = showPrevStoryItem;
+  }, [showNextStoryItem, showPrevStoryItem]);
+
+  useEffect(() => {
+    if (activeStory === null) return undefined;
+
+    previousFocusedElementRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const previousBodyOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const focusFrameId = window.requestAnimationFrame(() => {
+      modalRef.current?.focus();
+    });
+
+    const handleModalKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setActiveStory(null);
+        return;
+      }
+
+      if (event.key === 'ArrowRight' && !isEditableKeyboardTarget(event.target)) {
+        event.preventDefault();
+        showNextStoryItemRef.current();
+        return;
+      }
+
+      if (event.key === 'ArrowLeft' && !isEditableKeyboardTarget(event.target)) {
+        event.preventDefault();
+        showPrevStoryItemRef.current();
+        return;
+      }
+
+      if (event.key !== 'Tab') return;
+      const modalElement = modalRef.current;
+      if (!modalElement) return;
+
+      const focusableElements = Array.from(
+        modalElement.querySelectorAll<HTMLElement>(MODAL_FOCUSABLE_SELECTOR)
+      ).filter((element) => !element.hasAttribute('disabled') && element.getAttribute('aria-hidden') !== 'true');
+
+      if (focusableElements.length === 0) {
+        event.preventDefault();
+        modalElement.focus();
+        return;
+      }
+
+      const firstElement = focusableElements[0];
+      const lastElement = focusableElements[focusableElements.length - 1];
+      const activeElement = document.activeElement;
+
+      if (event.shiftKey && activeElement === firstElement) {
+        event.preventDefault();
+        lastElement.focus();
+      } else if (!event.shiftKey && activeElement === lastElement) {
+        event.preventDefault();
+        firstElement.focus();
+      }
+    };
+
+    window.addEventListener('keydown', handleModalKeyDown);
+    return () => {
+      window.cancelAnimationFrame(focusFrameId);
+      window.removeEventListener('keydown', handleModalKeyDown);
+      document.body.style.overflow = previousBodyOverflow;
+      previousFocusedElementRef.current?.focus();
+    };
+  }, [activeStory]);
+
   const renderStoryModal = () => {
     if (activeStory === null || stories.length === 0) return null;
     return (
       <>
         <div
+          ref={modalRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Hikaye görüntüleyici"
+          tabIndex={-1}
           className="fixed inset-0 z-[200] bg-black/95 flex items-center justify-center"
           onClick={() => setActiveStory(null)}
         >
           <button
             onClick={() => setActiveStory(null)}
+            aria-label="Hikayeyi kapat"
             className="absolute top-4 right-4 text-white/80 hover:text-white p-2 z-10"
           >
             <X className="w-7 h-7" />
@@ -126,6 +239,7 @@ const StoriesSection: React.FC<StoriesSectionProps> = ({ onStoriesLoaded }) => {
           
           <button
             onClick={handlePrevStoryItem}
+            aria-label="Önceki hikaye"
             className={`absolute left-4 top-1/2 -translate-y-1/2 text-white/70 hover:text-white p-2 bg-white/10 rounded-full z-10 ${activeStory === 0 && activeStoryItem === 0 ? 'opacity-30 cursor-not-allowed' : ''}`}
             disabled={activeStory === 0 && activeStoryItem === 0}
           >
@@ -134,6 +248,7 @@ const StoriesSection: React.FC<StoriesSectionProps> = ({ onStoriesLoaded }) => {
 
           <button
             onClick={handleNextStoryItem}
+            aria-label="Sonraki hikaye"
             className={`absolute right-4 top-1/2 -translate-y-1/2 text-white/70 hover:text-white p-2 bg-white/10 rounded-full z-10`}
           >
             <ChevronRight className="w-7 h-7" />
@@ -207,7 +322,7 @@ const StoriesSection: React.FC<StoriesSectionProps> = ({ onStoriesLoaded }) => {
                 </div>
               </div>
 
-              {stories[activeStory].title && (
+              {storySettings.showTitles !== false && stories[activeStory].title && (
                 <div className="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-black/80 to-transparent pointer-events-none">
                   <p className="text-white font-bold text-lg text-center">{stories[activeStory].title}</p>
                 </div>
@@ -257,10 +372,10 @@ const StoriesSection: React.FC<StoriesSectionProps> = ({ onStoriesLoaded }) => {
         {renderStoryModal()}
         <div
           className="bg-white border-b border-stone-100"
-          style={{ paddingTop: 'calc(var(--app-header-height, 112px) + 1px)' }}
+          style={{ paddingTop: reserveHeaderSpace ? 'calc(var(--app-header-height, 112px) + 1px)' : undefined }}
           aria-hidden="true"
         >
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-0">
             <div className="flex min-h-[110px] items-center gap-6 px-1 py-3">
               {Array.from({ length: 5 }).map((_, index) => (
                 <div key={index} className="flex w-16 flex-shrink-0 flex-col items-center gap-1.5">
@@ -284,9 +399,9 @@ const StoriesSection: React.FC<StoriesSectionProps> = ({ onStoriesLoaded }) => {
       {renderStoryModal()}
       <div
         className="bg-white border-b border-stone-100 transition-colors duration-300"
-          style={{ paddingTop: 'calc(var(--app-header-height, 112px) + 1px)' }}
+          style={{ paddingTop: reserveHeaderSpace ? 'calc(var(--app-header-height, 112px) + 1px)' : undefined }}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-0">
           <div className="flex min-h-[110px] items-center gap-6 overflow-x-auto px-1 py-3 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {stories.map((story, idx) => (
               <button
@@ -310,9 +425,11 @@ const StoriesSection: React.FC<StoriesSectionProps> = ({ onStoriesLoaded }) => {
                       ))}
                   </div>
                 </div>
-                <span className="w-full truncate text-center text-[10px] font-semibold leading-none text-stone-500 transition-colors group-hover:text-[#c09d2f]">
-                  {story.title || 'İsimsiz'}
-                </span>
+                {storySettings.showTitles !== false && (
+                  <span className="w-full truncate text-center text-[10px] font-semibold leading-none text-stone-500 transition-colors group-hover:text-[#c09d2f]">
+                    {story.title || 'İsimsiz'}
+                  </span>
+                )}
               </button>
             ))}
           </div>

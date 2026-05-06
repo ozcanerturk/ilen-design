@@ -1,4 +1,4 @@
-import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
+import { deleteField, doc, serverTimestamp, setDoc } from 'firebase/firestore';
 import type { HeroBanner } from '../components/admin/AdminHeroBanners';
 import type { Product } from '../types';
 import { db } from './firebaseDb';
@@ -6,11 +6,16 @@ import {
   cacheHomepageSnapshot,
   readCachedHomepageSnapshot,
   type HomepageSnapshot,
+  type HomepageHeroLayout,
+  type HomepageHeroSliderSettings,
+  type HomepageStorySettings,
+  type PromoPoster,
   type HomepageStory,
 } from './homepageSnapshot';
 
 const SNAPSHOT_PRODUCT_LIMIT = 8;
 const SNAPSHOT_HERO_LIMIT = 8;
+const SNAPSHOT_POSTER_LIMIT = 6;
 const SNAPSHOT_STORY_LIMIT = 12;
 
 const sortByOrder = <T extends { order?: number }>(items: T[]) =>
@@ -82,30 +87,16 @@ const compactProduct = (product: Product): Product => stripUndefined({
   order: typeof product.order === 'number' ? product.order : 9999,
 });
 
-const compactSeoProduct = (product: Product): Product => stripUndefined({
-  id: product.id,
-  name: product.name,
-  description: product.description || '',
-  price: product.price,
-  imageUrl: product.imageUrl,
-  category: product.category,
-  categoryId: product.categoryId,
-  categoryName: product.categoryName || product.category,
-  isActive: product.isActive !== false,
-  seoTitle: product.seoTitle,
-  seoDescription: product.seoDescription,
-  seoSlug: product.seoSlug,
-  seoImageAlt: product.seoImageAlt,
-  seoNoIndex: product.seoNoIndex || false,
-  sku: product.sku,
-  brand: product.brand,
-  isAvailable: product.isAvailable !== false,
-  order: typeof product.order === 'number' ? product.order : 9999,
-});
-
 const compactHeroBanner = (banner: HeroBanner): HeroBanner => {
   const compact = { ...banner };
   delete (compact as Record<string, unknown>).createdAt;
+  return stripUndefined(compact);
+};
+
+const compactPromoPoster = (poster: PromoPoster): PromoPoster => {
+  const compact = { ...poster };
+  delete (compact as Record<string, unknown>).createdAt;
+  delete (compact as Record<string, unknown>).updatedAt;
   return stripUndefined(compact);
 };
 
@@ -123,34 +114,46 @@ const compactStory = (story: HomepageStory): HomepageStory => stripUndefined({
   order: typeof story.order === 'number' ? story.order : 9999,
 });
 
-const cacheHomepageSnapshotPatch = (patch: Partial<HomepageSnapshot>) => {
+const cacheHomepageSnapshotPatch = (
+  patch: Partial<HomepageSnapshot>,
+  options: { removeAllProducts?: boolean } = {}
+) => {
   const cached = readCachedHomepageSnapshot();
-  cacheHomepageSnapshot({
+  const nextSnapshot: HomepageSnapshot = {
     version: 1,
     ...cached,
     ...patch,
     updatedAt: new Date().toISOString(),
-  });
+  };
+
+  if (options.removeAllProducts) {
+    delete nextSnapshot.allProducts;
+  }
+
+  cacheHomepageSnapshot(nextSnapshot);
 };
 
-const writeHomepageSnapshotPatch = async (patch: Partial<HomepageSnapshot>) => {
+const writeHomepageSnapshotPatch = async (
+  patch: Partial<HomepageSnapshot>,
+  options: { removeAllProducts?: boolean } = {}
+) => {
+  cacheHomepageSnapshotPatch(patch, options);
+
   await setDoc(
     doc(db, 'settings', 'homepageSnapshot'),
     {
       version: 1,
       ...patch,
+      ...(options.removeAllProducts ? { allProducts: deleteField() } : {}),
       updatedAt: serverTimestamp(),
     },
     { merge: true }
   );
-
-  cacheHomepageSnapshotPatch(patch);
 };
 
 export const buildHomepageProductSnapshot = (products: Product[]) => {
   const activeProducts = products.filter((product) => product.isActive !== false);
   const orderedProducts = sortByOrder(activeProducts);
-  const allProducts = orderedProducts.map(compactSeoProduct);
 
   const deals = orderedProducts
     .filter(isDiscountedProduct)
@@ -169,22 +172,38 @@ export const buildHomepageProductSnapshot = (products: Product[]) => {
     .map(compactProduct);
 
   return {
-    allProducts,
     homeProducts: { deals, bestSellers, newArrivals },
   };
 };
 
 export const writeHomepageProductSnapshot = async (products: Product[]) => {
-  const { allProducts, homeProducts } = buildHomepageProductSnapshot(products);
-  await writeHomepageSnapshotPatch({ allProducts, homeProducts });
+  const { homeProducts } = buildHomepageProductSnapshot(products);
+  await writeHomepageSnapshotPatch({ homeProducts }, { removeAllProducts: true });
 };
 
-export const writeHomepageHeroSnapshot = async (heroBanners: HeroBanner[]) => {
+export const writeHomepageHeroSnapshot = async (
+  heroBanners: HeroBanner[],
+  heroLayout?: HomepageHeroLayout,
+  heroSliderSettings?: HomepageHeroSliderSettings
+) => {
   const sortedHeroBanners = sortByOrder(heroBanners)
     .slice(0, SNAPSHOT_HERO_LIMIT)
     .map(compactHeroBanner);
 
-  await writeHomepageSnapshotPatch({ heroBanners: sortedHeroBanners });
+  await writeHomepageSnapshotPatch({
+    heroBanners: sortedHeroBanners,
+    ...(heroLayout ? { heroLayout } : {}),
+    ...(heroSliderSettings ? { heroSliderSettings } : {}),
+  });
+};
+
+export const writeHomepagePromoPosterSnapshot = async (promoPosters: PromoPoster[]) => {
+  const sortedPromoPosters = sortByOrder(promoPosters)
+    .filter((poster) => poster.isActive !== false)
+    .slice(0, SNAPSHOT_POSTER_LIMIT)
+    .map(compactPromoPoster);
+
+  await writeHomepageSnapshotPatch({ promoPosters: sortedPromoPosters });
 };
 
 export const writeHomepageStorySnapshot = async (stories: HomepageStory[]) => {
@@ -193,4 +212,8 @@ export const writeHomepageStorySnapshot = async (stories: HomepageStory[]) => {
     .map(compactStory);
 
   await writeHomepageSnapshotPatch({ stories: sortedStories, storiesKnown: true });
+};
+
+export const writeHomepageStorySettingsSnapshot = async (storySettings: HomepageStorySettings) => {
+  await writeHomepageSnapshotPatch({ storySettings });
 };

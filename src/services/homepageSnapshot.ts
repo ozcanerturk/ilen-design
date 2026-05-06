@@ -1,15 +1,19 @@
 import type { HeroBanner } from '../components/admin/AdminHeroBanners';
 import type { Product } from '../types';
-import { buildImageSrcSet, getBannerImageSizes } from '../utils/imageVariants';
+import { buildImageSrcSet, getBannerImageSizes, type ResponsiveImageVariant } from '../utils/imageVariants';
 import { writeJsonLocalStorageIfChanged } from '../utils/localStorage';
 
 export interface HomepageSnapshot {
   version: number;
   updatedAt?: unknown;
   generatedAt?: unknown;
+  heroLayout?: HomepageHeroLayout;
+  heroSliderSettings?: HomepageHeroSliderSettings;
+  storySettings?: HomepageStorySettings;
   storiesKnown?: boolean;
   productCategories?: string[];
   heroBanners?: HeroBanner[];
+  promoPosters?: PromoPoster[];
   stories?: HomepageStory[];
   allProducts?: Product[];
   homeProducts?: {
@@ -17,6 +21,60 @@ export interface HomepageSnapshot {
     bestSellers?: Product[];
     newArrivals?: Product[];
   };
+}
+
+export type HomepageHeroLayout = 'flex' | 'slider';
+
+export interface HomepageHeroSliderSettings {
+  autoplayMs: number;
+  showArrows: boolean;
+  showDots: boolean;
+}
+
+export const DEFAULT_HOMEPAGE_HERO_SLIDER_SETTINGS: HomepageHeroSliderSettings = {
+  autoplayMs: 5000,
+  showArrows: true,
+  showDots: true,
+};
+
+export interface HomepageStorySettings {
+  showTitles: boolean;
+}
+
+export const DEFAULT_HOMEPAGE_STORY_SETTINGS: HomepageStorySettings = {
+  showTitles: true,
+};
+
+export interface PromoPoster {
+  id: string;
+  title?: string;
+  subtitle?: string;
+  eyebrow?: string;
+  dateLabel?: string;
+  link?: string;
+  imageUrl?: string;
+  imageVariants?: ResponsiveImageVariant[];
+  secondImageUrl?: string;
+  secondImageVariants?: ResponsiveImageVariant[];
+  logoText?: string;
+  bgColor?: string;
+  textColor?: string;
+  accentColor?: string;
+  layout?: 'image-left' | 'image-right' | 'product-cutout' | 'catalog-center' | 'two-images-left' | 'logo-top' | 'background-cover' | 'text-banner' | 'typography';
+  width?: '1/4' | '1/3' | '1/2' | '2/3' | 'full' | 'auto';
+  titleSize?: string;
+  subtitleSize?: string;
+  eyebrowSize?: string;
+  dateSize?: string;
+  logoSize?: string;
+  posterHeight?: string;
+  borderRadius?: string;
+  overlayOpacity?: string;
+  imageObjectPosition?: string;
+  textAlign?: 'left' | 'center' | 'right';
+  badgePosition?: 'top-edge' | 'top-right' | 'text-top' | 'hidden';
+  isActive?: boolean;
+  order?: number;
 }
 
 export interface HomepageStory {
@@ -34,6 +92,8 @@ export interface HomepageStory {
 const SNAPSHOT_CACHE_KEY = 'homepageSnapshot';
 const INLINE_SNAPSHOT_ID = 'homepage-snapshot-inline';
 const PUBLIC_SNAPSHOT_URL = '/homepage-snapshot.json';
+const HERO_MOBILE_MEDIA = '(max-width: 767px)';
+const HERO_DESKTOP_MEDIA = '(min-width: 768px)';
 
 let publicSnapshotPromise: Promise<HomepageSnapshot | null> | null = null;
 let firestoreSnapshotPromise: Promise<HomepageSnapshot | null> | null = null;
@@ -77,6 +137,17 @@ const sanitizeStories = (value: unknown): HomepageStory[] => {
   );
 };
 
+const sanitizePromoPosters = (value: unknown): PromoPoster[] => {
+  if (!Array.isArray(value)) return [];
+
+  return value.filter((poster): poster is PromoPoster =>
+    isRecord(poster) &&
+    typeof poster.id === 'string' &&
+    (!hasOwn(poster, 'title') || typeof poster.title === 'string') &&
+    poster.isActive !== false
+  );
+};
+
 const sanitizeCategoryNames = (value: unknown): string[] => {
   if (!Array.isArray(value)) return [];
 
@@ -96,10 +167,40 @@ const sanitizeCategoryNames = (value: unknown): string[] => {
 const hasOwn = (value: Record<string, unknown>, key: string) =>
   Object.prototype.hasOwnProperty.call(value, key);
 
+const isMobileOnlyHeroBanner = (banner: HeroBanner | null | undefined) => {
+  const value = (banner as { showOnlyOnMobile?: unknown } | null | undefined)?.showOnlyOnMobile;
+  return value === true || value === 'true';
+};
+
+const sanitizeHeroLayout = (value: unknown): HomepageHeroLayout =>
+  value === 'slider' ? 'slider' : 'flex';
+
+export const sanitizeHeroSliderSettings = (value: unknown): HomepageHeroSliderSettings => {
+  if (!isRecord(value)) return DEFAULT_HOMEPAGE_HERO_SLIDER_SETTINGS;
+  const autoplayMs = typeof value.autoplayMs === 'number'
+    ? Math.max(3000, Math.min(15000, value.autoplayMs))
+    : DEFAULT_HOMEPAGE_HERO_SLIDER_SETTINGS.autoplayMs;
+
+  return {
+    autoplayMs,
+    showArrows: typeof value.showArrows === 'boolean' ? value.showArrows : true,
+    showDots: typeof value.showDots === 'boolean' ? value.showDots : true,
+  };
+};
+
+export const sanitizeStorySettings = (value: unknown): HomepageStorySettings => {
+  if (!isRecord(value)) return DEFAULT_HOMEPAGE_STORY_SETTINGS;
+
+  return {
+    showTitles: typeof value.showTitles === 'boolean' ? value.showTitles : true,
+  };
+};
+
 export const normalizeHomepageSnapshot = (value: unknown): HomepageSnapshot | null => {
   if (!isRecord(value)) return null;
 
   const heroBanners = sanitizeHeroBanners(value.heroBanners);
+  const promoPosters = sanitizePromoPosters(value.promoPosters);
   const storiesKnown = hasOwn(value, 'stories') && Array.isArray(value.stories);
   const stories = sanitizeStories(value.stories);
   const allProducts = sanitizeProducts(value.allProducts);
@@ -113,6 +214,7 @@ export const normalizeHomepageSnapshot = (value: unknown): HomepageSnapshot | nu
 
   if (
     heroBanners.length === 0 &&
+    promoPosters.length === 0 &&
     stories.length === 0 &&
     !storiesKnown &&
     productCategories.length === 0 &&
@@ -128,9 +230,13 @@ export const normalizeHomepageSnapshot = (value: unknown): HomepageSnapshot | nu
     version: typeof value.version === 'number' ? value.version : 1,
     updatedAt: value.updatedAt,
     generatedAt: value.generatedAt,
+    heroLayout: sanitizeHeroLayout(value.heroLayout),
+    heroSliderSettings: sanitizeHeroSliderSettings(value.heroSliderSettings),
+    storySettings: sanitizeStorySettings(value.storySettings),
     storiesKnown,
     productCategories,
     heroBanners,
+    promoPosters,
     stories,
     allProducts,
     homeProducts,
@@ -208,7 +314,7 @@ export const readCachedHomepageSnapshot = (): HomepageSnapshot | null => {
   if (inlineSnapshot && localSnapshot) {
     const localFreshness = snapshotFreshness(localSnapshot);
     const inlineFreshness = snapshotFreshness(inlineSnapshot);
-    return localFreshness > 0 && localFreshness >= inlineFreshness ? localSnapshot : inlineSnapshot;
+    return localFreshness > 0 && localFreshness > inlineFreshness ? localSnapshot : inlineSnapshot;
   }
 
   return inlineSnapshot || localSnapshot;
@@ -218,6 +324,8 @@ export const cacheHomepageSnapshot = (snapshot: HomepageSnapshot | null) => {
   if (!snapshot) return;
   try {
     writeJsonLocalStorageIfChanged(SNAPSHOT_CACHE_KEY, snapshot);
+    publicSnapshotPromise = null;
+    firestoreSnapshotPromise = null;
   } catch {
     // Ignore storage quota/privacy mode errors.
   }
@@ -238,22 +346,55 @@ export const hasSnapshotHomeProducts = (snapshot: HomepageSnapshot | null | unde
   );
 };
 
+const isHomepagePath = () => {
+  if (typeof window === 'undefined') return false;
+  const pathname = window.location.pathname.replace(/\/+$/, '') || '/';
+  return pathname === '/';
+};
+
+const clearHomepageHeroPreloads = () => {
+  if (typeof document === 'undefined') return;
+  document.querySelectorAll<HTMLLinkElement>('link[data-hero-preload]').forEach((link) => link.remove());
+};
+
 export const preloadHomepageHeroImage = (snapshot: HomepageSnapshot | null | undefined) => {
-  const banner = snapshot?.heroBanners?.[0];
-  if (!banner?.imageUrl || banner.type === 'video' || banner.type === 'text') return;
-  preloadHomepageHeroBannerImage(banner, 'hero');
+  if (!isHomepagePath()) {
+    clearHomepageHeroPreloads();
+    return;
+  }
+
+  const heroBanners = snapshot?.heroBanners || [];
+  const mobileBanner = heroBanners.find(isMobileOnlyHeroBanner) || heroBanners.find((heroBanner) => !isMobileOnlyHeroBanner(heroBanner));
+  const desktopBanner = heroBanners.find((heroBanner) => !isMobileOnlyHeroBanner(heroBanner));
+
+  preloadHomepageHeroBannerImage(mobileBanner, 'hero-mobile', HERO_MOBILE_MEDIA);
+  preloadHomepageHeroBannerImage(desktopBanner, 'hero-desktop', HERO_DESKTOP_MEDIA);
 };
 
 export const preloadHomepageHeroImages = (snapshot: HomepageSnapshot | null | undefined) => {
-  snapshot?.heroBanners?.forEach((banner, idx) => {
-    preloadHomepageHeroBannerImage(banner, `hero-${idx}`);
-  });
+  if (!isHomepagePath()) {
+    clearHomepageHeroPreloads();
+    return;
+  }
+
+  const heroBanners = snapshot?.heroBanners || [];
+  const mobileBanner = heroBanners.find(isMobileOnlyHeroBanner) || heroBanners.find((banner) => !isMobileOnlyHeroBanner(banner));
+  const desktopBanner = heroBanners.find((banner) => !isMobileOnlyHeroBanner(banner));
+
+  preloadHomepageHeroBannerImage(mobileBanner, 'hero-mobile', HERO_MOBILE_MEDIA);
+  preloadHomepageHeroBannerImage(desktopBanner, 'hero-desktop', HERO_DESKTOP_MEDIA);
 };
 
 export const preloadHomepageHeroBannerImage = (
   banner: NonNullable<HomepageSnapshot['heroBanners']>[number] | null | undefined,
-  preloadKey = 'hero'
+  preloadKey = 'hero',
+  media?: string
 ) => {
+  if (!isHomepagePath()) {
+    clearHomepageHeroPreloads();
+    return;
+  }
+
   if (!banner?.imageUrl || banner.type === 'video' || banner.type === 'text') return;
   const sortedVariants = [...(banner.imageVariants || [])]
     .filter((variant) => variant.url && variant.width > 0)
@@ -262,7 +403,7 @@ export const preloadHomepageHeroBannerImage = (
 
   const absolutePreloadHref = new URL(preloadHref, window.location.href).href;
   const existing = document.querySelector<HTMLLinkElement>(`link[data-hero-preload="${preloadKey}"]`);
-  if (existing?.href === absolutePreloadHref) return;
+  if (existing?.href === absolutePreloadHref && (existing.media || undefined) === media) return;
   existing?.remove();
 
   const link = document.createElement('link');
@@ -271,6 +412,9 @@ export const preloadHomepageHeroBannerImage = (
   link.href = preloadHref;
   link.setAttribute('fetchpriority', 'high');
   link.setAttribute('data-hero-preload', preloadKey);
+  if (media) {
+    link.media = media;
+  }
 
   const srcSet = buildImageSrcSet(banner.imageVariants);
   if (srcSet) {

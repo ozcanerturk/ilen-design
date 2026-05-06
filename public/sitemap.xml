@@ -10,6 +10,12 @@
     <loc>https://www.ilendesign.com/calismalarimiz</loc>
   </url>
   <url>
+    <loc>https://www.ilendesign.com/musteri-yorumlari</loc>
+  </url>
+  <url>
+    <loc>https://www.ilendesign.com/sikca-sorulan-sorular</loc>
+  </url>
+  <url>
     <loc>https://www.ilendesign.com/hakkimizda</loc>
   </url>
   <url>
@@ -37,18 +43,18 @@
     <loc>https://www.ilendesign.com/urun/rtret/rtret</loc>
   </url>
   <url>
-    <loc>https://www.ilendesign.com/urun/sad/sad</loc>
-  </url>
-  <url>
     <loc>https://www.ilendesign.com/urun/sasd/sasd</loc>
   </url>
   <url>
     <loc>https://www.ilendesign.com/urun/uurn/uurn</loc>
   </url>
   <url>
-    <loc>https://www.ilendesign.com/urun/urun-diper/urun-diper</loc>
+    <loc>https://www.ilendesign.com/urun/abuu/abuu</loc>
   </url>
   <url>
-    <loc>https://www.ilendesign.com/urun/abuu/abuu</loc>
+    <loc>https://www.ilendesign.com/urun/sad/sad</loc>
+  </url>
+  <url>
+    <loc>https://www.ilendesign.com/urun/urun-diper/urun-diper</loc>
   </url>
 </urlset>

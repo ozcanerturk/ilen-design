@@ -3,13 +3,12 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import { Check, ShieldCheck, Truck, Package, Phone, ChevronRight, ChevronDown, ChevronUp, Heart, Minus, Plus, TrendingDown, Percent, Sparkles, Award, Clock } from 'lucide-react';
 import Seo from '../components/Seo';
 import LiteYouTube from '../components/LiteYouTube';
-import { Product, ProductSystemBadgeKey, ProductSystemBadgeSettings } from '../types';
+import type { AddToCart, Product, ProductSystemBadgeKey, ProductSystemBadgeSettings } from '../types';
 import ProductDetailFullscreenModal from '../components/product-detail/ProductDetailFullscreenModal';
 import ProductDetailMediaGallery from '../components/product-detail/ProductDetailMediaGallery';
 import ProductDetailSimilarProducts from '../components/product-detail/ProductDetailSimilarProducts';
 import type { ProductDetailMedia } from '../components/product-detail/types';
 import { useProductDetailData } from '../hooks/useProductDetailData';
-import { useProductUrgency } from '../hooks/useProductUrgency';
 import { extractYoutubeId } from '../utils/youtube';
 import {
   getCustomProductBadgeStyle,
@@ -28,9 +27,10 @@ import {
   getProductPath,
   truncateSeoDescription,
 } from '../utils/seo';
+import { getWhatsAppHref, showWhatsAppUnavailableMessage } from '../utils/whatsapp';
 
 interface ProductDetailProps {
-  addToCart: (product: Product) => void;
+  addToCart: AddToCart;
   favorites: string[];
   toggleFavorite: (id: string) => void;
 }
@@ -49,17 +49,23 @@ const ProductDetail = React.memo(function ProductDetail({ addToCart, favorites, 
   const { isLoadingProduct, product, similarProducts } = useProductDetailData(id);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
+  const [quantityInput, setQuantityInput] = useState('1');
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showFullDescription, setShowFullDescription] = useState(false);
-  const { activeUrgencyIndex, viewsCount, inCartCount } = useProductUrgency(product?.id);
+
+  const setQuantityValue = React.useCallback((nextQuantity: number) => {
+    const clampedQuantity = Math.min(99, Math.max(1, nextQuantity));
+    setQuantity(clampedQuantity);
+    setQuantityInput(String(clampedQuantity));
+  }, []);
 
   React.useEffect(() => {
     setCurrentImageIndex(0);
-    setQuantity(1);
-  }, [product?.id]);
+    setQuantityValue(1);
+  }, [product?.id, setQuantityValue]);
 
   const changeQuantity = (delta: number) => {
-    setQuantity(prev => Math.min(99, Math.max(1, prev + delta)));
+    setQuantityValue(quantity + delta);
   };
 
   const allMedia = React.useMemo(
@@ -80,6 +86,20 @@ const ProductDetail = React.memo(function ProductDetail({ addToCart, favorites, 
     },
     [product]
   );
+  const productStructuredData = React.useMemo(() => {
+    if (!product) return [];
+
+    const productCanonicalPath = getProductPath(product);
+    return [
+      buildProductStructuredData(product),
+      buildBreadcrumbSchema([
+        { name: 'Ana Sayfa', path: '/' },
+        { name: 'Ürünler', path: '/urunler' },
+        ...(product.category ? [{ name: product.category, path: getCategoryPath(product.category) }] : []),
+        { name: product.name, path: productCanonicalPath },
+      ]),
+    ];
+  }, [product]);
 
   const nextImage = () => {
     setCurrentImageIndex((prev) => (prev + 1) % allMedia.length);
@@ -91,7 +111,7 @@ const ProductDetail = React.memo(function ProductDetail({ addToCart, favorites, 
 
   if (isLoadingProduct) {
     return (
-      <div className="pt-[calc(var(--app-header-height)+1rem)] pb-24 min-h-[60vh] bg-stone-50 transition-colors duration-300 flex flex-col items-center justify-center text-center px-4">
+      <div className="pt-[calc(var(--app-header-height,6rem)+1rem)] pb-24 min-h-[60vh] bg-stone-50 transition-colors duration-300 flex flex-col items-center justify-center text-center px-4">
         <div className="w-10 h-10 border-4 border-[#D4AF37] border-t-transparent rounded-full animate-spin mb-4"></div>
         <p className="text-stone-500 font-medium">Ürün bilgileri yükleniyor...</p>
       </div>
@@ -100,10 +120,10 @@ const ProductDetail = React.memo(function ProductDetail({ addToCart, favorites, 
 
   if (!product) {
     return (
-      <div className="pt-[calc(var(--app-header-height)+1rem)] pb-24 min-h-[60vh] bg-stone-50 transition-colors duration-300 flex flex-col items-center justify-center text-center px-4">
-        <h2 className="font-serif text-2xl md:text-3xl text-stone-900 mb-4">Ürün Bulunamadı</h2>
+      <div className="pt-[calc(var(--app-header-height,6rem)+1rem)] pb-24 min-h-[60vh] bg-stone-50 transition-colors duration-300 flex flex-col items-center justify-center text-center px-4">
+        <h2 className="mb-4 font-sans text-2xl font-normal text-stone-950 md:text-3xl">Ürün Bulunamadı</h2>
         <p className="text-stone-500 mb-8">Aradığınız ürün yayından kaldırılmış veya bağlantı hatalı olabilir.</p>
-        <button onClick={() => navigate('/urunler')} className="px-6 py-3 bg-[#0a261d] text-white rounded-lg hover:bg-[#c09d2f] transition-colors">
+        <button onClick={() => navigate('/urunler')} className="px-6 py-3 bg-[#0a261d] text-white rounded-lg hover:bg-[#D4AF37] transition-colors">
           Tüm Ürünlere Dön
         </button>
       </div>
@@ -115,15 +135,7 @@ const ProductDetail = React.memo(function ProductDetail({ addToCart, favorites, 
   const productCanonicalPath = getProductPath(product);
   const productCanonicalUrl = canonicalUrl(productCanonicalPath);
   const productImageAlt = product.seoImageAlt || `${product.name} - ilen Design`;
-  const productStructuredData = [
-    buildProductStructuredData(product),
-    buildBreadcrumbSchema([
-      { name: 'Ana Sayfa', path: '/' },
-      { name: 'Ürünler', path: '/urunler' },
-      ...(product.category ? [{ name: product.category, path: getCategoryPath(product.category) }] : []),
-      { name: product.name, path: productCanonicalPath },
-    ]),
-  ];
+  const productWhatsAppHref = getWhatsAppHref(`Merhaba, "${product.name}" ürünü hakkında bilgi almak istiyorum.`);
   const discountValue = product.discount?.replace(/[^0-9]/g, '') ||
     (product.oldPrice && product.oldPrice > product.price
       ? String(Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100))
@@ -198,6 +210,23 @@ const ProductDetail = React.memo(function ProductDetail({ addToCart, favorites, 
     options: { compact?: boolean; floating?: boolean } = {}
   ) => {
     const BadgeIcon = badge.icon;
+    const badgeText = getProductSystemBadgeText(badge.settings, badge.label, badge.shortLabel, options.compact);
+
+    if (badge.key === 'discount') {
+      const discountText = badge.shortLabel || badgeText;
+
+      return (
+        <span
+          key={badge.key}
+          className="inline-flex h-7 max-w-full shrink-0 items-center justify-center gap-1 overflow-hidden whitespace-nowrap rounded-full border border-white/80 bg-white/95 px-2.5 leading-none shadow-md shadow-stone-950/12"
+          title={getProductSystemBadgeText(badge.settings, badge.label, badge.shortLabel)}
+        >
+          <span className="min-w-0 truncate text-[12px] font-semibold text-[#D4AF37]">{discountText}</span>
+          <span className="text-[9px] font-medium text-[#0A261D]">İndirim</span>
+        </span>
+      );
+    }
+
     return (
       <span
         key={badge.key}
@@ -208,16 +237,21 @@ const ProductDetail = React.memo(function ProductDetail({ addToCart, favorites, 
         {badge.settings.showDot && (
           <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-70" aria-hidden="true" />
         )}
-        {badge.settings.showIcon !== false && <BadgeIcon className="h-3.5 w-3.5 shrink-0" />}
+        {(badge.key === 'bestSeller' || badge.settings.showIcon !== false) && (
+          <BadgeIcon
+            className={`h-3.5 w-3.5 shrink-0 ${badge.key === 'newArrival' ? 'text-[#D4AF37]' : ''}`}
+            aria-hidden="true"
+          />
+        )}
         <span className="min-w-0 truncate">
-          {getProductSystemBadgeText(badge.settings, badge.label, badge.shortLabel, options.compact)}
+          {badgeText}
         </span>
       </span>
     );
   };
 
   return (
-    <div className="pt-[calc(var(--app-header-height)+1rem)] md:pt-[calc(var(--app-header-height)+1.5rem)] pb-12 min-h-screen bg-stone-50 transition-colors duration-300">
+    <div className="pt-[calc(var(--app-header-height,6rem)+1rem)] pb-12 min-h-screen bg-stone-50 transition-colors duration-300">
       <Seo
         title={seoTitle}
         description={seoDesc}
@@ -248,7 +282,7 @@ const ProductDetail = React.memo(function ProductDetail({ addToCart, favorites, 
         />
       )}
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto px-4 pt-6 sm:px-6 lg:px-8 xl:px-0">
         
         {/* Breadcrumb */}
         <nav className="flex text-sm text-stone-500 mb-6 font-medium">
@@ -300,7 +334,7 @@ const ProductDetail = React.memo(function ProductDetail({ addToCart, favorites, 
           <div
             className="w-full md:w-7/12 lg:w-7/12 flex flex-col justify-center"
           >
-            <span className="text-[#c09d2f] font-sans font-bold uppercase tracking-[0.2em] text-xs mb-2 block">
+            <span className="mb-2 block font-sans text-xs font-normal uppercase tracking-[0.24em] text-[#D4AF37]">
               {product.category}
             </span>
             {(detailSystemTitleAboveBadges.length > 0 || detailTitleAboveBadges.length > 0) && (
@@ -309,7 +343,7 @@ const ProductDetail = React.memo(function ProductDetail({ addToCart, favorites, 
                 {detailTitleAboveBadges.map((badge) => renderCustomBadge(badge))}
               </div>
             )}
-            <h1 className="font-sans font-medium tracking-tight text-2xl md:text-4xl text-stone-900 mb-2 leading-snug">
+            <h1 className="mb-2 font-sans text-2xl font-normal leading-snug tracking-tight text-stone-950 md:text-4xl">
               {product.name}
             </h1>
             {(detailSystemTitleUnderBadges.length > 0 || detailTitleUnderBadges.length > 0) && (
@@ -343,36 +377,6 @@ const ProductDetail = React.memo(function ProductDetail({ addToCart, favorites, 
                   </div>
                 )}
               </div>
-            </div>
-
-            {/* Urgency indicators */}
-            <div className="mb-6 relative min-h-[24px] flex items-center overflow-hidden">
-              <>
-                {activeUrgencyIndex === 0 ? (
-                  <div
-                    key="views"
-                    className="flex items-center gap-2 text-sm text-red-600 absolute left-0 right-0"
-                  >
-                    <span className="relative flex h-2.5 w-2.5 shrink-0">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-                      <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-500"></span>
-                    </span>
-                    <span className="font-medium">
-                      Bu ürünü son 24 saatte <strong className="font-bold text-red-700">{viewsCount}</strong> kişi inceledi.
-                    </span>
-                  </div>
-                ) : (
-                  <div
-                    key="cart"
-                    className="flex items-center gap-2 text-sm text-red-600 absolute left-0 right-0"
-                  >
-                    <Package className="w-4 h-4 shrink-0" />
-                    <span className="font-medium">
-                      Şu an <strong className="font-bold text-red-700">{inCartCount}</strong> kişinin sepetinde, tükenmeden al!
-                    </span>
-                  </div>
-                )}
-              </>
             </div>
 
             {product.dimensions && (product.dimensions.width || product.dimensions.depth || product.dimensions.height) && (
@@ -438,10 +442,22 @@ const ProductDetail = React.memo(function ProductDetail({ addToCart, favorites, 
                   type="number"
                   min={1}
                   max={99}
-                  value={quantity}
-                  onChange={e => {
-                    const val = parseInt(e.target.value);
-                    if (!isNaN(val)) setQuantity(Math.min(99, Math.max(1, val)));
+                  value={quantityInput}
+                  onChange={(event) => {
+                    const rawValue = event.target.value;
+                    setQuantityInput(rawValue);
+
+                    if (rawValue.trim() === '') return;
+
+                    const parsedQuantity = Number.parseInt(rawValue, 10);
+                    if (Number.isNaN(parsedQuantity)) return;
+
+                    setQuantityValue(parsedQuantity);
+                  }}
+                  onBlur={() => {
+                    if (quantityInput.trim() === '') {
+                      setQuantityValue(1);
+                    }
                   }}
                   className="w-14 text-center text-base font-bold text-stone-900 bg-transparent border-x border-stone-100 focus:outline-none focus:ring-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                 />
@@ -466,7 +482,7 @@ const ProductDetail = React.memo(function ProductDetail({ addToCart, favorites, 
                 <button
                   type="button"
                   onClick={() => {
-                    for (let i = 0; i < quantity; i++) addToCart(product);
+                    addToCart(product, quantity);
                   }}
                   className="h-12 sm:h-14 w-full bg-[#0a261d] hover:bg-[#D4AF37] hover:text-stone-900 text-white rounded-xl font-bold tracking-[0.08em] uppercase flex items-center justify-center gap-2 transition-all duration-300 shadow-lg shadow-[#0a261d]/10 text-xs sm:text-sm active:scale-[0.98]"
                 >
@@ -486,10 +502,20 @@ const ProductDetail = React.memo(function ProductDetail({ addToCart, favorites, 
                   <Heart className={`w-5 h-5 ${favorites.includes(product.id) ? 'fill-current' : ''}`} />
                 </button>
                 <a
-                  href={`https://wa.me/${import.meta.env.VITE_WHATSAPP_NUMBER}?text=${encodeURIComponent(`Merhaba, "${product.name}" ürünü hakkında bilgi almak istiyorum.`)}`}
-                  target="_blank"
+                  href={productWhatsAppHref ?? undefined}
+                  target={productWhatsAppHref ? '_blank' : undefined}
                   rel="noopener noreferrer"
-                  className="col-span-2 sm:col-span-1 h-12 sm:h-14 px-4 sm:px-5 bg-green-50 text-green-700 border border-green-200 hover:bg-green-600 hover:text-white rounded-xl font-bold tracking-[0.06em] uppercase flex items-center justify-center gap-2 transition-all duration-300 text-xs sm:text-sm shrink-0 active:scale-[0.98]"
+                  aria-disabled={!productWhatsAppHref}
+                  onClick={(event) => {
+                    if (productWhatsAppHref) return;
+                    event.preventDefault();
+                    showWhatsAppUnavailableMessage();
+                  }}
+                  className={`col-span-2 sm:col-span-1 h-12 sm:h-14 px-4 sm:px-5 border rounded-xl font-bold tracking-[0.06em] uppercase flex items-center justify-center gap-2 transition-all duration-300 text-xs sm:text-sm shrink-0 active:scale-[0.98] ${
+                    productWhatsAppHref
+                      ? 'bg-green-50 text-green-700 border-green-200 hover:bg-green-600 hover:text-white'
+                      : 'bg-stone-100 text-stone-500 border-stone-200 cursor-not-allowed'
+                  }`}
                 >
                   <Phone className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
                   <span>Özel Ölçü</span>
@@ -523,9 +549,9 @@ const ProductDetail = React.memo(function ProductDetail({ addToCart, favorites, 
             className="bg-white p-8 md:p-12 rounded-3xl shadow-sm border border-stone-100"
           >
             <div className="w-12 h-12 bg-[#D4AF37]/10 rounded-xl flex items-center justify-center mb-4">
-              <ShieldCheck className="w-6 h-6 text-[#c09d2f]" />
+              <ShieldCheck className="w-6 h-6 text-[#D4AF37]" />
             </div>
-            <h3 className="font-serif font-medium text-xl md:text-2xl text-stone-900 mb-4">Kalite ve Dayanıklılık</h3>
+            <h3 className="mb-4 font-sans text-xl font-normal text-stone-950 md:text-2xl">Kalite ve Dayanıklılık</h3>
             <ul className="space-y-4">
               <li className="flex items-start gap-3">
                 <Check className="w-5 h-5 text-[#D4AF37] shrink-0 mt-0.5" />
@@ -553,7 +579,7 @@ const ProductDetail = React.memo(function ProductDetail({ addToCart, favorites, 
             <div className="w-12 h-12 bg-[#0a261d]/5 rounded-xl flex items-center justify-center mb-4">
               <Truck className="w-6 h-6 text-[#0a261d]" />
             </div>
-            <h3 className="font-serif text-xl md:text-2xl text-stone-900 mb-4">Teslimat ve Üretim Süreci</h3>
+            <h3 className="mb-4 font-sans text-xl font-normal text-stone-950 md:text-2xl">Teslimat ve Üretim Süreci</h3>
             <ul className="space-y-4">
               <li className="flex items-start gap-3">
                 <Check className="w-5 h-5 text-[#0a261d] shrink-0 mt-0.5" />

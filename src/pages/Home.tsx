@@ -1,19 +1,19 @@
 import React, { useState } from 'react';
-import { Product } from '../types';
+import type { AddToCart, Product } from '../types';
 import {
   fetchPublicHomepageSnapshot,
   hasSnapshotHomeProducts,
   readCachedHomepageSnapshot,
-  snapshotHasStories,
 } from '../services/homepageSnapshot';
 import { useIntersectionLoader } from '../utils/useIntersectionLoader';
 import {
   scheduleHomeDealsReveal,
   scheduleHomeDeferredSections,
+  scheduleHomeHeroHydration,
 } from '../utils/homeOrchestration';
 
 import StoriesSection from '../components/home/StoriesSection';
-import HeroBannersSection from '../components/home/HeroBannersSection';
+import PromoPostersSection from '../components/home/PromoPostersSection';
 import Seo from '../components/Seo';
 import {
   DEFAULT_OG_IMAGE,
@@ -25,6 +25,7 @@ import {
 } from '../utils/seo';
 
 const BestSellersSection = React.lazy(() => import('../components/home/BestSellersSection'));
+const HeroBannersSection = React.lazy(() => import('../components/home/HeroBannersSection'));
 const loadDealsSection = () => import('../components/home/DealsSection');
 const DealsSection = React.lazy(loadDealsSection);
 const NewArrivalsSection = React.lazy(() => import('../components/home/NewArrivalsSection'));
@@ -35,11 +36,32 @@ const DeferredHomeSectionFallback = ({ heightClass = 'min-h-[520px]' }: { height
   <div className={heightClass} aria-hidden="true" />
 );
 
-const productListSignature = (products: Product[] | undefined) =>
-  (products || []).map((product) => `${product.id}:${product.imageUrl}:${product.price}:${product.oldPrice || ''}`).join('|');
+const DeferredHeroBannersFallback = ({ hasStories = false }: { hasStories?: boolean }) => (
+  <header
+    className="pb-4 px-4 sm:px-6 lg:px-8 xl:px-0 max-w-7xl mx-auto w-full overflow-hidden"
+    style={{ paddingTop: hasStories ? 8 : 'calc(var(--app-header-height, 112px) + 12px)' }}
+    aria-hidden="true"
+  >
+    <div className="h-[400px] rounded-2xl bg-transparent md:h-[420px] lg:h-[560px]" />
+  </header>
+);
+
+const areHomeProductListsEqual = (current: Product[], next: Product[]) =>
+  current.length === next.length &&
+  current.every((product, index) => {
+    const nextProduct = next[index];
+    if (!nextProduct) return false;
+
+    return (
+      product.id === nextProduct.id &&
+      product.imageUrl === nextProduct.imageUrl &&
+      product.price === nextProduct.price &&
+      product.oldPrice === nextProduct.oldPrice
+    );
+  });
 
 interface HomeProps {
-  addToCart: (product: Product) => void;
+  addToCart: AddToCart;
   favorites: string[];
   toggleFavorite: (id: string) => void;
 }
@@ -52,12 +74,12 @@ const Home = React.memo(function Home({ addToCart, favorites, toggleFavorite }: 
   const [bestSellerProducts, setBestSellerProducts] = useState<Product[]>(() => cachedHomeProducts?.bestSellers || []);
   const [newArrivalProducts, setNewArrivalProducts] = useState<Product[]>(() => cachedHomeProducts?.newArrivals || []);
   const [isHomeProductsLoading, setIsHomeProductsLoading] = useState(!hasCachedHomeProducts);
-  const [hasStories, setHasStories] = useState(() => snapshotHasStories(cachedSnapshot, true));
   const [bestSellersGateRef, shouldLoadBestSellers] = useIntersectionLoader<HTMLDivElement>('650px');
   const [newArrivalsGateRef, shouldLoadNewArrivals] = useIntersectionLoader<HTMLDivElement>('650px');
   const [testimonialsGateRef, shouldLoadTestimonials] = useIntersectionLoader<HTMLDivElement>('900px');
   const [faqsGateRef, shouldLoadFaqs] = useIntersectionLoader<HTMLDivElement>('900px');
   const [shouldLoadDeals, setShouldLoadDeals] = useState(hasCachedHomeProducts);
+  const [shouldLoadHeroBanners, setShouldLoadHeroBanners] = useState(false);
   const [shouldPrioritizeDealImages, setShouldPrioritizeDealImages] = useState(false);
   const [shouldReleaseDeferredSections, setShouldReleaseDeferredSections] = useState(false);
   const canLoadBestSellers = shouldReleaseDeferredSections && shouldLoadBestSellers;
@@ -69,6 +91,7 @@ const Home = React.memo(function Home({ addToCart, favorites, toggleFavorite }: 
     buildWebSiteSchema(),
     buildWebPageSchema('ilen Design | Doğal Dokunuş, Özgün Tasarım', seoDescription, '/'),
   ], [seoDescription]);
+  const ignoreStoriesLoaded = React.useCallback(() => undefined, []);
 
   React.useEffect(() => {
     let isMounted = true;
@@ -79,9 +102,9 @@ const Home = React.memo(function Home({ addToCart, favorites, toggleFavorite }: 
       const nextBestSellers = snapshot?.homeProducts?.bestSellers || [];
       const nextNewArrivals = snapshot?.homeProducts?.newArrivals || [];
 
-      setDealsProducts((prev) => productListSignature(prev) === productListSignature(nextDeals) ? prev : nextDeals);
-      setBestSellerProducts((prev) => productListSignature(prev) === productListSignature(nextBestSellers) ? prev : nextBestSellers);
-      setNewArrivalProducts((prev) => productListSignature(prev) === productListSignature(nextNewArrivals) ? prev : nextNewArrivals);
+      setDealsProducts((prev) => areHomeProductListsEqual(prev, nextDeals) ? prev : nextDeals);
+      setBestSellerProducts((prev) => areHomeProductListsEqual(prev, nextBestSellers) ? prev : nextBestSellers);
+      setNewArrivalProducts((prev) => areHomeProductListsEqual(prev, nextNewArrivals) ? prev : nextNewArrivals);
       setIsHomeProductsLoading(false);
       setShouldLoadDeals(true);
       return true;
@@ -105,6 +128,10 @@ const Home = React.memo(function Home({ addToCart, favorites, toggleFavorite }: 
 
   React.useEffect(() => {
     return scheduleHomeDeferredSections(() => setShouldReleaseDeferredSections(true));
+  }, []);
+
+  React.useEffect(() => {
+    return scheduleHomeHeroHydration(() => setShouldLoadHeroBanners(true));
   }, []);
 
   React.useEffect(() => {
@@ -138,9 +165,19 @@ const Home = React.memo(function Home({ addToCart, favorites, toggleFavorite }: 
         structuredData={structuredData}
       />
 
-      <StoriesSection onStoriesLoaded={setHasStories} />
+      <div className="pt-[calc(var(--app-header-height,112px)+1px)]">
+        <StoriesSection reserveHeaderSpace={false} onStoriesLoaded={ignoreStoriesLoaded} />
 
-      <HeroBannersSection hasStories={hasStories} />
+        <PromoPostersSection hasStories />
+
+        {shouldLoadHeroBanners ? (
+          <React.Suspense fallback={<DeferredHeroBannersFallback hasStories />}>
+            <HeroBannersSection hasStories />
+          </React.Suspense>
+        ) : (
+          <DeferredHeroBannersFallback hasStories />
+        )}
+      </div>
 
       {shouldLoadDeals ? (
         <React.Suspense fallback={<DeferredHomeSectionFallback heightClass="min-h-[520px]" />}>

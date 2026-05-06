@@ -10,7 +10,7 @@ import type {
   ProductSystemBadgeKey,
   ProductSystemBadgeSettings,
 } from '../../types';
-import { Trash2, Edit2, Plus, Image as ImageIcon, X, ArrowUp, ArrowDown, CheckCircle, ChevronDown, ChevronUp, TrendingDown, Clock, Percent, Sparkles } from 'lucide-react';
+import { Plus, Image as ImageIcon, X, CheckCircle, ChevronDown, ChevronUp, TrendingDown, Clock, Percent, Sparkles } from 'lucide-react';
 import { uploadResponsiveImageToCloudflareR2, uploadToCloudflareR2 } from '../../utils/imageUpload';
 import { PRODUCT_VARIANTS, type ResponsiveImageVariant } from '../../utils/imageVariants';
 import { buildProductSearchTerms } from '../../utils/productSearch';
@@ -28,6 +28,8 @@ import {
   normalizeSystemBadgeSettings,
   normalizeProductBadgeFontWeight,
 } from '../../utils/productCustomBadges';
+import AdminProductCategoryManager from './products/AdminProductCategoryManager';
+import AdminProductListPanel from './products/AdminProductListPanel';
 
 interface AdminProductsProps {
   openSections: { [key: string]: boolean };
@@ -291,40 +293,15 @@ export default function AdminProducts({
 }: AdminProductsProps) {
   const [draggedCategoryIdx, setDraggedCategoryIdx] = useState<number | null>(null);
 
-  const handleDragStart = (e: React.DragEvent, idx: number) => {
+  const handleDragStart = React.useCallback((e: React.DragEvent, idx: number) => {
     e.dataTransfer.setData('text/plain', idx.toString());
     setDraggedCategoryIdx(idx);
-  };
+  }, []);
 
-  const handleDragOver = (e: React.DragEvent) => {
+  const handleDragOver = React.useCallback((e: React.DragEvent) => {
     e.preventDefault();
-  };
+  }, []);
 
-  const handleDropItem = async (e: React.DragEvent, dropIdx: number) => {
-    e.preventDefault();
-    const draggedIdxStr = e.dataTransfer.getData('text/plain');
-    if (!draggedIdxStr) return;
-    const draggedIdx = parseInt(draggedIdxStr, 10);
-    if (draggedIdx === dropIdx) {
-      setDraggedCategoryIdx(null);
-      return;
-    }
-
-    setDraggedCategoryIdx(null);
-    const newList = [...categories];
-    const item = newList.splice(draggedIdx, 1)[0];
-    newList.splice(dropIdx, 0, item);
-    const updatedList = newList.map((b, i) => ({ ...b, order: i }));
-    setCategories(updatedList);
-    try {
-      const batch = writeBatch(db);
-      updatedList.forEach((category, index) => {
-        batch.set(doc(db, 'categories', category.id), { order: index }, { merge: true });
-      });
-      await batch.commit();
-      invalidateCategoryCache();
-    } catch (err: any) { alert('Sıralama güncellenemedi: ' + err.message); }
-  };
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<ProductCategory[]>([]);
   const [isEditing, setIsEditing] = useState(false);
@@ -359,6 +336,39 @@ export default function AdminProducts({
   });
   const [globalSystemBadgeSettings, setGlobalSystemBadgeSettings] = useState<SystemBadgeSettings>(DEFAULT_SYSTEM_BADGE_SETTINGS);
   const [globalCustomBadges, setGlobalCustomBadges] = useState<ProductCustomBadge[]>([]);
+  const handleCategoryDragStart = React.useCallback((event: React.DragEvent, index: number) => {
+    handleDragStart(event, index);
+  }, [handleDragStart]);
+  const handleCategoryDragOver = React.useCallback((event: React.DragEvent) => {
+    handleDragOver(event);
+  }, [handleDragOver]);
+  const handleCategoryDropItem = React.useCallback(async (event: React.DragEvent, dropIdx: number) => {
+    event.preventDefault();
+    const draggedIdxStr = event.dataTransfer.getData('text/plain');
+    if (!draggedIdxStr) return;
+    const draggedIdx = parseInt(draggedIdxStr, 10);
+    if (draggedIdx === dropIdx) {
+      setDraggedCategoryIdx(null);
+      return;
+    }
+
+    setDraggedCategoryIdx(null);
+    const newList = [...categories];
+    const item = newList.splice(draggedIdx, 1)[0];
+    newList.splice(dropIdx, 0, item);
+    const updatedList = newList.map((category, index) => ({ ...category, order: index }));
+    setCategories(updatedList);
+    try {
+      const batch = writeBatch(db);
+      updatedList.forEach((category, index) => {
+        batch.set(doc(db, 'categories', category.id), { order: index }, { merge: true });
+      });
+      await batch.commit();
+      invalidateCategoryCache();
+    } catch (err: any) {
+      alert('Sıralama güncellenemedi: ' + err.message);
+    }
+  }, [categories]);
   const customBadgeLibrary = React.useMemo(
     () => getCustomBadgeLibrary([
       ...products,
@@ -426,7 +436,7 @@ export default function AdminProducts({
     }
   }, []);
 
-  const triggerSeoDeployAfterProductChange = async (source: string, reason: string) => {
+  const triggerSeoDeployAfterProductChange = React.useCallback(async (source: string, reason: string) => {
     setIsSeoDeploying(true);
     setSeoDeployMessage('SEO yayını hazırlanıyor...');
 
@@ -444,12 +454,12 @@ export default function AdminProducts({
     } finally {
       setIsSeoDeploying(false);
     }
-  };
+  }, []);
 
-  const syncHomepageProductSnapshot = async (nextProducts: Product[]) => {
+  const syncHomepageProductSnapshot = React.useCallback(async (nextProducts: Product[]) => {
     setProducts(nextProducts);
     await writeHomepageProductSnapshot(nextProducts);
-  };
+  }, []);
 
   useEffect(() => {
     loadProducts();
@@ -606,7 +616,7 @@ export default function AdminProducts({
     }
   };
 
-  const handleDelete = async (id: string) => {
+  const handleDelete = React.useCallback(async (id: string) => {
     if (confirm("Bu ürünü silmek istediğinize emin misiniz?")) {
       try {
         await deleteDoc(doc(db, 'products', id));
@@ -617,9 +627,9 @@ export default function AdminProducts({
         alert("Silinemedi: " + err.message);
       }
     }
-  };
+  }, [products, syncHomepageProductSnapshot, triggerSeoDeployAfterProductChange]);
 
-  const editProduct = (p: Product) => {
+  const editProduct = React.useCallback((p: Product) => {
     setFormData({
       id: p.id,
       name: p.name,
@@ -660,7 +670,12 @@ export default function AdminProducts({
     setImageFile(null);
     setGalleryFiles([]);
     setFormTab('temel');
-  };
+  }, [globalSystemBadgeSettings]);
+
+  const handleEditProductFromList = React.useCallback((product: Product) => {
+    editProduct(product);
+    document.getElementById('product-form-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [editProduct]);
 
   const removeGalleryImage = (idx: number) => {
     const newGallery = [...formData.gallery];
@@ -668,7 +683,7 @@ export default function AdminProducts({
     setFormData({ ...formData, gallery: newGallery });
   };
 
-  const handleDuplicate = async (p: Product) => {
+  const handleDuplicate = React.useCallback(async (p: Product) => {
     const newId = `${p.id}-kopya-${Date.now()}`;
     const copiedName = `${p.name} (Kopya)`;
     const copyableProduct = { ...p } as Product & { updatedAt?: unknown };
@@ -704,7 +719,20 @@ export default function AdminProducts({
       await syncHomepageProductSnapshot(nextProducts);
       alert(`"${p.name}" kopyalandı. Düzenleyebilirsiniz.`);
     } catch (err: any) { alert('Kopyalanamadı: ' + err.message); }
-  };
+  }, [products, syncHomepageProductSnapshot]);
+
+  const handleToggleProductActive = React.useCallback(async (product: Product) => {
+    const nextIsActive = product.isActive === false;
+    await setDoc(doc(db, 'products', product.id), { isActive: nextIsActive }, { merge: true });
+    const nextProducts = products.map((item) =>
+      item.id === product.id ? { ...item, isActive: nextIsActive } : item
+    );
+    await syncHomepageProductSnapshot(nextProducts);
+    void triggerSeoDeployAfterProductChange(
+      'admin:product-status',
+      `${product.id} urunu ${product.isActive === false ? 'aktif' : 'pasif'} yapildi`
+    );
+  }, [products, syncHomepageProductSnapshot, triggerSeoDeployAfterProductChange]);
 
   const resetForm = () => {
     setIsEditing(false);
@@ -826,7 +854,7 @@ export default function AdminProducts({
     });
   };
 
-  const handleAddCategory = async (e: React.FormEvent) => {
+  const handleAddCategory = React.useCallback(async (e: React.FormEvent) => {
     e.preventDefault();
     const categoryName = newCategoryName.trim();
     if (!categoryName) return;
@@ -844,9 +872,9 @@ export default function AdminProducts({
     } catch (err: any) {
       alert("Kategori eklenemedi: " + err.message);
     }
-  };
+  }, [categories, loadCategories, newCategoryName]);
 
-  const handleMoveCategory = async (index: number, direction: 'up' | 'down') => {
+  const handleMoveCategory = React.useCallback(async (index: number, direction: 'up' | 'down') => {
     if ((direction === 'up' && index === 0) || (direction === 'down' && index === categories.length - 1)) return;
     const swapIndex = direction === 'up' ? index - 1 : index + 1;
     try {
@@ -868,7 +896,19 @@ export default function AdminProducts({
     } catch (err: any) {
       alert('Sıralama güncellenemedi: ' + err.message);
     }
-  };
+  }, [categories, loadCategories]);
+
+  const handleDeleteCategory = React.useCallback(async (category: ProductCategory) => {
+    if (confirm(`"${category.name}" kategorisini silmek istiyor musunuz?`)) {
+      try {
+        await deleteDoc(doc(db, 'categories', category.id));
+        invalidateCategoryCache();
+        loadCategories();
+      } catch (err: any) {
+        alert('Silinemedi: ' + err.message);
+      }
+    }
+  }, [loadCategories]);
 
   return (
     <div className="mb-6 bg-white rounded-xl shadow-sm border border-stone-100 overflow-hidden">
@@ -1598,301 +1638,31 @@ export default function AdminProducts({
                 </form>
               </div>
 
-              {/* Kategori Yönetimi */}
-              <div className="bg-white rounded-xl border border-stone-200 shadow-sm overflow-hidden">
-                <div className="px-5 py-4 border-b border-stone-100 bg-stone-50">
-                  <h3 className="font-bold text-stone-900 text-sm">Kategori Yönetimi</h3>
-                </div>
-                <div className="p-4 space-y-3">
-                  <form onSubmit={handleAddCategory} className="flex gap-2">
-                    <input
-                      type="text"
-                      placeholder="Yeni kategori adı..."
-                      value={newCategoryName}
-                      onChange={e => setNewCategoryName(e.target.value)}
-                      className="flex-1 border border-stone-200 px-3 py-2 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#0a261d]/20 focus:border-[#0a261d] transition"
-                    />
-                    <button type="submit" className="bg-[#0a261d] text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-[#D4AF37] hover:text-[#0a261d] transition-colors">
-                      Ekle
-                    </button>
-                  </form>
-                  <div className="flex flex-col gap-1 max-h-64 overflow-y-auto pr-1">
-                    {categories.filter(c => c.name !== 'İndirimli Ürünler').map((c) => {
-                      const idx = categories.indexOf(c);
-                      const visibleList = categories.filter(x => x.name !== 'İndirimli Ürünler');
-                      const visibleIdx = visibleList.indexOf(c);
-                      return (
-                        <div
-                          key={c.id}
-                          draggable
-                          onDragStart={(e) => handleDragStart(e, visibleIdx)}
-                          onDragOver={handleDragOver}
-                          onDrop={(e) => handleDropItem(e, visibleIdx)}
-                          className={`flex items-center gap-2 bg-stone-50 border border-stone-200 rounded-lg px-3 py-2 cursor-grab active:cursor-grabbing hover:border-stone-300 transition-colors ${draggedCategoryIdx === visibleIdx ? 'opacity-50 scale-95' : ''}`}
-                        >
-                          <div className="flex flex-col gap-0.5 shrink-0">
-                            <button type="button" onClick={() => handleMoveCategory(idx, 'up')} disabled={visibleIdx === 0} className="text-stone-300 hover:text-stone-700 disabled:opacity-20 transition-colors">
-                              <ArrowUp className="w-3 h-3" />
-                            </button>
-                            <button type="button" onClick={() => handleMoveCategory(idx, 'down')} disabled={visibleIdx === visibleList.length - 1} className="text-stone-300 hover:text-stone-700 disabled:opacity-20 transition-colors">
-                              <ArrowDown className="w-3 h-3" />
-                            </button>
-                          </div>
-                          <span className="flex-1 text-sm text-stone-700 font-medium truncate">{c.name}</span>
-                          <span className="text-[10px] text-stone-400 shrink-0">
-                            {products.filter(p => p.categoryId === c.id || p.categoryName === c.name || p.category === c.name).length} ürün
-                          </span>
-                          <button
-                            type="button"
-                            onClick={async () => {
-                              if (confirm(`"${c.name}" kategorisini silmek istiyor musunuz?`)) {
-                                try {
-                                  await deleteDoc(doc(db, 'categories', c.id));
-                                  invalidateCategoryCache();
-                                  loadCategories();
-                                } catch (err: any) {
-                                  alert('Silinemedi: ' + err.message);
-                                }
-                              }
-                            }}
-                            className="text-stone-300 hover:text-red-500 transition-colors shrink-0 p-1"
-                          >
-                            <X className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      );
-                    })}
-                    {categories.filter(c => c.name !== 'İndirimli Ürünler').length === 0 && (
-                      <p className="text-xs text-stone-400 text-center py-3">Henüz kategori yok.</p>
-                    )}
-                  </div>
-                </div>
-              </div>
+              <AdminProductCategoryManager
+                categories={categories}
+                products={products}
+                draggedCategoryIdx={draggedCategoryIdx}
+                newCategoryName={newCategoryName}
+                onNewCategoryNameChange={setNewCategoryName}
+                onAddCategory={handleAddCategory}
+                onDragStart={handleCategoryDragStart}
+                onDragOver={handleCategoryDragOver}
+                onDropItem={handleCategoryDropItem}
+                onMoveCategory={handleMoveCategory}
+                onDeleteCategory={handleDeleteCategory}
+              />
             </div>
 
-            {/* ÜRÜN LİSTESİ - Sağ sütun */}
-            <div className="xl:col-span-3 space-y-4">
-              {/* Arama & Filtre Satırı */}
-              <div className="bg-white rounded-xl border border-stone-200 p-4 shadow-sm">
-                <div className="flex flex-wrap gap-3 items-center">
-                  <div className="relative flex-1 min-w-[180px]">
-                    <input
-                      type="text"
-                      placeholder="Ürün adı ara..."
-                      onChange={e => {
-                        const val = e.target.value;
-                        if (val) setAdminFilter(`SEARCH:${val}`);
-                        else setAdminFilter('');
-                      }}
-                      className="w-full border border-stone-200 pl-9 pr-3 py-2.5 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#0a261d]/20 focus:border-[#0a261d] transition"
-                    />
-                    <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
-                  </div>
-                  <select
-                    value={adminFilter.startsWith('SEARCH:') ? '' : adminFilter}
-                    onChange={e => setAdminFilter(e.target.value)}
-                    className="border border-stone-200 px-3 py-2.5 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#0a261d]/20 focus:border-[#0a261d] transition min-w-[180px]"
-                  >
-                    <option value="">Tüm Ürünler</option>
-                    <optgroup label="Durum & Rozet">
-                      <option value="ACTIVE">Aktif Ürünler</option>
-                      <option value="PASSIVE">Pasif Ürünler</option>
-                      <option value="BEST_SELLER">Çok Satanlar</option>
-                      <option value="NEW_ARRIVAL">Yeni Gelenler</option>
-                      <option value="LOW_STOCK">Tükeniyor Olanlar</option>
-                      <option value="PRICE_DROPPED">Fiyatı Düşenler</option>
-                      <option value="SPECIAL_DISCOUNTED">İndirimli Ürünler</option>
-                    </optgroup>
-                    <optgroup label="Kategoriler">
-                      {categories.filter(c => c.name !== 'İndirimli Ürünler').map(c => (
-                        <option key={c.id} value={c.name}>{c.name}</option>
-                      ))}
-                    </optgroup>
-                  </select>
-                  {adminFilter && (
-                    <button onClick={() => setAdminFilter('')} className="text-xs text-stone-400 hover:text-stone-700 flex items-center gap-1 whitespace-nowrap">
-                      <X className="w-3.5 h-3.5" /> Filtreyi Temizle
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              {/* Ürün Tablosu */}
-              {(() => {
-                const filtered = products.filter(p => {
-                  if (!adminFilter) return true;
-                  if (adminFilter === 'ACTIVE') return p.isActive !== false;
-                  if (adminFilter === 'PASSIVE') return p.isActive === false;
-                  if (adminFilter === 'BEST_SELLER') return p.isBestSeller;
-                  if (adminFilter === 'NEW_ARRIVAL') return p.isNewArrival;
-                  if (adminFilter === 'LOW_STOCK') return (p as any).isLowStock;
-                  if (adminFilter === 'PRICE_DROPPED') return !!(p as any).isPriceDropped;
-                  if (adminFilter === 'SPECIAL_DISCOUNTED') return !!(p.oldPrice && Number(p.oldPrice) > 0) || !!(p.discount && p.discount !== '');
-                  if (adminFilter.startsWith('SEARCH:')) {
-                    const search = adminFilter.replace('SEARCH:', '').toLowerCase();
-                    return p.name.toLowerCase().includes(search) || p.description.toLowerCase().includes(search);
-                  }
-                  return p.category === adminFilter;
-                });
-
-                if (products.length === 0) return (
-                  <div className="bg-white rounded-xl border border-stone-200 p-12 text-center">
-                    <div className="w-14 h-14 bg-stone-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                      <Plus className="w-7 h-7 text-stone-400" />
-                    </div>
-                    <p className="text-stone-500 font-medium mb-1">Henüz ürün eklenmemiş</p>
-                    <p className="text-stone-400 text-sm">Sol formu kullanarak ilk ürününüzü ekleyin.</p>
-                  </div>
-                );
-
-                if (filtered.length === 0) return (
-                  <div className="bg-white rounded-xl border border-stone-200 p-10 text-center">
-                    <p className="text-stone-400 text-sm">Bu filtreyle eşleşen ürün bulunamadı.</p>
-                    <button onClick={() => setAdminFilter('')} className="mt-3 text-xs text-[#0a261d] font-bold underline">Filtreyi Temizle</button>
-                  </div>
-                );
-
-                return (
-                  <div className="bg-white rounded-xl border border-stone-200 shadow-sm overflow-hidden">
-                    <div className="flex items-center justify-between px-5 py-3 border-b border-stone-100 bg-stone-50">
-                      <p className="text-sm font-bold text-stone-700">{filtered.length} ürün</p>
-                      {adminFilter && <span className="text-xs text-[#0a261d] bg-[#0a261d]/10 px-2.5 py-1 rounded-full font-medium">Filtreli</span>}
-                    </div>
-                    <div className="overflow-x-auto">
-                      <table className="w-full text-left text-sm">
-                        <thead>
-                          <tr className="border-b border-stone-100 text-xs text-stone-500 uppercase tracking-wider">
-                            <th className="px-4 py-3 font-semibold">Ürün</th>
-                            <th className="px-4 py-3 font-semibold">Kategori</th>
-                            <th className="px-4 py-3 font-semibold">Fiyat</th>
-                            <th className="px-4 py-3 font-semibold">Rozetler</th>
-                            <th className="px-4 py-3 font-semibold text-right">İşlemler</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-stone-50">
-                          {filtered.map(p => {
-                            const badges = getAdminProductBadges(p);
-                            const customBadges = getVisibleCustomProductBadges(p.customBadges);
-                            return (
-                            <tr key={p.id} className={`hover:bg-stone-50/60 transition-colors group ${p.isActive === false ? 'opacity-60' : ''}`}>
-                              <td className="px-4 py-3">
-                                <div className="flex items-center gap-3">
-                                  <div className="relative w-12 h-12 shrink-0 rounded-xl overflow-hidden border border-stone-200 bg-stone-100">
-                                    <img src={p.imageUrl} alt={p.name} className={`w-full h-full object-cover ${p.isActive === false ? 'grayscale' : ''}`} />
-                                    {p.isActive === false && (
-                                      <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-                                        <span className="text-[7px] text-white font-bold uppercase tracking-widest">Pasif</span>
-                                      </div>
-                                    )}
-                                  </div>
-                                  <div className="min-w-0">
-                                    <p className="font-semibold text-stone-900 text-sm truncate max-w-[160px]">{p.name}</p>
-                                    <p className="text-[10px] text-stone-400 font-mono truncate">{p.id}</p>
-                                  </div>
-                                </div>
-                              </td>
-                              <td className="px-4 py-3">
-                                <span className="bg-stone-100 text-stone-600 text-xs font-medium px-2 py-1 rounded-lg whitespace-nowrap">{p.category}</span>
-                              </td>
-                              <td className="px-4 py-3">
-                                <div className="flex flex-col gap-0.5">
-                                  <span className="font-bold text-stone-900 whitespace-nowrap">{p.price.toLocaleString('tr-TR')} TL</span>
-                                  {p.oldPrice && p.oldPrice > p.price && (
-                                    <span className="text-[10px] text-stone-400 line-through">{p.oldPrice.toLocaleString('tr-TR')} TL</span>
-                                  )}
-                                </div>
-                              </td>
-                              <td className="px-4 py-3">
-                                <div className="flex max-w-[240px] flex-wrap gap-1.5">
-                                  {p.isActive === false && <span className="inline-flex h-6 items-center rounded-full border border-stone-200 bg-stone-100 px-2 text-[9px] font-bold uppercase tracking-[0.06em] text-stone-500">Pasif</span>}
-                                  {(badges.length > 0 || customBadges.length > 0) ? badges.map((badge) => {
-                                    const BadgeIcon = badge.icon;
-                                    return (
-                                      <span
-                                        key={badge.key}
-                                        className="inline-flex h-6 max-w-[110px] shrink-0 items-center gap-1 whitespace-nowrap border leading-none"
-                                        style={getProductSystemBadgeStyle(badge.key, badge.settings, { compact: true })}
-                                        title={getProductSystemBadgeText(badge.settings, badge.label, badge.shortLabel)}
-                                      >
-                                        {badge.settings.showDot && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-70" aria-hidden="true" />}
-                                        {badge.settings.showIcon !== false && <BadgeIcon className="h-3 w-3 shrink-0" />}
-                                        <span className="truncate">{getProductSystemBadgeText(badge.settings, badge.label, badge.shortLabel, true)}</span>
-                                      </span>
-                                    );
-                                  }) : (
-                                    <span className="text-xs text-stone-300">Rozet yok</span>
-                                  )}
-                                  {customBadges.slice(0, 3).map((badge) => (
-                                    <span
-                                      key={badge.id}
-                                      className="inline-flex h-6 max-w-[110px] shrink-0 items-center gap-1 whitespace-nowrap border leading-none"
-                                      style={getCustomProductBadgeStyle(badge, { compact: true })}
-                                      title={badge.label}
-                                    >
-                                      {badge.showDot && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-70" aria-hidden="true" />}
-                                      <span className="truncate">{getCustomProductBadgeText(badge, true)}</span>
-                                    </span>
-                                  ))}
-                                  {customBadges.length > 3 && (
-                                    <span className="inline-flex h-6 items-center rounded-full border border-stone-200 bg-stone-50 px-2 text-[9px] font-bold text-stone-400">
-                                      +{customBadges.length - 3}
-                                    </span>
-                                  )}
-                                </div>
-                              </td>
-                              <td className="px-4 py-3">
-                                <div className="flex items-center justify-end gap-1">
-                                  <button
-                                    onClick={async () => {
-                                      const nextIsActive = p.isActive === false;
-                                      await setDoc(doc(db, 'products', p.id), { isActive: nextIsActive }, { merge: true });
-                                      const nextProducts = products.map((product) =>
-                                        product.id === p.id ? { ...product, isActive: nextIsActive } : product
-                                      );
-                                      await syncHomepageProductSnapshot(nextProducts);
-                                      void triggerSeoDeployAfterProductChange(
-                                        'admin:product-status',
-                                        `${p.id} urunu ${p.isActive === false ? 'aktif' : 'pasif'} yapildi`
-                                      );
-                                    }}
-                                    title={p.isActive === false ? 'Aktifleştir' : 'Pasifleştir'}
-                                    className={`p-2 rounded-lg transition-colors ${p.isActive === false ? 'text-green-500 hover:bg-green-50' : 'text-stone-400 hover:text-amber-500 hover:bg-amber-50'}`}
-                                  >
-                                    {p.isActive === false ? <CheckCircle className="w-4 h-4" /> : <X className="w-4 h-4" />}
-                                  </button>
-                                  <button
-                                    onClick={() => { editProduct(p); document.getElementById('product-form-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}
-                                    title="Düzenle"
-                                    className="p-2 rounded-lg text-stone-400 hover:text-[#0a261d] hover:bg-[#0a261d]/5 transition-colors"
-                                  >
-                                    <Edit2 className="w-4 h-4" />
-                                  </button>
-                                  <button
-                                    onClick={() => handleDuplicate(p)}
-                                    title="Kopyala"
-                                    className="p-2 rounded-lg text-stone-400 hover:text-sky-600 hover:bg-sky-50 transition-colors"
-                                  >
-                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg>
-                                  </button>
-                                  <button
-                                    onClick={() => handleDelete(p.id)}
-                                    title="Sil"
-                                    className="p-2 rounded-lg text-stone-400 hover:text-red-500 hover:bg-red-50 transition-colors"
-                                  >
-                                    <Trash2 className="w-4 h-4" />
-                                  </button>
-                                </div>
-                              </td>
-                            </tr>
-                            );
-                          })}
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
-                );
-              })()}
-            </div>
+            <AdminProductListPanel
+              products={products}
+              categories={categories}
+              adminFilter={adminFilter}
+              onFilterChange={setAdminFilter}
+              onEditProduct={handleEditProductFromList}
+              onDuplicateProduct={handleDuplicate}
+              onDeleteProduct={handleDelete}
+              onToggleProductActive={handleToggleProductActive}
+            />
 
           </div>
         </div>

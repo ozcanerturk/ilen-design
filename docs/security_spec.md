@@ -39,7 +39,7 @@
 - A-03 [HIGH]: public/_headers added — Cloudflare Pages now serves CSP, X-Frame-Options: DENY, X-Content-Type-Options: nosniff, HSTS, Referrer-Policy, Permissions-Policy headers.
 - A-04 [HIGH]: index.html lang fixed to "tr"; referrer meta tag added.
 - A-05 [MED]: navbarTheme localStorage value now validated against allowlist before use (prevents type-cast bypass via injected localStorage).
-- A-06 [MED]: firebase-blueprint.json outdated /admins/{uid} collection reference removed — that schema was part of the old email-based auth and no longer exists in Firestore rules.
+- A-06 [MED]: docs/firebase-blueprint.json outdated /admins/{uid} collection reference removed — that schema was part of the old email-based auth and no longer exists in Firestore rules.
 - A-07 [LOW]: .gitignore strengthened with explicit entries for serviceAccountKey patterns and functions/grant-admin.js.
 
 ## Remaining Manual Actions Required

@@ -5,24 +5,29 @@ import { buildWebPageSchema, canonicalUrl } from '../utils/seo';
 
 export default function CookiePolicy() {
   const seoDescription = 'ilen Design çerez politikası, site deneyimi, güvenlik, sepet, favoriler ve analitik tercihleri hakkında bilgilendirme metni.';
+  const seoCanonicalUrl = React.useMemo(() => canonicalUrl('/cerez-politikasi'), []);
+  const seoStructuredData = React.useMemo(
+    () => buildWebPageSchema('Çerez Politikası | ilen Design', seoDescription, '/cerez-politikasi'),
+    [seoDescription]
+  );
 
   return (
     <div className="min-h-screen bg-stone-50 pt-[calc(var(--app-header-height,6rem)+1rem)] pb-20">
       <Seo
         title="Çerez Politikası | ilen Design"
         description={seoDescription}
-        canonical={canonicalUrl('/cerez-politikasi')}
+        canonical={seoCanonicalUrl}
         ogTitle="Çerez Politikası | ilen Design"
         ogDescription={seoDescription}
         ogLocale="tr_TR"
         ogSiteName="ilen Design"
-        ogUrl={canonicalUrl('/cerez-politikasi')}
-        structuredData={buildWebPageSchema('Çerez Politikası | ilen Design', seoDescription, '/cerez-politikasi')}
+        ogUrl={seoCanonicalUrl}
+        structuredData={seoStructuredData}
       />
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto px-4 pt-6 sm:px-6 lg:px-8 xl:px-0">
         <div className="text-center mb-12">
-          <Shield className="w-16 h-16 mx-auto text-[#c09d2f] mb-4" />
-          <h1 className="text-4xl font-serif text-[#0a261d] mb-4">
+          <Shield className="mx-auto mb-4 h-16 w-16 text-[#D4AF37]" />
+          <h1 className="mb-4 font-sans text-3xl font-normal tracking-tight text-stone-950 md:text-5xl">
             Çerez Politikası ve Aydınlatma Metni
           </h1>
           <p className="text-stone-600">
@@ -33,23 +38,23 @@ export default function CookiePolicy() {
         <div className="bg-white rounded-3xl p-8 md:p-12 shadow-sm border border-stone-100 space-y-8 text-stone-700">
           
           <section>
-            <h2 className="text-2xl font-bold text-[#0a261d] mb-4">1. Çerez (Cookie) Nedir?</h2>
+            <h2 className="mb-4 text-2xl font-normal text-stone-950">1. Çerez (Cookie) Nedir?</h2>
             <p className="leading-relaxed">
               Çerezler, bir web sitesini ziyaret ettiğinizde tarayıcınız aracılığıyla cihazınıza veya ağ sunucusuna depolanan küçük metin dosyalarıdır. Çerezler, web sitemizin sizin tarayıcınızı tanımasına ve size daha iyi bir deneyim sunmasına yardımcı olur.
             </p>
           </section>
 
           <section>
-            <h2 className="text-2xl font-bold text-[#0a261d] mb-4">2. Hangi Çerezleri Kullanıyoruz?</h2>
+            <h2 className="mb-4 text-2xl font-normal text-stone-950">2. Hangi Çerezleri Kullanıyoruz?</h2>
             <div className="space-y-4">
               <div>
-                <h3 className="font-bold text-stone-900">Zorunlu Çerezler (Teknik ve İşlevsel Çerezler)</h3>
+                <h3 className="font-normal text-stone-950">Zorunlu Çerezler (Teknik ve İşlevsel Çerezler)</h3>
                 <p className="leading-relaxed mt-1">
                   Web sitemizin düzgün çalışması için kesinlikle gerekli olan çerezlerdir. Sepetinizdeki ürünleri hatırlamak (localStorage kullanarak) ve favori ürünlerinizi cihazınızda tutmak için kullanılırlar. Bu çerezler onayınıza tabi değildir, reddedilmeleri halinde site işlevlerini tam olarak yerine getiremeyebilir.
                 </p>
               </div>
               <div>
-                <h3 className="font-bold text-stone-900">Analitik Çerezler</h3>
+                <h3 className="font-normal text-stone-950">Analitik Çerezler</h3>
                 <p className="leading-relaxed mt-1">
                   Sitemizin nasıl kullanıldığını analiz etmek ve performansını artırmak için kullanılır. Ziyaretçi sayıları, en çok incelenen ürünler gibi istatistiki bilgileri (örneğin Firebase/Google Analytics üzerinden) toplar. Bu çerezler sadece açık rızanız ile kullanılır.
                 </p>
@@ -58,7 +63,7 @@ export default function CookiePolicy() {
           </section>
 
           <section>
-            <h2 className="text-2xl font-bold text-[#0a261d] mb-4">3. Çerezleri Neden Kullanıyoruz?</h2>
+            <h2 className="mb-4 text-2xl font-normal text-stone-950">3. Çerezleri Neden Kullanıyoruz?</h2>
             <ul className="list-disc pl-5 space-y-2 leading-relaxed">
               <li>Sepet ve favoriler gibi temel alışveriş fonksiyonlarını sağlamak.</li>
               <li>Site tasarım tercihlerinizi hatırlamak.</li>
@@ -68,7 +73,7 @@ export default function CookiePolicy() {
           </section>
 
           <section>
-            <h2 className="text-2xl font-bold text-[#0a261d] mb-4">4. Çerez Tercihlerinizi Nasıl Yönetebilirsiniz?</h2>
+            <h2 className="mb-4 text-2xl font-normal text-stone-950">4. Çerez Tercihlerinizi Nasıl Yönetebilirsiniz?</h2>
             <p className="leading-relaxed">
               Çoğu web tarayıcısı, çerezleri otomatik olarak kabul edecek şekilde ayarlanmıştır. Ancak, tarayıcınızın ayarlarını değiştirerek çerezleri reddedebilir veya silebilirsiniz. Çerezleri devre dışı bırakmanın sitemizin bazı özelliklerinin (örneğin sepet ve favoriler) düzgün çalışmamasına neden olabileceğini lütfen unutmayın.
             </p>
@@ -78,7 +83,7 @@ export default function CookiePolicy() {
           </section>
 
           <section>
-            <h2 className="text-2xl font-bold text-[#0a261d] mb-4">5. İletişim</h2>
+            <h2 className="mb-4 text-2xl font-normal text-stone-950">5. İletişim</h2>
             <p className="leading-relaxed">
               Çerez politikamız veya kişisel verilerinizin işlenmesiyle ilgili sorularınız için bizimle iletişime geçebilirsiniz:
               <br/><br/>

@@ -20,37 +20,22 @@ export default function LiteYouTube({
     () => {
       if (thumbnailQuality === 'maxres') {
         return [
-          {
-            webp: `https://i.ytimg.com/vi_webp/${videoId}/maxresdefault.webp`,
-            jpg: `https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg`,
-          },
-          {
-            jpg: `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`,
-          },
-          {
-            jpg: `https://img.youtube.com/vi/${videoId}/mqdefault.jpg`,
-          },
+          `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`,
+          `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`,
+          `https://img.youtube.com/vi/${videoId}/mqdefault.jpg`,
         ];
       }
 
       if (thumbnailQuality === 'mq') {
         return [
-          {
-            jpg: `https://img.youtube.com/vi/${videoId}/mqdefault.jpg`,
-          },
-          {
-            jpg: `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`,
-          },
+          `https://img.youtube.com/vi/${videoId}/mqdefault.jpg`,
+          `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`,
         ];
       }
 
       return [
-        {
-          jpg: `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`,
-        },
-        {
-          jpg: `https://img.youtube.com/vi/${videoId}/mqdefault.jpg`,
-        },
+        `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`,
+        `https://img.youtube.com/vi/${videoId}/mqdefault.jpg`,
       ];
     },
     [thumbnailQuality, videoId],
@@ -72,18 +57,15 @@ export default function LiteYouTube({
     >
       {!isLoaded ? (
         <>
-          <picture>
-            {activeThumbnail.webp ? <source type="image/webp" srcSet={activeThumbnail.webp} /> : null}
-            <img
-              src={activeThumbnail.jpg}
-              alt={title}
-              className="absolute inset-0 w-full h-full object-cover"
-              loading="lazy"
-              onError={() => {
-                setThumbnailIndex((currentIndex) => Math.min(currentIndex + 1, thumbnails.length - 1));
-              }}
-            />
-          </picture>
+          <img
+            src={activeThumbnail}
+            alt={title}
+            className="absolute inset-0 w-full h-full object-cover"
+            loading="lazy"
+            onError={() => {
+              setThumbnailIndex((currentIndex) => Math.min(currentIndex + 1, thumbnails.length - 1));
+            }}
+          />
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
             <div className="w-16 h-12 bg-black/80 rounded-xl flex items-center justify-center group-hover:bg-red-600 transition-colors duration-300 shadow-xl">
               <Play className="w-6 h-6 text-white fill-white" />

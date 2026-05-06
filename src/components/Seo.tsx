@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 
 interface SeoProps {
   title: string;
@@ -47,6 +47,17 @@ const removeManagedStructuredData = () => {
     .forEach((el) => el.remove());
 };
 
+const hashString = (value: string) => {
+  let hash = 2166136261;
+
+  for (let i = 0; i < value.length; i++) {
+    hash ^= value.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+
+  return (hash >>> 0).toString(36);
+};
+
 const upsertCanonical = (href: string) => {
   let el = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
   if (!el) {
@@ -58,17 +69,24 @@ const upsertCanonical = (href: string) => {
   el.setAttribute('href', href);
 };
 
-const upsertStructuredData = (items: Record<string, unknown>[]) => {
+const upsertStructuredData = (json: string) => {
+  const nextHash = hashString(json);
+  const currentScripts = Array.from(
+    document.head.querySelectorAll<HTMLScriptElement>(
+      'script[type="application/ld+json"][data-seo="true"], script[type="application/ld+json"][data-prerender-seo="true"]'
+    )
+  );
+  if (currentScripts.length === 1 && currentScripts[0].dataset.seoHash === nextHash) return;
+
   removeManagedStructuredData();
 
-  items.forEach((item, index) => {
-    const el = document.createElement('script');
-    el.type = 'application/ld+json';
-    el.setAttribute('data-seo', 'true');
-    el.setAttribute('data-seo-jsonld', String(index));
-    el.textContent = JSON.stringify(item);
-    document.head.appendChild(el);
-  });
+  const el = document.createElement('script');
+  el.type = 'application/ld+json';
+  el.setAttribute('data-seo', 'true');
+  el.setAttribute('data-seo-jsonld', 'combined');
+  el.setAttribute('data-seo-hash', nextHash);
+  el.textContent = json;
+  document.head.appendChild(el);
 };
 
 export default function Seo({
@@ -91,6 +109,11 @@ export default function Seo({
   twitterImageAlt,
   structuredData,
 }: SeoProps) {
+  const structuredDataJson = useMemo(() => {
+    if (!structuredData) return null;
+    return JSON.stringify(Array.isArray(structuredData) ? structuredData : [structuredData]);
+  }, [structuredData]);
+
   useEffect(() => {
     document.title = title;
 
@@ -162,12 +185,12 @@ export default function Seo({
     } else {
       removeManagedTag('link[rel="canonical"]');
     }
-    if (structuredData) {
-      upsertStructuredData(Array.isArray(structuredData) ? structuredData : [structuredData]);
+    if (structuredDataJson) {
+      upsertStructuredData(structuredDataJson);
     } else {
       removeManagedStructuredData();
     }
-  }, [canonical, description, ogDescription, ogImage, ogImageAlt, ogLocale, ogSiteName, ogTitle, ogType, ogUrl, robots, structuredData, title, twitterCard, twitterDescription, twitterImage, twitterImageAlt, twitterTitle]);
+  }, [canonical, description, ogDescription, ogImage, ogImageAlt, ogLocale, ogSiteName, ogTitle, ogType, ogUrl, robots, structuredDataJson, title, twitterCard, twitterDescription, twitterImage, twitterImageAlt, twitterTitle]);
 
   return null;
 }

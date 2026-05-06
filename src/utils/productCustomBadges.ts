@@ -99,7 +99,7 @@ export const DEFAULT_PRODUCT_SYSTEM_BADGE_SETTINGS: Record<ProductSystemBadgeKey
     paddingY: '4',
     uppercase: true,
     showDot: false,
-    showIcon: false,
+    showIcon: true,
   },
   lowStock: {
     cardPlacement: 'info-under-title',
@@ -162,9 +162,9 @@ const getBadgeStyle = (
   defaults: ProductBadgeDesign,
   options: { compact?: boolean; floating?: boolean } = {}
 ): CSSProperties => {
-  const fontSize = clampNumber(design.fontSize, clampNumber(defaults.fontSize, options.compact ? 10 : 11, 8, 18), 8, 18);
-  const paddingX = clampNumber(design.paddingX, clampNumber(defaults.paddingX, options.compact ? 8 : 10, 4, 24), 4, 24);
-  const paddingY = clampNumber(design.paddingY, clampNumber(defaults.paddingY, options.compact ? 3 : 4, 2, 14), 2, 14);
+  const fontSize = Math.max(8, clampNumber(design.fontSize, clampNumber(defaults.fontSize, options.compact ? 10 : 11, 8, 18), 8, 18) - 1);
+  const paddingX = Math.max(4, clampNumber(design.paddingX, clampNumber(defaults.paddingX, options.compact ? 8 : 10, 4, 24), 4, 24) - 2);
+  const paddingY = Math.max(2, clampNumber(design.paddingY, clampNumber(defaults.paddingY, options.compact ? 3 : 4, 2, 14), 2, 14) - 1);
   const borderRadius = clampNumber(design.borderRadius, clampNumber(defaults.borderRadius, 999, 0, 999), 0, 999);
   const bgColor = isHexColor(design.bgColor) ? design.bgColor!.trim() : defaults.bgColor || '#0A261D';
   const textColor = isHexColor(design.textColor) ? design.textColor!.trim() : defaults.textColor || '#F6D65B';
@@ -177,7 +177,7 @@ const getBadgeStyle = (
     borderRadius,
     borderWidth: 1,
     borderStyle: 'solid',
-    fontFamily: '"Geist", sans-serif',
+    fontFamily: '"Inter", sans-serif',
     fontSynthesis: 'none',
     fontSize,
     fontWeight: normalizeProductBadgeFontWeight(design.fontWeight, defaults.fontWeight || '600'),

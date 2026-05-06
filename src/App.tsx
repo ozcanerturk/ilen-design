@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { BrowserRouter as Router, useLocation } from 'react-router-dom';
-import type { Product } from './types';
+import { BrowserRouter as Router, useLocation, useNavigationType } from 'react-router-dom';
+import type { AddToCart } from './types';
 import { AppRoutes } from './AppRoutes';
 import { AppHeader } from './components/layout/AppHeader';
 import { FavoriteToast } from './components/ui/FavoriteToast';
@@ -22,20 +22,65 @@ function FooterPlaceholder() {
   return <div className="mt-auto min-h-[320px] bg-[#0a261d]" aria-hidden="true" />;
 }
 
-function ScrollToTop() {
-  const { pathname } = useLocation();
+function PanelLoadingFallback({ label, side }: { label: string; side: 'left' | 'right' }) {
+  const panelPositionClass = side === 'right' ? 'right-0' : 'left-0';
+
+  return (
+    <div className="fixed inset-0 z-[60] bg-stone-950/25 backdrop-blur-[2px]" role="status" aria-live="polite">
+      <div className={`absolute inset-y-0 ${panelPositionClass} flex w-full max-w-sm items-center justify-center bg-white shadow-2xl`}>
+        <div className="flex flex-col items-center gap-3 text-sm font-semibold text-stone-600">
+          <span className="h-8 w-8 rounded-full border-4 border-[#D4AF37] border-t-transparent animate-spin" aria-hidden="true" />
+          {label}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function AppScrollRestoration() {
+  const location = useLocation();
+  const navigationType = useNavigationType();
+  const scrollPositionsRef = React.useRef(new Map<string, number>());
+
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [pathname]);
+    if (!('scrollRestoration' in window.history)) return undefined;
+
+    const previousScrollRestoration = window.history.scrollRestoration;
+    window.history.scrollRestoration = 'manual';
+
+    return () => {
+      window.history.scrollRestoration = previousScrollRestoration;
+    };
+  }, []);
+
+  useEffect(() => {
+    const scrollKey = location.pathname;
+    const scrollPositions = scrollPositionsRef.current;
+    const animationFrameId = window.requestAnimationFrame(() => {
+      const savedScrollY = scrollPositions.get(scrollKey);
+      window.scrollTo(0, navigationType === 'POP' && typeof savedScrollY === 'number' ? savedScrollY : 0);
+    });
+
+    return () => {
+      window.cancelAnimationFrame(animationFrameId);
+      scrollPositions.set(scrollKey, window.scrollY);
+    };
+  }, [location.pathname, navigationType]);
+
   return null;
 }
 
-const isAdminPath = (pathname: string) =>
-  (pathname.replace(/\/+$/, '') || '/') === '/admin';
+const normalizePathname = (pathname: string) => pathname.replace(/\/+$/, '') || '/';
+
+const isAdminPath = (pathname: string) => {
+  const normalizedPathname = normalizePathname(pathname);
+  return normalizedPathname === '/admin' || normalizedPathname.startsWith('/admin/');
+};
 
 function AppShell() {
   const { pathname } = useLocation();
-  const disablePublicShellRemoteFetch = !isAdminPath(pathname);
+  const isAdminRoute = isAdminPath(pathname);
+  const disablePublicShellRemoteFetch = isAdminRoute;
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const navCategories = useHeaderCategories(disablePublicShellRemoteFetch);
   const navbarTheme = useNavbarTheme(disablePublicShellRemoteFetch);
@@ -88,13 +133,16 @@ function AppShell() {
   } = useCart();
   const { favorites, toastMessage, toggleFavorite } = useFavorites();
 
-  const handleAddToCart = React.useCallback((product: Product) => {
-    addToCart(product);
+  const handleAddToCart = React.useCallback<AddToCart>((product, quantity) => {
+    addToCart(product, quantity);
   }, [addToCart]);
+
+  const shouldRenderPublicPeripheralUi = !isAdminRoute && shouldLoadPeripheralUi;
+  const shouldRenderCookieConsent = !isAdminRoute && shouldLoadCookieConsent;
 
   return (
     <>
-      <ScrollToTop />
+      <AppScrollRestoration />
       <div className="flex flex-col min-h-screen bg-stone-50 font-sans text-stone-800 transition-colors duration-300">
         {toastMessage && <FavoriteToast message={toastMessage} />}
 
@@ -135,7 +183,7 @@ function AppShell() {
         />
 
         {isMobileMenuOpen && (
-          <React.Suspense fallback={null}>
+          <React.Suspense fallback={<PanelLoadingFallback side="left" label="Menü yükleniyor..." />}>
             <MobileDrawer categories={navCategories} onClose={() => setIsMobileMenuOpen(false)} />
           </React.Suspense>
         )}
@@ -144,13 +192,13 @@ function AppShell() {
           <AppRoutes addToCart={handleAddToCart} favorites={favorites} toggleFavorite={toggleFavorite} />
         </div>
 
-        {shouldLoadPeripheralUi && (
+        {shouldRenderPublicPeripheralUi && (
           <React.Suspense fallback={null}>
             <FloatingWhatsAppButton />
           </React.Suspense>
         )}
 
-        {shouldLoadPeripheralUi ? (
+        {isAdminRoute ? null : shouldRenderPublicPeripheralUi ? (
           <React.Suspense fallback={<FooterPlaceholder />}>
             <Footer />
           </React.Suspense>
@@ -158,8 +206,8 @@ function AppShell() {
           <FooterPlaceholder />
         )}
 
-        {isCartOpen && (
-          <React.Suspense fallback={null}>
+        {!isAdminRoute && isCartOpen && (
+          <React.Suspense fallback={<PanelLoadingFallback side="right" label="Sepet yükleniyor..." />}>
             <CartSidebar
               cart={cart}
               totalItems={totalItems}
@@ -173,7 +221,7 @@ function AppShell() {
           </React.Suspense>
         )}
 
-        {shouldLoadCookieConsent && (
+        {shouldRenderCookieConsent && (
           <React.Suspense fallback={null}>
             <CookieConsent />
           </React.Suspense>

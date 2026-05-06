@@ -27,8 +27,8 @@ export default function ProductDetailSimilarProducts({
   const scrollCarousel = (direction: 'left' | 'right') => {
     if (!carouselRef.current) return;
 
-    const { scrollLeft, clientWidth } = carouselRef.current;
-    const scrollAmount = clientWidth * 0.8;
+    const { scrollLeft } = carouselRef.current;
+    const scrollAmount = 560;
     carouselRef.current.scrollTo({
       left: direction === 'left' ? scrollLeft - scrollAmount : scrollLeft + scrollAmount,
       behavior: 'smooth',
@@ -63,12 +63,13 @@ export default function ProductDetailSimilarProducts({
 
       <div
         ref={carouselRef}
-        className="flex gap-6 overflow-x-auto pb-8 snap-x snap-mandatory [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] scroll-smooth"
+        className="flex gap-4 overflow-x-auto pb-2 pt-1 snap-x snap-mandatory px-1 touch-pan-x [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] scroll-smooth"
+        style={{ WebkitOverflowScrolling: 'touch' }}
       >
         {visibleProducts.map((similarProduct) => (
           <div
             key={similarProduct.id}
-            className="flex-none w-64 md:w-72 snap-start"
+            className="flex-shrink-0 w-40 sm:w-52 md:w-64 flex flex-col snap-start"
           >
             <ProductCard
               product={similarProduct}

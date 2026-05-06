@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { db } from '../../services/firebaseDb';
-import { collection, getDocs, deleteDoc, doc, setDoc, addDoc, writeBatch } from 'firebase/firestore';
+import { collection, getDocs, getDoc, deleteDoc, doc, setDoc, addDoc, writeBatch } from 'firebase/firestore';
 import { Pencil, Trash2, X, ChevronDown, ChevronUp, Film, GripVertical, ImagePlus, Link2, Plus, Save } from 'lucide-react';
 import { uploadToCloudflareR2 } from '../../utils/imageUpload';
-import { writeHomepageStorySnapshot } from '../../services/homepageSnapshotAdmin';
+import { writeHomepageStorySettingsSnapshot, writeHomepageStorySnapshot } from '../../services/homepageSnapshotAdmin';
+import { DEFAULT_HOMEPAGE_STORY_SETTINGS, readCachedHomepageSnapshot } from '../../services/homepageSnapshot';
 import { extractYoutubeId } from '../../utils/youtube';
 
 interface StoryItem {
@@ -99,6 +100,30 @@ export default function AdminStories({
       }
     } catch (err: any) { alert('Sıralama güncellenemedi: ' + err.message); }
   };
+  const handleStoryReorder = async (index: number, direction: 'up' | 'down') => {
+    if ((direction === 'up' && index === 0) || (direction === 'down' && index === stories.length - 1)) return;
+    const swapIndex = direction === 'up' ? index - 1 : index + 1;
+    const previousStories = stories;
+    const nextStories = [...stories];
+    [nextStories[index], nextStories[swapIndex]] = [nextStories[swapIndex], nextStories[index]];
+    const updatedStories = nextStories.map((story, order) => ({ ...story, order }));
+    setStories(updatedStories);
+
+    try {
+      const batch = writeBatch(db);
+      updatedStories.forEach((story) => {
+        batch.set(doc(db, 'stories', story.id), { order: story.order }, { merge: true });
+      });
+      await batch.commit();
+      const snapshotSynced = await syncHomepageStorySnapshot(updatedStories);
+      if (!snapshotSynced) {
+        alert('Sıralama güncellendi, ancak anasayfa hikaye önbelleği güncellenemedi. Firestore rules yayında değilse rules deploy edilmelidir.');
+      }
+    } catch (err: any) {
+      setStories(previousStories);
+      alert('Sıralama güncellenemedi: ' + err.message);
+    }
+  };
   const [stories, setStories] = useState<Story[]>([]);
   const [newStoryTitle, setNewStoryTitle] = useState('');
   const [newStoryFiles, setNewStoryFiles] = useState<File[]>([]);
@@ -108,6 +133,8 @@ export default function AdminStories({
   const [editingStoryId, setEditingStoryId] = useState<string | null>(null);
   const [editingStoryItems, setEditingStoryItems] = useState<StoryItem[]>([]);
   const [editingStoryThumbnailUrl, setEditingStoryThumbnailUrl] = useState<string>('');
+  const [showStoryTitles, setShowStoryTitles] = useState(() => readCachedHomepageSnapshot()?.storySettings?.showTitles ?? DEFAULT_HOMEPAGE_STORY_SETTINGS.showTitles);
+  const [storyTitlesSaving, setStoryTitlesSaving] = useState(false);
 
   const loadStories = async () => {
     try {
@@ -136,6 +163,38 @@ export default function AdminStories({
   };
 
   useEffect(() => { void loadStories().catch(() => undefined); }, []);
+
+  useEffect(() => {
+    let isMounted = true;
+    getDoc(doc(db, 'settings', 'homepageSnapshot'))
+      .then((snapshot) => {
+        if (!isMounted || !snapshot.exists()) return;
+        const settings = snapshot.data().storySettings;
+        if (settings && typeof settings.showTitles === 'boolean') {
+          setShowStoryTitles(settings.showTitles);
+        }
+      })
+      .catch((err) => console.warn('Hikaye gorunum ayari yuklenemedi:', err));
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  const handleStoryTitleVisibilityChange = async (nextValue: boolean) => {
+    const previousValue = showStoryTitles;
+    setShowStoryTitles(nextValue);
+    setStoryTitlesSaving(true);
+
+    try {
+      await writeHomepageStorySettingsSnapshot({ showTitles: nextValue });
+    } catch (err: any) {
+      setShowStoryTitles(previousValue);
+      alert('Hikaye baslik ayari kaydedilemedi: ' + err.message);
+    } finally {
+      setStoryTitlesSaving(false);
+    }
+  };
 
   const handleAddStory = async () => {
     if (newStoryFiles.length === 0 && !newStoryYoutube.trim()) return;
@@ -251,6 +310,30 @@ export default function AdminStories({
 
       {openSections.stories && (
         <div className="border-t border-stone-100 bg-[#F8F6F0] p-4 sm:p-5">
+          <div className="mb-4 flex flex-col gap-3 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h3 className="text-sm font-bold text-stone-900">Anasayfa başlık görünümü</h3>
+              <p className="mt-0.5 text-xs text-stone-500">Tüm ürün hikayelerinin başlıklarını anasayfada topluca açıp kapatın.</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => handleStoryTitleVisibilityChange(!showStoryTitles)}
+              disabled={storyTitlesSaving}
+              className={`inline-flex w-full items-center justify-between gap-4 rounded-2xl border bg-white px-3.5 py-2.5 text-left shadow-sm transition-colors sm:w-auto sm:min-w-[210px] ${showStoryTitles ? 'border-[#0A261D]/20' : 'border-stone-200 hover:border-stone-300'} ${storyTitlesSaving ? 'cursor-wait opacity-70' : ''}`}
+            >
+              <span className="min-w-0">
+                <span className="block text-sm font-bold text-stone-900">
+                  {showStoryTitles ? 'Başlıklar açık' : 'Başlıklar kapalı'}
+                </span>
+                <span className="mt-0.5 block text-[11px] font-medium text-stone-500">
+                  {storyTitlesSaving ? 'Kaydediliyor...' : 'Anasayfa görünümü'}
+                </span>
+              </span>
+              <span className={`relative h-6 w-11 shrink-0 rounded-full p-0.5 transition-colors ${showStoryTitles ? 'bg-[#0A261D]' : 'bg-stone-300'}`}>
+                <span className={`block h-5 w-5 rounded-full bg-white shadow-sm transition-transform ${showStoryTitles ? 'translate-x-5' : 'translate-x-0'}`} />
+              </span>
+            </button>
+          </div>
           <div className="grid grid-cols-1 gap-4 xl:grid-cols-[400px_minmax(0,1fr)]">
             <div className="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
               <div className="mb-4 flex items-center justify-between gap-3">
@@ -332,9 +415,9 @@ export default function AdminStories({
                 <span className="rounded-full bg-[#0A261D]/10 px-2.5 py-1 text-xs font-bold text-[#0A261D]">{stories.length}</span>
               </div>
 
-              <div className="grid grid-cols-2 gap-3 p-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+              <div className="grid grid-cols-1 gap-4 p-3 sm:grid-cols-2 xl:grid-cols-4">
                 {stories.length === 0 ? (
-                  <div className="col-span-full flex min-h-[180px] items-center justify-center rounded-xl border border-dashed border-stone-300 bg-stone-50 px-4 text-center text-sm font-bold text-stone-400">
+                  <div className="flex min-h-[120px] items-center justify-center rounded-2xl border border-dashed border-stone-300 bg-stone-50 px-4 text-center text-sm font-bold text-stone-400 lg:col-span-2 xl:col-span-3">
                     Henüz hikaye eklenmedi.
                   </div>
                 ) : stories.map((story, idx) => {
@@ -347,13 +430,12 @@ export default function AdminStories({
                       onDragStart={(e) => handleDragStart(e, idx)}
                       onDragOver={handleDragOver}
                       onDrop={(e) => handleDropItem(e, idx)}
-                      className={`group rounded-2xl border bg-white p-3 transition-all ${draggedStoryIdx === idx ? 'border-[#D4AF37] opacity-60 shadow-sm' : 'border-stone-200 hover:border-[#D4AF37]/60 hover:shadow-sm'}`}
+                      className={`group flex h-full flex-col overflow-hidden rounded-2xl border bg-white shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md ${draggedStoryIdx === idx ? 'border-[#D4AF37] opacity-60' : 'border-stone-200 hover:border-stone-300'}`}
                     >
-                      <div className="mb-3 flex items-center justify-between gap-2">
-                        <GripVertical className="h-4 w-4 cursor-grab text-stone-300 active:cursor-grabbing" />
-                        <span className="rounded-full bg-stone-100 px-2 py-0.5 text-[10px] font-bold text-stone-500">#{idx + 1}</span>
-                      </div>
-                      <div className="mx-auto mb-3 h-20 w-20 overflow-hidden rounded-full border-4 border-[#D4AF37] bg-stone-100 shadow-sm">
+                      <div className="relative h-44 w-full shrink-0 overflow-hidden bg-stone-100">
+                        <div className="absolute left-2 top-2 z-10 flex items-center rounded-full bg-black/55 px-2 py-1 text-white backdrop-blur-sm">
+                          <GripVertical className="h-3 w-3 cursor-grab active:cursor-grabbing" />
+                        </div>
                         {previewUrl ? (
                           story.items && story.items[0]?.type === 'video' ? (
                             <video src={previewUrl} className="h-full w-full object-cover pointer-events-none" />
@@ -366,9 +448,32 @@ export default function AdminStories({
                           </div>
                         )}
                       </div>
-                      <h4 className="truncate text-center text-xs font-bold text-stone-900">{story.title || 'İsimsiz'}</h4>
-                      <p className="mt-1 text-center text-[11px] font-bold text-stone-400">{itemCount} medya</p>
-                      <div className="mt-3 grid grid-cols-2 gap-1.5">
+                      <div className="flex min-w-0 items-start justify-between gap-3 px-3 pt-3">
+                        <div className="min-w-0">
+                          <h4 className="truncate text-sm font-bold text-stone-900">{story.title || 'İsimsiz'}</h4>
+                          <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.1em] text-stone-400">{itemCount} medya</p>
+                        </div>
+                        <span className="shrink-0 rounded-full bg-stone-100 px-2 py-1 text-[10px] font-bold text-stone-500">#{idx + 1}</span>
+                      </div>
+                      <div className="mt-auto grid w-full grid-cols-[2rem_2rem_minmax(0,1fr)_2rem] items-center gap-1.5 p-3 pt-4">
+                        <button
+                          type="button"
+                          disabled={idx === 0}
+                          onClick={() => handleStoryReorder(idx, 'up')}
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-stone-200 text-stone-500 transition-colors hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-30"
+                          aria-label="Yukari tasi"
+                        >
+                          <ChevronUp className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          disabled={idx === stories.length - 1}
+                          onClick={() => handleStoryReorder(idx, 'down')}
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-stone-200 text-stone-500 transition-colors hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-30"
+                          aria-label="Asagi tasi"
+                        >
+                          <ChevronDown className="h-3.5 w-3.5" />
+                        </button>
                         <button
                           type="button"
                           onClick={() => {
@@ -386,10 +491,11 @@ export default function AdminStories({
                             setNewStoryThumbnail(null);
                             setNewStoryFiles([]);
                           }}
-                          className="inline-flex h-8 items-center justify-center rounded-lg bg-stone-100 text-stone-500 transition-colors hover:bg-[#D4AF37]/20 hover:text-[#0A261D]"
+                          className="inline-flex h-8 min-w-0 items-center justify-center gap-1 overflow-hidden rounded-lg bg-stone-100 px-2 text-xs font-bold text-stone-700 transition-colors hover:bg-[#0A261D] hover:text-white"
                           title="Düzenle"
                         >
-                          <Pencil className="h-4 w-4" />
+                          <Pencil className="h-3.5 w-3.5 shrink-0" />
+                          <span className="truncate">Düzenle</span>
                         </button>
                         <button
                           type="button"
@@ -402,10 +508,10 @@ export default function AdminStories({
                               alert('Hikaye silindi, ancak anasayfa hikaye önbelleği güncellenemedi. Firestore rules yayında değilse rules deploy edilmelidir.');
                             }
                           }}
-                          className="inline-flex h-8 items-center justify-center rounded-lg bg-stone-100 text-stone-500 transition-colors hover:bg-red-50 hover:text-red-500"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-red-50 text-red-600 transition-colors hover:bg-red-100"
                           title="Sil"
                         >
-                          <Trash2 className="h-4 w-4" />
+                          <Trash2 className="h-3.5 w-3.5" />
                         </button>
                       </div>
                     </div>
@@ -485,9 +591,10 @@ export default function AdminStories({
                                 newItems.splice(idx, 1);
                                 setEditingStoryItems(newItems);
                               }}
-                              className="absolute inset-0 flex items-center justify-center bg-red-500/80 opacity-0 transition-opacity group-hover:opacity-100"
+                              className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-red-500/90 text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100"
+                              title="Medyayı sil"
                             >
-                              <Trash2 className="h-5 w-5 text-white" />
+                              <Trash2 className="h-4 w-4" />
                             </button>
                           </div>
                         ))}

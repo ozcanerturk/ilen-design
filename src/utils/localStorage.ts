@@ -42,13 +42,18 @@ export const writeLocalStorageIfChanged = (key: string, value: string) => {
 };
 
 export const writeJsonLocalStorageIfChanged = (key: string, value: unknown) => {
-  const serialized = stringifyJsonValue(value);
-  if (typeof serialized !== 'string') {
-    warnStorageFailureOnce('serialize', key, new TypeError('Value is not JSON serializable.'));
+  try {
+    const serialized = stringifyJsonValue(value);
+    if (typeof serialized !== 'string') {
+      warnStorageFailureOnce('serialize', key, new TypeError('Value is not JSON serializable.'));
+      return false;
+    }
+
+    return writeLocalStorageIfChanged(key, serialized);
+  } catch (error) {
+    warnStorageFailureOnce('serialize', key, error);
     return false;
   }
-
-  return writeLocalStorageIfChanged(key, serialized);
 };
 
 export const removeLocalStorageIfPresent = (key: string) => {

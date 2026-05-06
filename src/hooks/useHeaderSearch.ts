@@ -10,9 +10,11 @@ export const useHeaderSearch = (navCategories: string[]) => {
   const [isSearchOpen, setIsSearchOpen] = React.useState(false);
   const [searchQuery, setSearchQuery] = React.useState('');
   const searchPanelRef = React.useRef<HTMLDivElement | null>(null);
-  const [placeholderIndex, setPlaceholderIndex] = React.useState(0);
-  const [placeholderText, setPlaceholderText] = React.useState('');
-  const [isDeleting, setIsDeleting] = React.useState(false);
+  const searchPlaceholders = React.useMemo(
+    () => navCategories.length > 0 ? navCategories : DEFAULT_SEARCH_PLACEHOLDERS,
+    [navCategories]
+  );
+  const placeholderText = searchPlaceholders[0] || '';
 
   React.useEffect(() => {
     const term = searchQuery.trim();
@@ -46,43 +48,6 @@ export const useHeaderSearch = (navCategories: string[]) => {
       window.clearTimeout(timeout);
     };
   }, [isSearchOpen, searchQuery]);
-
-  const searchPlaceholders = React.useMemo(
-    () => navCategories.length > 0 ? navCategories : DEFAULT_SEARCH_PLACEHOLDERS,
-    [navCategories]
-  );
-
-  React.useEffect(() => {
-    if (!isSearchOpen) {
-      setPlaceholderText('');
-      setPlaceholderIndex(0);
-      setIsDeleting(false);
-      return;
-    }
-
-    const currentWord = searchPlaceholders[placeholderIndex % searchPlaceholders.length];
-    let timeout: number;
-
-    if (isDeleting) {
-      timeout = window.setTimeout(() => {
-        setPlaceholderText(currentWord.substring(0, placeholderText.length - 1));
-        if (placeholderText.length <= 1) {
-          setIsDeleting(false);
-          setPlaceholderIndex((prev) => prev + 1);
-        }
-      }, 50);
-    } else if (placeholderText === currentWord) {
-      timeout = window.setTimeout(() => {
-        setIsDeleting(true);
-      }, 1500);
-    } else {
-      timeout = window.setTimeout(() => {
-        setPlaceholderText(currentWord.substring(0, placeholderText.length + 1));
-      }, 100);
-    }
-
-    return () => window.clearTimeout(timeout);
-  }, [isSearchOpen, placeholderText, isDeleting, placeholderIndex, searchPlaceholders]);
 
   React.useEffect(() => {
     if (!isSearchOpen) return;

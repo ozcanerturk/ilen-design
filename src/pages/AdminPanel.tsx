@@ -8,8 +8,8 @@ import { db } from '../services/firebaseDb';
 import { CheckCircle, ChevronDown, LogOut, RefreshCw, UploadCloud } from 'lucide-react';
 import type { Product } from '../types';
 import type { HeroBanner } from '../components/admin/AdminHeroBanners';
-import { writeHomepageHeroSnapshot, writeHomepageProductSnapshot, writeHomepageStorySnapshot } from '../services/homepageSnapshotAdmin';
-import type { HomepageStory } from '../services/homepageSnapshot';
+import { writeHomepageHeroSnapshot, writeHomepageProductSnapshot, writeHomepagePromoPosterSnapshot, writeHomepageStorySnapshot } from '../services/homepageSnapshotAdmin';
+import type { HomepageStory, PromoPoster } from '../services/homepageSnapshot';
 import { requestSeoDeploy } from '../services/seoDeploy';
 import Seo from '../components/Seo';
 
@@ -18,6 +18,7 @@ type AdminSectionKey =
   | 'products'
   | 'announcement'
   | 'hero'
+  | 'posters'
   | 'portfolio'
   | 'faq'
   | 'testimonials'
@@ -36,11 +37,15 @@ type AdminSectionConfig = {
   component: React.LazyExoticComponent<React.ComponentType<AdminSectionProps>>;
 };
 
+const getSettledErrorMessage = (reason: unknown) =>
+  reason instanceof Error ? reason.message : 'Bilinmeyen hata';
+
 const AdminSettings = React.lazy(() => import('../components/admin/AdminSettings'));
 const AdminProductBadges = React.lazy(() => import('../components/admin/AdminProductBadges'));
 const AdminProducts = React.lazy(() => import('../components/admin/AdminProducts'));
 const AdminAnnouncements = React.lazy(() => import('../components/admin/AdminAnnouncements'));
 const AdminHeroBanners = React.lazy(() => import('../components/admin/AdminHeroBanners'));
+const AdminPromoPosters = React.lazy(() => import('../components/admin/AdminPromoPosters'));
 const AdminPortfolio = React.lazy(() => import('../components/admin/AdminPortfolio'));
 const AdminFaq = React.lazy(() => import('../components/admin/AdminFaq'));
 const AdminTestimonials = React.lazy(() => import('../components/admin/AdminTestimonials'));
@@ -76,9 +81,16 @@ const ADMIN_SECTIONS: AdminSectionConfig[] = [
     component: AdminHeroBanners,
   },
   {
+    key: 'posters',
+    title: 'Poster Yonetimi',
+    description: 'Anasayfada gosterilecek yatay kampanya posterlerini hazirlayin',
+    accentClassName: 'bg-cyan-100 text-cyan-700',
+    component: AdminPromoPosters,
+  },
+  {
     key: 'portfolio',
-    title: 'Portfolio Yönetimi',
-    description: 'Çalışma görselleri ve videolarını yönetin',
+    title: 'Portfolyo Yönetimi',
+    description: 'Portfolyo görselleri ve videolarını yönetin',
     accentClassName: 'bg-sky-100 text-sky-700',
     component: AdminPortfolio,
   },
@@ -154,6 +166,7 @@ function AdminPanelContent() {
   const [seoDeployMessage, setSeoDeployMessage] = useState('');
 
   const [errorMsg, setErrorMsg] = useState("");
+  const unauthorizedSignOutRef = React.useRef<string | null>(null);
 
   const [openSections, setOpenSections] = useState<Record<string, boolean>>({});
   const [loadedSections, setLoadedSections] = useState<Record<string, boolean>>({});
@@ -176,6 +189,12 @@ function AdminPanelContent() {
   useEffect(() => {
     if (user && !isAdmin && !loading) {
       setErrorMsg("Bu hesaba admin paneli erişim yetkisi verilmemiş.");
+      if (unauthorizedSignOutRef.current === user.uid) return;
+
+      unauthorizedSignOutRef.current = user.uid;
+      void signOut(auth).catch((err) => {
+        setErrorMsg(`Yetkisiz oturum kapatılamadı: ${getSettledErrorMessage(err)}`);
+      });
     }
   }, [user, isAdmin, loading]);
 
@@ -183,8 +202,8 @@ function AdminPanelContent() {
     const provider = new GoogleAuthProvider();
     try {
       await signInWithPopup(auth, provider);
-    } catch (err: any) {
-      setErrorMsg("Giriş başarısız: " + err.message);
+    } catch (err) {
+      setErrorMsg(`Giriş başarısız: ${getSettledErrorMessage(err)}`);
     }
   };
 
@@ -193,29 +212,74 @@ function AdminPanelContent() {
     setSnapshotMessage('');
 
     try {
-      const [heroSnapshot, productsSnapshot, storiesSnapshot] = await Promise.all([
+      const [heroResult, productsResult, storiesResult, posterResult] = await Promise.allSettled([
         getDocs(collection(db, 'heroBanners')),
         getDocs(collection(db, 'products')),
         getDocs(collection(db, 'stories')),
+        getDocs(collection(db, 'promoPosters')),
       ]);
 
-      const heroBanners = heroSnapshot.docs
-        .map((docSnap) => ({ id: docSnap.id, ...docSnap.data() } as HeroBanner))
-        .sort((a, b) => (a.order || 0) - (b.order || 0));
-      const products = productsSnapshot.docs.map((docSnap) => ({ id: docSnap.id, ...docSnap.data() } as Product));
-      const stories = storiesSnapshot.docs
-        .map((docSnap) => ({ id: docSnap.id, ...docSnap.data() } as HomepageStory))
-        .sort((a, b) => (a.order || 0) - (b.order || 0));
+      const readErrors: string[] = [];
+      const writeTasks: Array<Promise<string>> = [];
 
-      await Promise.all([
-        writeHomepageHeroSnapshot(heroBanners),
-        writeHomepageProductSnapshot(products),
-        writeHomepageStorySnapshot(stories),
-      ]);
+      if (heroResult.status === 'fulfilled') {
+        const heroBanners = heroResult.value.docs
+          .map((docSnap) => ({ id: docSnap.id, ...docSnap.data() } as HeroBanner))
+          .sort((a, b) => (a.order || 0) - (b.order || 0));
+        writeTasks.push(writeHomepageHeroSnapshot(heroBanners).then(() => 'Hero'));
+      } else {
+        readErrors.push(`Hero: ${getSettledErrorMessage(heroResult.reason)}`);
+      }
 
-      setSnapshotMessage('Ana sayfa snapshot yenilendi.');
-    } catch (err: any) {
-      setSnapshotMessage(`Snapshot yenilenemedi: ${err.message}`);
+      if (productsResult.status === 'fulfilled') {
+        const products = productsResult.value.docs.map((docSnap) => ({ id: docSnap.id, ...docSnap.data() } as Product));
+        writeTasks.push(writeHomepageProductSnapshot(products).then(() => 'Ürünler'));
+      } else {
+        readErrors.push(`Ürünler: ${getSettledErrorMessage(productsResult.reason)}`);
+      }
+
+      if (storiesResult.status === 'fulfilled') {
+        const stories = storiesResult.value.docs
+          .map((docSnap) => ({ id: docSnap.id, ...docSnap.data() } as HomepageStory))
+          .sort((a, b) => (a.order || 0) - (b.order || 0));
+        writeTasks.push(writeHomepageStorySnapshot(stories).then(() => 'Hikayeler'));
+      } else {
+        readErrors.push(`Hikayeler: ${getSettledErrorMessage(storiesResult.reason)}`);
+      }
+
+      if (posterResult.status === 'fulfilled') {
+        const promoPosters = posterResult.value.docs
+          .map((docSnap) => ({ id: docSnap.id, ...docSnap.data() } as PromoPoster))
+          .sort((a, b) => (a.order || 0) - (b.order || 0));
+        writeTasks.push(writeHomepagePromoPosterSnapshot(promoPosters).then(() => 'Posterler'));
+      } else {
+        readErrors.push(`Posterler: ${getSettledErrorMessage(posterResult.reason)}`);
+      }
+
+      if (writeTasks.length === 0) {
+        throw new Error(readErrors.join(' | ') || 'Hiçbir koleksiyon okunamadı.');
+      }
+
+      const writeResults = await Promise.allSettled(writeTasks);
+      const updatedSections = writeResults
+        .filter((result): result is PromiseFulfilledResult<string> => result.status === 'fulfilled')
+        .map((result) => result.value);
+      const writeErrors = writeResults
+        .filter((result): result is PromiseRejectedResult => result.status === 'rejected')
+        .map((result) => getSettledErrorMessage(result.reason));
+
+      if (updatedSections.length === 0) {
+        throw new Error(writeErrors.join(' | ') || 'Snapshot yazılamadı.');
+      }
+
+      if (readErrors.length > 0 || writeErrors.length > 0) {
+        const failedSections = [...readErrors, ...writeErrors].join(' | ');
+        setSnapshotMessage(`Snapshot kısmen yenilendi: ${updatedSections.join(', ')}. Güncellenemeyen: ${failedSections}`);
+      } else {
+        setSnapshotMessage('Ana sayfa snapshot yenilendi.');
+      }
+    } catch (err) {
+      setSnapshotMessage(`Snapshot yenilenemedi: ${getSettledErrorMessage(err)}`);
     } finally {
       setIsRefreshingSnapshot(false);
     }
@@ -239,8 +303,8 @@ function AdminPanelContent() {
       } else {
         setSeoDeployMessage(result.message || 'SEO yayını isteği alındı.');
       }
-    } catch (err: any) {
-      setSeoDeployMessage(`SEO yayını tetiklenemedi: ${err.message || 'Bilinmeyen hata'}`);
+    } catch (err) {
+      setSeoDeployMessage(`SEO yayını tetiklenemedi: ${getSettledErrorMessage(err)}`);
     } finally {
       setIsPublishingSeo(false);
     }
@@ -285,7 +349,7 @@ function AdminPanelContent() {
   }
 
   return (
-    <div className="admin-panel min-h-screen pt-[calc(var(--app-header-height,7rem)+2rem)] pb-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto font-sans">
+    <div className="admin-panel min-h-screen pt-[calc(var(--app-header-height,7rem)+2rem)] pb-12 px-4 sm:px-6 lg:px-8 xl:px-0 max-w-7xl mx-auto font-sans">
       <div className="flex justify-between items-center mb-8 flex-wrap gap-4">
         <h1 className="text-3xl font-serif text-stone-900">Yönetim Paneli</h1>
         <div className="flex items-center gap-4">
@@ -337,6 +401,8 @@ function AdminPanelContent() {
         <div className={`mb-6 rounded-lg border px-4 py-3 text-sm font-medium ${
           snapshotMessage.startsWith('Snapshot yenilenemedi')
             ? 'border-red-200 bg-red-50 text-red-700'
+            : snapshotMessage.startsWith('Snapshot kısmen')
+              ? 'border-amber-200 bg-amber-50 text-amber-800'
             : 'border-emerald-200 bg-emerald-50 text-emerald-700'
         }`}>
           {snapshotMessage}

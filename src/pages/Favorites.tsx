@@ -1,14 +1,14 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Heart, ArrowRight } from 'lucide-react';
-import { Product } from '../types';
+import type { AddToCart, Product } from '../types';
 import ProductCard from '../components/ProductCard';
 import { fetchActiveProductsByIds } from '../services/productQueries';
 import Seo from '../components/Seo';
 import { runAfterPageSettled } from '../utils/runAfterCriticalPaint';
 
 interface FavoritesProps {
-  addToCart: (product: Product) => void;
+  addToCart: AddToCart;
   favorites: string[];
   toggleFavorite: (id: string) => void;
 }
@@ -49,17 +49,17 @@ export default function FavoritesPage({ addToCart, favorites, toggleFavorite }: 
   const favoriteIds = React.useMemo(() => new Set(favorites), [favorites]);
 
   return (
-    <div className="pt-[calc(var(--app-header-height,4rem)+1rem)] min-h-screen bg-stone-50 transition-colors duration-300 pb-12 md:pb-24">
+    <div className="pt-[calc(var(--app-header-height,6rem)+1rem)] min-h-screen bg-stone-50 transition-colors duration-300 pb-12 md:pb-24">
       <Seo title="Favorilerim | ilen Design" robots="noindex,nofollow,noarchive" />
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-0 pb-6 md:pb-10">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-0 pt-6 pb-6 md:pb-10">
         <div className="flex flex-col mb-10 w-full text-center items-center">
           <span
-            className="text-red-500 font-sans font-bold uppercase tracking-[0.2em] text-xs mb-3 block"
+            className="mb-3 block font-sans text-[10px] font-normal uppercase tracking-[0.24em] text-[#D4AF37] md:text-xs"
           >
-            Sizin İçin Seçtikleriniz
+            Beğendiğiniz Tasarımlar
           </span>
           <h1
-            className="font-serif text-2xl md:text-5xl text-stone-900 mb-4 md:mb-6"
+            className="mb-4 font-sans text-3xl font-normal tracking-tight text-stone-950 md:mb-6 md:text-5xl"
           >
             Favorilerim
           </h1>
@@ -73,7 +73,7 @@ export default function FavoritesPage({ addToCart, favorites, toggleFavorite }: 
             <div className="w-20 h-20 bg-stone-50 rounded-full flex items-center justify-center mb-6">
               <Heart className="w-10 h-10 text-stone-200" />
             </div>
-            <h2 className="font-serif text-2xl text-stone-900 mb-4">Favoriler yükleniyor</h2>
+            <h2 className="mb-4 font-sans text-2xl font-normal text-stone-950">Favoriler yükleniyor</h2>
           </div>
         ) : products.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 gap-y-10">
@@ -95,7 +95,7 @@ export default function FavoritesPage({ addToCart, favorites, toggleFavorite }: 
             <div className="w-20 h-20 bg-stone-50 rounded-full flex items-center justify-center mb-6">
               <Heart className="w-10 h-10 text-stone-200" />
             </div>
-            <h2 className="font-serif text-2xl text-stone-900 mb-4">Henüz favori ürününüz yok</h2>
+            <h2 className="mb-4 font-sans text-2xl font-normal text-stone-950">Henüz favori ürününüz yok</h2>
             <p className="text-stone-500 mb-8 max-w-sm">
               Beğendiğiniz ürünleri daha sonra kolayca bulmak için kalp ikonuna tıklayarak favorilerinize ekleyebilirsiniz.
             </p>

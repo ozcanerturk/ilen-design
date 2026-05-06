@@ -233,7 +233,7 @@ const uploadFileToCloudflareR2 = async (file: File): Promise<string> => {
     throw new Error('Sadece JPEG, PNG ve WebP gorseller desteklenir.');
   }
 
-  const token = await auth.currentUser?.getIdToken();
+  const token = await auth.currentUser?.getIdToken(true);
   if (!token) {
     throw new Error('Oturum suresi dolmus. Lutfen tekrar giris yapin.');
   }
@@ -319,12 +319,22 @@ export const uploadResponsiveImageToCloudflareR2 = async (
     prepared.cleanup();
   }
 
+  const uploadRequests = new Map<File, Promise<string>>();
+  const uploadFileOnce = (nextFile: File) => {
+    const existingRequest = uploadRequests.get(nextFile);
+    if (existingRequest) return existingRequest;
+
+    const nextRequest = uploadFileToCloudflareR2(nextFile);
+    uploadRequests.set(nextFile, nextRequest);
+    return nextRequest;
+  };
+
   const [url, uploadedVariants] = await Promise.all([
-    uploadFileToCloudflareR2(prepared.file),
+    uploadFileOnce(prepared.file),
     Promise.all(
       variantFiles.map(async (variant) => ({
         width: variant.width,
-        url: await uploadFileToCloudflareR2(variant.file),
+        url: await uploadFileOnce(variant.file),
       }))
     ),
   ]);

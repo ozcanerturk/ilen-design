@@ -25,16 +25,11 @@ type PageSettledTask = {
 let nextPageSettledTaskId = 0;
 let pageSettledTasks: PageSettledTask[] = [];
 let pageSettledTimeoutId: number | null = null;
-let pageSettledIdleId: number | null = null;
 
 const clearPageSettledSchedule = () => {
   if (pageSettledTimeoutId !== null) {
     window.clearTimeout(pageSettledTimeoutId);
     pageSettledTimeoutId = null;
-  }
-  if (pageSettledIdleId !== null && 'cancelIdleCallback' in window) {
-    window.cancelIdleCallback(pageSettledIdleId);
-    pageSettledIdleId = null;
   }
 };
 
@@ -43,8 +38,6 @@ const schedulePageSettledFlush = () => {
     clearPageSettledSchedule();
     return;
   }
-
-  if (pageSettledIdleId !== null) return;
 
   if (pageSettledTimeoutId !== null) {
     window.clearTimeout(pageSettledTimeoutId);
@@ -56,22 +49,12 @@ const schedulePageSettledFlush = () => {
 
   pageSettledTimeoutId = window.setTimeout(() => {
     pageSettledTimeoutId = null;
+    const now = Date.now();
+    const readyTasks = pageSettledTasks.filter(({ dueAt }) => dueAt <= now);
+    pageSettledTasks = pageSettledTasks.filter(({ dueAt }) => dueAt > now);
 
-    const flushReadyTasks = () => {
-      pageSettledIdleId = null;
-      const now = Date.now();
-      const readyTasks = pageSettledTasks.filter(({ dueAt }) => dueAt <= now);
-      pageSettledTasks = pageSettledTasks.filter(({ dueAt }) => dueAt > now);
-
-      readyTasks.forEach(({ task }) => task());
-      schedulePageSettledFlush();
-    };
-
-    if ('requestIdleCallback' in window) {
-      pageSettledIdleId = window.requestIdleCallback(flushReadyTasks, { timeout: 3000 });
-    } else {
-      flushReadyTasks();
-    }
+    readyTasks.forEach(({ task }) => task());
+    schedulePageSettledFlush();
   }, timeoutDelay);
 };
 

@@ -1,24 +1,30 @@
 import React from 'react';
 import type { CartItem, Product } from '../types';
 import { writeJsonLocalStorageIfChanged } from '../utils/localStorage';
+import { openWhatsAppMessage, showWhatsAppUnavailableMessage } from '../utils/whatsapp';
+
+const CART_STORAGE_KEY = 'cart';
+
+const parseCartValue = (saved: string | null): CartItem[] => {
+  if (!saved) return [];
+
+  const parsed = JSON.parse(saved);
+  if (!Array.isArray(parsed)) return [];
+
+  return parsed.filter((item): item is CartItem =>
+    item !== null &&
+    typeof item === 'object' &&
+    typeof item.id === 'string' && item.id.length > 0 &&
+    typeof item.name === 'string' &&
+    typeof item.price === 'number' && item.price >= 0 &&
+    typeof item.quantity === 'number' && item.quantity > 0 &&
+    typeof item.imageUrl === 'string'
+  );
+};
 
 const readInitialCart = (): CartItem[] => {
   try {
-    const saved = localStorage.getItem('cart');
-    if (!saved) return [];
-
-    const parsed = JSON.parse(saved);
-    if (!Array.isArray(parsed)) return [];
-
-    return parsed.filter((item): item is CartItem =>
-      item !== null &&
-      typeof item === 'object' &&
-      typeof item.id === 'string' && item.id.length > 0 &&
-      typeof item.name === 'string' &&
-      typeof item.price === 'number' && item.price >= 0 &&
-      typeof item.quantity === 'number' && item.quantity > 0 &&
-      typeof item.imageUrl === 'string'
-    );
+    return parseCartValue(localStorage.getItem(CART_STORAGE_KEY));
   } catch (error) {
     console.error('Cart parse error', error);
     return [];
@@ -29,15 +35,16 @@ export const useCart = () => {
   const [cart, setCart] = React.useState<CartItem[]>(readInitialCart);
   const [isCartOpen, setIsCartOpen] = React.useState(false);
 
-  const addToCart = React.useCallback((product: Product) => {
+  const addToCart = React.useCallback((product: Product, quantity = 1) => {
+    const quantityToAdd = Number.isFinite(quantity) ? Math.max(1, Math.floor(quantity)) : 1;
     setCart((prev) => {
       const existing = prev.find((item) => item.id === product.id);
       if (existing) {
         return prev.map((item) =>
-          item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item
+          item.id === product.id ? { ...item, quantity: item.quantity + quantityToAdd } : item
         );
       }
-      return [...prev, { ...product, quantity: 1 }];
+      return [...prev, { ...product, quantity: quantityToAdd }];
     });
     setIsCartOpen(true);
   }, []);
@@ -55,8 +62,24 @@ export const useCart = () => {
   }, []);
 
   React.useEffect(() => {
-    writeJsonLocalStorageIfChanged('cart', cart);
+    writeJsonLocalStorageIfChanged(CART_STORAGE_KEY, cart);
   }, [cart]);
+
+  React.useEffect(() => {
+    const handleStorage = (event: StorageEvent) => {
+      if (event.storageArea !== localStorage || event.key !== CART_STORAGE_KEY) return;
+
+      try {
+        setCart(parseCartValue(event.newValue));
+      } catch (error) {
+        console.error('Cart storage sync error', error);
+        setCart([]);
+      }
+    };
+
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
+  }, []);
 
   const totalItems = React.useMemo(
     () => cart.reduce((sum, item) => sum + item.quantity, 0),
@@ -77,7 +100,6 @@ export const useCart = () => {
   );
 
   const handleCheckout = React.useCallback(() => {
-    const phoneNumber = import.meta.env.VITE_WHATSAPP_NUMBER as string;
     let message = "Merhaba! ilen Design mağazanızdan sipariş vermek istiyorum:\n\n";
 
     cart.forEach((item) => {
@@ -90,11 +112,9 @@ export const useCart = () => {
 
     message += `\nAra Toplam: ${totalPrice.toLocaleString('tr-TR')} TL\n\nSiparişim için teslimat ve ödeme detayları hakkında görüşebilir miyiz?`;
 
-    window.open(
-      `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`,
-      '_blank',
-      'noopener,noreferrer'
-    );
+    if (!openWhatsAppMessage(message)) {
+      showWhatsAppUnavailableMessage();
+    }
   }, [cart, totalPrice, totalSavings]);
 
   return {

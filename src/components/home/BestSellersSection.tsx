@@ -19,7 +19,7 @@ const BestSellersSection: React.FC<BestSellersSectionProps> = ({ products, isLoa
 
   return (
     <section className="py-6 md:py-8 bg-white overflow-hidden transition-colors duration-300">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-0">
         <div className="flex flex-col md:flex-row justify-between items-center md:items-end mb-4 md:mb-6 text-center md:text-left gap-3 md:gap-0">
           <div className="flex flex-col items-center md:items-start">
             <div className="home-section-eyebrow inline-flex h-7 items-center gap-1.5 rounded-full border border-[#D4AF37]/35 bg-[#FFF8E1] px-2.5 text-[10px] uppercase text-[#0A261D] shadow-sm mb-2">

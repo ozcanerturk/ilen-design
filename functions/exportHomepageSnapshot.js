@@ -334,11 +334,6 @@ const preserveLocalProductAssets = (homeProducts, existingSnapshot) => {
   };
 };
 
-const preserveLocalProductListAssets = (products, existingSnapshot) => {
-  const preserveProduct = createLocalProductAssetPreserver(existingSnapshot);
-  return (products || []).map(preserveProduct);
-};
-
 const compactProduct = (product) => stripUndefined({
   id: product.id,
   name: product.name,
@@ -399,7 +394,6 @@ const buildProductSnapshot = (products) => {
   const orderedProducts = sortByOrder(activeProducts);
 
   return {
-    allProducts: orderedProducts.map(compactProduct),
     homeProducts: {
       deals: orderedProducts
         .filter(isDiscountedProduct)
@@ -581,7 +575,6 @@ async function main() {
 
   const productSnapshot = buildProductSnapshot(source.products);
   const productCategories = buildCategorySnapshot(source.categories, source.products);
-  const allProducts = preserveLocalProductListAssets(productSnapshot.allProducts, existingSnapshot);
   const homeProducts = preserveLocalProductAssets(productSnapshot.homeProducts, existingSnapshot);
   const snapshot = {
     version: 1,
@@ -589,7 +582,6 @@ async function main() {
     heroBanners,
     stories,
     productCategories,
-    allProducts,
     homeProducts,
   };
 
@@ -602,7 +594,7 @@ async function main() {
       heroBanners: snapshot.heroBanners,
       stories: snapshot.stories,
       productCategories: snapshot.productCategories,
-      allProducts: snapshot.allProducts,
+      allProducts: FieldValue.delete(),
       homeProducts: snapshot.homeProducts,
       updatedAt: FieldValue.serverTimestamp(),
     }, { merge: true });
