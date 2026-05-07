@@ -1,5 +1,13 @@
 import { Link } from 'react-router-dom';
 import { Mail, Phone } from 'lucide-react';
+import {
+  CONTACT_EMAIL,
+  CONTACT_EMAIL_HREF,
+  CONTACT_INSTAGRAM_HANDLE,
+  CONTACT_INSTAGRAM_URL,
+  CONTACT_PHONE_DISPLAY,
+  CONTACT_PHONE_HREF,
+} from '../../constants/contact';
 import { BrandLogo, InstagramIcon } from './BrandLogo';
 
 export function Footer() {
@@ -34,23 +42,23 @@ export function Footer() {
           <div className="flex w-full flex-col items-center md:items-start">
             <h3 className="mb-5 font-sans text-xs font-bold tracking-widest text-white lg:mb-6">İLETİŞİM BİLGİLERİ</h3>
             <div className="mx-auto mb-6 flex w-fit flex-col gap-3 text-stone-300 md:mx-0 lg:gap-4">
-              <a href="tel:+905373418190" className="group flex items-center justify-start gap-3 transition-colors hover:text-[#D4AF37] lg:gap-4">
+              <a href={CONTACT_PHONE_HREF} className="group flex items-center justify-start gap-3 transition-colors hover:text-[#D4AF37] lg:gap-4">
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded bg-white/5 transition-colors group-hover:bg-[#D4AF37]/10 lg:h-10 lg:w-10">
                   <Phone className="h-4 w-4 text-[#D4AF37]" />
                 </div>
-                <span className="font-medium tracking-wide">0537 341 81 90</span>
+                <span className="font-medium tracking-wide">{CONTACT_PHONE_DISPLAY}</span>
               </a>
-              <a href="https://www.instagram.com/ilen.designn/" target="_blank" rel="noopener noreferrer" className="group flex items-center justify-start gap-3 transition-colors hover:text-[#D4AF37] lg:gap-4">
+              <a href={CONTACT_INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="group flex items-center justify-start gap-3 transition-colors hover:text-[#D4AF37] lg:gap-4">
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded bg-white/5 transition-colors group-hover:bg-[#D4AF37]/10 lg:h-10 lg:w-10">
                   <InstagramIcon className="h-4 w-4 text-[#D4AF37]" />
                 </div>
-                <span className="font-medium">@ilen.designn</span>
+                <span className="font-medium">{CONTACT_INSTAGRAM_HANDLE}</span>
               </a>
-              <a href="mailto:ilendesignn@gmail.com" className="group flex min-w-0 items-center justify-start gap-3 transition-colors hover:text-[#D4AF37] lg:gap-4">
+              <a href={CONTACT_EMAIL_HREF} className="group flex min-w-0 items-center justify-start gap-3 transition-colors hover:text-[#D4AF37] lg:gap-4">
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded bg-white/5 transition-colors group-hover:bg-[#D4AF37]/10 lg:h-10 lg:w-10">
                   <Mail className="h-4 w-4 text-[#D4AF37]" />
                 </div>
-                <span className="min-w-0 break-all font-medium">ilendesignn@gmail.com</span>
+                <span className="min-w-0 break-all font-medium">{CONTACT_EMAIL}</span>
               </a>
             </div>
           </div>

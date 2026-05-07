@@ -12,6 +12,7 @@ import {
 } from '../services/homepageSnapshot';
 import { useIntersectionLoader } from '../utils/useIntersectionLoader';
 import {
+  scheduleHomeBackgroundSnapshotRefresh,
   scheduleHomeDealsReveal,
   scheduleHomeDeferredSections,
   scheduleHomeHeroHydration,
@@ -39,6 +40,15 @@ const FaqsSection = React.lazy(() => import('../components/home/FaqsSection'));
 
 const DeferredHomeSectionFallback = ({ heightClass = 'min-h-[520px]' }: { heightClass?: string }) => (
   <div className={heightClass} aria-hidden="true" />
+);
+
+const DeferredDealsSectionFallback = () => (
+  <section className="min-h-[438px] overflow-hidden bg-stone-100 py-6 transition-colors duration-300 sm:min-h-[534px] md:min-h-[638px] md:py-8" aria-hidden="true">
+    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 xl:px-0">
+      <div className="mb-5 min-h-[102px] md:mb-7 md:min-h-[72px]" />
+      <div className="h-[268px] w-full sm:h-[364px] md:h-[486px]" />
+    </div>
+  </section>
 );
 
 const HomeProductsUnavailable = ({ message }: { message: string }) => (
@@ -311,6 +321,15 @@ const Home = React.memo(function Home({ addToCart, favorites, toggleFavorite }: 
 
   React.useEffect(() => {
     let isMounted = true;
+    const backgroundTaskCleanups = new Set<() => void>();
+
+    const scheduleBackgroundTask = (task: () => void) => {
+      const cleanup = scheduleHomeBackgroundSnapshotRefresh(() => {
+        backgroundTaskCleanups.delete(cleanup);
+        task();
+      });
+      backgroundTaskCleanups.add(cleanup);
+    };
 
     const applyHomeProductLists = (
       products: HomeProductLists,
@@ -332,9 +351,8 @@ const Home = React.memo(function Home({ addToCart, favorites, toggleFavorite }: 
       setShouldLoadDeals(true);
     };
 
-    const validateHomeProductLists = async (products: HomeProductLists, freshness: number) => {
+    const validateHomeProductLists = async (products: HomeProductLists, freshness: number, requestId: number) => {
       const productIds = getUniqueHomeProductIds(products);
-      const requestId = ++homeProductValidationRequestRef.current;
 
       if (productIds.length === 0) {
         applyHomeProductLists(products, freshness);
@@ -351,16 +369,31 @@ const Home = React.memo(function Home({ addToCart, favorites, toggleFavorite }: 
       }
     };
 
-    const applySnapshotProducts = (snapshot: HomepageSnapshot | null) => {
+    const scheduleHomeProductValidation = (products: HomeProductLists, freshness: number) => {
+      if (!hasAnyHomeProduct(products)) return;
+
+      const requestId = ++homeProductValidationRequestRef.current;
+      scheduleBackgroundTask(() => {
+        void validateHomeProductLists(products, freshness, requestId);
+      });
+    };
+
+    const applySnapshotProducts = (
+      snapshot: HomepageSnapshot | null,
+      options: { validateStaleProducts?: boolean } = {}
+    ) => {
       if (!isMounted) return false;
       const homeProducts = getSnapshotHomeProductLists(snapshot);
       if (!homeProducts) return false;
       const freshness = getHomepageSnapshotFreshness(snapshot);
-      const shouldValidateBeforeRender = hasAnyHomeProduct(homeProducts) && !canUseSnapshotHomeProductsOptimistically(snapshot);
+      const shouldValidateStaleProducts =
+        options.validateStaleProducts !== false &&
+        hasAnyHomeProduct(homeProducts) &&
+        !canUseSnapshotHomeProductsOptimistically(snapshot);
 
-      void validateHomeProductLists(homeProducts, freshness);
-      if (!shouldValidateBeforeRender) {
-        applyHomeProductLists(homeProducts, freshness);
+      applyHomeProductLists(homeProducts, freshness);
+      if (shouldValidateStaleProducts) {
+        scheduleHomeProductValidation(homeProducts, freshness);
       }
       return true;
     };
@@ -373,12 +406,16 @@ const Home = React.memo(function Home({ addToCart, favorites, toggleFavorite }: 
       fetchFirestoreHomepageSnapshot()
         .then((snapshot) => {
           if (snapshot) {
-            applySnapshotProducts(snapshot);
+            applySnapshotProducts(snapshot, { validateStaleProducts: false });
           }
         })
         .catch((err) => {
           console.warn('Guncel ana sayfa snapshot verisi okunamadi:', err);
         });
+    };
+
+    const scheduleFirestoreSnapshotRefresh = () => {
+      scheduleBackgroundTask(refreshFirestoreSnapshot);
     };
 
     fetchPublicHomepageSnapshot()
@@ -389,7 +426,7 @@ const Home = React.memo(function Home({ addToCart, favorites, toggleFavorite }: 
         }
 
         if (shouldRefreshHomepageSnapshotFromFirestore(snapshot)) {
-          refreshFirestoreSnapshot();
+          scheduleFirestoreSnapshotRefresh();
         }
       })
       .catch((err) => {
@@ -403,6 +440,8 @@ const Home = React.memo(function Home({ addToCart, favorites, toggleFavorite }: 
 
     return () => {
       isMounted = false;
+      backgroundTaskCleanups.forEach((cleanup) => cleanup());
+      backgroundTaskCleanups.clear();
       unsubscribeSnapshotCache();
     };
   }, []);
@@ -464,7 +503,7 @@ const Home = React.memo(function Home({ addToCart, favorites, toggleFavorite }: 
         {shouldShowHomeProductsUnavailable ? (
           <HomeProductsUnavailable message={homeProductsLoadError} />
         ) : shouldLoadDeals ? (
-          <React.Suspense fallback={<DeferredHomeSectionFallback heightClass="min-h-[520px]" />}>
+          <React.Suspense fallback={<DeferredDealsSectionFallback />}>
             <DealsSection
               products={dealsProducts}
               isLoading={isHomeProductsLoading}
@@ -475,7 +514,7 @@ const Home = React.memo(function Home({ addToCart, favorites, toggleFavorite }: 
             />
           </React.Suspense>
         ) : (
-          <DeferredHomeSectionFallback heightClass="min-h-[520px]" />
+          <DeferredDealsSectionFallback />
         )}
 
         {!shouldShowHomeProductsUnavailable && (

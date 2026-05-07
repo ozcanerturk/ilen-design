@@ -1,5 +1,6 @@
 import { buildProductSchemaData } from './productSchema.js';
 import { slugifySeo, truncateSeoDescription } from './seoPath.js';
+import { CONTACT_EMAIL, CONTACT_INSTAGRAM_URL, CONTACT_PHONE_E164 } from '../constants/contact';
 
 export const SITE_NAME = 'ilen Design';
 const META_ENV = import.meta.env ?? {};
@@ -95,9 +96,9 @@ const ORGANIZATION_SCHEMA = {
   url: SITE_URL,
   logo: DEFAULT_OG_IMAGE,
   image: DEFAULT_OG_IMAGE,
-  email: 'ilendesignn@gmail.com',
-  telephone: '+905373418190',
-  sameAs: ['https://www.instagram.com/ilen.designn/'],
+  email: CONTACT_EMAIL,
+  telephone: CONTACT_PHONE_E164,
+  sameAs: [CONTACT_INSTAGRAM_URL],
 };
 
 const LOCAL_BUSINESS_SCHEMA = {
@@ -108,8 +109,8 @@ const LOCAL_BUSINESS_SCHEMA = {
   url: SITE_URL,
   image: DEFAULT_OG_IMAGE,
   logo: DEFAULT_OG_IMAGE,
-  email: 'ilendesignn@gmail.com',
-  telephone: '+905373418190',
+  email: CONTACT_EMAIL,
+  telephone: CONTACT_PHONE_E164,
   priceRange: '$$',
   areaServed: {
     '@type': 'Country',
@@ -123,7 +124,7 @@ const LOCAL_BUSINESS_SCHEMA = {
     ...(BUSINESS_POSTAL_CODE ? { postalCode: BUSINESS_POSTAL_CODE } : {}),
     addressCountry: 'TR',
   },
-  sameAs: ['https://www.instagram.com/ilen.designn/'],
+  sameAs: [CONTACT_INSTAGRAM_URL],
 };
 
 const WEB_SITE_SCHEMA = {

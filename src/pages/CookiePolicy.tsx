@@ -1,6 +1,7 @@
 import React from 'react';
 import { Shield } from 'lucide-react';
 import Seo from '../components/Seo';
+import { CONTACT_EMAIL, CONTACT_PHONE_DISPLAY } from '../constants/contact';
 import { buildWebPageSchema, canonicalUrl } from '../utils/seo';
 
 export default function CookiePolicy() {
@@ -100,8 +101,8 @@ export default function CookiePolicy() {
             <p className="leading-relaxed">
               Çerez politikamız veya kişisel verilerinizin işlenmesiyle ilgili sorularınız için bizimle iletişime geçebilirsiniz:
               <br/><br/>
-              <strong>E-posta:</strong> ilendesignn@gmail.com<br/>
-              <strong>Telefon:</strong> 0537 341 81 90
+              <strong>E-posta:</strong> {CONTACT_EMAIL}<br/>
+              <strong>Telefon:</strong> {CONTACT_PHONE_DISPLAY}
             </p>
           </section>
         </div>

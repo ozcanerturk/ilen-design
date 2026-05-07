@@ -49,6 +49,9 @@ test('validateHomepageSnapshotAssets reports missing local assets', () => {
     const result = validateHomepageSnapshotAssets({ rootDir });
     assert.equal(result.skipped, false);
     assert.deepEqual(result.missingAssets, ['/homepage-assets/missing.webp']);
+    assert.deepEqual(result.placeholderTextIssues, []);
+    assert.deepEqual(result.weakSeoImageAltIssues, []);
+    assert.deepEqual(result.remotePromoPosterVariantIssues, []);
   } finally {
     cleanupFixture(rootDir);
   }
@@ -69,6 +72,78 @@ test('validateHomepageSnapshotAssets passes when local assets exist', () => {
     const result = validateHomepageSnapshotAssets({ rootDir });
     assert.equal(result.skipped, false);
     assert.deepEqual(result.missingAssets, []);
+    assert.deepEqual(result.placeholderTextIssues, []);
+    assert.deepEqual(result.weakSeoImageAltIssues, []);
+    assert.deepEqual(result.remotePromoPosterVariantIssues, []);
+  } finally {
+    cleanupFixture(rootDir);
+  }
+});
+
+test('validateHomepageSnapshotAssets reports placeholder homepage copy', () => {
+  const rootDir = makeFixture();
+
+  try {
+    writeFileSync(
+      join(rootDir, 'public', 'homepage-snapshot.json'),
+      JSON.stringify({
+        heroBanners: [{ id: 'hero-1', title: 'Başlık', imageUrl: 'https://example.com/hero.webp' }],
+        promoPosters: [{ id: 'poster-1', subtitle: 'Alt metin' }],
+      }),
+    );
+
+    const result = validateHomepageSnapshotAssets({ rootDir });
+    assert.equal(result.skipped, false);
+    assert.deepEqual(result.placeholderTextIssues, [
+      'heroBanners[0].title: Başlık',
+      'promoPosters[0].subtitle: Alt metin',
+    ]);
+  } finally {
+    cleanupFixture(rootDir);
+  }
+});
+
+test('validateHomepageSnapshotAssets reports weak product alt text', () => {
+  const rootDir = makeFixture();
+
+  try {
+    writeFileSync(
+      join(rootDir, 'public', 'homepage-snapshot.json'),
+      JSON.stringify({
+        allProducts: [{ id: 'product-1', name: 'Tahta Saksı', seoImageAlt: ' - ilen Design' }],
+      }),
+    );
+
+    const result = validateHomepageSnapshotAssets({ rootDir });
+    assert.equal(result.skipped, false);
+    assert.deepEqual(result.weakSeoImageAltIssues, [
+      'allProducts[0].seoImageAlt:  - ilen Design',
+    ]);
+  } finally {
+    cleanupFixture(rootDir);
+  }
+});
+
+test('validateHomepageSnapshotAssets reports remote promo poster variants', () => {
+  const rootDir = makeFixture();
+
+  try {
+    writeFileSync(
+      join(rootDir, 'public', 'homepage-snapshot.json'),
+      JSON.stringify({
+        promoPosters: [{
+          id: 'poster-1',
+          title: 'Mayıs seçkisi',
+          imageVariants: [{ width: 400, url: 'https://cdn.example.com/poster-400w.webp' }],
+        }],
+      }),
+    );
+
+    const result = validateHomepageSnapshotAssets({ rootDir });
+    assert.equal(result.skipped, false);
+    assert.deepEqual(result.remotePromoPosterVariantIssues, [
+      'promoPosters[0].imageVariants[0].url: https://cdn.example.com/poster-400w.webp',
+    ]);
   } finally {
     cleanupFixture(rootDir);
   }

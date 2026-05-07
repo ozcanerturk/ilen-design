@@ -24,7 +24,7 @@ const DealsSection: React.FC<DealsSectionProps> = ({ products, isLoading = false
   if (!isLoading && deals.length === 0) return null;
 
   return (
-    <section className="py-6 md:py-8 bg-stone-100 overflow-hidden transition-colors duration-300">
+    <section className="min-h-[438px] overflow-hidden bg-stone-100 py-6 transition-colors duration-300 sm:min-h-[534px] md:min-h-[638px] md:py-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-0">
         <div className="mb-5 flex flex-col items-center justify-between gap-3 text-center md:mb-7 md:flex-row md:items-end md:text-left">
           <div className="flex flex-col items-center md:items-start">

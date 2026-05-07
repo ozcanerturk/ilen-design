@@ -123,13 +123,78 @@ const homepageSnapshotCacheListeners = new Set<(snapshot: HomepageSnapshot) => v
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === 'object' && !Array.isArray(value);
 
+const SNAPSHOT_PLACEHOLDER_TEXT_VALUES = new Set([
+  'baslik',
+  'başlık',
+  'alt metin',
+  'alt yazı',
+  'alt yazi',
+  'buton yazısı',
+  'buton yazisi',
+  'kucuk etiket',
+  'küçük etiket',
+  'logo/metin',
+  'rozet',
+  'tarih rozeti',
+]);
+
+const normalizeSnapshotText = (value: string) =>
+  value.trim().replace(/\s+/g, ' ').toLocaleLowerCase('tr-TR');
+
+const isSnapshotPlaceholderText = (value: unknown) => {
+  if (typeof value !== 'string') return false;
+  const normalized = normalizeSnapshotText(value);
+  if (!normalized) return false;
+  if (SNAPSHOT_PLACEHOLDER_TEXT_VALUES.has(normalized)) return true;
+
+  const parts = normalized.split(' ');
+  return parts.length >= 4 && parts.every((part, index) => (
+    index % 2 === 0
+      ? part === 'alt'
+      : part === 'yazı' || part === 'yazi'
+  ));
+};
+
+const hasPlaceholderSnapshotText = (value: Record<string, unknown>, fields: readonly string[]) =>
+  fields.some((field) => isSnapshotPlaceholderText(value[field]));
+
+const normalizeProductSeoImageAlt = (product: Product) => {
+  const alt = typeof product.seoImageAlt === 'string' ? product.seoImageAlt.trim() : '';
+  if (alt && alt !== '- ilen Design' && alt !== 'ilen Design') return alt;
+
+  const name = typeof product.name === 'string' ? product.name.trim() : '';
+  return name ? `${name} - ilen Design` : undefined;
+};
+
+const normalizeProductSnapshot = (product: Product): Product => {
+  const seoImageAlt = normalizeProductSeoImageAlt(product);
+  return seoImageAlt === product.seoImageAlt ? product : { ...product, seoImageAlt };
+};
+
+const sanitizeLocalImageVariants = (value: unknown): ResponsiveImageVariant[] | undefined => {
+  if (!Array.isArray(value)) return undefined;
+
+  const variants = value
+    .filter((variant): variant is ResponsiveImageVariant =>
+      isRecord(variant) &&
+      typeof variant.width === 'number' &&
+      typeof variant.url === 'string' &&
+      variant.url.startsWith('/') &&
+      !variant.url.startsWith('//')
+    )
+    .sort((a, b) => a.width - b.width);
+
+  return variants.length > 0 ? variants : undefined;
+};
+
 const sanitizeHeroBanners = (value: unknown): HeroBanner[] => {
   if (!Array.isArray(value)) return [];
 
   return value.filter((banner): banner is HeroBanner =>
     isRecord(banner) &&
     typeof banner.id === 'string' &&
-    (typeof banner.imageUrl === 'string' || banner.type === 'text')
+    (typeof banner.imageUrl === 'string' || banner.type === 'text') &&
+    !hasPlaceholderSnapshotText(banner, ['title', 'subtitle', 'buttonText', 'badge'])
   );
 };
 
@@ -142,7 +207,7 @@ const sanitizeProducts = (value: unknown): Product[] => {
     typeof product.name === 'string' &&
     typeof product.price === 'number' &&
     typeof product.imageUrl === 'string'
-  );
+  ).map(normalizeProductSnapshot);
 };
 
 const sanitizeStories = (value: unknown): HomepageStory[] => {
@@ -188,8 +253,13 @@ const sanitizePromoPosters = (value: unknown): PromoPoster[] => {
     isRecord(poster) &&
     typeof poster.id === 'string' &&
     (!hasOwn(poster, 'title') || typeof poster.title === 'string') &&
-    poster.isActive !== false
-  );
+    poster.isActive !== false &&
+    !hasPlaceholderSnapshotText(poster, ['title', 'subtitle', 'eyebrow', 'dateLabel', 'logoText'])
+  ).map((poster) => ({
+    ...poster,
+    imageVariants: sanitizeLocalImageVariants(poster.imageVariants),
+    secondImageVariants: sanitizeLocalImageVariants(poster.secondImageVariants),
+  }));
 };
 
 const sanitizeCategoryNames = (value: unknown): string[] => {
@@ -664,5 +734,4 @@ export const warmHomepageSnapshot = () => {
   const cached = readCachedHomepageSnapshot();
   preloadHomepageHeroImages(cached);
   void fetchPublicHomepageSnapshot();
-  void fetchFirestoreHomepageSnapshot();
 };

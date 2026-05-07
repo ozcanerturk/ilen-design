@@ -142,6 +142,63 @@ const fileExistsForPublicUrl = (url) => {
   return fs.existsSync(path.resolve(__dirname, '../public', url.replace(/^\//, '')));
 };
 
+const placeholderTextValues = new Set([
+  'baslik',
+  'başlık',
+  'alt metin',
+  'alt yazı',
+  'alt yazi',
+  'buton yazısı',
+  'buton yazisi',
+  'kucuk etiket',
+  'küçük etiket',
+  'logo/metin',
+  'rozet',
+  'tarih rozeti',
+]);
+
+const normalizeSnapshotText = (value) =>
+  String(value).trim().replace(/\s+/g, ' ').toLocaleLowerCase('tr-TR');
+
+const isPlaceholderText = (value) => {
+  if (typeof value !== 'string') return false;
+  const normalized = normalizeSnapshotText(value);
+  if (!normalized) return false;
+  if (placeholderTextValues.has(normalized)) return true;
+
+  const parts = normalized.split(' ');
+  return parts.length >= 4 && parts.every((part, index) => (
+    index % 2 === 0
+      ? part === 'alt'
+      : part === 'yazı' || part === 'yazi'
+  ));
+};
+
+const hasPlaceholderText = (item, fields) =>
+  fields.some((field) => isPlaceholderText(item?.[field]));
+
+const isPlaceholderHeroBanner = (banner) =>
+  hasPlaceholderText(banner, ['title', 'subtitle', 'buttonText', 'badge']);
+
+const isPlaceholderPromoPoster = (poster) =>
+  hasPlaceholderText(poster, ['title', 'subtitle', 'eyebrow', 'dateLabel', 'logoText']);
+
+const normalizeProductSeoImageAlt = (product) => {
+  const alt = typeof product?.seoImageAlt === 'string' ? product.seoImageAlt.trim() : '';
+  if (alt && alt !== '- ilen Design' && alt !== 'ilen Design') return alt;
+
+  const name = typeof product?.name === 'string' ? product.name.trim() : '';
+  return name ? `${name} - ilen Design` : undefined;
+};
+
+const keepLocalImageVariants = (variants) => {
+  const localVariants = (Array.isArray(variants) ? variants : [])
+    .filter((variant) => typeof variant?.width === 'number' && fileExistsForPublicUrl(variant.url))
+    .sort((a, b) => a.width - b.width);
+
+  return localVariants.length > 0 ? localVariants : undefined;
+};
+
 const LOCAL_HERO_ASSET_OVERRIDES = [
   {
     sourceUrls: new Set([
@@ -398,7 +455,7 @@ const compactProduct = (product) => stripUndefined({
   seoTitle: product.seoTitle,
   seoDescription: product.seoDescription,
   seoSlug: product.seoSlug,
-  seoImageAlt: product.seoImageAlt,
+  seoImageAlt: normalizeProductSeoImageAlt(product),
   seoKeywords: product.seoKeywords,
   seoNoIndex: product.seoNoIndex || false,
   sku: product.sku,
@@ -419,7 +476,7 @@ const compactSeoProduct = (product) => stripUndefined({
   seoTitle: product.seoTitle,
   seoDescription: product.seoDescription,
   seoSlug: product.seoSlug,
-  seoImageAlt: product.seoImageAlt,
+  seoImageAlt: normalizeProductSeoImageAlt(product),
   seoNoIndex: product.seoNoIndex || false,
   sku: product.sku,
   brand: product.brand,
@@ -437,6 +494,8 @@ const compactPromoPoster = (poster) => {
   const compact = { ...poster };
   delete compact.createdAt;
   delete compact.updatedAt;
+  compact.imageVariants = keepLocalImageVariants(compact.imageVariants);
+  compact.secondImageVariants = keepLocalImageVariants(compact.secondImageVariants);
   return stripUndefined(compact);
 };
 
@@ -683,6 +742,7 @@ async function main() {
   const heroBanners = preserveLocalHeroAssets(sortByOrder(
     source.heroBanners
   )
+    .filter((banner) => !isPlaceholderHeroBanner(banner))
     .slice(0, SNAPSHOT_HERO_LIMIT)
     .map(compactHeroBanner), existingSnapshot);
   const stories = preserveLocalFirstStoryThumbnail(sortByOrder(source.stories || [])
@@ -694,6 +754,7 @@ async function main() {
   const homeProducts = preserveLocalProductAssets(productSnapshot.homeProducts, existingSnapshot);
   const promoPosters = sortByOrder(source.promoPosters || [])
     .filter((poster) => poster?.isActive !== false)
+    .filter((poster) => !isPlaceholderPromoPoster(poster))
     .slice(0, SNAPSHOT_POSTER_LIMIT)
     .map(compactPromoPoster);
   const faqs = sortByOrder(source.faqs || [])

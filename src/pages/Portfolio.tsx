@@ -4,6 +4,7 @@ import LiteYouTube from '../components/LiteYouTube';
 import Seo from '../components/Seo';
 import { fetchPublicPortfolioItems, readCachedPublicPortfolioItems, type PublicPortfolioItem } from '../services/publicContentQueries';
 import { useModalAccessibility } from '../hooks/useModalAccessibility';
+import { CONTACT_INSTAGRAM_URL } from '../constants/contact';
 import { buildWebPageSchema, canonicalUrl } from '../utils/seo';
 import { runAfterPageSettled } from '../utils/runAfterCriticalPaint';
 import { extractYoutubeId } from '../utils/youtube';
@@ -416,7 +417,7 @@ const Portfolio = React.memo(function Portfolio() {
           <div className="mt-8 md:mt-16 text-center pb-8 border-b border-white/10">
              <p className="text-stone-300 mb-6">Daha fazla referans görseli ve güncel projelerimiz için sosyal medya hesabımızı takip edebilirsiniz.</p>
              <a
-               href="https://www.instagram.com/ilen.designn/"
+               href={CONTACT_INSTAGRAM_URL}
                target="_blank"
                rel="noopener noreferrer"
                className="inline-flex items-center gap-2 text-[#D4AF37] border border-[#D4AF37]/30 px-8 py-3.5 rounded-full hover:bg-[#D4AF37] hover:text-white transition-all font-semibold uppercase tracking-wider text-sm shadow-lg shadow-[#D4AF37]/10"

@@ -1,6 +1,7 @@
 import React from 'react';
 import { FileText } from 'lucide-react';
 import Seo from '../components/Seo';
+import { CONTACT_EMAIL, CONTACT_PHONE_DISPLAY } from '../constants/contact';
 import { buildWebPageSchema, canonicalUrl } from '../utils/seo';
 
 export default function TermsOfUse() {
@@ -83,8 +84,8 @@ export default function TermsOfUse() {
             <p className="leading-relaxed">
               Kullanım şartları veya sipariş süreciyle ilgili sorularınız için bizimle iletişime geçebilirsiniz:
               <br /><br />
-              <strong>E-posta:</strong> ilendesignn@gmail.com<br />
-              <strong>Telefon:</strong> 0537 341 81 90
+              <strong>E-posta:</strong> {CONTACT_EMAIL}<br />
+              <strong>Telefon:</strong> {CONTACT_PHONE_DISPLAY}
             </p>
           </section>
         </div>

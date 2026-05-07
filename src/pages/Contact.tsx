@@ -1,6 +1,14 @@
 import React, { useState, useRef } from 'react';
 import { Phone, Mail, MapPin, CheckCircle, AlertCircle, Loader2, ShieldCheck } from 'lucide-react';
 import Seo from '../components/Seo';
+import {
+  CONTACT_EMAIL,
+  CONTACT_EMAIL_HREF,
+  CONTACT_INSTAGRAM_HANDLE,
+  CONTACT_INSTAGRAM_URL,
+  CONTACT_PHONE_DISPLAY,
+  CONTACT_PHONE_HREF,
+} from '../constants/contact';
 import { buildLocalBusinessSchema, buildWebPageSchema, canonicalUrl } from '../utils/seo';
 import { getWhatsAppHref, showWhatsAppUnavailableMessage } from '../utils/whatsapp';
 
@@ -263,33 +271,33 @@ export default function Contact() {
                 </p>
 
                 <div className="flex flex-col gap-8 relative z-10">
-                  <a href="tel:+905373418190" className="flex items-center gap-5 hover:translate-x-2 transition-transform group">
+                  <a href={CONTACT_PHONE_HREF} className="flex items-center gap-5 hover:translate-x-2 transition-transform group">
                     <div className="w-14 h-14 rounded-full bg-white/5 flex items-center justify-center border border-white/10 group-hover:bg-[#D4AF37]/20 group-hover:border-[#D4AF37]/50 transition-colors">
                       <Phone className="w-6 h-6 text-[#D4AF37]" />
                     </div>
                     <div>
                       <span className="block text-xs uppercase tracking-wider text-stone-400 mb-1">Telefon / WhatsApp</span>
-                      <span className="font-medium text-lg tracking-wide group-hover:text-[#D4AF37] transition-colors">0537 341 81 90</span>
+                      <span className="font-medium text-lg tracking-wide group-hover:text-[#D4AF37] transition-colors">{CONTACT_PHONE_DISPLAY}</span>
                     </div>
                   </a>
 
-                  <a href="mailto:ilendesignn@gmail.com" className="flex items-center gap-5 hover:translate-x-2 transition-transform group">
+                  <a href={CONTACT_EMAIL_HREF} className="flex items-center gap-5 hover:translate-x-2 transition-transform group">
                     <div className="w-14 h-14 rounded-full bg-white/5 flex items-center justify-center border border-white/10 group-hover:bg-[#D4AF37]/20 group-hover:border-[#D4AF37]/50 transition-colors">
                       <Mail className="w-6 h-6 text-[#D4AF37]" />
                     </div>
                     <div>
                       <span className="block text-xs uppercase tracking-wider text-stone-400 mb-1">E-Posta Adresi</span>
-                      <span className="font-medium text-lg leading-none group-hover:text-[#D4AF37] transition-colors">ilendesignn@gmail.com</span>
+                      <span className="font-medium text-lg leading-none group-hover:text-[#D4AF37] transition-colors">{CONTACT_EMAIL}</span>
                     </div>
                   </a>
 
-                  <a href="https://www.instagram.com/ilen.designn/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-5 hover:translate-x-2 transition-transform group">
+                  <a href={CONTACT_INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="flex items-center gap-5 hover:translate-x-2 transition-transform group">
                     <div className="w-14 h-14 rounded-full bg-white/5 flex items-center justify-center border border-white/10 group-hover:bg-[#D4AF37]/20 group-hover:border-[#D4AF37]/50 transition-colors">
                       <InstagramIcon className="w-6 h-6 text-[#D4AF37]" />
                     </div>
                     <div>
                       <span className="block text-xs uppercase tracking-wider text-stone-400 mb-1">Instagram</span>
-                      <span className="font-medium text-lg group-hover:text-[#D4AF37] transition-colors">@ilen.designn</span>
+                      <span className="font-medium text-lg group-hover:text-[#D4AF37] transition-colors">{CONTACT_INSTAGRAM_HANDLE}</span>
                     </div>
                   </a>
 

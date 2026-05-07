@@ -15,6 +15,120 @@ const localAssetExtensions = new Set([
 const isRecord = (value) =>
   value !== null && typeof value === 'object' && !Array.isArray(value);
 
+const placeholderTextValues = new Set([
+  'baslik',
+  'başlık',
+  'alt metin',
+  'alt yazı',
+  'alt yazi',
+  'buton yazısı',
+  'buton yazisi',
+  'kucuk etiket',
+  'küçük etiket',
+  'logo/metin',
+  'rozet',
+  'tarih rozeti',
+]);
+
+const normalizeSnapshotText = (value) =>
+  String(value).trim().replace(/\s+/g, ' ').toLocaleLowerCase('tr-TR');
+
+const isPlaceholderText = (value) => {
+  if (typeof value !== 'string') return false;
+  const normalized = normalizeSnapshotText(value);
+  if (!normalized) return false;
+  if (placeholderTextValues.has(normalized)) return true;
+
+  const repeatedAltYazi = normalized
+    .split(' ')
+    .every((part, index, parts) => (
+      index % 2 === 0
+        ? part === 'alt'
+        : part === 'yazı' || part === 'yazi'
+    ));
+
+  return repeatedAltYazi && normalized.split(' ').length >= 4;
+};
+
+const isWeakSeoImageAlt = (product) => {
+  if (!isRecord(product)) return false;
+  if (typeof product.name !== 'string' || !product.name.trim()) return false;
+
+  const alt = typeof product.seoImageAlt === 'string' ? product.seoImageAlt.trim() : '';
+  return !alt || alt === '- ilen Design' || alt === 'ilen Design';
+};
+
+const isRemoteUrl = (url) =>
+  typeof url === 'string' && /^https?:\/\//i.test(url);
+
+const collectPlaceholderTextIssues = (snapshot) => {
+  const checks = [
+    {
+      path: 'heroBanners',
+      fields: ['title', 'subtitle', 'buttonText', 'badge'],
+    },
+    {
+      path: 'promoPosters',
+      fields: ['title', 'subtitle', 'eyebrow', 'dateLabel', 'logoText'],
+    },
+  ];
+  const issues = [];
+
+  checks.forEach(({ path, fields }) => {
+    const items = Array.isArray(snapshot?.[path]) ? snapshot[path] : [];
+    items.forEach((item, index) => {
+      if (!isRecord(item) || item.isActive === false) return;
+      fields.forEach((field) => {
+        if (isPlaceholderText(item[field])) {
+          issues.push(`${path}[${index}].${field}: ${item[field]}`);
+        }
+      });
+    });
+  });
+
+  return issues;
+};
+
+const collectWeakSeoImageAltIssues = (snapshot) => {
+  const productLists = [
+    ['allProducts', snapshot?.allProducts],
+    ['homeProducts.deals', snapshot?.homeProducts?.deals],
+    ['homeProducts.bestSellers', snapshot?.homeProducts?.bestSellers],
+    ['homeProducts.newArrivals', snapshot?.homeProducts?.newArrivals],
+  ];
+  const issues = [];
+
+  productLists.forEach(([path, products]) => {
+    if (!Array.isArray(products)) return;
+    products.forEach((product, index) => {
+      if (isWeakSeoImageAlt(product)) {
+        issues.push(`${path}[${index}].seoImageAlt: ${product.seoImageAlt || '(bos)'}`);
+      }
+    });
+  });
+
+  return issues;
+};
+
+const collectRemotePromoPosterVariantIssues = (snapshot) => {
+  const posters = Array.isArray(snapshot?.promoPosters) ? snapshot.promoPosters : [];
+  const issues = [];
+
+  posters.forEach((poster, posterIndex) => {
+    if (!isRecord(poster) || poster.isActive === false) return;
+    ['imageVariants', 'secondImageVariants'].forEach((field) => {
+      const variants = Array.isArray(poster[field]) ? poster[field] : [];
+      variants.forEach((variant, variantIndex) => {
+        if (isRecord(variant) && isRemoteUrl(variant.url)) {
+          issues.push(`promoPosters[${posterIndex}].${field}[${variantIndex}].url: ${variant.url}`);
+        }
+      });
+    });
+  });
+
+  return issues;
+};
+
 export const collectLocalAssetUrls = (value, urls = new Set()) => {
   if (typeof value === 'string') {
     const trimmed = value.trim();
@@ -69,10 +183,16 @@ export const validateHomepageSnapshotAssets = ({
       const assetPath = normalize(join(publicDir, relativePath));
       return !assetPath.startsWith(normalizedPublicDir) || !existsSync(assetPath);
     });
+  const placeholderTextIssues = collectPlaceholderTextIssues(snapshot);
+  const weakSeoImageAltIssues = collectWeakSeoImageAltIssues(snapshot);
+  const remotePromoPosterVariantIssues = collectRemotePromoPosterVariantIssues(snapshot);
 
   return {
     skipped: false,
     missingAssets,
+    placeholderTextIssues,
+    weakSeoImageAltIssues,
+    remotePromoPosterVariantIssues,
   };
 };
 
@@ -93,6 +213,24 @@ const runCli = () => {
   if (result.missingAssets.length > 0) {
     console.error('Homepage snapshot eksik lokal asset referanslari iceriyor:');
     result.missingAssets.forEach((url) => console.error(`- ${url}`));
+    process.exit(1);
+  }
+
+  if (result.placeholderTextIssues.length > 0) {
+    console.error('Homepage snapshot placeholder vitrin metinleri iceriyor:');
+    result.placeholderTextIssues.forEach((issue) => console.error(`- ${issue}`));
+    process.exit(1);
+  }
+
+  if (result.weakSeoImageAltIssues.length > 0) {
+    console.error('Homepage snapshot zayif urun gorsel alt metinleri iceriyor:');
+    result.weakSeoImageAltIssues.forEach((issue) => console.error(`- ${issue}`));
+    process.exit(1);
+  }
+
+  if (result.remotePromoPosterVariantIssues.length > 0) {
+    console.error('Homepage snapshot promo poster icin uzak srcset varyantlari iceriyor:');
+    result.remotePromoPosterVariantIssues.forEach((issue) => console.error(`- ${issue}`));
     process.exit(1);
   }
 

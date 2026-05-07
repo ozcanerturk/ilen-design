@@ -2,6 +2,7 @@ import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Heart, Menu, Moon, Search, ShoppingBag, Sun, X } from 'lucide-react';
 import type { Product } from '../../types';
+import { CONTACT_INSTAGRAM_URL } from '../../constants/contact';
 import { BrandLogo, InstagramIcon } from './BrandLogo';
 import { DealButton } from './DealButton';
 import { NavLinks } from './NavLinks';
@@ -56,8 +57,6 @@ type AppHeaderProps = {
   isDarkTheme?: boolean;
   onToggleDarkTheme?: () => void;
 };
-
-const INSTAGRAM_URL = 'https://www.instagram.com/ilen.designn/';
 
 export function AppHeader({
   headerRef,
@@ -470,7 +469,7 @@ export function AppHeader({
 
               <div className="app-header-actions-col flex shrink-0 items-center justify-end gap-1 sm:gap-2 min-[767px]:w-[220px] lg:w-[300px]">
                 <a
-                  href={INSTAGRAM_URL}
+                  href={CONTACT_INSTAGRAM_URL}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={headerActionLinkClass}
