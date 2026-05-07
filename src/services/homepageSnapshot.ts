@@ -421,6 +421,16 @@ const parseSnapshotJson = (text: string | null | undefined) => {
   }
 };
 
+const isFirestorePermissionDeniedError = (error: unknown) => {
+  const value = error as { code?: unknown; name?: unknown; message?: unknown } | null | undefined;
+  return (
+    value?.code === 'permission-denied' ||
+    value?.name === 'FirebaseError' &&
+      typeof value.message === 'string' &&
+      value.message.includes('insufficient permissions')
+  );
+};
+
 const readInlineHomepageSnapshot = () => {
   if (typeof document === 'undefined') return null;
   return parseSnapshotJson(document.getElementById(INLINE_SNAPSHOT_ID)?.textContent);
@@ -722,8 +732,10 @@ export const fetchFirestoreHomepageSnapshot = (forceRefresh = false) => {
         return snapshot;
       })
       .catch((err) => {
-        console.warn('Homepage snapshot okunamadi:', err);
-        return null;
+        if (!isFirestorePermissionDeniedError(err)) {
+          console.warn('Homepage snapshot okunamadi:', err);
+        }
+        return readCachedHomepageSnapshot();
       });
   }
 

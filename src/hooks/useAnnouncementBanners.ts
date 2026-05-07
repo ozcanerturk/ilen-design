@@ -78,6 +78,14 @@ const normalizeAnnouncementFontSize = (value: unknown) =>
     ? Math.min(18, Math.max(9, Math.round(value)))
     : 12;
 
+const isPermissionDeniedError = (error: unknown) => {
+  const value = error as { code?: unknown; name?: unknown; message?: unknown } | null | undefined;
+  return (
+    value?.code === 'permission-denied' ||
+    value?.name === 'FirebaseError' && typeof value.message === 'string' && value.message.includes('insufficient permissions')
+  );
+};
+
 const cacheBannerMessages = (items: TopBannerMessage[]) => {
   try {
     if (items.length > 0) {
@@ -138,10 +146,18 @@ export const useAnnouncementBanners = (disableRemoteFetch = false) => {
         import('../services/firebaseAppCheck'),
       ])
         .then(([{ collection, doc: firestoreDoc, getDocs, getDoc, limit, orderBy, query }, { dbLite }, { ensureAppCheck }]) =>
-          ensureAppCheck().then(() => Promise.all([
-            getDocs(query(collection(dbLite, 'banners'), orderBy('order', 'asc'), limit(8))),
-            getDoc(firestoreDoc(dbLite, 'settings', 'announcement')),
-          ]))
+          ensureAppCheck()
+            .then(() => getDocs(query(collection(dbLite, 'banners'), orderBy('order', 'asc'), limit(8))))
+            .then((snapshot) =>
+              getDoc(firestoreDoc(dbLite, 'settings', 'announcement'))
+                .catch((err) => {
+                  if (!isPermissionDeniedError(err)) {
+                    console.warn('Banner ayarlari okunamadi, varsayilan/banner ici ayarlar kullaniliyor:', err);
+                  }
+                  return null;
+                })
+                .then((settingsSnapshot) => [snapshot, settingsSnapshot] as const)
+            )
         )
         .then(([snapshot, settingsSnapshot]) => {
           if (!isMounted) return;
@@ -150,7 +166,7 @@ export const useAnnouncementBanners = (disableRemoteFetch = false) => {
             return;
           }
 
-          const settingsData = settingsSnapshot.exists() ? settingsSnapshot.data() : {};
+          const settingsData = settingsSnapshot?.exists() ? settingsSnapshot.data() : {};
           const items = snapshot.docs
             .map((d) => ({
               text: d.data().text as string,

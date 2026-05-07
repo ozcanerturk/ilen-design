@@ -71,7 +71,16 @@ const HomeProductsUnavailable = ({ message }: { message: string }) => (
   </section>
 );
 
-const DeferredHeroBannersFallback = ({ hasStories = false }: { hasStories?: boolean }) => (
+const DeferredHeroBannersFallback = ({
+  hasStories = false,
+  reserveSpace = true,
+}: {
+  hasStories?: boolean;
+  reserveSpace?: boolean;
+}) => {
+  if (!reserveSpace) return null;
+
+  return (
   <header
     className="pb-4 px-4 sm:px-6 lg:px-8 xl:px-0 max-w-7xl mx-auto w-full overflow-hidden"
     style={{ paddingTop: hasStories ? 8 : 'calc(var(--app-header-height, 112px) + 12px)' }}
@@ -79,7 +88,8 @@ const DeferredHeroBannersFallback = ({ hasStories = false }: { hasStories?: bool
   >
     <div className="h-[400px] rounded-2xl bg-transparent md:h-[420px] lg:h-[560px]" />
   </header>
-);
+  );
+};
 
 const HOME_PRODUCT_PRIMITIVE_FIELDS = [
   'id',
@@ -251,6 +261,23 @@ const shouldRefreshHomepageSnapshotFromFirestore = (snapshot: HomepageSnapshot |
   return age < 0 || age > FIRESTORE_HOMEPAGE_SNAPSHOT_REFRESH_MIN_AGE_MS;
 };
 
+const isMobileOnlyHeroBanner = (banner: NonNullable<HomepageSnapshot['heroBanners']>[number]) => {
+  const value = (banner as { showOnlyOnMobile?: unknown }).showOnlyOnMobile;
+  return value === true || value === 'true';
+};
+
+const snapshotHasVisibleHeroBanner = (snapshot: HomepageSnapshot | null | undefined) => {
+  const heroBanners = snapshot?.heroBanners;
+  if (!heroBanners) return true;
+  if (heroBanners.length === 0) return false;
+  if (typeof window === 'undefined') return true;
+
+  const isMobileViewport = window.matchMedia('(max-width: 767px)').matches;
+  return heroBanners.some((banner) => (
+    isMobileViewport ? isMobileOnlyHeroBanner(banner) : !isMobileOnlyHeroBanner(banner)
+  ));
+};
+
 const getUniqueHomeProductIds = (products: HomeProductLists) => (
   Array.from(new Set([
     ...products.deals,
@@ -302,6 +329,7 @@ const Home = React.memo(function Home({ addToCart, favorites, toggleFavorite }: 
   const [faqsGateRef, shouldLoadFaqs] = useIntersectionLoader<HTMLDivElement>('900px');
   const [shouldLoadDeals, setShouldLoadDeals] = useState(!!canUseCachedHomeProducts);
   const [shouldLoadHeroBanners, setShouldLoadHeroBanners] = useState(false);
+  const [shouldReserveHeroSpace, setShouldReserveHeroSpace] = useState(() => snapshotHasVisibleHeroBanner(cachedSnapshot));
   const [shouldPrioritizeDealImages, setShouldPrioritizeDealImages] = useState(false);
   const [shouldReleaseDeferredSections, setShouldReleaseDeferredSections] = useState(false);
   const canLoadBestSellers = shouldReleaseDeferredSections && shouldLoadBestSellers;
@@ -399,6 +427,7 @@ const Home = React.memo(function Home({ addToCart, favorites, toggleFavorite }: 
     };
 
     const unsubscribeSnapshotCache = onHomepageSnapshotCached((snapshot) => {
+      setShouldReserveHeroSpace(snapshotHasVisibleHeroBanner(snapshot));
       applySnapshotProducts(snapshot);
     });
 
@@ -492,11 +521,11 @@ const Home = React.memo(function Home({ addToCart, favorites, toggleFavorite }: 
           <PromoPostersSection hasStories />
 
           {shouldLoadHeroBanners ? (
-            <React.Suspense fallback={<DeferredHeroBannersFallback hasStories />}>
+            <React.Suspense fallback={<DeferredHeroBannersFallback hasStories reserveSpace={shouldReserveHeroSpace} />}>
               <HeroBannersSection hasStories />
             </React.Suspense>
           ) : (
-            <DeferredHeroBannersFallback hasStories />
+            <DeferredHeroBannersFallback hasStories reserveSpace={shouldReserveHeroSpace} />
           )}
         </div>
 
