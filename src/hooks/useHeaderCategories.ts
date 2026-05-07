@@ -1,4 +1,5 @@
 import React from 'react';
+import { DISCOUNTED_CATEGORY } from '../constants/productCategories';
 import { readCachedHomepageSnapshot } from '../services/homepageSnapshot';
 import { writeJsonLocalStorageIfChanged } from '../utils/localStorage';
 import { runAfterPageSettled } from '../utils/runAfterCriticalPaint';
@@ -12,7 +13,7 @@ type HeaderCategoriesCache = {
   isFresh: boolean;
 };
 
-const SNAPSHOT_EXCLUDED_NAV_CATEGORIES = new Set(['İndirimli Ürünler']);
+const SNAPSHOT_EXCLUDED_NAV_CATEGORIES = new Set([DISCOUNTED_CATEGORY]);
 
 const readCachedNavCategories = (): HeaderCategoriesCache => {
   try {

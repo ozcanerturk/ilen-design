@@ -9,6 +9,7 @@ import {
   getVisibleCustomProductBadges,
 } from '../../../utils/productCustomBadges';
 import { getAdminProductBadges } from './adminProductBadges';
+import { DISCOUNTED_CATEGORY } from '../../../constants/productCategories';
 
 type AdminProductListPanelProps = {
   products: Product[];
@@ -20,8 +21,6 @@ type AdminProductListPanelProps = {
   onDeleteProduct: (id: string) => void;
   onToggleProductActive: (product: Product) => void;
 };
-
-const DISCOUNT_CATEGORY_NAME = 'İndirimli Ürünler';
 
 const getFilteredProducts = (products: Product[], adminFilter: string) =>
   products.filter((product) => {
@@ -57,7 +56,7 @@ function AdminProductListPanelComponent({
 }: AdminProductListPanelProps) {
   const searchValue = adminFilter.startsWith('SEARCH:') ? adminFilter.replace('SEARCH:', '') : '';
   const visibleCategories = React.useMemo(
-    () => categories.filter((category) => category.name !== DISCOUNT_CATEGORY_NAME),
+    () => categories.filter((category) => category.name !== DISCOUNTED_CATEGORY),
     [categories]
   );
   const filtered = React.useMemo(

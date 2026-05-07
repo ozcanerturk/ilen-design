@@ -1,5 +1,5 @@
 import React from 'react';
-import { writeJsonLocalStorageIfChanged } from '../utils/localStorage';
+import { readLocalStorage, writeJsonLocalStorageIfChanged } from '../utils/localStorage';
 
 const FAVORITES_STORAGE_KEY = 'favorites';
 
@@ -19,16 +19,16 @@ const parseFavoritesValue = (saved: string | null): string[] => {
 };
 
 const readInitialFavorites = () => {
-  try {
-    return parseFavoritesValue(localStorage.getItem(FAVORITES_STORAGE_KEY));
-  } catch (error) {
-    console.error('Favorites parse error', error);
-    return [];
-  }
+  return parseFavoritesValue(readLocalStorage(FAVORITES_STORAGE_KEY));
+};
+
+export const __favoritesTestUtils = {
+  parseFavoritesValue,
 };
 
 export const useFavorites = () => {
-  const [favorites, setFavorites] = React.useState<string[]>(readInitialFavorites);
+  const [favorites, setFavorites] = React.useState<string[]>([]);
+  const [hasHydratedFavorites, setHasHydratedFavorites] = React.useState(false);
   const [toastMessage, setToastMessage] = React.useState<string | null>(null);
   const toastTimeoutRef = React.useRef<number | null>(null);
 
@@ -56,19 +56,20 @@ export const useFavorites = () => {
   }, [showFavoriteToast]);
 
   React.useEffect(() => {
+    setFavorites(readInitialFavorites());
+    setHasHydratedFavorites(true);
+  }, []);
+
+  React.useEffect(() => {
+    if (!hasHydratedFavorites) return;
     writeJsonLocalStorageIfChanged(FAVORITES_STORAGE_KEY, favorites);
-  }, [favorites]);
+  }, [favorites, hasHydratedFavorites]);
 
   React.useEffect(() => {
     const handleStorage = (event: StorageEvent) => {
       if (event.storageArea !== localStorage || event.key !== FAVORITES_STORAGE_KEY) return;
 
-      try {
-        setFavorites(parseFavoritesValue(event.newValue));
-      } catch (error) {
-        console.error('Favorites storage sync error', error);
-        setFavorites([]);
-      }
+      setFavorites(parseFavoritesValue(event.newValue));
     };
 
     window.addEventListener('storage', handleStorage);

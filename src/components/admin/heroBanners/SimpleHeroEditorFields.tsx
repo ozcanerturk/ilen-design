@@ -1,5 +1,6 @@
 import React from 'react';
 import { Image as ImageIcon, Plus, Smartphone, X } from 'lucide-react';
+import { LazyMotion, domAnimation } from 'framer-motion';
 import HeroBannerItem from '../../home/HeroBannerItem';
 import type { HomepageHeroLayout } from '../../../services/homepageSnapshot';
 import type { HeroBanner, HeroBannerFormData } from '../AdminHeroBanners';
@@ -440,13 +441,15 @@ export const SimpleHeroPreviewPanel = React.memo(function SimpleHeroPreviewPanel
         </span>
       </div>
       <div className={`${simplePreviewShellClass} pointer-events-none [&>*]:!w-full`}>
-        <HeroBannerItem
-          banner={livePreviewBanner}
-          isFirst
-          idx={0}
-          isSliderActive
-          sliderAnimationKey={`admin-preview-${editingBannerId || 'new'}`}
-        />
+        <LazyMotion features={domAnimation}>
+          <HeroBannerItem
+            banner={livePreviewBanner}
+            isFirst
+            idx={0}
+            isSliderActive
+            sliderAnimationKey={`admin-preview-${editingBannerId || 'new'}`}
+          />
+        </LazyMotion>
       </div>
     </div>
   );

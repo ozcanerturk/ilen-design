@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { LazyMotion, domAnimation } from 'framer-motion';
 import type { HeroBanner } from '../admin/AdminHeroBanners';
 import HeroBannerItem from './HeroBannerItem';
 import {
@@ -64,7 +65,7 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = fa
     initialSnapshot?.heroSliderSettings || DEFAULT_HOMEPAGE_HERO_SLIDER_SETTINGS
   );
   const [currentHeroIndex, setCurrentHeroIndex] = useState(0);
-  const [isLoadingBanners, setIsLoadingBanners] = useState(() => (initialSnapshot?.heroBanners?.length || 0) === 0);
+  const [isLoadingBanners, setIsLoadingBanners] = useState(() => !initialSnapshot);
   const [isMobileViewport, setIsMobileViewport] = useState(() =>
     typeof window !== 'undefined' ? window.matchMedia('(max-width: 767px)').matches : false
   );
@@ -82,8 +83,7 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = fa
       if (!isMounted || !snapshot) return false;
       setHeroLayout(snapshot.heroLayout || 'flex');
       setHeroSliderSettings(snapshot.heroSliderSettings || DEFAULT_HOMEPAGE_HERO_SLIDER_SETTINGS);
-      if (!snapshot.heroBanners?.length) return false;
-      const nextHeroBanners = snapshot.heroBanners;
+      const nextHeroBanners = snapshot.heroBanners || [];
       preloadHomepageHeroImages(snapshot);
       setHeroBanners((prev) => areHeroBannersEqual(prev, nextHeroBanners) ? prev : nextHeroBanners);
       setIsLoadingBanners(false);
@@ -201,6 +201,7 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = fa
       className="pb-4 px-4 sm:px-6 lg:px-8 xl:px-0 max-w-7xl mx-auto w-full overflow-hidden"
       style={{ paddingTop: hasStories ? 8 : 'calc(var(--app-header-height, 112px) + 12px)' }}
     >
+      <LazyMotion features={domAnimation}>
       <div className="flex flex-wrap gap-3">
         {showSkeleton ? (
           [{ id: 'skeleton-1', width: 'full' }].map((banner, idx) => {
@@ -273,6 +274,7 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = fa
           />
         ))}
       </div>
+      </LazyMotion>
     </header>
   );
 };

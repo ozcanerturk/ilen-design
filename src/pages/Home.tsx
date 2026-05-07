@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import type { AddToCart, Product } from '../types';
+import type { AddToCart, Product, ProductSystemBadgeKey } from '../types';
 import {
   fetchFirestoreHomepageSnapshot,
   fetchPublicHomepageSnapshot,
@@ -71,24 +71,131 @@ const DeferredHeroBannersFallback = ({ hasStories = false }: { hasStories?: bool
   </header>
 );
 
-const stableHomeProductValue = (value: unknown): unknown => {
-  if (Array.isArray(value)) return value.map(stableHomeProductValue);
-  if (!value || typeof value !== 'object') return value;
+const HOME_PRODUCT_PRIMITIVE_FIELDS = [
+  'id',
+  'name',
+  'description',
+  'price',
+  'oldPrice',
+  'discount',
+  'imageUrl',
+  'category',
+  'categoryId',
+  'categoryName',
+  'isBestSeller',
+  'isNewArrival',
+  'isLowStock',
+  'isActive',
+  'isPriceDropped',
+  'seoTitle',
+  'seoDescription',
+  'seoSlug',
+  'seoImageAlt',
+  'seoKeywords',
+  'seoNoIndex',
+  'sku',
+  'brand',
+  'isAvailable',
+  'order',
+  'youtubeUrl',
+  'youtubePosition',
+] as const satisfies readonly (keyof Product)[];
 
-  const record = value as Record<string, unknown>;
-  const normalized: Record<string, unknown> = {};
-  Object.keys(record).sort().forEach((key) => {
-    const item = record[key];
-    if (typeof item !== 'function') {
-      normalized[key] = stableHomeProductValue(item);
-    }
-  });
+const PRODUCT_SYSTEM_BADGE_KEYS = [
+  'discount',
+  'priceDropped',
+  'newArrival',
+  'bestSeller',
+  'lowStock',
+] as const satisfies readonly ProductSystemBadgeKey[];
 
-  return normalized;
-};
+const PRODUCT_BADGE_SETTING_FIELDS = [
+  'label',
+  'shortLabel',
+  'bgColor',
+  'textColor',
+  'borderColor',
+  'fontSize',
+  'fontWeight',
+  'borderRadius',
+  'paddingX',
+  'paddingY',
+  'uppercase',
+  'showDot',
+  'showIcon',
+  'cardPlacement',
+  'detailPlacement',
+] as const;
 
-const getHomeProductSignature = (product: Product) =>
-  JSON.stringify(stableHomeProductValue(product));
+const PRODUCT_CUSTOM_BADGE_FIELDS = [
+  'id',
+  'label',
+  'shortLabel',
+  'enabled',
+  'cardPlacement',
+  'detailPlacement',
+  'bgColor',
+  'textColor',
+  'borderColor',
+  'fontSize',
+  'fontWeight',
+  'borderRadius',
+  'paddingX',
+  'paddingY',
+  'uppercase',
+  'showDot',
+] as const;
+
+const areRecordFieldsEqual = (
+  current: Record<string, unknown> | undefined,
+  next: Record<string, unknown> | undefined,
+  fields: readonly string[]
+) => fields.every((field) => Object.is(current?.[field], next?.[field]));
+
+const areProductImageVariantsEqual = (current: Product['imageVariants'], next: Product['imageVariants']) => (
+  (current?.length || 0) === (next?.length || 0) &&
+  (current || []).every((variant, index) => {
+    const nextVariant = next?.[index];
+    return !!nextVariant && variant.width === nextVariant.width && variant.url === nextVariant.url;
+  })
+);
+
+const areStringListsEqual = (current: string[] | undefined, next: string[] | undefined) => (
+  (current?.length || 0) === (next?.length || 0) &&
+  (current || []).every((value, index) => value === next?.[index])
+);
+
+const areCardBadgeVisibilityMapsEqual = (
+  current: Product['cardBadgeVisibility'],
+  next: Product['cardBadgeVisibility']
+) => PRODUCT_SYSTEM_BADGE_KEYS.every((key) => Object.is(current?.[key], next?.[key]));
+
+const areSystemBadgeSettingsEqual = (
+  current: Product['systemBadgeSettings'],
+  next: Product['systemBadgeSettings']
+) => PRODUCT_SYSTEM_BADGE_KEYS.every((key) => (
+  areRecordFieldsEqual(current?.[key] as Record<string, unknown> | undefined, next?.[key] as Record<string, unknown> | undefined, PRODUCT_BADGE_SETTING_FIELDS)
+));
+
+const areCustomBadgesEqual = (current: Product['customBadges'], next: Product['customBadges']) => (
+  (current?.length || 0) === (next?.length || 0) &&
+  (current || []).every((badge, index) => (
+    areRecordFieldsEqual(
+      badge as unknown as Record<string, unknown>,
+      next?.[index] as unknown as Record<string, unknown> | undefined,
+      PRODUCT_CUSTOM_BADGE_FIELDS
+    )
+  ))
+);
+
+const areHomeProductsEqual = (current: Product, next: Product) => (
+  HOME_PRODUCT_PRIMITIVE_FIELDS.every((field) => Object.is(current[field], next[field])) &&
+  areProductImageVariantsEqual(current.imageVariants, next.imageVariants) &&
+  areStringListsEqual(current.gallery, next.gallery) &&
+  areCardBadgeVisibilityMapsEqual(current.cardBadgeVisibility, next.cardBadgeVisibility) &&
+  areSystemBadgeSettingsEqual(current.systemBadgeSettings, next.systemBadgeSettings) &&
+  areCustomBadgesEqual(current.customBadges, next.customBadges)
+);
 
 const areHomeProductListsEqual = (current: Product[], next: Product[]) =>
   current.length === next.length &&
@@ -96,12 +203,13 @@ const areHomeProductListsEqual = (current: Product[], next: Product[]) =>
     const nextProduct = next[index];
     if (!nextProduct) return false;
 
-    return getHomeProductSignature(product) === getHomeProductSignature(nextProduct);
+    return areHomeProductsEqual(product, nextProduct);
   });
 
 type HomeProductLists = Required<NonNullable<HomepageSnapshot['homeProducts']>>;
 
 const OPTIMISTIC_HOME_PRODUCTS_MAX_AGE_MS = 5 * 60 * 1000;
+const FIRESTORE_HOMEPAGE_SNAPSHOT_REFRESH_MIN_AGE_MS = 5 * 60 * 1000;
 const EMPTY_HOME_PRODUCTS_MESSAGE = 'Ana sayfada gösterilecek aktif vitrin ürünü bulunamadı. Ürün ekleyip aktif/fırsat/yeni/popüler alanlarını işaretlediğinizde bu bölüm otomatik güncellenir.';
 
 const getSnapshotHomeProductLists = (snapshot: HomepageSnapshot | null | undefined): HomeProductLists | null => {
@@ -122,6 +230,15 @@ const canUseSnapshotHomeProductsOptimistically = (snapshot: HomepageSnapshot | n
   const age = Date.now() - freshness;
 
   return freshness > 0 && age >= 0 && age <= OPTIMISTIC_HOME_PRODUCTS_MAX_AGE_MS;
+};
+
+const shouldRefreshHomepageSnapshotFromFirestore = (snapshot: HomepageSnapshot | null | undefined) => {
+  if (!snapshot) return true;
+  const freshness = getHomepageSnapshotFreshness(snapshot);
+  if (freshness <= 0) return true;
+
+  const age = Date.now() - freshness;
+  return age < 0 || age > FIRESTORE_HOMEPAGE_SNAPSHOT_REFRESH_MIN_AGE_MS;
 };
 
 const getUniqueHomeProductIds = (products: HomeProductLists) => (
@@ -252,11 +369,27 @@ const Home = React.memo(function Home({ addToCart, favorites, toggleFavorite }: 
       applySnapshotProducts(snapshot);
     });
 
+    const refreshFirestoreSnapshot = () => {
+      fetchFirestoreHomepageSnapshot()
+        .then((snapshot) => {
+          if (snapshot) {
+            applySnapshotProducts(snapshot);
+          }
+        })
+        .catch((err) => {
+          console.warn('Guncel ana sayfa snapshot verisi okunamadi:', err);
+        });
+    };
+
     fetchPublicHomepageSnapshot()
       .then((snapshot) => {
         if (!applySnapshotProducts(snapshot) && isMounted) {
           setHomeProductsLoadError('Ana sayfa ürün özeti boş veya geçici olarak okunamadı. Tüm ürünler sayfasından koleksiyonu görüntüleyebilirsiniz.');
           setIsHomeProductsLoading(false);
+        }
+
+        if (shouldRefreshHomepageSnapshotFromFirestore(snapshot)) {
+          refreshFirestoreSnapshot();
         }
       })
       .catch((err) => {
@@ -265,16 +398,7 @@ const Home = React.memo(function Home({ addToCart, favorites, toggleFavorite }: 
           setHomeProductsLoadError('Ana sayfa ürünleri şu anda yüklenemedi. Bağlantınızı kontrol edip ürünler sayfasını deneyebilirsiniz.');
           setIsHomeProductsLoading(false);
         }
-      });
-
-    fetchFirestoreHomepageSnapshot(true)
-      .then((snapshot) => {
-        if (snapshot) {
-          applySnapshotProducts(snapshot);
-        }
-      })
-      .catch((err) => {
-        console.warn('Guncel ana sayfa snapshot verisi okunamadi:', err);
+        refreshFirestoreSnapshot();
       });
 
     return () => {

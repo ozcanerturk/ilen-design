@@ -1,6 +1,7 @@
 import React from 'react';
 import type { Product, ProductCategory } from '../../../types';
 import { ArrowDown, ArrowUp, X } from 'lucide-react';
+import { DISCOUNTED_CATEGORY } from '../../../constants/productCategories';
 
 type AdminProductCategoryManagerProps = {
   categories: ProductCategory[];
@@ -16,8 +17,6 @@ type AdminProductCategoryManagerProps = {
   onDeleteCategory: (category: ProductCategory) => void;
 };
 
-const DISCOUNT_CATEGORY_NAME = 'İndirimli Ürünler';
-
 function AdminProductCategoryManagerComponent({
   categories,
   products,
@@ -32,7 +31,7 @@ function AdminProductCategoryManagerComponent({
   onDeleteCategory,
 }: AdminProductCategoryManagerProps) {
   const visibleCategories = React.useMemo(
-    () => categories.filter((category) => category.name !== DISCOUNT_CATEGORY_NAME),
+    () => categories.filter((category) => category.name !== DISCOUNTED_CATEGORY),
     [categories]
   );
   const productCountsByCategory = React.useMemo(() => {

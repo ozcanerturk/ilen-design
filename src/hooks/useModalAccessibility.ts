@@ -6,6 +6,9 @@ const MODAL_FOCUSABLE_SELECTOR = [
   'textarea:not([disabled])',
   'input:not([disabled])',
   'select:not([disabled])',
+  'iframe',
+  'video[controls]',
+  'audio[controls]',
   '[tabindex]:not([tabindex="-1"])',
 ].join(',');
 
@@ -16,25 +19,61 @@ const getFocusableElements = (container: HTMLElement) =>
 type UseModalAccessibilityOptions = {
   enabled?: boolean;
   onClose: () => void;
+  onKeyDown?: (event: KeyboardEvent) => void;
 };
+
+let nextModalId = 0;
+let activeModalStack: number[] = [];
+let bodyScrollLockDepth = 0;
+let unlockedBodyOverflow = '';
+
+const lockBodyScroll = () => {
+  if (bodyScrollLockDepth === 0) {
+    unlockedBodyOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+  }
+  bodyScrollLockDepth += 1;
+};
+
+const unlockBodyScroll = () => {
+  bodyScrollLockDepth = Math.max(0, bodyScrollLockDepth - 1);
+  if (bodyScrollLockDepth === 0) {
+    document.body.style.overflow = unlockedBodyOverflow;
+    unlockedBodyOverflow = '';
+  }
+};
+
+const removeActiveModal = (modalId: number) => {
+  activeModalStack = activeModalStack.filter((activeModalId) => activeModalId !== modalId);
+};
+
+const isTopModal = (modalId: number) =>
+  activeModalStack[activeModalStack.length - 1] === modalId;
 
 export const useModalAccessibility = <TElement extends HTMLElement>({
   enabled = true,
   onClose,
+  onKeyDown,
 }: UseModalAccessibilityOptions) => {
   const modalRef = React.useRef<TElement | null>(null);
   const onCloseRef = React.useRef(onClose);
+  const onKeyDownRef = React.useRef(onKeyDown);
 
   React.useEffect(() => {
     onCloseRef.current = onClose;
   }, [onClose]);
 
   React.useEffect(() => {
+    onKeyDownRef.current = onKeyDown;
+  }, [onKeyDown]);
+
+  React.useEffect(() => {
     if (!enabled) return;
 
+    const modalId = ++nextModalId;
     const previouslyFocusedElement = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const previousBodyOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    activeModalStack.push(modalId);
+    lockBodyScroll();
 
     const focusFrameId = window.requestAnimationFrame(() => {
       const modalElement = modalRef.current;
@@ -44,6 +83,8 @@ export const useModalAccessibility = <TElement extends HTMLElement>({
     });
 
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (!isTopModal(modalId)) return;
+
       const modalElement = modalRef.current;
       if (!modalElement) return;
 
@@ -52,6 +93,9 @@ export const useModalAccessibility = <TElement extends HTMLElement>({
         onCloseRef.current();
         return;
       }
+
+      onKeyDownRef.current?.(event);
+      if (event.defaultPrevented) return;
 
       if (event.key !== 'Tab') return;
 
@@ -80,7 +124,8 @@ export const useModalAccessibility = <TElement extends HTMLElement>({
     return () => {
       window.cancelAnimationFrame(focusFrameId);
       window.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = previousBodyOverflow;
+      removeActiveModal(modalId);
+      unlockBodyScroll();
 
       if (previouslyFocusedElement && document.contains(previouslyFocusedElement)) {
         previouslyFocusedElement.focus();

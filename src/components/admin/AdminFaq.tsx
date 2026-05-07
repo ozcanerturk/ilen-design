@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { db } from '../../services/firebaseDb';
-import { collection, getDocs, deleteDoc, doc, setDoc, addDoc, writeBatch } from 'firebase/firestore';
+import { collection, getDocs, deleteDoc, doc, setDoc, addDoc, writeBatch } from 'firebase/firestore/lite';
 import { ArrowUp, ArrowDown, Edit2, Trash2, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, GripVertical, HelpCircle, Plus, Save, X } from 'lucide-react';
 import { writeHomepageFaqSnapshot } from '../../services/homepageSnapshotAdmin';
 import { showAdminToast } from '../ui/AdminToast';
@@ -26,6 +26,9 @@ const sortFaqsByOrder = (items: Faq[]) => [...items].sort((a, b) => a.order - b.
 
 const getNextFaqOrder = (items: Faq[]) =>
   items.reduce((maxOrder, faq) => Math.max(maxOrder, normalizeFaqOrder(faq.order, -1)), -1) + 1;
+
+const getErrorMessage = (error: unknown) =>
+  error instanceof Error ? error.message : typeof error === 'string' ? error : 'Bilinmeyen hata';
 
 const moveFaqToIndex = (items: Faq[], fromIndex: number, toIndex: number) => {
   const nextItems = [...items];
@@ -79,9 +82,9 @@ export default function AdminFaq({
       });
       await batch.commit();
       await syncHomepageFaqSnapshot(updatedList);
-    } catch (err: any) {
+    } catch (err: unknown) {
       setFaqs(previousFaqs);
-      showAdminToast('Sıralama güncellenemedi: ' + err.message);
+      showAdminToast('Sıralama güncellenemedi: ' + getErrorMessage(err));
     }
   };
   const [faqs, setFaqs] = useState<Faq[]>([]);
@@ -134,7 +137,7 @@ export default function AdminFaq({
       setNewFaqQuestion('');
       setNewFaqAnswer('');
       await syncHomepageFaqSnapshot(nextFaqs);
-    } catch (err: any) { showAdminToast('Hata: ' + err.message); }
+    } catch (err: unknown) { showAdminToast('Hata: ' + getErrorMessage(err)); }
   };
 
   const handleDeleteFaq = async (id: string) => {
@@ -144,7 +147,7 @@ export default function AdminFaq({
       const nextFaqs = faqs.filter((faq) => faq.id !== id);
       setFaqs(nextFaqs);
       await syncHomepageFaqSnapshot(nextFaqs);
-    } catch (err: any) { showAdminToast('Hata: ' + err.message); }
+    } catch (err: unknown) { showAdminToast('Hata: ' + getErrorMessage(err)); }
   };
 
   const handleSaveEditFaq = async (id: string) => {
@@ -157,7 +160,7 @@ export default function AdminFaq({
       const nextFaqs = faqs.map((faq) => faq.id === id ? { ...faq, question, answer } : faq);
       setFaqs(nextFaqs);
       await syncHomepageFaqSnapshot(nextFaqs);
-    } catch (err: any) { showAdminToast('Hata: ' + err.message); }
+    } catch (err: unknown) { showAdminToast('Hata: ' + getErrorMessage(err)); }
   };
 
   const handleMoveFaq = async (index: number, direction: 'up' | 'down') => {
@@ -173,9 +176,9 @@ export default function AdminFaq({
       });
       await batch.commit();
       await syncHomepageFaqSnapshot(updatedFaqs);
-    } catch (err: any) {
+    } catch (err: unknown) {
       setFaqs(previousFaqs);
-      showAdminToast('Hata: ' + err.message);
+      showAdminToast('Hata: ' + getErrorMessage(err));
     }
   };
 

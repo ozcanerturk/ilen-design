@@ -332,7 +332,11 @@ export function AppHeader({
   };
 
   return (
-    <div ref={headerRef} className="fixed top-0 left-0 right-0 z-50 w-full">
+    <div
+      ref={headerRef}
+      className="fixed top-0 left-0 right-0 z-50 w-full"
+      data-has-banner-reserve={(hadBannerLastSession || bannerMessages.length > 0) && !(bannerLoaded && bannerMessages.length === 0) ? 'true' : 'false'}
+    >
       {(hadBannerLastSession || bannerMessages.length > 0) && (
         <div
           style={{
@@ -377,7 +381,12 @@ export function AppHeader({
               }}
             >
               {marqueeLoopItems.map((loop) => (
-                <div key={loop.repeat} className="flex shrink-0 items-center gap-8 px-4" aria-hidden={loop.isDuplicateHalf}>
+                <div
+                  key={loop.repeat}
+                  className="flex shrink-0 items-center justify-around gap-8 px-4"
+                  style={{ minWidth: '100vw' }}
+                  aria-hidden={loop.isDuplicateHalf}
+                >
                   {loop.items.map((message, idx) => (
                     <span key={`${loop.repeat}-${idx}`} className="inline-flex items-center gap-8">
                       <span>{message.text}</span>

@@ -21,6 +21,7 @@ export default function LiteYouTube({
       if (thumbnailQuality === 'maxres') {
         return [
           `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`,
+          `https://img.youtube.com/vi/${videoId}/sddefault.jpg`,
           `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`,
           `https://img.youtube.com/vi/${videoId}/mqdefault.jpg`,
         ];
@@ -44,7 +45,13 @@ export default function LiteYouTube({
 
   useEffect(() => {
     setThumbnailIndex(0);
-  }, [videoId]);
+  }, [thumbnailQuality, videoId]);
+
+  const showNextThumbnail = () => {
+    setThumbnailIndex((currentIndex) =>
+      currentIndex < thumbnails.length - 1 ? currentIndex + 1 : currentIndex
+    );
+  };
 
   return (
     <div 
@@ -66,8 +73,17 @@ export default function LiteYouTube({
             alt={title}
             className="absolute inset-0 w-full h-full object-cover"
             loading="lazy"
-            onError={() => {
-              setThumbnailIndex((currentIndex) => Math.min(currentIndex + 1, thumbnails.length - 1));
+            onError={showNextThumbnail}
+            onLoad={(event) => {
+              const image = event.currentTarget;
+              const isLowResolutionFallback =
+                activeThumbnail.includes('/maxresdefault.jpg') &&
+                image.naturalWidth > 0 &&
+                image.naturalWidth <= 120;
+
+              if (isLowResolutionFallback) {
+                showNextThumbnail();
+              }
             }}
           />
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none">

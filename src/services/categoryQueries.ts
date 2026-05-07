@@ -1,17 +1,14 @@
 import { collection, getDocs } from 'firebase/firestore/lite';
+import {
+  ALL_PRODUCTS_CATEGORY,
+  BEST_SELLERS_CATEGORY,
+  DISCOUNTED_CATEGORY,
+  RESERVED_PRODUCT_FILTER_CATEGORIES,
+} from '../constants/productCategories';
 import { dbLite } from './firebaseDbLite';
 import { ensureAppCheck } from './firebaseAppCheck';
 import { readCategoryCache } from './categoryCache';
 import type { CategoryItem } from './categoryCache';
-
-const ALL_PRODUCTS_CATEGORY = 'T\u00fcm \u00dcr\u00fcnler';
-const BEST_SELLERS_CATEGORY = '\u00c7ok Satanlar';
-const DISCOUNTED_CATEGORY = '\u0130ndirimli \u00dcr\u00fcnler';
-const RESERVED_FILTER_CATEGORIES = new Set([
-  ALL_PRODUCTS_CATEGORY,
-  BEST_SELLERS_CATEGORY,
-  DISCOUNTED_CATEGORY,
-]);
 
 const loadOrderedCategories = async () => {
   await ensureAppCheck();
@@ -48,7 +45,7 @@ export const fetchNavCategories = async () => {
 export const fetchProductFilterCategories = async () => {
   const categories = await readOrderedCategories();
   const customCategories = categories
-    .filter((category) => !RESERVED_FILTER_CATEGORIES.has(category.name))
+    .filter((category) => !RESERVED_PRODUCT_FILTER_CATEGORIES.has(category.name))
     .map((category) => category.name);
 
   return [ALL_PRODUCTS_CATEGORY, BEST_SELLERS_CATEGORY, DISCOUNTED_CATEGORY, ...customCategories];

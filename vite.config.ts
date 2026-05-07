@@ -3,6 +3,14 @@ import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
 import {defineConfig, loadEnv} from 'vite';
+import type { HeroBanner } from './src/components/admin/AdminHeroBanners';
+import type {
+  HomepageSnapshot,
+  HomepageStory,
+  PromoPoster,
+} from './src/services/homepageSnapshot';
+import type { Product } from './src/types';
+import type { ResponsiveImageVariant } from './src/utils/imageVariants';
 
 const escapeHtmlAttribute = (value: string) =>
   value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -75,7 +83,18 @@ const getHomepageSnapshotJson = () => {
   return fs.readFileSync(snapshotPath, 'utf8');
 };
 
-const getHeroImageSizes = (hero: any) => {
+type HomepageSnapshotJson = Partial<HomepageSnapshot>;
+
+const parseHomepageSnapshotJson = (snapshotJson: string): HomepageSnapshotJson =>
+  JSON.parse(snapshotJson) as HomepageSnapshotJson;
+
+const getHeroBanners = (snapshot: HomepageSnapshotJson): HeroBanner[] =>
+  Array.isArray(snapshot.heroBanners) ? snapshot.heroBanners : [];
+
+const sortImageVariants = (variants: ResponsiveImageVariant[] | undefined) =>
+  Array.isArray(variants) ? [...variants].sort((a, b) => a.width - b.width) : [];
+
+const getHeroImageSizes = (hero: HeroBanner | null | undefined) => {
   if (hero?.width === '1/2') {
     return '(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 624px';
   }
@@ -91,42 +110,39 @@ const getHeroImageSizes = (hero: any) => {
   return '(max-width: 768px) 100vw, (max-width: 1280px) 67vw, 1200px';
 };
 
-const isMobileOnlyHero = (hero: any) => hero?.showOnlyOnMobile === true || hero?.showOnlyOnMobile === 'true';
+const isMobileOnlyHero = (hero: HeroBanner | null | undefined) =>
+  hero?.showOnlyOnMobile === true || hero?.showOnlyOnMobile === 'true';
 
 const getHomepageHeroPreloadTag = () => {
   try {
     const snapshotJson = getHomepageSnapshotJson();
     if (!snapshotJson) return '';
 
-    const snapshot = JSON.parse(snapshotJson);
-    const heroBanners = Array.isArray(snapshot.heroBanners) ? snapshot.heroBanners : [];
-    const buildPreload = (hero: any, attrs = '') => {
+    const snapshot = parseHomepageSnapshotJson(snapshotJson);
+    const heroBanners = getHeroBanners(snapshot);
+    const buildPreload = (hero: HeroBanner | null | undefined, preloadKey: string, attrs = '') => {
       if (!hero?.imageUrl || hero.type === 'video' || hero.type === 'text') return '';
 
-      const variants = Array.isArray(hero.imageVariants)
-        ? hero.imageVariants
-            .filter((variant: { url?: unknown; width?: unknown }) => typeof variant.url === 'string' && typeof variant.width === 'number')
-            .sort((a: { width: number }, b: { width: number }) => a.width - b.width)
-        : [];
+      const variants = sortImageVariants(hero.imageVariants);
       const srcSet = variants
-        .map((variant: { url?: unknown; width?: unknown }) => `${escapeHtmlAttribute(String(variant.url))} ${variant.width}w`)
+        .map((variant) => `${escapeHtmlAttribute(variant.url)} ${variant.width}w`)
         .join(', ');
       const href = variants[0]?.url ? String(variants[0].url) : hero.imageUrl;
 
       const srcSetAttr = srcSet ? ` imagesrcset="${srcSet}" imagesizes="${getHeroImageSizes(hero)}"` : '';
-      return `<link rel="preload" as="image" href="${escapeHtmlAttribute(href)}"${srcSetAttr}${attrs} data-hero-preload="true">`;
+      return `<link rel="preload" as="image" href="${escapeHtmlAttribute(href)}"${srcSetAttr}${attrs} data-hero-preload="${escapeHtmlAttribute(preloadKey)}">`;
     };
 
-    const firstMobileHero = heroBanners.find((hero: any) => isMobileOnlyHero(hero)) || heroBanners.find((hero: any) => !isMobileOnlyHero(hero));
-    const firstDesktopHero = heroBanners.find((hero: any) => !isMobileOnlyHero(hero));
+    const firstMobileHero = heroBanners.find((hero) => isMobileOnlyHero(hero)) || heroBanners.find((hero) => !isMobileOnlyHero(hero));
+    const firstDesktopHero = heroBanners.find((hero) => !isMobileOnlyHero(hero));
 
     if (!firstMobileHero || firstMobileHero === firstDesktopHero) {
-      return buildPreload(firstDesktopHero || firstMobileHero, ' fetchpriority="high"');
+      return buildPreload(firstDesktopHero || firstMobileHero, 'hero', ' fetchpriority="high"');
     }
 
     return [
-      buildPreload(firstMobileHero, ' fetchpriority="high" media="(max-width: 767px)"'),
-      buildPreload(firstDesktopHero, ' fetchpriority="high" media="(min-width: 768px)"'),
+      buildPreload(firstMobileHero, 'hero-mobile', ' fetchpriority="high" media="(max-width: 767px)"'),
+      buildPreload(firstDesktopHero, 'hero-desktop', ' fetchpriority="high" media="(min-width: 768px)"'),
     ].filter(Boolean).join('\n    ');
   } catch {
     return '';
@@ -138,19 +154,15 @@ const getHomepageHeroImageMarkup = (className: string, preferSmallestVariant = f
     const snapshotJson = getHomepageSnapshotJson();
     if (!snapshotJson) return '';
 
-    const snapshot = JSON.parse(snapshotJson);
-    const heroBanners = Array.isArray(snapshot.heroBanners) ? snapshot.heroBanners : [];
-    const hero = heroBanners.find((item: any) => !isMobileOnlyHero(item)) || heroBanners[0];
+    const snapshot = parseHomepageSnapshotJson(snapshotJson);
+    const heroBanners = getHeroBanners(snapshot);
+    const hero = heroBanners.find((item) => !isMobileOnlyHero(item)) || heroBanners[0];
     if (!hero?.imageUrl || hero.type === 'video' || hero.type === 'text') return '';
 
-    const variants = Array.isArray(hero.imageVariants)
-      ? hero.imageVariants
-          .filter((variant: { url?: unknown; width?: unknown }) => typeof variant.url === 'string' && typeof variant.width === 'number')
-          .sort((a: { width: number }, b: { width: number }) => a.width - b.width)
-      : [];
+    const variants = sortImageVariants(hero.imageVariants);
     const srcSet = !preferSmallestVariant && variants.length > 0
       ? variants
-          .map((variant: { url?: unknown; width?: unknown }) => `${escapeHtmlAttribute(String(variant.url))} ${variant.width}w`)
+          .map((variant) => `${escapeHtmlAttribute(variant.url)} ${variant.width}w`)
           .join(', ')
       : '';
     const src = variants[0]?.url
@@ -174,16 +186,15 @@ const getHomepageSecondaryHeroMarkup = () => {
     const snapshotJson = getHomepageSnapshotJson();
     if (!snapshotJson) return '';
 
-    const snapshot = JSON.parse(snapshotJson);
-    const heroBanners = Array.isArray(snapshot.heroBanners) ? snapshot.heroBanners.filter((item: any) => !isMobileOnlyHero(item)) : [];
+    const snapshot = parseHomepageSnapshotJson(snapshotJson);
+    const heroBanners = getHeroBanners(snapshot).filter((item) => !isMobileOnlyHero(item));
     const hero = heroBanners[1] || null;
     if (!hero?.imageUrl || hero.type === 'video' || hero.type === 'text') return '';
 
-    const srcSet = Array.isArray(hero.imageVariants)
-      ? hero.imageVariants
-          .filter((variant: { url?: unknown; width?: unknown }) => typeof variant.url === 'string' && typeof variant.width === 'number')
-          .sort((a: { width: number }, b: { width: number }) => a.width - b.width)
-          .map((variant: { url?: unknown; width?: unknown }) => `${escapeHtmlAttribute(String(variant.url))} ${variant.width}w`)
+    const variants = sortImageVariants(hero.imageVariants);
+    const srcSet = variants.length > 0
+      ? variants
+          .map((variant) => `${escapeHtmlAttribute(variant.url)} ${variant.width}w`)
           .join(', ')
       : '';
     const alt = typeof hero.title === 'string' ? hero.title : 'ilen Design';
@@ -203,7 +214,7 @@ const getHomepageInitialStoryMarkup = () => {
     const snapshotJson = getHomepageSnapshotJson();
     if (!snapshotJson) return '';
 
-    const snapshot = JSON.parse(snapshotJson);
+    const snapshot = parseHomepageSnapshotJson(snapshotJson);
     const story = Array.isArray(snapshot.stories) ? snapshot.stories[0] : null;
     const src = story?.thumbnailUrl || story?.imageUrl || story?.items?.find((item: { type?: string; url?: string }) => item?.type === 'image' && item.url)?.url;
     if (typeof src !== 'string' || !src) return '';
@@ -219,8 +230,8 @@ const getHomepageSnapshotInlineJson = () => {
   try {
     const snapshotJson = getHomepageSnapshotJson();
     if (!snapshotJson) return '';
-    const parsed = JSON.parse(snapshotJson);
-    const compactProduct = (product: any) => ({
+    const parsed = parseHomepageSnapshotJson(snapshotJson);
+    const compactProduct = (product: Product) => ({
       id: product?.id,
       name: product?.name,
       price: product?.price,
@@ -241,7 +252,7 @@ const getHomepageSnapshotInlineJson = () => {
       customBadges: product?.customBadges,
       order: product?.order,
     });
-    const compactStory = (story: any) => ({
+    const compactStory = (story: HomepageStory) => ({
       id: story?.id,
       title: story?.title,
       imageUrl: story?.imageUrl,
@@ -249,14 +260,14 @@ const getHomepageSnapshotInlineJson = () => {
       order: story?.order,
       items: Array.isArray(story?.items)
         ? story.items
-            .filter((item: { type?: unknown; url?: unknown }) => typeof item?.url === 'string' && item.url)
-            .map((item: { type?: unknown; url?: unknown }) => ({
+            .filter((item) => typeof item?.url === 'string' && item.url)
+            .map((item) => ({
               type: typeof item.type === 'string' ? item.type : 'image',
               url: item.url,
             }))
         : undefined,
     });
-    const compactPoster = (poster: any) => ({
+    const compactPoster = (poster: PromoPoster) => ({
       id: poster?.id,
       title: poster?.title,
       subtitle: poster?.subtitle,

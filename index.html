@@ -23,13 +23,13 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
     <link rel="apple-touch-icon" href="/favicon-512.png">
     <script>
-      (function(){
+      (function () {
         var path = window.location.pathname.replace(/\/+$/, '') || '/';
-        var siteUrl = 'https://www.ilendesign.com';
-        var canonicalPath = path;
-        var params = new URLSearchParams(window.location.search);
-        var initialHeaderHeight = window.matchMedia('(min-width: 1024px)').matches ? '106px' : '78px';
+        var isDesktopHeader = window.matchMedia('(min-width: 1024px)').matches;
+        var viewportKey = isDesktopHeader ? 'desktop' : 'mobile';
+        var initialHeaderHeight = isDesktopHeader ? '114px' : '88px';
         var hasCachedBanner = false;
+
         try {
           hasCachedBanner = window.localStorage.getItem('hasBanner') === 'true';
           var cachedBannerMessages = window.localStorage.getItem('cachedBannerMessages');
@@ -38,49 +38,26 @@
             hasCachedBanner = Array.isArray(parsedBannerMessages) && parsedBannerMessages.length > 0;
           }
           if (hasCachedBanner) {
-            initialHeaderHeight = window.matchMedia('(min-width: 1024px)').matches ? '142px' : '114px';
+            initialHeaderHeight = isDesktopHeader ? '150px' : '124px';
           }
-        } catch (_) {}
+
+          var cachedHeaderHeight = window.localStorage.getItem(
+            'ilen:app-header-height:' + viewportKey + ':' + (hasCachedBanner ? 'banner' : 'plain')
+          );
+          var parsedHeaderHeight = Number(cachedHeaderHeight);
+          if (Number.isFinite(parsedHeaderHeight) && parsedHeaderHeight >= 48 && parsedHeaderHeight <= 220) {
+            initialHeaderHeight = Math.ceil(parsedHeaderHeight) + 'px';
+          }
+        } catch (_) {
+          // Header reserve must never block the initial render.
+        }
+
         document.documentElement.classList.add(hasCachedBanner === true ? 'initial-has-banner' : 'initial-no-banner');
         document.documentElement.style.setProperty('--app-header-height', initialHeaderHeight);
-        var slugify = function(value) {
-          return String(value || '')
-            .trim()
-            .toLocaleLowerCase('tr-TR')
-            .normalize('NFD')
-            .replace(/[\u0300-\u036f]/g, '')
-            .replace(/[çğıöşü]/g, function(char) {
-              return ({ ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u' })[char] || char;
-            })
-            .replace(/[^a-z0-9\s-]/g, ' ')
-            .replace(/\s+/g, '-')
-            .replace(/-+/g, '-')
-            .replace(/^-|-$/g, '');
-        };
-        if (path === '/urunler' && params.has('kategori')) {
-          var category = params.get('kategori') || '';
-          canonicalPath = category === 'indirimli'
-            ? '/urunler/indirimli'
-            : '/urunler/' + encodeURIComponent(slugify(category));
-        }
-        var canonical = document.querySelector('link[rel="canonical"]');
-        if (canonical) canonical.setAttribute('href', siteUrl + canonicalPath);
-        var isKnownPublicPath = path === '/' ||
-          path === '/urunler' ||
-          path.indexOf('/urunler/') === 0 ||
-          path.indexOf('/urun/') === 0 ||
-          path === '/calismalarimiz' ||
-          path === '/hakkimizda' ||
-          path === '/iletisim' ||
-          path === '/kullanim-sartlari' ||
-          path === '/cerez-politikasi';
-        if (path === '/admin' || path === '/favoriler' || !isKnownPublicPath) {
-          var robots = document.querySelector('meta[name="robots"]');
-          if (robots) robots.setAttribute('content', 'noindex,nofollow,noarchive');
-        }
         document.documentElement.classList.add(path === '/' ? 'initial-route-home' : 'initial-route-subpage');
       })();
     </script>
+    <script type="module" src="/src/initialSeoBootstrap.ts"></script>
     <style>
       html{overflow-y:scroll;scrollbar-gutter:stable}
       html,body,#root{margin:0;min-height:100%;background:#fafaf9}
@@ -88,13 +65,13 @@
       .initial-shell{min-height:100vh;background:#fafaf9}
       .initial-shell__topbar{display:none;position:fixed;top:0;left:0;right:0;z-index:40;height:36px;background:#0a261d}
       .initial-has-banner .initial-shell__topbar{display:block}
-      .initial-shell__nav{position:fixed;top:0;left:0;right:0;z-index:40;height:78px;background:#fff;border-bottom:1px solid #f5f5f4}
+      .initial-shell__nav{position:fixed;top:0;left:0;right:0;z-index:40;height:88px;background:#fff;border-bottom:1px solid #f5f5f4}
       .initial-has-banner .initial-shell__nav{top:36px}
-      .initial-shell__content-reserve{min-height:calc(var(--app-header-height,78px) + 560px)}
-      @media (min-width:1024px){.initial-shell__nav{height:106px}.initial-shell__content-reserve{min-height:calc(var(--app-header-height,106px) + 704px)}}
+      .initial-shell__content-reserve{min-height:calc(var(--app-header-height,88px) + 560px)}
+      @media (min-width:1024px){.initial-shell__nav{height:114px}.initial-shell__content-reserve{min-height:calc(var(--app-header-height,114px) + 704px)}}
       .initial-route-subpage .initial-shell__content-reserve{display:none!important}
-      .initial-route-subpage .initial-shell{min-height:114px}
-      @media (min-width:1024px){.initial-route-subpage .initial-shell{min-height:142px}}
+      .initial-route-subpage .initial-shell{min-height:var(--app-header-height,88px)}
+      @media (min-width:1024px){.initial-route-subpage .initial-shell{min-height:var(--app-header-height,114px)}}
       .dark body,.dark #root,.dark .initial-shell{background:#151311}
       .dark .initial-shell__nav{background:#151311;border-bottom-color:#23201e}
     </style>

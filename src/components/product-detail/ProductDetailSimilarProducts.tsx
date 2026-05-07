@@ -1,12 +1,12 @@
 import React from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import type { Product } from '../../types';
+import type { AddToCart, Product } from '../../types';
 import ProductCard from '../ProductCard';
 
 type ProductDetailSimilarProductsProps = {
   products: Product[];
   currentProductId: string;
-  addToCart: (product: Product) => void;
+  addToCart: AddToCart;
   favorites: string[];
   toggleFavorite: (id: string) => void;
 };
@@ -20,9 +20,11 @@ export default function ProductDetailSimilarProducts({
 }: ProductDetailSimilarProductsProps) {
   const carouselRef = React.useRef<HTMLDivElement>(null);
   const visibleProducts = React.useMemo(
-    () => products.filter((product) => product.id !== currentProductId).slice(0, 6),
+    () => products.filter((product) => product.id !== currentProductId),
     [currentProductId, products]
   );
+
+  if (visibleProducts.length === 0) return null;
 
   const scrollCarousel = (direction: 'left' | 'right') => {
     if (!carouselRef.current) return;
@@ -63,7 +65,7 @@ export default function ProductDetailSimilarProducts({
 
       <div
         ref={carouselRef}
-        className="flex gap-4 overflow-x-auto pb-2 pt-1 snap-x snap-mandatory px-1 touch-pan-x [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] scroll-smooth"
+        className="flex gap-4 overflow-x-auto pb-2 pt-1 snap-x snap-mandatory px-1 touch-pan-x [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
         style={{ WebkitOverflowScrolling: 'touch' }}
       >
         {visibleProducts.map((similarProduct) => (

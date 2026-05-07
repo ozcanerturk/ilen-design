@@ -36,6 +36,10 @@ if (getApps().length === 0) {
 
 // Firebase UID formatı: alfanümerik, 1-128 karakter
 const UID_REGEX = /^[a-zA-Z0-9]{1,128}$/;
+const CALLABLE_OPTIONS = {
+  region: 'europe-west1',
+  enforceAppCheck: true,
+};
 
 /**
  * Yardımcı: Denetim kaydı oluştur.
@@ -61,19 +65,16 @@ async function writeAuditLog(action, targetUid, callerUid) {
 // setAdminClaim — Kullanıcıya admin yetkisi ver
 // ─────────────────────────────────────────────────────────────────────────────
 exports.setAdminClaim = onCall(
-  // HIGH-04 FIX: App Check zorunlu kılındı — token olmadan fonksiyona ulaşılamaz
-  { enforceAppCheck: true },
+  CALLABLE_OPTIONS,
   async (request) => {
-    const context = request; // v2 API: context yerine request kullanılır
-
     // AÇIK-2 (FIX): Kimlik doğrulama ve admin claim kontrolü
-    if (!context.auth || context.auth.token.admin !== true) {
-      console.warn('[setAdminClaim] Yetkisiz erişim denemesi:', context.auth?.uid ?? 'anonim');
+    if (!request.auth || request.auth.token.admin !== true) {
+      console.warn('[setAdminClaim] Yetkisiz erişim denemesi:', request.auth?.uid ?? 'anonim');
       throw new HttpsError('permission-denied', 'Yalnızca mevcut adminler bu işlemi yapabilir.');
     }
 
-    const callerUid = context.auth.uid;
-    const { uid } = context.data;
+    const callerUid = request.auth.uid;
+    const { uid } = request.data;
 
     // AÇIK-3 (FIX): UID format doğrulaması — boş string, obje veya zararlı değer engellendi
     if (!uid || typeof uid !== 'string' || !UID_REGEX.test(uid)) {
@@ -113,18 +114,15 @@ exports.setAdminClaim = onCall(
 // removeAdminClaim — Admin yetkisini kaldır
 // ─────────────────────────────────────────────────────────────────────────────
 exports.removeAdminClaim = onCall(
-  // HIGH-04 FIX: App Check zorunlu kılındı
-  { enforceAppCheck: true },
+  CALLABLE_OPTIONS,
   async (request) => {
-    const context = request;
-
-    if (!context.auth || context.auth.token.admin !== true) {
-      console.warn('[removeAdminClaim] Yetkisiz erişim denemesi:', context.auth?.uid ?? 'anonim');
+    if (!request.auth || request.auth.token.admin !== true) {
+      console.warn('[removeAdminClaim] Yetkisiz erişim denemesi:', request.auth?.uid ?? 'anonim');
       throw new HttpsError('permission-denied', 'Yalnızca mevcut adminler bu işlemi yapabilir.');
     }
 
-    const callerUid = context.auth.uid;
-    const { uid } = context.data;
+    const callerUid = request.auth.uid;
+    const { uid } = request.data;
 
     if (!uid || typeof uid !== 'string' || !UID_REGEX.test(uid)) {
       throw new HttpsError('invalid-argument', 'Geçersiz UID formatı.');

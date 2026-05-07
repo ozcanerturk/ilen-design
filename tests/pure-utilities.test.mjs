@@ -1,0 +1,174 @@
+import assert from 'node:assert/strict';
+import {
+  normalizeProductSearchQuery,
+  getProductSearchToken,
+  productMatchesSearch,
+  buildProductSearchTerms,
+} from '../src/utils/productSearch.ts';
+import { canonicalUrl, getCategoryPath } from '../src/utils/seo.ts';
+import { getCustomProductBadgeStyle } from '../src/utils/productCustomBadges.ts';
+import { normalizeHomepageSnapshot } from '../src/services/homepageSnapshot.ts';
+import { __cartTestUtils } from '../src/hooks/useCart.ts';
+import { __favoritesTestUtils } from '../src/hooks/useFavorites.ts';
+
+const tests = [];
+
+const test = (name, fn) => {
+  tests.push({ name, fn });
+};
+
+const runTests = async () => {
+    test('normalizeProductSearchQuery normalizes Turkish search text', () => {
+      assert.equal(
+        normalizeProductSearchQuery('  Çam Saksı - Özel/Ürün!!! '),
+        'cam saksi - ozel urun',
+      );
+      assert.equal(getProductSearchToken('Ahşap büyük saksı'), 'saksi');
+    });
+
+    test('product search helpers match normalized tokens and build bounded prefixes', () => {
+      const product = {
+        name: 'Ahşap Balkon Saksısı',
+        category: 'Dış Mekan',
+        categoryName: 'Bahçe Ürünleri',
+        description: 'Çam ağacından el yapımı dekoratif ürün',
+        seoKeywords: 'rustik, balkon',
+      };
+
+      assert.equal(productMatchesSearch(product, 'bahce saksi'), true);
+      assert.equal(productMatchesSearch(product, 'metal'), false);
+      assert.deepEqual(
+        buildProductSearchTerms(product).filter((term) => ['sa', 'sak', 'saks', 'saksisi'].includes(term)),
+        ['sa', 'sak', 'saks', 'saksisi'],
+      );
+      assert.ok(buildProductSearchTerms(product).length <= 48);
+    });
+
+    test('SEO helpers produce canonical absolute URLs and slugged category paths', () => {
+      assert.equal(canonicalUrl('/urunler/dis-mekan'), 'https://www.ilendesign.com/urunler/dis-mekan');
+      assert.equal(canonicalUrl('urunler'), 'https://www.ilendesign.com/urunler');
+      assert.equal(canonicalUrl('https://example.com/custom'), 'https://example.com/custom');
+      assert.equal(getCategoryPath('Dış Mekan'), '/urunler/dis-mekan');
+    });
+
+    test('custom product badge style uses configured px values without hidden offsets', () => {
+      const style = getCustomProductBadgeStyle({
+        id: 'badge-1',
+        label: 'Yeni',
+        fontSize: '10',
+        paddingX: '10',
+        paddingY: '4',
+      });
+
+      assert.equal(style.fontSize, 10);
+      assert.equal(style.padding, '4px 10px');
+    });
+
+    test('normalizeHomepageSnapshot sanitizes known lists and homepage products', () => {
+      const snapshot = normalizeHomepageSnapshot({
+        version: 7,
+        productCategories: [' Dış Mekan ', 'Dış Mekan', '', 123],
+        heroSliderSettings: {
+          autoplayMs: 1000,
+          showArrows: false,
+          showDots: 'yes',
+        },
+        stories: [],
+        promoPosters: [
+          { id: 'visible', title: 'Poster' },
+          { id: 'hidden', title: 'Hidden', isActive: false },
+        ],
+        homeProducts: {
+          deals: [
+            { id: 'p1', name: 'Saksı', price: 100, imageUrl: '/p1.webp' },
+            { id: 'invalid', name: 'Eksik fiyat', imageUrl: '/bad.webp' },
+          ],
+        },
+      });
+
+      assert.equal(snapshot.version, 7);
+      assert.equal(snapshot.storiesKnown, true);
+      assert.deepEqual(snapshot.productCategories, ['Dış Mekan']);
+      assert.equal(snapshot.heroSliderSettings.autoplayMs, 3000);
+      assert.equal(snapshot.heroSliderSettings.showArrows, false);
+      assert.equal(snapshot.heroSliderSettings.showDots, true);
+      assert.deepEqual(snapshot.promoPosters.map((poster) => poster.id), ['visible']);
+      assert.deepEqual(snapshot.homeProducts.deals.map((product) => product.id), ['p1']);
+    });
+
+    test('normalizeHomepageSnapshot keeps intentionally empty known content snapshots', () => {
+      const snapshot = normalizeHomepageSnapshot({
+        version: 1,
+        stories: [],
+        faqs: [],
+        testimonials: [],
+      });
+
+      assert.notEqual(snapshot, null);
+      assert.equal(snapshot.storiesKnown, true);
+      assert.equal(snapshot.faqsKnown, true);
+      assert.equal(snapshot.testimonialsKnown, true);
+    });
+
+    test('cart sanitizer rejects invalid items and clamps persisted quantity', () => {
+      assert.equal(__cartTestUtils.sanitizeCartItem(null), null);
+      assert.equal(
+        __cartTestUtils.sanitizeCartItem({
+          id: 'p1',
+          name: 'Ürün',
+          imageUrl: '/p1.webp',
+          price: -1,
+          quantity: 1,
+        }),
+        null,
+      );
+
+      const item = __cartTestUtils.sanitizeCartItem({
+        id: ' p1 ',
+        name: ' Ahşap Saksı ',
+        imageUrl: ' /p1.webp ',
+        price: 100,
+        oldPrice: -5,
+        quantity: 150,
+        category: ' Dış Mekan ',
+      });
+
+      assert.equal(item.id, 'p1');
+      assert.equal(item.name, 'Ahşap Saksı');
+      assert.equal(item.quantity, 99);
+      assert.equal(item.oldPrice, undefined);
+      assert.equal(item.category, 'Dış Mekan');
+    });
+
+    test('cart parser handles malformed storage and caps persisted item count', () => {
+      const items = Array.from({ length: __cartTestUtils.MAX_CART_ITEMS + 5 }, (_, index) => ({
+        id: `p${index}`,
+        name: `Ürün ${index}`,
+        imageUrl: `/p${index}.webp`,
+        price: index,
+        quantity: 1,
+      }));
+
+      assert.deepEqual(__cartTestUtils.parseCartValue('not json'), []);
+      assert.equal(
+        __cartTestUtils.parseCartValue(JSON.stringify(items)).length,
+        __cartTestUtils.MAX_CART_ITEMS,
+      );
+    });
+
+    test('favorites parser filters malformed localStorage values', () => {
+      assert.deepEqual(__favoritesTestUtils.parseFavoritesValue(null), []);
+      assert.deepEqual(__favoritesTestUtils.parseFavoritesValue('not json'), []);
+      assert.deepEqual(
+        __favoritesTestUtils.parseFavoritesValue(JSON.stringify(['p1', '', '  ', 123, 'p2'])),
+        ['p1', 'p2'],
+      );
+    });
+
+  for (const { name, fn } of tests) {
+    await fn();
+    console.log(`[pass] ${name}`);
+  }
+};
+
+await runTests();

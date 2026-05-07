@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { BrowserRouter as Router, useLocation, useNavigationType } from 'react-router-dom';
+import { BrowserRouter as Router, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
 import type { AddToCart } from './types';
 import { AppRoutes } from './AppRoutes';
 import { AppHeader } from './components/layout/AppHeader';
@@ -14,6 +14,7 @@ import { useNavbarTheme } from './hooks/useNavbarTheme';
 import { writeLocalStorageIfChanged } from './utils/localStorage';
 
 const CookieConsent = React.lazy(() => import('./components/CookieConsent'));
+const AdminPanel = React.lazy(() => import('./pages/AdminPanel'));
 const CartSidebar = React.lazy(() => import('./components/cart/CartSidebar').then((module) => ({ default: module.CartSidebar })));
 const FloatingWhatsAppButton = React.lazy(() => import('./components/layout/FloatingWhatsAppButton').then((module) => ({ default: module.FloatingWhatsAppButton })));
 const Footer = React.lazy(() => import('./components/layout/Footer').then((module) => ({ default: module.Footer })));
@@ -87,10 +88,29 @@ const isAdminPath = (pathname: string) => {
   return normalizedPathname === '/admin' || normalizedPathname.startsWith('/admin/');
 };
 
-function AppShell() {
-  const { pathname } = useLocation();
-  const isAdminRoute = isAdminPath(pathname);
-  const disablePublicShellRemoteFetch = isAdminRoute;
+function AdminRouteFallback() {
+  return (
+    <div className="admin-panel min-h-screen bg-stone-50 p-10 text-center font-sans text-sm font-semibold text-stone-500" role="status" aria-live="polite">
+      Yonetici paneli yukleniyor...
+    </div>
+  );
+}
+
+function AdminAppShell() {
+  return (
+    <>
+      <AppScrollRestoration />
+      <React.Suspense fallback={<AdminRouteFallback />}>
+        <Routes>
+          <Route path="/admin/*" element={<AdminPanel />} />
+        </Routes>
+      </React.Suspense>
+    </>
+  );
+}
+
+function PublicAppShell() {
+  const disablePublicShellRemoteFetch = false;
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isPublicDarkTheme, setIsPublicDarkTheme] = useState(readPublicDarkThemePreference);
   const navCategories = useHeaderCategories(disablePublicShellRemoteFetch);
@@ -153,9 +173,9 @@ function AppShell() {
     addToCart(product, quantity);
   }, [addToCart]);
 
-  const shouldRenderPublicPeripheralUi = !isAdminRoute && shouldLoadPeripheralUi;
-  const shouldRenderCookieConsent = !isAdminRoute && shouldLoadCookieConsent;
-  const shouldUsePublicDarkTheme = !isAdminRoute && isPublicDarkTheme;
+  const shouldRenderPublicPeripheralUi = shouldLoadPeripheralUi;
+  const shouldRenderCookieConsent = shouldLoadCookieConsent;
+  const shouldUsePublicDarkTheme = isPublicDarkTheme;
 
   const togglePublicDarkTheme = React.useCallback(() => {
     setIsPublicDarkTheme((currentValue) => {
@@ -216,7 +236,7 @@ function AppShell() {
           favorites={favorites}
           totalItems={totalItems}
           onOpenCart={() => setIsCartOpen(true)}
-          showThemeToggle={!isAdminRoute}
+          showThemeToggle
           isDarkTheme={shouldUsePublicDarkTheme}
           onToggleDarkTheme={togglePublicDarkTheme}
         />
@@ -237,7 +257,7 @@ function AppShell() {
           </React.Suspense>
         )}
 
-        {isAdminRoute ? null : shouldRenderPublicPeripheralUi ? (
+        {shouldRenderPublicPeripheralUi ? (
           <React.Suspense fallback={<FooterPlaceholder />}>
             <Footer />
           </React.Suspense>
@@ -245,7 +265,7 @@ function AppShell() {
           <FooterPlaceholder />
         )}
 
-        {!isAdminRoute && isCartOpen && (
+        {isCartOpen && (
           <React.Suspense fallback={<PanelLoadingFallback side="right" label="Sepet yükleniyor..." />}>
             <CartSidebar
               cart={cart}
@@ -268,6 +288,11 @@ function AppShell() {
       </div>
     </>
   );
+}
+
+function AppShell() {
+  const { pathname } = useLocation();
+  return isAdminPath(pathname) ? <AdminAppShell /> : <PublicAppShell />;
 }
 
 export default function App() {

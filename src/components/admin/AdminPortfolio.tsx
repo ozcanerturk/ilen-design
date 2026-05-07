@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { db } from '../../services/firebaseDb';
-import { collection, getDocs, deleteDoc, doc, setDoc, addDoc, serverTimestamp, writeBatch } from 'firebase/firestore';
+import { collection, getDocs, deleteDoc, doc, setDoc, addDoc, serverTimestamp, writeBatch } from 'firebase/firestore/lite';
 import { Plus, Trash2, Image as ImageIcon, X, ChevronDown, ChevronUp, BriefcaseBusiness, GripVertical, Pencil, Images, PlayCircle } from 'lucide-react';
 import { uploadResponsiveImageToCloudflareR2, uploadToCloudflareR2 } from '../../utils/imageUpload';
 import { BANNER_VARIANTS, type ResponsiveImageVariant } from '../../utils/imageVariants';
@@ -29,10 +29,8 @@ interface AdminPortfolioProps {
   toggleSection: (section: string) => void;
 }
 
-const getAdminPortfolioAspectClass = (index: number) => {
-  const variants = ['aspect-[4/5]', 'aspect-[3/4]', 'aspect-[1/1]', 'aspect-[4/6]', 'aspect-[5/6]'];
-  return variants[index % variants.length];
-};
+const getErrorMessage = (error: unknown) =>
+  error instanceof Error ? error.message : typeof error === 'string' ? error : 'Bilinmeyen hata';
 
 export default function AdminPortfolio({
   openSections,
@@ -72,7 +70,7 @@ export default function AdminPortfolio({
       });
       await batch.commit();
       invalidatePublicPortfolioCache();
-    } catch (err: any) { showAdminToast('Sıralama güncellenemedi: ' + err.message); }
+    } catch (err: unknown) { showAdminToast('Sıralama güncellenemedi: ' + getErrorMessage(err)); }
   };
   const [portfolioImages, setPortfolioImages] = useState<PortfolioImage[]>([]);
   const [editingPortfolioId, setEditingPortfolioId] = useState<string | null>(null);
@@ -171,8 +169,8 @@ export default function AdminPortfolio({
       invalidatePublicPortfolioCache();
       await loadPortfolio();
       showAdminToast("Çalışma başarıyla kaydedildi!");
-    } catch (err: any) {
-      showAdminToast("Kaydedilemedi: " + err.message);
+    } catch (err: unknown) {
+      showAdminToast("Kaydedilemedi: " + getErrorMessage(err));
     } finally {
       setPortfolioUploading(false);
     }
@@ -184,8 +182,8 @@ export default function AdminPortfolio({
         await deleteDoc(doc(db, 'portfolio', id));
         invalidatePublicPortfolioCache();
         loadPortfolio();
-      } catch (err: any) {
-        showAdminToast("Silinemedi: " + err.message);
+      } catch (err: unknown) {
+        showAdminToast("Silinemedi: " + getErrorMessage(err));
       }
     }
   };
@@ -212,9 +210,9 @@ export default function AdminPortfolio({
       });
       if (writeCount > 0) await batch.commit();
       invalidatePublicPortfolioCache();
-    } catch (err: any) {
+    } catch (err: unknown) {
       setPortfolioImages(previousImages);
-      showAdminToast('Sıralama güncellenemedi: ' + err.message);
+      showAdminToast('Sıralama güncellenemedi: ' + getErrorMessage(err));
     }
   };
 

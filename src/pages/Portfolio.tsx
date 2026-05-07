@@ -3,6 +3,7 @@ import { Images, Instagram, X } from 'lucide-react';
 import LiteYouTube from '../components/LiteYouTube';
 import Seo from '../components/Seo';
 import { fetchPublicPortfolioItems, readCachedPublicPortfolioItems, type PublicPortfolioItem } from '../services/publicContentQueries';
+import { useModalAccessibility } from '../hooks/useModalAccessibility';
 import { buildWebPageSchema, canonicalUrl } from '../utils/seo';
 import { runAfterPageSettled } from '../utils/runAfterCriticalPaint';
 import { extractYoutubeId } from '../utils/youtube';
@@ -62,13 +63,6 @@ const getPortfolioAspectClass = (index: number) => {
   const variants = ['aspect-[4/5]', 'aspect-[3/4]', 'aspect-[1/1]', 'aspect-[4/6]', 'aspect-[5/6]'];
   return variants[index % variants.length];
 };
-
-const PORTFOLIO_MODAL_FOCUSABLE_SELECTOR = [
-  'a[href]',
-  'button:not([disabled])',
-  'iframe',
-  '[tabindex]:not([tabindex="-1"])',
-].join(',');
 
 const isEditableKeyboardTarget = (target: EventTarget | null) => {
   if (!(target instanceof HTMLElement)) return false;
@@ -136,10 +130,11 @@ const PortfolioCard = React.memo(function PortfolioCard({
 
   const openImage = React.useCallback(
     (galleryIndex: number) => {
-      setCurrentGalleryIndex(galleryIndex);
+      const maxGalleryIndex = Math.max(0, allImages.length - 1);
+      setCurrentGalleryIndex(Math.min(Math.max(galleryIndex, 0), maxGalleryIndex));
       setSelectedImage(toSelectedPortfolioImage(item));
     },
-    [item, setCurrentGalleryIndex, setSelectedImage],
+    [allImages.length, item, setCurrentGalleryIndex, setSelectedImage],
   );
 
   return (
@@ -260,8 +255,6 @@ const Portfolio = React.memo(function Portfolio() {
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [selectedImage, setSelectedImage] = useState<SelectedPortfolioImage | null>(null);
   const [currentGalleryIndex, setCurrentGalleryIndex] = useState(0);
-  const modalRef = React.useRef<HTMLDivElement | null>(null);
-  const previousFocusedElementRef = React.useRef<HTMLElement | null>(null);
   const seoDescription = 'Müşterilerimizin alanlarına özel olarak ürettiğimiz ahşap saksı, bahçe çiti ve dekorasyon projelerimizden seçilmiş portfolyo örnekleri.';
   const seoCanonicalUrl = React.useMemo(() => canonicalUrl('/calismalarimiz'), []);
   const seoStructuredData = React.useMemo(
@@ -312,6 +305,19 @@ const Portfolio = React.memo(function Portfolio() {
   }, [initialPortfolioImages, loadAttempt]);
 
   const selectedGalleryLength = selectedImage?.gallery?.length || 0;
+  const maxGalleryIndex = selectedGalleryLength;
+  const boundedGalleryIndex = selectedImage
+    ? Math.min(Math.max(currentGalleryIndex, 0), maxGalleryIndex)
+    : 0;
+
+  useEffect(() => {
+    if (!selectedImage) return;
+
+    setCurrentGalleryIndex((prev) => {
+      const nextIndex = Math.min(Math.max(prev, 0), maxGalleryIndex);
+      return nextIndex === prev ? prev : nextIndex;
+    });
+  }, [maxGalleryIndex, selectedImage]);
 
   const closePortfolioModal = React.useCallback(() => {
     setSelectedImage(null);
@@ -327,77 +333,24 @@ const Portfolio = React.memo(function Portfolio() {
     setCurrentGalleryIndex((prev) => (prev === selectedGalleryLength ? 0 : prev + 1));
   }, [selectedGalleryLength]);
 
-  useEffect(() => {
-    if (!selectedImage) return undefined;
+  const handlePortfolioModalKeyDown = React.useCallback((event: KeyboardEvent) => {
+    if (event.key === 'ArrowLeft' && selectedGalleryLength > 0 && !isEditableKeyboardTarget(event.target)) {
+      event.preventDefault();
+      showPreviousPortfolioImage();
+      return;
+    }
 
-    previousFocusedElementRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const previousBodyOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    if (event.key === 'ArrowRight' && selectedGalleryLength > 0 && !isEditableKeyboardTarget(event.target)) {
+      event.preventDefault();
+      showNextPortfolioImage();
+    }
+  }, [selectedGalleryLength, showNextPortfolioImage, showPreviousPortfolioImage]);
 
-    const focusFrameId = window.requestAnimationFrame(() => {
-      modalRef.current?.focus();
-    });
-
-    const handleModalKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        closePortfolioModal();
-        return;
-      }
-
-      if (event.key === 'ArrowLeft' && selectedGalleryLength > 0 && !isEditableKeyboardTarget(event.target)) {
-        event.preventDefault();
-        showPreviousPortfolioImage();
-        return;
-      }
-
-      if (event.key === 'ArrowRight' && selectedGalleryLength > 0 && !isEditableKeyboardTarget(event.target)) {
-        event.preventDefault();
-        showNextPortfolioImage();
-        return;
-      }
-
-      if (event.key !== 'Tab') return;
-      const modalElement = modalRef.current;
-      if (!modalElement) return;
-
-      const focusableElements = Array.from(
-        modalElement.querySelectorAll<HTMLElement>(PORTFOLIO_MODAL_FOCUSABLE_SELECTOR)
-      ).filter((element) => !element.hasAttribute('disabled') && element.getAttribute('aria-hidden') !== 'true');
-
-      if (focusableElements.length === 0) {
-        event.preventDefault();
-        modalElement.focus();
-        return;
-      }
-
-      const firstElement = focusableElements[0];
-      const lastElement = focusableElements[focusableElements.length - 1];
-      const activeElement = document.activeElement;
-
-      if (event.shiftKey && activeElement === firstElement) {
-        event.preventDefault();
-        lastElement.focus();
-      } else if (!event.shiftKey && activeElement === lastElement) {
-        event.preventDefault();
-        firstElement.focus();
-      }
-    };
-
-    window.addEventListener('keydown', handleModalKeyDown);
-    return () => {
-      window.cancelAnimationFrame(focusFrameId);
-      window.removeEventListener('keydown', handleModalKeyDown);
-      document.body.style.overflow = previousBodyOverflow;
-      previousFocusedElementRef.current?.focus();
-    };
-  }, [
-    closePortfolioModal,
-    selectedGalleryLength,
-    selectedImage,
-    showNextPortfolioImage,
-    showPreviousPortfolioImage,
-  ]);
+  const modalRef = useModalAccessibility<HTMLDivElement>({
+    enabled: !!selectedImage,
+    onClose: closePortfolioModal,
+    onKeyDown: handlePortfolioModalKeyDown,
+  });
 
   return (
     <div className="min-h-screen bg-[#141414] pt-[calc(var(--app-header-height,6rem)+1rem)] text-stone-100 transition-colors duration-300">
@@ -492,8 +445,8 @@ const Portfolio = React.memo(function Portfolio() {
                   <div className="relative flex h-full w-full items-center justify-center">
                     <img 
                       {...getPortfolioImageAttrs(
-                        currentGalleryIndex === 0 ? selectedImage.imageUrl : selectedImage.gallery[currentGalleryIndex - 1],
-                        currentGalleryIndex === 0 ? selectedImage.imageVariants : undefined,
+                        boundedGalleryIndex === 0 ? selectedImage.imageUrl : selectedImage.gallery[boundedGalleryIndex - 1],
+                        boundedGalleryIndex === 0 ? selectedImage.imageVariants : undefined,
                         '(max-width: 767px) 100vw, (max-width: 1279px) 70vw, 900px'
                       )}
                       className="h-full max-h-full max-w-full object-contain transition-opacity duration-300" 
@@ -528,7 +481,7 @@ const Portfolio = React.memo(function Portfolio() {
                     <button 
                       onClick={(e) => { e.stopPropagation(); setCurrentGalleryIndex(0); }}
                       aria-label="Ana görseli göster"
-                      className={`relative w-12 h-12 shrink-0 rounded overflow-hidden border-2 transition-colors ${currentGalleryIndex === 0 ? 'border-[#D4AF37]' : 'border-transparent opacity-50 hover:opacity-100'}`}
+                      className={`relative w-12 h-12 shrink-0 rounded overflow-hidden border-2 transition-colors ${boundedGalleryIndex === 0 ? 'border-[#D4AF37]' : 'border-transparent opacity-50 hover:opacity-100'}`}
                     >
                       <img
                         {...getPortfolioImageAttrs(selectedImage.imageUrl, selectedImage.imageVariants, '48px')}
@@ -542,7 +495,7 @@ const Portfolio = React.memo(function Portfolio() {
                         key={idx}
                         onClick={(e) => { e.stopPropagation(); setCurrentGalleryIndex(idx + 1); }}
                         aria-label={`${idx + 2}. görseli göster`}
-                        className={`relative w-12 h-12 shrink-0 rounded overflow-hidden border-2 transition-colors ${currentGalleryIndex === idx + 1 ? 'border-[#D4AF37]' : 'border-transparent opacity-50 hover:opacity-100'}`}
+                        className={`relative w-12 h-12 shrink-0 rounded overflow-hidden border-2 transition-colors ${boundedGalleryIndex === idx + 1 ? 'border-[#D4AF37]' : 'border-transparent opacity-50 hover:opacity-100'}`}
                       >
                         <img src={gUrl} className="w-full h-full object-cover" alt={`thumb-${idx+1}`} />
                       </button>

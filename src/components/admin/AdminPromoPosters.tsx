@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { addDoc, collection, deleteDoc, doc, getDocs, serverTimestamp, setDoc, writeBatch } from 'firebase/firestore';
+import { addDoc, collection, deleteDoc, doc, getDocs, serverTimestamp, setDoc, writeBatch } from 'firebase/firestore/lite';
 import { ChevronDown, ChevronUp, Pencil, Plus, Save, Trash2, X } from 'lucide-react';
 import { db } from '../../services/firebaseDb';
 import { writeHomepagePromoPosterSnapshot } from '../../services/homepageSnapshotAdmin';
@@ -49,6 +49,9 @@ const defaultPosterForm = {
 
 const sortPostersByOrder = (items: PromoPoster[]) =>
   [...items].sort((a, b) => (typeof a.order === 'number' ? a.order : 9999) - (typeof b.order === 'number' ? b.order : 9999));
+
+const getErrorMessage = (error: unknown) =>
+  error instanceof Error ? error.message : typeof error === 'string' ? error : 'Bilinmeyen hata';
 
 const Field = ({
   label,
@@ -430,8 +433,8 @@ export default function AdminPromoPosters({ openSections, toggleSection }: Admin
       resetForm();
       const latest = await loadPosters();
       await syncSnapshot(latest);
-    } catch (err: any) {
-      showAdminToast('Poster kaydedilemedi: ' + err.message);
+    } catch (err: unknown) {
+      showAdminToast('Poster kaydedilemedi: ' + getErrorMessage(err));
     } finally {
       setIsSaving(false);
     }
@@ -444,8 +447,8 @@ export default function AdminPromoPosters({ openSections, toggleSection }: Admin
       const latest = posters.filter((poster) => poster.id !== posterId);
       setPosters(latest);
       await syncSnapshot(latest);
-    } catch (err: any) {
-      showAdminToast('Poster silinemedi: ' + err.message);
+    } catch (err: unknown) {
+      showAdminToast('Poster silinemedi: ' + getErrorMessage(err));
     }
   };
 
@@ -465,9 +468,9 @@ export default function AdminPromoPosters({ openSections, toggleSection }: Admin
       });
       await batch.commit();
       await syncSnapshot(updated);
-    } catch (err: any) {
+    } catch (err: unknown) {
       setPosters(previous);
-      showAdminToast('Siralama guncellenemedi: ' + err.message);
+      showAdminToast('Siralama guncellenemedi: ' + getErrorMessage(err));
     }
   };
 

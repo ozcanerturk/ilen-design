@@ -4,6 +4,7 @@ import { removeLocalStorageIfPresent, writeJsonLocalStorageIfChanged, writeLocal
 import { runAfterPageSettled } from '../utils/runAfterCriticalPaint';
 
 const BANNER_COLD_FETCH_DELAY_MS = 2400;
+const MARQUEE_LOOP_GROUP_COUNT = 2;
 
 const readCachedBannerMessages = (): TopBannerMessage[] => {
   try {
@@ -136,25 +137,29 @@ export const useAnnouncementBanners = (disableRemoteFetch = false) => {
         import('../services/firebaseDbLite'),
         import('../services/firebaseAppCheck'),
       ])
-        .then(([{ collection, getDocs, limit, orderBy, query }, { dbLite }, { ensureAppCheck }]) =>
-          ensureAppCheck().then(() => getDocs(query(collection(dbLite, 'banners'), orderBy('order', 'asc'), limit(8))))
+        .then(([{ collection, doc: firestoreDoc, getDocs, getDoc, limit, orderBy, query }, { dbLite }, { ensureAppCheck }]) =>
+          ensureAppCheck().then(() => Promise.all([
+            getDocs(query(collection(dbLite, 'banners'), orderBy('order', 'asc'), limit(8))),
+            getDoc(firestoreDoc(dbLite, 'settings', 'announcement')),
+          ]))
         )
-        .then((snapshot) => {
+        .then(([snapshot, settingsSnapshot]) => {
           if (!isMounted) return;
           if (snapshot.empty) {
             applyBannerMessages([]);
             return;
           }
 
+          const settingsData = settingsSnapshot.exists() ? settingsSnapshot.data() : {};
           const items = snapshot.docs
             .map((d) => ({
               text: d.data().text as string,
               position: (d.data().position as 'left' | 'center' | 'right') || 'center',
-              animationMode: normalizeAnnouncementMode(d.data().animationMode),
-              animationSpeed: normalizeAnnouncementSpeed(d.data().animationSpeed as number | undefined),
-              backgroundColor: normalizeAnnouncementColor(d.data().backgroundColor, '#0a261d'),
-              textColor: normalizeAnnouncementColor(d.data().textColor, '#D4AF37'),
-              fontSize: normalizeAnnouncementFontSize(d.data().fontSize),
+              animationMode: normalizeAnnouncementMode(settingsData.animationMode ?? d.data().animationMode),
+              animationSpeed: normalizeAnnouncementSpeed((settingsData.animationSpeed as number | undefined) ?? (d.data().animationSpeed as number | undefined)),
+              backgroundColor: normalizeAnnouncementColor(settingsData.backgroundColor ?? d.data().backgroundColor, '#0a261d'),
+              textColor: normalizeAnnouncementColor(settingsData.textColor ?? d.data().textColor, '#D4AF37'),
+              fontSize: normalizeAnnouncementFontSize(settingsData.fontSize ?? d.data().fontSize),
               countdownEndsAt: typeof d.data().countdownEndsAt === 'string' ? d.data().countdownEndsAt as string : undefined,
               isSticky: !!d.data().isSticky,
               order: d.data().order as number ?? 0,
@@ -233,10 +238,10 @@ export const useAnnouncementBanners = (disableRemoteFetch = false) => {
   }, [bannerMessages.length]);
   const marqueeLoopItems = React.useMemo(() => {
     if (bannerMessages.length === 0) return [];
-    return Array.from({ length: 16 }, (_, repeat) => ({
+    return Array.from({ length: MARQUEE_LOOP_GROUP_COUNT }, (_, repeat) => ({
       repeat,
       items: bannerMessages,
-      isDuplicateHalf: repeat >= 8,
+      isDuplicateHalf: repeat > 0,
     }));
   }, [bannerMessages]);
   const sliderDurationMs = Math.max(1800, 9000 - activeBannerAnimationSpeed * 650);

@@ -2,21 +2,22 @@ import React, { useEffect, useState } from 'react';
 import '../admin.css';
 import { FirebaseProvider, useAuth } from '../components/FirebaseProvider';
 import { signInWithPopup, GoogleAuthProvider, signOut } from 'firebase/auth';
-import { collection, getDocs, limit, query, where } from 'firebase/firestore';
+import { collection, getDocs, limit, orderBy, query, where } from 'firebase/firestore/lite';
 import { auth } from '../services/firebaseAuth';
 import { db } from '../services/firebaseDb';
 import { CheckCircle, ChevronDown, LogOut, RefreshCw, UploadCloud } from 'lucide-react';
 import type { Product } from '../types';
 import type { HeroBanner } from '../components/admin/AdminHeroBanners';
 import {
-  writeHomepageFaqSnapshot,
-  writeHomepageHeroSnapshot,
-  writeHomepageProductSnapshot,
-  writeHomepagePromoPosterSnapshot,
-  writeHomepageStorySnapshot,
-  writeHomepageTestimonialSnapshot,
+  buildHomepageFaqSnapshot,
+  buildHomepageHeroSnapshot,
+  buildHomepageProductSnapshot,
+  buildHomepagePromoPosterSnapshot,
+  buildHomepageStorySnapshot,
+  buildHomepageTestimonialSnapshot,
+  writeHomepageSnapshotPatch,
 } from '../services/homepageSnapshotAdmin';
-import type { HomepageFaq, HomepageStory, HomepageTestimonial, PromoPoster } from '../services/homepageSnapshot';
+import type { HomepageFaq, HomepageSnapshot, HomepageStory, HomepageTestimonial, PromoPoster } from '../services/homepageSnapshot';
 import { requestSeoDeploy } from '../services/seoDeploy';
 import Seo from '../components/Seo';
 import { AdminToastViewport } from '../components/ui/AdminToast';
@@ -49,16 +50,29 @@ const getSettledErrorMessage = (reason: unknown) =>
   reason instanceof Error ? reason.message : 'Bilinmeyen hata';
 
 const HOMEPAGE_SNAPSHOT_PRODUCT_READ_LIMIT = 80;
+const HOMEPAGE_SNAPSHOT_HERO_READ_LIMIT = 8;
+const HOMEPAGE_SNAPSHOT_STORY_READ_LIMIT = 12;
+const HOMEPAGE_SNAPSHOT_POSTER_READ_LIMIT = 6;
+const HOMEPAGE_SNAPSHOT_PUBLIC_CONTENT_READ_LIMIT = 20;
 
 const readHomepageSnapshotProducts = async () => {
   const snapshot = await getDocs(query(
     collection(db, 'products'),
     where('isActive', '==', true),
+    orderBy('order', 'asc'),
+    orderBy('__name__', 'asc'),
     limit(HOMEPAGE_SNAPSHOT_PRODUCT_READ_LIMIT)
   ));
 
   return snapshot.docs.map((docSnap) => ({ id: docSnap.id, ...docSnap.data() } as Product));
 };
+
+const readOrderedSnapshotCollection = (collectionName: string, readLimit: number) => getDocs(query(
+  collection(db, collectionName),
+  orderBy('order', 'asc'),
+  orderBy('__name__', 'asc'),
+  limit(readLimit)
+));
 
 const AdminSettings = React.lazy(() => import('../components/admin/AdminSettings'));
 const AdminProductBadges = React.lazy(() => import('../components/admin/AdminProductBadges'));
@@ -187,7 +201,6 @@ function AdminPanelContent() {
   const [seoDeployMessage, setSeoDeployMessage] = useState('');
 
   const [errorMsg, setErrorMsg] = useState("");
-  const unauthorizedSignOutRef = React.useRef<string | null>(null);
 
   const [openSections, setOpenSections] = useState<Record<string, boolean>>({});
   const [loadedSections, setLoadedSections] = useState<Record<string, boolean>>({});
@@ -210,12 +223,6 @@ function AdminPanelContent() {
   useEffect(() => {
     if (user && !isAdmin && !loading) {
       setErrorMsg("Bu hesaba admin paneli erişim yetkisi verilmemiş.");
-      if (unauthorizedSignOutRef.current === user.uid) return;
-
-      unauthorizedSignOutRef.current = user.uid;
-      void signOut(auth).catch((err) => {
-        setErrorMsg(`Yetkisiz oturum kapatılamadı: ${getSettledErrorMessage(err)}`);
-      });
     }
   }, [user, isAdmin, loading]);
 
@@ -247,28 +254,31 @@ function AdminPanelContent() {
 
     try {
       const [heroResult, productsResult, storiesResult, posterResult, faqResult, testimonialResult] = await Promise.allSettled([
-        getDocs(collection(db, 'heroBanners')),
+        readOrderedSnapshotCollection('heroBanners', HOMEPAGE_SNAPSHOT_HERO_READ_LIMIT),
         readHomepageSnapshotProducts(),
-        getDocs(collection(db, 'stories')),
-        getDocs(collection(db, 'promoPosters')),
-        getDocs(collection(db, 'faqs')),
-        getDocs(collection(db, 'testimonials')),
+        readOrderedSnapshotCollection('stories', HOMEPAGE_SNAPSHOT_STORY_READ_LIMIT),
+        readOrderedSnapshotCollection('promoPosters', HOMEPAGE_SNAPSHOT_POSTER_READ_LIMIT),
+        readOrderedSnapshotCollection('faqs', HOMEPAGE_SNAPSHOT_PUBLIC_CONTENT_READ_LIMIT),
+        readOrderedSnapshotCollection('testimonials', HOMEPAGE_SNAPSHOT_PUBLIC_CONTENT_READ_LIMIT),
       ]);
 
       const readErrors: string[] = [];
-      const writeTasks: Array<Promise<string>> = [];
+      const updatedSections: string[] = [];
+      const snapshotPatch: Partial<HomepageSnapshot> = {};
 
       if (heroResult.status === 'fulfilled') {
         const heroBanners = heroResult.value.docs
           .map((docSnap) => ({ id: docSnap.id, ...docSnap.data() } as HeroBanner))
           .sort((a, b) => (a.order || 0) - (b.order || 0));
-        writeTasks.push(writeHomepageHeroSnapshot(heroBanners).then(() => 'Hero'));
+        Object.assign(snapshotPatch, buildHomepageHeroSnapshot(heroBanners));
+        updatedSections.push('Hero');
       } else {
         readErrors.push(`Hero: ${getSettledErrorMessage(heroResult.reason)}`);
       }
 
       if (productsResult.status === 'fulfilled') {
-        writeTasks.push(writeHomepageProductSnapshot(productsResult.value).then(() => 'Ürünler'));
+        Object.assign(snapshotPatch, buildHomepageProductSnapshot(productsResult.value));
+        updatedSections.push('Ürünler');
       } else {
         readErrors.push(`Ürünler: ${getSettledErrorMessage(productsResult.reason)}`);
       }
@@ -277,7 +287,8 @@ function AdminPanelContent() {
         const stories = storiesResult.value.docs
           .map((docSnap) => ({ id: docSnap.id, ...docSnap.data() } as HomepageStory))
           .sort((a, b) => (a.order || 0) - (b.order || 0));
-        writeTasks.push(writeHomepageStorySnapshot(stories).then(() => 'Hikayeler'));
+        Object.assign(snapshotPatch, buildHomepageStorySnapshot(stories));
+        updatedSections.push('Hikayeler');
       } else {
         readErrors.push(`Hikayeler: ${getSettledErrorMessage(storiesResult.reason)}`);
       }
@@ -286,7 +297,8 @@ function AdminPanelContent() {
         const promoPosters = posterResult.value.docs
           .map((docSnap) => ({ id: docSnap.id, ...docSnap.data() } as PromoPoster))
           .sort((a, b) => (a.order || 0) - (b.order || 0));
-        writeTasks.push(writeHomepagePromoPosterSnapshot(promoPosters).then(() => 'Posterler'));
+        Object.assign(snapshotPatch, buildHomepagePromoPosterSnapshot(promoPosters));
+        updatedSections.push('Posterler');
       } else {
         readErrors.push(`Posterler: ${getSettledErrorMessage(posterResult.reason)}`);
       }
@@ -295,7 +307,8 @@ function AdminPanelContent() {
         const faqs = faqResult.value.docs
           .map((docSnap) => ({ id: docSnap.id, ...docSnap.data() } as HomepageFaq))
           .sort((a, b) => (a.order || 0) - (b.order || 0));
-        writeTasks.push(writeHomepageFaqSnapshot(faqs).then(() => 'SSS'));
+        Object.assign(snapshotPatch, buildHomepageFaqSnapshot(faqs));
+        updatedSections.push('SSS');
       } else {
         readErrors.push(`SSS: ${getSettledErrorMessage(faqResult.reason)}`);
       }
@@ -304,29 +317,20 @@ function AdminPanelContent() {
         const testimonials = testimonialResult.value.docs
           .map((docSnap) => ({ id: docSnap.id, ...docSnap.data() } as HomepageTestimonial))
           .sort((a, b) => (a.order || 0) - (b.order || 0));
-        writeTasks.push(writeHomepageTestimonialSnapshot(testimonials).then(() => 'Yorumlar'));
+        Object.assign(snapshotPatch, buildHomepageTestimonialSnapshot(testimonials));
+        updatedSections.push('Yorumlar');
       } else {
         readErrors.push(`Yorumlar: ${getSettledErrorMessage(testimonialResult.reason)}`);
       }
 
-      if (writeTasks.length === 0) {
+      if (updatedSections.length === 0) {
         throw new Error(readErrors.join(' | ') || 'Hiçbir koleksiyon okunamadı.');
       }
 
-      const writeResults = await Promise.allSettled(writeTasks);
-      const updatedSections = writeResults
-        .filter((result): result is PromiseFulfilledResult<string> => result.status === 'fulfilled')
-        .map((result) => result.value);
-      const writeErrors = writeResults
-        .filter((result): result is PromiseRejectedResult => result.status === 'rejected')
-        .map((result) => getSettledErrorMessage(result.reason));
+      await writeHomepageSnapshotPatch(snapshotPatch, { removeAllProducts: true });
 
-      if (updatedSections.length === 0) {
-        throw new Error(writeErrors.join(' | ') || 'Snapshot yazılamadı.');
-      }
-
-      if (readErrors.length > 0 || writeErrors.length > 0) {
-        const failedSections = [...readErrors, ...writeErrors].join(' | ');
+      if (readErrors.length > 0) {
+        const failedSections = readErrors.join(' | ');
         setSnapshotMessage(`Snapshot kısmen yenilendi: ${updatedSections.join(', ')}. Güncellenemeyen: ${failedSections}`);
       } else {
         setSnapshotMessage('Ana sayfa snapshot yenilendi.');
@@ -339,6 +343,12 @@ function AdminPanelContent() {
   };
 
   const publishSeoDeploy = async () => {
+    const shouldForceDeploy = window.confirm(
+      'SEO yayını Cloudflare Pages build tetikler. Son 60 saniyede bir istek gönderildiyse backend reddeder. Devam edilsin mi?'
+    );
+
+    if (!shouldForceDeploy) return;
+
     setIsPublishingSeo(true);
     setSeoDeployMessage('');
 
@@ -367,7 +377,7 @@ function AdminPanelContent() {
 
   if (!user) {
     return (
-      <div className="admin-panel min-h-screen pt-[calc(var(--app-header-height,7rem)+2rem)] pb-12 flex items-center justify-center bg-stone-50 font-sans">
+      <div className="admin-panel flex min-h-screen items-center justify-center bg-stone-50 px-4 py-12 font-sans">
         <div className="bg-white p-8 rounded-xl shadow-lg max-w-sm w-full text-center">
           <h2 className="text-2xl font-serif text-stone-900 mb-6">Yönetici Paneli</h2>
           {errorMsg && <p className="text-red-600 text-sm mb-4">{errorMsg}</p>}
@@ -381,7 +391,7 @@ function AdminPanelContent() {
 
   if (!isAdmin) {
     return (
-      <div className="admin-panel min-h-screen pt-[calc(var(--app-header-height,7rem)+2rem)] pb-12 flex items-center justify-center bg-stone-50 font-sans">
+      <div className="admin-panel flex min-h-screen items-center justify-center bg-stone-50 px-4 py-12 font-sans">
         <div className="bg-white p-8 rounded-xl shadow-lg max-w-sm w-full text-center border border-red-200">
           <div className="w-14 h-14 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
             <span className="text-red-600 text-2xl">✕</span>
@@ -404,7 +414,7 @@ function AdminPanelContent() {
   }
 
   return (
-    <div className="admin-panel min-h-screen pt-[calc(var(--app-header-height,7rem)+2rem)] pb-12 px-4 sm:px-6 lg:px-8 xl:px-0 max-w-7xl mx-auto font-sans">
+    <div className="admin-panel mx-auto min-h-screen max-w-7xl px-4 py-10 font-sans sm:px-6 lg:px-8 xl:px-0">
       <div className="flex justify-between items-center mb-8 flex-wrap gap-4">
         <h1 className="text-3xl font-serif text-stone-900">Yönetim Paneli</h1>
         <div className="flex items-center gap-4">

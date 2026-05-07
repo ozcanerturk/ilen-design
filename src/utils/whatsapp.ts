@@ -1,11 +1,16 @@
-const WHATSAPP_NUMBER = import.meta.env.VITE_WHATSAPP_NUMBER;
+const WHATSAPP_NUMBER = import.meta.env?.VITE_WHATSAPP_NUMBER;
+const WHATSAPP_MAX_HREF_LENGTH = 2000;
 const whatsappConfigWarningKeys = new Set<string>();
 
 const warnWhatsAppConfigOnce = (reason: string) => {
-  if (!import.meta.env.DEV || whatsappConfigWarningKeys.has(reason)) return;
+  if (import.meta.env?.DEV !== true || whatsappConfigWarningKeys.has(reason)) return;
 
   whatsappConfigWarningKeys.add(reason);
   console.warn(`[WhatsApp] ${reason}`);
+};
+
+export const __whatsappTestUtils = {
+  WHATSAPP_MAX_HREF_LENGTH,
 };
 
 const getConfiguredWhatsAppNumber = () => {
@@ -27,7 +32,31 @@ export const getWhatsAppHref = (message: string) => {
   const phoneNumber = getConfiguredWhatsAppNumber();
   if (!phoneNumber) return null;
 
-  return `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
+  const href = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
+  if (href.length > WHATSAPP_MAX_HREF_LENGTH) {
+    warnWhatsAppConfigOnce(`WhatsApp message URL exceeds ${WHATSAPP_MAX_HREF_LENGTH} characters.`);
+    return null;
+  }
+
+  return href;
+};
+
+export const trimWhatsAppMessageToHrefLimit = (message: string) => {
+  const phoneNumber = getConfiguredWhatsAppNumber();
+  if (!phoneNumber) return message;
+
+  const baseLength = `https://wa.me/${phoneNumber}?text=`.length;
+  const maxEncodedMessageLength = WHATSAPP_MAX_HREF_LENGTH - baseLength;
+  if (encodeURIComponent(message).length <= maxEncodedMessageLength) return message;
+
+  let nextMessage = '';
+  for (const char of message) {
+    const candidate = nextMessage + char;
+    if (encodeURIComponent(candidate).length > maxEncodedMessageLength) break;
+    nextMessage = candidate;
+  }
+
+  return nextMessage;
 };
 
 export const openWhatsAppMessage = (message: string) => {

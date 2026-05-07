@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 
-import { getWhatsAppHref, showWhatsAppUnavailableMessage } from '../../utils/whatsapp';
+import { getWhatsAppHref, showWhatsAppUnavailableMessage, trimWhatsAppMessageToHrefLimit } from '../../utils/whatsapp';
 
 const WHATSAPP_QUICK_OPTIONS = [
   {
@@ -103,7 +103,7 @@ export function FloatingWhatsAppButton() {
               <textarea
                 id={customMessageId}
                 value={customMessage}
-                onChange={(event) => setCustomMessage(event.target.value)}
+                onChange={(event) => setCustomMessage(trimWhatsAppMessageToHrefLimit(event.target.value))}
                 rows={3}
                 maxLength={500}
                 placeholder="Merhaba, bilgi almak istediğim bir konu var..."

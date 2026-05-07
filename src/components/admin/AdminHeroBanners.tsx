@@ -1,6 +1,6 @@
 ﻿import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { db } from '../../services/firebaseDb';
-import { collection, getDoc, getDocs, deleteDoc, doc, setDoc, serverTimestamp, writeBatch } from 'firebase/firestore';
+import { collection, getDoc, getDocs, deleteDoc, doc, setDoc, serverTimestamp, writeBatch } from 'firebase/firestore/lite';
 import { Plus, Image as ImageIcon, X, CheckCircle, ChevronDown, ChevronUp, Eye } from 'lucide-react';
 import { uploadResponsiveImageToCloudflareR2, uploadToCloudflareR2 } from '../../utils/imageUpload';
 import { BANNER_VARIANTS, type ResponsiveImageVariant } from '../../utils/imageVariants';
@@ -45,6 +45,7 @@ type HeroBannerButtonPosition = 'after-subtitle' | 'after-title' | 'bottom-fixed
 type HeroBannerDesignTemplate = 'split-showcase' | 'luxury-card' | 'product-spotlight';
 type HeroBannerSplitMediaSide = 'right' | 'left';
 type HeroBannerSplitMediaWidth = '45' | '50' | '55' | '60';
+type HeroBannerEditTab = typeof BANNER_EDIT_TABS[number]['key'];
 
 interface HeroBannerContentFields {
   id: string;
@@ -304,6 +305,7 @@ const defaultFormData = {
 };
 
 export type HeroBannerFormData = typeof defaultFormData;
+type HeroBannerFieldValue = HeroBannerFormData[keyof HeroBannerFormData] | File | File[] | null;
 
 const defaultLuxuryHeroFormData = {
   ...defaultFormData,
@@ -385,7 +387,16 @@ const V_POS_MAP: Record<string, string> = { 'top': '0%', 'top-mid': '25%', 'cent
 const H_POS_MAP: Record<string, string> = { 'left': '0%', 'left-mid': '25%', 'center': '50%', 'right-mid': '75%', 'right': '100%' };
 const V_TRANS: Record<string, string> = { 'top': '0%', 'top-mid': '-25%', 'center': '-50%', 'bottom-mid': '-75%', 'bottom': '-100%' };
 const H_TRANS: Record<string, string> = { 'left': '0%', 'left-mid': '-25%', 'center': '-50%', 'right-mid': '-75%', 'right': '-100%' };
-const TEXT_ALIGN: Record<string, any> = { 'left': 'left', 'left-mid': 'left', 'center': 'center', 'right-mid': 'right', 'right': 'right' };
+const TEXT_ALIGN: Record<string, React.CSSProperties['textAlign']> = { 'left': 'left', 'left-mid': 'left', 'center': 'center', 'right-mid': 'right', 'right': 'right' };
+const HERO_BUTTON_STYLE_OPTIONS: Array<{ value: HeroBannerButtonStyle; label: string }> = [
+  { value: 'filled', label: 'Dolu' },
+  { value: 'outline', label: 'Çerçeveli' },
+  { value: 'ghost', label: 'Şeffaf' },
+];
+
+const getErrorMessage = (error: unknown) =>
+  error instanceof Error ? error.message : typeof error === 'string' ? error : 'Bilinmeyen hata';
+
 const isPermissionError = (err: unknown) => {
   const message = String((err as { message?: unknown })?.message || err || '').toLowerCase();
   return message.includes('insufficient permissions') || message.includes('permission-denied');
@@ -407,7 +418,7 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
   const [bannerMediaType, setBannerMediaType] = useState<'image' | 'video' | 'text'>('image');
   const [bannerUploading, setBannerUploading] = useState(false);
   const [deletingBannerId, setDeletingBannerId] = useState<string | null>(null);
-  const [bannerEditTab, setBannerEditTab] = useState<'media' | 'content' | 'design' | 'typography' | 'layout' | 'button' | 'advanced'>('media');
+  const [bannerEditTab, setBannerEditTab] = useState<HeroBannerEditTab>('media');
   const [previewMode, setPreviewMode] = useState(false);
   const [selectedElement, setSelectedElement] = useState<'badge' | 'title' | 'subtitle' | 'button' | null>('title');
   const bannerImagePreviewUrl = useObjectUrl(bannerImageFile);
@@ -426,7 +437,7 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
     setBannerFormData(prev => ({ ...prev, ...patch }));
   }, []);
 
-  const handleChange = useCallback((name: string, value: any) => {
+  const handleChange = useCallback((name: string, value: HeroBannerFieldValue) => {
     setBannerFormData(prev => ({ ...prev, [name]: value }));
   }, []);
 
@@ -612,9 +623,9 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
     setHeroBanners(updated);
     try {
       await saveHeroBannerOrder(updated);
-    } catch (err: any) {
+    } catch (err: unknown) {
       setHeroBanners(heroBanners);
-      showAdminToast('Sıralama güncellenemedi: ' + err.message);
+      showAdminToast('Sıralama güncellenemedi: ' + getErrorMessage(err));
     }
   }, [draggedHeroIdx, heroBanners, saveHeroBannerOrder, visibleAdminHeroBanners]);
 
@@ -654,9 +665,9 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
       const updated = [...untouchedList, ...updatedDeviceList].sort((a, b) => (a.order || 0) - (b.order || 0));
       setHeroBanners(updated);
       await saveHeroBannerOrder(updated);
-    } catch (err: any) {
+    } catch (err: unknown) {
       setHeroBanners(heroBanners);
-      showAdminToast('Sıralama güncellenemedi: ' + err.message);
+      showAdminToast('Sıralama güncellenemedi: ' + getErrorMessage(err));
     }
   }, [heroBanners, saveHeroBannerOrder, visibleAdminHeroBanners]);
 
@@ -666,9 +677,9 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
     setHeroLayout(nextLayout);
     try {
       await safeWriteHomepageHeroSnapshot(heroBanners, nextLayout, heroSliderSettings);
-    } catch (err: any) {
+    } catch (err: unknown) {
       setHeroLayout(previousLayout);
-      showAdminToast('Hero görünümü kaydedilemedi: ' + err.message);
+      showAdminToast('Hero görünümü kaydedilemedi: ' + getErrorMessage(err));
     }
   }, [heroBanners, heroLayout, heroSliderSettings, safeWriteHomepageHeroSnapshot]);
 
@@ -681,9 +692,9 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
     setHeroSliderSettings(nextSettings);
     try {
       await safeWriteHomepageHeroSnapshot(heroBanners, heroLayout, nextSettings);
-    } catch (err: any) {
+    } catch (err: unknown) {
       setHeroSliderSettings(previousSettings);
-      showAdminToast('Slider ayarları kaydedilemedi: ' + err.message);
+      showAdminToast('Slider ayarları kaydedilemedi: ' + getErrorMessage(err));
     }
   }, [heroBanners, heroLayout, heroSliderSettings, safeWriteHomepageHeroSnapshot]);
 
@@ -703,8 +714,8 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
       setHeroBanners(nextHeroBanners);
       await safeWriteHomepageHeroSnapshot(nextHeroBanners, heroLayout, heroSliderSettings);
       setDeletingBannerId(null);
-    } catch (e: any) {
-      showAdminToast('Hata: ' + e.message);
+    } catch (e: unknown) {
+      showAdminToast('Hata: ' + getErrorMessage(e));
     }
   }, [deletingBannerId, heroBanners, heroLayout, heroSliderSettings, safeWriteHomepageHeroSnapshot]);
 
@@ -845,8 +856,8 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
       closeBannerForm();
       const latestHeroBanners = await loadHeroBanners();
       await safeWriteHomepageHeroSnapshot(latestHeroBanners, heroLayout, heroSliderSettings);
-    } catch (err: any) {
-      showAdminToast('Kaydedilemedi: ' + err.message);
+    } catch (err: unknown) {
+      showAdminToast('Kaydedilemedi: ' + getErrorMessage(err));
     } finally {
       setBannerUploading(false);
     }
@@ -859,7 +870,7 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
     fontWeight: bannerFormData.fontWeight || '700',
     letterSpacing: bannerFormData.letterSpacing ? `${bannerFormData.letterSpacing}px` : undefined,
     lineHeight: bannerFormData.lineHeight || '1.2',
-    textTransform: bannerFormData.titleTransform !== 'none' ? bannerFormData.titleTransform as any : undefined,
+    textTransform: bannerFormData.titleTransform !== 'none' ? bannerFormData.titleTransform : undefined,
     textShadow: bannerFormData.textShadow
       ? `${bannerFormData.textShadowOffsetX || 2}px ${bannerFormData.textShadowOffsetY || 2}px ${bannerFormData.textShadowBlur || 8}px ${bannerFormData.textShadowColor || '#000'}`
       : undefined,
@@ -872,7 +883,7 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
     fontSize: bannerFormData.subtitleSize ? `${bannerFormData.subtitleSize}px` : '20px',
     fontWeight: bannerFormData.subtitleFontWeight || '400',
     letterSpacing: bannerFormData.subtitleLetterSpacing ? `${bannerFormData.subtitleLetterSpacing}px` : undefined,
-    textTransform: bannerFormData.subtitleTransform !== 'none' ? bannerFormData.subtitleTransform as any : undefined,
+    textTransform: bannerFormData.subtitleTransform !== 'none' ? bannerFormData.subtitleTransform : undefined,
   }), [bannerFormData]);
 
   const previewBadgeStyle = useMemo((): React.CSSProperties => ({
@@ -1079,7 +1090,7 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
                   <p className="text-[10px] font-bold uppercase tracking-wider text-stone-400 mb-2">Banner Tipi</p>
                   <div className="grid grid-cols-3 gap-2">
                     {MEDIA_TYPE_OPTIONS.map(opt => (
-                      <button key={opt.value} type="button" onClick={() => setBannerMediaType(opt.value as any)}
+                      <button key={opt.value} type="button" onClick={() => setBannerMediaType(opt.value)}
                         className={`py-2.5 px-3 text-sm font-bold rounded-xl border-2 transition-all text-left ${bannerMediaType === opt.value ? 'border-[#0a261d] bg-[#0a261d] text-white' : 'border-stone-200 text-stone-600 hover:border-stone-300 bg-stone-50'}`}>
                         <span className="block">{opt.label}</span>
                         <span className={`text-[10px] font-normal mt-0.5 block ${bannerMediaType === opt.value ? 'text-white/70' : 'text-stone-400'}`}>{opt.desc}</span>
@@ -1103,7 +1114,7 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
                   {BANNER_EDIT_TABS.map(tab => {
                     const TabIcon = tab.icon;
                     return (
-                    <button key={tab.key} type="button" onClick={() => { setBannerEditTab(tab.key as any); setPreviewMode(false); }}
+                    <button key={tab.key} type="button" onClick={() => { setBannerEditTab(tab.key); setPreviewMode(false); }}
                       className={`flex items-center gap-1.5 px-4 py-3 text-xs font-bold border-b-2 transition-colors whitespace-nowrap ${bannerEditTab === tab.key && !previewMode ? 'border-[#D4AF37] text-[#0a261d]' : 'border-transparent text-stone-400 hover:text-stone-600 hover:border-stone-200'}`}>
                       <TabIcon className="w-3.5 h-3.5" />{tab.label}
                     </button>
@@ -2027,12 +2038,8 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
 
                         <SectionDivider title="Ana Buton Stili" />
                         <div className="grid grid-cols-3 gap-2">
-                          {[
-                            { value: 'filled', label: 'Dolu' },
-                            { value: 'outline', label: 'Çerçeveli' },
-                            { value: 'ghost', label: 'şžeffaf' },
-                          ].map(opt => (
-                            <button key={opt.value} type="button" onClick={() => set({ buttonStyle: opt.value as any })}
+                          {HERO_BUTTON_STYLE_OPTIONS.map(opt => (
+                            <button key={opt.value} type="button" onClick={() => set({ buttonStyle: opt.value })}
                               className={`py-3 rounded-xl border-2 text-sm font-bold transition-all ${bannerFormData.buttonStyle === opt.value ? 'border-[#0a261d] bg-[#0a261d] text-white' : 'border-stone-200 text-stone-600 hover:border-stone-300'}`}>
                               {opt.label}
                             </button>

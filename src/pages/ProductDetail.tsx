@@ -22,6 +22,7 @@ import {
   absoluteUrl,
   buildBreadcrumbSchema,
   buildProductStructuredData,
+  buildWebPageSchema,
   canonicalUrl,
   getCategoryPath,
   getProductPath,
@@ -100,8 +101,20 @@ const ProductDetail = React.memo(function ProductDetail({ addToCart, favorites, 
     if (!product) return [];
 
     const productCanonicalPath = getProductPath(product);
+    const productDescription = product.seoDescription || truncateSeoDescription(product.description);
     return [
       buildProductStructuredData(product),
+      buildWebPageSchema(
+        product.seoTitle || `${product.name} | ilen Design`,
+        productDescription,
+        productCanonicalPath,
+        'ItemPage',
+        {
+          mainEntity: {
+            '@id': `${canonicalUrl(productCanonicalPath)}#product`,
+          },
+        }
+      ),
       buildBreadcrumbSchema([
         { name: 'Ana Sayfa', path: '/' },
         { name: 'Ürünler', path: '/urunler' },

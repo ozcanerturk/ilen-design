@@ -19,6 +19,27 @@ const rememberRecentlyViewedProduct = (productId: string) => {
   }
 };
 
+export const SIMILAR_PRODUCTS_DISPLAY_LIMIT = 6;
+const SIMILAR_PRODUCTS_CANDIDATE_LIMIT = SIMILAR_PRODUCTS_DISPLAY_LIMIT * 3;
+
+const getStableProductOffset = (productId: string, productCount: number) => {
+  if (productCount <= 1) return 0;
+
+  let hash = 0;
+  for (let index = 0; index < productId.length; index += 1) {
+    hash = (hash * 31 + productId.charCodeAt(index)) >>> 0;
+  }
+
+  return hash % productCount;
+};
+
+const rotateSimilarProducts = (products: Product[], currentProductId: string) => {
+  if (products.length <= SIMILAR_PRODUCTS_DISPLAY_LIMIT) return products;
+
+  const offset = getStableProductOffset(currentProductId, products.length);
+  return [...products.slice(offset), ...products.slice(0, offset)];
+};
+
 export const useProductDetailData = (id?: string) => {
   const [similarProducts, setSimilarProducts] = React.useState<Product[]>([]);
   const [product, setProduct] = React.useState<Product | null>(null);
@@ -54,9 +75,13 @@ export const useProductDetailData = (id?: string) => {
         cancelSimilarLoad = runAfterCriticalPaint(() => {
           if (!isMounted) return;
 
-          fetchSimilarProducts(foundProduct)
+          fetchSimilarProducts(foundProduct, SIMILAR_PRODUCTS_CANDIDATE_LIMIT)
             .then((items) => {
-              if (isMounted) setSimilarProducts(items);
+              if (isMounted) {
+                setSimilarProducts(
+                  rotateSimilarProducts(items, foundProduct.id).slice(0, SIMILAR_PRODUCTS_DISPLAY_LIMIT)
+                );
+              }
             })
             .catch((err) => {
               console.error('Benzer urunler cekilirken hata:', err);

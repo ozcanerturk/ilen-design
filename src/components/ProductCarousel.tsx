@@ -63,6 +63,7 @@ const ProductCarousel = React.memo(function ProductCarousel({
   const cancelScrollAnimationRef = useRef<(() => void) | null>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
+  const favoriteIds = React.useMemo(() => new Set(favorites), [favorites]);
 
   const SCROLL_AMOUNT = 560; // ~2 kart
 
@@ -155,7 +156,7 @@ const ProductCarousel = React.memo(function ProductCarousel({
             <ProductCard
               product={product}
               addToCart={addToCart}
-              isFavorite={favorites.includes(product.id)}
+              isFavorite={favoriteIds.has(product.id)}
               toggleFavorite={toggleFavorite}
               deferImages={idx >= eagerImagesCount}
             />

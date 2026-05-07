@@ -1,6 +1,6 @@
 import React from 'react';
 import type { CartItem, Product } from '../types';
-import { writeJsonLocalStorageIfChanged } from '../utils/localStorage';
+import { readLocalStorage, writeJsonLocalStorageIfChanged } from '../utils/localStorage';
 import { openWhatsAppMessage, showWhatsAppUnavailableMessage } from '../utils/whatsapp';
 
 const CART_STORAGE_KEY = 'cart';
@@ -67,15 +67,25 @@ const parseCartValue = (saved: string | null): CartItem[] => {
 };
 
 const readInitialCart = (): CartItem[] => {
-  return parseCartValue(localStorage.getItem(CART_STORAGE_KEY));
+  return parseCartValue(readLocalStorage(CART_STORAGE_KEY));
+};
+
+export const __cartTestUtils = {
+  clampCartQuantity,
+  sanitizeCartItem,
+  parseCartValue,
+  MAX_CART_ITEMS,
 };
 
 export const useCart = () => {
-  const [cart, setCart] = React.useState<CartItem[]>(readInitialCart);
+  const [cart, setCart] = React.useState<CartItem[]>([]);
+  const [hasHydratedCart, setHasHydratedCart] = React.useState(false);
   const [isCartOpen, setIsCartOpen] = React.useState(false);
 
   const addToCart = React.useCallback((product: Product, quantity = 1) => {
-    const quantityToAdd = Number.isFinite(quantity) ? clampCartQuantity(quantity) : 1;
+    if (!Number.isFinite(quantity) || quantity <= 0) return;
+
+    const quantityToAdd = clampCartQuantity(quantity);
     setCart((prev) => {
       const existing = prev.find((item) => item.id === product.id);
       if (existing) {
@@ -94,6 +104,8 @@ export const useCart = () => {
   }, []);
 
   const updateQuantity = React.useCallback((id: string, delta: number) => {
+    if (!Number.isFinite(delta)) return;
+
     setCart((prev) =>
       prev
         .map((item) => {
@@ -110,8 +122,14 @@ export const useCart = () => {
   }, []);
 
   React.useEffect(() => {
+    setCart(readInitialCart());
+    setHasHydratedCart(true);
+  }, []);
+
+  React.useEffect(() => {
+    if (!hasHydratedCart) return;
     writeJsonLocalStorageIfChanged(CART_STORAGE_KEY, cart);
-  }, [cart]);
+  }, [cart, hasHydratedCart]);
 
   React.useEffect(() => {
     const handleStorage = (event: StorageEvent) => {

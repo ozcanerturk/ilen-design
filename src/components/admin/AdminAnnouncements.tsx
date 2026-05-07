@@ -1,6 +1,6 @@
 ﻿import React, { useState, useEffect } from 'react';
 import { db } from '../../services/firebaseDb';
-import { collection, getDocs, deleteDoc, doc, setDoc, addDoc, writeBatch } from 'firebase/firestore';
+import { collection, getDocs, getDoc, deleteDoc, doc, setDoc, addDoc, writeBatch, serverTimestamp } from 'firebase/firestore/lite';
 import { Plus, Trash2, Edit2, Pencil, X, CheckCircle, ChevronDown, ChevronUp, Pin } from 'lucide-react';
 import { removeLocalStorageIfPresent, writeJsonLocalStorageIfChanged, writeLocalStorageIfChanged } from '../../utils/localStorage';
 import { showAdminToast } from '../ui/AdminToast';
@@ -34,6 +34,14 @@ type AnnouncementSettings = {
 
 const DEFAULT_ANNOUNCEMENT_BACKGROUND = '#0a261d';
 const DEFAULT_ANNOUNCEMENT_TEXT = '#D4AF37';
+const DEFAULT_ANNOUNCEMENT_SETTINGS: AnnouncementSettings = {
+  animationMode: 'marquee',
+  animationSpeed: 5,
+  backgroundColor: DEFAULT_ANNOUNCEMENT_BACKGROUND,
+  textColor: DEFAULT_ANNOUNCEMENT_TEXT,
+  fontSize: 12,
+};
+const ANNOUNCEMENT_SETTINGS_DOC = doc(db, 'settings', 'announcement');
 
 const getErrorMessage = (error: unknown) =>
   error instanceof Error ? error.message : String(error);
@@ -51,12 +59,12 @@ export default function AdminAnnouncements({
   toggleSection,
 }: AdminAnnouncementsProps) {
   const normalizeAnimationMode = React.useCallback((mode?: unknown): NonNullable<Banner['animationMode']> => {
-    if (mode === 'marqueeSingleFast') return 'marqueeSingle';
     if (mode === 'marqueeFast' || mode === 'marqueeSlow') return 'marquee';
     if (
       mode === 'marquee' ||
       mode === 'marqueeReverse' ||
       mode === 'marqueeSingle' ||
+      mode === 'marqueeSingleFast' ||
       mode === 'slider' ||
       mode === 'countdown'
     ) {
@@ -82,18 +90,18 @@ export default function AdminAnnouncements({
     return Math.min(18, Math.max(9, Math.round(size)));
   }, []);
 
-  const syncPublicBannerPreview = React.useCallback((nextBanners: Banner[]) => {
+  const syncPublicBannerPreview = React.useCallback((nextBanners: Banner[], settings?: AnnouncementSettings) => {
     const previewItems = [...nextBanners]
       .sort((a, b) => (a.order || 0) - (b.order || 0))
       .filter((banner) => banner.text.trim().length > 0)
       .map((banner) => ({
         text: banner.text,
         position: banner.position || 'center',
-        animationMode: normalizeAnimationMode(banner.animationMode),
-        animationSpeed: normalizeAnimationSpeed(banner.animationSpeed),
-        backgroundColor: normalizeColor(banner.backgroundColor, DEFAULT_ANNOUNCEMENT_BACKGROUND),
-        textColor: normalizeColor(banner.textColor, DEFAULT_ANNOUNCEMENT_TEXT),
-        fontSize: normalizeFontSize(banner.fontSize),
+        animationMode: settings?.animationMode ?? normalizeAnimationMode(banner.animationMode),
+        animationSpeed: settings?.animationSpeed ?? normalizeAnimationSpeed(banner.animationSpeed),
+        backgroundColor: settings?.backgroundColor ?? normalizeColor(banner.backgroundColor, DEFAULT_ANNOUNCEMENT_BACKGROUND),
+        textColor: settings?.textColor ?? normalizeColor(banner.textColor, DEFAULT_ANNOUNCEMENT_TEXT),
+        fontSize: settings?.fontSize ?? normalizeFontSize(banner.fontSize),
         countdownEndsAt: banner.countdownEndsAt,
         isSticky: !!banner.isSticky,
         order: banner.order || 0,
@@ -141,7 +149,7 @@ export default function AdminAnnouncements({
     newList.splice(dropIdx, 0, item);
     const updatedList = newList.map((b, i) => ({ ...b, order: i }));
     setBanners(updatedList);
-    syncPublicBannerPreview(updatedList);
+    syncPublicBannerPreview(updatedList, announcementSettings);
     try {
       const batch = writeBatch(db);
       updatedList.forEach((banner, index) => {
@@ -152,33 +160,53 @@ export default function AdminAnnouncements({
   };
   const [banners, setBanners] = useState<Banner[]>([]);
   const [newBannerText, setNewBannerText] = useState('');
-  const [announcementSettings, setAnnouncementSettings] = useState<AnnouncementSettings>({
-    animationMode: 'marquee',
-    animationSpeed: 5,
-    backgroundColor: DEFAULT_ANNOUNCEMENT_BACKGROUND,
-    textColor: DEFAULT_ANNOUNCEMENT_TEXT,
-    fontSize: 12,
-  });
+  const [announcementSettings, setAnnouncementSettings] = useState<AnnouncementSettings>(DEFAULT_ANNOUNCEMENT_SETTINGS);
+  const persistedAnnouncementSettingsRef = React.useRef<AnnouncementSettings>(DEFAULT_ANNOUNCEMENT_SETTINGS);
   const [newBannerSticky, setNewBannerSticky] = useState(false);
   const [newBannerCountdownEndsAt, setNewBannerCountdownEndsAt] = useState('');
   const [editingAnnouncementId, setEditingAnnouncementId] = useState<string | null>(null);
   const [editAnnouncementText, setEditAnnouncementText] = useState('');
 
+  const persistAnnouncementSettings = React.useCallback(async (nextSettings: AnnouncementSettings) => {
+    const previousSettings = persistedAnnouncementSettingsRef.current;
+    const hasChanged =
+      previousSettings.animationMode !== nextSettings.animationMode ||
+      previousSettings.animationSpeed !== nextSettings.animationSpeed ||
+      previousSettings.backgroundColor !== nextSettings.backgroundColor ||
+      previousSettings.textColor !== nextSettings.textColor ||
+      previousSettings.fontSize !== nextSettings.fontSize;
+
+    if (!hasChanged) return false;
+
+    await setDoc(ANNOUNCEMENT_SETTINGS_DOC, {
+      ...nextSettings,
+      updatedAt: serverTimestamp(),
+    }, { merge: true });
+    persistedAnnouncementSettingsRef.current = nextSettings;
+    return true;
+  }, []);
+
   const loadBanners = React.useCallback(async () => {
     try {
-      const snapshot = await getDocs(collection(db, 'banners'));
+      const [snapshot, settingsSnapshot] = await Promise.all([
+        getDocs(collection(db, 'banners')),
+        getDoc(ANNOUNCEMENT_SETTINGS_DOC),
+      ]);
       const items: Banner[] = [];
       snapshot.forEach(d => items.push({ id: d.id, ...d.data() } as Banner));
       items.sort((a, b) => (a.order || 0) - (b.order || 0));
+      const settingsData = settingsSnapshot.exists() ? settingsSnapshot.data() : {};
+      const nextSettings = {
+        animationMode: normalizeAnimationMode(settingsData.animationMode ?? items[0]?.animationMode),
+        animationSpeed: normalizeAnimationSpeed((settingsData.animationSpeed as number | undefined) ?? items[0]?.animationSpeed),
+        backgroundColor: normalizeColor(settingsData.backgroundColor ?? items[0]?.backgroundColor, DEFAULT_ANNOUNCEMENT_BACKGROUND),
+        textColor: normalizeColor(settingsData.textColor ?? items[0]?.textColor, DEFAULT_ANNOUNCEMENT_TEXT),
+        fontSize: normalizeFontSize((settingsData.fontSize as number | undefined) ?? items[0]?.fontSize),
+      };
       setBanners(items);
-      setAnnouncementSettings({
-        animationMode: normalizeAnimationMode(items[0]?.animationMode),
-        animationSpeed: normalizeAnimationSpeed(items[0]?.animationSpeed),
-        backgroundColor: normalizeColor(items[0]?.backgroundColor, DEFAULT_ANNOUNCEMENT_BACKGROUND),
-        textColor: normalizeColor(items[0]?.textColor, DEFAULT_ANNOUNCEMENT_TEXT),
-        fontSize: normalizeFontSize(items[0]?.fontSize),
-      });
-      syncPublicBannerPreview(items);
+      setAnnouncementSettings(nextSettings);
+      persistedAnnouncementSettingsRef.current = nextSettings;
+      syncPublicBannerPreview(items, nextSettings);
       return items;
     } catch (err) { console.error("Duyurular yüklenirken hata:", err); }
     return [];
@@ -191,11 +219,6 @@ export default function AdminAnnouncements({
     try {
       await addDoc(collection(db, 'banners'), {
         text: newBannerText.trim(),
-        animationMode: announcementSettings.animationMode,
-        animationSpeed: announcementSettings.animationSpeed,
-        backgroundColor: announcementSettings.backgroundColor,
-        textColor: announcementSettings.textColor,
-        fontSize: announcementSettings.fontSize,
         ...(announcementSettings.animationMode === 'countdown' && newBannerCountdownEndsAt ? { countdownEndsAt: new Date(newBannerCountdownEndsAt).toISOString() } : {}),
         isSticky: newBannerSticky,
         order: banners.length
@@ -209,16 +232,13 @@ export default function AdminAnnouncements({
 
   const handleAnimationModeChange = async (mode: NonNullable<Banner['animationMode']>) => {
     const normalizedMode = normalizeAnimationMode(mode);
-    setAnnouncementSettings((prev) => ({ ...prev, animationMode: normalizedMode }));
+    const nextSettings = { ...announcementSettings, animationMode: normalizedMode };
+    setAnnouncementSettings(nextSettings);
     try {
-      const batch = writeBatch(db);
-      banners.forEach((banner) => {
-        batch.set(doc(db, 'banners', banner.id), { animationMode: normalizedMode }, { merge: true });
-      });
-      await batch.commit();
+      await persistAnnouncementSettings(nextSettings);
       const updatedBanners = banners.map(banner => ({ ...banner, animationMode: normalizedMode }));
       setBanners(updatedBanners);
-      syncPublicBannerPreview(updatedBanners);
+      syncPublicBannerPreview(updatedBanners, nextSettings);
     } catch (err: unknown) {
       showAdminToast('Hareket modu güncellenemedi: ' + getErrorMessage(err));
       loadBanners();
@@ -227,17 +247,14 @@ export default function AdminAnnouncements({
 
   const handleAnimationSpeedChange = async (speed: number) => {
     const normalizedSpeed = normalizeAnimationSpeed(speed);
-    setAnnouncementSettings((prev) => ({ ...prev, animationSpeed: normalizedSpeed }));
+    const nextSettings = { ...announcementSettings, animationSpeed: normalizedSpeed };
+    setAnnouncementSettings(nextSettings);
 
     try {
-      const batch = writeBatch(db);
-      banners.forEach((banner) => {
-        batch.set(doc(db, 'banners', banner.id), { animationSpeed: normalizedSpeed }, { merge: true });
-      });
-      await batch.commit();
+      await persistAnnouncementSettings(nextSettings);
       const updatedBanners = banners.map(banner => ({ ...banner, animationSpeed: normalizedSpeed }));
       setBanners(updatedBanners);
-      syncPublicBannerPreview(updatedBanners);
+      syncPublicBannerPreview(updatedBanners, nextSettings);
     } catch (err: unknown) {
       showAdminToast('Hareket hızı güncellenemedi: ' + getErrorMessage(err));
       loadBanners();
@@ -253,17 +270,14 @@ export default function AdminAnnouncements({
 
     if (Object.keys(normalizedPatch).length === 0) return;
 
-    setAnnouncementSettings((prev) => ({ ...prev, ...normalizedPatch }));
+    const nextSettings = { ...announcementSettings, ...normalizedPatch };
+    setAnnouncementSettings(nextSettings);
 
     try {
-      const batch = writeBatch(db);
-      banners.forEach((banner) => {
-        batch.set(doc(db, 'banners', banner.id), normalizedPatch, { merge: true });
-      });
-      await batch.commit();
+      await persistAnnouncementSettings(nextSettings);
       const updatedBanners = banners.map((banner) => ({ ...banner, ...normalizedPatch }));
       setBanners(updatedBanners);
-      syncPublicBannerPreview(updatedBanners);
+      syncPublicBannerPreview(updatedBanners, nextSettings);
     } catch (err: unknown) {
       showAdminToast('Duyuru tasarımı güncellenemedi: ' + getErrorMessage(err));
       loadBanners();
@@ -279,7 +293,7 @@ export default function AdminAnnouncements({
         banner.id === id ? { ...banner, text: editAnnouncementText.trim() } : banner
       );
       setBanners(updatedBanners);
-      syncPublicBannerPreview(updatedBanners);
+      syncPublicBannerPreview(updatedBanners, announcementSettings);
     } catch (err: unknown) { showAdminToast('Güncellenemedi: ' + getErrorMessage(err)); }
   };
 
@@ -290,7 +304,7 @@ export default function AdminAnnouncements({
         banner.id === id ? { ...banner, ...patch } : banner
       );
       setBanners(updatedBanners);
-      syncPublicBannerPreview(updatedBanners);
+      syncPublicBannerPreview(updatedBanners, announcementSettings);
     } catch (err: unknown) {
       showAdminToast('Duyuru güncellenemedi: ' + getErrorMessage(err));
     }
@@ -338,6 +352,7 @@ export default function AdminAnnouncements({
                 <option value="marquee">Sürekli şerit</option>
                 <option value="marqueeReverse">Ters yönde şerit</option>
                 <option value="marqueeSingle">Tek tek kayan</option>
+                <option value="marqueeSingleFast">Hızlı tek tek kayan</option>
                 <option value="slider">Slider</option>
                 <option value="countdown">Geri sayım</option>
               </select>
@@ -635,7 +650,7 @@ export default function AdminAnnouncements({
                               .filter((banner) => banner.id !== b.id)
                               .map((banner, nextIndex) => ({ ...banner, order: nextIndex }));
                             setBanners(updatedBanners);
-                            syncPublicBannerPreview(updatedBanners);
+                            syncPublicBannerPreview(updatedBanners, announcementSettings);
                           } catch (e: unknown) { showAdminToast('Silinemedi: ' + getErrorMessage(e)); }
                         }
                       }}

@@ -3,6 +3,7 @@ import { runAfterCriticalPaint, runAfterPageSettled } from '../utils/runAfterCri
 
 const COOKIE_CONSENT_KEY = 'cookie-consent';
 const COOKIE_CONSENT_IDLE_DELAY_MS = 7000;
+const APP_HEADER_HEIGHT_CACHE_PREFIX = 'ilen:app-header-height';
 
 const hasCookieConsentChoice = () => {
   try {
@@ -89,6 +90,16 @@ export const useAppShellUi = () => {
     let frameId = 0;
     let lastHeaderHeight = 0;
 
+    const writeCachedHeaderHeight = (height: number) => {
+      try {
+        const viewportKey = window.matchMedia('(min-width: 1024px)').matches ? 'desktop' : 'mobile';
+        const bannerKey = header.dataset.hasBannerReserve === 'true' ? 'banner' : 'plain';
+        localStorage.setItem(`${APP_HEADER_HEIGHT_CACHE_PREFIX}:${viewportKey}:${bannerKey}`, String(height));
+      } catch {
+        // Header measurement cache is an optional CLS guard.
+      }
+    };
+
     const updateHeaderHeight = () => {
       frameId = 0;
       const nextHeaderHeight = Math.ceil(header.offsetHeight);
@@ -96,6 +107,9 @@ export const useAppShellUi = () => {
 
       lastHeaderHeight = nextHeaderHeight;
       document.documentElement.style.setProperty('--app-header-height', `${nextHeaderHeight}px`);
+      if (nextHeaderHeight >= 48 && nextHeaderHeight <= 220) {
+        writeCachedHeaderHeight(nextHeaderHeight);
+      }
     };
 
     const scheduleHeaderHeightUpdate = () => {

@@ -6,14 +6,10 @@ type AppCheckRuntimeState = {
   missingSiteKeyWarningShown: boolean;
 };
 
-const getAppCheckRuntimeState = () => {
-  const appCheckWindow = window as Window & { __ilenFirebaseAppCheckState?: AppCheckRuntimeState };
-  appCheckWindow.__ilenFirebaseAppCheckState ??= {
-    initialized: false,
-    initializationPromise: null,
-    missingSiteKeyWarningShown: false,
-  };
-  return appCheckWindow.__ilenFirebaseAppCheckState;
+const appCheckRuntimeState: AppCheckRuntimeState = {
+  initialized: false,
+  initializationPromise: null,
+  missingSiteKeyWarningShown: false,
 };
 
 const isAppCheckAlreadyInitializedError = (error: unknown) => {
@@ -30,7 +26,7 @@ const isAppCheckAlreadyInitializedError = (error: unknown) => {
 export const ensureAppCheck = async () => {
   if (typeof window === 'undefined') return;
 
-  const state = getAppCheckRuntimeState();
+  const state = appCheckRuntimeState;
   if (state.initialized) return;
   if (state.initializationPromise) return state.initializationPromise;
 

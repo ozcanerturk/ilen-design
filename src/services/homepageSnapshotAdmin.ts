@@ -1,4 +1,4 @@
-import { deleteField, doc, serverTimestamp, setDoc } from 'firebase/firestore';
+import { deleteField, doc, serverTimestamp, setDoc } from 'firebase/firestore/lite';
 import type { HeroBanner } from '../components/admin/AdminHeroBanners';
 import type { Product } from '../types';
 import { db } from './firebaseDb';
@@ -152,7 +152,7 @@ const cacheHomepageSnapshotPatch = (
   cacheHomepageSnapshot(nextSnapshot);
 };
 
-const writeHomepageSnapshotPatch = async (
+export const writeHomepageSnapshotPatch = async (
   patch: Partial<HomepageSnapshot>,
   options: { removeAllProducts?: boolean } = {}
 ) => {
@@ -163,14 +163,14 @@ const writeHomepageSnapshotPatch = async (
     {
       version: 1,
       ...patch,
-      ...(options.removeAllProducts ? { allProducts: deleteField() } : {}),
+      allProducts: deleteField(),
       updatedAt: serverTimestamp(),
     },
     { merge: true }
   );
 };
 
-export const buildHomepageProductSnapshot = (products: Product[]) => {
+export const buildHomepageProductSnapshot = (products: Product[]): Partial<HomepageSnapshot> => {
   const activeProducts = products.filter((product) => product.isActive !== false);
   const orderedProducts = sortByOrder(activeProducts);
 
@@ -196,8 +196,23 @@ export const buildHomepageProductSnapshot = (products: Product[]) => {
 };
 
 export const writeHomepageProductSnapshot = async (products: Product[]) => {
-  const { homeProducts } = buildHomepageProductSnapshot(products);
-  await writeHomepageSnapshotPatch({ homeProducts }, { removeAllProducts: true });
+  await writeHomepageSnapshotPatch(buildHomepageProductSnapshot(products), { removeAllProducts: true });
+};
+
+export const buildHomepageHeroSnapshot = (
+  heroBanners: HeroBanner[],
+  heroLayout?: HomepageHeroLayout,
+  heroSliderSettings?: HomepageHeroSliderSettings
+): Partial<HomepageSnapshot> => {
+  const sortedHeroBanners = sortByOrder(heroBanners)
+    .slice(0, SNAPSHOT_HERO_LIMIT)
+    .map(compactHeroBanner);
+
+  return {
+    heroBanners: sortedHeroBanners,
+    ...(heroLayout ? { heroLayout } : {}),
+    ...(heroSliderSettings ? { heroSliderSettings } : {}),
+  };
 };
 
 export const writeHomepageHeroSnapshot = async (
@@ -205,52 +220,60 @@ export const writeHomepageHeroSnapshot = async (
   heroLayout?: HomepageHeroLayout,
   heroSliderSettings?: HomepageHeroSliderSettings
 ) => {
-  const sortedHeroBanners = sortByOrder(heroBanners)
-    .slice(0, SNAPSHOT_HERO_LIMIT)
-    .map(compactHeroBanner);
-
-  await writeHomepageSnapshotPatch({
-    heroBanners: sortedHeroBanners,
-    ...(heroLayout ? { heroLayout } : {}),
-    ...(heroSliderSettings ? { heroSliderSettings } : {}),
-  });
+  await writeHomepageSnapshotPatch(buildHomepageHeroSnapshot(heroBanners, heroLayout, heroSliderSettings));
 };
 
-export const writeHomepagePromoPosterSnapshot = async (promoPosters: PromoPoster[]) => {
+export const buildHomepagePromoPosterSnapshot = (promoPosters: PromoPoster[]): Partial<HomepageSnapshot> => {
   const sortedPromoPosters = sortByOrder(promoPosters)
     .filter((poster) => poster.isActive !== false)
     .slice(0, SNAPSHOT_POSTER_LIMIT)
     .map(compactPromoPoster);
 
-  await writeHomepageSnapshotPatch({ promoPosters: sortedPromoPosters });
+  return { promoPosters: sortedPromoPosters };
 };
 
-export const writeHomepageStorySnapshot = async (stories: HomepageStory[]) => {
+export const writeHomepagePromoPosterSnapshot = async (promoPosters: PromoPoster[]) => {
+  await writeHomepageSnapshotPatch(buildHomepagePromoPosterSnapshot(promoPosters));
+};
+
+export const buildHomepageStorySnapshot = (stories: HomepageStory[]): Partial<HomepageSnapshot> => {
   const sortedStories = sortByOrder(stories)
     .slice(0, SNAPSHOT_STORY_LIMIT)
     .map(compactStory);
 
-  await writeHomepageSnapshotPatch({ stories: sortedStories, storiesKnown: true });
+  return { stories: sortedStories, storiesKnown: true };
+};
+
+export const writeHomepageStorySnapshot = async (stories: HomepageStory[]) => {
+  await writeHomepageSnapshotPatch(buildHomepageStorySnapshot(stories));
 };
 
 export const writeHomepageStorySettingsSnapshot = async (storySettings: HomepageStorySettings) => {
   await writeHomepageSnapshotPatch({ storySettings });
 };
 
-export const writeHomepageFaqSnapshot = async (faqs: HomepageFaq[]) => {
+export const buildHomepageFaqSnapshot = (faqs: HomepageFaq[]): Partial<HomepageSnapshot> => {
   const sortedFaqs = sortByOrder(faqs)
     .filter((faq) => faq.question && faq.answer)
     .slice(0, SNAPSHOT_PUBLIC_CONTENT_LIMIT)
     .map(compactFaq);
 
-  await writeHomepageSnapshotPatch({ faqs: sortedFaqs, faqsKnown: true });
+  return { faqs: sortedFaqs, faqsKnown: true };
 };
 
-export const writeHomepageTestimonialSnapshot = async (testimonials: HomepageTestimonial[]) => {
+export const writeHomepageFaqSnapshot = async (faqs: HomepageFaq[]) => {
+  await writeHomepageSnapshotPatch(buildHomepageFaqSnapshot(faqs));
+};
+
+export const buildHomepageTestimonialSnapshot = (testimonials: HomepageTestimonial[]): Partial<HomepageSnapshot> => {
   const sortedTestimonials = sortByOrder(testimonials)
     .filter((testimonial) => testimonial.name && testimonial.comment)
     .slice(0, SNAPSHOT_PUBLIC_CONTENT_LIMIT)
     .map(compactTestimonial);
 
-  await writeHomepageSnapshotPatch({ testimonials: sortedTestimonials, testimonialsKnown: true });
+  return { testimonials: sortedTestimonials, testimonialsKnown: true };
+};
+
+export const writeHomepageTestimonialSnapshot = async (testimonials: HomepageTestimonial[]) => {
+  await writeHomepageSnapshotPatch(buildHomepageTestimonialSnapshot(testimonials));
 };

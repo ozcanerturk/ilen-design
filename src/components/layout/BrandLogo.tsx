@@ -16,7 +16,13 @@ export function InstagramIcon({ className }: { className?: string }) {
   );
 }
 
-export function BrandLogo({ variant = 'desktop', align = 'center', className = '' }: BrandLogoProps) {
+export function BrandLogo({
+  variant = 'desktop',
+  darkSurface = false,
+  useHoverColor = true,
+  align = 'center',
+  className = '',
+}: BrandLogoProps) {
   const sizeClasses = {
     desktop: {
       word: 'text-[52px]',
@@ -43,9 +49,19 @@ export function BrandLogo({ variant = 'desktop', align = 'center', className = '
       label: 'text-[13px] tracking-[0.68em] pl-[0.68em] font-sans uppercase group-hover/logo:tracking-[0.72em] group-hover/logo:pl-[0.72em]',
     },
   }[variant];
-  const colorClass = 'text-[#D4AF37] transition-colors duration-500 group-hover/logo:text-[#D4AF37]';
-  const diamondClass = 'bg-[#D4AF37] transition-all duration-500 group-hover/logo:scale-125 group-hover/logo:bg-[#D4AF37]';
-  const dividerClass = 'bg-[#D4AF37]/60 transition-[background-color,opacity] duration-500 group-hover/logo:bg-[#D4AF37]/90';
+  const colorClass = [
+    darkSurface ? 'text-[#D4AF37]' : 'text-[#0a261d]',
+    'transition-colors duration-500',
+    useHoverColor ? 'group-hover/logo:text-[#D4AF37]' : '',
+  ].filter(Boolean).join(' ');
+  const diamondClass = [
+    'bg-[#D4AF37] transition-all duration-500',
+    useHoverColor ? 'group-hover/logo:scale-125 group-hover/logo:bg-[#D4AF37]' : '',
+  ].filter(Boolean).join(' ');
+  const dividerClass = [
+    'bg-[#D4AF37]/60 transition-[background-color,opacity] duration-500',
+    useHoverColor ? 'group-hover/logo:bg-[#D4AF37]/90' : '',
+  ].filter(Boolean).join(' ');
 
   const alignClass = align === 'start' ? 'items-start' : 'items-center';
 

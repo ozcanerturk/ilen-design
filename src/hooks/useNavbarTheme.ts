@@ -76,6 +76,8 @@ export const useNavbarTheme = (disableRemoteFetch = false) => {
 
           const data = docSnap.data();
           const theme = isNavbarTheme(data.navbarTheme) ? data.navbarTheme : 'light';
+          // Storage/custom events are explicit local updates and should win over a delayed remote fetch,
+          // including the rare case where both timestamps land in the same millisecond.
           if (lastNavbarThemeUpdateRef.current >= requestStartedAt) return;
 
           setNavbarTheme(theme);

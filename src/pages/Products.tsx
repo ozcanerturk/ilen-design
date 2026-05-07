@@ -5,6 +5,11 @@ import { ArrowUpDown, ChevronDown, Menu } from 'lucide-react';
 import ProductCard from '../components/ProductCard';
 import Seo from '../components/Seo';
 import {
+  ALL_PRODUCTS_CATEGORY,
+  BEST_SELLERS_CATEGORY,
+  DISCOUNTED_CATEGORY,
+} from '../constants/productCategories';
+import {
   fetchPublicHomepageSnapshotFile,
   readCachedHomepageSnapshot,
   type HomepageSnapshot,
@@ -21,9 +26,6 @@ interface ProductsProps {
 
 const PAGE_SIZE = 24;
 const INITIAL_PRODUCT_PLACEHOLDER_COUNT = 6;
-const ALL_PRODUCTS_CATEGORY = 'Tüm Ürünler';
-const BEST_SELLERS_CATEGORY = 'Çok Satanlar';
-const DISCOUNTED_CATEGORY = 'İndirimli Ürünler';
 const SORT_OPTIONS = [
   { value: 'default', label: 'Varsayılan' },
   { value: 'newest', label: 'En Yeniler' },

@@ -5,6 +5,8 @@ const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_SOURCE_IMAGE_SIZE_MB = 25;
 const MAX_UPLOAD_IMAGE_SIZE_MB = 5;
 const UPLOAD_TIMEOUT_MS = 30_000;
+const IMAGE_DECODE_ERROR_MESSAGE =
+  'Gorsel dosyasi tarayicida okunamadi. Lutfen JPEG, PNG veya WebP formatinda baska bir dosya deneyin.';
 
 type LoadedImage = {
   image: HTMLImageElement;
@@ -25,10 +27,23 @@ const canEncodeWebp = () => {
   const testCanvas = document.createElement('canvas');
   testCanvas.width = 1;
   testCanvas.height = 1;
-  return testCanvas.toDataURL('image/webp').startsWith('data:image/webp');
+  try {
+    return testCanvas.toDataURL('image/webp').startsWith('data:image/webp');
+  } finally {
+    resetCanvas(testCanvas);
+  }
 };
 
 const getImageBaseName = (file: File) => file.name.replace(/\.[^/.]+$/, '') || 'image';
+
+const resetCanvas = (canvas: HTMLCanvasElement) => {
+  canvas.width = 0;
+  canvas.height = 0;
+};
+
+const warnImageProcessingFallback = (message: string, error?: unknown) => {
+  console.warn(`[imageUpload] ${message}`, error);
+};
 
 const loadImage = (file: File): Promise<LoadedImage | null> => {
   return new Promise((resolve) => {
@@ -61,15 +76,24 @@ const loadImage = (file: File): Promise<LoadedImage | null> => {
   });
 };
 
-const canvasToWebpFile = (canvas: HTMLCanvasElement, fileName: string, quality: number): Promise<File | null> => {
-  return new Promise((resolve) => {
-    canvas.toBlob(
-      (blob) => {
-        resolve(blob ? new File([blob], fileName, { type: 'image/webp' }) : null);
-      },
-      'image/webp',
-      quality
-    );
+const canvasToWebpFile = (canvas: HTMLCanvasElement, fileName: string, quality: number): Promise<File> => {
+  return new Promise((resolve, reject) => {
+    try {
+      canvas.toBlob(
+        (blob) => {
+          if (!blob) {
+            reject(new Error('Canvas WebP ciktisi uretilemedi.'));
+            return;
+          }
+
+          resolve(new File([blob], fileName, { type: 'image/webp' }));
+        },
+        'image/webp',
+        quality
+      );
+    } catch (error) {
+      reject(new Error('Canvas WebP ciktisi uretilemedi.', { cause: error }));
+    }
   });
 };
 
@@ -102,13 +126,7 @@ const prepareCompressedImage = async (
 ): Promise<PreparedImage> => {
   const loaded = await loadImage(file);
   if (!loaded) {
-    return {
-      file,
-      source: document.createElement('canvas'),
-      width: 0,
-      height: 0,
-      cleanup: () => {},
-    };
+    throw new Error(IMAGE_DECODE_ERROR_MESSAGE);
   }
 
   if (!canEncodeWebp()) {
@@ -138,6 +156,8 @@ const prepareCompressedImage = async (
 
   const ctx = canvas.getContext('2d');
   if (!ctx) {
+    resetCanvas(canvas);
+    warnImageProcessingFallback('Canvas 2D context olusturulamadi. Orijinal gorsel kullaniliyor.');
     return {
       file,
       source: loaded.image,
@@ -149,10 +169,23 @@ const prepareCompressedImage = async (
 
   ctx.drawImage(loaded.image, 0, 0, width, height);
 
-  const compressed = await canvasToWebpFile(canvas, `${getImageBaseName(file)}.webp`, quality);
-  if (!compressed || compressed.size > file.size) {
-    canvas.width = 0;
-    canvas.height = 0;
+  let compressed: File;
+  try {
+    compressed = await canvasToWebpFile(canvas, `${getImageBaseName(file)}.webp`, quality);
+  } catch (error) {
+    resetCanvas(canvas);
+    warnImageProcessingFallback('WebP sikistirma basarisiz oldu. Orijinal gorsel kullaniliyor.', error);
+    return {
+      file,
+      source: loaded.image,
+      width: loaded.width,
+      height: loaded.height,
+      cleanup: loaded.cleanup,
+    };
+  }
+
+  if (compressed.size > file.size) {
+    resetCanvas(canvas);
     return {
       file,
       source: loaded.image,
@@ -169,8 +202,7 @@ const prepareCompressedImage = async (
     width,
     height,
     cleanup: () => {
-      canvas.width = 0;
-      canvas.height = 0;
+      resetCanvas(canvas);
     },
   };
 };
@@ -191,41 +223,32 @@ const resizePreparedImage = (
   width: number,
   quality = 0.82
 ): Promise<File> => {
-  return new Promise((resolve) => {
-    if (prepared.width <= width || prepared.width === 0) {
-      resolve(prepared.file);
-      return;
-    }
+  if (prepared.width <= width || prepared.width === 0) {
+    return Promise.resolve(prepared.file);
+  }
 
-    const height = Math.round((prepared.height * width) / prepared.width);
-    const canvas = document.createElement('canvas');
-    canvas.width = width;
-    canvas.height = height;
+  const height = Math.round((prepared.height * width) / prepared.width);
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
 
-    const ctx = canvas.getContext('2d');
-    if (!ctx) {
-      resolve(prepared.file);
-      return;
-    }
+  const ctx = canvas.getContext('2d');
+  if (!ctx) {
+    resetCanvas(canvas);
+    warnImageProcessingFallback(`${width}w varyant icin canvas 2D context olusturulamadi. Ana gorsel kullaniliyor.`);
+    return Promise.resolve(prepared.file);
+  }
 
-    ctx.drawImage(prepared.source, 0, 0, width, height);
+  ctx.drawImage(prepared.source, 0, 0, width, height);
 
-    canvas.toBlob(
-      (blob) => {
-        canvas.width = 0;
-        canvas.height = 0;
-
-        if (!blob) {
-          resolve(prepared.file);
-          return;
-        }
-
-        resolve(new File([blob], `${getImageBaseName(prepared.file)}-${width}w.webp`, { type: 'image/webp' }));
-      },
-      'image/webp',
-      quality
-    );
-  });
+  return canvasToWebpFile(canvas, `${getImageBaseName(prepared.file)}-${width}w.webp`, quality)
+    .catch((error) => {
+      warnImageProcessingFallback(`${width}w WebP varyant uretilemedi. Ana gorsel kullaniliyor.`, error);
+      return prepared.file;
+    })
+    .finally(() => {
+      resetCanvas(canvas);
+    });
 };
 
 const uploadFileToCloudflareR2 = async (file: File): Promise<string> => {

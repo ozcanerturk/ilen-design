@@ -22,6 +22,14 @@ const EMAILJS_CONFIG_ERROR_MESSAGE = 'İletişim formu şu anda yapılandırılm
 const EMAILJS_SEND_ERROR_MESSAGE = 'Mesaj gönderilemedi. Lütfen WhatsApp, telefon veya e-posta ile iletişime geçin.';
 const RECAPTCHA_REQUIRED_MESSAGE = 'Lütfen reCAPTCHA doğrulamasını tamamlayın.';
 
+const RECAPTCHA_RENDER_RETRY_INTERVAL_MS = 150;
+const RECAPTCHA_RENDER_MAX_ATTEMPTS = 20;
+const RECAPTCHA_SCRIPT_SRC = 'https://www.recaptcha.net/recaptcha/api.js?render=explicit';
+const RECAPTCHA_SCRIPT_SELECTOR = [
+  'script[src^="https://www.recaptcha.net/recaptcha/api.js"][src*="render=explicit"]',
+  'script[src^="https://www.google.com/recaptcha/api.js"][src*="render=explicit"]',
+].join(',');
+
 const isConfiguredEnvValue = (value: unknown): value is string =>
   typeof value === 'string' && value.trim().length > 0;
 
@@ -87,8 +95,11 @@ export default function Contact() {
         if (isCancelled || !window.grecaptcha || !recaptchaRef.current || recaptchaWidgetIdRef.current !== null) return;
 
         if (typeof window.grecaptcha.render !== 'function') {
-          if (attempt < 30) {
-            renderRetryTimer = window.setTimeout(() => renderWidget(attempt + 1), 100);
+          if (attempt < RECAPTCHA_RENDER_MAX_ATTEMPTS) {
+            renderRetryTimer = window.setTimeout(
+              () => renderWidget(attempt + 1),
+              RECAPTCHA_RENDER_RETRY_INTERVAL_MS
+            );
             return;
           }
 
@@ -124,7 +135,7 @@ export default function Contact() {
       }
     };
 
-    const existingScript = document.querySelector<HTMLScriptElement>('script[src^="https://www.google.com/recaptcha/api.js"]');
+    const existingScript = document.querySelector<HTMLScriptElement>(RECAPTCHA_SCRIPT_SELECTOR);
     if (existingScript) {
       if (window.grecaptcha) {
         renderRecaptcha();
@@ -140,7 +151,7 @@ export default function Contact() {
     }
 
     const script = document.createElement('script');
-    script.src = 'https://www.google.com/recaptcha/api.js?render=explicit';
+    script.src = RECAPTCHA_SCRIPT_SRC;
     script.async = true;
     script.defer = true;
     script.onload = renderRecaptcha;

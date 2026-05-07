@@ -10,6 +10,7 @@ if (getApps().length === 0) {
 const CLOUDFLARE_DEPLOY_HOOK_URL = defineSecret('CLOUDFLARE_DEPLOY_HOOK_URL');
 const DEPLOY_STATE_REF = ['adminDeployState', 'seo'];
 const MIN_DEPLOY_INTERVAL_MS = 10 * 60 * 1000;
+const MIN_FORCE_DEPLOY_INTERVAL_MS = 60 * 1000;
 const ALLOWED_CALLABLE_ORIGINS = [
   'https://www.ilendesign.com',
   'https://ilendesign.com',
@@ -81,9 +82,10 @@ exports.triggerCloudflarePagesDeploy = onCall(
       const lastRequestedAt = data.lastRequestedAt;
       const lastRequestedMs = typeof lastRequestedAt?.toMillis === 'function' ? lastRequestedAt.toMillis() : 0;
       const previousStatus = typeof data.status === 'string' ? data.status : '';
-      const remainingMs = MIN_DEPLOY_INTERVAL_MS - (nowMs - lastRequestedMs);
+      const minIntervalMs = force ? MIN_FORCE_DEPLOY_INTERVAL_MS : MIN_DEPLOY_INTERVAL_MS;
+      const remainingMs = minIntervalMs - (nowMs - lastRequestedMs);
 
-      if (!force && previousStatus !== 'failed' && remainingMs > 0) {
+      if (previousStatus !== 'failed' && remainingMs > 0) {
         return {
           shouldTrigger: false,
           remainingMs,
@@ -95,6 +97,7 @@ exports.triggerCloudflarePagesDeploy = onCall(
         status: 'requested',
         source,
         reason,
+        force,
         requestedBy: callerUid,
         lastRequestedAt: Timestamp.fromMillis(nowMs),
         updatedAt: FieldValue.serverTimestamp(),
@@ -117,6 +120,7 @@ exports.triggerCloudflarePagesDeploy = onCall(
       status: 'requested',
       source,
       reason,
+      force,
       requestedBy: callerUid,
     });
 
@@ -136,6 +140,7 @@ exports.triggerCloudflarePagesDeploy = onCall(
         status: 'failed',
         source,
         reason,
+        force,
         requestedBy: callerUid,
         error: err.message,
       });
@@ -155,6 +160,7 @@ exports.triggerCloudflarePagesDeploy = onCall(
         status: 'failed',
         source,
         reason,
+        force,
         requestedBy: callerUid,
         responseStatus: response.status,
         error,
@@ -172,6 +178,7 @@ exports.triggerCloudflarePagesDeploy = onCall(
       status: 'triggered',
       source,
       reason,
+      force,
       requestedBy: callerUid,
       responseStatus: response.status,
     });

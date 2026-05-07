@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { db } from '../../services/firebaseDb';
-import { collection, getDocs, deleteDoc, doc, addDoc, updateDoc, writeBatch } from 'firebase/firestore';
+import { collection, getDocs, deleteDoc, doc, addDoc, updateDoc, writeBatch } from 'firebase/firestore/lite';
 import { Plus, Trash2, Star, Pencil, X, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, GripVertical, MessageSquareQuote, Quote, Save } from 'lucide-react';
 import { writeHomepageTestimonialSnapshot } from '../../services/homepageSnapshotAdmin';
 import { showAdminToast } from '../ui/AdminToast';
@@ -27,6 +27,9 @@ const DEFAULT_TESTIMONIAL_FORM: TestimonialFormData = { name: '', role: '', comm
 
 const normalizeTestimonialOrder = (value: unknown, fallback: number) =>
   typeof value === 'number' && Number.isFinite(value) ? value : fallback;
+
+const getErrorMessage = (error: unknown) =>
+  error instanceof Error ? error.message : typeof error === 'string' ? error : 'Bilinmeyen hata';
 
 const sortTestimonialsByOrder = (items: Testimonial[]) => [...items].sort((a, b) => a.order - b.order);
 
@@ -78,9 +81,9 @@ export default function AdminTestimonials({
       });
       await batch.commit();
       await syncHomepageTestimonialSnapshot(updatedList);
-    } catch (err: any) {
+    } catch (err: unknown) {
       setTestimonials(previousTestimonials);
-      showAdminToast('Sıralama güncellenemedi: ' + err.message);
+      showAdminToast('Sıralama güncellenemedi: ' + getErrorMessage(err));
     }
   };
   const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
@@ -130,7 +133,7 @@ export default function AdminTestimonials({
       setNewTestimonial(DEFAULT_TESTIMONIAL_FORM);
       await syncHomepageTestimonialSnapshot(nextTestimonials);
       showAdminToast('Yorum başarıyla eklendi!');
-    } catch (err: any) { showAdminToast('Hata: ' + err.message); }
+    } catch (err: unknown) { showAdminToast('Hata: ' + getErrorMessage(err)); }
   };
 
   const handleUpdateTestimonial = async () => {
@@ -144,7 +147,7 @@ export default function AdminTestimonials({
       setEditingTestimonial(null);
       await syncHomepageTestimonialSnapshot(nextTestimonials);
       showAdminToast('Yorum güncellendi!');
-    } catch (err: any) { showAdminToast('Hata: ' + err.message); }
+    } catch (err: unknown) { showAdminToast('Hata: ' + getErrorMessage(err)); }
   };
 
   const handleDeleteTestimonial = async (id: string) => {
@@ -154,7 +157,7 @@ export default function AdminTestimonials({
       const nextTestimonials = testimonials.filter((item) => item.id !== id);
       setTestimonials(nextTestimonials);
       await syncHomepageTestimonialSnapshot(nextTestimonials);
-    } catch (err: any) { showAdminToast('Hata: ' + err.message); }
+    } catch (err: unknown) { showAdminToast('Hata: ' + getErrorMessage(err)); }
   };
 
   return (

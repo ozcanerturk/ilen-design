@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { LazyMotion, domAnimation, m, type Variants } from 'framer-motion';
+import { m, type Variants } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import LiteYouTube from '../LiteYouTube';
@@ -1089,8 +1089,7 @@ export const HeroBannerItem = React.memo(({
     : null;
 
   return (
-    <LazyMotion features={domAnimation}>
-      <div
+    <div
         className={`${widthClass} ${heightClass} relative overflow-hidden`}
         style={{
           borderRadius: bannerRadius,
@@ -1210,8 +1209,7 @@ export const HeroBannerItem = React.memo(({
           </>
           )}
         </Link>
-      </div>
-    </LazyMotion>
+    </div>
   );
 });
 

@@ -17,6 +17,7 @@ import {
 import { dbLite } from './firebaseDbLite';
 import { ensureAppCheck } from './firebaseAppCheck';
 import type { Product } from '../types';
+import { ALL_PRODUCTS_CATEGORY, BEST_SELLERS_CATEGORY } from '../constants/productCategories';
 import {
   getProductSearchToken,
   normalizeProductSearchQuery,
@@ -50,10 +51,12 @@ const isDiscountedProduct = (product: Product) => {
 };
 
 let activeProductsCache: Product[] | null = null;
+let activeProductsCacheExpiresAt = 0;
 let homeProductsCache: HomeProducts | null = null;
 let homeProductsCacheExpiresAt = 0;
 const ACTIVE_PRODUCTS_PREVIEW_LIMIT = 80;
 const FIRESTORE_IN_QUERY_LIMIT = 10;
+const ACTIVE_PRODUCTS_CACHE_TTL_MS = 5 * 60 * 1000;
 const ACTIVE_PRODUCT_COUNT_CACHE_TTL_MS = 5 * 60 * 1000;
 const HOME_PRODUCTS_CACHE_TTL_MS = 5 * 60 * 1000;
 
@@ -85,13 +88,24 @@ const clearHomeProductsCache = () => {
   homeProductsCacheExpiresAt = 0;
 };
 
+const clearActiveProductsCache = () => {
+  activeProductsCache = null;
+  activeProductsCacheExpiresAt = 0;
+  activeProductCountCache.clear();
+};
+
+const clearProductQueryCaches = () => {
+  clearActiveProductsCache();
+  clearHomeProductsCache();
+};
+
 const setHomeProductsCache = (products: HomeProducts) => {
   homeProductsCache = products;
   homeProductsCacheExpiresAt = Date.now() + HOME_PRODUCTS_CACHE_TTL_MS;
   return homeProductsCache;
 };
 
-onHomepageSnapshotCached(clearHomeProductsCache);
+onHomepageSnapshotCached(clearProductQueryCaches);
 
 const readProducts = async (constraints: QueryConstraint[]): Promise<Product[]> => {
   await ensureAppCheck();
@@ -133,7 +147,7 @@ const chunkIds = (ids: string[], chunkSize = FIRESTORE_IN_QUERY_LIMIT) => {
 };
 
 export const fetchActiveProducts = async (forceRefresh = false): Promise<Product[]> => {
-  if (activeProductsCache && !forceRefresh) {
+  if (activeProductsCache && !forceRefresh && activeProductsCacheExpiresAt > Date.now()) {
     return activeProductsCache;
   }
 
@@ -148,6 +162,7 @@ export const fetchActiveProducts = async (forceRefresh = false): Promise<Product
   const snapshot = await getDocs(activeProductsQuery);
   const products = snapshot.docs.map((d) => ({ ...(d.data() as Product), id: d.id }));
   activeProductsCache = sortByOrder(products);
+  activeProductsCacheExpiresAt = Date.now() + ACTIVE_PRODUCTS_CACHE_TTL_MS;
   return activeProductsCache;
 };
 
@@ -360,8 +375,8 @@ export const fetchActiveProductPage = async ({
     };
   }
 
-  if (category && category !== 'Tüm Ürünler') {
-    if (category === 'Çok Satanlar') {
+  if (category && category !== ALL_PRODUCTS_CATEGORY) {
+    if (category === BEST_SELLERS_CATEGORY) {
       constraints.push(where('isBestSeller', '==', true));
     } else {
       constraints.push(where('category', '==', category));

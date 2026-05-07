@@ -8,6 +8,7 @@ import {
   type HomepageStory,
   type HomepageStorySettings,
 } from '../../services/homepageSnapshot';
+import { useModalAccessibility } from '../../hooks/useModalAccessibility';
 import { extractYoutubeId } from '../../utils/youtube';
 
 interface StoriesSectionProps {
@@ -22,14 +23,6 @@ const storySignature = (stories: HomepageStory[] | undefined) =>
 
 const storySettingsSignature = (settings: HomepageStorySettings | undefined) =>
   `${settings?.showTitles !== false}`;
-
-const MODAL_FOCUSABLE_SELECTOR = [
-  'a[href]',
-  'button:not([disabled])',
-  'iframe',
-  'video[controls]',
-  '[tabindex]:not([tabindex="-1"])',
-].join(',');
 
 const isEditableKeyboardTarget = (target: EventTarget | null) => {
   if (!(target instanceof HTMLElement)) return false;
@@ -72,8 +65,6 @@ const StoriesSection: React.FC<StoriesSectionProps> = ({ onStoriesLoaded, reserv
   const [isLoadingStories, setIsLoadingStories] = useState(() => !initialStoriesKnown && (initialSnapshot?.stories?.length || 0) === 0);
   const [activeStory, setActiveStory] = useState<number | null>(null);
   const [activeStoryItem, setActiveStoryItem] = useState<number>(0);
-  const modalRef = React.useRef<HTMLDivElement | null>(null);
-  const previousFocusedElementRef = React.useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     let isMounted = true;
@@ -150,71 +141,28 @@ const StoriesSection: React.FC<StoriesSectionProps> = ({ onStoriesLoaded, reserv
     showPrevStoryItemRef.current = showPrevStoryItem;
   }, [showNextStoryItem, showPrevStoryItem]);
 
-  useEffect(() => {
-    if (activeStory === null) return undefined;
+  const closeStoryModal = useCallback(() => {
+    setActiveStory(null);
+  }, []);
 
-    previousFocusedElementRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const previousBodyOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+  const handleStoryModalKeyDown = useCallback((event: KeyboardEvent) => {
+    if (event.key === 'ArrowRight' && !isEditableKeyboardTarget(event.target)) {
+      event.preventDefault();
+      showNextStoryItemRef.current();
+      return;
+    }
 
-    const focusFrameId = window.requestAnimationFrame(() => {
-      modalRef.current?.focus();
-    });
+    if (event.key === 'ArrowLeft' && !isEditableKeyboardTarget(event.target)) {
+      event.preventDefault();
+      showPrevStoryItemRef.current();
+    }
+  }, []);
 
-    const handleModalKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        setActiveStory(null);
-        return;
-      }
-
-      if (event.key === 'ArrowRight' && !isEditableKeyboardTarget(event.target)) {
-        event.preventDefault();
-        showNextStoryItemRef.current();
-        return;
-      }
-
-      if (event.key === 'ArrowLeft' && !isEditableKeyboardTarget(event.target)) {
-        event.preventDefault();
-        showPrevStoryItemRef.current();
-        return;
-      }
-
-      if (event.key !== 'Tab') return;
-      const modalElement = modalRef.current;
-      if (!modalElement) return;
-
-      const focusableElements = Array.from(
-        modalElement.querySelectorAll<HTMLElement>(MODAL_FOCUSABLE_SELECTOR)
-      ).filter((element) => !element.hasAttribute('disabled') && element.getAttribute('aria-hidden') !== 'true');
-
-      if (focusableElements.length === 0) {
-        event.preventDefault();
-        modalElement.focus();
-        return;
-      }
-
-      const firstElement = focusableElements[0];
-      const lastElement = focusableElements[focusableElements.length - 1];
-      const activeElement = document.activeElement;
-
-      if (event.shiftKey && activeElement === firstElement) {
-        event.preventDefault();
-        lastElement.focus();
-      } else if (!event.shiftKey && activeElement === lastElement) {
-        event.preventDefault();
-        firstElement.focus();
-      }
-    };
-
-    window.addEventListener('keydown', handleModalKeyDown);
-    return () => {
-      window.cancelAnimationFrame(focusFrameId);
-      window.removeEventListener('keydown', handleModalKeyDown);
-      document.body.style.overflow = previousBodyOverflow;
-      previousFocusedElementRef.current?.focus();
-    };
-  }, [activeStory]);
+  const modalRef = useModalAccessibility<HTMLDivElement>({
+    enabled: activeStory !== null,
+    onClose: closeStoryModal,
+    onKeyDown: handleStoryModalKeyDown,
+  });
 
   const renderStoryModal = () => {
     if (activeStory === null || stories.length === 0) return null;
@@ -279,7 +227,7 @@ const StoriesSection: React.FC<StoriesSectionProps> = ({ onStoriesLoaded, reserv
                       src={src}
                       autoPlay
                       playsInline
-                      muted={false}
+                      muted
                       controls
                       className="w-full h-full object-contain bg-black"
                     />

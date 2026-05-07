@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { db } from '../../services/firebaseDb';
-import { collection, getDocs, getDoc, deleteDoc, doc, setDoc, addDoc, writeBatch } from 'firebase/firestore';
+import { collection, getDocs, getDoc, deleteDoc, doc, setDoc, addDoc, writeBatch } from 'firebase/firestore/lite';
 import { Pencil, Trash2, X, ChevronDown, ChevronUp, Film, GripVertical, ImagePlus, Link2, Plus, Save } from 'lucide-react';
 import { uploadToCloudflareR2 } from '../../utils/imageUpload';
 import { writeHomepageStorySettingsSnapshot, writeHomepageStorySnapshot } from '../../services/homepageSnapshotAdmin';
@@ -31,6 +31,9 @@ const STORY_ITEM_TYPES = new Set<StoryItem['type']>(['image', 'video', 'youtube'
 
 const normalizeStoryOrder = (value: unknown, fallback: number) =>
   typeof value === 'number' && Number.isFinite(value) ? value : fallback;
+
+const getErrorMessage = (error: unknown) =>
+  error instanceof Error ? error.message : typeof error === 'string' ? error : 'Bilinmeyen hata';
 
 const isStoryItem = (value: unknown): value is StoryItem => {
   if (!value || typeof value !== 'object') return false;
@@ -99,7 +102,7 @@ export default function AdminStories({
       if (!snapshotSynced) {
         showAdminToast('Sıralama güncellendi, ancak anasayfa hikaye önbelleği güncellenemedi. Firestore rules yayında değilse rules deploy edilmelidir.');
       }
-    } catch (err: any) { showAdminToast('Sıralama güncellenemedi: ' + err.message); }
+    } catch (err: unknown) { showAdminToast('Sıralama güncellenemedi: ' + getErrorMessage(err)); }
   };
   const handleStoryReorder = async (index: number, direction: 'up' | 'down') => {
     if ((direction === 'up' && index === 0) || (direction === 'down' && index === stories.length - 1)) return;
@@ -120,9 +123,9 @@ export default function AdminStories({
       if (!snapshotSynced) {
         showAdminToast('Sıralama güncellendi, ancak anasayfa hikaye önbelleği güncellenemedi. Firestore rules yayında değilse rules deploy edilmelidir.');
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       setStories(previousStories);
-      showAdminToast('Sıralama güncellenemedi: ' + err.message);
+      showAdminToast('Sıralama güncellenemedi: ' + getErrorMessage(err));
     }
   };
   const [stories, setStories] = useState<Story[]>([]);
@@ -189,9 +192,9 @@ export default function AdminStories({
 
     try {
       await writeHomepageStorySettingsSnapshot({ showTitles: nextValue });
-    } catch (err: any) {
+    } catch (err: unknown) {
       setShowStoryTitles(previousValue);
-      showAdminToast('Hikaye baslik ayari kaydedilemedi: ' + err.message);
+      showAdminToast('Hikaye baslik ayari kaydedilemedi: ' + getErrorMessage(err));
     } finally {
       setStoryTitlesSaving(false);
     }
@@ -239,7 +242,7 @@ export default function AdminStories({
       showAdminToast(snapshotSynced
         ? 'Hikaye eklendi!'
         : 'Hikaye eklendi, ancak anasayfa hikaye önbelleği güncellenemedi. Firestore rules yayında değilse rules deploy edilmelidir.');
-    } catch (err: any) { showAdminToast('Hata: ' + err.message); }
+    } catch (err: unknown) { showAdminToast('Hata: ' + getErrorMessage(err)); }
     finally { setStoryUploading(false); }
   };
 
@@ -284,7 +287,7 @@ export default function AdminStories({
       showAdminToast(snapshotSynced
         ? 'Hikaye güncellendi!'
         : 'Hikaye güncellendi, ancak anasayfa hikaye önbelleği güncellenemedi. Firestore rules yayında değilse rules deploy edilmelidir.');
-    } catch (err: any) { showAdminToast('Hata: ' + err.message); }
+    } catch (err: unknown) { showAdminToast('Hata: ' + getErrorMessage(err)); }
     finally { setStoryUploading(false); }
   };
 

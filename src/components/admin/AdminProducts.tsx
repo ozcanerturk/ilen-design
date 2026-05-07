@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { db } from '../../services/firebaseDb';
-import { collection, getDoc, getDocs, deleteDoc, doc, setDoc, serverTimestamp, addDoc, writeBatch } from 'firebase/firestore';
+import { collection, getDoc, getDocs, deleteDoc, doc, setDoc, serverTimestamp, addDoc, writeBatch, type FieldValue } from 'firebase/firestore/lite';
 import type {
   Product,
   ProductCategory,
@@ -12,6 +12,7 @@ import type {
 } from '../../types';
 import { Plus, Image as ImageIcon, X, CheckCircle, ChevronDown, ChevronUp, TrendingDown, Clock, Percent, Sparkles } from 'lucide-react';
 import { uploadResponsiveImageToCloudflareR2, uploadToCloudflareR2 } from '../../utils/imageUpload';
+import { RESERVED_PRODUCT_FILTER_CATEGORIES } from '../../constants/productCategories';
 import { PRODUCT_VARIANTS } from '../../utils/imageVariants';
 import { buildProductSearchTerms } from '../../utils/productSearch';
 import { slugifySeo } from '../../utils/seo';
@@ -49,6 +50,37 @@ type CardBadgeVisibility = AdminProductCardBadgeVisibility;
 type SystemBadgeSettings = AdminProductSystemBadgeSettings;
 type BadgeVisibilityTarget = 'card' | 'detail';
 type ProductBadgeFormFlag = 'isPriceDropped' | 'isNewArrival' | 'isBestSeller' | 'isLowStock';
+type ProductDimensions = NonNullable<Product['dimensions']>;
+
+type ProductWritePayload = Omit<Product, 'categoryId' | 'createdAt' | 'oldPrice' | 'discount'> & {
+  categoryId: string | null;
+  oldPrice: number | null;
+  discount: string | null;
+  imageVariants: NonNullable<Product['imageVariants']>;
+  gallery: string[];
+  searchTerms: string[];
+  youtubeUrl: string;
+  seoTitle: string;
+  seoDescription: string;
+  seoSlug: string;
+  seoImageAlt: string;
+  seoKeywords: string;
+  seoNoIndex: boolean;
+  sku: string;
+  brand: string;
+  isAvailable: boolean;
+  dimensions: ProductDimensions;
+  isLowStock: boolean;
+  isActive: boolean;
+  isPriceDropped: boolean;
+  cardBadgeVisibility: CardBadgeVisibility;
+  systemBadgeSettings: SystemBadgeSettings;
+  customBadges: ProductCustomBadge[];
+  youtubePosition: NonNullable<Product['youtubePosition']>;
+  order: number;
+  createdAt?: FieldValue;
+  updatedAt: FieldValue;
+};
 
 const DEFAULT_CARD_BADGE_VISIBILITY: CardBadgeVisibility = {
   discount: true,
@@ -66,6 +98,50 @@ const SYSTEM_BADGE_FORM_FLAGS: Partial<Record<ProductSystemBadgeKey, ProductBadg
   bestSeller: 'isBestSeller',
   lowStock: 'isLowStock',
 };
+
+const PRODUCT_DIMENSION_FIELDS: { label: string; key: keyof ProductDimensions }[] = [
+  { label: 'Yükseklik', key: 'height' },
+  { label: 'En', key: 'width' },
+  { label: 'Uzunluk', key: 'depth' },
+];
+
+const CUSTOM_BADGE_CARD_PLACEMENTS = new Set<ProductCustomBadgeCardPlacement>([
+  'hidden',
+  'image-top-left',
+  'image-top-right',
+  'info-under-title',
+  'info-above-price',
+]);
+
+const CUSTOM_BADGE_DETAIL_PLACEMENTS = new Set<ProductCustomBadgeDetailPlacement>([
+  'hidden',
+  'image-top-left',
+  'title-above',
+  'title-under',
+  'price-under',
+  'description-above',
+]);
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  value !== null && typeof value === 'object' && !Array.isArray(value);
+
+const getErrorMessage = (error: unknown) =>
+  error instanceof Error ? error.message : typeof error === 'string' ? error : 'Bilinmeyen hata';
+
+const asOptionalString = (value: unknown) =>
+  typeof value === 'string' ? value : undefined;
+
+const asOptionalBoolean = (value: unknown) =>
+  typeof value === 'boolean' ? value : undefined;
+
+const isCustomBadgeCardPlacement = (value: unknown): value is ProductCustomBadgeCardPlacement =>
+  typeof value === 'string' && CUSTOM_BADGE_CARD_PLACEMENTS.has(value as ProductCustomBadgeCardPlacement);
+
+const isCustomBadgeDetailPlacement = (value: unknown): value is ProductCustomBadgeDetailPlacement =>
+  typeof value === 'string' && CUSTOM_BADGE_DETAIL_PLACEMENTS.has(value as ProductCustomBadgeDetailPlacement);
+
+const asSystemBadgeSettings = (value: unknown): Product['systemBadgeSettings'] | undefined =>
+  isRecord(value) ? value as Product['systemBadgeSettings'] : undefined;
 
 const createCustomBadgeId = () => `custom-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 
@@ -88,17 +164,27 @@ const createCustomBadge = (overrides: Partial<ProductCustomBadge> = {}): Product
   ...overrides,
 });
 
-const normalizeCustomBadges = (badges: ProductCustomBadge[] = []) =>
-  badges
+const normalizeCustomBadges = (badges: unknown = []): ProductCustomBadge[] =>
+  (Array.isArray(badges) ? badges : [])
+    .filter(isRecord)
     .filter((badge) => typeof badge.label === 'string' && badge.label.trim())
     .map((badge) => createCustomBadge({
-      ...badge,
-      id: badge.id || createCustomBadgeId(),
-      label: badge.label.trim(),
-      shortLabel: badge.shortLabel?.trim() || '',
-      cardPlacement: badge.cardPlacement || 'info-under-title',
-      detailPlacement: badge.detailPlacement || 'title-under',
-      fontWeight: normalizeProductBadgeFontWeight(badge.fontWeight),
+      id: asOptionalString(badge.id) || createCustomBadgeId(),
+      label: String(badge.label).trim(),
+      shortLabel: asOptionalString(badge.shortLabel)?.trim() || '',
+      enabled: asOptionalBoolean(badge.enabled),
+      cardPlacement: isCustomBadgeCardPlacement(badge.cardPlacement) ? badge.cardPlacement : 'info-under-title',
+      detailPlacement: isCustomBadgeDetailPlacement(badge.detailPlacement) ? badge.detailPlacement : 'title-under',
+      bgColor: asOptionalString(badge.bgColor),
+      textColor: asOptionalString(badge.textColor),
+      borderColor: asOptionalString(badge.borderColor),
+      fontSize: asOptionalString(badge.fontSize),
+      fontWeight: normalizeProductBadgeFontWeight(asOptionalString(badge.fontWeight)),
+      borderRadius: asOptionalString(badge.borderRadius),
+      paddingX: asOptionalString(badge.paddingX),
+      paddingY: asOptionalString(badge.paddingY),
+      uppercase: asOptionalBoolean(badge.uppercase),
+      showDot: asOptionalBoolean(badge.showDot),
     }));
 
 const getCustomBadgeLibraryKey = (badge: ProductCustomBadge) =>
@@ -151,11 +237,9 @@ const normalizeProductSlug = (value: string, fallback: string) =>
 const normalizeCategoryNameForCompare = (value: string) =>
   value.trim().toLocaleLowerCase('tr-TR');
 
-const RESERVED_PRODUCT_FILTER_CATEGORY_NAMES = new Set([
-  'Tüm Ürünler',
-  'Çok Satanlar',
-  'İndirimli Ürünler',
-].map(normalizeCategoryNameForCompare));
+const RESERVED_PRODUCT_FILTER_CATEGORY_NAMES = new Set(
+  [...RESERVED_PRODUCT_FILTER_CATEGORIES].map(normalizeCategoryNameForCompare)
+);
 
 const getNextCategoryOrder = (items: ProductCategory[]) =>
   items.reduce((maxOrder, category) => (
@@ -169,8 +253,11 @@ const createLocalTimestampLike = (): NonNullable<Product['createdAt']> => ({
   nanoseconds: 0,
 });
 
-const toLocalProductData = (data: Record<string, unknown>) => {
-  const localData = { ...data };
+const toLocalProductData = <T extends object>(data: T): Omit<T, 'createdAt' | 'updatedAt'> => {
+  const localData = { ...data } as Omit<T, 'createdAt' | 'updatedAt'> & {
+    createdAt?: unknown;
+    updatedAt?: unknown;
+  };
   delete localData.createdAt;
   delete localData.updatedAt;
   return localData;
@@ -357,8 +444,8 @@ export default function AdminProducts({
       });
       await batch.commit();
       invalidateCategoryCache();
-    } catch (err: any) {
-      showAdminToast('Sıralama güncellenemedi: ' + err.message);
+    } catch (err: unknown) {
+      showAdminToast('Sıralama güncellenemedi: ' + getErrorMessage(err));
     }
   }, [categories]);
   const customBadgeLibrary = React.useMemo(
@@ -386,7 +473,7 @@ export default function AdminProducts({
       });
       setProducts(prods);
       return prods;
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
       return [];
     }
@@ -402,7 +489,7 @@ export default function AdminProducts({
       });
       cats.sort((a, b) => a.order - b.order);
       setCategories(cats);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
     }
   }, []);
@@ -410,9 +497,9 @@ export default function AdminProducts({
   const loadProductBadgeSettings = React.useCallback(async () => {
     try {
       const snapshot = await getDoc(doc(db, 'settings', 'productBadges'));
-      const data = snapshot.exists() ? snapshot.data() : {};
-      const nextSystemSettings = normalizeSystemBadgeSettings((data as any).systemBadgeSettings);
-      const nextCustomBadges = normalizeCustomBadges((data as any).customBadges || []);
+      const data = snapshot.exists() && isRecord(snapshot.data()) ? snapshot.data() : {};
+      const nextSystemSettings = normalizeSystemBadgeSettings(asSystemBadgeSettings(data.systemBadgeSettings));
+      const nextCustomBadges = normalizeCustomBadges(data.customBadges);
 
       setGlobalSystemBadgeSettings(nextSystemSettings);
       setGlobalCustomBadges(nextCustomBadges);
@@ -441,8 +528,8 @@ export default function AdminProducts({
       } else {
         setSeoDeployMessage(result.message || 'SEO yayını isteği alındı.');
       }
-    } catch (err: any) {
-      setSeoDeployMessage(`SEO yayını tetiklenemedi: ${err.message || 'Bilinmeyen hata'}`);
+    } catch (err: unknown) {
+      setSeoDeployMessage(`SEO yayını tetiklenemedi: ${getErrorMessage(err)}`);
     } finally {
       setIsSeoDeploying(false);
     }
@@ -513,7 +600,7 @@ export default function AdminProducts({
       const finalSeoSlug = normalizeProductSlug(formData.seoSlug || formData.name, formData.id);
       const selectedCategory = categories.find((category) => category.name === formData.category);
       const categoryName = selectedCategory?.name || formData.category;
-      const docData: any = {
+      const docData: ProductWritePayload = {
         id: formData.id,
         name: formData.name,
         description: formData.description,
@@ -608,10 +695,10 @@ export default function AdminProducts({
         isEditing ? 'admin:product-updated' : 'admin:product-created',
         `${formData.id} urunu kaydedildi`
       );
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
       setUploading(false);
-      showAdminToast("Kaydedilemedi: " + err.message);
+      showAdminToast("Kaydedilemedi: " + getErrorMessage(err));
     }
   };
 
@@ -622,8 +709,8 @@ export default function AdminProducts({
         const nextProducts = products.filter((product) => product.id !== id);
         await syncHomepageProductSnapshot(nextProducts);
         void triggerSeoDeployAfterProductChange('admin:product-deleted', `${id} urunu silindi`);
-      } catch (err: any) {
-        showAdminToast("Silinemedi: " + err.message);
+      } catch (err: unknown) {
+        showAdminToast("Silinemedi: " + getErrorMessage(err));
       }
     }
   }, [products, syncHomepageProductSnapshot, triggerSeoDeployAfterProductChange]);
@@ -717,12 +804,15 @@ export default function AdminProducts({
       const nextProducts = [...products, duplicatedProduct];
       await syncHomepageProductSnapshot(nextProducts);
       showAdminToast(`"${p.name}" kopyalandı. Düzenleyebilirsiniz.`);
-    } catch (err: any) { showAdminToast('Kopyalanamadı: ' + err.message); }
+    } catch (err: unknown) { showAdminToast('Kopyalanamadı: ' + getErrorMessage(err)); }
   }, [products, syncHomepageProductSnapshot]);
 
   const handleToggleProductActive = React.useCallback(async (product: Product) => {
     const nextIsActive = product.isActive === false;
-    await setDoc(doc(db, 'products', product.id), { isActive: nextIsActive }, { merge: true });
+    await setDoc(doc(db, 'products', product.id), {
+      isActive: nextIsActive,
+      searchTerms: buildProductSearchTerms(product),
+    }, { merge: true });
     const nextProducts = products.map((item) =>
       item.id === product.id ? { ...item, isActive: nextIsActive } : item
     );
@@ -794,10 +884,10 @@ export default function AdminProducts({
       };
 
       if (flagKey) {
-        (nextFormData as any)[flagKey] = checked
+        nextFormData[flagKey] = checked
           ? true
           : nextSettings.cardPlacement !== 'hidden' || nextSettings.detailPlacement !== 'hidden'
-            ? (prev as any)[flagKey]
+            ? prev[flagKey] ?? false
             : false;
       }
 
@@ -872,8 +962,8 @@ export default function AdminProducts({
       invalidateCategoryCache();
       setNewCategoryName('');
       loadCategories();
-    } catch (err: any) {
-      showAdminToast("Kategori eklenemedi: " + err.message);
+    } catch (err: unknown) {
+      showAdminToast("Kategori eklenemedi: " + getErrorMessage(err));
     }
   }, [categories, loadCategories, newCategoryName]);
 
@@ -896,8 +986,8 @@ export default function AdminProducts({
       await batch.commit();
       invalidateCategoryCache();
       loadCategories();
-    } catch (err: any) {
-      showAdminToast('Sıralama güncellenemedi: ' + err.message);
+    } catch (err: unknown) {
+      showAdminToast('Sıralama güncellenemedi: ' + getErrorMessage(err));
     }
   }, [categories, loadCategories]);
 
@@ -907,8 +997,8 @@ export default function AdminProducts({
         await deleteDoc(doc(db, 'categories', category.id));
         invalidateCategoryCache();
         loadCategories();
-      } catch (err: any) {
-        showAdminToast('Silinemedi: ' + err.message);
+      } catch (err: unknown) {
+        showAdminToast('Silinemedi: ' + getErrorMessage(err));
       }
     }
   }, [loadCategories]);
@@ -1115,16 +1205,12 @@ export default function AdminProducts({
                         <div className="pt-2 border-t border-stone-100 space-y-3">
                           <label className="block text-xs font-semibold text-stone-600 uppercase tracking-wider">Boyutlar (cm)</label>
                           <div className="grid grid-cols-3 gap-2">
-                            {[
-                              { label: 'Yükseklik', key: 'height' },
-                              { label: 'En', key: 'width' },
-                              { label: 'Uzunluk', key: 'depth' },
-                            ].map(dim => (
+                            {PRODUCT_DIMENSION_FIELDS.map(dim => (
                               <div key={dim.key}>
                                 <label className="block text-[10px] text-stone-400 mb-1">{dim.label}</label>
                                 <input
                                   type="text"
-                                  value={(formData.dimensions as any)?.[dim.key] || ''}
+                                  value={formData.dimensions?.[dim.key] || ''}
                                   onChange={e => setFormData({ ...formData, dimensions: { ...(formData.dimensions || {}), [dim.key]: e.target.value } })}
                                   placeholder="-"
                                   className="w-full border border-stone-200 px-2.5 py-2 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#0a261d]/20 focus:border-[#0a261d] transition"
@@ -1284,7 +1370,7 @@ export default function AdminProducts({
                       const isSystemBadgeSelected = (badgeKey: ProductSystemBadgeKey, target: BadgeVisibilityTarget) => {
                         const settings = getProductSystemBadgeSettings(formData, badgeKey);
                         const flagKey = SYSTEM_BADGE_FORM_FLAGS[badgeKey];
-                        const isBadgeEnabled = flagKey ? Boolean((formData as any)[flagKey]) : true;
+                        const isBadgeEnabled = flagKey ? Boolean(formData[flagKey]) : true;
                         const placement = target === 'card' ? settings.cardPlacement : settings.detailPlacement;
                         return isBadgeEnabled && placement !== 'hidden';
                       };

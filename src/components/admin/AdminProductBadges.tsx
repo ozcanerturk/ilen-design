@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { collection, doc, getDoc, getDocs, serverTimestamp, setDoc, writeBatch } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, serverTimestamp, setDoc, writeBatch } from 'firebase/firestore/lite';
 import { Award, ChevronDown, ChevronUp, Clock, PencilLine, Percent, Plus, Save, Sparkles, Trash2, TrendingDown } from 'lucide-react';
 import type {
   Product,
@@ -20,6 +20,7 @@ import {
   normalizeSystemBadgeSettings,
   normalizeProductBadgeFontWeight,
 } from '../../utils/productCustomBadges';
+import { buildProductSearchTerms } from '../../utils/productSearch';
 
 interface AdminProductBadgesProps {
   openSections: { [key: string]: boolean };
@@ -66,6 +67,36 @@ const DETAIL_BADGE_PLACEMENT_OPTIONS: { value: ProductCustomBadgeDetailPlacement
   { value: 'hidden', label: 'Detayda gösterme' },
 ];
 
+type BadgeDesignStringKey =
+  | 'bgColor'
+  | 'textColor'
+  | 'borderColor'
+  | 'fontSize'
+  | 'borderRadius'
+  | 'paddingX'
+  | 'paddingY';
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  value !== null && typeof value === 'object' && !Array.isArray(value);
+
+const getErrorMessage = (error: unknown) =>
+  error instanceof Error ? error.message : typeof error === 'string' ? error : 'Bilinmeyen hata';
+
+const asSystemBadgeSettings = (value: unknown): Product['systemBadgeSettings'] | undefined =>
+  isRecord(value) ? value as Product['systemBadgeSettings'] : undefined;
+
+const asUnknownList = (value: unknown): unknown[] =>
+  Array.isArray(value) ? value : [];
+
+const getBadgeDesignString = (
+  value: ProductSystemBadgeSettings | ProductCustomBadge,
+  key: BadgeDesignStringKey,
+  fallback: string
+) => value[key] || fallback;
+
+const hasBadgeLabel = (value: Record<string, unknown>): value is Record<string, unknown> & { label: string } =>
+  typeof value.label === 'string' && value.label.trim().length > 0;
+
 const createBadgeId = () => `custom-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 
 const createCustomBadge = (overrides: Partial<ProductCustomBadge> = {}): ProductCustomBadge => ({
@@ -87,17 +118,28 @@ const createCustomBadge = (overrides: Partial<ProductCustomBadge> = {}): Product
   ...overrides,
 });
 
-const normalizeCustomBadges = (badges: ProductCustomBadge[] = []) => {
+const normalizeCustomBadges = (badges: unknown = []) => {
   const seen = new Set<string>();
 
-  return badges
-    .filter((badge) => typeof badge.label === 'string' && badge.label.trim())
+  return asUnknownList(badges)
+    .filter(isRecord)
+    .filter(hasBadgeLabel)
     .map((badge) => createCustomBadge({
-      ...badge,
-      id: badge.id || createBadgeId(),
+      id: typeof badge.id === 'string' ? badge.id : createBadgeId(),
       label: badge.label.trim(),
-      shortLabel: badge.shortLabel?.trim() || '',
-      fontWeight: normalizeProductBadgeFontWeight(badge.fontWeight),
+      shortLabel: typeof badge.shortLabel === 'string' ? badge.shortLabel.trim() : '',
+      cardPlacement: typeof badge.cardPlacement === 'string' ? badge.cardPlacement as ProductCustomBadgeCardPlacement : undefined,
+      detailPlacement: typeof badge.detailPlacement === 'string' ? badge.detailPlacement as ProductCustomBadgeDetailPlacement : undefined,
+      bgColor: typeof badge.bgColor === 'string' ? badge.bgColor : undefined,
+      textColor: typeof badge.textColor === 'string' ? badge.textColor : undefined,
+      borderColor: typeof badge.borderColor === 'string' ? badge.borderColor : undefined,
+      fontSize: typeof badge.fontSize === 'string' ? badge.fontSize : undefined,
+      fontWeight: normalizeProductBadgeFontWeight(typeof badge.fontWeight === 'string' ? badge.fontWeight : undefined),
+      borderRadius: typeof badge.borderRadius === 'string' ? badge.borderRadius : undefined,
+      paddingX: typeof badge.paddingX === 'string' ? badge.paddingX : undefined,
+      paddingY: typeof badge.paddingY === 'string' ? badge.paddingY : undefined,
+      uppercase: typeof badge.uppercase === 'boolean' ? badge.uppercase : undefined,
+      showDot: typeof badge.showDot === 'boolean' ? badge.showDot : undefined,
     }))
     .filter((badge) => {
       if (seen.has(badge.id)) return false;
@@ -123,6 +165,7 @@ const commitProductBadgeUpdates = async (productsToUpdate: Product[]) => {
       batch.set(doc(db, 'products', product.id), {
         systemBadgeSettings: product.systemBadgeSettings,
         customBadges: product.customBadges || [],
+        searchTerms: buildProductSearchTerms(product),
         updatedAt: serverTimestamp(),
       }, { merge: true });
     });
@@ -148,18 +191,18 @@ export default function AdminProductBadges({
     ]);
 
     const loadedProducts = productsSnapshot.docs.map((docSnap) => ({ id: docSnap.id, ...docSnap.data() } as Product));
-    const settingsData = settingsSnapshot.exists() ? settingsSnapshot.data() : {};
+    const settingsData = settingsSnapshot.exists() && isRecord(settingsSnapshot.data()) ? settingsSnapshot.data() : {};
     const productBadges = loadedProducts.flatMap((product) => product.customBadges || []);
 
     setProducts(loadedProducts);
-    setSystemBadgeSettings(normalizeSystemBadgeSettings((settingsData as any).systemBadgeSettings));
-    setCustomBadges(normalizeCustomBadges([...(settingsData as any).customBadges || [], ...productBadges]));
+    setSystemBadgeSettings(normalizeSystemBadgeSettings(asSystemBadgeSettings(settingsData.systemBadgeSettings)));
+    setCustomBadges(normalizeCustomBadges([...asUnknownList(settingsData.customBadges), ...productBadges]));
   };
 
   useEffect(() => {
-    loadBadgeSettings().catch((err) => {
+    loadBadgeSettings().catch((err: unknown) => {
       console.error(err);
-      setMessage(`Rozetler yüklenemedi: ${err.message || 'Bilinmeyen hata'}`);
+      setMessage(`Rozetler yüklenemedi: ${getErrorMessage(err)}`);
     });
   }, []);
 
@@ -279,9 +322,9 @@ export default function AdminProductBadges({
       window.dispatchEvent(new CustomEvent('productBadgesUpdated'));
       setMessage('Rozet tasarımları kaydedildi ve ürünlere uygulandı.');
       return true;
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      setMessage(`Kaydedilemedi: ${err.message || 'Bilinmeyen hata'}`);
+      setMessage(`Kaydedilemedi: ${getErrorMessage(err)}`);
       return false;
     } finally {
       setIsSaving(false);
@@ -351,16 +394,16 @@ export default function AdminProductBadges({
       </div>
 
       <div className="mt-3 grid grid-cols-3 gap-2">
-        {[
+        {([
           { key: 'bgColor', label: 'Arka plan', fallback: '#0A261D' },
           { key: 'textColor', label: 'Yazı', fallback: '#F6D65B' },
           { key: 'borderColor', label: 'Çizgi', fallback: '#D4AF37' },
-        ].map(item => (
+        ] as Array<{ key: BadgeDesignStringKey; label: string; fallback: string }>).map(item => (
           <label key={item.key} className="block">
             <span className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-stone-500">{item.label}</span>
             <input
               type="color"
-              value={(value as any)[item.key] || item.fallback}
+              value={getBadgeDesignString(value, item.key, item.fallback)}
               onChange={e => onChange({ [item.key]: e.target.value } as Partial<ProductSystemBadgeSettings & ProductCustomBadge>)}
               className="h-9 w-full cursor-pointer rounded-lg border border-stone-200 bg-white p-1"
             />
@@ -369,19 +412,19 @@ export default function AdminProductBadges({
       </div>
 
       <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-5">
-        {[
+        {([
           { key: 'fontSize', label: 'Boyut', min: 8, max: 18, fallback: '10' },
           { key: 'borderRadius', label: 'Radius', min: 0, max: 999, fallback: '999' },
           { key: 'paddingX', label: 'Yatay', min: 4, max: 24, fallback: '10' },
           { key: 'paddingY', label: 'Dikey', min: 2, max: 14, fallback: '4' },
-        ].map(item => (
+        ] as Array<{ key: BadgeDesignStringKey; label: string; min: number; max: number; fallback: string }>).map(item => (
           <div key={item.key}>
             <label className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-stone-500">{item.label}</label>
             <input
               type="number"
               min={item.min}
               max={item.max}
-              value={(value as any)[item.key] || item.fallback}
+              value={getBadgeDesignString(value, item.key, item.fallback)}
               onChange={e => onChange({ [item.key]: e.target.value } as Partial<ProductSystemBadgeSettings & ProductCustomBadge>)}
               className="w-full rounded-lg border border-stone-200 bg-white px-2 py-2 text-sm focus:border-[#0A261D] focus:outline-none focus:ring-2 focus:ring-[#0A261D]/15"
             />

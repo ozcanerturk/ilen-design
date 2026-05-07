@@ -31,6 +31,8 @@ const PROJECT_ID =
   process.env.GOOGLE_CLOUD_PROJECT ||
   'ilendesign';
 const FIREBASE_API_KEY = process.env.FIREBASE_API_KEY || process.env.VITE_FIREBASE_API_KEY;
+const ALLOW_PUBLIC_FIRESTORE_REST_SNAPSHOT =
+  process.env.ALLOW_PUBLIC_FIRESTORE_REST_SNAPSHOT === 'true';
 
 if (getApps().length === 0) {
   initializeApp({ projectId: PROJECT_ID });
@@ -185,6 +187,19 @@ const getLocalHeroAssetOverride = (hero) => {
   return override;
 };
 
+const getHeroAssetSourceUrls = (hero) => [
+  hero?.imageUrl,
+  ...(Array.isArray(hero?.imageVariants) ? hero.imageVariants.map((variant) => variant?.url) : []),
+].filter((url) => typeof url === 'string' && !isLocalHomepageAssetUrl(url));
+
+const mergeLocalHeroAssetSourceUrls = (...sourceLists) => {
+  const merged = new Set();
+  sourceLists.flat().forEach((url) => {
+    if (typeof url === 'string' && url.trim()) merged.add(url);
+  });
+  return [...merged];
+};
+
 const timestampToMillis = (value) => {
   if (!value) return 0;
   if (typeof value === 'string') {
@@ -213,18 +228,33 @@ const preserveLocalHeroAssets = (heroBanners, existingSnapshot) => {
     ? existingSnapshot.heroBanners
     : [];
   const existingById = new Map(existingHeroes.map((hero) => [hero.id, hero]));
+  const existingBySourceUrl = new Map();
+
+  existingHeroes.forEach((hero) => {
+    if (!Array.isArray(hero?.localAssetSourceUrls)) return;
+    hero.localAssetSourceUrls.forEach((url) => {
+      if (typeof url === 'string' && url.trim() && !existingBySourceUrl.has(url)) {
+        existingBySourceUrl.set(url, hero);
+      }
+    });
+  });
 
   return heroBanners.map((hero) => {
+    const currentSourceUrls = getHeroAssetSourceUrls(hero);
     const localOverride = getLocalHeroAssetOverride(hero);
     if (localOverride) {
       return {
         ...hero,
         imageUrl: localOverride.imageUrl,
         imageVariants: localOverride.imageVariants,
+        localAssetSourceUrls: currentSourceUrls,
       };
     }
 
-    const existingHero = existingById.get(hero.id);
+    const existingHeroById = existingById.get(hero.id);
+    const existingHero =
+      existingHeroById ||
+      currentSourceUrls.map((url) => existingBySourceUrl.get(url)).find(Boolean);
     if (!hero?.id || !existingHero) return hero;
 
     if (isLocalHomepageAssetUrl(existingHero.imageUrl) && !isLocalHomepageAssetUrl(hero.imageUrl)) {
@@ -233,7 +263,7 @@ const preserveLocalHeroAssets = (heroBanners, existingSnapshot) => {
 
     const heroUpdatedAt = timestampToMillis(hero.updatedAt);
     const existingHeroUpdatedAt = timestampToMillis(existingHero.updatedAt);
-    if (heroUpdatedAt > 0 && existingHeroUpdatedAt > 0 && heroUpdatedAt !== existingHeroUpdatedAt) {
+    if (existingHeroById && heroUpdatedAt > 0 && existingHeroUpdatedAt > 0 && heroUpdatedAt !== existingHeroUpdatedAt) {
       return hero;
     }
 
@@ -263,6 +293,11 @@ const preserveLocalHeroAssets = (heroBanners, existingSnapshot) => {
         nextHero.imageVariants = sortByOrder(mergedVariants).sort((a, b) => a.width - b.width);
       }
     }
+
+    nextHero.localAssetSourceUrls = mergeLocalHeroAssetSourceUrls(
+      existingHero.localAssetSourceUrls,
+      currentSourceUrls
+    );
 
     return nextHero;
   });
@@ -526,6 +561,12 @@ const fetchJson = async (url, options) => {
 };
 
 const readCollectionWithRest = async (collectionId) => {
+  if (!ALLOW_PUBLIC_FIRESTORE_REST_SNAPSHOT) {
+    throw new Error(
+      'Public Firestore REST fallback kapali. Admin SDK credentials kullanin veya bilincli olarak ALLOW_PUBLIC_FIRESTORE_REST_SNAPSHOT=true ayarlayin.'
+    );
+  }
+
   if (!FIREBASE_API_KEY) {
     throw new Error('VITE_FIREBASE_API_KEY bulunamadı; REST fallback çalışamaz.');
   }
@@ -548,6 +589,12 @@ const readCollectionWithRest = async (collectionId) => {
 };
 
 const readActiveProductsWithRest = async () => {
+  if (!ALLOW_PUBLIC_FIRESTORE_REST_SNAPSHOT) {
+    throw new Error(
+      'Public Firestore REST fallback kapali. Admin SDK credentials kullanin veya bilincli olarak ALLOW_PUBLIC_FIRESTORE_REST_SNAPSHOT=true ayarlayin.'
+    );
+  }
+
   if (!FIREBASE_API_KEY) {
     throw new Error('VITE_FIREBASE_API_KEY bulunamadı; REST fallback çalışamaz.');
   }
@@ -626,7 +673,10 @@ async function main() {
   try {
     source = await readSnapshotWithAdmin();
   } catch (err) {
-    console.warn(`Admin SDK okunamadı, public REST fallback deneniyor: ${err.message}`);
+    console.warn(`Admin SDK okunamadı: ${err.message}`);
+    console.warn(
+      'Public Firestore REST fallback Firestore Security Rules kurallarina tabidir; yalnizca public okunabilen koleksiyonlari ve isActive == true urunleri export eder.'
+    );
     source = await readSnapshotWithRest();
   }
 

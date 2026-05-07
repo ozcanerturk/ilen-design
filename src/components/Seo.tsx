@@ -21,22 +21,61 @@ interface SeoProps {
   structuredData?: Record<string, unknown> | Record<string, unknown>[];
 }
 
+type StructuredDataItem = Record<string, unknown>;
+
+const normalizeStructuredDataItems = (value: unknown): StructuredDataItem[] => {
+  if (!value) return [];
+  if (Array.isArray(value)) return value.flatMap(normalizeStructuredDataItems);
+  if (typeof value === 'object') return [value as StructuredDataItem];
+  return [];
+};
+
+const readPrerenderStructuredData = () => {
+  const scripts = document.head.querySelectorAll<HTMLScriptElement>(
+    'script[type="application/ld+json"][data-prerender-seo="true"]'
+  );
+
+  return Array.from(scripts).flatMap((script) => {
+    try {
+      return normalizeStructuredDataItems(JSON.parse(script.textContent || 'null'));
+    } catch {
+      return [];
+    }
+  });
+};
+
+const getManagedSelector = (selector: string) =>
+  `${selector}[data-seo="true"], ${selector}[data-prerender-seo="true"]`;
+
+const claimSeoElement = (el: HTMLElement) => {
+  if (el.getAttribute('data-seo') !== 'true') {
+    el.setAttribute('data-seo', 'true');
+  }
+  if (el.hasAttribute('data-prerender-seo')) {
+    el.removeAttribute('data-prerender-seo');
+  }
+};
+
 const upsertMeta = (selector: string, attrs: Record<string, string>) => {
-  let el = document.head.querySelector<HTMLMetaElement>(selector);
+  const managedEls = Array.from(document.head.querySelectorAll<HTMLMetaElement>(getManagedSelector(selector)));
+  let el = managedEls[0] || document.head.querySelector<HTMLMetaElement>(selector);
   if (!el) {
     el = document.createElement('meta');
     document.head.appendChild(el);
   }
 
-  el.setAttribute('data-seo', 'true');
+  managedEls.slice(1).forEach((duplicate) => duplicate.remove());
+  claimSeoElement(el);
   Object.entries(attrs).forEach(([key, value]) => {
-    el?.setAttribute(key, value);
+    if (el?.getAttribute(key) !== value) {
+      el?.setAttribute(key, value);
+    }
   });
 };
 
 const removeManagedTag = (selector: string) => {
   document.head
-    .querySelectorAll<HTMLElement>(`${selector}[data-seo="true"], ${selector}[data-prerender-seo="true"]`)
+    .querySelectorAll<HTMLElement>(getManagedSelector(selector))
     .forEach((el) => el.remove());
 };
 
@@ -44,21 +83,6 @@ const removeManagedStructuredData = () => {
   document.head
     .querySelectorAll<HTMLScriptElement>(
       'script[type="application/ld+json"][data-seo="true"], script[type="application/ld+json"][data-prerender-seo="true"]'
-    )
-    .forEach((el) => el.remove());
-};
-
-const removeAllManagedSeoTags = () => {
-  document.head
-    .querySelectorAll<HTMLElement>(
-      [
-        'meta[data-seo="true"]',
-        'meta[data-prerender-seo="true"]',
-        'link[rel="canonical"][data-seo="true"]',
-        'link[rel="canonical"][data-prerender-seo="true"]',
-        'script[type="application/ld+json"][data-seo="true"]',
-        'script[type="application/ld+json"][data-prerender-seo="true"]',
-      ].join(', ')
     )
     .forEach((el) => el.remove());
 };
@@ -74,15 +98,52 @@ const hashString = (value: string) => {
   return (hash >>> 0).toString(36);
 };
 
+const getStructuredDataMergeKey = (item: StructuredDataItem) => {
+  const id = item['@id'];
+  if (typeof id === 'string' && id.trim()) return `id:${id.trim()}`;
+
+  const type = item['@type'];
+  const url = item.url;
+  if (typeof type === 'string' && typeof url === 'string' && url.trim()) {
+    return `type-url:${type}:${url.trim()}`;
+  }
+
+  return `json:${hashString(JSON.stringify(item))}`;
+};
+
+const mergeStructuredData = (
+  prerenderItems: StructuredDataItem[],
+  clientItems: StructuredDataItem[]
+) => {
+  const clientKeys = new Set(clientItems.map(getStructuredDataMergeKey));
+  const mergedItems = prerenderItems.filter((item) => !clientKeys.has(getStructuredDataMergeKey(item)));
+  const seenKeys = new Set<string>();
+
+  return [...mergedItems, ...clientItems].filter((item) => {
+    const key = getStructuredDataMergeKey(item);
+    if (seenKeys.has(key)) return false;
+    seenKeys.add(key);
+    return true;
+  });
+};
+
 const upsertCanonical = (href: string) => {
-  let el = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+  const managedEls = Array.from(document.head.querySelectorAll<HTMLLinkElement>(getManagedSelector('link[rel="canonical"]')));
+  let el = managedEls[0] || document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
   if (!el) {
     el = document.createElement('link');
     el.setAttribute('rel', 'canonical');
     document.head.appendChild(el);
   }
-  el.setAttribute('data-seo', 'true');
-  el.setAttribute('href', href);
+
+  managedEls.slice(1).forEach((duplicate) => duplicate.remove());
+  claimSeoElement(el);
+  if (el.getAttribute('rel') !== 'canonical') {
+    el.setAttribute('rel', 'canonical');
+  }
+  if (el.getAttribute('href') !== href) {
+    el.setAttribute('href', href);
+  }
 };
 
 const upsertStructuredData = (json: string) => {
@@ -125,14 +186,15 @@ export default function Seo({
   twitterImageAlt,
   structuredData,
 }: SeoProps) {
+  const structuredDataItems = useMemo(() => normalizeStructuredDataItems(structuredData), [structuredData]);
   const structuredDataJson = useMemo(() => {
-    if (!structuredData) return null;
-    return JSON.stringify(Array.isArray(structuredData) ? structuredData : [structuredData]);
-  }, [structuredData]);
+    if (structuredDataItems.length === 0) return null;
+    return JSON.stringify(structuredDataItems);
+  }, [structuredDataItems]);
 
   useEffect(() => {
+    const prerenderStructuredData = structuredDataItems.length > 0 ? readPrerenderStructuredData() : [];
     document.title = title;
-    removeAllManagedSeoTags();
 
     if (description) {
       upsertMeta('meta[name="description"]', { name: 'description', content: description });
@@ -146,9 +208,13 @@ export default function Seo({
     }
     if (ogTitle) {
       upsertMeta('meta[property="og:title"]', { property: 'og:title', content: ogTitle });
+    } else {
+      removeManagedTag('meta[property="og:title"]');
     }
     if (ogDescription) {
       upsertMeta('meta[property="og:description"]', { property: 'og:description', content: ogDescription });
+    } else {
+      removeManagedTag('meta[property="og:description"]');
     }
     if (ogImage) {
       upsertMeta('meta[property="og:image"]', { property: 'og:image', content: ogImage });
@@ -167,12 +233,18 @@ export default function Seo({
     }
     if (ogLocale) {
       upsertMeta('meta[property="og:locale"]', { property: 'og:locale', content: ogLocale });
+    } else {
+      removeManagedTag('meta[property="og:locale"]');
     }
     if (ogSiteName) {
       upsertMeta('meta[property="og:site_name"]', { property: 'og:site_name', content: ogSiteName });
+    } else {
+      removeManagedTag('meta[property="og:site_name"]');
     }
     if (ogUrl) {
       upsertMeta('meta[property="og:url"]', { property: 'og:url', content: ogUrl });
+    } else {
+      removeManagedTag('meta[property="og:url"]');
     }
     if (twitterCard) {
       upsertMeta('meta[name="twitter:card"]', { name: 'twitter:card', content: twitterCard });
@@ -182,9 +254,13 @@ export default function Seo({
           name: 'twitter:description',
           content: twitterDescription || ogDescription || description || '',
         });
+      } else {
+        removeManagedTag('meta[name="twitter:description"]');
       }
       if (twitterImage || ogImage) {
         upsertMeta('meta[name="twitter:image"]', { name: 'twitter:image', content: twitterImage || ogImage || '' });
+      } else {
+        removeManagedTag('meta[name="twitter:image"]');
       }
     } else {
       removeManagedTag('meta[name="twitter:card"]');
@@ -202,12 +278,12 @@ export default function Seo({
     } else {
       removeManagedTag('link[rel="canonical"]');
     }
-    if (structuredDataJson) {
-      upsertStructuredData(structuredDataJson);
+    if (structuredDataItems.length > 0) {
+      upsertStructuredData(JSON.stringify(mergeStructuredData(prerenderStructuredData, structuredDataItems)));
     } else {
       removeManagedStructuredData();
     }
-  }, [canonical, description, ogDescription, ogImage, ogImageAlt, ogLocale, ogSiteName, ogTitle, ogType, ogUrl, robots, structuredDataJson, title, twitterCard, twitterDescription, twitterImage, twitterImageAlt, twitterTitle]);
+  }, [canonical, description, ogDescription, ogImage, ogImageAlt, ogLocale, ogSiteName, ogTitle, ogType, ogUrl, robots, structuredDataItems, structuredDataJson, title, twitterCard, twitterDescription, twitterImage, twitterImageAlt, twitterTitle]);
 
   return null;
 }

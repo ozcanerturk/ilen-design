@@ -117,6 +117,7 @@ const HERO_DESKTOP_MEDIA = '(min-width: 768px)';
 
 let publicSnapshotPromise: Promise<HomepageSnapshot | null> | null = null;
 let firestoreSnapshotPromise: Promise<HomepageSnapshot | null> | null = null;
+let lastHomepageHeroPreloadSignature = '';
 const homepageSnapshotCacheListeners = new Set<(snapshot: HomepageSnapshot) => void>();
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -377,6 +378,35 @@ export const readCachedHomepageSnapshot = (): HomepageSnapshot | null => {
   return inlineSnapshot || localSnapshot;
 };
 
+let isHomepageSnapshotStorageListenerRegistered = false;
+
+const notifyHomepageSnapshotCached = (snapshot: HomepageSnapshot) => {
+  homepageSnapshotCacheListeners.forEach((listener) => {
+    try {
+      listener(snapshot);
+    } catch {
+      // Cache listeners must not break snapshot hydration.
+    }
+  });
+};
+
+const registerHomepageSnapshotStorageListener = () => {
+  if (isHomepageSnapshotStorageListenerRegistered || typeof window === 'undefined') return;
+
+  isHomepageSnapshotStorageListenerRegistered = true;
+  window.addEventListener('storage', (event) => {
+    if (event.storageArea !== localStorage || event.key !== SNAPSHOT_CACHE_KEY) return;
+
+    const snapshot = parseSnapshotJson(event.newValue);
+    if (!snapshot) return;
+
+    publicSnapshotPromise = null;
+    firestoreSnapshotPromise = null;
+    preloadHomepageHeroImages(snapshot);
+    notifyHomepageSnapshotCached(snapshot);
+  });
+};
+
 export const cacheHomepageSnapshot = (snapshot: HomepageSnapshot | null) => {
   if (!snapshot) return;
   try {
@@ -391,19 +421,14 @@ export const cacheHomepageSnapshot = (snapshot: HomepageSnapshot | null) => {
     writeJsonLocalStorageIfChanged(SNAPSHOT_CACHE_KEY, snapshot);
     publicSnapshotPromise = null;
     firestoreSnapshotPromise = null;
-    homepageSnapshotCacheListeners.forEach((listener) => {
-      try {
-        listener(snapshot);
-      } catch {
-        // Cache listeners must not break snapshot hydration.
-      }
-    });
+    notifyHomepageSnapshotCached(snapshot);
   } catch {
     // Ignore storage quota/privacy mode errors.
   }
 };
 
 export const onHomepageSnapshotCached = (listener: (snapshot: HomepageSnapshot) => void) => {
+  registerHomepageSnapshotStorageListener();
   homepageSnapshotCacheListeners.add(listener);
   return () => {
     homepageSnapshotCacheListeners.delete(listener);
@@ -437,6 +462,7 @@ const isHomepagePath = () => {
 const clearHomepageHeroPreloads = () => {
   if (typeof document === 'undefined') return;
   document.querySelectorAll<HTMLLinkElement>('link[data-hero-preload]').forEach((link) => link.remove());
+  lastHomepageHeroPreloadSignature = '';
 };
 
 export const preloadHomepageHeroImages = (snapshot: HomepageSnapshot | null | undefined) => {
@@ -449,8 +475,30 @@ export const preloadHomepageHeroImages = (snapshot: HomepageSnapshot | null | un
   const mobileBanner = heroBanners.find(isMobileOnlyHeroBanner) || heroBanners.find((banner) => !isMobileOnlyHeroBanner(banner));
   const desktopBanner = heroBanners.find((banner) => !isMobileOnlyHeroBanner(banner));
 
-  preloadHomepageHeroBannerImage(mobileBanner, 'hero-mobile', HERO_MOBILE_MEDIA);
-  preloadHomepageHeroBannerImage(desktopBanner, 'hero-desktop', HERO_DESKTOP_MEDIA);
+  const preloads = mobileBanner && mobileBanner === desktopBanner
+    ? [{ banner: mobileBanner, preloadKey: 'hero', media: undefined }]
+    : [
+        { banner: mobileBanner, preloadKey: 'hero-mobile', media: HERO_MOBILE_MEDIA },
+        { banner: desktopBanner, preloadKey: 'hero-desktop', media: HERO_DESKTOP_MEDIA },
+      ];
+  const signature = preloads
+    .map(({ banner, preloadKey, media }) => getHomepageHeroPreloadSignature(banner, preloadKey, media))
+    .join('|');
+
+  if (signature === lastHomepageHeroPreloadSignature) return;
+  lastHomepageHeroPreloadSignature = signature;
+
+  const expectedKeys = new Set(preloads.map(({ preloadKey }) => preloadKey));
+  document.querySelectorAll<HTMLLinkElement>('link[data-hero-preload]').forEach((link) => {
+    const key = link.getAttribute('data-hero-preload');
+    if (!key || !expectedKeys.has(key)) {
+      link.remove();
+    }
+  });
+
+  preloads.forEach(({ banner, preloadKey, media }) => {
+    preloadHomepageHeroBannerImage(banner, preloadKey, media);
+  });
 };
 
 export const preloadHomepageHeroImage = preloadHomepageHeroImages;
@@ -465,7 +513,10 @@ export const preloadHomepageHeroBannerImage = (
     return;
   }
 
-  if (!banner?.imageUrl || banner.type === 'video' || banner.type === 'text') return;
+  if (!banner?.imageUrl || banner.type === 'video' || banner.type === 'text') {
+    document.querySelector<HTMLLinkElement>(`link[data-hero-preload="${preloadKey}"]`)?.remove();
+    return;
+  }
   const sortedVariants = [...(banner.imageVariants || [])]
     .filter((variant) => variant.url && variant.width > 0)
     .sort((a, b) => a.width - b.width);
@@ -501,6 +552,31 @@ export const preloadHomepageHeroBannerImage = (
   }
 
   document.head.appendChild(link);
+};
+
+const getHomepageHeroPreloadSignature = (
+  banner: NonNullable<HomepageSnapshot['heroBanners']>[number] | null | undefined,
+  preloadKey: string,
+  media?: string
+) => {
+  if (!banner?.imageUrl || banner.type === 'video' || banner.type === 'text') {
+    return `${preloadKey}:empty:${media || ''}`;
+  }
+
+  const sortedVariants = [...(banner.imageVariants || [])]
+    .filter((variant) => variant.url && variant.width > 0)
+    .sort((a, b) => a.width - b.width);
+  const preloadHref = sortedVariants[0]?.url || banner.imageUrl;
+  const srcSet = buildImageSrcSet(banner.imageVariants);
+  const imageSizes = srcSet ? getBannerImageSizes(banner.width) : '';
+
+  return [
+    preloadKey,
+    media || '',
+    preloadHref,
+    srcSet,
+    imageSizes,
+  ].join('\u0001');
 };
 
 export const fetchPublicHomepageSnapshot = () => {
