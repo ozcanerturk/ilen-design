@@ -16,6 +16,9 @@ const clampNumber = (value: string | undefined, fallback: number, min: number, m
 const isHexColor = (value: string | undefined) =>
   typeof value === 'string' && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(value.trim());
 
+const getHexColor = (value: string | undefined, fallback: string) =>
+  isHexColor(value) ? value!.trim() : fallback;
+
 export const normalizeProductBadgeFontWeight = (
   value: string | undefined,
   fallback = '600'
@@ -47,6 +50,9 @@ export const DEFAULT_PRODUCT_SYSTEM_BADGE_SETTINGS: Record<ProductSystemBadgeKey
     bgColor: '#D4AF37',
     textColor: '#0A261D',
     borderColor: '#FFE28A',
+    darkBgColor: '#F6D65B',
+    darkTextColor: '#0A261D',
+    darkBorderColor: '#FFE28A',
     fontSize: '11',
     fontWeight: '600',
     borderRadius: '999',
@@ -62,6 +68,9 @@ export const DEFAULT_PRODUCT_SYSTEM_BADGE_SETTINGS: Record<ProductSystemBadgeKey
     bgColor: '#ECFDF5',
     textColor: '#047857',
     borderColor: '#A7F3D0',
+    darkBgColor: '#064E3B',
+    darkTextColor: '#A7F3D0',
+    darkBorderColor: '#10B981',
     fontSize: '10',
     fontWeight: '500',
     borderRadius: '999',
@@ -77,6 +86,9 @@ export const DEFAULT_PRODUCT_SYSTEM_BADGE_SETTINGS: Record<ProductSystemBadgeKey
     bgColor: '#F8FAFC',
     textColor: '#475569',
     borderColor: '#E2E8F0',
+    darkBgColor: '#1E293B',
+    darkTextColor: '#E2E8F0',
+    darkBorderColor: '#475569',
     fontSize: '10',
     fontWeight: '500',
     borderRadius: '999',
@@ -92,6 +104,9 @@ export const DEFAULT_PRODUCT_SYSTEM_BADGE_SETTINGS: Record<ProductSystemBadgeKey
     bgColor: '#FFF8E1',
     textColor: '#0A261D',
     borderColor: '#D4AF37',
+    darkBgColor: '#3A2F0B',
+    darkTextColor: '#F6D65B',
+    darkBorderColor: '#D4AF37',
     fontSize: '10',
     fontWeight: '600',
     borderRadius: '999',
@@ -107,6 +122,9 @@ export const DEFAULT_PRODUCT_SYSTEM_BADGE_SETTINGS: Record<ProductSystemBadgeKey
     bgColor: '#FEF2F2',
     textColor: '#DC2626',
     borderColor: '#FECACA',
+    darkBgColor: '#450A0A',
+    darkTextColor: '#FCA5A5',
+    darkBorderColor: '#991B1B',
     fontSize: '10',
     fontWeight: '500',
     borderRadius: '999',
@@ -166,14 +184,20 @@ const getBadgeStyle = (
   const paddingX = clampNumber(design.paddingX, clampNumber(defaults.paddingX, options.compact ? 8 : 10, 4, 24), 4, 24);
   const paddingY = clampNumber(design.paddingY, clampNumber(defaults.paddingY, options.compact ? 3 : 4, 2, 14), 2, 14);
   const borderRadius = clampNumber(design.borderRadius, clampNumber(defaults.borderRadius, 999, 0, 999), 0, 999);
-  const bgColor = isHexColor(design.bgColor) ? design.bgColor!.trim() : defaults.bgColor || '#0A261D';
-  const textColor = isHexColor(design.textColor) ? design.textColor!.trim() : defaults.textColor || '#F6D65B';
-  const borderColor = isHexColor(design.borderColor) ? design.borderColor!.trim() : design.borderColor || defaults.borderColor || bgColor;
+  const bgColor = getHexColor(design.bgColor, defaults.bgColor || '#0A261D');
+  const textColor = getHexColor(design.textColor, defaults.textColor || '#F6D65B');
+  const borderColor = getHexColor(design.borderColor, defaults.borderColor || bgColor);
+  const darkBgColor = getHexColor(design.darkBgColor, defaults.darkBgColor || bgColor);
+  const darkTextColor = getHexColor(design.darkTextColor, defaults.darkTextColor || textColor);
+  const darkBorderColor = getHexColor(design.darkBorderColor, defaults.darkBorderColor || borderColor);
 
   return {
-    backgroundColor: bgColor,
-    color: textColor,
-    borderColor,
+    '--product-badge-dark-bg': darkBgColor,
+    '--product-badge-dark-text': darkTextColor,
+    '--product-badge-dark-border': darkBorderColor,
+    backgroundColor: `var(--product-badge-bg, ${bgColor})`,
+    color: `var(--product-badge-text, ${textColor})`,
+    borderColor: `var(--product-badge-border, ${borderColor})`,
     borderRadius,
     borderWidth: 1,
     borderStyle: 'solid',
@@ -197,6 +221,9 @@ export const getCustomProductBadgeStyle = (
     bgColor: '#0A261D',
     textColor: '#F6D65B',
     borderColor: '#0A261D',
+    darkBgColor: '#F6D65B',
+    darkTextColor: '#0A261D',
+    darkBorderColor: '#D4AF37',
     fontSize: options.compact ? '10' : '11',
     fontWeight: '500',
     borderRadius: '999',

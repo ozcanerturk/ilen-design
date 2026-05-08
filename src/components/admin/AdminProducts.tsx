@@ -154,6 +154,9 @@ const createCustomBadge = (overrides: Partial<ProductCustomBadge> = {}): Product
   bgColor: '#0A261D',
   textColor: '#F6D65B',
   borderColor: '#D4AF37',
+  darkBgColor: '#F6D65B',
+  darkTextColor: '#0A261D',
+  darkBorderColor: '#D4AF37',
   fontSize: '10',
   fontWeight: '700',
   borderRadius: '999',
@@ -178,6 +181,9 @@ const normalizeCustomBadges = (badges: unknown = []): ProductCustomBadge[] =>
       bgColor: asOptionalString(badge.bgColor),
       textColor: asOptionalString(badge.textColor),
       borderColor: asOptionalString(badge.borderColor),
+      darkBgColor: asOptionalString(badge.darkBgColor),
+      darkTextColor: asOptionalString(badge.darkTextColor),
+      darkBorderColor: asOptionalString(badge.darkBorderColor),
       fontSize: asOptionalString(badge.fontSize),
       fontWeight: normalizeProductBadgeFontWeight(asOptionalString(badge.fontWeight)),
       borderRadius: asOptionalString(badge.borderRadius),
@@ -194,6 +200,9 @@ const getCustomBadgeLibraryKey = (badge: ProductCustomBadge) =>
     badge.bgColor || '',
     badge.textColor || '',
     badge.borderColor || '',
+    badge.darkBgColor || '',
+    badge.darkTextColor || '',
+    badge.darkBorderColor || '',
   ].join('|');
 
 const getCustomBadgeLibrary = (products: Product[]) => {

@@ -32,6 +32,12 @@ const fontSizeStyle = (value?: string, fallback = 16): React.CSSProperties => {
   return { fontSize: `${Number.isFinite(next) ? next : fallback}px` };
 };
 
+const posterHeightStyle = (value?: string, fallback = 168): React.CSSProperties => {
+  const next = Number(value);
+  const height = Number.isFinite(next) ? Math.max(96, Math.min(360, next)) : fallback;
+  return { height: `${height}px` };
+};
+
 const PosterImage = ({
   url,
   variants,
@@ -73,7 +79,7 @@ const PromoPosterCard = React.memo(({ poster, priority = false }: { poster: Prom
   const isTextOnly = layout === 'text-banner' || isTypography;
   const isImageRight = layout === 'image-right';
   const sizes = posterImageSizes(poster.width);
-  const minHeight = `${Number(poster.posterHeight) || (isCompact ? 152 : 168)}px`;
+  const heightStyle = posterHeightStyle(poster.posterHeight, isCompact ? 152 : 168);
   const radius = `${Number(poster.borderRadius) || 8}px`;
   const textAlignClass = poster.textAlign === 'left'
     ? 'items-start text-left'
@@ -111,7 +117,7 @@ const PromoPosterCard = React.memo(({ poster, priority = false }: { poster: Prom
     <article
       className={`relative flex overflow-hidden shadow-sm transition-transform duration-200 hover:-translate-y-0.5 ${isCompact ? 'p-2.5' : 'p-3'}`}
       style={{
-        minHeight,
+        ...heightStyle,
         borderRadius: radius,
         backgroundColor: poster.bgColor || '#159447',
         color: poster.textColor || '#ffffff',

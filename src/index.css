@@ -188,6 +188,12 @@
   box-shadow: 0 12px 34px rgba(0, 0, 0, 0.26);
 }
 
+.public-dark-theme .product-badge {
+  --product-badge-bg: var(--product-badge-dark-bg);
+  --product-badge-text: var(--product-badge-dark-text);
+  --product-badge-border: var(--product-badge-dark-border);
+}
+
 .public-dark-theme .public-page-surface .text-black,
 .public-dark-theme .public-page-surface .text-stone-950,
 .public-dark-theme .public-page-surface .text-stone-900,

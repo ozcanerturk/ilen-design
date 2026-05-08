@@ -71,6 +71,9 @@ type BadgeDesignStringKey =
   | 'bgColor'
   | 'textColor'
   | 'borderColor'
+  | 'darkBgColor'
+  | 'darkTextColor'
+  | 'darkBorderColor'
   | 'fontSize'
   | 'borderRadius'
   | 'paddingX'
@@ -108,6 +111,9 @@ const createCustomBadge = (overrides: Partial<ProductCustomBadge> = {}): Product
   bgColor: '#0A261D',
   textColor: '#F6D65B',
   borderColor: '#D4AF37',
+  darkBgColor: '#F6D65B',
+  darkTextColor: '#0A261D',
+  darkBorderColor: '#D4AF37',
   fontSize: '10',
   fontWeight: '700',
   borderRadius: '999',
@@ -133,6 +139,9 @@ const normalizeCustomBadges = (badges: unknown = []) => {
       bgColor: typeof badge.bgColor === 'string' ? badge.bgColor : undefined,
       textColor: typeof badge.textColor === 'string' ? badge.textColor : undefined,
       borderColor: typeof badge.borderColor === 'string' ? badge.borderColor : undefined,
+      darkBgColor: typeof badge.darkBgColor === 'string' ? badge.darkBgColor : undefined,
+      darkTextColor: typeof badge.darkTextColor === 'string' ? badge.darkTextColor : undefined,
+      darkBorderColor: typeof badge.darkBorderColor === 'string' ? badge.darkBorderColor : undefined,
       fontSize: typeof badge.fontSize === 'string' ? badge.fontSize : undefined,
       fontWeight: normalizeProductBadgeFontWeight(typeof badge.fontWeight === 'string' ? badge.fontWeight : undefined),
       borderRadius: typeof badge.borderRadius === 'string' ? badge.borderRadius : undefined,
@@ -411,6 +420,39 @@ export default function AdminProductBadges({
         ))}
       </div>
 
+      <div className="public-dark-theme mt-3 rounded-xl border border-stone-200 bg-stone-950 p-3">
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-wider text-stone-200">Dark tema</p>
+            <p className="mt-0.5 text-[10px] text-stone-400">Koyu temada kullanilacak rozet renkleri.</p>
+          </div>
+          <span
+            className="product-badge inline-flex max-w-[150px] items-center gap-1 whitespace-nowrap border leading-none"
+            style={getCustomProductBadgeStyle(value as ProductCustomBadge, { compact: true })}
+          >
+            {value.showDot && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-70" aria-hidden="true" />}
+            <span className="truncate">{value.shortLabel || value.label || fallback.shortLabel || fallback.label}</span>
+          </span>
+        </div>
+        <div className="grid grid-cols-3 gap-2">
+          {([
+            { key: 'darkBgColor', label: 'Arka plan', fallback: '#F6D65B' },
+            { key: 'darkTextColor', label: 'Yazi', fallback: '#0A261D' },
+            { key: 'darkBorderColor', label: 'Cizgi', fallback: '#D4AF37' },
+          ] as Array<{ key: BadgeDesignStringKey; label: string; fallback: string }>).map(item => (
+            <label key={item.key} className="block">
+              <span className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-stone-300">{item.label}</span>
+              <input
+                type="color"
+                value={getBadgeDesignString(value, item.key, item.fallback)}
+                onChange={e => onChange({ [item.key]: e.target.value } as Partial<ProductSystemBadgeSettings & ProductCustomBadge>)}
+                className="h-9 w-full cursor-pointer rounded-lg border border-white/10 bg-stone-900 p-1"
+              />
+            </label>
+          ))}
+        </div>
+      </div>
+
       <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-5">
         {([
           { key: 'fontSize', label: 'Boyut', min: 8, max: 18, fallback: '10' },
@@ -543,7 +585,7 @@ export default function AdminProductBadges({
                 <div>
                   <div className="mb-3 flex items-center justify-between gap-3 rounded-xl border border-stone-200 bg-white px-3 py-2">
                     <span
-                      className="inline-flex max-w-full shrink-0 items-center gap-1 whitespace-nowrap border leading-none"
+                      className="product-badge inline-flex max-w-full shrink-0 items-center gap-1 whitespace-nowrap border leading-none"
                       style={getProductSystemBadgeStyle(selectedSystemBadge.key, selectedSystemSetting, { compact: true })}
                     >
                       {selectedSystemSetting.showDot && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-70" aria-hidden="true" />}
@@ -582,7 +624,7 @@ export default function AdminProductBadges({
                 <div>
                   <div className="mb-3 flex items-center justify-between gap-3 rounded-xl border border-stone-200 bg-white px-3 py-2">
                     <span
-                      className="inline-flex max-w-full shrink-0 items-center gap-1 whitespace-nowrap border leading-none"
+                      className="product-badge inline-flex max-w-full shrink-0 items-center gap-1 whitespace-nowrap border leading-none"
                       style={getCustomProductBadgeStyle(selectedCustomBadge, { compact: true })}
                     >
                       {selectedCustomBadge.showDot && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-70" aria-hidden="true" />}
@@ -658,7 +700,7 @@ export default function AdminProductBadges({
                       >
                         <div className="flex min-h-0 w-auto items-center justify-center px-0">
                           <span
-                            className="inline-flex max-w-[150px] items-center gap-1 whitespace-nowrap border leading-none"
+                            className="product-badge inline-flex max-w-[150px] items-center gap-1 whitespace-nowrap border leading-none"
                             style={getProductSystemBadgeStyle(item.key, setting, { compact: true })}
                           >
                             {setting.showDot && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-70" aria-hidden="true" />}
@@ -706,7 +748,7 @@ export default function AdminProductBadges({
                       >
                         <div className="flex min-h-0 w-auto items-center justify-center px-0">
                           <span
-                            className="inline-flex max-w-[150px] items-center gap-1 whitespace-nowrap border leading-none"
+                            className="product-badge inline-flex max-w-[150px] items-center gap-1 whitespace-nowrap border leading-none"
                             style={getCustomProductBadgeStyle(badge, { compact: true })}
                           >
                             {badge.showDot && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-70" aria-hidden="true" />}

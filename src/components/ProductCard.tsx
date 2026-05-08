@@ -364,10 +364,11 @@ const ProductCard = memo(function ProductCard({
       return (
         <span
           key={badge.key}
-          className="inline-flex h-[26px] max-w-full shrink-0 items-center justify-center gap-0.5 overflow-hidden whitespace-nowrap rounded-full border border-white/80 bg-white/95 px-2 leading-none shadow-md shadow-stone-950/12 md:h-7 md:gap-1 md:px-2.5"
+          className="product-badge inline-flex h-[26px] max-w-full shrink-0 items-center justify-center gap-0.5 overflow-hidden whitespace-nowrap border leading-none shadow-md shadow-stone-950/12 md:h-7 md:gap-1"
+          style={getProductSystemBadgeStyle(badge.key, badge.settings, options)}
           title={getProductSystemBadgeText(badge.settings, badge.label, badge.shortLabel)}
         >
-          <span className="min-w-0 truncate text-[11px] font-semibold text-[#D4AF37] md:text-[12px]">{badgeText}</span>
+          <span className="min-w-0 truncate text-[11px] font-semibold md:text-[12px]">{badgeText}</span>
           {!options.hideDiscountLabel && (
             <span className="text-[8.5px] font-medium text-[#0A261D] md:text-[9px]">İndirim</span>
           )}
@@ -378,7 +379,7 @@ const ProductCard = memo(function ProductCard({
     return (
       <span
         key={badge.key}
-        className="inline-flex max-w-full shrink-0 items-center gap-1.5 whitespace-nowrap border leading-none"
+        className="product-badge inline-flex max-w-full shrink-0 items-center gap-1.5 whitespace-nowrap border leading-none"
         style={getProductSystemBadgeStyle(badge.key, badge.settings, options)}
         title={getProductSystemBadgeText(badge.settings, badge.label, badge.shortLabel)}
       >
@@ -404,7 +405,7 @@ const ProductCard = memo(function ProductCard({
   ) => (
     <span
       key={badge.id}
-      className="inline-flex max-w-full shrink-0 items-center gap-1 whitespace-nowrap border leading-none"
+      className="product-badge inline-flex max-w-full shrink-0 items-center gap-1 whitespace-nowrap border leading-none"
       style={getCustomProductBadgeStyle(badge, options)}
       title={badge.label}
     >

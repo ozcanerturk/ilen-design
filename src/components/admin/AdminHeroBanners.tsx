@@ -541,7 +541,7 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
       titleTransform: 'none',
       subtitleTransform: 'none',
       buttonText: bannerFormData.buttonText || 'KEŞFET',
-      buttonIconRight: bannerFormData.buttonIconRight || '→',
+      buttonIconRight: bannerFormData.buttonIconRight || '',
       buttonBgColor: '#FFFFFF',
       buttonTextColor: '#111111',
       buttonBorderColor: '#FFFFFF',
@@ -1250,7 +1250,7 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
                                   <div style={previewSubtitleStyle} className="mt-6 border-l-2 border-[#D4AF37] pl-5 whitespace-pre-line break-words">
                                     {bannerFormData.subtitle || 'El işçiliği ile şekillenen özgün ahşap tasarımları.'}
                                   </div>
-                                  <div className="mt-8"><span style={buttonStyle}>{bannerFormData.buttonText || 'KEŞFET'} {bannerFormData.buttonIconRight || '→'}</span></div>
+                                  <div className="mt-8"><span style={buttonStyle}>{bannerFormData.buttonText || 'KEŞFET'}{bannerFormData.buttonIconRight ? ` ${bannerFormData.buttonIconRight}` : ''}</span></div>
                                 </div>
                                 <div className="absolute bottom-5 left-1/2 z-20 flex -translate-x-1/2 gap-2">
                                   <span className="h-1.5 w-9 rounded-full bg-white" />

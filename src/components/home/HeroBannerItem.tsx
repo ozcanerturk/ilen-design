@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { m, type Variants } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import LiteYouTube from '../LiteYouTube';
 import type { HeroBanner } from '../admin/AdminHeroBanners';
 import { getBannerImageSizes, getResponsiveImageProps } from '../../utils/imageVariants';
@@ -643,7 +643,7 @@ const LuxuryCardBanner = React.memo(({ banner, idx, isSliderActive, sliderAnimat
             <span style={buttonStyle}>
               {banner.buttonIconLeft && <span>{banner.buttonIconLeft}</span>}
               {banner.buttonText || 'KEŞFET'}
-              {banner.buttonIconRight ? <span>{banner.buttonIconRight}</span> : <ArrowRight className="h-4 w-4" />}
+              {banner.buttonIconRight ? <span>{banner.buttonIconRight}</span> : null}
             </span>
           </m.div>
         )}
@@ -1215,7 +1215,7 @@ export const HeroBannerItem = React.memo(({
                 >
                   {banner.buttonIconLeft && <span>{banner.buttonIconLeft}</span>}
                   {banner.buttonText || 'Hemen İncele'}
-                  {banner.buttonIconRight ? <span>{banner.buttonIconRight}</span> : <ArrowRight className="w-4 h-4" />}
+                  {banner.buttonIconRight ? <span>{banner.buttonIconRight}</span> : null}
                 </div>
                 {banner.showSecondButton && banner.secondButtonText && (
                   <div

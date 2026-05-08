@@ -217,7 +217,7 @@ const ProductDetail = React.memo(function ProductDetail() {
   ) => (
     <span
       key={badge.id}
-      className="inline-flex max-w-full shrink-0 items-center gap-1 whitespace-nowrap border leading-none"
+      className="product-badge inline-flex max-w-full shrink-0 items-center gap-1 whitespace-nowrap border leading-none"
       style={getCustomProductBadgeStyle(badge, options)}
       title={badge.label}
     >
@@ -243,10 +243,11 @@ const ProductDetail = React.memo(function ProductDetail() {
       return (
         <span
           key={badge.key}
-          className="inline-flex h-7 max-w-full shrink-0 items-center justify-center gap-1 overflow-hidden whitespace-nowrap rounded-full border border-white/80 bg-white/95 px-2.5 leading-none shadow-md shadow-stone-950/12"
+          className="product-badge inline-flex h-7 max-w-full shrink-0 items-center justify-center gap-1 overflow-hidden whitespace-nowrap border leading-none shadow-md shadow-stone-950/12"
+          style={getProductSystemBadgeStyle(badge.key, badge.settings, options)}
           title={getProductSystemBadgeText(badge.settings, badge.label, badge.shortLabel)}
         >
-          <span className="min-w-0 truncate text-[12px] font-semibold text-[#D4AF37]">{discountText}</span>
+          <span className="min-w-0 truncate text-[12px] font-semibold">{discountText}</span>
           <span className="text-[9px] font-medium text-[#0A261D]">İndirim</span>
         </span>
       );
@@ -255,7 +256,7 @@ const ProductDetail = React.memo(function ProductDetail() {
     return (
       <span
         key={badge.key}
-        className="inline-flex max-w-full shrink-0 items-center gap-1.5 whitespace-nowrap border leading-none"
+        className="product-badge inline-flex max-w-full shrink-0 items-center gap-1.5 whitespace-nowrap border leading-none"
         style={getProductSystemBadgeStyle(badge.key, badge.settings, options)}
         title={getProductSystemBadgeText(badge.settings, badge.label, badge.shortLabel)}
       >

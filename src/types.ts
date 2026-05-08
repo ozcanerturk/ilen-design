@@ -25,6 +25,9 @@ export interface ProductCustomBadge {
   bgColor?: string;
   textColor?: string;
   borderColor?: string;
+  darkBgColor?: string;
+  darkTextColor?: string;
+  darkBorderColor?: string;
   fontSize?: string;
   fontWeight?: string;
   borderRadius?: string;

@@ -152,6 +152,12 @@ const fontSizeStyle = (value?: string, fallback = 16): React.CSSProperties => {
   return { fontSize: `${Number.isFinite(next) ? next : fallback}px` };
 };
 
+const posterHeightStyle = (value?: string, fallback = 150): React.CSSProperties => {
+  const next = Number(value);
+  const height = Number.isFinite(next) ? Math.max(96, Math.min(360, next)) : fallback;
+  return { height: `${height}px` };
+};
+
 const PosterPreview = ({
   poster,
   imagePreviewUrl,
@@ -172,7 +178,7 @@ const PosterPreview = ({
   const isTypography = layout === 'typography';
   const isTextOnly = layout === 'text-banner' || isTypography;
   const isImageRight = layout === 'image-right';
-  const minHeight = `${Number(poster.posterHeight) || (isCompact ? 132 : 150)}px`;
+  const heightStyle = posterHeightStyle(poster.posterHeight, isCompact ? 132 : 150);
   const radius = `${Number(poster.borderRadius) || 12}px`;
   const textAlignClass = poster.textAlign === 'left'
     ? 'items-start text-left'
@@ -213,7 +219,7 @@ const PosterPreview = ({
   return (
     <div
       className={`relative flex overflow-hidden shadow-sm ${isCompact ? 'p-2.5' : 'p-3'} ${isBackground ? 'items-stretch' : ''}`}
-      style={{ minHeight, borderRadius: radius, backgroundColor: poster.bgColor || '#159447', color: poster.textColor || '#ffffff' }}
+      style={{ ...heightStyle, borderRadius: radius, backgroundColor: poster.bgColor || '#159447', color: poster.textColor || '#ffffff' }}
     >
       {isBackground && mainImage && (
         <>
