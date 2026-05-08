@@ -1,6 +1,5 @@
 import React from 'react';
 import { Route, Routes } from 'react-router-dom';
-import type { AddToCart } from './types';
 import Home from './pages/Home';
 import NotFound from './pages/NotFound';
 
@@ -14,12 +13,6 @@ const Faqs = React.lazy(() => import('./pages/Faqs'));
 const FavoritesPage = React.lazy(() => import('./pages/Favorites'));
 const CookiePolicy = React.lazy(() => import('./pages/CookiePolicy'));
 const TermsOfUse = React.lazy(() => import('./pages/TermsOfUse'));
-
-type AppRoutesProps = {
-  addToCart: AddToCart;
-  favorites: string[];
-  toggleFavorite: (id: string) => void;
-};
 
 function RouteLoadingFallback() {
   return (
@@ -37,21 +30,21 @@ function RouteLoadingFallback() {
   );
 }
 
-export function AppRoutes({ addToCart, favorites, toggleFavorite }: AppRoutesProps) {
+export function AppRoutes() {
   return (
     <React.Suspense fallback={<RouteLoadingFallback />}>
       <Routes>
-        <Route path="/" element={<Home addToCart={addToCart} favorites={favorites} toggleFavorite={toggleFavorite} />} />
-        <Route path="/urun/:id" element={<ProductDetail addToCart={addToCart} favorites={favorites} toggleFavorite={toggleFavorite} />} />
-        <Route path="/urun/:id/:slug" element={<ProductDetail addToCart={addToCart} favorites={favorites} toggleFavorite={toggleFavorite} />} />
-        <Route path="/urunler" element={<ProductsPage addToCart={addToCart} favorites={favorites} toggleFavorite={toggleFavorite} />} />
-        <Route path="/urunler/:categorySlug" element={<ProductsPage addToCart={addToCart} favorites={favorites} toggleFavorite={toggleFavorite} />} />
+        <Route path="/" element={<Home />} />
+        <Route path="/urun/:id" element={<ProductDetail />} />
+        <Route path="/urun/:id/:slug" element={<ProductDetail />} />
+        <Route path="/urunler" element={<ProductsPage />} />
+        <Route path="/urunler/:categorySlug" element={<ProductsPage />} />
         <Route path="/calismalarimiz" element={<Portfolio />} />
         <Route path="/musteri-yorumlari" element={<Testimonials />} />
         <Route path="/sikca-sorulan-sorular" element={<Faqs />} />
         <Route path="/hakkimizda" element={<About />} />
         <Route path="/iletisim" element={<Contact />} />
-        <Route path="/favoriler" element={<FavoritesPage addToCart={addToCart} favorites={favorites} toggleFavorite={toggleFavorite} />} />
+        <Route path="/favoriler" element={<FavoritesPage />} />
         <Route path="/kullanim-sartlari" element={<TermsOfUse />} />
         <Route path="/cerez-politikasi" element={<CookiePolicy />} />
         <Route path="*" element={<NotFound />} />

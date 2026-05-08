@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom';
 import Seo from '../components/Seo';
-import { canonicalUrl } from '../utils/seo';
 
 export default function NotFound() {
   return (
@@ -8,7 +7,6 @@ export default function NotFound() {
       <Seo
         title="Sayfa Bulunamadı | ilen Design"
         description="Aradığınız sayfa bulunamadı. ilen Design ürünlerini ve tasarımlarını keşfetmek için ana sayfaya dönebilirsiniz."
-        canonical={canonicalUrl('/404')}
         robots="noindex,nofollow,noarchive"
       />
       <div className="mx-auto max-w-xl">

@@ -1,6 +1,9 @@
 import { deleteField, doc, serverTimestamp, setDoc } from 'firebase/firestore/lite';
+import { getFunctions, httpsCallable } from 'firebase/functions';
 import type { HeroBanner } from '../components/admin/AdminHeroBanners';
 import type { Product } from '../types';
+import { app } from './firebaseApp';
+import { ensureAppCheck } from './firebaseAppCheck';
 import { db } from './firebaseDb';
 import {
   cacheHomepageSnapshot,
@@ -20,6 +23,39 @@ const SNAPSHOT_HERO_LIMIT = 8;
 const SNAPSHOT_POSTER_LIMIT = 6;
 const SNAPSHOT_STORY_LIMIT = 12;
 const SNAPSHOT_PUBLIC_CONTENT_LIMIT = 20;
+
+interface SnapshotPatchCallableRequest {
+  patch: Partial<HomepageSnapshot>;
+  removeAllProducts?: boolean;
+}
+
+interface SnapshotPatchCallableResponse {
+  success: boolean;
+  updatedKeys?: string[];
+}
+
+const writeHomepageSnapshotPatchCallable = httpsCallable<
+  SnapshotPatchCallableRequest,
+  SnapshotPatchCallableResponse
+>(
+  getFunctions(app, 'europe-west1'),
+  'writeHomepageSnapshotPatch'
+);
+
+const isCallableEligibleError = (err: unknown) => {
+  const value = err as { code?: unknown; name?: unknown; message?: unknown } | null | undefined;
+  if (!value) return false;
+
+  if (value.code === 'permission-denied') return true;
+
+  if (typeof value.message === 'string') {
+    const message = value.message.toLowerCase();
+    if (message.includes('insufficient permissions')) return true;
+    if (message.includes('permission_denied')) return true;
+  }
+
+  return false;
+};
 
 const sortByOrder = <T extends { order?: number }>(items: T[]) =>
   [...items].sort((a, b) => (typeof a.order === 'number' ? a.order : 9999) - (typeof b.order === 'number' ? b.order : 9999));
@@ -57,6 +93,30 @@ const stripUndefined = <T,>(value: T): T => {
   return value;
 };
 
+const compactProductCustomBadges = (badges: Product['customBadges']): Product['customBadges'] =>
+  (badges || [])
+    .filter((badge) => badge?.id && badge?.label)
+    .slice(0, 10)
+    .map((badge) => stripUndefined({
+      id: badge.id,
+      label: badge.label,
+      shortLabel: badge.shortLabel,
+      enabled: badge.enabled,
+      cardPlacement: badge.cardPlacement,
+      detailPlacement: badge.detailPlacement,
+      bgColor: badge.bgColor,
+      textColor: badge.textColor,
+      borderColor: badge.borderColor,
+      fontSize: badge.fontSize,
+      fontWeight: badge.fontWeight,
+      borderRadius: badge.borderRadius,
+      paddingX: badge.paddingX,
+      paddingY: badge.paddingY,
+      uppercase: badge.uppercase,
+      showDot: badge.showDot,
+      showIcon: (badge as { showIcon?: unknown }).showIcon,
+    }));
+
 const compactProduct = (product: Product): Product => stripUndefined({
   id: product.id,
   name: product.name,
@@ -77,7 +137,7 @@ const compactProduct = (product: Product): Product => stripUndefined({
   isPriceDropped: product.isPriceDropped || false,
   cardBadgeVisibility: product.cardBadgeVisibility,
   systemBadgeSettings: product.systemBadgeSettings,
-  customBadges: product.customBadges || [],
+  customBadges: compactProductCustomBadges(product.customBadges),
   seoTitle: product.seoTitle,
   seoDescription: product.seoDescription,
   seoSlug: product.seoSlug,
@@ -93,6 +153,7 @@ const compactProduct = (product: Product): Product => stripUndefined({
 const compactHeroBanner = (banner: HeroBanner): HeroBanner => {
   const compact = { ...banner };
   delete (compact as Record<string, unknown>).createdAt;
+  delete (compact as Record<string, unknown>).updatedAt;
   return stripUndefined(compact);
 };
 
@@ -158,16 +219,31 @@ export const writeHomepageSnapshotPatch = async (
 ) => {
   cacheHomepageSnapshotPatch(patch, options);
 
-  await setDoc(
-    doc(db, 'settings', 'homepageSnapshot'),
-    {
-      version: 1,
-      ...patch,
-      allProducts: deleteField(),
-      updatedAt: serverTimestamp(),
-    },
-    { merge: true }
-  );
+  const shouldRemoveAllProducts = options.removeAllProducts === true;
+  const directPayload: Record<string, unknown> = {
+    version: 1,
+    ...patch,
+    updatedAt: serverTimestamp(),
+  };
+  if (shouldRemoveAllProducts) {
+    directPayload.allProducts = deleteField();
+  }
+
+  try {
+    await setDoc(
+      doc(db, 'settings', 'homepageSnapshot'),
+      directPayload,
+      { merge: true }
+    );
+  } catch (err) {
+    if (!isCallableEligibleError(err)) throw err;
+
+    await ensureAppCheck();
+    await writeHomepageSnapshotPatchCallable({
+      patch,
+      removeAllProducts: shouldRemoveAllProducts,
+    });
+  }
 };
 
 export const buildHomepageProductSnapshot = (products: Product[]): Partial<HomepageSnapshot> => {

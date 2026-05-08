@@ -5,7 +5,9 @@ import type { HeroBanner } from '../admin/AdminHeroBanners';
 import HeroBannerItem from './HeroBannerItem';
 import {
   DEFAULT_HOMEPAGE_HERO_SLIDER_SETTINGS,
+  fetchFirestoreHomepageSnapshot,
   fetchPublicHomepageSnapshot,
+  onHomepageSnapshotCached,
   type HomepageHeroLayout,
   type HomepageHeroSliderSettings,
   preloadHomepageHeroImages,
@@ -15,15 +17,6 @@ import {
 interface HeroBannersSectionProps {
   hasStories?: boolean;
 }
-
-type HeroBannerComparisonFields = HeroBanner & {
-  titleAlign?: unknown;
-  subtitleAlign?: unknown;
-  buttonAlignH?: unknown;
-  gapBadgeTitle?: unknown;
-  gapTitleSubtitle?: unknown;
-  gapSubtitleButton?: unknown;
-};
 
 const isMobileOnlyBanner = (banner: HeroBanner) => {
   const value = (banner as { showOnlyOnMobile?: unknown }).showOnlyOnMobile;
@@ -36,23 +29,11 @@ const areHeroBannersEqual = (current: HeroBanner[], next: HeroBanner[]) =>
     const nextBanner = next[index];
     if (!nextBanner) return false;
 
-    const bannerFields = banner as HeroBannerComparisonFields;
-    const nextBannerFields = nextBanner as HeroBannerComparisonFields;
-
     return (
       banner.id === nextBanner?.id &&
-      banner.imageUrl === nextBanner.imageUrl &&
-      banner.title === nextBanner.title &&
       (banner.order || 0) === (nextBanner.order || 0) &&
       isMobileOnlyBanner(banner) === isMobileOnlyBanner(nextBanner) &&
-      banner.textAlign === nextBanner.textAlign &&
-      banner.textPosition === nextBanner.textPosition &&
-      bannerFields.titleAlign === nextBannerFields.titleAlign &&
-      bannerFields.subtitleAlign === nextBannerFields.subtitleAlign &&
-      bannerFields.buttonAlignH === nextBannerFields.buttonAlignH &&
-      bannerFields.gapBadgeTitle === nextBannerFields.gapBadgeTitle &&
-      bannerFields.gapTitleSubtitle === nextBannerFields.gapTitleSubtitle &&
-      bannerFields.gapSubtitleButton === nextBannerFields.gapSubtitleButton
+      JSON.stringify(banner) === JSON.stringify(nextBanner)
     );
   });
 
@@ -90,11 +71,19 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = fa
       return true;
     };
 
+    const unsubscribeSnapshotCache = onHomepageSnapshotCached((snapshot) => {
+      applySnapshotBanners(snapshot);
+    });
+
     fetchPublicHomepageSnapshot()
       .then((snapshot) => {
         if (!applySnapshotBanners(snapshot) && isMounted) {
           setIsLoadingBanners(false);
         }
+        return fetchFirestoreHomepageSnapshot(true);
+      })
+      .then((snapshot) => {
+        applySnapshotBanners(snapshot);
       })
       .catch((err) => {
         console.error('Hero bannerlar yüklenirken hata:', err);
@@ -103,6 +92,7 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = fa
 
     return () => {
       isMounted = false;
+      unsubscribeSnapshotCache();
     };
   }, []);
 
@@ -270,6 +260,8 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = fa
             banner={banner}
             isFirst={idx === 0 && visibleHeroBanners.length > 1}
             idx={idx}
+            showSliderArrows={heroSliderSettings.showArrows}
+            showSliderDots={heroSliderSettings.showDots}
             shouldAnimateMedia={shouldAnimateHero}
           />
         ))}

@@ -1,3 +1,5 @@
+import type { CSSProperties } from 'react';
+
 export interface VariantConfig {
   width: number;
   suffix: string;
@@ -43,7 +45,7 @@ export const getResponsiveImageProps = (
   url: string,
   type: 'banner' | 'product',
   className?: string,
-  style?: React.CSSProperties,
+  style?: CSSProperties,
   variants?: ResponsiveImageVariant[],
   sizesOverride?: string
 ) => {

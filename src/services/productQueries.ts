@@ -23,6 +23,7 @@ import {
   normalizeProductSearchQuery,
   productMatchesSearch,
 } from '../utils/productSearch';
+import { getFilteredPageWindow } from '../utils/paginationWindow';
 import {
   fetchFirestoreHomepageSnapshot,
   fetchPublicHomepageSnapshot,
@@ -362,15 +363,16 @@ export const fetchActiveProductPage = async ({
 
     await ensureAppCheck();
     const snapshot = await getDocs(query(collection(dbLite, 'products'), ...constraints));
-    const products = snapshot.docs
-      .map((d) => ({ ...(d.data() as Product), id: d.id }))
-      .filter(isDiscountedProduct)
-      .slice(0, pageSize);
+    const discountedPageWindow = getFilteredPageWindow(snapshot.docs, pageSize, (item, docSnapshot) => (
+      isDiscountedProduct({ ...(item as Product), id: docSnapshot.id })
+    ));
+    const products = discountedPageWindow.pageDocs
+      .map((docSnapshot) => ({ ...(docSnapshot.data() as Product), id: docSnapshot.id }));
 
     return {
       products,
-      lastDoc: snapshot.docs[snapshot.docs.length - 1] ?? null,
-      hasMore: snapshot.docs.length === queryLimit,
+      lastDoc: discountedPageWindow.lastDoc,
+      hasMore: discountedPageWindow.hasMoreFiltered || snapshot.docs.length === queryLimit,
       totalCount: null,
     };
   }

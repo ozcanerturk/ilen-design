@@ -3,7 +3,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import { Check, ShieldCheck, Truck, Package, Phone, ChevronRight, ChevronDown, ChevronUp, Heart, Minus, Plus, TrendingDown, Percent, Sparkles, Award, Clock } from 'lucide-react';
 import Seo from '../components/Seo';
 import LiteYouTube from '../components/LiteYouTube';
-import type { AddToCart, Product, ProductSystemBadgeKey, ProductSystemBadgeSettings } from '../types';
+import type { Product, ProductSystemBadgeKey, ProductSystemBadgeSettings } from '../types';
 import ProductDetailFullscreenModal from '../components/product-detail/ProductDetailFullscreenModal';
 import ProductDetailMediaGallery from '../components/product-detail/ProductDetailMediaGallery';
 import ProductDetailSimilarProducts from '../components/product-detail/ProductDetailSimilarProducts';
@@ -29,12 +29,8 @@ import {
   truncateSeoDescription,
 } from '../utils/seo';
 import { getWhatsAppHref, showWhatsAppUnavailableMessage } from '../utils/whatsapp';
-
-interface ProductDetailProps {
-  addToCart: AddToCart;
-  favorites: string[];
-  toggleFavorite: (id: string) => void;
-}
+import { useShopInteractions } from '../contexts/ShopInteractionsContext';
+import { formatProductDimension, hasProductDimensionValue } from '../utils/productDimensions';
 
 type ProductDetailBadge = {
   key: ProductSystemBadgeKey;
@@ -44,7 +40,8 @@ type ProductDetailBadge = {
   settings: ProductSystemBadgeSettings;
 };
 
-const ProductDetail = React.memo(function ProductDetail({ addToCart, favorites, toggleFavorite }: ProductDetailProps) {
+const ProductDetail = React.memo(function ProductDetail() {
+  const { addToCart, favorites, toggleFavorite } = useShopInteractions();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { isLoadingProduct, product, similarProducts } = useProductDetailData(id);
@@ -407,24 +404,28 @@ const ProductDetail = React.memo(function ProductDetail({ addToCart, favorites, 
               </div>
             </div>
 
-            {product.dimensions && (product.dimensions.width || product.dimensions.depth || product.dimensions.height) && (
+            {product.dimensions && (
+              hasProductDimensionValue(product.dimensions.width) ||
+              hasProductDimensionValue(product.dimensions.depth) ||
+              hasProductDimensionValue(product.dimensions.height)
+            ) && (
               <div className="flex flex-wrap gap-3 mb-6">
-                {product.dimensions.height && (
+                {hasProductDimensionValue(product.dimensions.height) && (
                   <div className="px-4 py-2 bg-stone-100 rounded-xl border border-stone-200 flex flex-col items-center min-w-[80px]">
                     <span className="text-[10px] text-stone-500 uppercase tracking-widest mb-0.5">Yükseklik</span>
-                    <span className="font-bold text-stone-900 text-sm">{product.dimensions.height} cm</span>
+                    <span className="font-bold text-stone-900 text-sm">{formatProductDimension(product.dimensions.height)}</span>
                   </div>
                 )}
-                {product.dimensions.width && (
+                {hasProductDimensionValue(product.dimensions.width) && (
                   <div className="px-4 py-2 bg-stone-100 rounded-xl border border-stone-200 flex flex-col items-center min-w-[80px]">
                     <span className="text-[10px] text-stone-500 uppercase tracking-widest mb-0.5">En</span>
-                    <span className="font-bold text-stone-900 text-sm">{product.dimensions.width} cm</span>
+                    <span className="font-bold text-stone-900 text-sm">{formatProductDimension(product.dimensions.width)}</span>
                   </div>
                 )}
-                {product.dimensions.depth && (
+                {hasProductDimensionValue(product.dimensions.depth) && (
                   <div className="px-4 py-2 bg-stone-100 rounded-xl border border-stone-200 flex flex-col items-center min-w-[80px]">
                     <span className="text-[10px] text-stone-500 uppercase tracking-widest mb-0.5">Uzunluk</span>
-                    <span className="font-bold text-stone-900 text-sm">{product.dimensions.depth} cm</span>
+                    <span className="font-bold text-stone-900 text-sm">{formatProductDimension(product.dimensions.depth)}</span>
                   </div>
                 )}
               </div>

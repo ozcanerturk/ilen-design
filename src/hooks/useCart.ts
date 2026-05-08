@@ -1,7 +1,7 @@
 import React from 'react';
 import type { CartItem, Product } from '../types';
 import { readLocalStorage, writeJsonLocalStorageIfChanged } from '../utils/localStorage';
-import { openWhatsAppMessage, showWhatsAppUnavailableMessage } from '../utils/whatsapp';
+import { openWhatsAppMessage, showWhatsAppUnavailableMessage, trimWhatsAppMessageToHrefLimit } from '../utils/whatsapp';
 
 const CART_STORAGE_KEY = 'cart';
 const MAX_CART_ITEM_QUANTITY = 99;
@@ -172,7 +172,9 @@ export const useCart = () => {
 
     message += `\nAra Toplam: ${totalPrice.toLocaleString('tr-TR')} TL\n\nSiparişim için teslimat ve ödeme detayları hakkında görüşebilir miyiz?`;
 
-    if (!openWhatsAppMessage(message)) {
+    const trimmedMessage = trimWhatsAppMessageToHrefLimit(message);
+
+    if (!openWhatsAppMessage(trimmedMessage)) {
       showWhatsAppUnavailableMessage();
     }
   }, [cart, totalPrice, totalSavings]);

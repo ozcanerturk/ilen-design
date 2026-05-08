@@ -74,6 +74,8 @@ export function CartSidebar({
                       src={item.imageUrl}
                       alt={item.name}
                       className="w-full h-full object-cover"
+                      loading="lazy"
+                      decoding="async"
                       referrerPolicy="no-referrer"
                     />
                   </div>

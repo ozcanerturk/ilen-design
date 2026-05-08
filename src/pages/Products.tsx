@@ -14,15 +14,10 @@ import {
   readCachedHomepageSnapshot,
   type HomepageSnapshot,
 } from '../services/homepageSnapshot';
-import type { AddToCart, Product } from '../types';
+import type { Product } from '../types';
 import { runAfterPageSettled } from '../utils/runAfterCriticalPaint';
 import { buildWebPageSchema, canonicalUrl, getCategoryPath, getCategorySlug } from '../utils/seo';
-
-interface ProductsProps {
-  addToCart: AddToCart;
-  favorites: string[];
-  toggleFavorite: (id: string) => void;
-}
+import { useShopInteractions } from '../contexts/ShopInteractionsContext';
 
 const PAGE_SIZE = 24;
 const INITIAL_PRODUCT_PLACEHOLDER_COUNT = 6;
@@ -203,11 +198,8 @@ const ProductCardPlaceholder = () => (
   </div>
 );
 
-const ProductsPage = React.memo(function ProductsPage({
-  addToCart,
-  favorites,
-  toggleFavorite,
-}: ProductsProps) {
+const ProductsPage = React.memo(function ProductsPage() {
+  const { addToCart, favorites, toggleFavorite } = useShopInteractions();
   const initialSnapshot = React.useMemo(() => readCachedHomepageSnapshot(), []);
   const initialSnapshotProducts = React.useMemo(() => getSnapshotProducts(initialSnapshot), [initialSnapshot]);
   const deferredCatalogHydrationDelay = initialSnapshotProducts.length > 0 ? 700 : 0;

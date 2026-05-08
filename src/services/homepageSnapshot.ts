@@ -118,6 +118,7 @@ const HERO_DESKTOP_MEDIA = '(min-width: 768px)';
 let publicSnapshotPromise: Promise<HomepageSnapshot | null> | null = null;
 let firestoreSnapshotPromise: Promise<HomepageSnapshot | null> | null = null;
 let lastHomepageHeroPreloadSignature = '';
+let hasLoggedHomepageSnapshotCacheWriteError = false;
 const homepageSnapshotCacheListeners = new Set<(snapshot: HomepageSnapshot) => void>();
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -502,8 +503,11 @@ export const cacheHomepageSnapshot = (snapshot: HomepageSnapshot | null) => {
     publicSnapshotPromise = null;
     firestoreSnapshotPromise = null;
     notifyHomepageSnapshotCached(snapshot);
-  } catch {
-    // Ignore storage quota/privacy mode errors.
+  } catch (err) {
+    if (!hasLoggedHomepageSnapshotCacheWriteError) {
+      hasLoggedHomepageSnapshotCacheWriteError = true;
+      console.warn('Homepage snapshot cache yazilamadi:', err);
+    }
   }
 };
 

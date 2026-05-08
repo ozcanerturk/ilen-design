@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import type { AddToCart, Product, ProductSystemBadgeKey } from '../types';
+import type { Product, ProductSystemBadgeKey } from '../types';
 import {
   fetchFirestoreHomepageSnapshot,
   fetchPublicHomepageSnapshot,
@@ -17,6 +17,7 @@ import {
   scheduleHomeDeferredSections,
   scheduleHomeHeroHydration,
 } from '../utils/homeOrchestration';
+import { useShopInteractions } from '../contexts/ShopInteractionsContext';
 
 import StoriesSection from '../components/home/StoriesSection';
 import PromoPostersSection from '../components/home/PromoPostersSection';
@@ -306,14 +307,9 @@ const filterHomeProductsByActiveDocs = (products: HomeProductLists, activeProduc
   };
 };
 
-interface HomeProps {
-  addToCart: AddToCart;
-  favorites: string[];
-  toggleFavorite: (id: string) => void;
-}
-
-const Home = React.memo(function Home({ addToCart, favorites, toggleFavorite }: HomeProps) {
-  const cachedSnapshot = readCachedHomepageSnapshot();
+const Home = React.memo(function Home() {
+  const { addToCart, favorites, toggleFavorite } = useShopInteractions();
+  const cachedSnapshot = React.useMemo(() => readCachedHomepageSnapshot(), []);
   const cachedHomeProducts = getSnapshotHomeProductLists(cachedSnapshot);
   const canUseCachedHomeProducts = cachedHomeProducts && canUseSnapshotHomeProductsOptimistically(cachedSnapshot);
   const [dealsProducts, setDealsProducts] = useState<Product[]>(() => canUseCachedHomeProducts ? cachedHomeProducts.deals : []);

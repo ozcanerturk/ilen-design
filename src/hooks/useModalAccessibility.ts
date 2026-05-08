@@ -27,6 +27,18 @@ let activeModalStack: number[] = [];
 let bodyScrollLockDepth = 0;
 let unlockedBodyOverflow = '';
 
+if (import.meta.hot) {
+  import.meta.hot.dispose(() => {
+    activeModalStack = [];
+    nextModalId = 0;
+    if (bodyScrollLockDepth > 0) {
+      document.body.style.overflow = unlockedBodyOverflow;
+    }
+    bodyScrollLockDepth = 0;
+    unlockedBodyOverflow = '';
+  });
+}
+
 const lockBodyScroll = () => {
   if (bodyScrollLockDepth === 0) {
     unlockedBodyOverflow = document.body.style.overflow;

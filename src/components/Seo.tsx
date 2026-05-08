@@ -187,10 +187,6 @@ export default function Seo({
   structuredData,
 }: SeoProps) {
   const structuredDataItems = useMemo(() => normalizeStructuredDataItems(structuredData), [structuredData]);
-  const structuredDataJson = useMemo(() => {
-    if (structuredDataItems.length === 0) return null;
-    return JSON.stringify(structuredDataItems);
-  }, [structuredDataItems]);
 
   useEffect(() => {
     const prerenderStructuredData = structuredDataItems.length > 0 ? readPrerenderStructuredData() : [];
@@ -283,7 +279,7 @@ export default function Seo({
     } else {
       removeManagedStructuredData();
     }
-  }, [canonical, description, ogDescription, ogImage, ogImageAlt, ogLocale, ogSiteName, ogTitle, ogType, ogUrl, robots, structuredDataItems, structuredDataJson, title, twitterCard, twitterDescription, twitterImage, twitterImageAlt, twitterTitle]);
+  }, [canonical, description, ogDescription, ogImage, ogImageAlt, ogLocale, ogSiteName, ogTitle, ogType, ogUrl, robots, structuredDataItems, title, twitterCard, twitterDescription, twitterImage, twitterImageAlt, twitterTitle]);
 
   return null;
 }

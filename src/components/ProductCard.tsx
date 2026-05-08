@@ -40,6 +40,14 @@ type ProductCardSystemBadge = {
 const deferredImageCallbacks = new Map<Element, () => void>();
 let deferredImageObserver: IntersectionObserver | null = null;
 
+if (import.meta.hot) {
+  import.meta.hot.dispose(() => {
+    deferredImageObserver?.disconnect();
+    deferredImageObserver = null;
+    deferredImageCallbacks.clear();
+  });
+}
+
 type DeferredImageObserverOptions = IntersectionObserverInit & { scrollMargin?: string };
 
 const DEFERRED_IMAGE_VERTICAL_MARGIN = 360;

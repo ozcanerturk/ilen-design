@@ -217,6 +217,7 @@ const SplitShowcaseBanner = React.memo(({ banner, idx, isSliderActive, sliderAni
   const mainImageSizes = '(max-width: 767px) 100vw, (max-width: 1280px) 50vw, 640px';
   const blockSide = (banner.textAlign || 'left') as 'left' | 'center' | 'right';
   const contentTextAlign = (banner.titleAlign || banner.textAlign || 'left') as 'left' | 'center' | 'right';
+  const subtitleTextAlign = (banner.subtitleAlign || contentTextAlign) as 'left' | 'center' | 'right';
   const buttonAlign = (banner.buttonAlignH || contentTextAlign) as 'left' | 'center' | 'right';
   const textPosition = (banner.textPosition || 'bottom') as 'top' | 'center' | 'bottom';
   const gapBadgeTitle = clampNumber(banner.gapBadgeTitle, 0, 120, 12);
@@ -224,6 +225,7 @@ const SplitShowcaseBanner = React.memo(({ banner, idx, isSliderActive, sliderAni
   const gapSubtitleButton = clampNumber(banner.gapSubtitleButton, 0, 120, 20);
   const blockAlign = blockAlignMap[blockSide] || 'flex-start';
   const contentAlign = blockAlignMap[contentTextAlign] || 'flex-start';
+  const subtitleBlockAlign = blockAlignMap[subtitleTextAlign] || contentAlign;
   const buttonBlockAlign = blockAlignMap[buttonAlign] || contentAlign;
   const splitContentBgOverlayOpacity = clampNumber(banner.splitContentBgOverlayOpacity, 0, 90, 30) / 100;
 
@@ -345,7 +347,7 @@ const SplitShowcaseBanner = React.memo(({ banner, idx, isSliderActive, sliderAni
                 fontFamily: banner.badgeFontFamily || 'sans-serif',
                 fontSize: (!isNaN(Number(banner.badgeSize)) && banner.badgeSize) ? `${banner.badgeSize}px` : '12px',
                 marginBottom: `${gapBadgeTitle}px`,
-                padding: '4px 12px',
+                padding: `${banner.badgePaddingY || 4}px ${banner.badgePaddingX || 12}px`,
               }}
             >
               {banner.badge}
@@ -357,7 +359,16 @@ const SplitShowcaseBanner = React.memo(({ banner, idx, isSliderActive, sliderAni
             </m.h2>
           )}
           {banner.subtitle && (
-            <m.p variants={sliderContentItemVariants} style={{ ...subtitleStyle, marginBottom: `${gapSubtitleButton}px` }} className="whitespace-pre-line break-words">
+            <m.p
+              variants={sliderContentItemVariants}
+              style={{
+                ...subtitleStyle,
+                alignSelf: subtitleBlockAlign,
+                marginBottom: `${gapSubtitleButton}px`,
+                textAlign: subtitleTextAlign,
+              }}
+              className="whitespace-pre-line break-words"
+            >
               {banner.subtitle}
             </m.p>
           )}
@@ -415,12 +426,14 @@ const LuxuryCardBanner = React.memo(({ banner, idx, isSliderActive, sliderAnimat
   const paddingY = clampNumber(banner.paddingY, 24, 140, 86);
   const blockSide = (banner.textAlign || 'left') as 'left' | 'center' | 'right';
   const contentTextAlign = (banner.titleAlign || banner.textAlign || 'left') as 'left' | 'center' | 'right';
+  const subtitleTextAlign = (banner.subtitleAlign || contentTextAlign) as 'left' | 'center' | 'right';
   const buttonAlign = (banner.buttonAlignH || contentTextAlign) as 'left' | 'center' | 'right';
   const textPosition = (banner.textPosition || 'center') as 'top' | 'center' | 'bottom';
   const gapBadgeTitle = clampNumber(banner.gapBadgeTitle, 0, 120, 28);
   const gapTitleSubtitle = clampNumber(banner.gapTitleSubtitle, 0, 120, 24);
   const gapSubtitleButton = clampNumber(banner.gapSubtitleButton, 0, 120, 32);
   const contentAlign = blockAlignMap[contentTextAlign] || 'flex-start';
+  const subtitleBlockAlign = blockAlignMap[subtitleTextAlign] || contentAlign;
   const buttonBlockAlign = blockAlignMap[buttonAlign] || contentAlign;
   const textInsetStyle = blockSide === 'right'
     ? { right: 0 }
@@ -593,6 +606,7 @@ const LuxuryCardBanner = React.memo(({ banner, idx, isSliderActive, sliderAnimat
               fontFamily: banner.badgeFontFamily || 'sans-serif',
               fontSize: (!isNaN(Number(banner.badgeSize)) && banner.badgeSize) ? `${banner.badgeSize}px` : undefined,
               marginBottom: `${gapBadgeTitle}px`,
+              padding: `${banner.badgePaddingY || 8}px ${banner.badgePaddingX || 20}px`,
             }}
           >
             {banner.badge}
@@ -610,11 +624,13 @@ const LuxuryCardBanner = React.memo(({ banner, idx, isSliderActive, sliderAnimat
             variants={sliderContentItemVariants}
             style={{
               ...subtitleStyle,
+              alignSelf: subtitleBlockAlign,
               marginBottom: `${gapSubtitleButton}px`,
-              borderLeft: contentTextAlign === 'left' ? '2px solid #D4AF37' : undefined,
-              borderRight: contentTextAlign === 'right' ? '2px solid #D4AF37' : undefined,
-              paddingLeft: contentTextAlign === 'left' ? '1.25rem' : undefined,
-              paddingRight: contentTextAlign === 'right' ? '1.25rem' : undefined,
+              borderLeft: subtitleTextAlign === 'left' ? '2px solid #D4AF37' : undefined,
+              borderRight: subtitleTextAlign === 'right' ? '2px solid #D4AF37' : undefined,
+              paddingLeft: subtitleTextAlign === 'left' ? '1.25rem' : undefined,
+              paddingRight: subtitleTextAlign === 'right' ? '1.25rem' : undefined,
+              textAlign: subtitleTextAlign,
             }}
             className="max-w-xl whitespace-pre-line break-words leading-relaxed"
           >
@@ -749,7 +765,7 @@ const ProductSpotlightBanner = React.memo(({ banner, idx, isSliderActive, slider
                 backgroundColor: banner.badgeBgColor || '#FFFFFF',
                 fontFamily: banner.badgeFontFamily || 'sans-serif',
                 fontSize: (!isNaN(Number(banner.badgeSize)) && banner.badgeSize) ? `${banner.badgeSize}px` : '12px',
-                padding: '4px 12px',
+                padding: `${banner.badgePaddingY || 4}px ${banner.badgePaddingX || 12}px`,
                 borderRadius: '3px',
               }}
             >
@@ -970,9 +986,16 @@ export const HeroBannerItem = React.memo(({
     backgroundColor: banner.badgeBgColor || '#DC2626',
     fontFamily: banner.badgeFontFamily || 'sans-serif',
     fontSize: (!isNaN(Number(banner.badgeSize)) && banner.badgeSize) ? `${banner.badgeSize}px` : undefined,
-    padding: '4px 12px',
+    padding: `${banner.badgePaddingY || 4}px ${banner.badgePaddingX || 12}px`,
     borderRadius: '4px',
-  }), [banner.badgeBgColor, banner.badgeColor, banner.badgeFontFamily, banner.badgeSize]);
+  }), [
+    banner.badgeBgColor,
+    banner.badgeColor,
+    banner.badgeFontFamily,
+    banner.badgePaddingX,
+    banner.badgePaddingY,
+    banner.badgeSize,
+  ]);
 
   const titleStyle = React.useMemo<React.CSSProperties>(() => ({
     color: banner.textColor || '#FFFFFF',

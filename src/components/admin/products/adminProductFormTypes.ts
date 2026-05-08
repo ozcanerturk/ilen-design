@@ -31,7 +31,7 @@ export type AdminProductFormData = {
   sku?: string;
   brand?: string;
   isAvailable?: boolean;
-  dimensions?: { width?: string; depth?: string; height?: string };
+  dimensions?: Product['dimensions'];
   isLowStock?: boolean;
   isActive?: boolean;
   isPriceDropped?: boolean;

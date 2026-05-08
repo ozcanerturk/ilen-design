@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 
+import { useModalAccessibility } from '../../hooks/useModalAccessibility';
 import { getWhatsAppHref, showWhatsAppUnavailableMessage, trimWhatsAppMessageToHrefLimit } from '../../utils/whatsapp';
 
 const WHATSAPP_QUICK_OPTIONS = [
@@ -35,6 +36,10 @@ export function FloatingWhatsAppButton() {
       })),
     [],
   );
+  const panelRef = useModalAccessibility<HTMLDivElement>({
+    enabled: isOpen && Boolean(defaultWhatsAppHref),
+    onClose: () => setIsOpen(false),
+  });
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -64,6 +69,7 @@ export function FloatingWhatsAppButton() {
     <div ref={containerRef} className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-2">
       {isOpen && defaultWhatsAppHref && (
         <div
+          ref={panelRef}
           id={panelId}
           role="dialog"
           aria-label="WhatsApp hızlı mesaj seçenekleri"

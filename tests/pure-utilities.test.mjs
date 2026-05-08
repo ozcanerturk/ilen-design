@@ -10,6 +10,10 @@ import { getCustomProductBadgeStyle } from '../src/utils/productCustomBadges.ts'
 import { normalizeHomepageSnapshot } from '../src/services/homepageSnapshot.ts';
 import { __cartTestUtils } from '../src/hooks/useCart.ts';
 import { __favoritesTestUtils } from '../src/hooks/useFavorites.ts';
+import { __announcementBannerTestUtils } from '../src/hooks/useAnnouncementBanners.ts';
+import { getFilteredPageWindow } from '../src/utils/paginationWindow.ts';
+import { getAdminAccessState } from '../src/utils/adminAccessState.ts';
+import { formatProductDimension, hasProductDimensionValue } from '../src/utils/productDimensions.ts';
 
 const tests = [];
 
@@ -163,6 +167,54 @@ const runTests = async () => {
         __favoritesTestUtils.parseFavoritesValue(JSON.stringify(['p1', '', '  ', 123, 'p2'])),
         ['p1', 'p2'],
       );
+    });
+
+    test('announcement banner normalizers clamp and map supported values', () => {
+      assert.equal(__announcementBannerTestUtils.normalizeAnnouncementMode('marqueeFast'), 'marquee');
+      assert.equal(__announcementBannerTestUtils.normalizeAnnouncementMode('marqueeSingleFast'), 'marqueeSingleFast');
+      assert.equal(__announcementBannerTestUtils.normalizeAnnouncementMode('unknown'), 'marquee');
+
+      assert.equal(__announcementBannerTestUtils.normalizeAnnouncementSpeed(undefined), 5);
+      assert.equal(__announcementBannerTestUtils.normalizeAnnouncementSpeed(0), 1);
+      assert.equal(__announcementBannerTestUtils.normalizeAnnouncementSpeed(12.9), 10);
+
+      assert.equal(__announcementBannerTestUtils.normalizeAnnouncementColor('#0A261D', '#ffffff'), '#0A261D');
+      assert.equal(__announcementBannerTestUtils.normalizeAnnouncementColor('invalid', '#ffffff'), '#ffffff');
+
+      assert.equal(__announcementBannerTestUtils.normalizeAnnouncementFontSize(8), 9);
+      assert.equal(__announcementBannerTestUtils.normalizeAnnouncementFontSize(20), 18);
+      assert.equal(__announcementBannerTestUtils.normalizeAnnouncementFontSize(undefined), 12);
+    });
+
+    test('product dimension formatter avoids duplicate units and accepts numbers', () => {
+      assert.equal(formatProductDimension(120), '120 cm');
+      assert.equal(formatProductDimension('120 cm'), '120 cm');
+      assert.equal(formatProductDimension(' 120   CM '), '120 CM');
+      assert.equal(formatProductDimension(''), '');
+      assert.equal(formatProductDimension(-1), '');
+      assert.equal(hasProductDimensionValue('35'), true);
+      assert.equal(hasProductDimensionValue(undefined), false);
+    });
+
+    test('pagination window helper keeps cursor on last returned filtered doc', () => {
+      const docs = [
+        { id: 'a', data: () => ({ keep: true, value: 1 }) },
+        { id: 'b', data: () => ({ keep: false, value: 2 }) },
+        { id: 'c', data: () => ({ keep: true, value: 3 }) },
+        { id: 'd', data: () => ({ keep: false, value: 4 }) },
+      ];
+
+      const result = getFilteredPageWindow(docs, 1, (item) => item.keep);
+      assert.deepEqual(result.pageDocs.map((doc) => doc.id), ['a']);
+      assert.equal(result.lastDoc?.id, 'a');
+      assert.equal(result.hasMoreFiltered, true);
+    });
+
+    test('admin access state helper resolves auth gates deterministically', () => {
+      assert.equal(getAdminAccessState({ loading: true, user: null, isAdmin: false }), 'loading');
+      assert.equal(getAdminAccessState({ loading: false, user: null, isAdmin: false }), 'login');
+      assert.equal(getAdminAccessState({ loading: false, user: { email: 'a@b.c' }, isAdmin: false }), 'unauthorized');
+      assert.equal(getAdminAccessState({ loading: false, user: { email: 'a@b.c' }, isAdmin: true }), 'authorized');
     });
 
   for (const { name, fn } of tests) {

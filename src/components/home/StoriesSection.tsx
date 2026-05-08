@@ -65,6 +65,11 @@ const StoriesSection: React.FC<StoriesSectionProps> = ({ onStoriesLoaded, reserv
   const [isLoadingStories, setIsLoadingStories] = useState(() => !initialStoriesKnown && (initialSnapshot?.stories?.length || 0) === 0);
   const [activeStory, setActiveStory] = useState<number | null>(null);
   const [activeStoryItem, setActiveStoryItem] = useState<number>(0);
+  const onStoriesLoadedRef = React.useRef(onStoriesLoaded);
+
+  useEffect(() => {
+    onStoriesLoadedRef.current = onStoriesLoaded;
+  }, [onStoriesLoaded]);
 
   useEffect(() => {
     let isMounted = true;
@@ -74,7 +79,7 @@ const StoriesSection: React.FC<StoriesSectionProps> = ({ onStoriesLoaded, reserv
       const nextStorySettings = snapshot?.storySettings || DEFAULT_HOMEPAGE_STORY_SETTINGS;
       setStories((prev) => storySignature(prev) === storySignature(nextStories) ? prev : nextStories);
       setStorySettings((prev) => storySettingsSignature(prev) === storySettingsSignature(nextStorySettings) ? prev : nextStorySettings);
-      onStoriesLoaded(nextStories.length > 0);
+      onStoriesLoadedRef.current(nextStories.length > 0);
       setIsLoadingStories(false);
       return true;
     };
@@ -82,20 +87,20 @@ const StoriesSection: React.FC<StoriesSectionProps> = ({ onStoriesLoaded, reserv
     fetchPublicHomepageSnapshot()
       .then((snapshot) => {
         if (!applySnapshotStories(snapshot) && isMounted) {
-          onStoriesLoaded(false);
+          onStoriesLoadedRef.current(false);
           setIsLoadingStories(false);
         }
       })
       .catch((err) => {
         console.error('Hikayeler yüklenirken hata:', err);
-        onStoriesLoaded(false);
+        onStoriesLoadedRef.current(false);
         if (isMounted) setIsLoadingStories(false);
       });
 
     return () => {
       isMounted = false;
     };
-  }, [initialStoriesKnown, onStoriesLoaded]);
+  }, []);
 
   const showNextStoryItem = useCallback(() => {
     if (activeStory === null) return;
@@ -295,7 +300,15 @@ const StoriesSection: React.FC<StoriesSectionProps> = ({ onStoriesLoaded, reserv
                       className={`relative w-16 h-16 flex-shrink-0 rounded-lg overflow-hidden border-2 transition-all ${activeStoryItem === i ? 'border-[#D4AF37] scale-110' : 'border-transparent opacity-60 hover:opacity-100'}`}
                     >
                       {item.type === 'video' ? (
-                        <video src={item.url || ''} className="block h-full w-full object-cover object-center" style={{ objectPosition: 'center center' }} />
+                        <video
+                          src={item.url || ''}
+                          className="block h-full w-full object-cover object-center"
+                          style={{ objectPosition: 'center center' }}
+                          preload="metadata"
+                          muted
+                          playsInline
+                          aria-hidden="true"
+                        />
                       ) : (
                         <img src={thumbSrc} className="block h-full w-full object-cover object-center" style={{ objectPosition: 'center center' }} alt="thumb" referrerPolicy="no-referrer" />
                       )}
@@ -368,7 +381,15 @@ const StoriesSection: React.FC<StoriesSectionProps> = ({ onStoriesLoaded, reserv
                           priority={idx === 0}
                         />
                       ) : (story.items && story.items.length > 0 && story.items[0].type === 'video' ? (
-                        <video src={story.items[0].url} className="block h-full w-full object-cover object-center" style={{ objectPosition: 'center center' }} />
+                        <video
+                          src={story.items[0].url}
+                          className="block h-full w-full object-cover object-center"
+                          style={{ objectPosition: 'center center' }}
+                          preload="metadata"
+                          muted
+                          playsInline
+                          aria-hidden="true"
+                        />
                       ) : (
                         <div className="w-full h-full bg-stone-200"></div>
                       ))}

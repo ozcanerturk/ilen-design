@@ -221,13 +221,13 @@ export function AppHeader({
             {!hasSearchTerm && (
               <div>
                 <div className="mb-3 flex items-center justify-between gap-3 px-1">
-                  <span className={`text-[11px] font-bold uppercase tracking-[0.18em] ${mutedTextClass}`}>Populer aramalar</span>
+                  <span className={`text-[11px] font-bold uppercase tracking-[0.18em] ${mutedTextClass}`}>Popüler aramalar</span>
                   <Link
                     to="/urunler"
                     onClick={onCloseSearch}
                     className={`shrink-0 text-xs font-semibold transition-colors ${quickLinkClass}`}
                   >
-                    Tum urunler
+                    Tüm ürünler
                   </Link>
                 </div>
                 <div id={listboxId} role="listbox" className="flex flex-wrap gap-2">
@@ -264,13 +264,13 @@ export function AppHeader({
                 <div className="mb-2 flex items-center justify-between gap-3 px-1">
                   <span className={`text-xs font-semibold ${metaTextClass}`}>
                     {isSearchLoading
-                      ? 'Araniyor...'
+                      ? 'Aranıyor...'
                       : filteredSearchProducts.length > 0
-                        ? `${filteredSearchProducts.length} sonuc`
-                        : 'Sonuc bulunamadi'}
+                        ? `${filteredSearchProducts.length} sonuç`
+                        : 'Sonuç bulunamadı'}
                   </span>
                   {!isSearchLoading && filteredSearchProducts.length > visibleSearchProducts.length && (
-                    <span className={`hidden text-[11px] sm:inline ${mutedTextClass}`}>Ilk {visibleSearchProducts.length} gosteriliyor</span>
+                    <span className={`hidden text-[11px] sm:inline ${mutedTextClass}`}>İlk {visibleSearchProducts.length} gösteriliyor</span>
                   )}
                 </div>
                 <div id={listboxId} role="listbox" className={mobile ? 'max-h-[300px] overflow-y-auto pr-1' : 'max-h-[400px] overflow-y-auto pr-1'}>
@@ -309,12 +309,12 @@ export function AppHeader({
                   })}
                   {isSearchLoading && (
                     <div className={`flex flex-col items-center justify-center py-8 text-center text-sm font-semibold ${mutedTextClass}`}>
-                      Araniyor...
+                      Aranıyor...
                     </div>
                   )}
                   {!isSearchLoading && filteredSearchProducts.length === 0 && (
                     <div className={`flex flex-col items-center justify-center px-4 py-8 text-center text-sm font-semibold ${metaTextClass}`}>
-                      Sonuc bulunamadi.
+                      Sonuç bulunamadı.
                     </div>
                   )}
                 </div>
@@ -323,7 +323,7 @@ export function AppHeader({
           </div>
           <div className={`border-t px-4 py-3 text-center transition-colors duration-300 ${footerClass}`}>
             <Link to="/urunler" onClick={onCloseSearch} className={`text-[11px] font-bold uppercase tracking-[0.18em] transition-colors ${footerLinkClass}`}>
-              Tum Urunleri Gor
+              Tüm Ürünleri Gör
             </Link>
           </div>
         </div>
@@ -415,7 +415,7 @@ export function AppHeader({
                       ? 'border-white/10 bg-white/10 text-stone-100 hover:bg-white/15 hover:text-[#D4AF37]'
                       : 'border-stone-200 bg-white/90 text-stone-800 hover:border-[#D4AF37]/35 hover:text-black'
                   }`}
-                  aria-label="Menuyu ac"
+                  aria-label="Menüyü aç"
                 >
                   <Menu className="h-5 w-5" strokeWidth={2.2} />
                 </button>
@@ -442,7 +442,7 @@ export function AppHeader({
                       isDarkNavbarSurface ? 'placeholder:text-stone-300/75' : 'placeholder:text-stone-400'
                     }`}
                     role="combobox"
-                    aria-label="Urun ara"
+                    aria-label="Ürün ara"
                     aria-expanded={isSearchOpen}
                     aria-autocomplete="list"
                     aria-controls={desktopSearchListboxId}
@@ -455,7 +455,7 @@ export function AppHeader({
                       className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors ${
                         isDarkNavbarSurface ? 'bg-white/10 text-stone-200 hover:bg-white/15 hover:text-white' : 'bg-stone-200 text-stone-500 hover:bg-stone-300 hover:text-stone-900'
                       }`}
-                      aria-label="Aramayi temizle"
+                      aria-label="Aramayı temizle"
                     >
                       <X className="h-4 w-4" />
                     </button>
@@ -547,7 +547,7 @@ export function AppHeader({
                       isDarkNavbarSurface ? 'placeholder:text-stone-300/75' : 'placeholder:text-stone-400'
                     }`}
                     role="combobox"
-                    aria-label="Urun ara"
+                    aria-label="Ürün ara"
                     aria-expanded={isSearchOpen}
                     aria-autocomplete="list"
                     aria-controls={mobileSearchListboxId}
@@ -560,7 +560,7 @@ export function AppHeader({
                       className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors ${
                         isDarkNavbarSurface ? 'bg-white/10 text-stone-200 hover:bg-white/15 hover:text-white' : 'bg-stone-200 text-stone-500 hover:bg-stone-300 hover:text-stone-900'
                       }`}
-                      aria-label="Aramayi temizle"
+                      aria-label="Aramayı temizle"
                     >
                       <X className="h-4 w-4" />
                     </button>

@@ -1,11 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import '../admin.css';
 import { FirebaseProvider, useAuth } from '../components/FirebaseProvider';
 import { signInWithPopup, GoogleAuthProvider, signOut } from 'firebase/auth';
 import { collection, getDocs, limit, orderBy, query, where } from 'firebase/firestore/lite';
 import { auth } from '../services/firebaseAuth';
 import { db } from '../services/firebaseDb';
-import { CheckCircle, ChevronDown, LogOut, RefreshCw, UploadCloud } from 'lucide-react';
+import { AlertTriangle, CheckCircle, ChevronDown, LogOut, RefreshCw, UploadCloud, X } from 'lucide-react';
 import type { Product } from '../types';
 import type { HeroBanner } from '../components/admin/AdminHeroBanners';
 import {
@@ -21,6 +21,7 @@ import type { HomepageFaq, HomepageSnapshot, HomepageStory, HomepageTestimonial,
 import { requestSeoDeploy } from '../services/seoDeploy';
 import Seo from '../components/Seo';
 import { AdminToastViewport } from '../components/ui/AdminToast';
+import { getAdminAccessState } from '../utils/adminAccessState';
 
 type AdminSectionKey =
   | 'productBadges'
@@ -61,10 +62,15 @@ const readHomepageSnapshotProducts = async () => {
     where('isActive', '==', true),
     orderBy('order', 'asc'),
     orderBy('__name__', 'asc'),
-    limit(HOMEPAGE_SNAPSHOT_PRODUCT_READ_LIMIT)
+    limit(HOMEPAGE_SNAPSHOT_PRODUCT_READ_LIMIT + 1)
   ));
 
-  return snapshot.docs.map((docSnap) => ({ id: docSnap.id, ...docSnap.data() } as Product));
+  return {
+    products: snapshot.docs
+      .slice(0, HOMEPAGE_SNAPSHOT_PRODUCT_READ_LIMIT)
+      .map((docSnap) => ({ id: docSnap.id, ...docSnap.data() } as Product)),
+    reachedLimit: snapshot.docs.length > HOMEPAGE_SNAPSHOT_PRODUCT_READ_LIMIT,
+  };
 };
 
 const readOrderedSnapshotCollection = (collectionName: string, readLimit: number) => getDocs(query(
@@ -116,8 +122,8 @@ const ADMIN_SECTIONS: AdminSectionConfig[] = [
   },
   {
     key: 'posters',
-    title: 'Poster Yonetimi',
-    description: 'Anasayfada gosterilecek yatay kampanya posterlerini hazirlayin',
+    title: 'Poster Yönetimi',
+    description: 'Anasayfada gösterilecek yatay kampanya posterlerini hazırlayın',
     accentClassName: 'bg-cyan-100 text-cyan-700',
     component: AdminPromoPosters,
   },
@@ -196,6 +202,7 @@ function AdminPanelContent() {
   const { user, loading, isAdmin } = useAuth();
   const [isRefreshingSnapshot, setIsRefreshingSnapshot] = useState(false);
   const [isPublishingSeo, setIsPublishingSeo] = useState(false);
+  const [isSeoDeployConfirmOpen, setIsSeoDeployConfirmOpen] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [snapshotMessage, setSnapshotMessage] = useState('');
   const [seoDeployMessage, setSeoDeployMessage] = useState('');
@@ -220,11 +227,6 @@ function AdminPanelContent() {
     setOpenSections((prev) => ({ ...prev, [section]: true }));
   };
 
-  useEffect(() => {
-    if (user && !isAdmin && !loading) {
-      setErrorMsg("Bu hesaba admin paneli erişim yetkisi verilmemiş.");
-    }
-  }, [user, isAdmin, loading]);
 
   const handleLogin = async () => {
     const provider = new GoogleAuthProvider();
@@ -277,7 +279,7 @@ function AdminPanelContent() {
       }
 
       if (productsResult.status === 'fulfilled') {
-        Object.assign(snapshotPatch, buildHomepageProductSnapshot(productsResult.value));
+        Object.assign(snapshotPatch, buildHomepageProductSnapshot(productsResult.value.products));
         updatedSections.push('Ürünler');
       } else {
         readErrors.push(`Ürünler: ${getSettledErrorMessage(productsResult.reason)}`);
@@ -332,6 +334,8 @@ function AdminPanelContent() {
       if (readErrors.length > 0) {
         const failedSections = readErrors.join(' | ');
         setSnapshotMessage(`Snapshot kısmen yenilendi: ${updatedSections.join(', ')}. Güncellenemeyen: ${failedSections}`);
+      } else if (productsResult.status === 'fulfilled' && productsResult.value.reachedLimit) {
+        setSnapshotMessage(`Ana sayfa snapshot yenilendi. Uyari: Aktif urun sayisi ${HOMEPAGE_SNAPSHOT_PRODUCT_READ_LIMIT} limitini astigi icin snapshot'a yalnizca ilk ${HOMEPAGE_SNAPSHOT_PRODUCT_READ_LIMIT} urun yazildi.`);
       } else {
         setSnapshotMessage('Ana sayfa snapshot yenilendi.');
       }
@@ -343,12 +347,7 @@ function AdminPanelContent() {
   };
 
   const publishSeoDeploy = async () => {
-    const shouldForceDeploy = window.confirm(
-      'SEO yayını Cloudflare Pages build tetikler. Son 60 saniyede bir istek gönderildiyse backend reddeder. Devam edilsin mi?'
-    );
-
-    if (!shouldForceDeploy) return;
-
+    setIsSeoDeployConfirmOpen(false);
     setIsPublishingSeo(true);
     setSeoDeployMessage('');
 
@@ -373,9 +372,11 @@ function AdminPanelContent() {
     }
   };
 
-  if (loading) return <div className="p-10 text-center">Yükleniyor...</div>;
+  const accessState = getAdminAccessState({ loading, user, isAdmin });
 
-  if (!user) {
+  if (accessState === 'loading') return <div className="p-10 text-center">Yükleniyor...</div>;
+
+  if (accessState === 'login') {
     return (
       <div className="admin-panel flex min-h-screen items-center justify-center bg-stone-50 px-4 py-12 font-sans">
         <div className="bg-white p-8 rounded-xl shadow-lg max-w-sm w-full text-center">
@@ -389,7 +390,7 @@ function AdminPanelContent() {
     );
   }
 
-  if (!isAdmin) {
+  if (accessState === 'unauthorized') {
     return (
       <div className="admin-panel flex min-h-screen items-center justify-center bg-stone-50 px-4 py-12 font-sans">
         <div className="bg-white p-8 rounded-xl shadow-lg max-w-sm w-full text-center border border-red-200">
@@ -398,7 +399,7 @@ function AdminPanelContent() {
           </div>
           <h2 className="text-xl font-bold text-stone-900 mb-2">Yetkisiz Erişim</h2>
           <p className="text-stone-500 text-sm mb-6">
-            <strong>{user.email}</strong> adresi yönetici olarak tanımlı değil.
+            <strong>{user?.email}</strong> adresi yönetici olarak tanımlı değil.
           </p>
           <button
             type="button"
@@ -434,7 +435,7 @@ function AdminPanelContent() {
           </button>
           <button
             type="button"
-            onClick={publishSeoDeploy}
+            onClick={() => setIsSeoDeployConfirmOpen(true)}
             disabled={isPublishingSeo}
             className="inline-flex items-center gap-2 rounded-lg border border-[#D4AF37]/35 bg-[#0a261d] px-4 py-2 text-sm font-bold text-[#D4AF37] shadow-sm transition-colors hover:bg-[#D4AF37] hover:text-[#0a261d] disabled:opacity-60"
             title="Cloudflare deploy hook ile sitemap ve prerender SEO çıktısını yenile"
@@ -448,9 +449,9 @@ function AdminPanelContent() {
           </button>
           <div className="flex items-center gap-3 bg-white px-4 py-2 rounded-lg border border-stone-200 shadow-sm">
             <div className="w-8 h-8 bg-[#0a261d] rounded-full flex items-center justify-center text-[#D4AF37] font-bold text-sm">
-              {user.email?.charAt(0).toUpperCase()}
+              {user?.email?.charAt(0).toUpperCase()}
             </div>
-            <span className="text-sm font-medium text-stone-700 truncate max-w-[150px]">{user.email}</span>
+            <span className="text-sm font-medium text-stone-700 truncate max-w-[150px]">{user?.email}</span>
             <button
               type="button"
               onClick={handleSignOut}
@@ -483,6 +484,50 @@ function AdminPanelContent() {
             : 'border-emerald-200 bg-emerald-50 text-emerald-700'
         }`}>
           {seoDeployMessage}
+        </div>
+      )}
+
+      {isSeoDeployConfirmOpen && (
+        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-stone-950/45 px-4 py-6 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="seo-deploy-confirm-title">
+          <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-2xl">
+            <div className="mb-4 flex items-start justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-700">
+                  <AlertTriangle className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <h2 id="seo-deploy-confirm-title" className="text-lg font-bold text-stone-900">SEO yayını başlatılsın mı?</h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsSeoDeployConfirmOpen(false)}
+                className="rounded-lg p-1.5 text-stone-400 transition-colors hover:bg-stone-100 hover:text-stone-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]/55"
+                aria-label="Onay penceresini kapat"
+              >
+                <X className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </div>
+            <p className="mb-6 text-sm leading-6 text-stone-600">
+              SEO yayını Cloudflare Pages build tetikler. Son 60 saniyede bir istek gönderildiyse backend reddeder.
+            </p>
+            <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+              <button
+                type="button"
+                onClick={() => setIsSeoDeployConfirmOpen(false)}
+                className="rounded-lg border border-stone-200 bg-white px-4 py-2 text-sm font-bold text-stone-700 transition-colors hover:bg-stone-50"
+              >
+                Vazgeç
+              </button>
+              <button
+                type="button"
+                onClick={publishSeoDeploy}
+                disabled={isPublishingSeo}
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#0a261d] px-4 py-2 text-sm font-bold text-[#D4AF37] transition-colors hover:bg-[#D4AF37] hover:text-[#0a261d] disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {isPublishingSeo && <RefreshCw className="h-4 w-4 animate-spin" aria-hidden="true" />}
+                Yayını Başlat
+              </button>
+            </div>
+          </div>
         </div>
       )}
 

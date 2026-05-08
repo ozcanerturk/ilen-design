@@ -11,6 +11,22 @@
  */
 
 /**
+ * @param {unknown} value
+ */
+const formatDimensionValue = (value) => {
+  if (typeof value === 'number') {
+    return Number.isFinite(value) && value > 0 ? `${value} cm` : '';
+  }
+
+  if (typeof value !== 'string') return '';
+
+  const normalizedValue = value.trim().replace(/\s+/g, ' ');
+  if (!normalizedValue) return '';
+
+  return /\bcm\b/iu.test(normalizedValue) ? normalizedValue : `${normalizedValue} cm`;
+};
+
+/**
  * Shared ESM helper used by the Vite app and Node prerender script. Keep this
  * file as .js unless those callers are moved to a compiled shared package.
  *
@@ -27,10 +43,13 @@ export const buildProductSchemaData = ({
   const productImages = Array.isArray(imageUrls) && imageUrls.length > 0
     ? imageUrls
     : [defaultImage];
+  const formattedHeight = formatDimensionValue(product?.dimensions?.height);
+  const formattedWidth = formatDimensionValue(product?.dimensions?.width);
+  const formattedDepth = formatDimensionValue(product?.dimensions?.depth);
   const dimensionProperties = [
-    product?.dimensions?.height && { '@type': 'PropertyValue', name: 'Yükseklik', value: `${product.dimensions.height} cm` },
-    product?.dimensions?.width && { '@type': 'PropertyValue', name: 'En', value: `${product.dimensions.width} cm` },
-    product?.dimensions?.depth && { '@type': 'PropertyValue', name: 'Uzunluk', value: `${product.dimensions.depth} cm` },
+    formattedHeight && { '@type': 'PropertyValue', name: 'Yükseklik', value: formattedHeight },
+    formattedWidth && { '@type': 'PropertyValue', name: 'En', value: formattedWidth },
+    formattedDepth && { '@type': 'PropertyValue', name: 'Uzunluk', value: formattedDepth },
   ].filter(Boolean);
 
   return {

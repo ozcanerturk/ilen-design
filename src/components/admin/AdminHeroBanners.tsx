@@ -144,6 +144,8 @@ interface HeroBannerBadgeFields {
   badgeBorderColor?: string;
   badgeBorderRadius?: string;
   badgePosition?: string;
+  badgePaddingX?: string;
+  badgePaddingY?: string;
 }
 
 interface HeroBannerVisualEffectFields {
@@ -241,6 +243,7 @@ const defaultFormData = {
   bgColor: '#0a261d', textColor: '#FFFFFF', subtitleColor: '#CCCCCC', width: 'full',
   buttonText: '', fontFamily: 'sans-serif', subtitleFontFamily: 'sans-serif', bgTransparent: false,
   badgeFontFamily: 'sans-serif', badgeColor: '#FFFFFF', badgeSize: '12', badgeBgColor: '#DC2626', badgeBorderColor: '#FFFFFF', badgeBorderRadius: '999', badgePosition: 'above-title',
+  badgePaddingX: '12', badgePaddingY: '4',
   overlayColor: '#000000', overlayOpacity: 30, overlayGradient: 'none',
   imageObjectPosition: 'center',
   textShadow: false, textShadowColor: '#000000',
@@ -522,6 +525,8 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
       badgeBgColor: '#384044',
       badgeBorderColor: '#FFFFFF',
       badgeBorderRadius: '999',
+      badgePaddingX: '20',
+      badgePaddingY: '8',
       badgeSize: '12',
       title: bannerFormData.title || 'Doğanın\nŞekli',
       subtitle: bannerFormData.subtitle || 'El işçiliği ile şekillenen özgün ahşap tasarımları. Organik formlar ve eşsiz dokularla mekanlarınızı dönüştürün.',
@@ -893,6 +898,7 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
     borderRadius: `${bannerFormData.badgeBorderRadius || 999}px`,
     fontFamily: bannerFormData.badgeFontFamily || 'sans-serif',
     fontSize: `${bannerFormData.badgeSize || 12}px`,
+    padding: `${bannerFormData.badgePaddingY || 4}px ${bannerFormData.badgePaddingX || 12}px`,
   }), [bannerFormData]);
 
   const overlayStyle = useMemo((): React.CSSProperties => {

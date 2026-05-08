@@ -1,7 +1,8 @@
 import React from 'react';
 import type { Product } from '../types';
 
-const SEARCH_DEBOUNCE_MS = 180;
+const SEARCH_DEBOUNCE_MS = 300;
+const PLACEHOLDER_ROTATION_MS = 2500;
 const DEFAULT_SEARCH_PLACEHOLDERS = ['Saksı', 'Ahşap', 'Çit'];
 
 export const useHeaderSearch = (navCategories: string[]) => {
@@ -9,12 +10,26 @@ export const useHeaderSearch = (navCategories: string[]) => {
   const [isSearchLoading, setIsSearchLoading] = React.useState(false);
   const [isSearchOpen, setIsSearchOpen] = React.useState(false);
   const [searchQuery, setSearchQuery] = React.useState('');
+  const [placeholderIndex, setPlaceholderIndex] = React.useState(0);
   const searchPanelRef = React.useRef<HTMLDivElement | null>(null);
   const searchPlaceholders = React.useMemo(
     () => navCategories.length > 0 ? navCategories : DEFAULT_SEARCH_PLACEHOLDERS,
     [navCategories]
   );
-  const placeholderText = searchPlaceholders[0] || '';
+  const placeholderText = searchPlaceholders[placeholderIndex % searchPlaceholders.length] || '';
+
+  React.useEffect(() => {
+    setPlaceholderIndex(0);
+    if (searchPlaceholders.length <= 1) return;
+
+    const intervalId = window.setInterval(() => {
+      setPlaceholderIndex((currentIndex) => (currentIndex + 1) % searchPlaceholders.length);
+    }, PLACEHOLDER_ROTATION_MS);
+
+    return () => {
+      window.clearInterval(intervalId);
+    };
+  }, [searchPlaceholders]);
 
   React.useEffect(() => {
     const term = searchQuery.trim();

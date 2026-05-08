@@ -5,6 +5,7 @@ import { runAfterPageSettled } from '../utils/runAfterCriticalPaint';
 
 const BANNER_COLD_FETCH_DELAY_MS = 2400;
 const MARQUEE_LOOP_GROUP_COUNT = 2;
+let hasWarnedLegacyAnnouncementMode = false;
 
 const readCachedBannerMessages = (): TopBannerMessage[] => {
   try {
@@ -53,7 +54,13 @@ const normalizeAnnouncementSpeed = (speed?: number) => {
 };
 
 const normalizeAnnouncementMode = (mode?: unknown): BannerAnimationMode => {
-  if (mode === 'marqueeFast' || mode === 'marqueeSlow') return 'marquee';
+  if (mode === 'marqueeFast' || mode === 'marqueeSlow') {
+    if (!hasWarnedLegacyAnnouncementMode) {
+      hasWarnedLegacyAnnouncementMode = true;
+      console.warn('Legacy announcement animation mode normalized to marquee:', mode);
+    }
+    return 'marquee';
+  }
 
   if (
     mode === 'marquee' ||
@@ -77,6 +84,13 @@ const normalizeAnnouncementFontSize = (value: unknown) =>
   typeof value === 'number' && Number.isFinite(value)
     ? Math.min(18, Math.max(9, Math.round(value)))
     : 12;
+
+export const __announcementBannerTestUtils = {
+  normalizeAnnouncementMode,
+  normalizeAnnouncementSpeed,
+  normalizeAnnouncementColor,
+  normalizeAnnouncementFontSize,
+};
 
 const isPermissionDeniedError = (error: unknown) => {
   const value = error as { code?: unknown; name?: unknown; message?: unknown } | null | undefined;

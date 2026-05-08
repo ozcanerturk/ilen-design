@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Info } from 'lucide-react';
+import { COOKIE_CONSENT_KEY } from '../constants/storage';
 import { readLocalStorage, writeLocalStorageIfChanged } from '../utils/localStorage';
 
-const COOKIE_CONSENT_KEY = 'cookie-consent';
 const COOKIE_CONSENT_ACCEPTED_VALUE = 'accepted';
 const COOKIE_CONSENT_REJECTED_VALUE = 'non_essential_rejected';
 

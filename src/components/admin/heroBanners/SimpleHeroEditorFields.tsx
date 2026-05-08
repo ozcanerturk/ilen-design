@@ -282,12 +282,6 @@ export const SimpleHeroDesignFields = React.memo(function SimpleHeroDesignFields
               { value: 'center', label: 'Ortada' },
               { value: 'bottom', label: 'Altta' },
             ]} />
-          <SelectRow label="Buton Hizası" value={bannerFormData.buttonAlignH || bannerFormData.titleAlign || 'left'} name="buttonAlignH" onChange={handleChange}
-            options={[
-              { value: 'left', label: 'Sola hizalı' },
-              { value: 'center', label: 'Ortalanmış' },
-              { value: 'right', label: 'Sağa hizalı' },
-            ]} />
         </div>
         <div className="grid gap-3 md:grid-cols-3">
           {[
@@ -344,15 +338,17 @@ export const SimpleHeroDesignFields = React.memo(function SimpleHeroDesignFields
         </div>
         <div className="grid gap-4 md:grid-cols-4">
           <NumberRow label="Rozet Köşe" value={bannerFormData.badgeBorderRadius || '999'} name="badgeBorderRadius" unit="px" onChange={handleChange} min={0} max={999} />
+          <NumberRow label="Rozet Yatay Dolgu" value={bannerFormData.badgePaddingX || '12'} name="badgePaddingX" unit="px" onChange={handleChange} min={0} max={80} />
+          <NumberRow label="Rozet Dikey Dolgu" value={bannerFormData.badgePaddingY || '4'} name="badgePaddingY" unit="px" onChange={handleChange} min={0} max={40} />
           <NumberRow label="Buton Köşe" value={bannerFormData.buttonBorderRadius || '999'} name="buttonBorderRadius" unit="px" onChange={handleChange} min={0} max={999} />
+          <NumberRow label="Buton Yatay Dolgu" value={bannerFormData.buttonPaddingX || '24'} name="buttonPaddingX" unit="px" onChange={handleChange} min={0} max={100} />
+          <NumberRow label="Buton Dikey Dolgu" value={bannerFormData.buttonPaddingY || '12'} name="buttonPaddingY" unit="px" onChange={handleChange} min={0} max={60} />
           <ColorRow label="Buton Gölge Rengi" value={bannerFormData.buttonShadowColor || '#000000'} name="buttonShadowColor" onChange={handleChange} />
           <NumberRow label="Gölge Opaklık" value={bannerFormData.buttonShadowOpacity || '18'} name="buttonShadowOpacity" unit="%" onChange={handleChange} min={0} max={80} />
           <NumberRow label="Gölge Y Kayma" value={bannerFormData.buttonShadowOffsetY || '12'} name="buttonShadowOffsetY" unit="px" onChange={handleChange} min={0} max={60} />
           <NumberRow label="Gölge Blur" value={bannerFormData.buttonShadowBlur || '22'} name="buttonShadowBlur" unit="px" onChange={handleChange} min={0} max={80} />
           <SelectRow label="Buton Stili" value={bannerFormData.buttonStyle || 'filled'} name="buttonStyle" onChange={handleChange}
             options={[{ value: 'filled', label: 'Dolu' }, { value: 'outline', label: 'Çerçeveli' }, { value: 'ghost', label: 'Şeffaf' }]} />
-          <SelectRow label="Buton Hizası" value={bannerFormData.buttonAlignH || 'left'} name="buttonAlignH" onChange={handleChange}
-            options={[{ value: 'left', label: 'Sol' }, { value: 'center', label: 'Orta' }, { value: 'right', label: 'Sağ' }]} />
         </div>
       </div>
 

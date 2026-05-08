@@ -1,22 +1,17 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Heart, ArrowRight } from 'lucide-react';
-import type { AddToCart, Product } from '../types';
+import type { Product } from '../types';
 import ProductCard from '../components/ProductCard';
 import { fetchActiveProductsByIds } from '../services/productQueries';
 import Seo from '../components/Seo';
-import { runAfterPageSettled } from '../utils/runAfterCriticalPaint';
-
-interface FavoritesProps {
-  addToCart: AddToCart;
-  favorites: string[];
-  toggleFavorite: (id: string) => void;
-}
+import { useShopInteractions } from '../contexts/ShopInteractionsContext';
 
 const getUniqueFavoriteIds = (favorites: string[]) =>
   Array.from(new Set(favorites.filter(Boolean)));
 
-export default function FavoritesPage({ addToCart, favorites, toggleFavorite }: FavoritesProps) {
+export default function FavoritesPage() {
+  const { addToCart, favorites, toggleFavorite } = useShopInteractions();
   const [products, setProducts] = React.useState<Product[]>([]);
   const [isLoading, setIsLoading] = React.useState(false);
   const productsByIdRef = React.useRef(new Map<string, Product>());
@@ -66,38 +61,35 @@ export default function FavoritesPage({ addToCart, favorites, toggleFavorite }: 
     let isMounted = true;
     setIsLoading(true);
 
-    const cancelFetch = runAfterPageSettled(() => {
-      fetchActiveProductsByIds(missingIds)
-        .then((items) => {
-          if (!isMounted || fetchRequestRef.current !== requestId) return;
+    fetchActiveProductsByIds(missingIds)
+      .then((items) => {
+        if (!isMounted || fetchRequestRef.current !== requestId) return;
 
-          const fetchedIds = new Set(items.map((item) => item.id));
-          items.forEach((item) => {
-            productsByIdRef.current.set(item.id, item);
-          });
-          missingIds.forEach((id) => {
-            if (!fetchedIds.has(id)) {
-              unavailableFavoriteIdsRef.current.add(id);
-            }
-          });
-
-          setProducts(
-            favoriteIds
-              .map((id) => productsByIdRef.current.get(id))
-              .filter((product): product is Product => product !== undefined)
-          );
-        })
-        .catch((err) => {
-          console.error('Favori ürünler çekilirken hata:', err);
-        })
-        .finally(() => {
-          if (isMounted && fetchRequestRef.current === requestId) setIsLoading(false);
+        const fetchedIds = new Set(items.map((item) => item.id));
+        items.forEach((item) => {
+          productsByIdRef.current.set(item.id, item);
         });
-    });
+        missingIds.forEach((id) => {
+          if (!fetchedIds.has(id)) {
+            unavailableFavoriteIdsRef.current.add(id);
+          }
+        });
+
+        setProducts(
+          favoriteIds
+            .map((id) => productsByIdRef.current.get(id))
+            .filter((product): product is Product => product !== undefined)
+        );
+      })
+      .catch((err) => {
+          console.error('Favori ürünler çekilirken hata:', err);
+      })
+      .finally(() => {
+        if (isMounted && fetchRequestRef.current === requestId) setIsLoading(false);
+      });
 
     return () => {
       isMounted = false;
-      cancelFetch();
     };
   }, [favorites]);
 

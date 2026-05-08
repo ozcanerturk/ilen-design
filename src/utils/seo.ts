@@ -31,9 +31,9 @@ type ProductSeoFields = {
   brand?: string;
   isAvailable?: boolean;
   dimensions?: {
-    width?: string;
-    depth?: string;
-    height?: string;
+    width?: string | number;
+    depth?: string | number;
+    height?: string | number;
   };
 };
 

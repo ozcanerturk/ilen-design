@@ -1,7 +1,7 @@
 import React from 'react';
+import { COOKIE_CONSENT_KEY } from '../constants/storage';
 import { runAfterCriticalPaint, runAfterPageSettled } from '../utils/runAfterCriticalPaint';
 
-const COOKIE_CONSENT_KEY = 'cookie-consent';
 const COOKIE_CONSENT_IDLE_DELAY_MS = 7000;
 const APP_HEADER_HEIGHT_CACHE_PREFIX = 'ilen:app-header-height';
 

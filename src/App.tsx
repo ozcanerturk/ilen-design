@@ -4,6 +4,7 @@ import type { AddToCart } from './types';
 import { AppRoutes } from './AppRoutes';
 import { AppHeader } from './components/layout/AppHeader';
 import { FavoriteToast } from './components/ui/FavoriteToast';
+import { ShopInteractionsProvider } from './contexts/ShopInteractionsContext';
 import { useAnnouncementBanners } from './hooks/useAnnouncementBanners';
 import { useAppShellUi } from './hooks/useAppShellUi';
 import { useCart } from './hooks/useCart';
@@ -91,7 +92,7 @@ const isAdminPath = (pathname: string) => {
 function AdminRouteFallback() {
   return (
     <div className="admin-panel min-h-screen bg-stone-50 p-10 text-center font-sans text-sm font-semibold text-stone-500" role="status" aria-live="polite">
-      Yonetici paneli yukleniyor...
+      Yönetici paneli yükleniyor...
     </div>
   );
 }
@@ -172,6 +173,11 @@ function PublicAppShell() {
   const handleAddToCart = React.useCallback<AddToCart>((product, quantity) => {
     addToCart(product, quantity);
   }, [addToCart]);
+  const shopInteractions = React.useMemo(() => ({
+    addToCart: handleAddToCart,
+    favorites,
+    toggleFavorite,
+  }), [favorites, handleAddToCart, toggleFavorite]);
 
   const shouldRenderPublicPeripheralUi = shouldLoadPeripheralUi;
   const shouldRenderCookieConsent = shouldLoadCookieConsent;
@@ -248,7 +254,9 @@ function PublicAppShell() {
         )}
 
         <div className="public-page-surface flex-1 transition-colors duration-300">
-          <AppRoutes addToCart={handleAddToCart} favorites={favorites} toggleFavorite={toggleFavorite} />
+          <ShopInteractionsProvider value={shopInteractions}>
+            <AppRoutes />
+          </ShopInteractionsProvider>
         </div>
 
         {shouldRenderPublicPeripheralUi && (
