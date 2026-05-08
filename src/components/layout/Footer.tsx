@@ -12,7 +12,7 @@ import { BrandLogo, InstagramIcon } from './BrandLogo';
 
 export function Footer() {
   return (
-    <footer className="mt-auto border-t-[8px] border-[#D4AF37] bg-[#0a261d] py-12 text-stone-400 md:py-14 lg:py-16">
+    <footer className="mt-auto min-h-[680px] shrink-0 border-t-[8px] border-[#D4AF37] bg-[#0a261d] py-12 text-stone-400 md:min-h-[440px] md:py-14 lg:py-16">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 xl:px-0">
         <div className="mb-12 grid grid-cols-1 gap-10 md:mb-14 md:grid-cols-[1.05fr_0.8fr_1.15fr] md:gap-6 lg:mb-16 lg:grid-cols-3 lg:gap-8">
           <div className="flex flex-col items-center text-center md:items-start md:text-left">

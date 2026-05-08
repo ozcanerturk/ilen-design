@@ -10,6 +10,7 @@ import {
   NumberRow,
   SectionDivider,
   SelectRow,
+  ToggleRow,
 } from './formControls';
 
 type PatchHeroBannerForm = (patch: Partial<HeroBannerFormData>) => void;
@@ -51,6 +52,9 @@ export const SimpleHeroMediaFields = React.memo(function SimpleHeroMediaFields({
   applyLuxuryCardTemplate,
   applySplitShowcaseTemplate,
 }: SimpleHeroMediaFieldsProps) {
+  const galleryImageCount = (bannerPreviewImageUrl ? 1 : 0) + (bannerFormData.gallery?.length || 0) + bannerGalleryFiles.length;
+  const hasMultipleGalleryImages = galleryImageCount > 1;
+
   return (
     <>
       <div>
@@ -133,6 +137,28 @@ export const SimpleHeroMediaFields = React.memo(function SimpleHeroMediaFields({
           )}
         </div>
       </div>
+
+      {hasMultipleGalleryImages && (
+        <div className="space-y-3 rounded-xl border border-stone-200 bg-stone-50 p-4">
+          <SectionDivider title="Galeri Geçiş Kontrolleri" />
+          <div className="grid gap-3 md:grid-cols-2">
+            <ToggleRow
+              label="Yön oklarını göster"
+              checked={bannerFormData.galleryShowArrows !== false}
+              name="galleryShowArrows"
+              onChange={handleChange}
+              desc="Sadece bu hero içindeki görsel geçiş oklarını yönetir."
+            />
+            <ToggleRow
+              label="Alt noktaları göster"
+              checked={bannerFormData.galleryShowDots !== false}
+              name="galleryShowDots"
+              onChange={handleChange}
+              desc="Sadece bu hero içindeki görsel geçiş noktalarını yönetir."
+            />
+          </div>
+        </div>
+      )}
 
       {isSplitShowcaseTemplate && (
         <div className="space-y-4 rounded-xl border border-stone-200 bg-white p-4">

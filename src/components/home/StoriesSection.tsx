@@ -395,11 +395,12 @@ const StoriesSection: React.FC<StoriesSectionProps> = ({ onStoriesLoaded, reserv
                       ))}
                   </div>
                 </div>
-                {storySettings.showTitles !== false && (
-                  <span className="w-full truncate text-center text-[10px] font-semibold leading-none text-stone-500 transition-colors group-hover:text-[#c09d2f]">
-                    {story.title || 'İsimsiz'}
-                  </span>
-                )}
+                <span
+                  className={`w-full truncate text-center text-[10px] font-semibold leading-none text-stone-500 transition-colors group-hover:text-[#c09d2f] ${storySettings.showTitles === false ? 'invisible' : ''}`}
+                  aria-hidden={storySettings.showTitles === false ? 'true' : undefined}
+                >
+                  {story.title || 'İsimsiz'}
+                </span>
               </button>
             ))}
           </div>

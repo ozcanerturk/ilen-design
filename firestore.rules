@@ -330,7 +330,9 @@ service cloud.firestore {
                     'heroSliderSettings',
                     'storySettings',
                     'heroBanners',
+                    'heroBannersKnown',
                     'promoPosters',
+                    'promoPostersKnown',
                     'productCategories',
                     'homeProducts',
                     'stories',
@@ -348,7 +350,9 @@ service cloud.firestore {
                   (!('heroSliderSettings' in request.resource.data) || request.resource.data.heroSliderSettings is map) &&
                   (!('storySettings' in request.resource.data) || request.resource.data.storySettings is map) &&
                   (!('heroBanners' in request.resource.data) || request.resource.data.heroBanners is list) &&
+                  (!('heroBannersKnown' in request.resource.data) || request.resource.data.heroBannersKnown is bool) &&
                   (!('promoPosters' in request.resource.data) || request.resource.data.promoPosters is list) &&
+                  (!('promoPostersKnown' in request.resource.data) || request.resource.data.promoPostersKnown is bool) &&
                   (!('productCategories' in request.resource.data) || request.resource.data.productCategories is list) &&
                   (!('stories' in request.resource.data) || request.resource.data.stories is list) &&
                   (!('storiesKnown' in request.resource.data) || request.resource.data.storiesKnown is bool) &&

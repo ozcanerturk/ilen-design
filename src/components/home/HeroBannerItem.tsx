@@ -846,6 +846,8 @@ export const HeroBannerItem = React.memo(({
   const isLeadBanner = idx === 0;
   const isLuxuryCardTemplate = banner.designTemplate === 'luxury-card';
   const isMobileOnly = banner.showOnlyOnMobile === true || banner.showOnlyOnMobile === 'true';
+  const effectiveShowSliderArrows = showSliderArrows ?? banner.galleryShowArrows ?? true;
+  const effectiveShowSliderDots = showSliderDots ?? banner.galleryShowDots ?? true;
   let widthClass = isMobileOnly ? 'w-full' : (isFirst ? 'w-full md:w-[calc(50%-6px)] lg:w-[calc(66.666%-6px)]' : 'w-full md:w-[calc(50%-6px)] lg:w-[calc(33.333%-6px)]');
   if (!isMobileOnly && banner.width && banner.width !== 'auto') {
     if (banner.width === '1/4') { widthClass = `w-full md:w-[calc(50%-6px)] lg:w-[calc(25%-9px)]`; }
@@ -1132,7 +1134,7 @@ export const HeroBannerItem = React.memo(({
           style={{ ...linkStyle, borderRadius: 'inherit' }}
         >
           {isLuxuryCardTemplate ? (
-            <LuxuryCardBanner banner={banner} idx={idx} isSliderActive={isSliderActive} sliderAnimationKey={sliderAnimationKey} showSliderArrows={showSliderArrows} showSliderDots={showSliderDots} shouldAnimateMedia={shouldAnimateMedia} />
+            <LuxuryCardBanner banner={banner} idx={idx} isSliderActive={isSliderActive} sliderAnimationKey={sliderAnimationKey} showSliderArrows={effectiveShowSliderArrows} showSliderDots={effectiveShowSliderDots} shouldAnimateMedia={shouldAnimateMedia} />
           ) : banner.designTemplate === 'product-spotlight' ? (
             <ProductSpotlightBanner banner={banner} idx={idx} isSliderActive={isSliderActive} sliderAnimationKey={sliderAnimationKey} />
           ) : banner.designTemplate === 'split-showcase' ? (
@@ -1149,7 +1151,7 @@ export const HeroBannerItem = React.memo(({
           ) : banner.type === 'text' ? (
             null
           ) : (
-            <BannerImageSlider banner={banner} idx={idx} isSliderActive={isSliderActive} sliderAnimationKey={sliderAnimationKey} showSliderDots={showSliderDots} shouldAnimateMedia={shouldAnimateMedia} />
+            <BannerImageSlider banner={banner} idx={idx} isSliderActive={isSliderActive} sliderAnimationKey={sliderAnimationKey} showSliderDots={effectiveShowSliderDots} shouldAnimateMedia={shouldAnimateMedia} />
           )}
 
         {/* Overlay Katmanı */}

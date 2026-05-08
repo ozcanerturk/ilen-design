@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { Product, ProductSystemBadgeKey } from '../types';
 import {
+  computeHeroReservedHeight,
   fetchFirestoreHomepageSnapshot,
   fetchPublicHomepageSnapshot,
   getHomepageSnapshotFreshness,
@@ -75,20 +76,28 @@ const HomeProductsUnavailable = ({ message }: { message: string }) => (
 const DeferredHeroBannersFallback = ({
   hasStories = false,
   reserveSpace = true,
+  reservedHeight,
 }: {
   hasStories?: boolean;
   reserveSpace?: boolean;
+  reservedHeight?: number;
 }) => {
   if (!reserveSpace) return null;
 
+  // Reserved height varsa (cached snapshot'tan), o yukseklikte sabit yer ayir.
+  // Yoksa Tailwind responsive default'lara dus (mobile 400 / tablet 420 / desktop 560).
+  const innerProps = reservedHeight && reservedHeight > 0
+    ? { style: { height: `${reservedHeight}px` } }
+    : { className: 'h-[400px] md:h-[420px] lg:h-[560px]' };
+
   return (
-  <header
-    className="pb-4 px-4 sm:px-6 lg:px-8 xl:px-0 max-w-7xl mx-auto w-full overflow-hidden"
-    style={{ paddingTop: hasStories ? 8 : 'calc(var(--app-header-height, 112px) + 12px)' }}
-    aria-hidden="true"
-  >
-    <div className="h-[400px] rounded-2xl bg-transparent md:h-[420px] lg:h-[560px]" />
-  </header>
+    <header
+      className="pb-4 px-4 sm:px-6 lg:px-8 xl:px-0 max-w-7xl mx-auto w-full overflow-hidden"
+      style={{ paddingTop: hasStories ? 8 : 'calc(var(--app-header-height, 112px) + 12px)' }}
+      aria-hidden="true"
+    >
+      <div className="rounded-2xl bg-transparent" {...innerProps} />
+    </header>
   );
 };
 
@@ -269,8 +278,12 @@ const isMobileOnlyHeroBanner = (banner: NonNullable<HomepageSnapshot['heroBanner
 
 const snapshotHasVisibleHeroBanner = (snapshot: HomepageSnapshot | null | undefined) => {
   const heroBanners = snapshot?.heroBanners;
-  if (!heroBanners) return true;
-  if (heroBanners.length === 0) return false;
+  // Snapshot kesin "hero yok" diyorsa (heroBannersKnown=true ve dizi bos): yer ayirma.
+  // Aksi durumda (snapshot bilinmiyor veya hero var): yer ayir, CLS yasanmasin.
+  if (snapshot?.heroBannersKnown === true && (!heroBanners || heroBanners.length === 0)) {
+    return false;
+  }
+  if (!heroBanners || heroBanners.length === 0) return true;
   if (typeof window === 'undefined') return true;
 
   const isMobileViewport = window.matchMedia('(max-width: 767px)').matches;
@@ -326,12 +339,21 @@ const Home = React.memo(function Home() {
   const [shouldLoadDeals, setShouldLoadDeals] = useState(!!canUseCachedHomeProducts);
   const [shouldLoadHeroBanners, setShouldLoadHeroBanners] = useState(false);
   const [shouldReserveHeroSpace, setShouldReserveHeroSpace] = useState(() => snapshotHasVisibleHeroBanner(cachedSnapshot));
+  const [reservedHeroHeight, setReservedHeroHeight] = useState<number>(() => {
+    if (typeof window === 'undefined') return 0;
+    const isMobile = window.matchMedia('(max-width: 767px)').matches;
+    return computeHeroReservedHeight(cachedSnapshot?.heroBanners, isMobile);
+  });
   const [shouldPrioritizeDealImages, setShouldPrioritizeDealImages] = useState(false);
   const [shouldReleaseDeferredSections, setShouldReleaseDeferredSections] = useState(false);
   const canLoadBestSellers = shouldReleaseDeferredSections && shouldLoadBestSellers;
   const canLoadNewArrivals = shouldReleaseDeferredSections && shouldLoadNewArrivals;
   const hasVisibleHomeProducts = dealsProducts.length > 0 || bestSellerProducts.length > 0 || newArrivalProducts.length > 0;
   const shouldShowHomeProductsUnavailable = !isHomeProductsLoading && !hasVisibleHomeProducts && !!homeProductsLoadError;
+  // Cached snapshot kesin "hic urun yok" diyorsa (snapshot known + tum listeler bos),
+  // loading sirasinda fallback rezerv yer acmayalim - sayfa baska zaman
+  // duzgun "urun yok" durumuna gectiginde zıplama olmasin diye.
+  const cachedHomeProductsKnownEmpty = !!cachedHomeProducts && !hasAnyHomeProduct(cachedHomeProducts);
   const seoDescription = 'Doğallığın ve tasarımın buluştuğu nokta. Yaşam alanlarınıza estetik, dayanıklılık ve doğallığı bir arada sunuyoruz. %100 el işçiliği saksı ve çit modelleri.';
   const structuredData = React.useMemo(() => [
     buildOrganizationSchema(),
@@ -424,6 +446,8 @@ const Home = React.memo(function Home() {
 
     const unsubscribeSnapshotCache = onHomepageSnapshotCached((snapshot) => {
       setShouldReserveHeroSpace(snapshotHasVisibleHeroBanner(snapshot));
+      const isMobile = typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches;
+      setReservedHeroHeight(computeHeroReservedHeight(snapshot.heroBanners, isMobile));
       applySnapshotProducts(snapshot);
     });
 
@@ -517,16 +541,18 @@ const Home = React.memo(function Home() {
           <PromoPostersSection hasStories />
 
           {shouldLoadHeroBanners ? (
-            <React.Suspense fallback={<DeferredHeroBannersFallback hasStories reserveSpace={shouldReserveHeroSpace} />}>
+            <React.Suspense fallback={<DeferredHeroBannersFallback hasStories reserveSpace={shouldReserveHeroSpace} reservedHeight={reservedHeroHeight} />}>
               <HeroBannersSection hasStories />
             </React.Suspense>
           ) : (
-            <DeferredHeroBannersFallback hasStories reserveSpace={shouldReserveHeroSpace} />
+            <DeferredHeroBannersFallback hasStories reserveSpace={shouldReserveHeroSpace} reservedHeight={reservedHeroHeight} />
           )}
         </div>
 
-        {shouldShowHomeProductsUnavailable ? (
-          <HomeProductsUnavailable message={homeProductsLoadError} />
+        {shouldShowHomeProductsUnavailable || cachedHomeProductsKnownEmpty ? (
+          <HomeProductsUnavailable
+            message={homeProductsLoadError || EMPTY_HOME_PRODUCTS_MESSAGE}
+          />
         ) : shouldLoadDeals ? (
           <React.Suspense fallback={<DeferredDealsSectionFallback />}>
             <DealsSection
@@ -542,7 +568,7 @@ const Home = React.memo(function Home() {
           <DeferredDealsSectionFallback />
         )}
 
-        {!shouldShowHomeProductsUnavailable && (
+        {!shouldShowHomeProductsUnavailable && !cachedHomeProductsKnownEmpty && (
           <>
             <div ref={bestSellersGateRef}>
               {canLoadBestSellers ? (

@@ -289,6 +289,7 @@ export const buildHomepageHeroSnapshot = (
 
   return {
     heroBanners: sortedHeroBanners,
+    heroBannersKnown: true,
     ...(heroLayout ? { heroLayout } : {}),
     ...(heroSliderSettings ? { heroSliderSettings } : {}),
   };
@@ -308,7 +309,7 @@ export const buildHomepagePromoPosterSnapshot = (promoPosters: PromoPoster[]): P
     .slice(0, SNAPSHOT_POSTER_LIMIT)
     .map(compactPromoPoster);
 
-  return { promoPosters: sortedPromoPosters };
+  return { promoPosters: sortedPromoPosters, promoPostersKnown: true };
 };
 
 export const writeHomepagePromoPosterSnapshot = async (promoPosters: PromoPoster[]) => {

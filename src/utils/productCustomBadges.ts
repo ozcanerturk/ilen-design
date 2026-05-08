@@ -210,7 +210,7 @@ const getBadgeStyle = (
     padding: `${paddingY}px ${paddingX}px`,
     textTransform: design.uppercase === false ? 'none' : 'uppercase',
     boxShadow: options.floating ? '0 10px 24px rgba(0,0,0,0.16)' : undefined,
-  };
+  } as CSSProperties;
 };
 
 export const getCustomProductBadgeStyle = (

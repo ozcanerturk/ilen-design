@@ -1,8 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  computePromoPostersReservedHeight,
   fetchPublicHomepageSnapshot,
   readCachedHomepageSnapshot,
+  snapshotPromoPostersKnown,
   type PromoPoster,
 } from '../../services/homepageSnapshot';
 import { getResponsiveImageProps } from '../../utils/imageVariants';
@@ -199,6 +201,7 @@ interface PromoPostersSectionProps {
 const PromoPostersSection: React.FC<PromoPostersSectionProps> = ({ hasStories = false, onPostersLoaded }) => {
   const initialSnapshot = React.useMemo(() => readCachedHomepageSnapshot(), []);
   const [posters, setPosters] = useState<PromoPoster[]>(() => initialSnapshot?.promoPosters || []);
+  const [postersKnown, setPostersKnown] = useState<boolean>(() => snapshotPromoPostersKnown(initialSnapshot));
   const onPostersLoadedRef = React.useRef(onPostersLoaded);
 
   useEffect(() => {
@@ -213,6 +216,9 @@ const PromoPostersSection: React.FC<PromoPostersSectionProps> = ({ hasStories = 
         if (!isMounted) return;
         const nextPosters = snapshot?.promoPosters || [];
         setPosters((prev) => posterSignature(prev) === posterSignature(nextPosters) ? prev : nextPosters);
+        if (snapshotPromoPostersKnown(snapshot)) {
+          setPostersKnown(true);
+        }
       })
       .catch((err) => {
         console.error('Posterler yuklenirken hata:', err);
@@ -233,12 +239,29 @@ const PromoPostersSection: React.FC<PromoPostersSectionProps> = ({ hasStories = 
     [posters]
   );
 
-  if (activePosters.length === 0) return null;
+  const reservedPosterHeight = useMemo(() => {
+    const computed = computePromoPostersReservedHeight(activePosters);
+    if (computed > 0) return computed;
+    // Snapshot net "poster yok" demediyse, konservatif default ile yer ayir
+    // (veri gec gelse bile sayfa zıplamasin).
+    if (!postersKnown) return 168;
+    return 0;
+  }, [activePosters, postersKnown]);
+
+  // Snapshot poster durumunu net biliyorsa ve aktif poster yoksa: hic render etme.
+  if (postersKnown && activePosters.length === 0) return null;
+
+  const sectionStyle: React.CSSProperties = {
+    paddingTop: hasStories ? 16 : 'calc(var(--app-header-height, 112px) + 12px)',
+  };
+  if (reservedPosterHeight > 0) {
+    sectionStyle.minHeight = `${reservedPosterHeight}px`;
+  }
 
   return (
     <section
       className="mx-auto w-full max-w-7xl px-4 pb-2 sm:px-6 lg:px-8 xl:px-0"
-      style={{ paddingTop: hasStories ? 16 : 'calc(var(--app-header-height, 112px) + 12px)' }}
+      style={sectionStyle}
     >
       <div className="flex flex-wrap gap-3">
         {activePosters.map((poster, index) => (

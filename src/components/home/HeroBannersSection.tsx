@@ -5,6 +5,7 @@ import type { HeroBanner } from '../admin/AdminHeroBanners';
 import HeroBannerItem from './HeroBannerItem';
 import {
   DEFAULT_HOMEPAGE_HERO_SLIDER_SETTINGS,
+  computeHeroReservedHeight,
   fetchFirestoreHomepageSnapshot,
   fetchPublicHomepageSnapshot,
   onHomepageSnapshotCached,
@@ -12,6 +13,7 @@ import {
   type HomepageHeroSliderSettings,
   preloadHomepageHeroImages,
   readCachedHomepageSnapshot,
+  snapshotHeroBannersKnown,
 } from '../../services/homepageSnapshot';
 
 interface HeroBannersSectionProps {
@@ -41,12 +43,13 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = fa
   const initialSnapshot = React.useMemo(() => readCachedHomepageSnapshot(), []);
   const initialHeroBannersRef = React.useRef<HeroBanner[]>(initialSnapshot?.heroBanners || []);
   const [heroBanners, setHeroBanners] = useState<HeroBanner[]>(() => initialSnapshot?.heroBanners || []);
+  const [heroBannersKnown, setHeroBannersKnown] = useState<boolean>(() => snapshotHeroBannersKnown(initialSnapshot));
   const [heroLayout, setHeroLayout] = useState<HomepageHeroLayout>(() => initialSnapshot?.heroLayout || 'flex');
   const [heroSliderSettings, setHeroSliderSettings] = useState<HomepageHeroSliderSettings>(() =>
     initialSnapshot?.heroSliderSettings || DEFAULT_HOMEPAGE_HERO_SLIDER_SETTINGS
   );
   const [currentHeroIndex, setCurrentHeroIndex] = useState(0);
-  const [isLoadingBanners, setIsLoadingBanners] = useState(() => !initialSnapshot);
+  const [isLoadingBanners, setIsLoadingBanners] = useState(() => !snapshotHeroBannersKnown(initialSnapshot));
   const [isMobileViewport, setIsMobileViewport] = useState(() =>
     typeof window !== 'undefined' ? window.matchMedia('(max-width: 767px)').matches : false
   );
@@ -67,6 +70,9 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = fa
       const nextHeroBanners = snapshot.heroBanners || [];
       preloadHomepageHeroImages(snapshot);
       setHeroBanners((prev) => areHeroBannersEqual(prev, nextHeroBanners) ? prev : nextHeroBanners);
+      if (snapshotHeroBannersKnown(snapshot)) {
+        setHeroBannersKnown(true);
+      }
       setIsLoadingBanners(false);
       return true;
     };
@@ -151,6 +157,15 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = fa
   const shouldUseSlider = heroLayout === 'slider' && visibleHeroBanners.length > 1;
   const activeHeroIndex = visibleHeroBanners.length > 0 ? Math.min(currentHeroIndex, visibleHeroBanners.length - 1) : 0;
   const shouldAnimateHero = isHeroInViewport && isPageVisible;
+  const reservedHeroHeight = React.useMemo(() => {
+    const computed = computeHeroReservedHeight(heroBanners, isMobileViewport);
+    if (computed > 0) return computed;
+    // Snapshot net bilmiyorsa konservatif default ile yer ayir; boylece veri
+    // gec gelse bile sayfa zıplamasin. heroBannersKnown=true ise zaten
+    // yukarida 'return null' tetiklenmis olur.
+    if (!heroBannersKnown) return isMobileViewport ? 400 : 560;
+    return 0;
+  }, [heroBanners, heroBannersKnown, isMobileViewport]);
 
   useEffect(() => {
     setCurrentHeroIndex(0);
@@ -166,7 +181,11 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = fa
     return () => window.clearInterval(timer);
   }, [heroSliderSettings.autoplayMs, shouldAnimateHero, shouldUseSlider, visibleHeroBanners.length]);
 
-  if (!showSkeleton && visibleHeroBanners.length === 0) return null;
+  // Snapshot hero banner durumunu net biliyorsa ve hic banner yoksa: hic render etme.
+  // Bilmiyorsa: skeleton + min-height ile yer ayir (Firestore yaniti gelene kadar
+  // sayfa zıplamasin diye). Yanit geldiginde ya gercek banner cizilir ya da
+  // heroBannersKnown=true olunca üstteki null guard tetiklenir.
+  if (heroBannersKnown && visibleHeroBanners.length === 0) return null;
 
   const getBannerShellClass = (banner: Partial<HeroBanner>, idx: number) => {
     const isFirst = idx === 0;
@@ -185,18 +204,32 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = fa
     return `${widthClass} ${isLeadBanner ? 'h-[400px]' : 'h-[350px]'} md:h-[420px] lg:h-[560px]`;
   };
 
+  const headerStyle: React.CSSProperties = {
+    paddingTop: hasStories ? 8 : 'calc(var(--app-header-height, 112px) + 12px)',
+  };
+  if (reservedHeroHeight > 0) {
+    headerStyle.minHeight = `${reservedHeroHeight}px`;
+  }
+
   return (
     <header
       ref={heroSectionRef}
       className="pb-4 px-4 sm:px-6 lg:px-8 xl:px-0 max-w-7xl mx-auto w-full overflow-hidden"
-      style={{ paddingTop: hasStories ? 8 : 'calc(var(--app-header-height, 112px) + 12px)' }}
+      style={headerStyle}
     >
       <LazyMotion features={domAnimation}>
       <div className="flex flex-wrap gap-3">
         {showSkeleton ? (
           [{ id: 'skeleton-1', width: 'full' }].map((banner, idx) => {
+            const skeletonStyle: React.CSSProperties = reservedHeroHeight > 0
+              ? { minHeight: `${reservedHeroHeight}px` }
+              : {};
             return (
-              <div key={`skeleton-${banner.id || idx}`} className={`${getBannerShellClass(banner, idx)} bg-transparent animate-pulse rounded-2xl`}></div>
+              <div
+                key={`skeleton-${banner.id || idx}`}
+                className={`${getBannerShellClass(banner, idx)} bg-transparent animate-pulse rounded-2xl`}
+                style={skeletonStyle}
+              />
             );
           })
         ) : shouldUseSlider ? (
@@ -213,8 +246,6 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = fa
                     idx={0}
                     isSliderActive={idx === activeHeroIndex && shouldAnimateHero}
                     sliderAnimationKey={`${banner.id}-${activeHeroIndex}`}
-                    showSliderArrows={heroSliderSettings.showArrows}
-                    showSliderDots={heroSliderSettings.showDots}
                     shouldAnimateMedia={shouldAnimateHero}
                   />
                 </div>
@@ -260,8 +291,6 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = fa
             banner={banner}
             isFirst={idx === 0 && visibleHeroBanners.length > 1}
             idx={idx}
-            showSliderArrows={heroSliderSettings.showArrows}
-            showSliderDots={heroSliderSettings.showDots}
             shouldAnimateMedia={shouldAnimateHero}
           />
         ))}

@@ -61,6 +61,8 @@ interface HeroBannerMediaFields {
   imageUrl: string;
   imageVariants?: ResponsiveImageVariant[];
   gallery?: string[];
+  galleryShowArrows?: boolean;
+  galleryShowDots?: boolean;
   youtubeUrl?: string;
   imageObjectPosition?: string;
   videoAutoplay?: boolean;
@@ -237,6 +239,7 @@ const FONT_OPTIONS = [
 
 const defaultFormData = {
   imageUrl: '', imageVariants: [] as ResponsiveImageVariant[], gallery: [] as string[], title: '', subtitle: '', badge: '', link: '',
+  galleryShowArrows: true, galleryShowDots: true,
   youtubeUrl: '', textAlign: 'center' as 'left' | 'center' | 'right',
   textPosition: 'center' as 'top' | 'center' | 'bottom',
   textSize: '48', subtitleSize: '20',
@@ -997,6 +1000,8 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
   ]);
 
   const simplePreviewShellClass = isEditingMobileHero ? 'mx-auto w-full max-w-[390px]' : 'w-full';
+  const bannerGalleryImageCount = (bannerPreviewImageUrl ? 1 : 0) + (bannerFormData.gallery?.length || 0) + bannerGalleryFiles.length;
+  const hasMultipleBannerImages = bannerMediaType === 'image' && bannerGalleryImageCount > 1;
   const livePreviewBanner = useMemo<HeroBanner>(() => ({
     id: editingBannerId || 'hero-preview',
     ...bannerFormData,
@@ -1567,6 +1572,27 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
                                 </div>
                               ) : (
                                 <p className="text-xs text-stone-400 italic">Galeri boş - birden fazla görsel eklendiğinde banner'da otomatik geçiş yapar.</p>
+                              )}
+                              {hasMultipleBannerImages && (
+                                <div className="mt-4 rounded-xl border border-stone-200 bg-stone-50 p-3">
+                                  <SectionDivider title="Galeri Geçiş Kontrolleri" />
+                                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                                    <ToggleRow
+                                      label="Yön oklarını göster"
+                                      checked={bannerFormData.galleryShowArrows !== false}
+                                      name="galleryShowArrows"
+                                      onChange={handleChange}
+                                      desc="Sadece bu hero içindeki galeri oklarını yönetir."
+                                    />
+                                    <ToggleRow
+                                      label="Alt noktaları göster"
+                                      checked={bannerFormData.galleryShowDots !== false}
+                                      name="galleryShowDots"
+                                      onChange={handleChange}
+                                      desc="Sadece bu hero içindeki galeri noktalarını yönetir."
+                                    />
+                                  </div>
+                                </div>
                               )}
                             </div>
                           </>

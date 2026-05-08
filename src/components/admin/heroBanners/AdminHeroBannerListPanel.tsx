@@ -130,14 +130,14 @@ function AdminHeroBannerListPanelComponent({
                   checked={heroSliderSettings.showArrows}
                   name="showArrows"
                   onChange={(name, value) => onHeroSliderSettingChange(name as keyof HomepageHeroSliderSettings, value)}
-                  desc="Slider sağ/sol oklarını açar veya gizler."
+                  desc="Birden fazla hero kaydı arasındaki ana slider oklarını yönetir."
                 />
                 <ToggleRow
                   label="Alt noktaları göster"
                   checked={heroSliderSettings.showDots}
                   name="showDots"
                   onChange={(name, value) => onHeroSliderSettingChange(name as keyof HomepageHeroSliderSettings, value)}
-                  desc="Pagination noktalarını açar veya gizler."
+                  desc="Birden fazla hero kaydı arasındaki ana slider noktalarını yönetir."
                 />
               </div>
             </div>

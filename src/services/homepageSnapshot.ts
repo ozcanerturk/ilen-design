@@ -10,6 +10,8 @@ export interface HomepageSnapshot {
   heroLayout?: HomepageHeroLayout;
   heroSliderSettings?: HomepageHeroSliderSettings;
   storySettings?: HomepageStorySettings;
+  heroBannersKnown?: boolean;
+  promoPostersKnown?: boolean;
   storiesKnown?: boolean;
   faqsKnown?: boolean;
   testimonialsKnown?: boolean;
@@ -277,7 +279,13 @@ export const sanitizeStorySettings = (value: unknown): HomepageStorySettings => 
 export const normalizeHomepageSnapshot = (value: unknown): HomepageSnapshot | null => {
   if (!isRecord(value)) return null;
 
+  const heroBannersKnown = typeof value.heroBannersKnown === 'boolean'
+    ? value.heroBannersKnown
+    : hasOwn(value, 'heroBanners') && Array.isArray(value.heroBanners);
   const heroBanners = sanitizeHeroBanners(value.heroBanners);
+  const promoPostersKnown = typeof value.promoPostersKnown === 'boolean'
+    ? value.promoPostersKnown
+    : hasOwn(value, 'promoPosters') && Array.isArray(value.promoPosters);
   const promoPosters = sanitizePromoPosters(value.promoPosters);
   const storiesKnown = hasOwn(value, 'stories') && Array.isArray(value.stories);
   const stories = sanitizeStories(value.stories);
@@ -319,6 +327,8 @@ export const normalizeHomepageSnapshot = (value: unknown): HomepageSnapshot | nu
     heroLayout: sanitizeHeroLayout(value.heroLayout),
     heroSliderSettings: sanitizeHeroSliderSettings(value.heroSliderSettings),
     storySettings: sanitizeStorySettings(value.storySettings),
+    heroBannersKnown,
+    promoPostersKnown,
     storiesKnown,
     faqsKnown,
     testimonialsKnown,
@@ -487,6 +497,68 @@ export const snapshotStoriesKnown = (snapshot: HomepageSnapshot | null | undefin
 
 export const snapshotHasStories = (snapshot: HomepageSnapshot | null | undefined, fallback = true) =>
   snapshotStoriesKnown(snapshot) ? (snapshot?.stories?.length || 0) > 0 : fallback;
+
+export const snapshotHeroBannersKnown = (snapshot: HomepageSnapshot | null | undefined) =>
+  snapshot?.heroBannersKnown === true;
+
+export const snapshotPromoPostersKnown = (snapshot: HomepageSnapshot | null | undefined) =>
+  snapshot?.promoPostersKnown === true;
+
+const HERO_BANNER_HEIGHT_DEFAULT_DESKTOP = 560;
+const HERO_BANNER_HEIGHT_DEFAULT_MOBILE = 400;
+const HERO_BANNER_HEIGHT_MIN = 280;
+const HERO_BANNER_HEIGHT_MAX = 820;
+
+const clampHeroHeight = (value: number, fallback: number) => {
+  if (!Number.isFinite(value) || value <= 0) return fallback;
+  return Math.max(HERO_BANNER_HEIGHT_MIN, Math.min(HERO_BANNER_HEIGHT_MAX, Math.round(value)));
+};
+
+const isMobileOnlyBanner = (banner: HeroBanner | null | undefined) => {
+  const value = (banner as { showOnlyOnMobile?: unknown } | null | undefined)?.showOnlyOnMobile;
+  return value === true || value === 'true';
+};
+
+export const computeHeroReservedHeight = (
+  banners: HeroBanner[] | undefined,
+  isMobile: boolean,
+): number => {
+  if (!banners || banners.length === 0) return 0;
+  const visible = banners.filter((banner) => isMobile ? isMobileOnlyBanner(banner) : !isMobileOnlyBanner(banner));
+  if (visible.length === 0) return 0;
+
+  const heights = visible.map((banner) => {
+    const raw = isMobile ? (banner as { mobileHeight?: unknown }).mobileHeight : (banner as { bannerHeight?: unknown }).bannerHeight;
+    const numeric = Number(raw);
+    return clampHeroHeight(numeric, isMobile ? HERO_BANNER_HEIGHT_DEFAULT_MOBILE : HERO_BANNER_HEIGHT_DEFAULT_DESKTOP);
+  });
+
+  return Math.max(...heights);
+};
+
+const POSTER_HEIGHT_DEFAULT = 168;
+const POSTER_HEIGHT_DEFAULT_COMPACT = 152;
+const POSTER_HEIGHT_MIN = 96;
+const POSTER_HEIGHT_MAX = 360;
+
+export const computePromoPostersReservedHeight = (
+  posters: PromoPoster[] | undefined,
+): number => {
+  if (!posters || posters.length === 0) return 0;
+  const active = posters.filter((poster) => poster.isActive !== false);
+  if (active.length === 0) return 0;
+
+  const heights = active.map((poster) => {
+    const raw = Number(poster.posterHeight);
+    if (Number.isFinite(raw) && raw > 0) {
+      return Math.max(POSTER_HEIGHT_MIN, Math.min(POSTER_HEIGHT_MAX, Math.round(raw)));
+    }
+    const isCompact = poster.width === '1/4' || poster.width === '1/3' || !poster.width;
+    return isCompact ? POSTER_HEIGHT_DEFAULT_COMPACT : POSTER_HEIGHT_DEFAULT;
+  });
+
+  return Math.max(...heights);
+};
 
 export const hasSnapshotHomeProducts = (snapshot: HomepageSnapshot | null | undefined) => {
   const products = snapshot?.homeProducts;
