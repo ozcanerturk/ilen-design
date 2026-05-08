@@ -124,41 +124,6 @@ const homepageSnapshotCacheListeners = new Set<(snapshot: HomepageSnapshot) => v
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === 'object' && !Array.isArray(value);
 
-const SNAPSHOT_PLACEHOLDER_TEXT_VALUES = new Set([
-  'baslik',
-  'başlık',
-  'alt metin',
-  'alt yazı',
-  'alt yazi',
-  'buton yazısı',
-  'buton yazisi',
-  'kucuk etiket',
-  'küçük etiket',
-  'logo/metin',
-  'rozet',
-  'tarih rozeti',
-]);
-
-const normalizeSnapshotText = (value: string) =>
-  value.trim().replace(/\s+/g, ' ').toLocaleLowerCase('tr-TR');
-
-const isSnapshotPlaceholderText = (value: unknown) => {
-  if (typeof value !== 'string') return false;
-  const normalized = normalizeSnapshotText(value);
-  if (!normalized) return false;
-  if (SNAPSHOT_PLACEHOLDER_TEXT_VALUES.has(normalized)) return true;
-
-  const parts = normalized.split(' ');
-  return parts.length >= 4 && parts.every((part, index) => (
-    index % 2 === 0
-      ? part === 'alt'
-      : part === 'yazı' || part === 'yazi'
-  ));
-};
-
-const hasPlaceholderSnapshotText = (value: Record<string, unknown>, fields: readonly string[]) =>
-  fields.some((field) => isSnapshotPlaceholderText(value[field]));
-
 const normalizeProductSeoImageAlt = (product: Product) => {
   const alt = typeof product.seoImageAlt === 'string' ? product.seoImageAlt.trim() : '';
   if (alt && alt !== '- ilen Design' && alt !== 'ilen Design') return alt;
@@ -194,8 +159,7 @@ const sanitizeHeroBanners = (value: unknown): HeroBanner[] => {
   return value.filter((banner): banner is HeroBanner =>
     isRecord(banner) &&
     typeof banner.id === 'string' &&
-    (typeof banner.imageUrl === 'string' || banner.type === 'text') &&
-    !hasPlaceholderSnapshotText(banner, ['title', 'subtitle', 'buttonText', 'badge'])
+    (typeof banner.imageUrl === 'string' || banner.type === 'text')
   );
 };
 
@@ -254,8 +218,7 @@ const sanitizePromoPosters = (value: unknown): PromoPoster[] => {
     isRecord(poster) &&
     typeof poster.id === 'string' &&
     (!hasOwn(poster, 'title') || typeof poster.title === 'string') &&
-    poster.isActive !== false &&
-    !hasPlaceholderSnapshotText(poster, ['title', 'subtitle', 'eyebrow', 'dateLabel', 'logoText'])
+    poster.isActive !== false
   ).map((poster) => ({
     ...poster,
     imageVariants: sanitizeLocalImageVariants(poster.imageVariants),

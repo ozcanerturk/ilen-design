@@ -90,6 +90,7 @@ const AdminPortfolio = React.lazy(() => import('../components/admin/AdminPortfol
 const AdminFaq = React.lazy(() => import('../components/admin/AdminFaq'));
 const AdminTestimonials = React.lazy(() => import('../components/admin/AdminTestimonials'));
 const AdminStories = React.lazy(() => import('../components/admin/AdminStories'));
+const AdminDangerZone = React.lazy(() => import('../components/admin/AdminDangerZone'));
 
 const ADMIN_SECTIONS: AdminSectionConfig[] = [
   {
@@ -555,6 +556,10 @@ function AdminPanelContent() {
           </React.Suspense>
         );
       })}
+
+      <React.Suspense fallback={<AdminSectionLoading />}>
+        <AdminDangerZone />
+      </React.Suspense>
 
     </div>
   );
