@@ -1,4 +1,5 @@
 import type { HeroBanner } from '../components/admin/AdminHeroBanners';
+import type { NavbarTheme, TopBannerMessage, BannerAnimationMode } from '../components/layout/appHeaderTypes';
 import type { Product } from '../types';
 import { buildImageSrcSet, getBannerImageSizes, type ResponsiveImageVariant } from '../utils/imageVariants';
 import { writeJsonLocalStorageIfChanged } from '../utils/localStorage';
@@ -7,6 +8,10 @@ export interface HomepageSnapshot {
   version: number;
   updatedAt?: unknown;
   generatedAt?: unknown;
+  layoutVerifiedAt?: unknown;
+  navbarTheme?: NavbarTheme;
+  announcementKnown?: boolean;
+  announcementMessages?: TopBannerMessage[];
   heroLayout?: HomepageHeroLayout;
   heroSliderSettings?: HomepageHeroSliderSettings;
   storySettings?: HomepageStorySettings;
@@ -116,6 +121,9 @@ const INLINE_SNAPSHOT_ID = 'homepage-snapshot-inline';
 const PUBLIC_SNAPSHOT_URL = '/homepage-snapshot.json';
 const HERO_MOBILE_MEDIA = '(max-width: 767px)';
 const HERO_DESKTOP_MEDIA = '(min-width: 768px)';
+const HOMEPAGE_LAYOUT_KNOWN_MAX_AGE_MS = 60 * 1000;
+const VALID_NAVBAR_THEMES = ['light', 'dark', 'footer'] as const;
+export const DEFAULT_NAVBAR_THEME: NavbarTheme = 'dark';
 
 let publicSnapshotPromise: Promise<HomepageSnapshot | null> | null = null;
 let firestoreSnapshotPromise: Promise<HomepageSnapshot | null> | null = null;
@@ -247,6 +255,74 @@ const sanitizeCategoryNames = (value: unknown): string[] => {
 const hasOwn = (value: Record<string, unknown>, key: string) =>
   Object.prototype.hasOwnProperty.call(value, key);
 
+export const isHomepageNavbarTheme = (value: unknown): value is NavbarTheme =>
+  typeof value === 'string' && (VALID_NAVBAR_THEMES as readonly string[]).includes(value);
+
+const normalizeAnnouncementMode = (mode?: unknown): BannerAnimationMode => {
+  if (mode === 'marqueeFast' || mode === 'marqueeSlow') return 'marquee';
+  if (
+    mode === 'marquee' ||
+    mode === 'marqueeReverse' ||
+    mode === 'marqueeSingle' ||
+    mode === 'marqueeSingleFast' ||
+    mode === 'slider' ||
+    mode === 'countdown'
+  ) {
+    return mode;
+  }
+
+  return 'marquee';
+};
+
+const normalizeAnnouncementSpeed = (speed?: unknown) =>
+  typeof speed === 'number' && Number.isFinite(speed)
+    ? Math.min(10, Math.max(1, Math.round(speed)))
+    : 5;
+
+const normalizeAnnouncementColor = (value: unknown, fallback: string) =>
+  typeof value === 'string' && /^#[0-9a-f]{6}$/iu.test(value.trim())
+    ? value.trim()
+    : fallback;
+
+const normalizeAnnouncementFontSize = (value: unknown) =>
+  typeof value === 'number' && Number.isFinite(value)
+    ? Math.min(18, Math.max(9, Math.round(value)))
+    : 12;
+
+export const sanitizeAnnouncementMessages = (value: unknown): TopBannerMessage[] => {
+  if (!Array.isArray(value)) return [];
+
+  return value
+    .filter((item): item is Record<string, unknown> =>
+      isRecord(item) &&
+      typeof item.text === 'string' &&
+      item.text.trim().length > 0
+    )
+    .map((item) => {
+      const position: TopBannerMessage['position'] =
+        item.position === 'left' || item.position === 'right' ? item.position : 'center';
+      const message: TopBannerMessage = {
+        text: String(item.text).trim(),
+        position,
+        animationMode: normalizeAnnouncementMode(item.animationMode),
+        animationSpeed: normalizeAnnouncementSpeed(item.animationSpeed),
+        backgroundColor: normalizeAnnouncementColor(item.backgroundColor, '#0a261d'),
+        textColor: normalizeAnnouncementColor(item.textColor, '#D4AF37'),
+        fontSize: normalizeAnnouncementFontSize(item.fontSize),
+        borderBottomEnabled: item.borderBottomEnabled === true,
+        isSticky: item.isSticky === true,
+        order: typeof item.order === 'number' && Number.isFinite(item.order) ? item.order : 0,
+      };
+
+      if (typeof item.countdownEndsAt === 'string' && item.countdownEndsAt.trim()) {
+        message.countdownEndsAt = item.countdownEndsAt;
+      }
+
+      return message;
+    })
+    .sort((a, b) => (a.order || 0) - (b.order || 0));
+};
+
 const isMobileOnlyHeroBanner = (banner: HeroBanner | null | undefined) => {
   const value = (banner as { showOnlyOnMobile?: unknown } | null | undefined)?.showOnlyOnMobile;
   return value === true || value === 'true';
@@ -282,6 +358,11 @@ export const normalizeHomepageSnapshot = (value: unknown): HomepageSnapshot | nu
   const heroBannersKnown = typeof value.heroBannersKnown === 'boolean'
     ? value.heroBannersKnown
     : hasOwn(value, 'heroBanners') && Array.isArray(value.heroBanners);
+  const navbarTheme = isHomepageNavbarTheme(value.navbarTheme) ? value.navbarTheme : undefined;
+  const announcementKnown = typeof value.announcementKnown === 'boolean'
+    ? value.announcementKnown
+    : hasOwn(value, 'announcementMessages') && Array.isArray(value.announcementMessages);
+  const announcementMessages = sanitizeAnnouncementMessages(value.announcementMessages);
   const heroBanners = sanitizeHeroBanners(value.heroBanners);
   const promoPostersKnown = typeof value.promoPostersKnown === 'boolean'
     ? value.promoPostersKnown
@@ -304,7 +385,12 @@ export const normalizeHomepageSnapshot = (value: unknown): HomepageSnapshot | nu
 
   if (
     heroBanners.length === 0 &&
+    !heroBannersKnown &&
+    !navbarTheme &&
+    !announcementKnown &&
+    announcementMessages.length === 0 &&
     promoPosters.length === 0 &&
+    !promoPostersKnown &&
     stories.length === 0 &&
     !storiesKnown &&
     faqs.length === 0 &&
@@ -324,6 +410,10 @@ export const normalizeHomepageSnapshot = (value: unknown): HomepageSnapshot | nu
     version: typeof value.version === 'number' ? value.version : 1,
     updatedAt: value.updatedAt,
     generatedAt: value.generatedAt,
+    layoutVerifiedAt: value.layoutVerifiedAt,
+    navbarTheme,
+    announcementKnown,
+    announcementMessages,
     heroLayout: sanitizeHeroLayout(value.heroLayout),
     heroSliderSettings: sanitizeHeroSliderSettings(value.heroSliderSettings),
     storySettings: sanitizeStorySettings(value.storySettings),
@@ -382,9 +472,19 @@ const timestampToMillis = (value: unknown): number => {
 };
 
 const snapshotFreshness = (snapshot: HomepageSnapshot | null | undefined) =>
-  timestampToMillis(snapshot?.updatedAt) || timestampToMillis(snapshot?.generatedAt);
+  timestampToMillis(snapshot?.layoutVerifiedAt) ||
+  timestampToMillis(snapshot?.updatedAt) ||
+  timestampToMillis(snapshot?.generatedAt);
 
 export const getHomepageSnapshotFreshness = snapshotFreshness;
+
+export const isHomepageSnapshotLayoutFresh = (snapshot: HomepageSnapshot | null | undefined) => {
+  const freshness = snapshotFreshness(snapshot);
+  if (freshness <= 0) return false;
+
+  const age = Date.now() - freshness;
+  return age >= 0 && age <= HOMEPAGE_LAYOUT_KNOWN_MAX_AGE_MS;
+};
 
 const parseSnapshotJson = (text: string | null | undefined) => {
   if (!text) return null;
@@ -430,6 +530,20 @@ export const readCachedHomepageSnapshot = (): HomepageSnapshot | null => {
   }
 
   return inlineSnapshot || localSnapshot;
+};
+
+const chooseHomepageSnapshot = (
+  candidate: HomepageSnapshot | null | undefined,
+  cachedSnapshot: HomepageSnapshot | null | undefined,
+) => {
+  if (candidate && cachedSnapshot) {
+    const candidateFreshness = snapshotFreshness(candidate);
+    const cachedFreshness = snapshotFreshness(cachedSnapshot);
+    if (candidateFreshness > 0 && candidateFreshness >= cachedFreshness) return candidate;
+    return cachedSnapshot;
+  }
+
+  return candidate || cachedSnapshot || null;
 };
 
 let isHomepageSnapshotStorageListenerRegistered = false;
@@ -493,16 +607,28 @@ export const onHomepageSnapshotCached = (listener: (snapshot: HomepageSnapshot) 
 };
 
 export const snapshotStoriesKnown = (snapshot: HomepageSnapshot | null | undefined) =>
-  snapshot?.storiesKnown === true;
+  snapshot?.storiesKnown === true && isHomepageSnapshotLayoutFresh(snapshot);
 
 export const snapshotHasStories = (snapshot: HomepageSnapshot | null | undefined, fallback = true) =>
   snapshotStoriesKnown(snapshot) ? (snapshot?.stories?.length || 0) > 0 : fallback;
 
 export const snapshotHeroBannersKnown = (snapshot: HomepageSnapshot | null | undefined) =>
-  snapshot?.heroBannersKnown === true;
+  snapshot?.heroBannersKnown === true && isHomepageSnapshotLayoutFresh(snapshot);
 
 export const snapshotPromoPostersKnown = (snapshot: HomepageSnapshot | null | undefined) =>
-  snapshot?.promoPostersKnown === true;
+  snapshot?.promoPostersKnown === true && isHomepageSnapshotLayoutFresh(snapshot);
+
+export const snapshotNavbarTheme = (snapshot: HomepageSnapshot | null | undefined): NavbarTheme =>
+  isHomepageNavbarTheme(snapshot?.navbarTheme) ? snapshot.navbarTheme : DEFAULT_NAVBAR_THEME;
+
+export const snapshotAnnouncementKnown = (snapshot: HomepageSnapshot | null | undefined) =>
+  snapshot?.announcementKnown === true;
+
+export const snapshotAnnouncementMessages = (snapshot: HomepageSnapshot | null | undefined) =>
+  snapshotAnnouncementKnown(snapshot) ? (snapshot?.announcementMessages || []) : null;
+
+export const snapshotHasPublicShell = (snapshot: HomepageSnapshot | null | undefined) =>
+  isHomepageNavbarTheme(snapshot?.navbarTheme) || snapshotAnnouncementKnown(snapshot);
 
 const HERO_BANNER_HEIGHT_DEFAULT_DESKTOP = 560;
 const HERO_BANNER_HEIGHT_DEFAULT_MOBILE = 400;
@@ -703,7 +829,7 @@ export const fetchPublicHomepageSnapshot = () => {
     const cachedSnapshot = readCachedHomepageSnapshot();
     const inlineSnapshot = readInlineHomepageSnapshot();
     if (inlineSnapshot) {
-      const snapshot = cachedSnapshot || inlineSnapshot;
+      const snapshot = chooseHomepageSnapshot(inlineSnapshot, cachedSnapshot);
       cacheHomepageSnapshot(snapshot);
       preloadHomepageHeroImages(snapshot);
       publicSnapshotPromise = Promise.resolve(snapshot);
@@ -718,7 +844,7 @@ export const fetchPublicHomepageSnapshot = () => {
         const cachedFreshness = snapshotFreshness(cachedSnapshot);
         const snapshot = publicFreshness > 0 && publicFreshness >= cachedFreshness
           ? publicSnapshot
-          : cachedSnapshot || publicSnapshot;
+          : chooseHomepageSnapshot(publicSnapshot, cachedSnapshot);
 
         cacheHomepageSnapshot(snapshot);
         preloadHomepageHeroImages(snapshot);
@@ -741,7 +867,7 @@ export const fetchPublicHomepageSnapshotFile = () => {
       const cachedFreshness = snapshotFreshness(cachedSnapshot);
       const snapshot = publicFreshness > 0 && publicFreshness >= cachedFreshness
         ? publicSnapshot
-        : cachedSnapshot || publicSnapshot;
+        : chooseHomepageSnapshot(publicSnapshot, cachedSnapshot);
 
       cacheHomepageSnapshot(snapshot);
       preloadHomepageHeroImages(snapshot);
@@ -764,11 +890,14 @@ export const fetchFirestoreHomepageSnapshot = (forceRefresh = false) => {
       .then(([{ doc, getDoc }, { dbLite }, { ensureAppCheck }]) =>
         ensureAppCheck().then(() => getDoc(doc(dbLite, 'settings', 'homepageSnapshot')))
       )
-      .then((snapshot) => snapshot.exists() ? normalizeHomepageSnapshot(snapshot.data()) : null)
       .then((snapshot) => {
-        cacheHomepageSnapshot(snapshot);
-        preloadHomepageHeroImages(snapshot);
-        return snapshot;
+        const normalizedSnapshot = snapshot.exists() ? normalizeHomepageSnapshot(snapshot.data()) : null;
+        const verifiedSnapshot = normalizedSnapshot
+          ? { ...normalizedSnapshot, layoutVerifiedAt: Date.now() }
+          : null;
+        cacheHomepageSnapshot(verifiedSnapshot);
+        preloadHomepageHeroImages(verifiedSnapshot);
+        return verifiedSnapshot;
       })
       .catch((err) => {
         if (!isFirestorePermissionDeniedError(err)) {
@@ -785,4 +914,24 @@ export const warmHomepageSnapshot = () => {
   const cached = readCachedHomepageSnapshot();
   preloadHomepageHeroImages(cached);
   void fetchPublicHomepageSnapshot();
+};
+
+const waitForHomepageSnapshotTimeout = (timeoutMs: number) =>
+  new Promise<null>((resolve) => {
+    window.setTimeout(() => resolve(null), timeoutMs);
+  });
+
+export const bootstrapHomepageSnapshot = async (firestoreTimeoutMs = 1800) => {
+  const cached = readCachedHomepageSnapshot();
+  preloadHomepageHeroImages(cached);
+
+  const publicSnapshot = await fetchPublicHomepageSnapshot().catch(() => cached);
+  const firestoreSnapshot = await Promise.race([
+    fetchFirestoreHomepageSnapshot(true),
+    waitForHomepageSnapshotTimeout(firestoreTimeoutMs),
+  ]).catch(() => null);
+
+  const snapshot = chooseHomepageSnapshot(firestoreSnapshot, publicSnapshot || cached);
+  preloadHomepageHeroImages(snapshot);
+  return snapshot;
 };

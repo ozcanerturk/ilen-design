@@ -8,6 +8,7 @@ import {
   getHomepageSnapshotFreshness,
   onHomepageSnapshotCached,
   readCachedHomepageSnapshot,
+  snapshotHeroBannersKnown,
   snapshotHomeProductsKnown,
   type HomepageSnapshot,
 } from '../services/homepageSnapshot';
@@ -280,7 +281,7 @@ const snapshotHasVisibleHeroBanner = (snapshot: HomepageSnapshot | null | undefi
   const heroBanners = snapshot?.heroBanners;
   // Snapshot kesin "hero yok" diyorsa (heroBannersKnown=true ve dizi bos): yer ayirma.
   // Aksi durumda (snapshot bilinmiyor veya hero var): yer ayir, CLS yasanmasin.
-  if (snapshot?.heroBannersKnown === true && (!heroBanners || heroBanners.length === 0)) {
+  if (snapshotHeroBannersKnown(snapshot) && (!heroBanners || heroBanners.length === 0)) {
     return false;
   }
   if (!heroBanners || heroBanners.length === 0) return true;

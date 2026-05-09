@@ -2,8 +2,10 @@
 import { db } from '../../services/firebaseDb';
 import { collection, getDocs, getDoc, deleteDoc, doc, setDoc, addDoc, writeBatch, serverTimestamp } from 'firebase/firestore/lite';
 import { Plus, Trash2, Edit2, Pencil, X, CheckCircle, ChevronDown, ChevronUp, Pin } from 'lucide-react';
+import { writeHomepageAnnouncementSnapshot } from '../../services/homepageSnapshotAdmin';
 import { removeLocalStorageIfPresent, writeJsonLocalStorageIfChanged, writeLocalStorageIfChanged } from '../../utils/localStorage';
 import { showAdminToast } from '../ui/AdminToast';
+import type { TopBannerMessage } from '../layout/appHeaderTypes';
 
 interface Banner {
   id: string;
@@ -16,6 +18,7 @@ interface Banner {
   textColor?: string;
   fontSize?: number;
   countdownEndsAt?: string;
+  borderBottomEnabled?: boolean;
   isSticky?: boolean;
 }
 
@@ -30,6 +33,7 @@ type AnnouncementSettings = {
   backgroundColor: string;
   textColor: string;
   fontSize: number;
+  borderBottomEnabled: boolean;
 };
 
 const DEFAULT_ANNOUNCEMENT_BACKGROUND = '#0a261d';
@@ -40,6 +44,7 @@ const DEFAULT_ANNOUNCEMENT_SETTINGS: AnnouncementSettings = {
   backgroundColor: DEFAULT_ANNOUNCEMENT_BACKGROUND,
   textColor: DEFAULT_ANNOUNCEMENT_TEXT,
   fontSize: 12,
+  borderBottomEnabled: false,
 };
 const ANNOUNCEMENT_SETTINGS_DOC = doc(db, 'settings', 'announcement');
 
@@ -91,7 +96,7 @@ export default function AdminAnnouncements({
   }, []);
 
   const syncPublicBannerPreview = React.useCallback((nextBanners: Banner[], settings?: AnnouncementSettings) => {
-    const previewItems = [...nextBanners]
+    const previewItems: TopBannerMessage[] = [...nextBanners]
       .sort((a, b) => (a.order || 0) - (b.order || 0))
       .filter((banner) => banner.text.trim().length > 0)
       .map((banner) => ({
@@ -103,6 +108,7 @@ export default function AdminAnnouncements({
         textColor: settings?.textColor ?? normalizeColor(banner.textColor, DEFAULT_ANNOUNCEMENT_TEXT),
         fontSize: settings?.fontSize ?? normalizeFontSize(banner.fontSize),
         countdownEndsAt: banner.countdownEndsAt,
+        borderBottomEnabled: settings?.borderBottomEnabled ?? (banner.borderBottomEnabled === true),
         isSticky: !!banner.isSticky,
         order: banner.order || 0,
       }));
@@ -111,14 +117,19 @@ export default function AdminAnnouncements({
       if (previewItems.length > 0) {
         writeLocalStorageIfChanged('hasBanner', 'true');
         writeJsonLocalStorageIfChanged('cachedBannerMessages', previewItems);
+        writeLocalStorageIfChanged('cachedBannerMessagesUpdatedAt', String(Date.now()));
       } else {
         writeLocalStorageIfChanged('hasBanner', 'false');
         removeLocalStorageIfPresent('cachedBannerMessages');
+        writeLocalStorageIfChanged('cachedBannerMessagesUpdatedAt', String(Date.now()));
       }
     } catch {
       // Same-tab preview sync is best-effort; Firestore is still the source of truth.
     }
 
+    void writeHomepageAnnouncementSnapshot(previewItems).catch((error) => {
+      console.warn('Public duyuru snapshot güncellenemedi:', error);
+    });
     window.dispatchEvent(new CustomEvent('announcementBannersChanged', { detail: previewItems }));
   }, [normalizeAnimationMode, normalizeAnimationSpeed, normalizeColor, normalizeFontSize]);
 
@@ -174,7 +185,8 @@ export default function AdminAnnouncements({
       previousSettings.animationSpeed !== nextSettings.animationSpeed ||
       previousSettings.backgroundColor !== nextSettings.backgroundColor ||
       previousSettings.textColor !== nextSettings.textColor ||
-      previousSettings.fontSize !== nextSettings.fontSize;
+      previousSettings.fontSize !== nextSettings.fontSize ||
+      previousSettings.borderBottomEnabled !== nextSettings.borderBottomEnabled;
 
     if (!hasChanged) return false;
 
@@ -202,6 +214,9 @@ export default function AdminAnnouncements({
         backgroundColor: normalizeColor(settingsData.backgroundColor ?? items[0]?.backgroundColor, DEFAULT_ANNOUNCEMENT_BACKGROUND),
         textColor: normalizeColor(settingsData.textColor ?? items[0]?.textColor, DEFAULT_ANNOUNCEMENT_TEXT),
         fontSize: normalizeFontSize((settingsData.fontSize as number | undefined) ?? items[0]?.fontSize),
+        borderBottomEnabled: typeof settingsData.borderBottomEnabled === 'boolean'
+          ? settingsData.borderBottomEnabled
+          : items[0]?.borderBottomEnabled === true,
       };
       setBanners(items);
       setAnnouncementSettings(nextSettings);
@@ -261,11 +276,12 @@ export default function AdminAnnouncements({
     }
   };
 
-  const handleStyleSettingChange = async (patch: Partial<Pick<Banner, 'backgroundColor' | 'textColor' | 'fontSize'>>) => {
+  const handleStyleSettingChange = async (patch: Partial<Pick<Banner, 'backgroundColor' | 'textColor' | 'fontSize' | 'borderBottomEnabled'>>) => {
     const normalizedPatch = {
       ...(patch.backgroundColor ? { backgroundColor: normalizeColor(patch.backgroundColor, DEFAULT_ANNOUNCEMENT_BACKGROUND) } : {}),
       ...(patch.textColor ? { textColor: normalizeColor(patch.textColor, DEFAULT_ANNOUNCEMENT_TEXT) } : {}),
       ...(typeof patch.fontSize === 'number' ? { fontSize: normalizeFontSize(patch.fontSize) } : {}),
+      ...(typeof patch.borderBottomEnabled === 'boolean' ? { borderBottomEnabled: patch.borderBottomEnabled } : {}),
     };
 
     if (Object.keys(normalizedPatch).length === 0) return;
@@ -388,7 +404,7 @@ export default function AdminAnnouncements({
           </div>
 
           {/* Duyuru tasarımı */}
-          <div className="grid gap-4 rounded-xl border border-stone-200 bg-stone-50 p-5 md:grid-cols-3">
+          <div className="grid gap-4 rounded-xl border border-stone-200 bg-stone-50 p-5 md:grid-cols-4">
             <div>
               <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-stone-500">
                 Arka plan rengi
@@ -458,12 +474,46 @@ export default function AdminAnnouncements({
               />
             </div>
 
+            <div>
+              <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-stone-500">
+                Alt sarı çizgi
+              </label>
+              <button
+                type="button"
+                onClick={() => {
+                  const nextValue = !announcementSettings.borderBottomEnabled;
+                  setAnnouncementSettings((prev) => ({ ...prev, borderBottomEnabled: nextValue }));
+                  void handleStyleSettingChange({ borderBottomEnabled: nextValue });
+                }}
+                className={`flex h-11 w-full items-center justify-between rounded-xl border px-3 text-sm font-bold transition-colors ${
+                  announcementSettings.borderBottomEnabled
+                    ? 'border-[#D4AF37] bg-[#0a261d] text-[#D4AF37]'
+                    : 'border-stone-300 bg-white text-stone-600 hover:bg-stone-50'
+                }`}
+                aria-pressed={announcementSettings.borderBottomEnabled}
+              >
+                <span>{announcementSettings.borderBottomEnabled ? 'Açık' : 'Kapalı'}</span>
+                <span
+                  className={`relative h-5 w-9 rounded-full transition-colors ${
+                    announcementSettings.borderBottomEnabled ? 'bg-[#D4AF37]' : 'bg-stone-300'
+                  }`}
+                >
+                  <span
+                    className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow-sm transition-transform ${
+                      announcementSettings.borderBottomEnabled ? 'left-4' : 'left-0.5'
+                    }`}
+                  />
+                </span>
+              </button>
+            </div>
+
             <div
-              className="md:col-span-3 rounded-xl px-4 py-3 text-center text-xs font-bold uppercase tracking-[0.16em]"
+              className="md:col-span-4 rounded-xl px-4 py-3 text-center text-xs font-bold uppercase tracking-[0.16em]"
               style={{
                 backgroundColor: normalizeColor(announcementSettings.backgroundColor, DEFAULT_ANNOUNCEMENT_BACKGROUND),
                 color: normalizeColor(announcementSettings.textColor, DEFAULT_ANNOUNCEMENT_TEXT),
                 fontSize: `${normalizeFontSize(announcementSettings.fontSize)}px`,
+                borderBottom: announcementSettings.borderBottomEnabled ? '3px solid #D4AF37' : '0 solid transparent',
               }}
             >
               Duyuru önizleme

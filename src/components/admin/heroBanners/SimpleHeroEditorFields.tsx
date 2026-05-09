@@ -79,7 +79,7 @@ export const SimpleHeroMediaFields = React.memo(function SimpleHeroMediaFields({
           <div className="relative aspect-video overflow-hidden rounded-xl border-2 border-stone-200 bg-stone-100">
             {bannerPreviewImageUrl ? (
               <>
-                <img src={bannerPreviewImageUrl} className="h-full w-full object-cover" alt="Banner önizleme" style={{ objectPosition: bannerFormData.imageObjectPosition || 'center' }} />
+                <img src={bannerPreviewImageUrl} className="h-full w-full object-contain" alt="Banner önizleme" style={{ objectPosition: 'center' }} />
                 <button type="button" onClick={() => { setBannerImageFile(null); set({ imageUrl: '', imageVariants: [] }); }}
                   className="absolute right-2 top-2 rounded-full bg-red-500 p-1.5 text-white shadow hover:bg-red-600 transition-colors">
                   <X className="w-3.5 h-3.5" />
@@ -193,16 +193,16 @@ export const SimpleHeroMediaFields = React.memo(function SimpleHeroMediaFields({
                 </button>
               )}
             </div>
-            <div className="overflow-hidden rounded-xl border border-stone-200 bg-stone-100">
+            <div className="h-[170px] overflow-hidden rounded-xl border border-stone-200 bg-stone-100">
               {splitContentBgUrl ? (
                 <img
                   src={splitContentBgUrl}
                   alt="Sol metin alanı background"
-                  className="h-full min-h-[170px] w-full object-cover"
+                  className="h-full w-full object-cover"
                   style={{ objectPosition: bannerFormData.splitContentBgObjectPosition || 'center' }}
                 />
               ) : (
-                <div className="flex h-full min-h-[170px] items-center justify-center px-4 text-center text-xs text-stone-400">
+                <div className="flex h-full items-center justify-center px-4 text-center text-xs text-stone-400">
                   Henüz background görseli seçilmedi
                 </div>
               )}
@@ -465,6 +465,7 @@ export const SimpleHeroPreviewPanel = React.memo(function SimpleHeroPreviewPanel
       <div className={`${simplePreviewShellClass} pointer-events-none [&>*]:!w-full`}>
         <LazyMotion features={domAnimation}>
           <HeroBannerItem
+            key={`${livePreviewBanner.id}-${livePreviewBanner.imageUrl || 'no-image'}-${livePreviewBanner.imageObjectPosition || 'center'}`}
             banner={livePreviewBanner}
             isFirst
             idx={0}

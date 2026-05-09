@@ -31,10 +31,10 @@ export function BrandLogo({
       label: 'text-[13px] tracking-[0.68em] pl-[0.68em] font-sans uppercase group-hover/logo:tracking-[0.72em] group-hover/logo:pl-[0.72em]',
     },
     mobile: {
-      word: 'text-[38px]',
-      divider: 'w-[6.7rem] mt-1 mb-1.5',
+      word: 'text-[34px] min-[380px]:text-[38px]',
+      divider: 'w-[6.05rem] min-[380px]:w-[6.7rem] mt-1 mb-1.5',
       diamond: 'h-1.5 w-1.5',
-      label: 'text-[9px] tracking-[0.58em] pl-[0.58em] font-sans uppercase group-hover/logo:tracking-[0.64em] group-hover/logo:pl-[0.64em]',
+      label: 'text-[8.5px] min-[380px]:text-[9px] tracking-[0.54em] min-[380px]:tracking-[0.58em] pl-[0.54em] min-[380px]:pl-[0.58em] font-sans uppercase group-hover/logo:tracking-[0.6em] min-[380px]:group-hover/logo:tracking-[0.64em] group-hover/logo:pl-[0.6em] min-[380px]:group-hover/logo:pl-[0.64em]',
     },
     drawer: {
       word: 'text-[47px]',
@@ -50,8 +50,7 @@ export function BrandLogo({
     },
   }[variant];
   const colorClass = [
-    darkSurface ? 'text-[#D4AF37]' : 'text-[#0a261d]',
-    'transition-colors duration-500',
+    'text-[#D4AF37] transition-colors duration-500',
     useHoverColor ? 'group-hover/logo:text-[#D4AF37]' : '',
   ].filter(Boolean).join(' ');
   const diamondClass = [

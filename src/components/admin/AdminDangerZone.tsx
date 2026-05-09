@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { AlertTriangle, CheckCircle2, Download, Loader2, ShieldAlert, Trash2, X } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, ChevronUp, Download, Loader2, ShieldAlert, Trash2, X } from 'lucide-react';
 import {
   FACTORY_RESET_CONFIRM_TEXT,
   downloadFirestoreBackup,
@@ -54,7 +54,11 @@ const StepRow = ({ step }: { step: RunStep }) => {
   );
 };
 
-const AdminDangerZone = () => {
+type AdminDangerZoneProps = {
+  onCollapse?: () => void;
+};
+
+const AdminDangerZone = ({ onCollapse }: AdminDangerZoneProps) => {
   const [stage, setStage] = useState<Stage>('idle');
   const [understood, setUnderstood] = useState(false);
   const [typedConfirm, setTypedConfirm] = useState('');
@@ -164,14 +168,26 @@ const AdminDangerZone = () => {
   return (
     <div className="mb-6 overflow-hidden rounded-xl border-2 border-red-200 bg-white shadow-sm">
       <div className="border-b border-red-100 bg-red-50 px-6 py-4">
-        <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-red-100 text-red-700">
-            <ShieldAlert className="h-5 w-5" aria-hidden="true" />
-          </span>
-          <div>
-            <h2 className="text-xl font-bold text-red-900">Tehlikeli Bolge</h2>
-            <p className="text-sm font-normal text-red-700">Bu bolumdeki islemler geri alinamaz.</p>
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-100 text-red-700">
+              <ShieldAlert className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div className="min-w-0">
+              <h2 className="text-xl font-bold text-red-900">Tehlikeli Bolge</h2>
+              <p className="text-sm font-normal text-red-700">Bu bolumdeki islemler geri alinamaz.</p>
+            </div>
           </div>
+          {onCollapse && (
+            <button
+              type="button"
+              onClick={onCollapse}
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-red-200 bg-white text-red-700 transition-colors hover:bg-red-100"
+              aria-label="Tehlikeli Bolge sekmesini kapat"
+            >
+              <ChevronUp className="h-5 w-5" aria-hidden="true" />
+            </button>
+          )}
         </div>
       </div>
 

@@ -1,7 +1,9 @@
 ﻿import React, { useState, useEffect, useCallback } from 'react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import {
+  fetchFirestoreHomepageSnapshot,
   fetchPublicHomepageSnapshot,
+  onHomepageSnapshotCached,
   readCachedHomepageSnapshot,
   snapshotStoriesKnown,
   DEFAULT_HOMEPAGE_STORY_SETTINGS,
@@ -74,8 +76,11 @@ const StoriesSection: React.FC<StoriesSectionProps> = ({ onStoriesLoaded, reserv
   useEffect(() => {
     let isMounted = true;
     const applySnapshotStories = (snapshot: Awaited<ReturnType<typeof fetchPublicHomepageSnapshot>>) => {
-      if (!isMounted || !snapshotStoriesKnown(snapshot)) return false;
+      if (!isMounted || !snapshot) return false;
       const nextStories = snapshot?.stories || [];
+      const hasKnownStories = snapshotStoriesKnown(snapshot);
+      if (!hasKnownStories && nextStories.length === 0) return false;
+
       const nextStorySettings = snapshot?.storySettings || DEFAULT_HOMEPAGE_STORY_SETTINGS;
       setStories((prev) => storySignature(prev) === storySignature(nextStories) ? prev : nextStories);
       setStorySettings((prev) => storySettingsSignature(prev) === storySettingsSignature(nextStorySettings) ? prev : nextStorySettings);
@@ -84,7 +89,15 @@ const StoriesSection: React.FC<StoriesSectionProps> = ({ onStoriesLoaded, reserv
       return true;
     };
 
+    const unsubscribeSnapshotCache = onHomepageSnapshotCached((snapshot) => {
+      applySnapshotStories(snapshot);
+    });
+
     fetchPublicHomepageSnapshot()
+      .then((snapshot) => {
+        applySnapshotStories(snapshot);
+        return fetchFirestoreHomepageSnapshot();
+      })
       .then((snapshot) => {
         if (!applySnapshotStories(snapshot) && isMounted) {
           onStoriesLoadedRef.current(false);
@@ -99,6 +112,7 @@ const StoriesSection: React.FC<StoriesSectionProps> = ({ onStoriesLoaded, reserv
 
     return () => {
       isMounted = false;
+      unsubscribeSnapshotCache();
     };
   }, []);
 

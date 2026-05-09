@@ -240,6 +240,10 @@
   background-color: #1a1a1a;
 }
 
+.public-dark-theme .about-image-backdrop {
+  display: none;
+}
+
 .public-dark-theme .public-page-surface .border-stone-50,
 .public-dark-theme .public-page-surface .border-stone-100,
 .public-dark-theme .public-page-surface .border-stone-200,
@@ -412,11 +416,36 @@
 }
 
 .public-dark-theme .mobile-drawer-close {
+  background-color: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.1);
   color: rgba(255, 255, 255, 0.7);
 }
 
 .public-dark-theme .mobile-drawer-close:hover {
+  border-color: rgba(212, 175, 55, 0.42);
   color: #D4AF37;
+}
+
+.public-dark-theme .mobile-drawer-theme-toggle {
+  background-color: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.public-dark-theme .mobile-drawer-theme-toggle:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+  border-color: rgba(212, 175, 55, 0.42);
+}
+
+.public-dark-theme .mobile-drawer-theme-icon {
+  background-color: rgba(10, 38, 29, 0.92);
+}
+
+.public-dark-theme .mobile-drawer-theme-title {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.public-dark-theme .mobile-drawer-theme-subtitle {
+  color: rgba(255, 255, 255, 0.55);
 }
 
 .public-dark-theme .mobile-drawer-kicker > span:first-child {

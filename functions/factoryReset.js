@@ -29,6 +29,7 @@ const COLLECTIONS_TO_PURGE = [
   'faqs',
   'testimonials',
   'portfolio',
+  'aboutImages',
 ];
 
 const SETTINGS_DOCS_TO_PURGE = [

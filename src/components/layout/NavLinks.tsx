@@ -1,12 +1,17 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ChevronDown, ChevronRight, Menu } from 'lucide-react';
+import { ChevronDown, ChevronRight, Menu, Moon, Sun } from 'lucide-react';
+import { CONTACT_INSTAGRAM_URL } from '../../constants/contact';
 import { getCategoryPath } from '../../utils/seo';
+import { InstagramIcon } from './BrandLogo';
 
 export type NavLinksProps = {
   categories?: string[];
   navbarTheme?: string;
   isScrolled?: boolean;
+  showThemeToggle?: boolean;
+  isDarkTheme?: boolean;
+  onToggleDarkTheme?: () => void;
 };
 
 export type MobileNavLinksProps = {
@@ -43,7 +48,7 @@ const getMainNavIsActive = (pathname: string, item: MainNavItem) => {
 };
 
 const getMainNavLinkClass = (isActive: boolean, isDarkSurface = false) =>
-  `group relative flex h-full shrink-0 items-center justify-center text-[11.5px] font-semibold uppercase tracking-[0.2em] transition-colors duration-500 ease-out ${
+  `group relative flex h-full shrink-0 items-center justify-center text-[10px] font-semibold uppercase tracking-[0.12em] transition-colors duration-500 ease-out lg:text-[11px] lg:tracking-[0.16em] xl:text-[11.5px] xl:tracking-[0.2em] ${
     isActive
       ? 'text-[#c09d2f]'
       : isDarkSurface
@@ -56,7 +61,14 @@ const getMainNavUnderlineClass = (isActive: boolean) =>
     isActive ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100 group-focus-visible:scale-x-100'
   }`;
 
-export function ProjectNavLinks({ categories = [], navbarTheme = 'light', isScrolled = false }: NavLinksProps) {
+export function ProjectNavLinks({
+  categories = [],
+  navbarTheme = 'light',
+  isScrolled = false,
+  showThemeToggle = false,
+  isDarkTheme = false,
+  onToggleDarkTheme,
+}: NavLinksProps) {
   const location = useLocation();
   const shouldShowCategoryNav = !location.pathname.startsWith('/urunler');
   const isFooterNavbar = navbarTheme === 'footer';
@@ -88,6 +100,9 @@ export function ProjectNavLinks({ categories = [], navbarTheme = 'light', isScro
   const dropdownItemTextClass = isDarkSurface
     ? 'text-stone-200 group-hover/item:text-[#D4AF37]'
     : 'text-stone-600 group-hover/item:text-[#D4AF37]';
+  const actionButtonClass = isDarkSurface
+    ? 'text-stone-200 hover:bg-white/10 hover:text-[#D4AF37]'
+    : 'text-stone-600 hover:bg-stone-100 hover:text-[#c09d2f]';
 
   if (isScrolled) {
     return null;
@@ -95,13 +110,13 @@ export function ProjectNavLinks({ categories = [], navbarTheme = 'light', isScro
 
   return (
     <div className={`hidden h-[52px] overflow-visible border-t transition-colors duration-300 md:flex ${navBarClass}`}>
-      <div className={`relative mx-auto flex h-full w-full max-w-7xl items-center justify-between gap-2 px-4 text-[11.5px] font-semibold uppercase tracking-[0.2em] transition-colors duration-300 sm:px-6 lg:gap-3 lg:px-8 xl:grid xl:grid-cols-[auto_minmax(0,1fr)] xl:gap-8 ${navTextClass}`}>
-        <div className="group/cat relative z-10 flex h-full w-[168px] shrink-0 items-center justify-start md:ml-0 lg:w-[184px] xl:-ml-8">
+      <div className={`relative mx-auto grid h-full w-full max-w-7xl grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-4 text-[11.5px] font-semibold uppercase tracking-[0.2em] transition-colors duration-300 sm:px-6 lg:gap-4 lg:px-8 xl:gap-8 ${navTextClass}`}>
+        <div className="group/cat relative z-10 flex h-full w-[132px] shrink-0 items-center justify-start md:ml-0 lg:w-[168px] xl:w-[184px] xl:-ml-8">
           {shouldShowCategoryNav ? (
           <>
           <button
             type="button"
-            className={`relative flex h-full items-center gap-2 text-[11.5px] font-bold uppercase tracking-[0.15em] transition-colors duration-300 focus-visible:outline-none ${categoryButtonClass}`}
+            className={`relative flex h-full items-center gap-2 text-[10px] font-bold uppercase tracking-[0.12em] transition-colors duration-300 focus-visible:outline-none lg:text-[11.5px] lg:tracking-[0.15em] ${categoryButtonClass}`}
             aria-haspopup="true"
           >
             <span className={`flex h-7 w-7 items-center justify-center rounded-full shadow-sm ring-1 transition-all duration-300 ${categoryIconShellClass}`}>
@@ -147,7 +162,7 @@ export function ProjectNavLinks({ categories = [], navbarTheme = 'light', isScro
           )}
         </div>
 
-        <div className="contents xl:flex xl:h-full xl:min-w-0 xl:-translate-x-20 xl:items-center xl:justify-center xl:gap-14">
+        <div className="flex h-full min-w-0 items-center justify-center gap-4 lg:gap-7 xl:-translate-x-10 xl:gap-12 2xl:-translate-x-16 2xl:gap-14">
           {MAIN_NAV_ITEMS.map((item) => {
             const isActive = getMainNavIsActive(location.pathname, item);
 
@@ -158,6 +173,30 @@ export function ProjectNavLinks({ categories = [], navbarTheme = 'light', isScro
               </Link>
             );
           })}
+        </div>
+
+        <div className="flex h-full shrink-0 items-center justify-end gap-1 xl:-mr-8">
+          <a
+            href={CONTACT_INSTAGRAM_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`inline-flex h-9 w-9 items-center justify-center rounded-full transition-colors ${actionButtonClass}`}
+            aria-label="Instagram hesabını aç"
+          >
+            <InstagramIcon className="h-5 w-5" />
+          </a>
+
+          {showThemeToggle && onToggleDarkTheme && (
+            <button
+              type="button"
+              onClick={onToggleDarkTheme}
+              className={`inline-flex h-9 w-9 items-center justify-center rounded-full transition-colors ${actionButtonClass}`}
+              aria-label={isDarkTheme ? 'Açık temaya geç' : 'Koyu temaya geç'}
+              aria-pressed={isDarkTheme}
+            >
+              {isDarkTheme ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+            </button>
+          )}
         </div>
       </div>
     </div>
@@ -177,16 +216,16 @@ export function MobileNavLinks({ onClose }: MobileNavLinksProps) {
         return (
           <div
             key={item.label}
-            className="mobile-nav-item border-b border-stone-100 last:border-b-0"
+            className="mobile-nav-item border-b border-stone-100 py-0.5 last:border-b-0"
             data-active={isActive}
           >
             <Link
               to={item.to}
               onClick={onClose}
-              className={`mobile-nav-link group flex items-center justify-between px-1 py-4 transition-colors duration-200 ${
+              className={`mobile-nav-link group flex items-center justify-between rounded-xl px-3 py-3.5 transition-colors duration-200 ${
                 isActive
-                  ? 'text-[#c09d2f]'
-                  : 'text-stone-700 hover:text-[#c09d2f]'
+                  ? 'bg-[#D4AF37]/10 text-[#c09d2f]'
+                  : 'text-stone-700 hover:bg-stone-50 hover:text-[#c09d2f]'
               }`}
             >
               <span className="text-[13px] font-bold uppercase tracking-[0.16em]">{item.label}</span>

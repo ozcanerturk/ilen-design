@@ -2,7 +2,9 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   computePromoPostersReservedHeight,
+  fetchFirestoreHomepageSnapshot,
   fetchPublicHomepageSnapshot,
+  onHomepageSnapshotCached,
   readCachedHomepageSnapshot,
   snapshotPromoPostersKnown,
   type PromoPoster,
@@ -47,6 +49,7 @@ const PosterImage = ({
   sizes,
   compact,
   priority,
+  objectPosition,
 }: {
   url?: string;
   variants?: PromoPoster['imageVariants'];
@@ -54,20 +57,25 @@ const PosterImage = ({
   sizes: string;
   compact?: boolean;
   priority?: boolean;
+  objectPosition?: string;
 }) => {
+  const frameClass = 'block h-full min-h-0 overflow-hidden rounded-lg border-[3px] border-white/85 bg-white/10 shadow-sm';
+
   if (!url) {
-    return <div className={`${compact ? 'min-h-[104px]' : 'min-h-[118px]'} h-full rounded-lg border-2 border-dashed border-white/45 bg-white/10`} />;
+    return <div className={`${frameClass} border-dashed border-white/45`} />;
   }
 
   return (
-    <img
-      {...getResponsiveImageProps(url, 'banner', `${compact ? 'min-h-[104px]' : 'min-h-[118px]'} h-full w-full rounded-lg border-[3px] border-white/85 object-cover shadow-sm`, { aspectRatio: 'auto' }, variants, sizes)}
-      alt={title}
-      width={420}
-      height={300}
-      loading={priority ? 'eager' : 'lazy'}
-      fetchPriority={priority ? 'high' : 'auto'}
-    />
+    <span className={frameClass}>
+      <img
+        {...getResponsiveImageProps(url, 'banner', 'h-full min-h-0 w-full object-cover', { aspectRatio: 'auto', objectPosition: objectPosition || 'center' }, variants, sizes)}
+        alt={title}
+        width={420}
+        height={300}
+        loading={priority ? 'eager' : 'lazy'}
+        fetchPriority={priority ? 'high' : 'auto'}
+      />
+    </span>
   );
 };
 
@@ -110,11 +118,7 @@ const PromoPosterCard = React.memo(({ poster, priority = false }: { poster: Prom
       {poster.subtitle && <p className="mt-2 max-w-[260px] font-medium leading-snug opacity-90" style={fontSizeStyle(poster.subtitleSize, isCompact ? 14 : 16)}>{poster.subtitle}</p>}
     </div>
   );
-  const cutoutPositionClass = poster.imageObjectPosition === 'center'
-    ? 'left-1/2 top-1/2 max-h-[92%] w-[52%] -translate-x-1/2 -translate-y-1/2'
-    : poster.imageObjectPosition === 'right'
-      ? 'right-4 top-1/2 max-h-[88%] w-[48%] -translate-y-1/2'
-      : 'bottom-[-6%] right-4 max-h-[102%] w-[50%]';
+  const cutoutPositionClass = 'absolute inset-0 h-full w-full';
   const content = (
     <article
       className={`relative flex overflow-hidden shadow-sm transition-transform duration-200 hover:-translate-y-0.5 ${isCompact ? 'p-2.5' : 'p-3'}`}
@@ -144,7 +148,7 @@ const PromoPosterCard = React.memo(({ poster, priority = false }: { poster: Prom
       )}
       {isProductCutout && poster.imageUrl && (
         <img
-          {...getResponsiveImageProps(poster.imageUrl, 'banner', `absolute z-10 object-contain drop-shadow-[0_22px_28px_rgba(0,0,0,0.32)] ${cutoutPositionClass}`, { objectPosition: poster.imageObjectPosition || 'bottom', aspectRatio: 'auto' }, poster.imageVariants, sizes)}
+          {...getResponsiveImageProps(poster.imageUrl, 'banner', `z-10 object-cover ${cutoutPositionClass}`, { objectPosition: poster.imageObjectPosition || 'center', aspectRatio: 'auto' }, poster.imageVariants, sizes)}
           alt=""
           width={420}
           height={300}
@@ -162,17 +166,17 @@ const PromoPosterCard = React.memo(({ poster, priority = false }: { poster: Prom
         </div>
       )}
 
-      <div className={`relative z-20 flex w-full items-center gap-4 ${layout === 'logo-top' ? 'justify-end pt-10' : ''} ${isImageRight ? 'flex-row-reverse' : ''} ${isBackground || isTextOnly || isProductCutout ? 'px-4' : ''}`}>
+      <div className={`relative z-20 flex h-full min-h-0 w-full items-center gap-4 overflow-hidden ${layout === 'logo-top' ? 'justify-end pt-10' : ''} ${isImageRight ? 'flex-row-reverse' : ''} ${isBackground || isTextOnly || isProductCutout ? 'px-4' : ''}`}>
         {isCatalog && (
-          <div className="grid w-full grid-cols-[1fr_minmax(120px,0.9fr)_1fr] items-center gap-3">
-            <PosterImage url={poster.imageUrl} variants={poster.imageVariants} title={poster.title} sizes={sizes} compact={isCompact} priority={priority} />
+          <div className="grid h-full min-h-0 w-full grid-cols-[1fr_minmax(120px,0.9fr)_1fr] items-center gap-3 overflow-hidden">
+            <PosterImage url={poster.imageUrl} variants={poster.imageVariants} title={poster.title} sizes={sizes} compact={isCompact} priority={priority} objectPosition={poster.imageObjectPosition} />
             {textBlock}
             <PosterImage url={poster.secondImageUrl} variants={poster.secondImageVariants} title={poster.title} sizes={sizes} compact={isCompact} priority={priority} />
           </div>
         )}
         {!isCatalog && !isBackground && !isTextOnly && !isProductCutout && layout !== 'logo-top' && (
-          <div className={`grid shrink-0 gap-2 ${imageWidthClass}`}>
-            <PosterImage url={poster.imageUrl} variants={poster.imageVariants} title={poster.title} sizes={sizes} compact={isCompact} priority={priority} />
+          <div className={`grid h-full min-h-0 shrink-0 auto-rows-fr gap-2 overflow-hidden ${imageWidthClass}`}>
+            <PosterImage url={poster.imageUrl} variants={poster.imageVariants} title={poster.title} sizes={sizes} compact={isCompact} priority={priority} objectPosition={poster.imageObjectPosition} />
             {layout === 'two-images-left' && (
               <PosterImage url={poster.secondImageUrl} variants={poster.secondImageVariants} title={poster.title} sizes={sizes} compact={isCompact} priority={priority} />
             )}
@@ -210,14 +214,33 @@ const PromoPostersSection: React.FC<PromoPostersSectionProps> = ({ hasStories = 
 
   useEffect(() => {
     let isMounted = true;
+    const applySnapshotPosters = (snapshot: Awaited<ReturnType<typeof fetchPublicHomepageSnapshot>>) => {
+      if (!isMounted || !snapshot) return false;
+
+      const nextPosters = snapshot?.promoPosters || [];
+      const hasKnownPosters = snapshotPromoPostersKnown(snapshot);
+      if (!hasKnownPosters && nextPosters.length === 0) return false;
+
+      setPosters((prev) => posterSignature(prev) === posterSignature(nextPosters) ? prev : nextPosters);
+      if (hasKnownPosters) {
+        setPostersKnown(true);
+      }
+      return true;
+    };
+
+    const unsubscribeSnapshotCache = onHomepageSnapshotCached((snapshot) => {
+      applySnapshotPosters(snapshot);
+    });
 
     fetchPublicHomepageSnapshot()
       .then((snapshot) => {
-        if (!isMounted) return;
-        const nextPosters = snapshot?.promoPosters || [];
-        setPosters((prev) => posterSignature(prev) === posterSignature(nextPosters) ? prev : nextPosters);
-        if (snapshotPromoPostersKnown(snapshot)) {
+        applySnapshotPosters(snapshot);
+        return fetchFirestoreHomepageSnapshot();
+      })
+      .then((snapshot) => {
+        if (!applySnapshotPosters(snapshot) && isMounted) {
           setPostersKnown(true);
+          onPostersLoadedRef.current?.(false);
         }
       })
       .catch((err) => {
@@ -227,6 +250,7 @@ const PromoPostersSection: React.FC<PromoPostersSectionProps> = ({ hasStories = 
 
     return () => {
       isMounted = false;
+      unsubscribeSnapshotCache();
     };
   }, []);
 

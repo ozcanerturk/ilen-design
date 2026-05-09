@@ -1006,6 +1006,7 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
     id: editingBannerId || 'hero-preview',
     ...bannerFormData,
     imageUrl: bannerPreviewImageUrl || bannerFormData.imageUrl || '',
+    imageVariants: bannerImagePreviewUrl ? [] : (bannerFormData.imageVariants || []),
     gallery: [
       ...(bannerFormData.gallery || []),
       ...bannerGalleryPreviewUrls.filter(Boolean),
@@ -1017,6 +1018,7 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
   } as HeroBanner), [
     bannerFormData,
     bannerGalleryPreviewUrls,
+    bannerImagePreviewUrl,
     bannerMediaType,
     bannerPreviewImageUrl,
     editingBannerId,
@@ -2099,11 +2101,11 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
                         <div className="grid grid-cols-2 gap-4">
                           <div>
                             <label className="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1">Sol İkon / Emoji</label>
-                            <input type="text" value={bannerFormData.buttonIconLeft || ''} onChange={e => set({ buttonIconLeft: e.target.value })} className="w-full border border-stone-300 focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/20 p-2.5 rounded-xl text-sm outline-none" placeholder="→ veya ðŸ›ï¸" />
+                            <input type="text" value={bannerFormData.buttonIconLeft || ''} onChange={e => set({ buttonIconLeft: e.target.value })} className="w-full border border-stone-300 focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/20 p-2.5 rounded-xl text-sm outline-none" placeholder="Emoji veya kısa metin" />
                           </div>
                           <div>
                             <label className="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1">Sağ İkon / Emoji</label>
-                            <input type="text" value={bannerFormData.buttonIconRight || ''} onChange={e => set({ buttonIconRight: e.target.value })} className="w-full border border-stone-300 focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/20 p-2.5 rounded-xl text-sm outline-none" placeholder="→ veya ✨" />
+                            <input type="text" value={bannerFormData.buttonIconRight || ''} onChange={e => set({ buttonIconRight: e.target.value })} className="w-full border border-stone-300 focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/20 p-2.5 rounded-xl text-sm outline-none" placeholder="Emoji veya kısa metin" />
                           </div>
                         </div>
 

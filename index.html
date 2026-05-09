@@ -29,13 +29,96 @@
         var viewportKey = isDesktopHeader ? 'desktop' : 'mobile';
         var initialHeaderHeight = isDesktopHeader ? '114px' : '88px';
         var hasCachedBanner = false;
+        var hasCachedAnnouncementBorder = false;
+        var cachedNavbarTheme = 'dark';
 
         try {
-          hasCachedBanner = window.localStorage.getItem('hasBanner') === 'true';
+          var snapshotMillis = function (snapshot) {
+            if (!snapshot || typeof snapshot !== 'object') return 0;
+            var raw = snapshot.layoutVerifiedAt || snapshot.updatedAt || snapshot.generatedAt || 0;
+            if (typeof raw === 'string') {
+              var parsedDate = Date.parse(raw);
+              return Number.isFinite(parsedDate) ? parsedDate : 0;
+            }
+            if (typeof raw === 'number') {
+              return raw > 1000000000000 ? raw : raw * 1000;
+            }
+            if (raw && typeof raw === 'object') {
+              var seconds = typeof raw.seconds === 'number' ? raw.seconds : typeof raw._seconds === 'number' ? raw._seconds : 0;
+              var nanoseconds = typeof raw.nanoseconds === 'number' ? raw.nanoseconds : typeof raw._nanoseconds === 'number' ? raw._nanoseconds : 0;
+              return seconds > 0 ? seconds * 1000 + Math.floor(nanoseconds / 1000000) : 0;
+            }
+            return 0;
+          };
+          var chooseSnapshot = function (primary, fallback) {
+            if (primary && fallback) {
+              var primaryFreshness = snapshotMillis(primary);
+              var fallbackFreshness = snapshotMillis(fallback);
+              return primaryFreshness > 0 && primaryFreshness > fallbackFreshness ? primary : fallback;
+            }
+            return primary || fallback || null;
+          };
+          var inlineHomepageSnapshot = null;
+          var cachedHomepageSnapshot = null;
+          try {
+            var inlineSnapshotEl = document.getElementById('homepage-snapshot-inline');
+            inlineHomepageSnapshot = inlineSnapshotEl ? JSON.parse(inlineSnapshotEl.textContent || 'null') : null;
+          } catch (_) {
+            inlineHomepageSnapshot = null;
+          }
+          try {
+            cachedHomepageSnapshot = JSON.parse(window.localStorage.getItem('homepageSnapshot') || 'null');
+          } catch (_) {
+            cachedHomepageSnapshot = null;
+          }
+          cachedHomepageSnapshot = chooseSnapshot(cachedHomepageSnapshot, inlineHomepageSnapshot);
+
+          var savedNavbarTheme = window.localStorage.getItem('navbarTheme');
+          if (
+            cachedHomepageSnapshot &&
+            (cachedHomepageSnapshot.navbarTheme === 'light' ||
+              cachedHomepageSnapshot.navbarTheme === 'dark' ||
+              cachedHomepageSnapshot.navbarTheme === 'footer')
+          ) {
+            cachedNavbarTheme = cachedHomepageSnapshot.navbarTheme;
+          } else if (savedNavbarTheme === 'light' || savedNavbarTheme === 'dark' || savedNavbarTheme === 'footer') {
+            cachedNavbarTheme = savedNavbarTheme;
+          }
+
+          var cachedHasBanner = window.localStorage.getItem('hasBanner') === 'true';
           var cachedBannerMessages = window.localStorage.getItem('cachedBannerMessages');
-          if (!hasCachedBanner && cachedBannerMessages) {
-            var parsedBannerMessages = JSON.parse(cachedBannerMessages);
-            hasCachedBanner = Array.isArray(parsedBannerMessages) && parsedBannerMessages.length > 0;
+          var cachedBannerUpdatedAt = Number(window.localStorage.getItem('cachedBannerMessagesUpdatedAt'));
+          var bannerCacheAge = Date.now() - cachedBannerUpdatedAt;
+          var hasFreshBannerCache = Number.isFinite(cachedBannerUpdatedAt) && cachedBannerUpdatedAt > 0 && bannerCacheAge >= 0 && bannerCacheAge <= 60000;
+          var snapshotFreshness = snapshotMillis(cachedHomepageSnapshot);
+          var shouldUseSnapshotBanner =
+            cachedHomepageSnapshot &&
+            cachedHomepageSnapshot.announcementKnown === true &&
+            (!hasFreshBannerCache || (snapshotFreshness > 0 && snapshotFreshness >= cachedBannerUpdatedAt));
+          if (shouldUseSnapshotBanner) {
+            hasCachedBanner = !!(
+              Array.isArray(cachedHomepageSnapshot.announcementMessages) &&
+              cachedHomepageSnapshot.announcementMessages.length > 0
+            );
+            hasCachedAnnouncementBorder = !!(
+              hasCachedBanner &&
+              cachedHomepageSnapshot.announcementMessages[0] &&
+              cachedHomepageSnapshot.announcementMessages[0].borderBottomEnabled === true
+            );
+          } else if (hasFreshBannerCache) {
+            hasCachedBanner = cachedHasBanner;
+            if (!hasCachedBanner && cachedBannerMessages) {
+              var parsedBannerMessages = JSON.parse(cachedBannerMessages);
+              hasCachedBanner = Array.isArray(parsedBannerMessages) && parsedBannerMessages.length > 0;
+            }
+            if (hasCachedBanner && cachedBannerMessages) {
+              var parsedCachedBannerMessages = JSON.parse(cachedBannerMessages);
+              hasCachedAnnouncementBorder = !!(
+                Array.isArray(parsedCachedBannerMessages) &&
+                parsedCachedBannerMessages[0] &&
+                parsedCachedBannerMessages[0].borderBottomEnabled === true
+              );
+            }
           }
           if (hasCachedBanner) {
             initialHeaderHeight = isDesktopHeader ? '150px' : '124px';
@@ -53,6 +136,8 @@
         }
 
         document.documentElement.classList.add(hasCachedBanner === true ? 'initial-has-banner' : 'initial-no-banner');
+        document.documentElement.classList.add(hasCachedAnnouncementBorder === true ? 'initial-announcement-border' : 'initial-announcement-no-border');
+        document.documentElement.classList.add('initial-navbar-' + cachedNavbarTheme);
         document.documentElement.style.setProperty('--app-header-height', initialHeaderHeight);
         document.documentElement.classList.add(path === '/' ? 'initial-route-home' : 'initial-route-subpage');
       })();
@@ -64,9 +149,13 @@
       *{box-sizing:border-box}
       .initial-shell{min-height:100vh;background:#fafaf9}
       .initial-shell__topbar{display:none;position:fixed;top:0;left:0;right:0;z-index:40;height:36px;background:#0a261d}
+      .initial-announcement-border .initial-shell__topbar{border-bottom:3px solid #D4AF37}
       .initial-has-banner .initial-shell__topbar{display:block}
-      .initial-shell__nav{position:fixed;top:0;left:0;right:0;z-index:40;height:88px;background:#fff;border-bottom:1px solid #f5f5f4}
+      .initial-shell__nav{position:fixed;top:0;left:0;right:0;z-index:40;height:88px;background:#0c0a09;border-bottom:1px solid #1c1917}
       .initial-has-banner .initial-shell__nav{top:36px}
+      .initial-navbar-light .initial-shell__nav{background:#fff;border-bottom-color:#f5f5f4}
+      .initial-navbar-footer .initial-shell__nav{background:#0a261d;border-bottom-color:rgba(212,175,55,.2)}
+      .initial-navbar-dark .initial-shell__nav{background:#0c0a09;border-bottom-color:#1c1917}
       .initial-shell__content-reserve{min-height:calc(var(--app-header-height,88px) + 560px)}
       @media (min-width:1024px){.initial-shell__nav{height:114px}.initial-shell__content-reserve{min-height:calc(var(--app-header-height,114px) + 704px)}}
       .initial-route-subpage .initial-shell__content-reserve{display:none!important}

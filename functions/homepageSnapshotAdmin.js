@@ -13,6 +13,9 @@ const CALLABLE_OPTIONS = {
 
 const ALLOWED_SNAPSHOT_KEYS = new Set([
   'version',
+  'navbarTheme',
+  'announcementKnown',
+  'announcementMessages',
   'heroLayout',
   'heroSliderSettings',
   'storySettings',

@@ -3,7 +3,7 @@ import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import './index.css';
-import { warmHomepageSnapshot } from './services/homepageSnapshot';
+import { bootstrapHomepageSnapshot } from './services/homepageSnapshot';
 
 const CHUNK_RECOVERY_KEY = 'ilen:chunk-recovery';
 
@@ -39,19 +39,33 @@ window.addEventListener('unhandledrejection', (event) => {
 });
 
 const initialPath = window.location.pathname.replace(/\/+$/, '') || '/';
-if (initialPath === '/') {
-  warmHomepageSnapshot();
-}
+const isAdminPath = initialPath === '/admin' || initialPath.startsWith('/admin/');
 
-const rootEl = document.getElementById('root');
-if (!rootEl) {
-  throw new Error('Root element not found');
-}
+const mountApp = () => {
+  const rootEl = document.getElementById('root');
+  if (!rootEl) {
+    throw new Error('Root element not found');
+  }
 
-createRoot(rootEl).render(
-  <StrictMode>
-    <ErrorBoundary>
-      <App />
-    </ErrorBoundary>
-  </StrictMode>,
-);
+  createRoot(rootEl).render(
+    <StrictMode>
+      <ErrorBoundary>
+        <App />
+      </ErrorBoundary>
+    </StrictMode>,
+  );
+};
+
+const startApp = async () => {
+  if (!isAdminPath) {
+    try {
+      await bootstrapHomepageSnapshot();
+    } catch (error) {
+      console.warn('Homepage snapshot bootstrap failed before mount:', error);
+    }
+  }
+
+  mountApp();
+};
+
+void startApp();

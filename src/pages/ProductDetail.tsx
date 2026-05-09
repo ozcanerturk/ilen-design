@@ -432,20 +432,20 @@ const ProductDetail = React.memo(function ProductDetail() {
               </div>
             )}
 
-            <div className="mb-6">
+            <div className="mb-4">
               {(detailSystemDescriptionAboveBadges.length > 0 || detailDescriptionAboveBadges.length > 0) && (
                 <div className="mb-3 flex flex-wrap gap-2 pointer-events-none">
                   {detailSystemDescriptionAboveBadges.map((badge) => renderSystemBadge(badge))}
                   {detailDescriptionAboveBadges.map((badge) => renderCustomBadge(badge))}
                 </div>
               )}
-              <p className={`text-stone-600 text-base leading-relaxed ${!showFullDescription && product.description.length > 200 ? 'line-clamp-3' : ''}`}>
+              <p className={`text-sm leading-6 text-stone-600 md:text-[15px] ${!showFullDescription && product.description.length > 200 ? 'line-clamp-3' : ''}`}>
                 {product.description}
               </p>
               {product.description.length > 200 && (
                 <button
                   onClick={() => setShowFullDescription(!showFullDescription)}
-                  className="text-sm font-semibold text-[#0a261d] hover:opacity-80 mt-2 flex items-center gap-1 focus:outline-none transition-opacity"
+                  className="mt-1.5 flex items-center gap-1 text-xs font-semibold text-[#0a261d] transition-opacity hover:opacity-80 focus:outline-none"
                 >
                   {showFullDescription ? (
                     <>Daha Az Göster <ChevronUp className="w-4 h-4" /></>
@@ -576,60 +576,60 @@ const ProductDetail = React.memo(function ProductDetail() {
         )}
 
         {/* Detailed Info Sections */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10 pt-12 border-t border-stone-200">
+        <div className="grid grid-cols-1 gap-4 border-t border-stone-200 pt-8 md:grid-cols-2 md:gap-5">
           
           {/* Features */}
           <div
-            className="bg-white p-8 md:p-12 rounded-3xl shadow-sm border border-stone-100"
+            className="rounded-2xl border border-stone-100 bg-white p-5 shadow-sm md:p-6"
           >
-            <div className="w-12 h-12 bg-[#D4AF37]/10 rounded-xl flex items-center justify-center mb-4">
-              <ShieldCheck className="w-6 h-6 text-[#D4AF37]" />
+            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-[#D4AF37]/10">
+              <ShieldCheck className="h-5 w-5 text-[#D4AF37]" />
             </div>
-            <h3 className="mb-4 font-sans text-xl font-normal text-stone-950 md:text-2xl">Kalite ve Dayanıklılık</h3>
-            <ul className="space-y-4">
+            <h3 className="mb-3 font-sans text-lg font-normal text-stone-950 md:text-xl">Kalite ve Dayanıklılık</h3>
+            <ul className="space-y-2.5">
               <li className="flex items-start gap-3">
-                <Check className="w-5 h-5 text-[#D4AF37] shrink-0 mt-0.5" />
-                <span className="text-stone-600"><strong>2 kat boya</strong> uygulaması ile ahşabın nefes alması kesilmeden renklendirilir.</span>
+                <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#D4AF37]" />
+                <span className="text-sm leading-6 text-stone-600"><strong>2 kat boya</strong> uygulaması ile ahşabın nefes alması kesilmeden renklendirilir.</span>
               </li>
               <li className="flex items-start gap-3">
-                <Check className="w-5 h-5 text-[#D4AF37] shrink-0 mt-0.5" />
-                <span className="text-stone-600">Dış etkenlere karşı <strong>1 kat koruyucu vernik</strong> uygulanır.</span>
+                <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#D4AF37]" />
+                <span className="text-sm leading-6 text-stone-600">Dış etkenlere karşı <strong>1 kat koruyucu vernik</strong> uygulanır.</span>
               </li>
               <li className="flex items-start gap-3">
-                <Check className="w-5 h-5 text-[#D4AF37] shrink-0 mt-0.5" />
-                <span className="text-stone-600">İç yapısında toprağa ve neme karşı koruyan <strong>membran destekli yapı</strong> kullanılır.</span>
+                <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#D4AF37]" />
+                <span className="text-sm leading-6 text-stone-600">İç yapısında toprağa ve neme karşı koruyan <strong>membran destekli yapı</strong> kullanılır.</span>
               </li>
               <li className="flex items-start gap-3">
-                <Check className="w-5 h-5 text-[#D4AF37] shrink-0 mt-0.5" />
-                <span className="text-stone-600">Dış mekan, <strong>suya ve hava koşullarına (güneş/yağmur) dayanıklıdır.</strong></span>
+                <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#D4AF37]" />
+                <span className="text-sm leading-6 text-stone-600">Dış mekan, <strong>suya ve hava koşullarına (güneş/yağmur) dayanıklıdır.</strong></span>
               </li>
             </ul>
           </div>
 
           {/* Delivery & Process */}
           <div
-            className="bg-white p-8 md:p-12 rounded-3xl shadow-sm border border-stone-100"
+            className="rounded-2xl border border-stone-100 bg-white p-5 shadow-sm md:p-6"
           >
-            <div className="w-12 h-12 bg-[#0a261d]/5 rounded-xl flex items-center justify-center mb-4">
-              <Truck className="w-6 h-6 text-[#0a261d]" />
+            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-[#0a261d]/5">
+              <Truck className="h-5 w-5 text-[#0a261d]" />
             </div>
-            <h3 className="mb-4 font-sans text-xl font-normal text-stone-950 md:text-2xl">Teslimat ve Üretim Süreci</h3>
-            <ul className="space-y-4">
+            <h3 className="mb-3 font-sans text-lg font-normal text-stone-950 md:text-xl">Teslimat ve Üretim Süreci</h3>
+            <ul className="space-y-2.5">
               <li className="flex items-start gap-3">
-                <Check className="w-5 h-5 text-[#0a261d] shrink-0 mt-0.5" />
-                <span className="text-stone-600"><strong>Türkiye'nin her yerine kargo</strong> imkanı bulunmaktadır. Güvenli ambalajlama ile sorunsuz teslimat sağlanır.</span>
+                <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#0a261d]" />
+                <span className="text-sm leading-6 text-stone-600"><strong>Türkiye'nin her yerine kargo</strong> imkanı bulunmaktadır. Güvenli ambalajlama ile sorunsuz teslimat sağlanır.</span>
               </li>
               <li className="flex items-start gap-3">
-                <Check className="w-5 h-5 text-[#0a261d] shrink-0 mt-0.5" />
-                <span className="text-stone-600">Stoklu değil, tamamen size özel <strong>sipariş üzerine el işçiliğiyle üretim</strong> yapılır.</span>
+                <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#0a261d]" />
+                <span className="text-sm leading-6 text-stone-600">Stoklu değil, tamamen size özel <strong>sipariş üzerine el işçiliğiyle üretim</strong> yapılır.</span>
               </li>
               <li className="flex items-start gap-3">
-                <Check className="w-5 h-5 text-[#0a261d] shrink-0 mt-0.5" />
-                <span className="text-stone-600">Ortalama üretim ve <strong>teslim süresi 3 ila 7 iş günüdür.</strong></span>
+                <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#0a261d]" />
+                <span className="text-sm leading-6 text-stone-600">Ortalama üretim ve <strong>teslim süresi 3 ila 7 iş günüdür.</strong></span>
               </li>
               <li className="flex items-start gap-3">
-                <Check className="w-5 h-5 text-[#0a261d] shrink-0 mt-0.5" />
-                <span className="text-stone-600">Özel ölçü taleplerinde termin süresi değişiklik gösterebileceğinden müşteri ile önceden teyit edilir.</span>
+                <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#0a261d]" />
+                <span className="text-sm leading-6 text-stone-600">Özel ölçü taleplerinde termin süresi değişiklik gösterebileceğinden müşteri ile önceden teyit edilir.</span>
               </li>
             </ul>
           </div>

@@ -1,4 +1,4 @@
-import { X } from 'lucide-react';
+import { Moon, Sun, X } from 'lucide-react';
 import { useModalAccessibility } from '../../hooks/useModalAccessibility';
 import { BrandLogo } from './BrandLogo';
 import { MobileNavLinks } from './NavLinks';
@@ -6,9 +6,18 @@ import { MobileNavLinks } from './NavLinks';
 type MobileDrawerProps = {
   categories: string[];
   onClose: () => void;
+  showThemeToggle?: boolean;
+  isDarkTheme?: boolean;
+  onToggleDarkTheme?: () => void;
 };
 
-export function MobileDrawer({ categories, onClose }: MobileDrawerProps) {
+export function MobileDrawer({
+  categories,
+  onClose,
+  showThemeToggle = false,
+  isDarkTheme = false,
+  onToggleDarkTheme,
+}: MobileDrawerProps) {
   const drawerRef = useModalAccessibility<HTMLDivElement>({ onClose });
 
   return (
@@ -20,26 +29,58 @@ export function MobileDrawer({ categories, onClose }: MobileDrawerProps) {
       />
       <div
         ref={drawerRef}
-        className="mobile-drawer-panel fixed inset-y-0 left-0 z-50 flex w-[min(86vw,340px)] flex-col overflow-hidden border-r border-stone-100 bg-white shadow-xl shadow-stone-950/15 transition-colors duration-300 lg:hidden"
+        className="mobile-drawer-panel fixed inset-y-0 left-0 z-50 flex w-[min(88vw,360px)] flex-col overflow-hidden border-r border-stone-100 bg-white shadow-2xl shadow-stone-950/15 transition-colors duration-300 lg:hidden"
         role="dialog"
         aria-modal="true"
         aria-label="Mobil menü"
         tabIndex={-1}
       >
-        <div className="mobile-drawer-header flex items-center justify-between border-b border-stone-100 bg-white px-5 py-5">
-          <div className="min-w-0">
+        <div className="mobile-drawer-header flex items-center justify-between border-b border-stone-100 bg-white px-4 py-4">
+          <div className="min-w-0 pl-1">
             <BrandLogo variant="drawer" />
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="mobile-drawer-close ml-3 inline-flex h-10 w-10 flex-shrink-0 items-center justify-center text-stone-600 transition-colors duration-200 hover:text-[#c09d2f] active:scale-95"
+            className="mobile-drawer-close ml-3 inline-flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full border border-stone-200 bg-white text-stone-600 shadow-sm transition-colors duration-200 hover:border-[#D4AF37]/40 hover:text-[#c09d2f] active:scale-95"
             aria-label="Menuyu kapat"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
-        <div className="mobile-drawer-body flex-1 overflow-y-auto bg-white px-6 py-5">
-          <div className="mobile-drawer-kicker mb-2 flex items-center justify-between">
+        <div className="mobile-drawer-body flex-1 overflow-y-auto bg-white px-4 py-4">
+          {showThemeToggle && (
+            <button
+              type="button"
+              onClick={onToggleDarkTheme}
+              className="mobile-drawer-theme-toggle mb-4 flex w-full items-center justify-between gap-3 rounded-2xl border border-stone-200 bg-stone-50 px-4 py-3 text-left shadow-sm transition-all duration-200 hover:border-[#D4AF37]/45 hover:bg-white active:scale-[0.99]"
+              aria-label={isDarkTheme ? 'Açık temaya geç' : 'Koyu temaya geç'}
+              aria-pressed={isDarkTheme}
+            >
+              <span className="flex min-w-0 items-center gap-3">
+                <span className="mobile-drawer-theme-icon flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#0a261d] text-[#D4AF37]">
+                  {isDarkTheme ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+                </span>
+                <span className="min-w-0">
+                  <span className="mobile-drawer-theme-title block text-[12px] font-black uppercase tracking-[0.16em] text-stone-800">
+                    {isDarkTheme ? 'Açık tema' : 'Koyu tema'}
+                  </span>
+                  <span className="mobile-drawer-theme-subtitle mt-0.5 block text-xs font-medium text-stone-500">
+                    {isDarkTheme ? 'Aydınlık görünüme geç' : 'Gece görünümüne geç'}
+                  </span>
+                </span>
+              </span>
+              <span className={`mobile-drawer-theme-switch relative h-6 w-11 shrink-0 rounded-full border transition-colors duration-200 ${
+                isDarkTheme ? 'border-[#D4AF37]/55 bg-[#D4AF37]/25' : 'border-stone-300 bg-white'
+              }`}>
+                <span className={`absolute top-1/2 h-4 w-4 -translate-y-1/2 rounded-full bg-[#D4AF37] shadow-sm transition-transform duration-200 ${
+                  isDarkTheme ? 'translate-x-[22px]' : 'translate-x-1'
+                }`} />
+              </span>
+            </button>
+          )}
+
+          <div className="mobile-drawer-kicker mb-2 flex items-center justify-between px-1">
             <span className="text-[10px] font-bold uppercase tracking-[0.28em] text-stone-400">MENÜ</span>
             <span className="mobile-drawer-kicker-line ml-4 h-px flex-1 bg-stone-200" aria-hidden="true" />
           </div>

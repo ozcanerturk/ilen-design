@@ -44,6 +44,11 @@ const clampNumber = (value: unknown, min: number, max: number, fallback: number)
   return Math.min(max, Math.max(min, next));
 };
 
+const getHeroImageFitStyle = (objectPosition?: string): React.CSSProperties => ({
+  aspectRatio: 'auto',
+  objectPosition: objectPosition || 'center',
+});
+
 const hexToRgba = (hex: string | undefined, opacity: unknown, fallback = 'rgba(0,0,0,0.18)') => {
   const raw = (hex || '').trim();
   if (!/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(raw)) return fallback;
@@ -148,13 +153,13 @@ const BannerImageSlider = React.memo(({ banner, idx, isSliderActive, sliderAnima
     return (
       <m.img
         ref={setSliderElement}
-        {...getResponsiveImageProps(images[0] || '', 'banner', undefined, undefined, banner.imageVariants, imageSizes)}
+        {...getResponsiveImageProps(images[0] || '', 'banner', undefined, getHeroImageFitStyle(banner.imageObjectPosition), banner.imageVariants, imageSizes)}
         alt={banner.title}
         width={1200}
         height={675}
-        className="absolute inset-0 w-full h-full object-cover transform transition-transform duration-[10s] ease-out"
+        className="absolute inset-0 h-full w-full object-cover transform transition-transform duration-[10s] ease-out"
         initial={false}
-        animate={isSliderActive && shouldAnimateMedia ? { scale: 1.05 } : { scale: 1 }}
+        animate={{ scale: 1 }}
         transition={{ duration: SLIDER_KEN_BURNS_DURATION, ease: 'linear' }}
         loading={isPriorityImage ? "eager" : "lazy"}
         fetchPriority={isPriorityImage ? "high" : "auto"}
@@ -177,13 +182,13 @@ const BannerImageSlider = React.memo(({ banner, idx, isSliderActive, sliderAnima
         return (
         <m.img
           key={`${imageUrl}-${i}-${isSliderActive ? sliderAnimationKey : 'idle'}`}
-          {...getResponsiveImageProps(imageUrl, 'banner', undefined, undefined, imageUrl === banner.imageUrl ? banner.imageVariants : undefined, imageSizes)}
+          {...getResponsiveImageProps(imageUrl, 'banner', undefined, getHeroImageFitStyle(banner.imageObjectPosition), imageUrl === banner.imageUrl ? banner.imageVariants : undefined, imageSizes)}
           alt={banner.title}
           width={1200}
           height={675}
-          className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ease-out transform ${i === currentIdx ? 'opacity-100 z-0' : 'opacity-0 -z-10'}`}
+          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ease-out transform ${i === currentIdx ? 'opacity-100 z-0' : 'opacity-0 -z-10'}`}
           initial={false}
-          animate={isSliderActive && shouldAnimateMedia && i === currentIdx ? { scale: 1.05 } : { scale: 1 }}
+          animate={{ scale: 1 }}
           transition={{ duration: SLIDER_KEN_BURNS_DURATION, ease: 'linear' }}
           loading={isPriorityImage && i === 0 ? "eager" : "lazy"}
           fetchPriority={isPriorityImage && i === 0 ? "high" : "auto"}
@@ -285,9 +290,10 @@ const SplitShowcaseBanner = React.memo(({ banner, idx, isSliderActive, sliderAni
     gap: `${gap}px`,
   }), [banner.bgColor, banner.bgTransparent, gap]);
 
-  const mediaStyle = React.useMemo<React.CSSProperties>(() => ({
-    objectPosition: banner.splitMediaObjectPosition || banner.imageObjectPosition || 'center',
-  }), [banner.imageObjectPosition, banner.splitMediaObjectPosition]);
+  const mediaStyle = React.useMemo<React.CSSProperties>(
+    () => getHeroImageFitStyle(banner.splitMediaObjectPosition || banner.imageObjectPosition),
+    [banner.imageObjectPosition, banner.splitMediaObjectPosition]
+  );
 
   const contentPanelStyle = React.useMemo<React.CSSProperties>(() => ({
     flexBasis: `${contentWidth}%`,
@@ -397,9 +403,9 @@ const SplitShowcaseBanner = React.memo(({ banner, idx, isSliderActive, sliderAni
             alt={banner.title || 'Hero banner'}
             width={1200}
             height={900}
-            className="absolute inset-0 w-full h-full object-cover"
+            className="absolute inset-0 h-full w-full object-cover"
             initial={false}
-            animate={isSliderActive ? { scale: 1.05 } : { scale: 1 }}
+            animate={{ scale: 1 }}
             transition={{ duration: SLIDER_KEN_BURNS_DURATION, ease: 'linear' }}
             loading={isPriority ? 'eager' : 'lazy'}
             fetchPriority={isPriority ? 'high' : 'auto'}
@@ -541,7 +547,7 @@ const LuxuryCardBanner = React.memo(({ banner, idx, isSliderActive, sliderAnimat
             imageUrl,
             'banner',
             undefined,
-            { objectPosition: banner.imageObjectPosition || 'center' },
+            getHeroImageFitStyle(banner.imageObjectPosition),
             imageUrl === banner.imageUrl ? banner.imageVariants : undefined,
             imageSizes
           )}
@@ -550,7 +556,7 @@ const LuxuryCardBanner = React.memo(({ banner, idx, isSliderActive, sliderAnimat
           height={860}
           className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${imageIdx === currentIdx ? 'opacity-100' : 'opacity-0'}`}
           initial={false}
-          animate={isSliderActive && shouldAnimateMedia && imageIdx === currentIdx ? { scale: 1.05 } : { scale: 1 }}
+          animate={{ scale: 1 }}
           transition={{ duration: SLIDER_KEN_BURNS_DURATION, ease: 'linear' }}
           loading={isPriority && imageIdx === 0 ? 'eager' : 'lazy'}
           fetchPriority={isPriority && imageIdx === 0 ? 'high' : 'auto'}
@@ -665,9 +671,9 @@ const LuxuryCardBanner = React.memo(({ banner, idx, isSliderActive, sliderAnimat
 
 const ProductSpotlightBanner = React.memo(({ banner, idx, isSliderActive, sliderAnimationKey }: { banner: HeroBanner; idx: number } & SliderAnimationProps) => {
   const isPriority = idx === 0;
-  const imageScale = clampNumber(banner.spotlightImageScale, 50, 130, 92) / 100;
-  const imageWidth = clampNumber(banner.spotlightImageWidth, 48, 82, 68);
-  const imageOffsetX = clampNumber(banner.spotlightImageOffsetX, -20, 20, 4);
+  const imageScale = clampNumber(banner.spotlightImageScale, 50, 110, 86) / 100;
+  const imageWidth = clampNumber(banner.spotlightImageWidth, 44, 74, 62);
+  const imageOffsetX = clampNumber(banner.spotlightImageOffsetX, -16, 16, 0);
   const imageOffsetY = clampNumber(banner.spotlightImageOffsetY, -20, 20, 0);
   const contentWidth = clampNumber(banner.spotlightContentWidth, 28, 60, 38);
   const mainImageSizes = '(max-width: 767px) 86vw, (max-width: 1280px) 68vw, 860px';
@@ -795,7 +801,7 @@ const ProductSpotlightBanner = React.memo(({ banner, idx, isSliderActive, slider
 
         {banner.imageUrl && (
           <div
-            className="absolute right-[-5%] top-1/2 h-[74%] md:h-[82%]"
+            className="absolute right-0 top-1/2 h-[72%] overflow-hidden md:h-[78%]"
             style={{
               width: `${imageWidth}%`,
               transform: `translate(${imageOffsetX}%, calc(-50% + ${imageOffsetY}%)) scale(${imageScale})`,
@@ -807,16 +813,16 @@ const ProductSpotlightBanner = React.memo(({ banner, idx, isSliderActive, slider
                 banner.imageUrl,
                 'banner',
                 undefined,
-                { objectPosition: banner.imageObjectPosition || 'center' },
+                getHeroImageFitStyle(banner.imageObjectPosition),
                 banner.imageVariants,
                 mainImageSizes
               )}
               alt={banner.title || 'Hero banner'}
               width={1200}
               height={675}
-              className="w-full h-full object-contain drop-shadow-2xl"
+              className="h-full w-full object-cover drop-shadow-2xl"
               initial={false}
-              animate={isSliderActive ? { scale: 1.05 } : { scale: 1 }}
+              animate={{ scale: 1 }}
               transition={{ duration: SLIDER_KEN_BURNS_DURATION, ease: 'linear' }}
               loading={isPriority ? 'eager' : 'lazy'}
               fetchPriority={isPriority ? 'high' : 'auto'}
@@ -977,11 +983,11 @@ export const HeroBannerItem = React.memo(({
         backgroundColor: banner.bgTransparent ? 'transparent' : (banner.imageUrl ? 'transparent' : (banner.bgColor || '#0a261d')),
         backgroundImage: banner.imageUrl ? `url("${banner.imageUrl}")` : 'none',
         backgroundSize: 'cover',
-        backgroundPosition: 'center',
+        backgroundPosition: banner.imageObjectPosition || 'center',
         fontFamily: banner.fontFamily || 'sans-serif',
       }
       : {}
-  ), [banner.bgColor, banner.bgTransparent, banner.fontFamily, banner.imageUrl, banner.type]);
+  ), [banner.bgColor, banner.bgTransparent, banner.fontFamily, banner.imageObjectPosition, banner.imageUrl, banner.type]);
 
   const badgeStyle = React.useMemo<React.CSSProperties>(() => ({
     color: banner.badgeColor || '#FFFFFF',
@@ -1112,6 +1118,9 @@ export const HeroBannerItem = React.memo(({
   const mobileHeight = banner.mobileHeight && banner.mobileHeight !== 'auto'
     ? Math.max(380, Math.min(720, Number(banner.mobileHeight) || 520))
     : null;
+  const resolvedAdminHeight = isMobileOnly
+    ? mobileHeight
+    : luxuryHeight;
 
   return (
     <div
@@ -1121,11 +1130,7 @@ export const HeroBannerItem = React.memo(({
           overflow: 'hidden',
           clipPath: `inset(0 round ${bannerRadius}px)`,
           transform: 'translateZ(0)',
-          height: isMobileOnly && mobileHeight
-            ? `${mobileHeight}px`
-            : isLuxuryCardTemplate && luxuryHeight
-              ? `clamp(520px, 45vw, ${luxuryHeight}px)`
-              : undefined,
+          height: resolvedAdminHeight ? `${resolvedAdminHeight}px` : undefined,
         }}
       >
         <Link 

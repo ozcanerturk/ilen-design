@@ -134,6 +134,7 @@ service cloud.firestore {
                'backgroundColor',
                'textColor',
                'fontSize',
+               'borderBottomEnabled',
                'updatedAt'
              ]) &&
              (!('animationMode' in request.resource.data) ||
@@ -157,6 +158,8 @@ service cloud.firestore {
                (request.resource.data.fontSize is number &&
                 request.resource.data.fontSize >= 9 &&
                 request.resource.data.fontSize <= 18)) &&
+             (!('borderBottomEnabled' in request.resource.data) ||
+               request.resource.data.borderBottomEnabled is bool) &&
              request.resource.data.updatedAt == request.time;
     }
 
@@ -268,6 +271,18 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    match /aboutImages/{imageId} {
+      allow read: if true;
+      allow create, update: if isAdmin() &&
+                            isReasonableSize() &&
+                            request.resource.data.imageUrl is string &&
+                            request.resource.data.alt is string &&
+                            request.resource.data.order is number &&
+                            (!("imageVariants" in request.resource.data) || request.resource.data.imageVariants is list) &&
+                            (!("isActive" in request.resource.data) || request.resource.data.isActive is bool);
+      allow delete: if isAdmin();
+    }
+
     match /stories/{storyId} {
       allow read: if true;
       allow create, update: if isAdmin() &&
@@ -326,6 +341,9 @@ service cloud.firestore {
                   isReasonableHomepageSnapshotLists() &&
                   request.resource.data.keys().hasOnly([
                     'version',
+                    'navbarTheme',
+                    'announcementKnown',
+                    'announcementMessages',
                     'heroLayout',
                     'heroSliderSettings',
                     'storySettings',
@@ -346,6 +364,9 @@ service cloud.firestore {
                     'updatedAt'
                   ]) &&
                   request.resource.data.version is number &&
+                  (!('navbarTheme' in request.resource.data) || request.resource.data.navbarTheme in ['light', 'dark', 'footer']) &&
+                  (!('announcementKnown' in request.resource.data) || request.resource.data.announcementKnown is bool) &&
+                  (!('announcementMessages' in request.resource.data) || request.resource.data.announcementMessages is list) &&
                   (!('heroLayout' in request.resource.data) || request.resource.data.heroLayout in ['flex', 'slider']) &&
                   (!('heroSliderSettings' in request.resource.data) || request.resource.data.heroSliderSettings is map) &&
                   (!('storySettings' in request.resource.data) || request.resource.data.storySettings is map) &&

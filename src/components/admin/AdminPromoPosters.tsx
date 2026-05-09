@@ -210,11 +210,9 @@ const PosterPreview = ({
     </div>
   );
 
-  const cutoutPositionClass = poster.imageObjectPosition === 'center'
-    ? 'left-1/2 top-1/2 max-h-[92%] w-[52%] -translate-x-1/2 -translate-y-1/2'
-    : poster.imageObjectPosition === 'right'
-      ? 'right-4 top-1/2 max-h-[88%] w-[48%] -translate-y-1/2'
-      : 'bottom-[-6%] right-4 max-h-[102%] w-[50%]';
+  const cutoutPositionClass = 'absolute inset-0 h-full w-full';
+  const previewImageClass = 'h-full min-h-0 w-full rounded-lg border-4 border-white/80 object-cover shadow-sm';
+  const previewPlaceholderClass = 'flex h-full min-h-0 items-center justify-center rounded-lg border-2 border-dashed border-white/60 text-xs font-bold text-white/80';
 
   return (
     <div
@@ -237,8 +235,8 @@ const PosterPreview = ({
         <img
           src={mainImage}
           alt=""
-          className={`absolute z-10 object-contain drop-shadow-[0_22px_28px_rgba(0,0,0,0.32)] ${cutoutPositionClass}`}
-          style={{ objectPosition: poster.imageObjectPosition || 'bottom' }}
+          className={`z-10 object-cover ${cutoutPositionClass}`}
+          style={{ objectPosition: poster.imageObjectPosition || 'center' }}
         />
       )}
       {badge && poster.badgePosition !== 'text-top' && (
@@ -251,36 +249,36 @@ const PosterPreview = ({
         </div>
       )}
 
-      <div className={`relative z-20 flex w-full items-center gap-4 ${layout === 'logo-top' ? 'justify-end pt-10' : ''} ${isImageRight ? 'flex-row-reverse' : ''} ${isBackground || isTextOnly || isProductCutout ? 'px-4' : ''}`}>
+      <div className={`relative z-20 flex h-full min-h-0 w-full items-center gap-4 overflow-hidden ${layout === 'logo-top' ? 'justify-end pt-10' : ''} ${isImageRight ? 'flex-row-reverse' : ''} ${isBackground || isTextOnly || isProductCutout ? 'px-4' : ''}`}>
         {isCatalog && (
-          <div className="grid w-full grid-cols-[1fr_minmax(120px,0.9fr)_1fr] items-center gap-3">
+          <div className="grid h-full min-h-0 w-full grid-cols-[1fr_minmax(120px,0.9fr)_1fr] items-center gap-3 overflow-hidden">
             {mainImage ? (
-              <img src={mainImage} alt="" className={`${isCompact ? 'h-[108px]' : 'h-[132px]'} w-full rounded-xl border-4 border-white/80 object-cover shadow-sm`} style={{ objectPosition: poster.imageObjectPosition || 'center' }} />
+              <img src={mainImage} alt="" className={previewImageClass} style={{ objectPosition: poster.imageObjectPosition || 'center' }} />
             ) : (
-              <div className={`${isCompact ? 'h-[108px]' : 'h-[132px]'} flex items-center justify-center rounded-xl border-2 border-dashed border-white/60 text-xs font-bold text-white/80`}>Gorsel</div>
+              <div className={previewPlaceholderClass}>Gorsel</div>
             )}
             {textBlock}
             {secondImage ? (
-              <img src={secondImage} alt="" className={`${isCompact ? 'h-[108px]' : 'h-[132px]'} w-full rounded-xl border-4 border-white/80 object-cover shadow-sm`} />
+              <img src={secondImage} alt="" className={previewImageClass} />
             ) : (
-              <div className={`${isCompact ? 'h-[108px]' : 'h-[132px]'} flex items-center justify-center rounded-xl border-2 border-dashed border-white/60 text-xs font-bold text-white/80`}>2. gorsel</div>
+              <div className={previewPlaceholderClass}>2. gorsel</div>
             )}
           </div>
         )}
         {!isCatalog && !isBackground && !isTextOnly && !isProductCutout && layout !== 'logo-top' && (
-          <div className={`grid shrink-0 gap-2 ${imageWidthClass}`}>
+          <div className={`grid h-full min-h-0 shrink-0 auto-rows-fr gap-2 overflow-hidden ${imageWidthClass}`}>
             {mainImage ? (
-              <img src={mainImage} alt="" className={`${isCompact ? 'h-[108px]' : 'h-[126px]'} w-full rounded-lg border-4 border-white/80 object-cover shadow-sm`} style={{ objectPosition: poster.imageObjectPosition || 'center' }} />
+              <img src={mainImage} alt="" className={previewImageClass} style={{ objectPosition: poster.imageObjectPosition || 'center' }} />
             ) : (
-              <div className={`${isCompact ? 'h-[108px]' : 'h-[126px]'} flex items-center justify-center rounded-lg border-2 border-dashed border-white/60 text-xs font-bold text-white/80`}>
+              <div className={previewPlaceholderClass}>
                 Gorsel
               </div>
             )}
             {layout === 'two-images-left' && (
               secondImage ? (
-                <img src={secondImage} alt="" className={`${isCompact ? 'h-[108px]' : 'h-[126px]'} w-full rounded-lg border-4 border-white/80 object-cover shadow-sm`} />
+                <img src={secondImage} alt="" className={previewImageClass} />
               ) : (
-                <div className={`${isCompact ? 'h-[108px]' : 'h-[126px]'} flex items-center justify-center rounded-lg border-2 border-dashed border-white/60 text-xs font-bold text-white/80`}>
+                <div className={previewPlaceholderClass}>
                   2. gorsel
                 </div>
               )

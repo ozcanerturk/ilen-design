@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Route, Routes, useLocation, useNavigationType 
 import type { AddToCart } from './types';
 import { AppRoutes } from './AppRoutes';
 import { AppHeader } from './components/layout/AppHeader';
+import { Footer } from './components/layout/Footer';
 import { FavoriteToast } from './components/ui/FavoriteToast';
 import { ShopInteractionsProvider } from './contexts/ShopInteractionsContext';
 import { useAnnouncementBanners } from './hooks/useAnnouncementBanners';
@@ -18,12 +19,7 @@ const CookieConsent = React.lazy(() => import('./components/CookieConsent'));
 const AdminPanel = React.lazy(() => import('./pages/AdminPanel'));
 const CartSidebar = React.lazy(() => import('./components/cart/CartSidebar').then((module) => ({ default: module.CartSidebar })));
 const FloatingWhatsAppButton = React.lazy(() => import('./components/layout/FloatingWhatsAppButton').then((module) => ({ default: module.FloatingWhatsAppButton })));
-const Footer = React.lazy(() => import('./components/layout/Footer').then((module) => ({ default: module.Footer })));
 const MobileDrawer = React.lazy(() => import('./components/layout/MobileDrawer').then((module) => ({ default: module.MobileDrawer })));
-
-function FooterPlaceholder() {
-  return <div className="mt-auto min-h-[320px] bg-[#0a261d]" aria-hidden="true" />;
-}
 
 function PanelLoadingFallback({ label, side }: { label: string; side: 'left' | 'right' }) {
   const panelPositionClass = side === 'right' ? 'right-0' : 'left-0';
@@ -123,7 +119,6 @@ function PublicAppShell() {
     shouldLoadPeripheralUi,
   } = useAppShellUi();
   const {
-    hadBannerLastSession,
     bannerLoaded,
     bannerMessages,
     shouldUseSingleMarqueeBanner,
@@ -137,6 +132,7 @@ function PublicAppShell() {
     shouldUseCountdownBanner,
     activeCountdownText,
     activeBannerStyle,
+    shouldReserveAnnouncementSlot,
     shouldUseMarqueeBanner,
     marqueeBannerAnimationName,
     marqueeBannerDuration,
@@ -205,7 +201,6 @@ function PublicAppShell() {
 
         <AppHeader
           headerRef={headerRef}
-          hadBannerLastSession={hadBannerLastSession}
           bannerLoaded={bannerLoaded}
           bannerMessages={bannerMessages}
           shouldUseSingleMarqueeBanner={shouldUseSingleMarqueeBanner}
@@ -219,6 +214,7 @@ function PublicAppShell() {
           shouldUseCountdownBanner={shouldUseCountdownBanner}
           activeCountdownText={activeCountdownText}
           activeBannerStyle={activeBannerStyle}
+          shouldReserveAnnouncementSlot={shouldReserveAnnouncementSlot}
           shouldUseMarqueeBanner={shouldUseMarqueeBanner}
           marqueeBannerAnimationName={marqueeBannerAnimationName}
           marqueeBannerDuration={marqueeBannerDuration}
@@ -249,7 +245,13 @@ function PublicAppShell() {
 
         {isMobileMenuOpen && (
           <React.Suspense fallback={<PanelLoadingFallback side="left" label="Menü yükleniyor..." />}>
-            <MobileDrawer categories={navCategories} onClose={() => setIsMobileMenuOpen(false)} />
+            <MobileDrawer
+              categories={navCategories}
+              onClose={() => setIsMobileMenuOpen(false)}
+              showThemeToggle
+              isDarkTheme={shouldUsePublicDarkTheme}
+              onToggleDarkTheme={togglePublicDarkTheme}
+            />
           </React.Suspense>
         )}
 
@@ -265,13 +267,7 @@ function PublicAppShell() {
           </React.Suspense>
         )}
 
-        {shouldRenderPublicPeripheralUi ? (
-          <React.Suspense fallback={<FooterPlaceholder />}>
-            <Footer />
-          </React.Suspense>
-        ) : (
-          <FooterPlaceholder />
-        )}
+        <Footer />
 
         {isCartOpen && (
           <React.Suspense fallback={<PanelLoadingFallback side="right" label="Sepet yükleniyor..." />}>

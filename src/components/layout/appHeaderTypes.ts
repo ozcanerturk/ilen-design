@@ -15,6 +15,7 @@ export type TopBannerMessage = {
   textColor?: string;
   fontSize?: number;
   countdownEndsAt?: string;
+  borderBottomEnabled?: boolean;
   isSticky?: boolean;
   order?: number;
 };

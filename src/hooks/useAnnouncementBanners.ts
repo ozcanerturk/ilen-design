@@ -1,10 +1,21 @@
 import React from 'react';
 import type { BannerAnimationMode, TopBannerMessage } from '../components/layout/appHeaderTypes';
+import {
+  fetchFirestoreHomepageSnapshot,
+  getHomepageSnapshotFreshness,
+  isHomepageSnapshotLayoutFresh,
+  onHomepageSnapshotCached,
+  readCachedHomepageSnapshot,
+  snapshotAnnouncementMessages,
+} from '../services/homepageSnapshot';
 import { removeLocalStorageIfPresent, writeJsonLocalStorageIfChanged, writeLocalStorageIfChanged } from '../utils/localStorage';
 import { runAfterPageSettled } from '../utils/runAfterCriticalPaint';
 
 const BANNER_COLD_FETCH_DELAY_MS = 2400;
 const MARQUEE_LOOP_GROUP_COUNT = 2;
+const MARQUEE_MIN_ITEMS_PER_GROUP = 8;
+const ANNOUNCEMENT_CACHE_UPDATED_AT_KEY = 'cachedBannerMessagesUpdatedAt';
+const ANNOUNCEMENT_CACHE_MAX_AGE_MS = 60 * 1000;
 let hasWarnedLegacyAnnouncementMode = false;
 
 const readCachedBannerMessages = (): TopBannerMessage[] => {
@@ -33,6 +44,21 @@ const readBannerCacheState = (): 'true' | 'false' | null => {
   }
 };
 
+const readBannerCacheUpdatedAt = () => {
+  try {
+    const value = Number(localStorage.getItem(ANNOUNCEMENT_CACHE_UPDATED_AT_KEY));
+    return Number.isFinite(value) ? value : 0;
+  } catch {
+    return 0;
+  }
+};
+
+const isBannerCacheFresh = (updatedAt: number) => {
+  if (updatedAt <= 0) return false;
+  const age = Date.now() - updatedAt;
+  return age >= 0 && age <= ANNOUNCEMENT_CACHE_MAX_AGE_MS;
+};
+
 const areBannerMessagesEqual = (a: TopBannerMessage[], b: TopBannerMessage[]) =>
   a.length === b.length &&
   a.every((item, index) =>
@@ -44,6 +70,7 @@ const areBannerMessagesEqual = (a: TopBannerMessage[], b: TopBannerMessage[]) =>
     item.textColor === b[index]?.textColor &&
     item.fontSize === b[index]?.fontSize &&
     item.countdownEndsAt === b[index]?.countdownEndsAt &&
+    item.borderBottomEnabled === b[index]?.borderBottomEnabled &&
     item.isSticky === b[index]?.isSticky &&
     item.order === b[index]?.order
   );
@@ -105,9 +132,11 @@ const cacheBannerMessages = (items: TopBannerMessage[]) => {
     if (items.length > 0) {
       writeLocalStorageIfChanged('hasBanner', 'true');
       writeJsonLocalStorageIfChanged('cachedBannerMessages', items);
+      writeLocalStorageIfChanged(ANNOUNCEMENT_CACHE_UPDATED_AT_KEY, String(Date.now()));
     } else {
       writeLocalStorageIfChanged('hasBanner', 'false');
       removeLocalStorageIfPresent('cachedBannerMessages');
+      writeLocalStorageIfChanged(ANNOUNCEMENT_CACHE_UPDATED_AT_KEY, String(Date.now()));
     }
   } catch {
     // Cache is only a visual fast-path; Firestore remains the source of truth.
@@ -116,12 +145,52 @@ const cacheBannerMessages = (items: TopBannerMessage[]) => {
 
 export const useAnnouncementBanners = (disableRemoteFetch = false) => {
   const initialBannerCacheState = React.useMemo(() => readBannerCacheState(), []);
-  const initialBannerMessages = React.useMemo(() => readCachedBannerMessages(), []);
+  const initialBannerCacheUpdatedAt = React.useMemo(() => readBannerCacheUpdatedAt(), []);
+  const initialBannerCacheIsFresh = React.useMemo(() => isBannerCacheFresh(initialBannerCacheUpdatedAt), [initialBannerCacheUpdatedAt]);
+  const initialCachedBannerMessages = React.useMemo(() => readCachedBannerMessages(), []);
+  const initialSnapshot = React.useMemo(() => readCachedHomepageSnapshot(), []);
+  const initialSnapshotLayoutFresh = React.useMemo(() => isHomepageSnapshotLayoutFresh(initialSnapshot), [initialSnapshot]);
+  const initialSnapshotFreshness = React.useMemo(() => getHomepageSnapshotFreshness(initialSnapshot), [initialSnapshot]);
+  const initialSnapshotBannerMessages = React.useMemo(() => snapshotAnnouncementMessages(initialSnapshot), [initialSnapshot]);
+  const shouldUseInitialSnapshotBanner = React.useMemo(
+    () =>
+      initialSnapshotBannerMessages !== null &&
+      (
+        !initialBannerCacheIsFresh ||
+        (initialSnapshotFreshness > 0 && initialSnapshotFreshness >= initialBannerCacheUpdatedAt)
+      ),
+    [
+      initialBannerCacheIsFresh,
+      initialBannerCacheUpdatedAt,
+      initialSnapshotBannerMessages,
+      initialSnapshotFreshness,
+    ]
+  );
+  const initialBannerMessages = React.useMemo(
+    () => shouldUseInitialSnapshotBanner
+      ? (initialSnapshotBannerMessages || [])
+      : initialBannerCacheIsFresh
+        ? initialCachedBannerMessages
+        : (initialSnapshotBannerMessages || []),
+    [
+      initialBannerCacheIsFresh,
+      initialCachedBannerMessages,
+      initialSnapshotBannerMessages,
+      shouldUseInitialSnapshotBanner,
+    ]
+  );
+  const initialBannerStateKnown = shouldUseInitialSnapshotBanner
+    ? true
+    : initialBannerCacheIsFresh
+      ? initialCachedBannerMessages.length > 0 || initialBannerCacheState === 'false'
+      : initialSnapshotBannerMessages !== null;
   const [bannerMessages, setBannerMessages] = React.useState<TopBannerMessage[]>(initialBannerMessages);
-  const [bannerLoaded, setBannerLoaded] = React.useState(initialBannerMessages.length > 0 || initialBannerCacheState === 'false');
+  const [bannerLoaded, setBannerLoaded] = React.useState(
+    initialBannerMessages.length > 0 || initialBannerStateKnown
+  );
   const [bannerIndex, setBannerIndex] = React.useState(0);
   const [singleMarqueeCycle, setSingleMarqueeCycle] = React.useState(0);
-  const [hadBannerLastSession] = React.useState<boolean>(initialBannerCacheState === 'true');
+  const [hadBannerLastSession] = React.useState<boolean>(initialBannerCacheState === 'true' && initialBannerCacheIsFresh);
 
   const applyBannerMessages = React.useCallback((items: TopBannerMessage[]) => {
     const normalizedItems = items
@@ -135,6 +204,7 @@ export const useAnnouncementBanners = (disableRemoteFetch = false) => {
         textColor: normalizeAnnouncementColor(item.textColor, '#D4AF37'),
         fontSize: normalizeAnnouncementFontSize(item.fontSize),
         countdownEndsAt: typeof item.countdownEndsAt === 'string' ? item.countdownEndsAt : undefined,
+        borderBottomEnabled: item.borderBottomEnabled === true,
         order: item.order ?? 0,
       }))
       .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
@@ -145,15 +215,32 @@ export const useAnnouncementBanners = (disableRemoteFetch = false) => {
     cacheBannerMessages(normalizedItems);
   }, []);
 
+  const applySnapshotAnnouncementMessages = React.useCallback((snapshot: Awaited<ReturnType<typeof fetchFirestoreHomepageSnapshot>>) => {
+    const messages = snapshotAnnouncementMessages(snapshot);
+    if (messages === null) return false;
+    applyBannerMessages(messages);
+    return true;
+  }, [applyBannerMessages]);
+
   React.useEffect(() => {
-    const hasKnownLocalBannerState = initialBannerCacheState === 'false' || initialBannerMessages.length > 0;
+    const hasKnownLocalBannerState =
+      (
+        initialBannerCacheIsFresh &&
+        (initialCachedBannerMessages.length > 0 || initialBannerCacheState === 'false')
+      ) ||
+      shouldUseInitialSnapshotBanner ||
+      (
+        initialSnapshotLayoutFresh &&
+        initialSnapshotBannerMessages !== null
+      );
     if (hasKnownLocalBannerState || disableRemoteFetch) {
       setBannerLoaded(true);
       return;
     }
 
     let isMounted = true;
-    const cancel = runAfterPageSettled(() => {
+    let cancelLegacyLoad: (() => void) | undefined;
+    const loadLegacyAnnouncementBanners = () => {
       Promise.all([
         import('firebase/firestore/lite'),
         import('../services/firebaseDbLite'),
@@ -191,6 +278,9 @@ export const useAnnouncementBanners = (disableRemoteFetch = false) => {
               textColor: normalizeAnnouncementColor(settingsData.textColor ?? d.data().textColor, '#D4AF37'),
               fontSize: normalizeAnnouncementFontSize(settingsData.fontSize ?? d.data().fontSize),
               countdownEndsAt: typeof d.data().countdownEndsAt === 'string' ? d.data().countdownEndsAt as string : undefined,
+              borderBottomEnabled: typeof settingsData.borderBottomEnabled === 'boolean'
+                ? settingsData.borderBottomEnabled
+                : d.data().borderBottomEnabled === true,
               isSticky: !!d.data().isSticky,
               order: d.data().order as number ?? 0,
             }))
@@ -202,13 +292,34 @@ export const useAnnouncementBanners = (disableRemoteFetch = false) => {
           console.error('Banner mesajları çekilemedi:', err);
           setBannerLoaded(true);
         });
-    }, BANNER_COLD_FETCH_DELAY_MS);
+    };
+
+    fetchFirestoreHomepageSnapshot(true)
+      .then((snapshot) => {
+        if (!isMounted) return;
+        if (applySnapshotAnnouncementMessages(snapshot)) return;
+        cancelLegacyLoad = runAfterPageSettled(loadLegacyAnnouncementBanners, BANNER_COLD_FETCH_DELAY_MS);
+      })
+      .catch(() => {
+        if (!isMounted) return;
+        cancelLegacyLoad = runAfterPageSettled(loadLegacyAnnouncementBanners, BANNER_COLD_FETCH_DELAY_MS);
+      });
 
     return () => {
       isMounted = false;
-      cancel();
+      cancelLegacyLoad?.();
     };
-  }, [applyBannerMessages, disableRemoteFetch, initialBannerCacheState, initialBannerMessages.length]);
+  }, [
+    applyBannerMessages,
+    applySnapshotAnnouncementMessages,
+    disableRemoteFetch,
+    initialBannerCacheIsFresh,
+    initialBannerCacheState,
+    initialCachedBannerMessages.length,
+    initialSnapshotBannerMessages,
+    initialSnapshotLayoutFresh,
+    shouldUseInitialSnapshotBanner,
+  ]);
 
   React.useEffect(() => {
     const handleAnnouncementBannersChanged = (event: Event) => {
@@ -219,19 +330,24 @@ export const useAnnouncementBanners = (disableRemoteFetch = false) => {
     };
 
     const handleBannerStorageChange = (event: StorageEvent) => {
-      if (event.key === 'cachedBannerMessages' || event.key === 'hasBanner') {
+      if (event.key === 'cachedBannerMessages' || event.key === 'hasBanner' || event.key === ANNOUNCEMENT_CACHE_UPDATED_AT_KEY) {
         applyBannerMessages(readCachedBannerMessages());
       }
     };
+
+    const unsubscribeSnapshot = onHomepageSnapshotCached((snapshot) => {
+      applySnapshotAnnouncementMessages(snapshot);
+    });
 
     window.addEventListener('announcementBannersChanged', handleAnnouncementBannersChanged);
     window.addEventListener('storage', handleBannerStorageChange);
 
     return () => {
+      unsubscribeSnapshot();
       window.removeEventListener('announcementBannersChanged', handleAnnouncementBannersChanged);
       window.removeEventListener('storage', handleBannerStorageChange);
     };
-  }, [applyBannerMessages]);
+  }, [applyBannerMessages, applySnapshotAnnouncementMessages]);
 
   const activeBannerAnimationMode = normalizeAnnouncementMode(bannerMessages[0]?.animationMode);
   const activeBannerAnimationSpeed = normalizeAnnouncementSpeed(bannerMessages[0]?.animationSpeed);
@@ -268,9 +384,12 @@ export const useAnnouncementBanners = (disableRemoteFetch = false) => {
   }, [bannerMessages.length]);
   const marqueeLoopItems = React.useMemo(() => {
     if (bannerMessages.length === 0) return [];
+    const itemRepeatCount = Math.max(1, Math.ceil(MARQUEE_MIN_ITEMS_PER_GROUP / bannerMessages.length));
+    const loopItems = Array.from({ length: itemRepeatCount }, () => bannerMessages).flat();
+
     return Array.from({ length: MARQUEE_LOOP_GROUP_COUNT }, (_, repeat) => ({
       repeat,
-      items: bannerMessages,
+      items: loopItems,
       isDuplicateHalf: repeat > 0,
     }));
   }, [bannerMessages]);
@@ -320,6 +439,7 @@ export const useAnnouncementBanners = (disableRemoteFetch = false) => {
     backgroundColor: normalizeAnnouncementColor(activeBannerStyleSource?.backgroundColor, '#0a261d'),
     color: normalizeAnnouncementColor(activeBannerStyleSource?.textColor, '#D4AF37'),
     fontSize: `${normalizeAnnouncementFontSize(activeBannerStyleSource?.fontSize)}px`,
+    borderBottom: activeBannerStyleSource?.borderBottomEnabled === true ? '3px solid #D4AF37' : '0 solid transparent',
   };
 
   return {
@@ -337,6 +457,7 @@ export const useAnnouncementBanners = (disableRemoteFetch = false) => {
     shouldUseCountdownBanner,
     activeCountdownText,
     activeBannerStyle,
+    shouldReserveAnnouncementSlot: bannerMessages.length > 0,
     shouldUseMarqueeBanner,
     marqueeBannerAnimationName,
     marqueeBannerDuration,

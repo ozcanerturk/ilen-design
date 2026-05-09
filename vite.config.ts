@@ -58,7 +58,7 @@ const timestampToMillis = (value: unknown): number => {
 const getSnapshotFreshness = (snapshot: unknown) => {
   if (!snapshot || typeof snapshot !== 'object') return 0;
   const record = snapshot as Record<string, unknown>;
-  return timestampToMillis(record.updatedAt) || timestampToMillis(record.generatedAt);
+  return timestampToMillis(record.layoutVerifiedAt) || timestampToMillis(record.updatedAt) || timestampToMillis(record.generatedAt);
 };
 
 const getHomepageSnapshotFreshness = () => {
@@ -74,7 +74,7 @@ const getHomepageSnapshotFreshness = () => {
 const writeHomepageOnlyMarkup = (markup: string) => {
   if (!markup) return '';
   const snapshotFreshness = getHomepageSnapshotFreshness();
-  return `<script>(function(){var path=window.location.pathname.replace(/\\/+$/, '') || '/';if(path!=='/')return;try{var cached=JSON.parse(localStorage.getItem('homepageSnapshot')||'null');var rawFresh=(cached&&(cached.updatedAt||cached.generatedAt))||0;var localFresh=typeof rawFresh==='string'?Date.parse(rawFresh):(typeof rawFresh==='number'?(rawFresh>1000000000000?rawFresh:rawFresh*1000):0);if(localFresh>${snapshotFreshness})return;}catch(e){}var script=document.currentScript;if(!script)return;script.insertAdjacentHTML('beforebegin',${escapeInlineScriptString(markup)});script.remove();})();</script>`;
+  return `<script>(function(){var path=window.location.pathname.replace(/\\/+$/, '') || '/';if(path!=='/')return;try{var cached=JSON.parse(localStorage.getItem('homepageSnapshot')||'null');var rawFresh=(cached&&(cached.layoutVerifiedAt||cached.updatedAt||cached.generatedAt))||0;var localFresh=typeof rawFresh==='string'?Date.parse(rawFresh):(typeof rawFresh==='number'?(rawFresh>1000000000000?rawFresh:rawFresh*1000):0);if(localFresh>${snapshotFreshness})return;}catch(e){}var script=document.currentScript;if(!script)return;script.insertAdjacentHTML('beforebegin',${escapeInlineScriptString(markup)});script.remove();})();</script>`;
 };
 
 const getHomepageSnapshotJson = () => {
@@ -289,16 +289,32 @@ const getHomepageSnapshotInlineJson = () => {
       eyebrowSize: poster?.eyebrowSize,
       dateSize: poster?.dateSize,
       logoSize: poster?.logoSize,
+      posterHeight: poster?.posterHeight,
+      borderRadius: poster?.borderRadius,
+      overlayOpacity: poster?.overlayOpacity,
+      imageObjectPosition: poster?.imageObjectPosition,
+      textAlign: poster?.textAlign,
+      badgePosition: poster?.badgePosition,
       isActive: poster?.isActive !== false,
       order: poster?.order,
     });
     const compactSnapshot = {
       version: parsed.version,
+      layoutVerifiedAt: parsed.layoutVerifiedAt,
       updatedAt: parsed.updatedAt,
       generatedAt: parsed.generatedAt,
+      navbarTheme: parsed.navbarTheme,
+      announcementKnown: parsed.announcementKnown === true,
+      announcementMessages: Array.isArray(parsed.announcementMessages) ? parsed.announcementMessages.slice(0, 8) : [],
+      heroLayout: parsed.heroLayout,
+      heroSliderSettings: parsed.heroSliderSettings,
+      storySettings: parsed.storySettings,
       heroBanners: Array.isArray(parsed.heroBanners) ? parsed.heroBanners.slice(0, 4) : [],
+      heroBannersKnown: parsed.heroBannersKnown === true || Array.isArray(parsed.heroBanners),
       promoPosters: Array.isArray(parsed.promoPosters) ? parsed.promoPosters.slice(0, 6).map(compactPoster) : [],
+      promoPostersKnown: parsed.promoPostersKnown === true || Array.isArray(parsed.promoPosters),
       stories: Array.isArray(parsed.stories) ? parsed.stories.slice(0, 8).map(compactStory) : [],
+      storiesKnown: parsed.storiesKnown === true || Array.isArray(parsed.stories),
       homeProducts: {
         deals: Array.isArray(parsed.homeProducts?.deals) ? parsed.homeProducts.deals.slice(0, 8).map(compactProduct) : [],
         bestSellers: Array.isArray(parsed.homeProducts?.bestSellers) ? parsed.homeProducts.bestSellers.slice(0, 8).map(compactProduct) : [],
@@ -356,7 +372,7 @@ export default defineConfig(({ mode }) => {
                       id: 'homepage-snapshot-inline',
                     },
                     children: inlineSnapshot,
-                    injectTo: 'body',
+                    injectTo: 'head-prepend',
                   },
                 ],
               }

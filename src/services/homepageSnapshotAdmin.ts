@@ -1,6 +1,7 @@
 import { deleteField, doc, serverTimestamp, setDoc } from 'firebase/firestore/lite';
 import { getFunctions, httpsCallable } from 'firebase/functions';
 import type { HeroBanner } from '../components/admin/AdminHeroBanners';
+import type { NavbarTheme, TopBannerMessage } from '../components/layout/appHeaderTypes';
 import type { Product } from '../types';
 import { app } from './firebaseApp';
 import { ensureAppCheck } from './firebaseAppCheck';
@@ -8,6 +9,7 @@ import { db } from './firebaseDb';
 import {
   cacheHomepageSnapshot,
   readCachedHomepageSnapshot,
+  sanitizeAnnouncementMessages,
   type HomepageSnapshot,
   type HomepageHeroLayout,
   type HomepageHeroSliderSettings,
@@ -23,6 +25,7 @@ const SNAPSHOT_HERO_LIMIT = 8;
 const SNAPSHOT_POSTER_LIMIT = 6;
 const SNAPSHOT_STORY_LIMIT = 12;
 const SNAPSHOT_PUBLIC_CONTENT_LIMIT = 20;
+const SNAPSHOT_ANNOUNCEMENT_LIMIT = 8;
 
 interface SnapshotPatchCallableRequest {
   patch: Partial<HomepageSnapshot>;
@@ -220,12 +223,13 @@ export const writeHomepageSnapshotPatch = async (
   patch: Partial<HomepageSnapshot>,
   options: { removeAllProducts?: boolean } = {}
 ) => {
-  cacheHomepageSnapshotPatch(patch, options);
+  const sanitizedPatch = stripUndefined(patch);
+  cacheHomepageSnapshotPatch(sanitizedPatch, options);
 
   const shouldRemoveAllProducts = options.removeAllProducts === true;
   const directPayload: Record<string, unknown> = {
     version: 1,
-    ...patch,
+    ...sanitizedPatch,
     updatedAt: serverTimestamp(),
   };
   if (shouldRemoveAllProducts) {
@@ -243,7 +247,7 @@ export const writeHomepageSnapshotPatch = async (
 
     await ensureAppCheck();
     await writeHomepageSnapshotPatchCallable({
-      patch,
+      patch: sanitizedPatch,
       removeAllProducts: shouldRemoveAllProducts,
     });
   }
@@ -276,6 +280,17 @@ export const buildHomepageProductSnapshot = (products: Product[]): Partial<Homep
 
 export const writeHomepageProductSnapshot = async (products: Product[]) => {
   await writeHomepageSnapshotPatch(buildHomepageProductSnapshot(products), { removeAllProducts: true });
+};
+
+export const writeHomepageNavbarThemeSnapshot = async (navbarTheme: NavbarTheme) => {
+  await writeHomepageSnapshotPatch({ navbarTheme });
+};
+
+export const writeHomepageAnnouncementSnapshot = async (announcementMessages: TopBannerMessage[]) => {
+  await writeHomepageSnapshotPatch({
+    announcementKnown: true,
+    announcementMessages: sanitizeAnnouncementMessages(announcementMessages).slice(0, SNAPSHOT_ANNOUNCEMENT_LIMIT),
+  });
 };
 
 export const buildHomepageHeroSnapshot = (

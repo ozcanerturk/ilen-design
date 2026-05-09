@@ -18,6 +18,7 @@ const BACKUP_COLLECTIONS = [
   'faqs',
   'testimonials',
   'portfolio',
+  'aboutImages',
 ];
 
 interface FactoryResetCallableRequest {

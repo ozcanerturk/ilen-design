@@ -9,6 +9,10 @@ const SNAPSHOT_HERO_LIMIT = 8;
 const SNAPSHOT_POSTER_LIMIT = 6;
 const SNAPSHOT_STORY_LIMIT = 12;
 const SNAPSHOT_PUBLIC_CONTENT_LIMIT = 20;
+const SNAPSHOT_ANNOUNCEMENT_LIMIT = 8;
+const DEFAULT_NAVBAR_THEME = 'dark';
+const DEFAULT_ANNOUNCEMENT_BACKGROUND = '#0a261d';
+const DEFAULT_ANNOUNCEMENT_TEXT = '#D4AF37';
 const outputPath = path.resolve(__dirname, '../public/homepage-snapshot.json');
 const sitemapOutputPath = path.resolve(__dirname, '../public/sitemap.xml');
 const robotsOutputPath = path.resolve(__dirname, '../public/robots.txt');
@@ -60,6 +64,60 @@ const isDiscountedProduct = (product) => {
 };
 
 const stripUndefined = (value) => JSON.parse(JSON.stringify(value));
+
+const isNavbarTheme = (value) =>
+  value === 'light' || value === 'dark' || value === 'footer';
+
+const normalizeAnnouncementMode = (mode) => {
+  if (mode === 'marqueeFast' || mode === 'marqueeSlow') return 'marquee';
+  if (
+    mode === 'marquee' ||
+    mode === 'marqueeReverse' ||
+    mode === 'marqueeSingle' ||
+    mode === 'marqueeSingleFast' ||
+    mode === 'slider' ||
+    mode === 'countdown'
+  ) {
+    return mode;
+  }
+
+  return 'marquee';
+};
+
+const normalizeAnnouncementSpeed = (speed) =>
+  typeof speed === 'number' && Number.isFinite(speed)
+    ? Math.min(10, Math.max(1, Math.round(speed)))
+    : 5;
+
+const normalizeAnnouncementColor = (value, fallback) =>
+  typeof value === 'string' && /^#[0-9a-f]{6}$/iu.test(value.trim())
+    ? value.trim()
+    : fallback;
+
+const normalizeAnnouncementFontSize = (value) =>
+  typeof value === 'number' && Number.isFinite(value)
+    ? Math.min(18, Math.max(9, Math.round(value)))
+    : 12;
+
+const buildAnnouncementMessages = (banners, settings = {}) =>
+  sortByOrder(banners || [])
+    .filter((banner) => typeof banner?.text === 'string' && banner.text.trim())
+    .slice(0, SNAPSHOT_ANNOUNCEMENT_LIMIT)
+    .map((banner) => stripUndefined({
+      text: banner.text.trim(),
+      position: banner.position === 'left' || banner.position === 'right' ? banner.position : 'center',
+      animationMode: normalizeAnnouncementMode(settings.animationMode ?? banner.animationMode),
+      animationSpeed: normalizeAnnouncementSpeed(settings.animationSpeed ?? banner.animationSpeed),
+      backgroundColor: normalizeAnnouncementColor(settings.backgroundColor ?? banner.backgroundColor, DEFAULT_ANNOUNCEMENT_BACKGROUND),
+      textColor: normalizeAnnouncementColor(settings.textColor ?? banner.textColor, DEFAULT_ANNOUNCEMENT_TEXT),
+      fontSize: normalizeAnnouncementFontSize(settings.fontSize ?? banner.fontSize),
+      countdownEndsAt: typeof banner.countdownEndsAt === 'string' ? banner.countdownEndsAt : undefined,
+      borderBottomEnabled: typeof settings.borderBottomEnabled === 'boolean'
+        ? settings.borderBottomEnabled
+        : banner.borderBottomEnabled === true,
+      isSticky: banner.isSticky === true,
+      order: typeof banner.order === 'number' ? banner.order : 0,
+    }));
 
 const escapeXml = (value) =>
   String(value)
@@ -647,6 +705,28 @@ const readCollectionWithRest = async (collectionId) => {
   return documents;
 };
 
+const readDocumentWithRest = async (documentPath) => {
+  if (!ALLOW_PUBLIC_FIRESTORE_REST_SNAPSHOT) {
+    throw new Error(
+      'Public Firestore REST fallback kapali. Admin SDK credentials kullanin veya bilincli olarak ALLOW_PUBLIC_FIRESTORE_REST_SNAPSHOT=true ayarlayin.'
+    );
+  }
+
+  if (!FIREBASE_API_KEY) {
+    throw new Error('VITE_FIREBASE_API_KEY bulunamadı; REST fallback çalışamaz.');
+  }
+
+  const url = new URL(`https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents/${documentPath}`);
+  url.searchParams.set('key', FIREBASE_API_KEY);
+
+  try {
+    return decodeFirestoreDocument(await fetchJson(url.toString()));
+  } catch (error) {
+    if (String(error.message || '').includes('REST 404')) return null;
+    throw error;
+  }
+};
+
 const readActiveProductsWithRest = async () => {
   if (!ALLOW_PUBLIC_FIRESTORE_REST_SNAPSHOT) {
     throw new Error(
@@ -691,6 +771,9 @@ const readSnapshotWithAdmin = async () => {
     promoPostersSnapshot,
     faqsSnapshot,
     testimonialsSnapshot,
+    bannersSnapshot,
+    generalSettingsSnapshot,
+    announcementSettingsSnapshot,
   ] = await Promise.all([
     db.collection('heroBanners').get(),
     db.collection('products').get(),
@@ -699,6 +782,9 @@ const readSnapshotWithAdmin = async () => {
     db.collection('promoPosters').get(),
     db.collection('faqs').get(),
     db.collection('testimonials').get(),
+    db.collection('banners').get(),
+    db.collection('settings').doc('general').get(),
+    db.collection('settings').doc('announcement').get(),
   ]);
 
   return {
@@ -709,6 +795,9 @@ const readSnapshotWithAdmin = async () => {
     promoPosters: promoPostersSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() })),
     faqs: faqsSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() })),
     testimonials: testimonialsSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() })),
+    banners: bannersSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() })),
+    generalSettings: generalSettingsSnapshot.exists ? generalSettingsSnapshot.data() : {},
+    announcementSettings: announcementSettingsSnapshot.exists ? announcementSettingsSnapshot.data() : {},
     canWriteFirestoreSnapshot: true,
   };
 };
@@ -721,6 +810,9 @@ const readSnapshotWithRest = async () => ({
   promoPosters: await readCollectionWithRest('promoPosters'),
   faqs: await readCollectionWithRest('faqs'),
   testimonials: await readCollectionWithRest('testimonials'),
+  banners: await readCollectionWithRest('banners'),
+  generalSettings: await readDocumentWithRest('settings/general') || {},
+  announcementSettings: await readDocumentWithRest('settings/announcement') || {},
   canWriteFirestoreSnapshot: false,
 });
 
@@ -765,11 +857,20 @@ async function main() {
     .filter((testimonial) => testimonial?.name && testimonial?.comment)
     .slice(0, SNAPSHOT_PUBLIC_CONTENT_LIMIT)
     .map(compactTestimonial);
+  const navbarTheme = isNavbarTheme(source.generalSettings?.navbarTheme)
+    ? source.generalSettings.navbarTheme
+    : DEFAULT_NAVBAR_THEME;
+  const announcementMessages = buildAnnouncementMessages(source.banners, source.announcementSettings);
   const snapshot = {
     version: 1,
     generatedAt: new Date().toISOString(),
+    navbarTheme,
+    announcementKnown: true,
+    announcementMessages,
     heroBanners,
+    heroBannersKnown: true,
     promoPosters,
+    promoPostersKnown: true,
     stories,
     storiesKnown: true,
     faqs,
@@ -787,8 +888,13 @@ async function main() {
   if (source.canWriteFirestoreSnapshot) {
     await db.collection('settings').doc('homepageSnapshot').set({
       version: 1,
+      navbarTheme: snapshot.navbarTheme,
+      announcementKnown: snapshot.announcementKnown,
+      announcementMessages: snapshot.announcementMessages,
       heroBanners: snapshot.heroBanners,
+      heroBannersKnown: snapshot.heroBannersKnown,
       promoPosters: snapshot.promoPosters,
+      promoPostersKnown: snapshot.promoPostersKnown,
       stories: snapshot.stories,
       storiesKnown: snapshot.storiesKnown,
       faqs: snapshot.faqs,

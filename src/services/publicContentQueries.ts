@@ -35,6 +35,15 @@ export type PublicPortfolioItem = {
   youtubeUrl?: string;
 };
 
+export type PublicAboutImage = {
+  id: string;
+  imageUrl: string;
+  imageVariants?: ResponsiveImageVariant[];
+  alt: string;
+  order: number;
+  isActive: boolean;
+};
+
 type CacheEntry<T> = {
   items: T[];
   cachedAt: number;
@@ -54,6 +63,10 @@ let testimonialsFailure: { error: unknown; failedAt: number } | null = null;
 let portfolioCache: CacheEntry<PublicPortfolioItem> | null = null;
 let portfolioRequest: Promise<PublicPortfolioItem[]> | null = null;
 let portfolioFailure: { error: unknown; failedAt: number } | null = null;
+
+let aboutImagesCache: CacheEntry<PublicAboutImage> | null = null;
+let aboutImagesRequest: Promise<PublicAboutImage[]> | null = null;
+let aboutImagesFailure: { error: unknown; failedAt: number } | null = null;
 
 const sortByOrder = <T extends { order: number }>(items: T[]) =>
   [...items].sort((a, b) => (a.order || 0) - (b.order || 0));
@@ -240,6 +253,34 @@ const loadPortfolioItems = async () => {
   return sortByOrder(items);
 };
 
+const loadAboutImages = async () => {
+  await ensureAppCheck();
+  const snapshot = await getDocs(query(collection(dbLite, 'aboutImages'), orderBy('order', 'asc')));
+  const items: PublicAboutImage[] = [];
+  let fallbackOrder = 0;
+
+  snapshot.forEach((docSnap) => {
+    const data = docSnap.data();
+    const imageUrl = typeof data.imageUrl === 'string' ? data.imageUrl : '';
+    if (!imageUrl) {
+      fallbackOrder += 1;
+      return;
+    }
+
+    items.push({
+      id: docSnap.id,
+      imageUrl,
+      imageVariants: readImageVariants(data.imageVariants),
+      alt: typeof data.alt === 'string' ? data.alt : 'ilen Design hakkinda gorsel',
+      order: typeof data.order === 'number' ? data.order : fallbackOrder,
+      isActive: true,
+    });
+    fallbackOrder += 1;
+  });
+
+  return sortByOrder(items);
+};
+
 export const readCachedPublicFaqs = () =>
   readCachedOrSnapshotItems(faqsCache, readSnapshotFaqs, (entry) => { faqsCache = entry; });
 
@@ -286,4 +327,24 @@ export const fetchPublicPortfolioItems = () =>
     (entry) => { portfolioCache = entry; },
     (nextRequest) => { portfolioRequest = nextRequest; },
     (nextFailure) => { portfolioFailure = nextFailure; }
+  );
+
+export const readCachedPublicAboutImages = () =>
+  readFreshCachedItems(aboutImagesCache);
+
+export const invalidatePublicAboutImagesCache = () => {
+  aboutImagesCache = null;
+  aboutImagesRequest = null;
+  aboutImagesFailure = null;
+};
+
+export const fetchPublicAboutImages = () =>
+  readCachedCollection(
+    aboutImagesCache,
+    aboutImagesRequest,
+    aboutImagesFailure,
+    loadAboutImages,
+    (entry) => { aboutImagesCache = entry; },
+    (nextRequest) => { aboutImagesRequest = nextRequest; },
+    (nextFailure) => { aboutImagesFailure = nextFailure; }
   );

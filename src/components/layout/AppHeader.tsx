@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Heart, Menu, Moon, Search, ShoppingBag, Sun, X } from 'lucide-react';
+import { Heart, Menu, Search, ShoppingBag, X } from 'lucide-react';
 import type { Product } from '../../types';
 import { CONTACT_INSTAGRAM_URL } from '../../constants/contact';
 import { BrandLogo, InstagramIcon } from './BrandLogo';
@@ -16,7 +16,6 @@ type MarqueeLoopItem = {
 
 type AppHeaderProps = {
   headerRef: React.RefObject<HTMLDivElement | null>;
-  hadBannerLastSession: boolean;
   bannerLoaded: boolean;
   bannerMessages: TopBannerMessage[];
   shouldUseSingleMarqueeBanner: boolean;
@@ -30,6 +29,7 @@ type AppHeaderProps = {
   shouldUseCountdownBanner: boolean;
   activeCountdownText?: string;
   activeBannerStyle: React.CSSProperties;
+  shouldReserveAnnouncementSlot: boolean;
   shouldUseMarqueeBanner: boolean;
   marqueeBannerAnimationName: string;
   marqueeBannerDuration: number;
@@ -60,7 +60,6 @@ type AppHeaderProps = {
 
 export function AppHeader({
   headerRef,
-  hadBannerLastSession,
   bannerLoaded,
   bannerMessages,
   shouldUseSingleMarqueeBanner,
@@ -74,6 +73,7 @@ export function AppHeader({
   shouldUseCountdownBanner,
   activeCountdownText,
   activeBannerStyle,
+  shouldReserveAnnouncementSlot,
   shouldUseMarqueeBanner,
   marqueeBannerAnimationName,
   marqueeBannerDuration,
@@ -121,7 +121,7 @@ export function AppHeader({
     ? 'text-stone-200 hover:bg-white/10 hover:text-[#D4AF37]'
     : 'text-stone-700 hover:bg-stone-100 hover:text-[#D4AF37]';
   const counterBorderClass = isDarkNavbarSurface ? 'border-[#0a261d]' : 'border-white';
-  const headerActionLinkClass = `group/action relative inline-flex h-10 w-10 items-center justify-center rounded-full transition-all sm:h-11 sm:w-11 ${iconButtonClass}`;
+  const headerActionLinkClass = `group/action relative inline-flex h-9 w-9 items-center justify-center rounded-full transition-all min-[380px]:h-10 min-[380px]:w-10 min-[767px]:h-11 min-[767px]:w-11 ${iconButtonClass}`;
 
   const openSearchIfNeeded = () => {
     if (!isSearchOpen) onToggleSearch();
@@ -334,12 +334,11 @@ export function AppHeader({
     <div
       ref={headerRef}
       className="fixed top-0 left-0 right-0 z-50 w-full"
-      data-has-banner-reserve={(hadBannerLastSession || bannerMessages.length > 0) && !(bannerLoaded && bannerMessages.length === 0) ? 'true' : 'false'}
+      data-has-banner-reserve={shouldReserveAnnouncementSlot ? 'true' : 'false'}
     >
-      {(hadBannerLastSession || bannerMessages.length > 0) && (
+      {shouldReserveAnnouncementSlot && (
         <div
           style={{
-            display: (bannerLoaded && bannerMessages.length === 0) ? 'none' : 'flex',
             ...activeBannerStyle,
           }}
           className="relative flex min-h-[36px] items-center justify-center overflow-hidden bg-[#0a261d] px-4 py-2 text-center text-[9px] font-bold leading-tight tracking-[0.1em] text-[#D4AF37] sm:text-xs sm:tracking-[0.2em]"
@@ -382,14 +381,13 @@ export function AppHeader({
               {marqueeLoopItems.map((loop) => (
                 <div
                   key={loop.repeat}
-                  className="flex shrink-0 items-center justify-around gap-8 px-4"
-                  style={{ minWidth: '100vw' }}
+                  className="flex shrink-0 items-center justify-start"
                   aria-hidden={loop.isDuplicateHalf}
                 >
                   {loop.items.map((message, idx) => (
-                    <span key={`${loop.repeat}-${idx}`} className="inline-flex items-center gap-8">
+                    <span key={`${loop.repeat}-${idx}`} className="inline-flex items-center">
                       <span>{message.text}</span>
-                      <span className="opacity-45">&bull;</span>
+                      <span className="mx-7 opacity-45 sm:mx-12">&bull;</span>
                     </span>
                   ))}
                 </div>
@@ -404,13 +402,13 @@ export function AppHeader({
           ref={searchPanelRef}
           className={`relative border-b transition-[background-color,border-color,box-shadow] duration-300 ${navSurfaceClass} ${navBackgroundClass}`}
         >
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 xl:px-0">
-            <div className={`app-header-main-row flex items-center justify-between gap-3 min-[767px]:gap-7 ${isScrolled ? 'py-2 min-[767px]:py-3' : 'py-3 min-[767px]:py-4'}`}>
-              <div className="app-header-logo-col flex min-w-0 items-center justify-start gap-3 min-[767px]:w-44 lg:w-52 xl:-ml-8">
+          <div className="mx-auto max-w-7xl px-3 min-[380px]:px-4 sm:px-6 lg:px-8 xl:px-0">
+            <div className={`app-header-main-row flex items-center justify-between gap-2 min-[767px]:gap-7 ${isScrolled ? 'py-2 min-[767px]:py-3' : 'py-3 min-[767px]:py-4'}`}>
+              <div className="app-header-logo-col flex min-w-0 shrink-0 items-center justify-start gap-2 min-[767px]:w-44 min-[767px]:gap-3 lg:w-52 xl:-ml-8">
                 <button
                   type="button"
                   onClick={onOpenMobileMenu}
-                  className={`app-header-mobile-menu-button -ml-1 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border shadow-sm transition-all duration-200 active:scale-95 min-[767px]:hidden ${
+                  className={`app-header-mobile-menu-button inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border shadow-sm transition-all duration-200 active:scale-95 min-[767px]:hidden ${
                     isDarkNavbarSurface
                       ? 'border-white/10 bg-white/10 text-stone-100 hover:bg-white/15 hover:text-[#D4AF37]'
                       : 'border-stone-200 bg-white/90 text-stone-800 hover:border-[#D4AF37]/35 hover:text-black'
@@ -422,7 +420,7 @@ export function AppHeader({
 
                 <Link to="/" className="group/logo flex shrink-0 cursor-pointer select-none items-center justify-center" aria-label="ilen Design ana sayfa">
                   <BrandLogo variant="drawer" darkSurface={isDarkNavbarSurface} className="app-header-desktop-logo hidden w-36 min-[767px]:flex lg:w-40" />
-                  <BrandLogo variant="mobile" darkSurface={isDarkNavbarSurface} className="app-header-mobile-logo flex w-28 min-[767px]:hidden" />
+                  <BrandLogo variant="mobile" darkSurface={isDarkNavbarSurface} className="app-header-mobile-logo flex w-24 min-[380px]:w-28 min-[767px]:hidden" />
                 </Link>
               </div>
 
@@ -472,33 +470,16 @@ export function AppHeader({
                   href={CONTACT_INSTAGRAM_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={headerActionLinkClass}
+                  className={`${headerActionLinkClass} min-[767px]:hidden`}
                   aria-label="Instagram hesabını aç"
                 >
                   <InstagramIcon className="h-5 w-5 transition-all group-hover/action:scale-110 min-[767px]:h-6 min-[767px]:w-6" />
                 </a>
 
-                {showThemeToggle && (
-                  <button
-                    type="button"
-                    onClick={onToggleDarkTheme}
-                    className={headerActionLinkClass}
-                    aria-label={isDarkTheme ? 'Acik temaya gec' : 'Koyu temaya gec'}
-                    aria-pressed={isDarkTheme}
-                  >
-                    {isDarkTheme ? (
-                      <Sun className="h-5 w-5 transition-all group-hover/action:scale-110 min-[767px]:h-6 min-[767px]:w-6" />
-                    ) : (
-                      <Moon className="h-5 w-5 transition-all group-hover/action:scale-110 min-[767px]:h-6 min-[767px]:w-6" />
-                    )}
-                  </button>
-                )}
-
                 <DealButton
                   to="/urunler?kategori=indirimli"
                   label="FIRSATLAR"
-                  mobileLabel="FIRSAT"
-                  className="mr-0 hidden shrink-0 transition-transform duration-500 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]/45 min-[767px]:inline-flex lg:mr-1"
+                  className="hidden shrink-0 transition-transform duration-500 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]/45 min-[767px]:inline-flex"
                 />
 
                 <Link
@@ -585,6 +566,9 @@ export function AppHeader({
             categories={navCategories}
             navbarTheme={navbarTheme}
             isScrolled={isScrolled}
+            showThemeToggle={showThemeToggle}
+            isDarkTheme={isDarkTheme}
+            onToggleDarkTheme={onToggleDarkTheme}
           />
         </nav>
       </div>
