@@ -295,12 +295,6 @@ const CARD_BADGE_VISIBILITY_OPTIONS: {
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
   {
-    key: 'discount',
-    label: 'İndirim',
-    sub: 'İndirim yüzdesi rozeti',
-    icon: Percent,
-  },
-  {
     key: 'priceDropped',
     label: 'Fiyat Düştü',
     sub: 'Fiyat düştü rozeti',

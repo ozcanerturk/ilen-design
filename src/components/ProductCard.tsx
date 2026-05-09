@@ -361,16 +361,18 @@ const ProductCard = memo(function ProductCard({
     const badgeText = getProductSystemBadgeText(badge.settings, badge.label, badge.shortLabel, options.compact);
 
     if (badge.key === 'discount') {
+      const discountText = badge.shortLabel || badgeText;
+
       return (
         <span
           key={badge.key}
-          className="product-badge inline-flex h-[26px] max-w-full shrink-0 items-center justify-center gap-0.5 overflow-hidden whitespace-nowrap border leading-none shadow-md shadow-stone-950/12 md:h-7 md:gap-1"
+          className="product-badge product-discount-badge inline-flex h-[26px] max-w-full shrink-0 items-center justify-center gap-0.5 overflow-hidden whitespace-nowrap border leading-none shadow-md shadow-stone-950/12 md:h-7 md:gap-1"
           style={getProductSystemBadgeStyle(badge.key, badge.settings, options)}
           title={getProductSystemBadgeText(badge.settings, badge.label, badge.shortLabel)}
         >
-          <span className="min-w-0 truncate text-[11px] font-semibold md:text-[12px]">{badgeText}</span>
+          <span className="product-discount-badge-rate min-w-0 truncate text-[11px] font-semibold md:text-[12px]">{discountText}</span>
           {!options.hideDiscountLabel && (
-            <span className="text-[8.5px] font-medium text-[#0A261D] md:text-[9px]">İndirim</span>
+            <span className="product-discount-badge-label text-[8.5px] font-medium md:text-[9px]">İndirim</span>
           )}
         </span>
       );

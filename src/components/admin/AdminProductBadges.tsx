@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { collection, doc, getDoc, getDocs, serverTimestamp, setDoc, writeBatch } from 'firebase/firestore/lite';
-import { Award, ChevronDown, ChevronUp, Clock, PencilLine, Percent, Plus, Save, Sparkles, Trash2, TrendingDown } from 'lucide-react';
+import { Award, ChevronDown, ChevronUp, Clock, PencilLine, Plus, Save, Sparkles, Trash2, TrendingDown } from 'lucide-react';
 import type {
   Product,
   ProductCustomBadge,
@@ -36,7 +36,6 @@ const SYSTEM_BADGES: {
   icon: React.ComponentType<{ className?: string }>;
   fallbackShortLabel?: string;
 }[] = [
-  { key: 'discount', label: 'İndirim', icon: Percent, fallbackShortLabel: '%' },
   { key: 'priceDropped', label: 'Fiyat Düştü', icon: TrendingDown, fallbackShortLabel: 'Düştü' },
   { key: 'newArrival', label: 'Yeni', icon: Sparkles },
   { key: 'bestSeller', label: 'Popüler', icon: Award },
@@ -285,12 +284,9 @@ export default function AdminProductBadges({
       const customBadgeById = new Map(normalizedCustomBadges.map((badge) => [badge.id, badge]));
 
       const updatedProducts = products.map((product) => {
-        const nextSystemSettings = SYSTEM_BADGES.reduce<NonNullable<Product['systemBadgeSettings']>>((acc, item) => {
-          acc[item.key] = {
-            ...normalizedSystemSettings[item.key],
-          };
-          return acc;
-        }, {});
+        const nextSystemSettings: NonNullable<Product['systemBadgeSettings']> = {
+          ...normalizedSystemSettings,
+        };
 
         const nextCustomBadges = (product.customBadges || [])
           .filter((badge) => customBadgeById.has(badge.id))

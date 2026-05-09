@@ -234,6 +234,25 @@
   --product-badge-border: var(--product-badge-dark-border);
 }
 
+.product-discount-badge-rate,
+.public-dark-theme .product-badge .product-discount-badge-rate,
+.public-dark-theme .product-detail-image-badges > span .product-discount-badge-rate {
+  color: #FFC400 !important;
+}
+
+.product-discount-badge-label,
+.public-dark-theme .product-badge .product-discount-badge-label,
+.public-dark-theme .product-detail-image-badges > span .product-discount-badge-label {
+  color: #111111 !important;
+}
+
+.public-dark-theme .product-detail-image-badges > span.product-discount-badge {
+  background-color: #fff !important;
+  border-color: #D4AF37 !important;
+  color: #FFC400 !important;
+  backdrop-filter: none !important;
+}
+
 .public-dark-theme .public-page-surface .text-black,
 .public-dark-theme .public-page-surface .text-stone-950,
 .public-dark-theme .public-page-surface .text-stone-900,

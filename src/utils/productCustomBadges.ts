@@ -43,16 +43,23 @@ export const PRODUCT_SYSTEM_BADGE_KEYS: ProductSystemBadgeKey[] = [
   'lowStock',
 ];
 
+const DISCOUNT_BADGE_DESIGN: Pick<
+  ProductBadgeDesign,
+  'bgColor' | 'textColor' | 'borderColor' | 'darkBgColor' | 'darkTextColor' | 'darkBorderColor'
+> = {
+  bgColor: '#FFFFFF',
+  textColor: '#FFC400',
+  borderColor: '#D4AF37',
+  darkBgColor: '#FFFFFF',
+  darkTextColor: '#FFC400',
+  darkBorderColor: '#D4AF37',
+};
+
 export const DEFAULT_PRODUCT_SYSTEM_BADGE_SETTINGS: Record<ProductSystemBadgeKey, ProductSystemBadgeSettings> = {
   discount: {
     cardPlacement: 'image-top-left',
     detailPlacement: 'image-top-left',
-    bgColor: '#D4AF37',
-    textColor: '#0A261D',
-    borderColor: '#FFE28A',
-    darkBgColor: '#F6D65B',
-    darkTextColor: '#0A261D',
-    darkBorderColor: '#FFE28A',
+    ...DISCOUNT_BADGE_DESIGN,
     fontSize: '11',
     fontWeight: '600',
     borderRadius: '999',
@@ -140,10 +147,12 @@ export const normalizeSystemBadgeSettings = (
   settings?: Product['systemBadgeSettings']
 ): NonNullable<Product['systemBadgeSettings']> =>
   PRODUCT_SYSTEM_BADGE_KEYS.reduce<NonNullable<Product['systemBadgeSettings']>>((acc, key) => {
-    const mergedSettings = {
-      ...DEFAULT_PRODUCT_SYSTEM_BADGE_SETTINGS[key],
-      ...(settings?.[key] || {}),
-    };
+    const mergedSettings = key === 'discount'
+      ? { ...DEFAULT_PRODUCT_SYSTEM_BADGE_SETTINGS.discount, ...DISCOUNT_BADGE_DESIGN }
+      : {
+          ...DEFAULT_PRODUCT_SYSTEM_BADGE_SETTINGS[key],
+          ...(settings?.[key] || {}),
+        };
     acc[key] = {
       ...mergedSettings,
       fontWeight: normalizeProductBadgeFontWeight(
@@ -158,6 +167,17 @@ export const getProductSystemBadgeSettings = (
   product: Pick<Product, 'systemBadgeSettings' | 'cardBadgeVisibility'>,
   key: ProductSystemBadgeKey
 ): ProductSystemBadgeSettings => {
+  if (key === 'discount') {
+    return {
+      ...DEFAULT_PRODUCT_SYSTEM_BADGE_SETTINGS.discount,
+      ...DISCOUNT_BADGE_DESIGN,
+      fontWeight: normalizeProductBadgeFontWeight(
+        DEFAULT_PRODUCT_SYSTEM_BADGE_SETTINGS.discount.fontWeight,
+        DEFAULT_PRODUCT_SYSTEM_BADGE_SETTINGS.discount.fontWeight
+      ),
+    };
+  }
+
   const setting = {
     ...DEFAULT_PRODUCT_SYSTEM_BADGE_SETTINGS[key],
     ...(product.systemBadgeSettings?.[key] || {}),
@@ -241,6 +261,7 @@ export const getProductSystemBadgeStyle = (
     {
       ...DEFAULT_PRODUCT_SYSTEM_BADGE_SETTINGS[key],
       ...(settings || {}),
+      ...(key === 'discount' ? DISCOUNT_BADGE_DESIGN : {}),
     },
     DEFAULT_PRODUCT_SYSTEM_BADGE_SETTINGS[key],
     options
