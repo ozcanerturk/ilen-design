@@ -18,7 +18,7 @@ export function Footer() {
           <div className="flex flex-col items-center text-center md:items-start md:text-left">
             <div className="mb-4 flex flex-col items-center md:items-start">
               <div className="flex w-full max-w-[180px] flex-col items-center md:max-w-[150px] lg:max-w-[190px]">
-                <BrandLogo variant="drawer" darkSurface className="w-full" />
+                <BrandLogo variant="footer" darkSurface className="w-full" />
               </div>
             </div>
             <p className="mb-4 font-sans text-sm font-medium text-[#D4AF37] lg:text-base">"Doğal Dokunuş, Özgün Tasarım"</p>

@@ -9,7 +9,7 @@ const distDir = join(rootDir, 'dist');
 const indexPath = join(distDir, 'index.html');
 const snapshotPath = join(distDir, 'homepage-snapshot.json');
 const siteUrl = (process.env.VITE_SITE_URL || 'https://www.ilendesign.com').replace(/\/+$/, '');
-const defaultImage = `${siteUrl}/favicon-512.png`;
+const defaultImage = `${siteUrl}/favicons/favicon-512x512.png`;
 const { aboutImage, staticSeoRoutes: staticRoutes } = seoRoutes;
 
 const notFoundRoute = {

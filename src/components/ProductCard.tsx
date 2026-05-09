@@ -574,7 +574,7 @@ const ProductCard = memo(function ProductCard({
             <button
               type="button"
               onClick={handleAddToCart}
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#0A261D] p-1 text-white shadow-sm shadow-stone-950/10 transition-colors duration-200 hover:bg-[#D4AF37] hover:text-[#0A261D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]/55 sm:h-9 sm:w-9 sm:p-1 md:h-10 md:w-10 md:p-1"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#0A261D] p-1 text-white shadow-sm shadow-stone-950/10 transition-colors duration-200 hover:!bg-[#D4AF37] hover:text-[#0A261D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]/55 sm:h-9 sm:w-9 sm:p-1 md:h-10 md:w-10 md:p-1"
               aria-label={`${product.name} sepete ekle`}
               title="Sepete Ekle"
             >

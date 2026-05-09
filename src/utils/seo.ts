@@ -6,7 +6,7 @@ export const SITE_NAME = 'ilen Design';
 const META_ENV = import.meta.env ?? {};
 export const SITE_URL = ((META_ENV.VITE_SITE_URL as string | undefined) || 'https://www.ilendesign.com')
   .replace(/\/+$/, '');
-export const DEFAULT_OG_IMAGE = `${SITE_URL}/favicon-512.png`;
+export const DEFAULT_OG_IMAGE = `${SITE_URL}/favicons/favicon-512x512.png`;
 const BUSINESS_STREET_ADDRESS = (META_ENV.VITE_BUSINESS_STREET_ADDRESS as string | undefined)?.trim();
 const BUSINESS_ADDRESS_LOCALITY = (META_ENV.VITE_BUSINESS_ADDRESS_LOCALITY as string | undefined)?.trim();
 const BUSINESS_ADDRESS_REGION = (META_ENV.VITE_BUSINESS_ADDRESS_REGION as string | undefined)?.trim();

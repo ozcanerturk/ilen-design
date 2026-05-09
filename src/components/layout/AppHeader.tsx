@@ -122,6 +122,7 @@ export function AppHeader({
     : 'text-stone-700 hover:bg-stone-100 hover:text-[#D4AF37]';
   const counterBorderClass = isDarkNavbarSurface ? 'border-[#0a261d]' : 'border-white';
   const headerActionLinkClass = `group/action relative inline-flex h-9 w-9 items-center justify-center rounded-full transition-all min-[380px]:h-10 min-[380px]:w-10 min-[767px]:h-11 min-[767px]:w-11 ${iconButtonClass}`;
+  const typewriterPlaceholderClass = isDarkNavbarSurface ? 'text-stone-300/75' : 'text-stone-400';
 
   const openSearchIfNeeded = () => {
     if (!isSearchOpen) onToggleSearch();
@@ -426,9 +427,16 @@ export function AppHeader({
 
               <div className="app-header-search-col relative hidden min-w-0 flex-1 min-[767px]:flex min-[767px]:justify-center">
                 <div className={`app-header-search-shell relative flex h-12 w-full max-w-[540px] items-center gap-3 overflow-hidden rounded-full border px-5 ring-4 ring-transparent transition-all duration-300 min-[1025px]:max-w-none ${searchShellClass}`}>
+                  <span
+                    className={`pointer-events-none absolute inset-y-0 left-5 right-14 z-0 flex items-center truncate text-sm font-normal transition-opacity duration-150 ${typewriterPlaceholderClass} ${searchQuery ? 'opacity-0' : 'opacity-100'}`}
+                    aria-hidden="true"
+                  >
+                    <span className="truncate">{placeholderText}</span>
+                    <span className="ml-0.5 h-4 w-px shrink-0 animate-pulse bg-current" />
+                  </span>
                   <input
                     type="text"
-                    placeholder={placeholderText}
+                    placeholder=""
                     value={searchQuery}
                     onFocus={openSearchIfNeeded}
                     onKeyDown={handleSearchInputKeyDown}
@@ -436,7 +444,7 @@ export function AppHeader({
                       openSearchIfNeeded();
                       onSearchQueryChange(event.target.value);
                     }}
-                    className={`h-full min-w-0 flex-1 bg-transparent text-sm font-medium outline-none placeholder:font-normal ${
+                    className={`relative z-10 h-full min-w-0 flex-1 bg-transparent text-sm font-medium outline-none placeholder:font-normal ${
                       isDarkNavbarSurface ? 'placeholder:text-stone-300/75' : 'placeholder:text-stone-400'
                     }`}
                     role="combobox"
@@ -514,9 +522,16 @@ export function AppHeader({
             <div className="app-header-mobile-search pb-4 min-[767px]:hidden">
               <div className="flex items-center gap-2">
                 <div className={`relative flex h-10 min-w-0 flex-1 items-center gap-3 overflow-visible rounded-full border px-4 ring-2 ring-transparent transition-all duration-300 ${searchShellClass}`}>
+                  <span
+                    className={`pointer-events-none absolute inset-y-0 left-4 right-11 z-0 flex items-center truncate text-sm font-normal transition-opacity duration-150 ${typewriterPlaceholderClass} ${searchQuery ? 'opacity-0' : 'opacity-100'}`}
+                    aria-hidden="true"
+                  >
+                    <span className="truncate">{placeholderText}</span>
+                    <span className="ml-0.5 h-4 w-px shrink-0 animate-pulse bg-current" />
+                  </span>
                   <input
                     type="text"
-                    placeholder={placeholderText}
+                    placeholder=""
                     value={searchQuery}
                     onFocus={openSearchIfNeeded}
                     onKeyDown={handleSearchInputKeyDown}
@@ -524,7 +539,7 @@ export function AppHeader({
                       openSearchIfNeeded();
                       onSearchQueryChange(event.target.value);
                     }}
-                    className={`h-full min-w-0 flex-1 bg-transparent text-sm font-medium outline-none placeholder:font-normal ${
+                    className={`relative z-10 h-full min-w-0 flex-1 bg-transparent text-sm font-medium outline-none placeholder:font-normal ${
                       isDarkNavbarSurface ? 'placeholder:text-stone-300/75' : 'placeholder:text-stone-400'
                     }`}
                     role="combobox"

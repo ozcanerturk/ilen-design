@@ -12,7 +12,6 @@ import { useCart } from './hooks/useCart';
 import { useFavorites } from './hooks/useFavorites';
 import { useHeaderCategories } from './hooks/useHeaderCategories';
 import { useHeaderSearch } from './hooks/useHeaderSearch';
-import { useNavbarTheme } from './hooks/useNavbarTheme';
 import { writeLocalStorageIfChanged } from './utils/localStorage';
 
 const CookieConsent = React.lazy(() => import('./components/CookieConsent'));
@@ -111,7 +110,6 @@ function PublicAppShell() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isPublicDarkTheme, setIsPublicDarkTheme] = useState(readPublicDarkThemePreference);
   const navCategories = useHeaderCategories(disablePublicShellRemoteFetch);
-  const navbarTheme = useNavbarTheme(disablePublicShellRemoteFetch);
   const {
     headerRef,
     isScrolled,
@@ -178,6 +176,7 @@ function PublicAppShell() {
   const shouldRenderPublicPeripheralUi = shouldLoadPeripheralUi;
   const shouldRenderCookieConsent = shouldLoadCookieConsent;
   const shouldUsePublicDarkTheme = isPublicDarkTheme;
+  const navbarTheme = shouldUsePublicDarkTheme ? 'dark' : 'light';
 
   const togglePublicDarkTheme = React.useCallback(() => {
     setIsPublicDarkTheme((currentValue) => {

@@ -2,34 +2,83 @@ import React from 'react';
 import type { Product } from '../types';
 
 const SEARCH_DEBOUNCE_MS = 300;
-const PLACEHOLDER_ROTATION_MS = 2500;
-const DEFAULT_SEARCH_PLACEHOLDERS = ['Saksı', 'Ahşap', 'Çit'];
+const TYPEWRITER_PLACEHOLDERS = ['Bahçe Çiti', 'Ahşap Saksı', 'Dekoratif Saksı'];
+const TYPEWRITER_TYPE_MS = 75;
+const TYPEWRITER_DELETE_MS = 38;
+const TYPEWRITER_HOLD_MS = 1400;
+const TYPEWRITER_RESTART_MS = 280;
 
-export const useHeaderSearch = (navCategories: string[]) => {
+export const useHeaderSearch = (_navCategories: string[]) => {
   const [searchProducts, setSearchProducts] = React.useState<Product[]>([]);
   const [isSearchLoading, setIsSearchLoading] = React.useState(false);
   const [isSearchOpen, setIsSearchOpen] = React.useState(false);
   const [searchQuery, setSearchQuery] = React.useState('');
   const [placeholderIndex, setPlaceholderIndex] = React.useState(0);
-  const searchPanelRef = React.useRef<HTMLDivElement | null>(null);
-  const searchPlaceholders = React.useMemo(
-    () => navCategories.length > 0 ? navCategories : DEFAULT_SEARCH_PLACEHOLDERS,
-    [navCategories]
+  const [placeholderCharCount, setPlaceholderCharCount] = React.useState(0);
+  const [isDeletingPlaceholder, setIsDeletingPlaceholder] = React.useState(false);
+  const [isPageVisible, setIsPageVisible] = React.useState(
+    () => typeof document === 'undefined' || document.visibilityState === 'visible'
   );
-  const placeholderText = searchPlaceholders[placeholderIndex % searchPlaceholders.length] || '';
+  const searchPanelRef = React.useRef<HTMLDivElement | null>(null);
+  const searchPlaceholders = TYPEWRITER_PLACEHOLDERS;
+  const currentPlaceholder = searchPlaceholders[placeholderIndex % searchPlaceholders.length] || '';
+  const placeholderText = currentPlaceholder.slice(0, placeholderCharCount);
 
   React.useEffect(() => {
-    setPlaceholderIndex(0);
-    if (searchPlaceholders.length <= 1) return;
+    const handleVisibilityChange = () => {
+      setIsPageVisible(document.visibilityState === 'visible');
+    };
 
-    const intervalId = window.setInterval(() => {
-      setPlaceholderIndex((currentIndex) => (currentIndex + 1) % searchPlaceholders.length);
-    }, PLACEHOLDER_ROTATION_MS);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
 
     return () => {
-      window.clearInterval(intervalId);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
-  }, [searchPlaceholders]);
+  }, []);
+
+  React.useEffect(() => {
+    if (!isPageVisible) return;
+
+    const isFullyTyped = placeholderCharCount >= currentPlaceholder.length;
+    const isFullyDeleted = placeholderCharCount <= 0;
+    const timeoutDelay = isDeletingPlaceholder
+      ? TYPEWRITER_DELETE_MS
+      : isFullyTyped
+        ? TYPEWRITER_HOLD_MS
+        : isFullyDeleted
+          ? TYPEWRITER_RESTART_MS
+          : TYPEWRITER_TYPE_MS;
+
+    const timeoutId = window.setTimeout(() => {
+      if (isDeletingPlaceholder) {
+        if (isFullyDeleted) {
+          setIsDeletingPlaceholder(false);
+          setPlaceholderIndex((currentIndex) => (currentIndex + 1) % searchPlaceholders.length);
+          return;
+        }
+
+        setPlaceholderCharCount((currentCount) => Math.max(0, currentCount - 1));
+        return;
+      }
+
+      if (isFullyTyped) {
+        setIsDeletingPlaceholder(true);
+        return;
+      }
+
+      setPlaceholderCharCount((currentCount) => Math.min(currentPlaceholder.length, currentCount + 1));
+    }, timeoutDelay);
+
+    return () => {
+      window.clearTimeout(timeoutId);
+    };
+  }, [
+    currentPlaceholder,
+    isDeletingPlaceholder,
+    isPageVisible,
+    placeholderCharCount,
+    searchPlaceholders.length,
+  ]);
 
   React.useEffect(() => {
     const term = searchQuery.trim();
