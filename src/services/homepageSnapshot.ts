@@ -40,12 +40,14 @@ export interface HomepageHeroSliderSettings {
   autoplayMs: number;
   showArrows: boolean;
   showDots: boolean;
+  autoplayEnabled?: boolean;
 }
 
 export const DEFAULT_HOMEPAGE_HERO_SLIDER_SETTINGS: HomepageHeroSliderSettings = {
   autoplayMs: 5000,
   showArrows: true,
   showDots: true,
+  autoplayEnabled: true,
 };
 
 export interface HomepageStorySettings {
@@ -342,6 +344,7 @@ export const sanitizeHeroSliderSettings = (value: unknown): HomepageHeroSliderSe
     autoplayMs,
     showArrows: typeof value.showArrows === 'boolean' ? value.showArrows : true,
     showDots: typeof value.showDots === 'boolean' ? value.showDots : true,
+    autoplayEnabled: typeof value.autoplayEnabled === 'boolean' ? value.autoplayEnabled : true,
   };
 };
 

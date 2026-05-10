@@ -28,7 +28,7 @@ const FaqsSection: React.FC = () => {
   if (faqs.length === 0) return null;
 
   return (
-    <section className="border-t border-stone-100 bg-stone-50 py-10 transition-colors duration-300 md:py-14">
+    <section className="border-t border-stone-100 border-b-[0.5px] border-stone-200/60 bg-white py-5 transition-colors duration-300 md:py-6">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 xl:px-0">
         <div className="mx-auto mb-7 max-w-2xl text-center md:mb-10">
           <span className="mb-3 block text-[10px] font-medium uppercase tracking-[0.3em] text-[#c09d2f] md:text-xs">

@@ -44,17 +44,15 @@ const getMainNavIsActive = (pathname: string, item: MainNavItem) => {
 };
 
 const getMainNavLinkClass = (isActive: boolean, isDarkSurface = false) =>
-  `group relative flex h-full shrink-0 items-center justify-center text-[10px] font-semibold uppercase tracking-[0.12em] transition-colors duration-500 ease-out lg:text-[11px] lg:tracking-[0.16em] xl:text-[11.5px] xl:tracking-[0.2em] ${
-    isActive
-      ? 'text-[#c09d2f]'
-      : isDarkSurface
-        ? 'text-stone-300 hover:text-[#D4AF37] focus-visible:text-[#D4AF37]'
-        : 'text-stone-500 hover:text-[#c09d2f] focus-visible:text-[#c09d2f]'
+  `group relative flex h-full shrink-0 items-center justify-center text-[10px] font-semibold uppercase tracking-[0.12em] transition-colors duration-500 ease-out lg:text-[11px] lg:tracking-[0.16em] xl:text-[11.5px] xl:tracking-[0.2em] ${isActive
+    ? 'text-[#c09d2f]'
+    : isDarkSurface
+      ? 'text-stone-300 hover:text-[#D4AF37] focus-visible:text-[#D4AF37]'
+      : 'text-stone-500 hover:text-[#c09d2f] focus-visible:text-[#c09d2f]'
   }`;
 
 const getMainNavUnderlineClass = (isActive: boolean) =>
-  `pointer-events-none absolute bottom-0 left-0 h-[3px] w-full origin-center bg-gradient-to-r from-transparent via-[#D4AF37] to-transparent opacity-100 transition-transform duration-600 ease-out ${
-    isActive ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100 group-focus-visible:scale-x-100'
+  `pointer-events-none absolute bottom-0 left-0 h-[3px] w-full origin-center bg-gradient-to-r from-transparent via-[#D4AF37] to-transparent opacity-100 transition-transform duration-600 ease-out ${isActive ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100 group-focus-visible:scale-x-100'
   }`;
 
 export function ProjectNavLinks({
@@ -69,34 +67,33 @@ export function ProjectNavLinks({
   const shouldShowCategoryNav = !location.pathname.startsWith('/urunler');
   const isFooterNavbar = navbarTheme === 'footer';
   const isDarkNavbar = navbarTheme === 'dark';
-  const isDarkSurface = isFooterNavbar || isDarkNavbar;
-  const navBarClass = isFooterNavbar
-    ? 'border-[#D4AF37]/20 bg-[#0a261d]'
-    : isDarkNavbar
-      ? 'border-white/10 bg-stone-950'
-      : 'border-stone-100 bg-white/95';
-  const navTextClass = isDarkSurface ? 'text-stone-300' : 'text-stone-500';
-  const categoryButtonClass = isDarkSurface
+  const isNavbarSurfaceDark = true;
+  const isDropdownSurfaceDark = isDarkNavbar || isFooterNavbar || isDarkTheme;
+  const navBarClass = isDarkNavbar
+    ? 'border-white/10 bg-stone-950'
+    : 'border-[#D4AF37]/20 bg-[#0a261d]';
+  const navTextClass = isNavbarSurfaceDark ? 'text-stone-300' : 'text-stone-500';
+  const categoryButtonClass = isNavbarSurfaceDark
     ? 'text-stone-200 hover:text-[#D4AF37] focus-visible:text-[#D4AF37]'
     : 'text-stone-600 hover:text-[#c09d2f] focus-visible:text-[#c09d2f]';
-  const categoryIconShellClass = isDarkSurface
+  const categoryIconShellClass = isNavbarSurfaceDark
     ? 'bg-white/10 text-stone-200 ring-white/10 group-hover/cat:bg-[#D4AF37]/15 group-hover/cat:text-[#D4AF37] group-focus-within/cat:bg-[#D4AF37]/15 group-focus-within/cat:text-[#D4AF37]'
     : 'bg-white text-stone-500 ring-stone-100/80 group-hover/cat:bg-[#D4AF37]/10 group-hover/cat:text-[#D4AF37] group-focus-within/cat:bg-[#D4AF37]/10 group-focus-within/cat:text-[#D4AF37]';
-  const categoryChevronClass = isDarkSurface
+  const categoryChevronClass = isNavbarSurfaceDark
     ? 'text-stone-300 group-hover/cat:text-[#D4AF37] group-focus-within/cat:text-[#D4AF37]'
     : 'text-stone-500 group-hover/cat:text-[#c09d2f] group-focus-within/cat:text-[#c09d2f]';
-  const dropdownSurfaceClass = isDarkSurface
+  const dropdownSurfaceClass = isDropdownSurfaceDark
     ? 'border-white/10 bg-stone-950/95 shadow-black/30 ring-white/10'
-    : 'border-stone-100/90 bg-white/95 shadow-stone-950/10 ring-white/80';
-  const dropdownDividerClass = isDarkSurface ? 'border-white/10' : 'border-stone-100/80';
-  const dropdownHeaderLinkClass = isDarkSurface
+    : 'border-stone-200/50 bg-white/95 shadow-stone-950/10 ring-white/80';
+  const dropdownDividerClass = isDropdownSurfaceDark ? 'border-white/10' : 'border-stone-100/80';
+  const dropdownHeaderLinkClass = isDropdownSurfaceDark
     ? 'text-stone-300 hover:text-[#D4AF37]'
-    : 'text-stone-500 hover:text-[#c09d2f]';
-  const dropdownItemClass = isDarkSurface ? 'hover:bg-white/10' : 'hover:bg-stone-50';
-  const dropdownItemTextClass = isDarkSurface
+    : 'text-stone-600 hover:text-[#c09d2f]';
+  const dropdownItemClass = isDropdownSurfaceDark ? 'hover:bg-white/10' : 'hover:bg-stone-50';
+  const dropdownItemTextClass = isDropdownSurfaceDark
     ? 'text-stone-200 group-hover/item:text-[#D4AF37]'
-    : 'text-stone-600 group-hover/item:text-[#D4AF37]';
-  const actionButtonClass = isDarkSurface
+    : 'text-stone-700 group-hover/item:text-[#c09d2f]';
+  const actionButtonClass = isNavbarSurfaceDark
     ? 'text-stone-200 hover:bg-white/10 hover:text-[#D4AF37]'
     : 'text-stone-600 hover:bg-stone-100 hover:text-[#c09d2f]';
 
@@ -105,54 +102,54 @@ export function ProjectNavLinks({
   }
 
   return (
-    <div className={`hidden h-[52px] overflow-visible border-t transition-colors duration-300 md:flex ${navBarClass}`}>
+    <div className={`hidden h-[52px] overflow-visible border-t border-b-[0.5px] transition-colors duration-300 md:flex ${navBarClass}`}>
       <div className={`relative mx-auto grid h-full w-full max-w-7xl grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-4 text-[11.5px] font-semibold uppercase tracking-[0.2em] transition-colors duration-300 sm:px-6 lg:gap-4 lg:px-8 xl:gap-8 ${navTextClass}`}>
         <div className="group/cat relative z-10 flex h-full w-[132px] shrink-0 items-center justify-start md:ml-0 lg:w-[168px] xl:w-[184px] xl:-ml-8">
           {shouldShowCategoryNav ? (
-          <>
-          <button
-            type="button"
-            className={`relative flex h-full items-center gap-2 text-[10px] font-bold uppercase tracking-[0.12em] transition-colors duration-300 focus-visible:outline-none lg:text-[11.5px] lg:tracking-[0.15em] ${categoryButtonClass}`}
-            aria-haspopup="true"
-          >
-            <span className={`flex h-7 w-7 items-center justify-center rounded-full shadow-sm ring-1 transition-all duration-300 ${categoryIconShellClass}`}>
-              <Menu className="h-4 w-4" strokeWidth={2.15} />
-            </span>
-            <span className="whitespace-nowrap transition-colors duration-300 group-hover/cat:text-[#c09d2f] group-focus-within/cat:text-[#c09d2f]">ÜRÜNLER</span>
-            <ChevronDown className={`h-3 w-3 transition-all duration-300 group-hover/cat:-rotate-180 group-focus-within/cat:-rotate-180 ${categoryChevronClass}`} />
-            <span className="pointer-events-none absolute bottom-0 left-0 h-[3px] w-full origin-center scale-x-0 bg-gradient-to-r from-transparent via-[#D4AF37] to-transparent opacity-90 transition-transform duration-500 ease-out group-hover/cat:scale-x-100 group-focus-within/cat:scale-x-100" />
-          </button>
+            <>
+              <button
+                type="button"
+                className={`relative flex h-full items-center gap-2 text-[10px] font-bold uppercase tracking-[0.12em] transition-colors duration-300 focus-visible:outline-none lg:text-[11.5px] lg:tracking-[0.15em] ${categoryButtonClass}`}
+                aria-haspopup="true"
+              >
+                <span className={`flex h-7 w-7 items-center justify-center rounded-full shadow-sm ring-1 transition-all duration-300 ${categoryIconShellClass}`}>
+                  <Menu className="h-4 w-4" strokeWidth={2.15} />
+                </span>
+                <span className="whitespace-nowrap transition-colors duration-300 group-hover/cat:text-[#c09d2f] group-focus-within/cat:text-[#c09d2f]">ÜRÜNLER</span>
+                <ChevronDown className={`h-3 w-3 transition-all duration-300 group-hover/cat:-rotate-180 group-focus-within/cat:-rotate-180 ${categoryChevronClass}`} />
+                <span className="pointer-events-none absolute bottom-0 left-0 h-[3px] w-full origin-center scale-x-0 bg-gradient-to-r from-transparent via-[#D4AF37] to-transparent opacity-90 transition-transform duration-500 ease-out group-hover/cat:scale-x-100 group-focus-within/cat:scale-x-100" />
+              </button>
 
-          <div className="invisible absolute left-0 top-full z-50 w-[252px] translate-y-4 pt-3 opacity-0 transition-all duration-150 ease-out group-hover/cat:visible group-hover/cat:translate-y-0 group-hover/cat:opacity-100 group-hover/cat:duration-300 group-focus-within/cat:visible group-focus-within/cat:translate-y-0 group-focus-within/cat:opacity-100 group-focus-within/cat:duration-300">
-            <div className={`relative overflow-hidden rounded-2xl border shadow-2xl ring-1 backdrop-blur-2xl transition-colors duration-300 ${dropdownSurfaceClass}`}>
-              <div className="absolute left-0 top-0 h-[2px] w-full bg-gradient-to-r from-[#0a261d] via-[#D4AF37] to-[#0a261d] opacity-95"></div>
+              <div className="invisible absolute left-0 top-full z-50 w-[252px] translate-y-4 pt-3 opacity-0 transition-all duration-150 ease-out group-hover/cat:visible group-hover/cat:translate-y-0 group-hover/cat:opacity-100 group-hover/cat:duration-300 group-focus-within/cat:visible group-focus-within/cat:translate-y-0 group-focus-within/cat:opacity-100 group-focus-within/cat:duration-300">
+                <div className={`relative overflow-hidden rounded-2xl border shadow-2xl ring-1 backdrop-blur-2xl transition-colors duration-300 ${dropdownSurfaceClass}`}>
+                  <div className="absolute left-0 top-0 h-[2px] w-full bg-gradient-to-r from-[#0a261d] via-[#D4AF37] to-[#0a261d] opacity-95"></div>
 
-              <div className={`border-b px-3 py-3 text-center ${dropdownDividerClass}`}>
-                <Link
-                  to="/urunler"
-                  className={`inline-block text-[11px] font-bold uppercase tracking-[0.18em] transition-colors duration-300 ${dropdownHeaderLinkClass}`}
-                >
-                  Tümünü Gör
-                </Link>
+                  <div className={`border-b px-3 py-3 text-center ${dropdownDividerClass}`}>
+                    <Link
+                      to="/urunler"
+                      className={`inline-block text-[11px] font-bold uppercase tracking-[0.18em] transition-colors duration-300 ${dropdownHeaderLinkClass}`}
+                    >
+                      Tümünü Gör
+                    </Link>
+                  </div>
+
+                  <div className="flex max-h-[420px] flex-col overflow-y-auto px-2 py-2">
+                    {categories?.map((category) => (
+                      <Link
+                        key={category}
+                        to={getCategoryPath(category)}
+                        className={`group/item flex items-center justify-between rounded-xl px-3.5 py-3 transition-all duration-300 ${dropdownItemClass}`}
+                      >
+                        <span className={`w-full truncate text-left text-[11px] font-bold uppercase tracking-[0.15em] transition-colors duration-300 ${dropdownItemTextClass}`}>
+                          {category}
+                        </span>
+                        <ChevronRight className="h-3.5 w-3.5 shrink-0 -translate-x-2 text-[#D4AF37] opacity-0 transition-all duration-300 group-hover/item:translate-x-0 group-hover/item:opacity-100" />
+                      </Link>
+                    ))}
+                  </div>
+                </div>
               </div>
-
-              <div className="flex max-h-[420px] flex-col overflow-y-auto px-2 py-2">
-                {categories?.map((category) => (
-                  <Link
-                    key={category}
-                    to={getCategoryPath(category)}
-                    className={`group/item flex items-center justify-between rounded-xl px-3.5 py-3 transition-all duration-300 ${dropdownItemClass}`}
-                  >
-                    <span className={`w-full truncate text-left text-[11px] font-bold uppercase tracking-[0.15em] transition-colors duration-300 ${dropdownItemTextClass}`}>
-                      {category}
-                    </span>
-                    <ChevronRight className="h-3.5 w-3.5 shrink-0 -translate-x-2 text-[#D4AF37] opacity-0 transition-all duration-300 group-hover/item:translate-x-0 group-hover/item:opacity-100" />
-                  </Link>
-                ))}
-              </div>
-            </div>
-          </div>
-          </>
+            </>
           ) : (
             <span className="block h-full w-full" aria-hidden="true" />
           )}
@@ -163,7 +160,7 @@ export function ProjectNavLinks({
             const isActive = getMainNavIsActive(location.pathname, item);
 
             return (
-              <Link key={item.label} to={item.to} className={getMainNavLinkClass(isActive, isDarkSurface)}>
+              <Link key={item.label} to={item.to} className={getMainNavLinkClass(isActive, isNavbarSurfaceDark)}>
                 <span className="whitespace-nowrap">{item.label}</span>
                 <span className={getMainNavUnderlineClass(isActive)}></span>
               </Link>
@@ -218,11 +215,10 @@ export function MobileNavLinks({ onClose }: MobileNavLinksProps) {
             <Link
               to={item.to}
               onClick={onClose}
-              className={`mobile-nav-link group flex items-center justify-between rounded-xl px-3 py-3.5 transition-colors duration-200 ${
-                isActive
+              className={`mobile-nav-link group flex items-center justify-between rounded-xl px-3 py-3.5 transition-colors duration-200 ${isActive
                   ? 'bg-[#D4AF37]/10 text-[#c09d2f]'
                   : 'text-stone-700 hover:bg-stone-50 hover:text-[#c09d2f]'
-              }`}
+                }`}
             >
               <span className="text-[13px] font-bold uppercase tracking-[0.16em]">{item.label}</span>
               <ChevronRight className={`h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 ${isActive ? 'text-[#D4AF37]' : 'text-stone-300 group-hover:text-[#D4AF37]'}`} />

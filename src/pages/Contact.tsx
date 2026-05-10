@@ -116,6 +116,9 @@ export default function Contact() {
             return;
           }
 
+          // grecaptcha v3 (App Check) mevcut ama v2 render API yok;
+          // Bu, App Check'in reCAPTCHA v3 scriptini zaten yüklediği anlamına gelir.
+          // Kullanıcıya fallback seçenek göster.
           setCaptchaError(true);
           setRecaptchaStatus('error');
           if (import.meta.env.DEV) {
@@ -370,7 +373,17 @@ export default function Contact() {
                   )}
                 </>
 
-                <form ref={formRef} className="space-y-4" onSubmit={handleSubmit}>
+                <form
+                  ref={formRef}
+                  className="space-y-4"
+                  onSubmit={handleSubmit}
+                  onChange={() => {
+                    if (status === 'success' || status === 'error') {
+                      setStatus('idle');
+                      setStatusMessage(null);
+                    }
+                  }}
+                >
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                       <label htmlFor="from_name" className="block text-[10px] uppercase tracking-widest font-bold text-stone-400 mb-2">Adınız Soyadınız</label>

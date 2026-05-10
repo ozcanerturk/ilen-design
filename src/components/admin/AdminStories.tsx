@@ -475,7 +475,7 @@ export default function AdminStories({
                       </div>
                       <div className="flex min-w-0 items-start justify-between gap-3 px-3 pt-3">
                         <div className="min-w-0">
-                          <h4 className="truncate text-sm font-bold text-stone-900">{story.title || 'İsimsiz'}</h4>
+                          <h4 className="truncate text-sm font-bold text-stone-900">{story.title}</h4>
                           <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.1em] text-stone-400">{itemCount} medya</p>
                         </div>
                         <span className="shrink-0 rounded-full bg-stone-100 px-2 py-1 text-[10px] font-bold text-stone-500">#{idx + 1}</span>

@@ -155,7 +155,7 @@ export function FloatingWhatsAppButton() {
 
           setIsOpen((current) => !current);
         }}
-        className={`relative group flex items-center gap-3 text-white p-3.5 rounded-full shadow-2xl hover:scale-105 active:scale-95 transition-all duration-300 ${
+        className={`relative group flex items-center gap-3 text-white p-3.5 rounded-full shadow-lg hover:shadow-xl hover:scale-[1.02] active:scale-95 transition-all duration-300 ${
           defaultWhatsAppHref ? 'bg-[#25D366] hover:bg-[#20b958]' : 'bg-stone-400 cursor-not-allowed'
         }`}
       >
@@ -172,7 +172,7 @@ export function FloatingWhatsAppButton() {
         </svg>
 
         {defaultWhatsAppHref && (
-          <span className="absolute inset-0 rounded-full bg-[#25D366] -z-10 animate-[ping_2s_cubic-bezier(0,0,0.2,1)_infinite] opacity-25"></span>
+          <span className="absolute inset-0 rounded-full bg-[#25D366] -z-10 animate-[ping_3s_cubic-bezier(0,0,0.2,1)_infinite] opacity-10"></span>
         )}
       </button>
     </div>

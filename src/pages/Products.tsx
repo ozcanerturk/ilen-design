@@ -225,7 +225,11 @@ const ProductsPage = React.memo(function ProductsPage() {
   const { addToCart, favorites, toggleFavorite } = useShopInteractions();
   const initialSnapshot = React.useMemo(() => readCachedHomepageSnapshot(), []);
   const initialSnapshotProducts = React.useMemo(() => getSnapshotProducts(initialSnapshot), [initialSnapshot]);
-  const deferredCatalogHydrationDelay = initialSnapshotProducts.length > 0 ? 700 : 0;
+  const deferredCatalogHydrationDelay = React.useMemo(
+    () => initialSnapshotProducts.length > 0 ? 700 : 0,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [] // Only computed once: initial snapshot is read synchronously on mount
+  );
   const initialSnapshotCategories = React.useMemo(
     () => mergeCategoryLists(
       getSnapshotCategories(initialSnapshot, initialSnapshotProducts),
@@ -520,7 +524,7 @@ const ProductsPage = React.memo(function ProductsPage() {
         structuredData={seoStructuredData}
       />
 
-      <main className="mx-auto max-w-7xl px-4 pb-6 pt-4 sm:px-6 lg:px-8 xl:px-0 md:pb-8 md:pt-5">
+      <main className="mx-auto max-w-7xl px-4 pb-6 pt-1 sm:px-6 lg:px-8 xl:px-0 md:pb-8 md:pt-2">
         <div className="mb-5 lg:hidden">
           <div className="products-category-panel relative max-w-full overflow-hidden rounded-2xl border border-stone-200/80 bg-white p-2 shadow-sm shadow-stone-900/[0.04]">
             <div className="pointer-events-none absolute inset-x-0 top-0 h-[4px] bg-gradient-to-r from-[#0a261d] via-[#D4AF37] to-[#0a261d] opacity-95" />

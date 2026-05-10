@@ -108,6 +108,10 @@ export const SimpleHeroMediaFields = React.memo(function SimpleHeroMediaFields({
                   placeholder="Atölyeden Bir Kesit"
                 />
               </div>
+              <div className="grid grid-cols-2 gap-4">
+                <ColorRow label="Video Başlık Rengi" value={bannerFormData.videoTitleColor || '#292524'} name="videoTitleColor" onChange={(name, value) => set({ [name]: value })} />
+                <NumberRow label="Video Başlık Boyutu" value={bannerFormData.videoTitleSize || '16'} name="videoTitleSize" unit="px" onChange={(name, value) => set({ [name]: value })} min={10} max={48} />
+              </div>
             </div>
             <div className="overflow-hidden rounded-xl border border-stone-200 bg-stone-100">
               {extractYoutubeId(bannerFormData.youtubeUrl) ? (
@@ -409,7 +413,7 @@ export const SimpleHeroDesignFields = React.memo(function SimpleHeroDesignFields
         <div className="grid gap-4 md:grid-cols-3">
           <ColorRow label="Başlık Rengi" value={bannerFormData.textColor || '#FFFFFF'} name="textColor" onChange={handleChange} />
           <ColorRow label="Alt Yazı Rengi" value={bannerFormData.subtitleColor || '#CCCCCC'} name="subtitleColor" onChange={handleChange} />
-          <ColorRow label="Sol Panel Rengi" value={bannerFormData.splitProductBgColor || bannerFormData.bgColor || '#FFFFFF'} name={(isSplitShowcaseTemplate || isVideoSplitTemplate) ? 'splitProductBgColor' : 'bgColor'} onChange={handleChange} />
+          <ColorRow label="Metin (Sol Panel) Rengi" value={bannerFormData.splitProductBgColor || bannerFormData.bgColor || '#FFFFFF'} name={(isSplitShowcaseTemplate || isVideoSplitTemplate) ? 'splitProductBgColor' : 'bgColor'} onChange={handleChange} />
           <ColorRow label="Rozet Rengi" value={bannerFormData.badgeColor || '#FFFFFF'} name="badgeColor" onChange={handleChange} />
           <ColorRow label="Rozet Arka Plan" value={bannerFormData.badgeBgColor || '#384044'} name="badgeBgColor" onChange={handleChange} />
           <ColorRow label="Rozet Kenarlık" value={bannerFormData.badgeBorderColor || '#FFFFFF'} name="badgeBorderColor" onChange={handleChange} />
@@ -430,6 +434,8 @@ export const SimpleHeroDesignFields = React.memo(function SimpleHeroDesignFields
           <NumberRow label="Gölge Blur" value={bannerFormData.buttonShadowBlur || '22'} name="buttonShadowBlur" unit="px" onChange={handleChange} min={0} max={80} />
           <SelectRow label="Buton Stili" value={bannerFormData.buttonStyle || 'filled'} name="buttonStyle" onChange={handleChange}
             options={[{ value: 'filled', label: 'Dolu' }, { value: 'outline', label: 'Çerçeveli' }, { value: 'ghost', label: 'Şeffaf' }]} />
+          <SelectRow label="Buton Yazı Kalınlığı" value={bannerFormData.buttonFontWeight || '700'} name="buttonFontWeight" onChange={handleChange}
+            options={[{ value: '300', label: '300 Light' }, { value: '400', label: '400 Normal' }, { value: '500', label: '500 Medium' }, { value: '600', label: '600 Semibold' }, { value: '700', label: '700 Bold' }, { value: '800', label: '800 Extra' }]} />
         </div>
       </div>
 
@@ -438,6 +444,7 @@ export const SimpleHeroDesignFields = React.memo(function SimpleHeroDesignFields
         <div className="grid gap-4 md:grid-cols-2">
           <SelectRow label={isEditingMobileHero ? 'Mobil Yükseklik' : 'Yükseklik'} value={isEditingMobileHero ? (bannerFormData.mobileHeight || '520') : (bannerFormData.bannerHeight || (isLuxuryCardTemplate ? '620' : '600'))} name={isEditingMobileHero ? 'mobileHeight' : 'bannerHeight'} onChange={handleChange}
             options={[
+              { value: '380', label: '380px' },
               { value: '420', label: '420px' },
               { value: '480', label: '480px' },
               { value: '520', label: '520px' },
@@ -482,7 +489,7 @@ export const SimpleHeroDesignFields = React.memo(function SimpleHeroDesignFields
               <NumberRow label="Video Çerçeve Kalınlığı" value={bannerFormData.videoFrameBorderWidth || '10'} name="videoFrameBorderWidth" unit="px" onChange={handleChange} min={0} max={28} />
               <NumberRow label="Video Köşe Yuvarlama" value={bannerFormData.videoFrameBorderRadius || '28'} name="videoFrameBorderRadius" unit="px" onChange={handleChange} min={0} max={48} />
               <ColorRow label="Video Çerçeve Rengi" value={bannerFormData.videoFrameBorderColor || '#FFFFFF'} name="videoFrameBorderColor" onChange={handleChange} />
-              <ColorRow label="Video Alan Arka Planı" value={bannerFormData.videoFrameBgColor || '#FFFFFF'} name="videoFrameBgColor" onChange={handleChange} />
+              <ColorRow label="Medya (Sağ Panel) Arka Planı" value={bannerFormData.videoFrameBgColor || '#FFFFFF'} name="videoFrameBgColor" onChange={handleChange} />
             </>
           )}
         </div>
@@ -534,6 +541,7 @@ export const SimpleHeroPreviewPanel = React.memo(function SimpleHeroPreviewPanel
             idx={0}
             isSliderActive
             sliderAnimationKey={`admin-preview-${editingBannerId || 'new'}`}
+            forceMobileLayout={isEditingMobileHero}
           />
         </LazyMotion>
       </div>

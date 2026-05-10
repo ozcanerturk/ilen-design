@@ -193,6 +193,7 @@ export default function AdminProductBadges({
   const [customBadges, setCustomBadges] = useState<ProductCustomBadge[]>([]);
   const [editingBadgeId, setEditingBadgeId] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [message, setMessage] = useState('');
 
   const loadBadgeSettings = async () => {
@@ -214,6 +215,8 @@ export default function AdminProductBadges({
     loadBadgeSettings().catch((err: unknown) => {
       console.error(err);
       setMessage(`Rozetler yüklenemedi: ${getErrorMessage(err)}`);
+    }).finally(() => {
+      setIsLoading(false);
     });
   }, []);
 
@@ -551,6 +554,12 @@ export default function AdminProductBadges({
 
       {openSections.productBadges && (
         <div className="space-y-4 border-t border-stone-100 p-5">
+          {isLoading ? (
+            <div className="flex h-64 items-center justify-center text-sm font-semibold text-stone-500">
+              Rozet verileri yükleniyor...
+            </div>
+          ) : (
+            <>
           {message && (
             <div className={`rounded-xl border px-4 py-3 text-sm font-medium ${
               message.startsWith('Kaydedilemedi') || message.startsWith('Rozetler yüklenemedi')
@@ -788,6 +797,8 @@ export default function AdminProductBadges({
               </div>
             </div>
           </div>
+          </>
+          )}
         </div>
       )}
     </div>

@@ -126,6 +126,13 @@ function AdminHeroBannerListPanelComponent({
               />
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
                 <ToggleRow
+                  label="Otomatik geçişi aktif et"
+                  checked={heroSliderSettings.autoplayEnabled ?? true}
+                  name="autoplayEnabled"
+                  onChange={(name, value) => onHeroSliderSettingChange(name as keyof HomepageHeroSliderSettings, value)}
+                  desc="Slider'ın belirli saniyelerde otomatik olarak ilerlemesini sağlar."
+                />
+                <ToggleRow
                   label="Yön oklarını göster"
                   checked={heroSliderSettings.showArrows}
                   name="showArrows"

@@ -36,6 +36,7 @@ interface SliderAnimationProps {
   showSliderArrows?: boolean;
   showSliderDots?: boolean;
   shouldAnimateMedia?: boolean;
+  forceMobileLayout?: boolean;
 }
 
 const clampNumber = (value: unknown, min: number, max: number, fallback: number) => {
@@ -211,7 +212,7 @@ const BannerImageSlider = React.memo(({ banner, idx, isSliderActive, sliderAnima
   );
 });
 
-const SplitShowcaseBanner = React.memo(({ banner, idx, isSliderActive, sliderAnimationKey }: { banner: HeroBanner; idx: number } & SliderAnimationProps) => {
+const SplitShowcaseBanner = React.memo(({ banner, idx, isSliderActive, sliderAnimationKey, forceMobileLayout }: { banner: HeroBanner; idx: number } & SliderAnimationProps) => {
   const isPriority = idx === 0;
   const mediaWidth = clampNumber(banner.splitMediaWidth, 45, 60, 50);
   const contentWidth = 100 - mediaWidth;
@@ -262,6 +263,7 @@ const SplitShowcaseBanner = React.memo(({ banner, idx, isSliderActive, sliderAni
     fontSize: `${banner.buttonFontSize || 14}px`,
     fontWeight: banner.buttonFontWeight || '700',
     fontFamily: banner.buttonFontFamily || 'sans-serif',
+    letterSpacing: '0.05em',
     display: 'inline-flex',
     alignItems: 'center',
     gap: '6px',
@@ -314,7 +316,7 @@ const SplitShowcaseBanner = React.memo(({ banner, idx, isSliderActive, sliderAni
 
   return (
     <div
-      className={`flex h-full min-h-0 ${stackOnMobile ? 'flex-col md:flex-row' : 'flex-row'}`}
+      className={`flex h-full min-h-0 ${stackOnMobile ? (forceMobileLayout ? 'flex-col' : 'flex-col md:flex-row') : 'flex-row'}`}
       style={rootStyle}
     >
       <div
@@ -380,18 +382,18 @@ const SplitShowcaseBanner = React.memo(({ banner, idx, isSliderActive, sliderAni
           )}
           {(banner.buttonText || banner.link) && (
             <m.div variants={sliderContentItemVariants} style={{ alignSelf: buttonBlockAlign }}>
-              <div style={buttonStyle}>
+              <Link to={banner.link || "/urunler"} style={{...buttonStyle, pointerEvents: 'auto'}} className="hover:scale-105 transition-transform duration-300">
                 {banner.buttonIconLeft && <span>{banner.buttonIconLeft}</span>}
                 {banner.buttonText || 'Hemen İncele'}
                 {banner.buttonIconRight ? <span>{banner.buttonIconRight}</span> : null}
-              </div>
+              </Link>
             </m.div>
           )}
         </m.div>
       </div>
 
       <div
-        className="relative min-w-0 h-[46%] md:h-full"
+        className={`relative min-w-0 ${forceMobileLayout ? 'h-[46%]' : 'h-[46%] md:h-full'}`}
         style={{
           flexBasis: `${mediaWidth}%`,
           order: mediaFirst ? 1 : 2,
@@ -417,7 +419,7 @@ const SplitShowcaseBanner = React.memo(({ banner, idx, isSliderActive, sliderAni
   );
 });
 
-const VideoSplitBanner = React.memo(({ banner, isSliderActive, sliderAnimationKey }: { banner: HeroBanner } & SliderAnimationProps) => {
+const VideoSplitBanner = React.memo(({ banner, isSliderActive, sliderAnimationKey, forceMobileLayout }: { banner: HeroBanner } & SliderAnimationProps) => {
   const mediaWidth = clampNumber(banner.splitMediaWidth, 45, 60, 50);
   const contentWidth = 100 - mediaWidth;
   const videoFirst = banner.splitMediaSide === 'left';
@@ -464,6 +466,7 @@ const VideoSplitBanner = React.memo(({ banner, isSliderActive, sliderAnimationKe
     fontSize: `${banner.buttonFontSize || 14}px`,
     fontWeight: banner.buttonFontWeight || '700',
     fontFamily: banner.buttonFontFamily || 'sans-serif',
+    letterSpacing: '0.05em',
     display: 'inline-flex',
     alignItems: 'center',
     gap: '6px',
@@ -489,14 +492,14 @@ const VideoSplitBanner = React.memo(({ banner, isSliderActive, sliderAnimationKe
 
   return (
     <div
-      className={`flex h-full min-h-0 ${stackOnMobile ? 'flex-col md:flex-row' : 'flex-row'}`}
+      className={`flex h-full min-h-0 ${stackOnMobile ? (forceMobileLayout ? 'flex-col' : 'flex-col md:flex-row') : 'flex-row'}`}
       style={{
         backgroundColor: banner.bgTransparent ? 'transparent' : (banner.bgColor || '#FFFFFF'),
         gap: `${gap}px`,
       }}
     >
       <div
-        className="relative flex min-w-0 flex-col overflow-hidden"
+        className={`relative flex min-w-0 flex-col overflow-y-auto overflow-x-hidden ${stackOnMobile ? (forceMobileLayout ? '!basis-auto flex-1' : 'max-md:!basis-auto max-md:flex-1') : ''}`}
         style={{
           flexBasis: `${contentWidth}%`,
           order: videoFirst ? 2 : 1,
@@ -555,18 +558,18 @@ const VideoSplitBanner = React.memo(({ banner, isSliderActive, sliderAnimationKe
           )}
           {(banner.buttonText || banner.link) && (
             <m.div variants={sliderContentItemVariants} style={{ alignSelf: buttonBlockAlign }}>
-              <div style={buttonStyle}>
+              <Link to={banner.link || "/urunler"} style={{...buttonStyle, pointerEvents: 'auto'}} className="hover:scale-105 transition-transform duration-300">
                 {banner.buttonIconLeft && <span>{banner.buttonIconLeft}</span>}
                 {banner.buttonText || 'Hemen İncele'}
                 {banner.buttonIconRight ? <span>{banner.buttonIconRight}</span> : null}
-              </div>
+              </Link>
             </m.div>
           )}
         </m.div>
       </div>
 
       <div
-        className="flex min-w-0 flex-col justify-center p-5 md:p-8"
+        className={`flex min-w-0 flex-col justify-center p-4 sm:p-5 md:p-8 shrink-0 ${stackOnMobile ? (forceMobileLayout ? '!basis-auto' : 'max-md:!basis-auto') : ''}`}
         style={{
           flexBasis: `${mediaWidth}%`,
           order: videoFirst ? 1 : 2,
@@ -574,7 +577,13 @@ const VideoSplitBanner = React.memo(({ banner, isSliderActive, sliderAnimationKe
         }}
       >
         {banner.videoTitle && (
-          <div className="mb-4 text-center text-sm font-bold uppercase tracking-[0.18em] text-stone-800 md:text-base">
+          <div
+            className="mb-4 text-center font-bold uppercase tracking-[0.18em]"
+            style={{
+              color: banner.videoTitleColor || '#292524',
+              fontSize: banner.videoTitleSize ? `${banner.videoTitleSize}px` : '16px'
+            }}
+          >
             {banner.videoTitle}
           </div>
         )}
@@ -832,11 +841,11 @@ const LuxuryCardBanner = React.memo(({ banner, idx, isSliderActive, sliderAnimat
 
         {(banner.buttonText || banner.link) && (
           <m.div variants={sliderContentItemVariants} style={{ alignSelf: buttonBlockAlign }}>
-            <span style={buttonStyle}>
+            <Link to={banner.link || "/urunler"} style={{...buttonStyle, pointerEvents: 'auto'}} className="hover:scale-105 transition-transform duration-300">
               {banner.buttonIconLeft && <span>{banner.buttonIconLeft}</span>}
               {banner.buttonText || 'KEŞFET'}
               {banner.buttonIconRight ? <span>{banner.buttonIconRight}</span> : null}
-            </span>
+            </Link>
           </m.div>
         )}
       </m.div>
@@ -855,7 +864,7 @@ const LuxuryCardBanner = React.memo(({ banner, idx, isSliderActive, sliderAnimat
   );
 });
 
-const ProductSpotlightBanner = React.memo(({ banner, idx, isSliderActive, sliderAnimationKey }: { banner: HeroBanner; idx: number } & SliderAnimationProps) => {
+const ProductSpotlightBanner = React.memo(({ banner, idx, isSliderActive, sliderAnimationKey, forceMobileLayout }: { banner: HeroBanner; idx: number } & SliderAnimationProps) => {
   const isPriority = idx === 0;
   const imageScale = clampNumber(banner.spotlightImageScale, 50, 110, 86) / 100;
   const imageWidth = clampNumber(banner.spotlightImageWidth, 44, 74, 62);
@@ -915,6 +924,7 @@ const ProductSpotlightBanner = React.memo(({ banner, idx, isSliderActive, slider
     fontSize: `${banner.buttonFontSize || 13}px`,
     fontWeight: banner.buttonFontWeight || '800',
     fontFamily: banner.buttonFontFamily || 'sans-serif',
+    letterSpacing: '0.05em',
     display: 'inline-flex',
     alignItems: 'center',
     gap: '6px',
@@ -976,11 +986,11 @@ const ProductSpotlightBanner = React.memo(({ banner, idx, isSliderActive, slider
           )}
           {(banner.buttonText || banner.link) && (
             <m.div variants={sliderContentItemVariants} className="mt-5">
-              <div style={buttonStyle}>
+              <Link to={banner.link || "/urunler"} style={{...buttonStyle, pointerEvents: 'auto'}} className="hover:scale-105 transition-transform duration-300">
                 {banner.buttonIconLeft && <span>{banner.buttonIconLeft}</span>}
                 {banner.buttonText || 'Hemen İncele'}
                 {banner.buttonIconRight ? <span>{banner.buttonIconRight}</span> : null}
-              </div>
+              </Link>
             </m.div>
           )}
         </m.div>
@@ -1030,6 +1040,7 @@ export const HeroBannerItem = React.memo(({
   showSliderArrows,
   showSliderDots,
   shouldAnimateMedia,
+  forceMobileLayout,
 }: {
   banner: HeroBanner;
   isFirst: boolean;
@@ -1275,6 +1286,7 @@ export const HeroBannerItem = React.memo(({
     fontSize: `${banner.buttonFontSize || 14}px`,
     fontWeight: banner.buttonFontWeight || '700',
     fontFamily: banner.buttonFontFamily || 'sans-serif',
+    letterSpacing: '0.05em',
     cursor: 'pointer',
     display: 'inline-flex',
     alignItems: 'center',
@@ -1302,7 +1314,7 @@ export const HeroBannerItem = React.memo(({
     : `${isLeadBanner ? 'h-[400px]' : 'h-[350px]'} md:h-[420px] lg:h-[560px]`;
   const bannerRadius = Math.max(0, Math.min(56, Number(banner.borderRadius ?? (isLuxuryCardTemplate ? 32 : 16)) || (isLuxuryCardTemplate ? 32 : 16)));
   const luxuryHeight = banner.bannerHeight && banner.bannerHeight !== 'auto'
-    ? Math.max(420, Math.min(820, Number(banner.bannerHeight) || 620))
+    ? Math.max(380, Math.min(820, Number(banner.bannerHeight) || 620))
     : null;
   const mobileHeight = banner.mobileHeight && banner.mobileHeight !== 'auto'
     ? Math.max(380, Math.min(720, Number(banner.mobileHeight) || 520))
@@ -1322,8 +1334,7 @@ export const HeroBannerItem = React.memo(({
           height: resolvedAdminHeight ? `${resolvedAdminHeight}px` : undefined,
         }}
       >
-        <Link 
-          to={banner.link || "/urunler"} 
+        <div 
           className={`relative overflow-hidden group block shadow-lg w-full h-full`}
           style={{ ...linkStyle, borderRadius: 'inherit' }}
         >
@@ -1332,9 +1343,9 @@ export const HeroBannerItem = React.memo(({
           ) : banner.designTemplate === 'product-spotlight' ? (
             <ProductSpotlightBanner banner={banner} idx={idx} isSliderActive={isSliderActive} sliderAnimationKey={sliderAnimationKey} />
           ) : banner.designTemplate === 'split-showcase' ? (
-            <SplitShowcaseBanner banner={banner} idx={idx} isSliderActive={isSliderActive} sliderAnimationKey={sliderAnimationKey} />
+            <SplitShowcaseBanner banner={banner} idx={idx} isSliderActive={isSliderActive} sliderAnimationKey={sliderAnimationKey} forceMobileLayout={forceMobileLayout} />
           ) : banner.designTemplate === 'video-split' ? (
-            <VideoSplitBanner banner={banner} isSliderActive={isSliderActive} sliderAnimationKey={sliderAnimationKey} />
+            <VideoSplitBanner banner={banner} isSliderActive={isSliderActive} sliderAnimationKey={sliderAnimationKey} forceMobileLayout={forceMobileLayout} />
           ) : (
             <>
           {(banner.type === 'video' || (banner.type !== 'text' && extractYoutubeId(banner.youtubeUrl))) ? (
@@ -1407,21 +1418,23 @@ export const HeroBannerItem = React.memo(({
                 variants={sliderContentItemVariants}
                 style={elementStyles.button}
               >
-                <div
+                <Link
+                  to={banner.link || "/urunler"}
                   style={primaryButtonStyle}
-                  className="hover:opacity-90 shadow-xl"
+                  className="hover:scale-105 transition-all duration-300 shadow-xl pointer-events-auto"
                 >
                   {banner.buttonIconLeft && <span>{banner.buttonIconLeft}</span>}
                   {banner.buttonText || 'Hemen İncele'}
                   {banner.buttonIconRight ? <span>{banner.buttonIconRight}</span> : null}
-                </div>
+                </Link>
                 {banner.showSecondButton && banner.secondButtonText && (
-                  <div
+                  <Link
+                    to={banner.link || "/urunler"}
                     style={secondaryButtonStyle}
-                    className="hover:opacity-90 shadow-xl"
+                    className="hover:scale-105 transition-all duration-300 shadow-xl pointer-events-auto"
                   >
                     {banner.secondButtonText}
-                  </div>
+                  </Link>
                 )}
               </m.div>
             )}
@@ -1429,7 +1442,7 @@ export const HeroBannerItem = React.memo(({
         )}
           </>
           )}
-        </Link>
+        </div>
     </div>
   );
 });

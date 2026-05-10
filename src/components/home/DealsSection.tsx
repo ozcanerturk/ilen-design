@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 import { Percent, ArrowRight } from 'lucide-react';
 import ProductCarousel from '../ProductCarousel';
@@ -24,9 +24,9 @@ const DealsSection: React.FC<DealsSectionProps> = ({ products, isLoading = false
   if (!isLoading && deals.length === 0) return null;
 
   return (
-    <section className="min-h-[438px] overflow-hidden bg-stone-100 py-6 transition-colors duration-300 sm:min-h-[534px] md:min-h-[638px] md:py-8">
+    <section className="min-h-[438px] overflow-hidden bg-white border-b-[0.5px] border-stone-200/60 py-5 transition-colors duration-300 sm:min-h-[534px] md:min-h-[638px] md:py-6">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-0">
-        <div className="mb-5 flex flex-col items-center justify-between gap-3 text-center md:mb-7 md:flex-row md:items-end md:text-left">
+        <div className="mb-3 flex flex-col items-center justify-between gap-3 text-center md:mb-4 md:flex-row md:items-end md:text-left">
           <div className="flex flex-col items-center md:items-start">
             <div className="home-section-eyebrow mb-3 inline-flex h-8 items-center gap-2 rounded-full border border-[#D4AF37]/35 bg-white px-2.5 pr-3 text-[10px] uppercase text-[#0A261D] shadow-sm shadow-stone-900/[0.04]">
               <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#D4AF37] text-[#0A261D]" aria-hidden="true">

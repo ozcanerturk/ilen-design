@@ -250,7 +250,7 @@ export default function About() {
                   <ul className="list-disc space-y-2 pl-5 text-stone-600">
                     <li>2 kat boya uygulanır.</li>
                     <li>1 kat koruyucu vernik uygulanır.</li>
-                    <li>Membran destekli yapı kullanılır.</li>
+                    <li>Membran destekli yapı kullanılmaz.</li>
                     <li>Suya ve hava koşullarına dayanıklıdır.</li>
                   </ul>
                 </div>

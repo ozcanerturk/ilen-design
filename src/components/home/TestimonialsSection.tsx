@@ -27,7 +27,7 @@ const TestimonialsSection: React.FC = () => {
   if (testimonials.length === 0) return null;
 
   return (
-    <section className="py-6 md:py-8 bg-[#ffffff] overflow-hidden transition-colors duration-300">
+    <section className="py-5 md:py-6 bg-stone-100 border-b-[0.5px] border-stone-200/60 overflow-hidden transition-colors duration-300">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-0">
         <div className="text-center mb-5 md:mb-7">
           <span
@@ -43,7 +43,7 @@ const TestimonialsSection: React.FC = () => {
           <div className="h-px w-24 bg-[#D4AF37] mx-auto"></div>
         </div>
 
-        <div className="flex flex-wrap justify-center gap-4 md:gap-8">
+        <div className="flex flex-wrap items-start justify-center gap-4 md:gap-8">
           {testimonials.slice(0, visibleLimit).map((item) => (
             <div
               key={item.id}

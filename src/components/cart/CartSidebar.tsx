@@ -86,6 +86,7 @@ export function CartSidebar({
                       </h4>
                       <button
                         onClick={() => onRemove(item.id)}
+                        aria-label={`${item.name} ürününü sepetten çıkar`}
                         className="cart-sidebar-remove text-stone-400 hover:text-red-500 transition-colors p-1"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -96,15 +97,17 @@ export function CartSidebar({
                       <div className="cart-sidebar-quantity flex items-center border border-stone-200 rounded-lg p-0.5 bg-stone-50">
                         <button
                           onClick={() => onUpdateQuantity(item.id, -1)}
+                          aria-label={`${item.name} adetini azalt`}
                           className="cart-sidebar-quantity-button w-6 h-6 flex items-center justify-center text-stone-500 hover:text-stone-900 bg-white shadow-sm rounded-md transition-colors"
                         >
                           <Minus className="w-3 h-3" />
                         </button>
-                        <span className="w-8 text-center text-xs font-semibold text-stone-800">
+                        <span className="w-8 text-center text-xs font-semibold text-stone-800" aria-live="polite" aria-label={`${item.name} adedi: ${item.quantity}`}>
                           {item.quantity}
                         </span>
                         <button
                           onClick={() => onUpdateQuantity(item.id, 1)}
+                          aria-label={`${item.name} adetini artır`}
                           className="cart-sidebar-quantity-button w-6 h-6 flex items-center justify-center text-stone-500 hover:text-stone-900 bg-white shadow-sm rounded-md transition-colors"
                         >
                           <Plus className="w-3 h-3" />

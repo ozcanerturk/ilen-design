@@ -167,7 +167,7 @@ function AdminProductListPanelComponent({
                           </div>
                           <div className="min-w-0">
                             <p className="font-semibold text-stone-900 text-sm truncate max-w-[160px]">{product.name}</p>
-                            <p className="text-[10px] text-stone-400 font-mono truncate">{product.id}</p>
+                            {/* ID removed per user request */}
                           </div>
                         </div>
                       </td>

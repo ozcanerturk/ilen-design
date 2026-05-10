@@ -42,7 +42,7 @@ export function DealButton({ to, label, mobileLabel, icon, className = '' }: Dea
             {icon ? icon : <Tag className="h-3 w-3 md:h-3.5 md:w-3.5" strokeWidth={2.2} />}
           </motion.span>
 
-          <span className="bg-gradient-to-r from-[#D4AF37] via-[#e2c14c] to-[#D4AF37] bg-clip-text text-[9.5px] font-bold uppercase tracking-[0.14em] text-transparent md:text-[11px] md:tracking-[0.2em]">
+          <span className="bg-gradient-to-r from-[#D4AF37] via-[#e2c14c] to-[#D4AF37] bg-clip-text text-[11px] font-bold uppercase tracking-[0.14em] text-transparent md:text-[12.5px] md:tracking-[0.2em]">
             {mobileLabel ? (
               <>
                 <span className="sm:hidden">{mobileLabel}</span>

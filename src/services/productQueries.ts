@@ -231,13 +231,13 @@ export const fetchSimilarProducts = async (
   currentProduct: Product,
   pageSize = 6
 ): Promise<Product[]> => {
+  // Kategorisi olmayan ürünler için benzer ürün çekme — tüm ürünler getirilebilir
+  if (!currentProduct.category) return [];
+
   const constraints: QueryConstraint[] = [
     where('isActive', '==', true),
+    where('category', '==', currentProduct.category),
   ];
-
-  if (currentProduct.category) {
-    constraints.push(where('category', '==', currentProduct.category));
-  }
 
   constraints.push(orderBy('order', 'asc'), orderBy('__name__', 'asc'), limit(pageSize + 1));
 

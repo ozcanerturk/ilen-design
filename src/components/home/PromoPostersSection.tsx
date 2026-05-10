@@ -283,16 +283,18 @@ const PromoPostersSection: React.FC<PromoPostersSectionProps> = ({ hasStories = 
   }
 
   return (
-    <section
-      className="mx-auto w-full max-w-7xl px-4 pb-2 sm:px-6 lg:px-8 xl:px-0"
-      style={sectionStyle}
-    >
-      <div className="flex flex-wrap gap-3">
-        {activePosters.map((poster, index) => (
-          <div key={poster.id} className={`w-full ${posterWidthClass(poster.width)}`}>
-            <PromoPosterCard poster={poster} priority={index === 0} />
-          </div>
-        ))}
+    <section className="bg-stone-100 pt-2 transition-colors duration-300">
+      <div
+        className="mx-auto w-full max-w-7xl px-4 pb-2 sm:px-6 lg:px-8 xl:px-0"
+        style={sectionStyle}
+      >
+        <div className="flex flex-wrap gap-3">
+          {activePosters.map((poster, index) => (
+            <div key={poster.id} className={`w-full ${posterWidthClass(poster.width)}`}>
+              <PromoPosterCard poster={poster} priority={index === 0} />
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );

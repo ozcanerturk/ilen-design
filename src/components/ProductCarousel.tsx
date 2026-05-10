@@ -78,10 +78,37 @@ const ProductCarousel = React.memo(function ProductCarousel({
     const el = scrollRef.current;
     if (!el) return;
     updateArrows();
-    el.addEventListener('scroll', updateArrows, { passive: true });
-    const ro = new ResizeObserver(updateArrows);
+    
+    let scrollTicking = false;
+    const handleScroll = () => {
+      if (!scrollTicking) {
+        window.requestAnimationFrame(() => {
+          updateArrows();
+          scrollTicking = false;
+        });
+        scrollTicking = true;
+      }
+    };
+    
+    el.addEventListener('scroll', handleScroll, { passive: true });
+    
+    let resizeTicking = false;
+    const handleResize = () => {
+      if (!resizeTicking) {
+        window.requestAnimationFrame(() => {
+          updateArrows();
+          resizeTicking = false;
+        });
+        resizeTicking = true;
+      }
+    };
+    const ro = new ResizeObserver(handleResize);
     ro.observe(el);
-    return () => { el.removeEventListener('scroll', updateArrows); ro.disconnect(); };
+    
+    return () => { 
+      el.removeEventListener('scroll', handleScroll); 
+      ro.disconnect(); 
+    };
   }, [updateArrows, products.length]);
 
   const cancelScrollAnimation = useCallback(() => {

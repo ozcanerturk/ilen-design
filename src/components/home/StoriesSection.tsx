@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import {
   fetchFirestoreHomepageSnapshot,
@@ -349,12 +349,12 @@ const StoriesSection: React.FC<StoriesSectionProps> = ({ onStoriesLoaded, reserv
       <>
         {renderStoryModal()}
         <div
-          className="bg-white border-b border-stone-100"
+          className="bg-white border-b border-stone-200"
           style={{ paddingTop: reserveHeaderSpace ? 'calc(var(--app-header-height, 112px) + 1px)' : undefined }}
           aria-hidden="true"
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-0">
-            <div className="flex min-h-[110px] items-center gap-6 px-1 py-3">
+            <div className="flex min-h-[110px] items-start gap-6 px-1 py-3">
               {Array.from({ length: 5 }).map((_, index) => (
                 <div key={index} className="flex w-16 flex-shrink-0 flex-col items-center gap-1.5">
                   <div className="h-[78px] w-[78px] rounded-full bg-stone-100" />
@@ -376,11 +376,11 @@ const StoriesSection: React.FC<StoriesSectionProps> = ({ onStoriesLoaded, reserv
     <>
       {renderStoryModal()}
       <div
-        className="bg-white border-b border-stone-100 transition-colors duration-300"
-          style={{ paddingTop: reserveHeaderSpace ? 'calc(var(--app-header-height, 112px) + 1px)' : undefined }}
+        className="bg-white border-b border-stone-200 transition-colors duration-300"
+        style={{ paddingTop: reserveHeaderSpace ? 'calc(var(--app-header-height, 112px) + 1px)' : undefined }}
       >
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-0">
-          <div className="flex min-h-[110px] items-center gap-6 overflow-x-auto px-1 py-3 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-0">
+          <div className="flex min-h-[110px] items-start gap-6 overflow-x-auto px-1 py-3 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {stories.map((story, idx) => (
               <button
                 key={story.id}
@@ -416,7 +416,7 @@ const StoriesSection: React.FC<StoriesSectionProps> = ({ onStoriesLoaded, reserv
                   className={`w-full truncate text-center text-[10px] font-semibold leading-none text-stone-500 transition-colors group-hover:text-[#c09d2f] ${storySettings.showTitles === false ? 'invisible' : ''}`}
                   aria-hidden={storySettings.showTitles === false ? 'true' : undefined}
                 >
-                  {story.title || 'İsimsiz'}
+                  {story.title}
                 </span>
               </button>
             ))}

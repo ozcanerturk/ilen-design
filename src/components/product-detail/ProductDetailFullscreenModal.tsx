@@ -1,3 +1,4 @@
+import React from 'react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import LiteYouTube from '../LiteYouTube';
 import { getResponsiveImageProps } from '../../utils/imageVariants';
@@ -24,7 +25,25 @@ export default function ProductDetailFullscreenModal({
   onPrevious,
   onSelect,
 }: ProductDetailFullscreenModalProps) {
-  const modalRef = useModalAccessibility<HTMLDivElement>({ enabled: allMedia.length > 0, onClose });
+  const handleKeyDown = React.useCallback(
+    (event: KeyboardEvent) => {
+      if (allMedia.length <= 1) return;
+      if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        onNext();
+      } else if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        onPrevious();
+      }
+    },
+    [allMedia.length, onNext, onPrevious]
+  );
+
+  const modalRef = useModalAccessibility<HTMLDivElement>({
+    enabled: allMedia.length > 0,
+    onClose,
+    onKeyDown: handleKeyDown,
+  });
 
   if (allMedia.length === 0) return null;
 
@@ -106,11 +125,13 @@ export default function ProductDetailFullscreenModal({
               <button
                 key={`${media.type}-${media.url}-${index}`}
                 onClick={() => onSelect(index)}
+                aria-label={`Görsel ${index + 1}'e git`}
+                aria-current={currentImageIndex === index ? 'true' : undefined}
                 className={`relative w-16 h-16 md:w-20 md:h-20 rounded-xl overflow-hidden flex-shrink-0 border-2 transition-all duration-300 ${currentImageIndex === index ? 'border-white scale-110 shadow-[0_0_20px_rgba(255,255,255,0.3)]' : 'border-white/10 hover:scale-105 hover:border-white/30'}`}
               >
                 {media.type === 'youtube' ? (
                   <div className="w-full h-full bg-stone-900 flex items-center justify-center relative">
-                    <img src={`https://img.youtube.com/vi/${extractYoutubeId(media.url)}/default.jpg`} className="w-full h-full object-cover opacity-60" alt="" />
+                    <img src={`https://img.youtube.com/vi/${extractYoutubeId(media.url)}/default.jpg`} className="w-full h-full object-cover opacity-60" alt="YouTube video" />
                     <div className="absolute inset-0 flex items-center justify-center bg-black/20">
                       <div className="w-8 h-8 bg-red-600 rounded-full flex items-center justify-center shadow-lg backdrop-blur-sm">
                         <div className="w-0 h-0 border-t-[4px] border-t-transparent border-l-[6px] border-l-white border-b-[4px] border-b-transparent ml-0.5"></div>

@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { db } from '../../services/firebaseDb';
 import { collection, getDoc, getDocs, deleteDoc, doc, setDoc, serverTimestamp, writeBatch } from 'firebase/firestore/lite';
 import { Plus, Image as ImageIcon, X, CheckCircle, ChevronDown, ChevronUp, Eye } from 'lucide-react';
@@ -66,6 +66,8 @@ interface HeroBannerMediaFields {
   galleryShowDots?: boolean;
   youtubeUrl?: string;
   videoTitle?: string;
+  videoTitleColor?: string;
+  videoTitleSize?: string;
   videoFrameBorderColor?: string;
   videoFrameBorderWidth?: string;
   videoFrameBorderRadius?: string;
@@ -248,6 +250,8 @@ const defaultFormData = {
   galleryShowArrows: true, galleryShowDots: true,
   youtubeUrl: '', textAlign: 'center' as 'left' | 'center' | 'right',
   videoTitle: '',
+  videoTitleColor: '#292524',
+  videoTitleSize: '16',
   videoFrameBorderColor: '#FFFFFF',
   videoFrameBorderWidth: '10',
   videoFrameBorderRadius: '28',
@@ -545,6 +549,8 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
       splitContentPadding: mobileMode ? '28' : '64',
       splitStackOnMobile: true,
       videoTitle: bannerFormData.videoTitle || 'Atölyeden Bir Kesit',
+      videoTitleColor: bannerFormData.videoTitleColor || '#292524',
+      videoTitleSize: bannerFormData.videoTitleSize || '16',
       videoFrameBorderColor: bannerFormData.videoFrameBorderColor || '#FFFFFF',
       videoFrameBorderWidth: bannerFormData.videoFrameBorderWidth || '10',
       videoFrameBorderRadius: bannerFormData.videoFrameBorderRadius || '28',

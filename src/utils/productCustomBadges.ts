@@ -71,7 +71,7 @@ export const DEFAULT_PRODUCT_SYSTEM_BADGE_SETTINGS: Record<ProductSystemBadgeKey
     fontSize: '13',
     fontWeight: '600',
     borderWidth: '1',
-    borderRadius: '10',
+    borderRadius: '6',
     paddingX: '8',
     paddingY: '3',
     uppercase: false,
@@ -259,7 +259,7 @@ const getBadgeStyle = (
     letterSpacing: 0,
     lineHeight: 1,
     padding: `${paddingY}px ${paddingX}px`,
-    textTransform: design.uppercase === false ? 'none' : 'uppercase',
+    textTransform: 'none',
     boxShadow: options.floating ? '0 10px 24px rgba(0,0,0,0.16)' : undefined,
   } as CSSProperties;
 };
@@ -298,8 +298,11 @@ export const getProductSystemBadgeStyle = (
     options
   );
 
-export const getCustomProductBadgeText = (badge: ProductCustomBadge, compact = false) =>
-  compact && badge.shortLabel ? badge.shortLabel : badge.label || '';
+export const getCustomProductBadgeText = (badge: ProductCustomBadge, compact = false) => {
+  let text = compact && badge.shortLabel ? badge.shortLabel : badge.label || '';
+  if (badge.uppercase !== false) text = text.replace(/i/g, 'İ').replace(/ı/g, 'I').toUpperCase();
+  return text;
+};
 
 export const getProductSystemBadgeText = (
   settings: ProductSystemBadgeSettings,
@@ -307,6 +310,7 @@ export const getProductSystemBadgeText = (
   fallbackShortLabel: string | undefined,
   compact = false
 ) => {
-  if (compact) return settings.shortLabel || fallbackShortLabel || settings.label || fallbackLabel;
-  return settings.label || fallbackLabel;
+  let text = compact ? (settings.shortLabel || fallbackShortLabel || settings.label || fallbackLabel) : (settings.label || fallbackLabel);
+  if (settings.uppercase !== false) text = text.replace(/i/g, 'İ').replace(/ı/g, 'I').toUpperCase();
+  return text;
 };

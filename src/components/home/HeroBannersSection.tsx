@@ -172,14 +172,14 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = fa
   }, [heroLayout, visibleHeroBanners.length, isMobileViewport]);
 
   useEffect(() => {
-    if (!shouldUseSlider || !shouldAnimateHero) return;
+    if (!shouldUseSlider || !shouldAnimateHero || heroSliderSettings.autoplayEnabled === false) return;
     const timer = window.setInterval(() => {
       if (document.visibilityState !== 'visible') return;
       setCurrentHeroIndex((idx) => (idx + 1) % visibleHeroBanners.length);
     }, heroSliderSettings.autoplayMs);
 
     return () => window.clearInterval(timer);
-  }, [heroSliderSettings.autoplayMs, shouldAnimateHero, shouldUseSlider, visibleHeroBanners.length]);
+  }, [heroSliderSettings.autoplayEnabled, heroSliderSettings.autoplayMs, shouldAnimateHero, shouldUseSlider, visibleHeroBanners.length]);
 
   // Snapshot hero banner durumunu net biliyorsa ve hic banner yoksa: hic render etme.
   // Bilmiyorsa: skeleton + min-height ile yer ayir (Firestore yaniti gelene kadar
@@ -212,11 +212,12 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = fa
   }
 
   return (
-    <header
-      ref={heroSectionRef}
-      className="pb-4 px-4 sm:px-6 lg:px-8 xl:px-0 max-w-7xl mx-auto w-full overflow-hidden"
-      style={headerStyle}
-    >
+    <section className="bg-stone-100 border-b-[0.5px] border-stone-200/60 pb-2 transition-colors duration-300">
+      <header
+        ref={heroSectionRef}
+        className="px-4 sm:px-6 lg:px-8 xl:px-0 max-w-7xl mx-auto w-full overflow-hidden"
+        style={headerStyle}
+      >
       <LazyMotion features={domAnimation}>
       <div className="flex flex-wrap gap-3">
         {showSkeleton ? (
@@ -297,6 +298,7 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = fa
       </div>
       </LazyMotion>
     </header>
+    </section>
   );
 };
 

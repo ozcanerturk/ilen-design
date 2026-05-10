@@ -372,7 +372,7 @@ const ProductCard = memo(function ProductCard({
         >
           <span className="product-discount-badge-rate min-w-0 truncate text-[13px] font-semibold md:text-[14px]">{discountText}</span>
           {!options.hideDiscountLabel && (
-            <span className="product-discount-badge-label text-[8px] font-medium md:text-[8.5px]">İndirim</span>
+            <span className="product-discount-badge-label mt-[1px] text-[8px] font-medium tracking-wide md:text-[8.5px]">İNDİRİM</span>
           )}
         </span>
       );
@@ -390,7 +390,7 @@ const ProductCard = memo(function ProductCard({
         )}
         {(badge.key === 'bestSeller' || badge.settings.showIcon !== false) && (
           <BadgeIcon
-            className={`h-3.5 w-3.5 shrink-0 ${badge.key === 'newArrival' ? 'text-[#D4AF37]' : ''}`}
+            className={`h-3.5 w-3.5 shrink-0 ${badge.key === 'newArrival' ? 'text-[#D4AF37]' : badge.key === 'bestSeller' ? 'text-[#F59E0B]' : ''}`}
             aria-hidden="true"
           />
         )}

@@ -126,13 +126,13 @@ const ProductDetail = React.memo(function ProductDetail() {
     [favorites, productId]
   );
 
-  const nextImage = () => {
+  const nextImage = React.useCallback(() => {
     setCurrentImageIndex((prev) => (prev + 1) % allMedia.length);
-  };
+  }, [allMedia.length]);
 
-  const prevImage = () => {
+  const prevImage = React.useCallback(() => {
     setCurrentImageIndex((prev) => (prev === 0 ? allMedia.length - 1 : prev - 1));
-  };
+  }, [allMedia.length]);
 
   if (isLoadingProduct) {
     return (
@@ -248,7 +248,7 @@ const ProductDetail = React.memo(function ProductDetail() {
           title={getProductSystemBadgeText(badge.settings, badge.label, badge.shortLabel)}
         >
           <span className="product-discount-badge-rate min-w-0 truncate text-[14px] font-semibold">{discountText}</span>
-          <span className="product-discount-badge-label text-[8.5px] font-medium">İndirim</span>
+          <span className="product-discount-badge-label mt-[1px] text-[8.5px] font-medium tracking-wide">İNDİRİM</span>
         </span>
       );
     }
@@ -277,7 +277,7 @@ const ProductDetail = React.memo(function ProductDetail() {
   };
 
   return (
-    <div className="pt-[calc(var(--app-header-height,6rem)+1rem)] pb-12 min-h-screen bg-stone-50 transition-colors duration-300">
+    <div className="pt-[var(--app-header-height,6rem)] pb-12 min-h-screen bg-stone-50 transition-colors duration-300">
       <Seo
         title={seoTitle}
         description={seoDesc}
@@ -308,7 +308,7 @@ const ProductDetail = React.memo(function ProductDetail() {
         />
       )}
 
-      <div className="max-w-7xl mx-auto px-4 pt-6 sm:px-6 lg:px-8 xl:px-0">
+      <div className="max-w-7xl mx-auto px-4 pt-4 sm:px-6 lg:px-8 xl:px-0">
         
         {/* Breadcrumb */}
         <nav className="flex text-sm text-stone-500 mb-6 font-medium">
@@ -360,8 +360,8 @@ const ProductDetail = React.memo(function ProductDetail() {
           <div
             className="w-full md:w-7/12 lg:w-7/12 flex flex-col justify-center"
           >
-            <span className="mb-2 block font-sans text-xs font-normal uppercase tracking-[0.24em] text-[#D4AF37]">
-              {product.category}
+            <span className="mb-2 block font-sans text-xs font-normal tracking-[0.24em] text-[#D4AF37]">
+              {product.category?.replace(/i/g, 'İ').replace(/ı/g, 'I').toUpperCase()}
             </span>
             {(detailSystemTitleAboveBadges.length > 0 || detailTitleAboveBadges.length > 0) && (
               <div className="mb-3 flex flex-wrap gap-2 pointer-events-none">

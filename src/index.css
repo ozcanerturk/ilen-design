@@ -50,7 +50,7 @@
     --app-header-height: 78px;
     overflow-y: scroll;
     scrollbar-gutter: stable;
-    scroll-behavior: smooth;
+    /* scroll-behavior: smooth removed for scroll performance */
     font-family: "Inter", sans-serif;
     font-synthesis: none;
     text-rendering: optimizeLegibility;
@@ -307,8 +307,14 @@
 .public-dark-theme .public-page-surface .border-stone-100,
 .public-dark-theme .public-page-surface .border-stone-200,
 .public-dark-theme .public-page-surface .border-white\/80,
-.public-dark-theme .public-page-surface .border-white\/85 {
-  border-color: rgba(255, 255, 255, 0.1);
+.public-dark-theme .public-page-surface .border-white\/85,
+.public-dark-theme .public-page-surface .border-stone-200\/60,
+.public-dark-theme .public-page-surface .border-stone-200\/50,
+.public-dark-theme .home-page-surface .border-stone-200\/60,
+.public-dark-theme .home-page-surface .border-stone-200\/50,
+.public-dark-theme .home-page-surface .border-stone-200,
+.public-dark-theme .home-page-surface .border-stone-100 {
+  border-color: transparent;
 }
 
 .public-dark-theme .home-section-eyebrow {

@@ -32,12 +32,12 @@ export const useFavorites = () => {
   const [toastMessage, setToastMessage] = React.useState<string | null>(null);
   const toastTimeoutRef = React.useRef<number | null>(null);
 
-  const showFavoriteToast = React.useCallback(() => {
+  const showFavoriteToast = React.useCallback((message: string) => {
     if (toastTimeoutRef.current !== null) {
       window.clearTimeout(toastTimeoutRef.current);
     }
 
-    setToastMessage('Ürün favorilere eklendi');
+    setToastMessage(message);
     toastTimeoutRef.current = window.setTimeout(() => {
       setToastMessage(null);
       toastTimeoutRef.current = null;
@@ -48,8 +48,10 @@ export const useFavorites = () => {
     if (!id) return;
     setFavorites((prev) => {
       const isRemoving = prev.includes(id);
-      if (!isRemoving) {
-        showFavoriteToast();
+      if (isRemoving) {
+        showFavoriteToast('Ürün favorilerden çıkarıldı');
+      } else {
+        showFavoriteToast('Ürün favorilere eklendi');
       }
       return isRemoving ? prev.filter((favoriteId) => favoriteId !== id) : [...prev, id];
     });

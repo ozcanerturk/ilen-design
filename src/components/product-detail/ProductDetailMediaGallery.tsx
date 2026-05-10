@@ -86,11 +86,13 @@ export default function ProductDetailMediaGallery({
               <ChevronRight className="w-6 h-6" />
             </button>
             <div className="absolute bottom-4 left-0 right-0 flex justify-center gap-2 z-20">
-              {allMedia.map((_, index) => (
+              {allMedia.map((media, index) => (
                 <button
-                  key={index}
+                  key={`dot-${media.type}-${media.url}-${index}`}
                   onClick={() => onSelect(index)}
                   data-active={currentImageIndex === index}
+                  aria-label={`Görsel ${index + 1}'e git`}
+                  aria-current={currentImageIndex === index ? 'true' : undefined}
                   className={`product-detail-gallery-dot w-2 h-2 rounded-full transition-all ${currentImageIndex === index ? 'bg-[#0a261d] w-4' : 'bg-white/60 hover:bg-white'}`}
                 />
               ))}
@@ -106,7 +108,7 @@ export default function ProductDetailMediaGallery({
               key={`${media.type}-${media.url}-${index}`}
               onClick={() => onSelect(index)}
               data-active={currentImageIndex === index}
-              className={`product-detail-thumbnail relative w-20 h-20 rounded-xl overflow-hidden flex-shrink-0 border-2 transition-all ${currentImageIndex === index ? 'border-[#0a261d]' : 'border-transparent hover:border-stone-300'}`}
+              className={`product-detail-thumbnail relative w-20 h-20 rounded-xl overflow-hidden flex-shrink-0 border-2 transition-all ${currentImageIndex === index ? 'border-[#D4AF37]' : 'border-transparent hover:border-stone-300'}`}
             >
               {media.type === 'youtube' ? (
                 <div className="w-full h-full bg-stone-800 flex items-center justify-center relative">
@@ -118,7 +120,7 @@ export default function ProductDetailMediaGallery({
                   </div>
                 </div>
               ) : (
-                <img {...getResponsiveImageProps(media.url, 'product', 'w-full h-full object-cover', { objectPosition: media.objectPosition || '50% 50%' }, media.variants)} alt="thumbnail" />
+                <img {...getResponsiveImageProps(media.url, 'product', 'w-full h-full object-cover', { objectPosition: media.objectPosition || '50% 50%' }, media.variants)} alt={`${productName} - görsel ${index + 1}`} />
               )}
             </button>
           ))}

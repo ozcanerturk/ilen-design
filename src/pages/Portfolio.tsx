@@ -136,9 +136,9 @@ const PortfolioCard = React.memo(function PortfolioCard({
       onMouseLeave={() => {
         setCurrentHoverIndex(0);
       }}
-      className="group relative flex h-full min-h-[420px] flex-col overflow-hidden rounded-[1.35rem] border border-white/10 bg-[#1b1b1b] shadow-sm shadow-black/30 transition-all duration-500 hover:-translate-y-1 hover:border-[#D4AF37]/60 hover:bg-[#222222] hover:shadow-xl hover:shadow-black/40"
+      className="group relative flex h-full min-h-[420px] flex-col overflow-hidden rounded-[1.35rem] border border-stone-200/50 bg-white shadow-sm shadow-stone-900/5 transition-all duration-500 hover:-translate-y-1 hover:border-[#D4AF37]/60 hover:shadow-xl hover:shadow-stone-900/10"
     >
-      <div className="relative aspect-[4/5] flex-none overflow-hidden bg-[#101010]">
+      <div className="relative aspect-[4/5] flex-none overflow-hidden bg-stone-100">
         {(item.category || item.caption) && (
           <div className="absolute left-3 top-3 z-20 rounded-full border border-[#D4AF37]/25 bg-black/65 px-3 py-1 text-[10px] font-normal uppercase tracking-[0.14em] text-[#D4AF37] shadow-sm backdrop-blur-md">
             {item.category || item.caption}
@@ -221,14 +221,14 @@ const PortfolioCard = React.memo(function PortfolioCard({
       <div className="relative z-10 flex min-h-[88px] flex-col justify-center p-4">
         {item.projectName && (
         <div>
-          <h3 className="mb-1 line-clamp-1 font-sans text-sm font-normal text-stone-100 transition-colors duration-300 group-hover:text-[#D4AF37]">
+          <h3 className="mb-1 line-clamp-1 font-sans text-sm font-normal text-stone-900 transition-colors duration-300 group-hover:text-[#D4AF37]">
             {item.projectName}
           </h3>
         </div>
         )}
 
         {(item.location || item.year) && (
-          <div className={`${item.projectName ? 'mt-3 border-t border-white/10 pt-2.5' : ''} flex items-center gap-1.5 text-[9px] font-normal uppercase tracking-wider text-[#D4AF37]`}>
+          <div className={`${item.projectName ? 'mt-3 border-t border-stone-200/50 pt-2.5' : ''} flex items-center gap-1.5 text-[9px] font-normal uppercase tracking-wider text-[#D4AF37]`}>
             {item.location && <span className="truncate">{item.location}</span>}
             {item.location && item.year && <span className="h-1 w-1 shrink-0 rounded-full bg-[#D4AF37]"></span>}
             {item.year && <span className="shrink-0">{item.year}</span>}
@@ -345,7 +345,7 @@ const Portfolio = React.memo(function Portfolio() {
   });
 
   return (
-    <div className="min-h-screen bg-[#141414] pt-[calc(var(--app-header-height,6rem)+1rem)] text-stone-100 transition-colors duration-300">
+    <div className="min-h-screen public-page-surface bg-stone-50 pt-[calc(var(--app-header-height,6rem)+1rem)] text-stone-900 transition-colors duration-300">
       <Seo
         title="Portfolyo | ilen Design"
         description={seoDescription}
@@ -366,7 +366,7 @@ const Portfolio = React.memo(function Portfolio() {
                Portfolyo
              </span>
              <h1
-              className="mb-4 font-sans text-3xl font-normal tracking-tight text-stone-50 md:mb-6 md:text-5xl"
+              className="mb-4 font-sans text-3xl font-normal tracking-tight text-stone-950 md:mb-6 md:text-5xl"
              >
                Mekanlarınıza Değer Katan<br/>Seçilmiş Projeler
              </h1>
@@ -376,15 +376,15 @@ const Portfolio = React.memo(function Portfolio() {
            {loading ? (
              <div className="text-center text-stone-400 py-12">Yükleniyor...</div>
            ) : loadError ? (
-             <div className="mx-auto flex max-w-xl flex-col items-center justify-center rounded-2xl border border-white/10 bg-[#1b1b1b] px-6 py-12 text-center shadow-sm shadow-black/30">
-               <h2 className="mb-3 font-sans text-2xl font-normal text-stone-50">Çalışmalar yüklenemedi</h2>
-               <p className="mb-6 text-sm leading-relaxed text-stone-300">
+              <div className="mx-auto flex max-w-xl flex-col items-center justify-center rounded-2xl border border-stone-200/50 bg-white px-6 py-12 text-center shadow-sm shadow-stone-900/5">
+                <h2 className="mb-3 font-sans text-2xl font-normal text-stone-950">Çalışmalar yüklenemedi</h2>
+                <p className="mb-6 text-sm leading-relaxed text-stone-600">
                  Bağlantı sırasında bir sorun oluştu. Lütfen tekrar deneyin.
                </p>
                <button
                  type="button"
                  onClick={() => setLoadAttempt((attempt) => attempt + 1)}
-                 className="inline-flex h-11 items-center justify-center rounded-xl bg-[#242424] px-5 text-xs font-bold uppercase tracking-[0.14em] text-[#D4AF37] transition-colors hover:bg-[#303030]"
+                 className="inline-flex h-11 items-center justify-center rounded-xl bg-stone-100 px-5 text-xs font-bold uppercase tracking-[0.14em] text-[#D4AF37] transition-colors hover:bg-stone-200"
                >
                  Tekrar Dene
                </button>
@@ -405,8 +405,8 @@ const Portfolio = React.memo(function Portfolio() {
              </div>
            )}
           
-          <div className="mt-8 md:mt-16 text-center pb-8 border-b border-white/10">
-             <p className="text-stone-300 mb-6">Daha fazla referans görseli ve güncel projelerimiz için sosyal medya hesabımızı takip edebilirsiniz.</p>
+          <div className="mt-8 md:mt-16 text-center pb-8 border-b border-stone-200/50">
+             <p className="text-stone-600 mb-6">Daha fazla referans görseli ve güncel projelerimiz için sosyal medya hesabımızı takip edebilirsiniz.</p>
              <a
                href={CONTACT_INSTAGRAM_URL}
                target="_blank"

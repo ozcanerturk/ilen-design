@@ -35,14 +35,14 @@ export function MobileDrawer({
         aria-label="Mobil menü"
         tabIndex={-1}
       >
-        <div className="mobile-drawer-header flex items-center justify-between border-b border-stone-100 bg-white px-4 py-4">
+        <div className="mobile-drawer-header flex items-center justify-between border-b border-[#D4AF37]/20 bg-[#0a261d] px-4 py-4">
           <div className="min-w-0 pl-1">
-            <BrandLogo variant="drawer" />
+            <BrandLogo variant="drawer" darkSurface={true} />
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="mobile-drawer-close ml-3 inline-flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full border border-stone-200 bg-white text-stone-600 shadow-sm transition-colors duration-200 hover:border-[#D4AF37]/40 hover:text-[#c09d2f] active:scale-95"
+            className="mobile-drawer-close ml-3 inline-flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/10 text-stone-200 shadow-sm transition-colors duration-200 hover:border-[#D4AF37]/40 hover:text-[#c09d2f] hover:bg-white/15 active:scale-95"
             aria-label="Menuyu kapat"
           >
             <X className="h-5 w-5" />

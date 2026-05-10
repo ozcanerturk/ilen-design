@@ -435,11 +435,17 @@ export const useAnnouncementBanners = (disableRemoteFetch = false) => {
     : shouldUseSliderBanner
       ? activeSliderMessage
       : activeSingleMarqueeMessage || bannerMessages[0];
+  const rawBgColor = normalizeAnnouncementColor(activeBannerStyleSource?.backgroundColor, '#0a261d').toLowerCase();
+  const isYellowBg = rawBgColor === '#d4af37';
+  const backgroundColor = isYellowBg ? '#D4AF37' : '#0a261d';
+  const textColor = isYellowBg ? '#0a261d' : '#D4AF37';
+  const borderBottomColor = isYellowBg ? '#0a261d' : '#D4AF37';
+
   const activeBannerStyle = {
-    backgroundColor: normalizeAnnouncementColor(activeBannerStyleSource?.backgroundColor, '#0a261d'),
-    color: normalizeAnnouncementColor(activeBannerStyleSource?.textColor, '#D4AF37'),
+    backgroundColor,
+    color: textColor,
     fontSize: `${normalizeAnnouncementFontSize(activeBannerStyleSource?.fontSize)}px`,
-    borderBottom: activeBannerStyleSource?.borderBottomEnabled === true ? '3px solid #D4AF37' : '0 solid transparent',
+    borderBottom: activeBannerStyleSource?.borderBottomEnabled === true ? `3px solid ${borderBottomColor}` : '0 solid transparent',
   };
 
   return {
