@@ -81,10 +81,10 @@ const ProductDetail = React.memo(function ProductDetail() {
       if (!product) return [];
 
       const media: ProductDetailMedia[] = [
-        { type: 'image', url: product.imageUrl, variants: product.imageVariants },
+        { type: 'image', url: product.imageUrl, variants: product.imageVariants, objectPosition: product.imageObjectPosition || '50% 50%' },
       ];
-      (product.gallery || []).forEach((img) => {
-        media.push({ type: 'image', url: img });
+      (product.gallery || []).forEach((img, index) => {
+        media.push({ type: 'image', url: img, objectPosition: product.galleryObjectPositions?.[index] || '50% 50%' });
       });
       if (product.youtubeUrl && product.youtubePosition === 'gallery' && extractYoutubeId(product.youtubeUrl)) {
         media.push({ type: 'youtube', url: product.youtubeUrl });

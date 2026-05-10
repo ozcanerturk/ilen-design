@@ -43,7 +43,7 @@ type HeroBannerButtonStyle = 'filled' | 'outline' | 'ghost';
 type HeroBannerAnimationType = 'none' | 'fade' | 'slide-left' | 'slide-up' | 'zoom';
 type HeroBannerTextTransform = 'none' | 'uppercase' | 'lowercase' | 'capitalize';
 type HeroBannerButtonPosition = 'after-subtitle' | 'after-title' | 'bottom-fixed';
-type HeroBannerDesignTemplate = 'split-showcase' | 'luxury-card' | 'product-spotlight';
+type HeroBannerDesignTemplate = 'split-showcase' | 'luxury-card' | 'product-spotlight' | 'video-split';
 type HeroBannerSplitMediaSide = 'right' | 'left';
 type HeroBannerSplitMediaWidth = '45' | '50' | '55' | '60';
 type HeroBannerEditTab = typeof BANNER_EDIT_TABS[number]['key'];
@@ -65,6 +65,11 @@ interface HeroBannerMediaFields {
   galleryShowArrows?: boolean;
   galleryShowDots?: boolean;
   youtubeUrl?: string;
+  videoTitle?: string;
+  videoFrameBorderColor?: string;
+  videoFrameBorderWidth?: string;
+  videoFrameBorderRadius?: string;
+  videoFrameBgColor?: string;
   imageObjectPosition?: string;
   videoAutoplay?: boolean;
   videoMuted?: boolean;
@@ -242,6 +247,11 @@ const defaultFormData = {
   imageUrl: '', imageVariants: [] as ResponsiveImageVariant[], gallery: [] as string[], title: '', subtitle: '', badge: '', link: '',
   galleryShowArrows: true, galleryShowDots: true,
   youtubeUrl: '', textAlign: 'center' as 'left' | 'center' | 'right',
+  videoTitle: '',
+  videoFrameBorderColor: '#FFFFFF',
+  videoFrameBorderWidth: '10',
+  videoFrameBorderRadius: '28',
+  videoFrameBgColor: '#FFFFFF',
   textPosition: 'center' as 'top' | 'center' | 'bottom',
   textSize: '48', subtitleSize: '20',
   bgColor: '#0a261d', textColor: '#FFFFFF', subtitleColor: '#CCCCCC', width: 'full',
@@ -434,6 +444,7 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
   const bannerPreviewImageUrl = bannerImagePreviewUrl || bannerFormData.imageUrl;
   const splitContentBgUrl = splitContentBgPreviewUrl || bannerFormData.splitContentBgImageUrl || '';
   const isSplitShowcaseTemplate = bannerFormData.designTemplate === 'split-showcase';
+  const isVideoSplitTemplate = bannerFormData.designTemplate === 'video-split';
   const isLuxuryCardTemplate = bannerFormData.designTemplate === 'luxury-card';
   const isEditingMobileHero = isMobileOnlyBannerValue(bannerFormData.showOnlyOnMobile);
   const desktopHeroBanners = useMemo(() => heroBanners.filter(banner => !isMobileOnlyBannerValue(banner.showOnlyOnMobile)), [heroBanners]);
@@ -496,6 +507,59 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
       splitStackOnMobile: true,
     });
   }, [bannerFormData.mobileHeight, bannerFormData.showOnlyOnMobile, bannerFormData.splitContentBgImageUrl, bannerFormData.splitContentBgObjectPosition, bannerFormData.splitContentBgOverlayOpacity, set]);
+
+  const applyVideoSplitTemplate = useCallback(() => {
+    const mobileMode = isMobileOnlyBannerValue(bannerFormData.showOnlyOnMobile);
+    setBannerMediaType('video');
+    setPreviewMode(false);
+    setBannerEditTab('media');
+    set({
+      designTemplate: 'video-split',
+      width: 'full',
+      bannerHeight: mobileMode ? '540' : '600',
+      mobileHeight: mobileMode ? (bannerFormData.mobileHeight && bannerFormData.mobileHeight !== 'auto' ? bannerFormData.mobileHeight : '560') : bannerFormData.mobileHeight,
+      bgColor: '#FFFFFF',
+      textColor: '#111111',
+      subtitleColor: '#4B5563',
+      buttonBgColor: '#0a261d',
+      buttonTextColor: '#FFFFFF',
+      buttonBorderColor: '#0a261d',
+      buttonBorderRadius: '999',
+      buttonPaddingX: '28',
+      buttonPaddingY: '13',
+      buttonStyle: 'filled',
+      textAlign: 'left',
+      textPosition: 'center',
+      titleAlign: 'left',
+      subtitleAlign: 'left',
+      buttonAlignH: 'left',
+      fontWeight: '600',
+      subtitleFontWeight: '400',
+      textSize: mobileMode ? '32' : '44',
+      subtitleSize: mobileMode ? '14' : '16',
+      overlayOpacity: 0,
+      splitMediaSide: 'right',
+      splitMediaWidth: '50',
+      splitGap: '0',
+      splitProductBgColor: '#FFFFFF',
+      splitContentPadding: mobileMode ? '28' : '64',
+      splitStackOnMobile: true,
+      videoTitle: bannerFormData.videoTitle || 'Atölyeden Bir Kesit',
+      videoFrameBorderColor: bannerFormData.videoFrameBorderColor || '#FFFFFF',
+      videoFrameBorderWidth: bannerFormData.videoFrameBorderWidth || '10',
+      videoFrameBorderRadius: bannerFormData.videoFrameBorderRadius || '28',
+      videoFrameBgColor: bannerFormData.videoFrameBgColor || '#FFFFFF',
+    });
+  }, [
+    bannerFormData.mobileHeight,
+    bannerFormData.showOnlyOnMobile,
+    bannerFormData.videoFrameBgColor,
+    bannerFormData.videoFrameBorderColor,
+    bannerFormData.videoFrameBorderRadius,
+    bannerFormData.videoFrameBorderWidth,
+    bannerFormData.videoTitle,
+    set,
+  ]);
 
   const applyLuxuryCardTemplate = useCallback(() => {
     const mobileMode = isMobileOnlyBannerValue(bannerFormData.showOnlyOnMobile);
@@ -730,6 +794,10 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
 
   const handleEditBanner = useCallback((banner: HeroBanner) => {
     const mobileBanner = isMobileOnlyBannerValue(banner.showOnlyOnMobile);
+    const designTemplate: HeroBannerDesignTemplate =
+      banner.designTemplate === 'split-showcase' || banner.designTemplate === 'video-split'
+        ? banner.designTemplate
+        : 'luxury-card';
     setHeroDeviceTab(mobileBanner ? 'mobile' : 'desktop');
     setEditingBannerId(banner.id);
     setBannerFormData({
@@ -741,9 +809,12 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
       videoLoop: banner.videoLoop ?? true,
       showSecondButton: banner.showSecondButton ?? false,
       showOnlyOnMobile: mobileBanner,
-      designTemplate: banner.designTemplate === 'split-showcase' ? 'split-showcase' : 'luxury-card',
+      designTemplate,
     });
-    setBannerMediaType(SIMPLE_HERO_EDITOR ? 'image' : (banner.type || (banner.youtubeUrl ? 'video' : 'image')));
+    setBannerMediaType(SIMPLE_HERO_EDITOR
+      ? (designTemplate === 'video-split' ? 'video' : 'image')
+      : (banner.type || (banner.youtubeUrl ? 'video' : 'image'))
+    );
     setBannerImageFile(null);
     setBannerGalleryFiles([]);
     setSplitContentBgFile(null);
@@ -1149,6 +1220,7 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
                             bannerPreviewImageUrl={bannerPreviewImageUrl}
                             splitContentBgUrl={splitContentBgUrl}
                             isSplitShowcaseTemplate={isSplitShowcaseTemplate}
+                            isVideoSplitTemplate={isVideoSplitTemplate}
                             set={set}
                             setBannerGalleryFiles={setBannerGalleryFiles}
                             setBannerImageFile={setBannerImageFile}
@@ -1158,6 +1230,7 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
                             handleGalleryFilesSelect={handleGalleryFilesSelect}
                             applyLuxuryCardTemplate={applyLuxuryCardTemplate}
                             applySplitShowcaseTemplate={applySplitShowcaseTemplate}
+                            applyVideoSplitTemplate={applyVideoSplitTemplate}
                           />
 
                           <SimpleHeroContentFields
@@ -1171,6 +1244,7 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
                             isEditingMobileHero={isEditingMobileHero}
                             isLuxuryCardTemplate={isLuxuryCardTemplate}
                             isSplitShowcaseTemplate={isSplitShowcaseTemplate}
+                            isVideoSplitTemplate={isVideoSplitTemplate}
                             set={set}
                             handleChange={handleChange}
                           />

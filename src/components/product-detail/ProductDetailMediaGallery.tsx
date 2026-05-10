@@ -50,7 +50,7 @@ export default function ProductDetailMediaGallery({
                 activeMedia?.url || '',
                 'product',
                 'w-full h-full object-cover hover:scale-105 transition-transform duration-700 ease-out cursor-pointer',
-                undefined,
+                { objectPosition: activeMedia?.objectPosition || '50% 50%' },
                 activeMedia?.variants
               )}
               alt={`${productName} - ${currentImageIndex + 1}`}
@@ -118,7 +118,7 @@ export default function ProductDetailMediaGallery({
                   </div>
                 </div>
               ) : (
-                <img {...getResponsiveImageProps(media.url, 'product', 'w-full h-full object-cover', undefined, media.variants)} alt="thumbnail" />
+                <img {...getResponsiveImageProps(media.url, 'product', 'w-full h-full object-cover', { objectPosition: media.objectPosition || '50% 50%' }, media.variants)} alt="thumbnail" />
               )}
             </button>
           ))}

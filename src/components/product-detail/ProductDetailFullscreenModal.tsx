@@ -118,7 +118,7 @@ export default function ProductDetailFullscreenModal({
                     </div>
                   </div>
                 ) : (
-                  <img {...getResponsiveImageProps(media.url, 'product', 'w-full h-full object-cover', undefined, media.variants)} alt={`thumbnail ${index + 1}`} />
+                  <img {...getResponsiveImageProps(media.url, 'product', 'w-full h-full object-cover', { objectPosition: media.objectPosition || '50% 50%' }, media.variants)} alt={`thumbnail ${index + 1}`} />
                 )}
               </button>
             ))}

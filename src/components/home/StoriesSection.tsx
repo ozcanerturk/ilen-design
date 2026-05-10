@@ -21,7 +21,7 @@ interface StoriesSectionProps {
 type HomepageStoryItem = NonNullable<HomepageStory['items']>[number];
 
 const storySignature = (stories: HomepageStory[] | undefined) =>
-  (stories || []).map((story) => `${story.id}:${story.thumbnailUrl || ''}:${story.imageUrl || ''}:${story.order || 0}`).join('|');
+  (stories || []).map((story) => `${story.id}:${story.thumbnailUrl || ''}:${story.imageUrl || ''}:${story.thumbnailObjectPosition || ''}:${story.order || 0}`).join('|');
 
 const storySettingsSignature = (settings: HomepageStorySettings | undefined) =>
   `${settings?.showTitles !== false}`;
@@ -36,10 +36,12 @@ const StoryThumbnailImage = ({
   src,
   title,
   priority,
+  objectPosition = '50% 50%',
 }: {
   src: string;
   title: string;
   priority: boolean;
+  objectPosition?: string;
 }) => (
   <>
     <img
@@ -53,7 +55,7 @@ const StoryThumbnailImage = ({
     />
     <span
       className="block h-full w-full rounded-full bg-cover bg-center bg-no-repeat"
-      style={{ backgroundImage: `url("${src}")`, backgroundPosition: '50% 50%' }}
+      style={{ backgroundImage: `url("${src}")`, backgroundPosition: objectPosition }}
       aria-hidden="true"
     />
   </>
@@ -393,6 +395,7 @@ const StoriesSection: React.FC<StoriesSectionProps> = ({ onStoriesLoaded, reserv
                           src={story.thumbnailUrl || story.imageUrl || (story.items && story.items[0].url) || ''}
                           title={story.title || 'Hikaye'}
                           priority={idx === 0}
+                          objectPosition={story.thumbnailObjectPosition || '50% 50%'}
                         />
                       ) : (story.items && story.items.length > 0 && story.items[0].type === 'video' ? (
                         <video

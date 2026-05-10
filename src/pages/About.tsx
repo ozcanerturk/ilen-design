@@ -8,6 +8,7 @@ import {
 } from '../services/publicContentQueries';
 import { buildImageSrcSet } from '../utils/imageVariants';
 import { buildAboutPageSchema, canonicalUrl } from '../utils/seo';
+import { readLocalStorage, writeJsonLocalStorageIfChanged } from '../utils/localStorage';
 
 const DEFAULT_ABOUT_IMAGE: PublicAboutImage = {
   id: 'default-about-image',
@@ -32,9 +33,46 @@ const DEFAULT_ABOUT_IMAGE: PublicAboutImage = {
 };
 
 const ABOUT_IMAGE_SIZES = '(min-width: 1024px) 50vw, 100vw';
+const ABOUT_IMAGES_CACHE_KEY = 'cachedAboutImages';
+const ABOUT_IMAGES_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
 
 const getAboutImages = (items: PublicAboutImage[] | null | undefined) =>
   items && items.length > 0 ? items : [DEFAULT_ABOUT_IMAGE];
+
+const readCachedAboutImages = () => {
+  try {
+    const cached = readLocalStorage(ABOUT_IMAGES_CACHE_KEY);
+    if (!cached) return null;
+
+    const parsed = JSON.parse(cached);
+    if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.items)) return null;
+
+    const savedAt = typeof parsed.savedAt === 'number' ? parsed.savedAt : 0;
+    if (Date.now() - savedAt > ABOUT_IMAGES_CACHE_TTL_MS) return null;
+
+    return parsed.items.filter((item: unknown): item is PublicAboutImage => (
+      !!item &&
+      typeof item === 'object' &&
+      typeof (item as PublicAboutImage).id === 'string' &&
+      typeof (item as PublicAboutImage).imageUrl === 'string'
+    ));
+  } catch {
+    return null;
+  }
+};
+
+const preloadAboutImage = (image: PublicAboutImage | undefined) =>
+  new Promise<void>((resolve) => {
+    if (!image?.imageUrl || typeof window === 'undefined') {
+      resolve();
+      return;
+    }
+
+    const img = new Image();
+    img.onload = () => resolve();
+    img.onerror = () => resolve();
+    img.src = image.imageUrl;
+  });
 
 function AboutImageGallery({ images }: { images: PublicAboutImage[] }) {
   const visibleImages = getAboutImages(images).slice(0, 5);
@@ -127,7 +165,7 @@ function AboutImageGallery({ images }: { images: PublicAboutImage[] }) {
 }
 
 export default function About() {
-  const cachedAboutImages = readCachedPublicAboutImages();
+  const cachedAboutImages = readCachedPublicAboutImages() || readCachedAboutImages();
   const [aboutImages, setAboutImages] = React.useState<PublicAboutImage[]>(() => getAboutImages(cachedAboutImages));
   const seoDescription = 'ilen Design, el işçiliği ahşap saksı, bahçe çiti ve dış mekan tasarımlarında doğal malzeme, dayanıklılık ve özel ölçü üretimi bir araya getirir.';
   const seoCanonicalUrl = React.useMemo(() => canonicalUrl('/hakkimizda'), []);
@@ -141,8 +179,14 @@ export default function About() {
     let isMounted = true;
 
     fetchPublicAboutImages()
-      .then((items) => {
-        if (isMounted) setAboutImages(getAboutImages(items));
+      .then(async (items) => {
+        const nextImages = getAboutImages(items);
+        writeJsonLocalStorageIfChanged(ABOUT_IMAGES_CACHE_KEY, {
+          items: nextImages,
+          savedAt: Date.now(),
+        });
+        await preloadAboutImage(nextImages[0]);
+        if (isMounted) setAboutImages(nextImages);
       })
       .catch((err) => {
         console.warn('Hakkimizda gorselleri yuklenemedi:', err);

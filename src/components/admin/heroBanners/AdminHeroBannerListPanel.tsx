@@ -175,8 +175,8 @@ function AdminHeroBannerListPanelComponent({
             >
               <div className="flex h-full flex-col">
                 <div className="relative h-40 w-full shrink-0 overflow-hidden bg-stone-100">
-                  <div className={`absolute left-1 top-1 z-10 rounded-full px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wider shadow-sm ${banner.designTemplate === 'split-showcase' ? 'bg-amber-100 text-amber-800' : 'bg-[#0a261d] text-white'}`}>
-                    {banner.designTemplate === 'split-showcase' ? 'Ürünlü' : 'Lüks'}
+                  <div className={`absolute left-1 top-1 z-10 rounded-full px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wider shadow-sm ${banner.designTemplate === 'split-showcase' ? 'bg-amber-100 text-amber-800' : banner.designTemplate === 'video-split' ? 'bg-red-100 text-red-700' : 'bg-[#0a261d] text-white'}`}>
+                    {banner.designTemplate === 'split-showcase' ? 'Ürünlü' : banner.designTemplate === 'video-split' ? 'Video' : 'Lüks'}
                   </div>
                   {isMobileOnlyBannerValue(banner.showOnlyOnMobile) && (
                     <div className="absolute bottom-1 right-1 z-10 flex items-center gap-1 rounded-full bg-white/90 px-1.5 py-0.5 text-[9px] font-bold text-[#0a261d] shadow-sm">
@@ -244,6 +244,9 @@ function AdminHeroBannerListPanelComponent({
                     )}
                     {banner.designTemplate === 'split-showcase' && (
                       <span className="text-[10px] text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded-full">Ürünlü</span>
+                    )}
+                    {banner.designTemplate === 'video-split' && (
+                      <span className="text-[10px] text-red-700 bg-red-50 px-1.5 py-0.5 rounded-full">Video + Yazı</span>
                     )}
                     {banner.designTemplate === 'luxury-card' && (
                       <span className="text-[10px] text-[#0a261d] bg-[#D4AF37]/20 px-1.5 py-0.5 rounded-full">Lüks</span>

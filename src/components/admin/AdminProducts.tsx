@@ -63,6 +63,7 @@ type ProductWritePayload = Omit<Product, 'categoryId' | 'createdAt' | 'oldPrice'
   gallery: string[];
   imageObjectPosition?: string;
   searchTerms: string[];
+  galleryObjectPositions?: string[];
   youtubeUrl: string;
   seoTitle: string;
   seoDescription: string;
@@ -437,7 +438,7 @@ export default function AdminProducts({
   const [formTab, setFormTab] = useState<FormTab>('temel');
   const [formData, setFormData] = useState<AdminProductFormData>({
     id: '', name: '', description: '', price: 0, oldPrice: 0, discount: '', imageUrl: '', imageVariants: [],
-    imageObjectPosition: '50% 50%', category: '', gallery: [], isBestSeller: false, isNewArrival: false, youtubeUrl: '',
+    imageObjectPosition: '50% 50%', category: '', gallery: [], galleryObjectPositions: [], isBestSeller: false, isNewArrival: false, youtubeUrl: '',
     seoTitle: '', seoDescription: '', seoSlug: '', seoImageAlt: '', seoKeywords: '', seoNoIndex: false, sku: '', brand: 'ilen Design', isAvailable: true, dimensions: { width: '', depth: '', height: '' },
     isLowStock: false, isActive: true, isPriceDropped: false,
     cardBadgeVisibility: DEFAULT_CARD_BADGE_VISIBILITY,
@@ -628,6 +629,9 @@ export default function AdminProducts({
       if (galleryFiles.length > 0) {
         finalGalleryUrls.push(...await uploadGalleryFilesWithLimit(galleryFiles));
       }
+      const finalGalleryObjectPositions = finalGalleryUrls.map((_, index) =>
+        formData.galleryObjectPositions?.[index] || '50% 50%'
+      );
 
       const finalSeoSlug = normalizeProductSlug(formData.seoSlug || formData.name, formData.id);
       const selectedCategory = categories.find((category) => category.name === formData.category);
@@ -643,6 +647,7 @@ export default function AdminProducts({
         imageVariants: finalImageVariants,
         imageObjectPosition: formData.imageObjectPosition || '50% 50%',
         gallery: finalGalleryUrls,
+        galleryObjectPositions: finalGalleryObjectPositions,
         category: categoryName,
         categoryId: selectedCategory?.id || null,
         categoryName,
@@ -706,7 +711,7 @@ export default function AdminProducts({
       if (!isEditing) {
         setFormData({
           id: '', name: '', description: '', price: 0, oldPrice: 0, discount: '', imageUrl: '',
-          imageVariants: [], imageObjectPosition: '50% 50%', category: categories[0]?.name || '', gallery: [], isBestSeller: false, isNewArrival: false,
+          imageVariants: [], imageObjectPosition: '50% 50%', category: categories[0]?.name || '', gallery: [], galleryObjectPositions: [], isBestSeller: false, isNewArrival: false,
           youtubeUrl: '', seoTitle: '', seoDescription: '', seoSlug: '', seoImageAlt: '', seoKeywords: '', seoNoIndex: false, sku: '', brand: 'ilen Design', isAvailable: true,
           dimensions: { width: '', depth: '', height: '' },
           isLowStock: false, isActive: true, isPriceDropped: false,
@@ -721,7 +726,8 @@ export default function AdminProducts({
           imageUrl: finalImageUrl || prev.imageUrl,
           imageVariants: finalImageVariants,
           imageObjectPosition: formData.imageObjectPosition || prev.imageObjectPosition,
-          gallery: finalGalleryUrls
+          gallery: finalGalleryUrls,
+          galleryObjectPositions: finalGalleryObjectPositions,
         }));
       }
       await syncHomepageProductSnapshot(nextProducts);
@@ -761,6 +767,7 @@ export default function AdminProducts({
       imageVariants: p.imageVariants || [],
       imageObjectPosition: p.imageObjectPosition || '50% 50%',
       gallery: p.gallery || [],
+      galleryObjectPositions: p.galleryObjectPositions || [],
       category: p.categoryName || p.category,
       isBestSeller: p.isBestSeller || false,
       isNewArrival: p.isNewArrival || false,
@@ -812,8 +819,11 @@ export default function AdminProducts({
       }
 
       const [movedImage] = gallery.splice(fromIndex, 1);
+      const galleryObjectPositions = [...(prev.galleryObjectPositions || [])];
+      const [movedObjectPosition = '50% 50%'] = galleryObjectPositions.splice(fromIndex, 1);
       gallery.splice(toIndex, 0, movedImage);
-      return { ...prev, gallery };
+      galleryObjectPositions.splice(toIndex, 0, movedObjectPosition);
+      return { ...prev, gallery, galleryObjectPositions };
     });
   }, []);
 
@@ -845,7 +855,16 @@ export default function AdminProducts({
     setFormData(prev => ({
       ...prev,
       gallery: (prev.gallery || []).filter((_, imageIdx) => imageIdx !== idx),
+      galleryObjectPositions: (prev.galleryObjectPositions || []).filter((_, imageIdx) => imageIdx !== idx),
     }));
+  }, []);
+
+  const updateGalleryObjectPosition = React.useCallback((idx: number, objectPosition: string) => {
+    setFormData(prev => {
+      const galleryObjectPositions = [...(prev.galleryObjectPositions || [])];
+      galleryObjectPositions[idx] = objectPosition;
+      return { ...prev, galleryObjectPositions };
+    });
   }, []);
 
   const handleDuplicate = React.useCallback(async (p: Product) => {
@@ -909,7 +928,7 @@ export default function AdminProducts({
     setFormTab('temel');
     setFormData({
       id: '', name: '', description: '', price: 0, oldPrice: 0, discount: '', imageUrl: '',
-      imageVariants: [], imageObjectPosition: '50% 50%', category: categories[0]?.name || '', gallery: [], isBestSeller: false, isNewArrival: false,
+      imageVariants: [], imageObjectPosition: '50% 50%', category: categories[0]?.name || '', gallery: [], galleryObjectPositions: [], isBestSeller: false, isNewArrival: false,
       youtubeUrl: '', seoTitle: '', seoDescription: '', seoSlug: '', seoImageAlt: '', seoKeywords: '', seoNoIndex: false, sku: '', brand: 'ilen Design', isAvailable: true,
       dimensions: { width: '', depth: '', height: '' },
       isLowStock: false, isActive: true, isPriceDropped: false,
@@ -1352,7 +1371,7 @@ export default function AdminProducts({
                                 value={formData.imageObjectPosition || '50% 50%'}
                                 onChange={(imageObjectPosition) => setFormData({ ...formData, imageObjectPosition })}
                                 aspectRatio="4 / 5"
-                                label="Ürün kartı kapak çerçevesi"
+                                label="Ürün kartı ve detay kapak çerçevesi"
                               />
                             </div>
                           )}
@@ -1422,6 +1441,20 @@ export default function AdminProducts({
                                     </button>
                                   </div>
                                 </div>
+                              ))}
+                            </div>
+                          )}
+                          {formData.gallery && formData.gallery.length > 0 && (
+                            <div className="mb-3 grid gap-3 md:grid-cols-2">
+                              {formData.gallery.map((gUrl, idx) => (
+                                <ImageFocusPicker
+                                  key={`gallery-focus-${gUrl}-${idx}`}
+                                  imageUrl={gUrl}
+                                  value={formData.galleryObjectPositions?.[idx] || '50% 50%'}
+                                  onChange={(objectPosition) => updateGalleryObjectPosition(idx, objectPosition)}
+                                  aspectRatio="1 / 1"
+                                  label={`Detay galeri görseli ${idx + 1}`}
+                                />
                               ))}
                             </div>
                           )}

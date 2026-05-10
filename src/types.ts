@@ -94,6 +94,7 @@ export interface Product {
   imageVariants?: ResponsiveImageVariant[];
   imageObjectPosition?: string;
   gallery?: string[];
+  galleryObjectPositions?: string[];
   category: string;
   categoryId?: string;
   categoryName?: string;

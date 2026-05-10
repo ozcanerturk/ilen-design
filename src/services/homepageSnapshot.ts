@@ -93,6 +93,7 @@ export interface HomepageStory {
   title?: string;
   imageUrl?: string;
   thumbnailUrl?: string;
+  thumbnailObjectPosition?: string;
   items?: Array<{
     type?: string;
     url?: string;

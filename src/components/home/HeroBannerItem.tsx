@@ -417,6 +417,192 @@ const SplitShowcaseBanner = React.memo(({ banner, idx, isSliderActive, sliderAni
   );
 });
 
+const VideoSplitBanner = React.memo(({ banner, isSliderActive, sliderAnimationKey }: { banner: HeroBanner } & SliderAnimationProps) => {
+  const mediaWidth = clampNumber(banner.splitMediaWidth, 45, 60, 50);
+  const contentWidth = 100 - mediaWidth;
+  const videoFirst = banner.splitMediaSide === 'left';
+  const gap = clampNumber(banner.splitGap, 0, 64, 0);
+  const contentPadding = clampNumber(banner.splitContentPadding, 20, 120, 64);
+  const stackOnMobile = banner.splitStackOnMobile !== false;
+  const contentTextAlign = (banner.titleAlign || banner.textAlign || 'left') as 'left' | 'center' | 'right';
+  const subtitleTextAlign = (banner.subtitleAlign || contentTextAlign) as 'left' | 'center' | 'right';
+  const buttonAlign = (banner.buttonAlignH || contentTextAlign) as 'left' | 'center' | 'right';
+  const textPosition = (banner.textPosition || 'center') as 'top' | 'center' | 'bottom';
+  const contentAlign = blockAlignMap[contentTextAlign] || 'flex-start';
+  const subtitleBlockAlign = blockAlignMap[subtitleTextAlign] || contentAlign;
+  const buttonBlockAlign = blockAlignMap[buttonAlign] || contentAlign;
+  const gapBadgeTitle = clampNumber(banner.gapBadgeTitle, 0, 120, 12);
+  const gapTitleSubtitle = clampNumber(banner.gapTitleSubtitle, 0, 120, 12);
+  const gapSubtitleButton = clampNumber(banner.gapSubtitleButton, 0, 120, 20);
+  const videoId = extractYoutubeId(banner.youtubeUrl);
+
+  const titleStyle = React.useMemo<React.CSSProperties>(() => ({
+    color: banner.textColor || '#111111',
+    fontFamily: banner.fontFamily || 'sans-serif',
+    fontSize: (!isNaN(Number(banner.textSize)) && banner.textSize) ? `clamp(28px, 4vw, ${banner.textSize}px)` : 'clamp(30px, 4vw, 48px)',
+    fontWeight: banner.fontWeight || '600',
+    letterSpacing: banner.letterSpacing ? `${banner.letterSpacing}px` : undefined,
+    lineHeight: banner.lineHeight || '1.08',
+    textTransform: banner.titleTransform !== 'none' ? banner.titleTransform as React.CSSProperties['textTransform'] : undefined,
+  }), [banner.fontFamily, banner.fontWeight, banner.letterSpacing, banner.lineHeight, banner.textColor, banner.textSize, banner.titleTransform]);
+
+  const subtitleStyle = React.useMemo<React.CSSProperties>(() => ({
+    color: banner.subtitleColor || '#4B5563',
+    fontFamily: banner.subtitleFontFamily || 'sans-serif',
+    fontSize: (!isNaN(Number(banner.subtitleSize)) && banner.subtitleSize) ? `clamp(14px, 1.4vw, ${banner.subtitleSize}px)` : 'clamp(14px, 1.4vw, 16px)',
+    fontWeight: banner.subtitleFontWeight || '400',
+    letterSpacing: banner.subtitleLetterSpacing ? `${banner.subtitleLetterSpacing}px` : undefined,
+    textTransform: banner.subtitleTransform !== 'none' ? banner.subtitleTransform as React.CSSProperties['textTransform'] : undefined,
+  }), [banner.subtitleColor, banner.subtitleFontFamily, banner.subtitleFontWeight, banner.subtitleLetterSpacing, banner.subtitleSize, banner.subtitleTransform]);
+
+  const buttonStyle = React.useMemo<React.CSSProperties>(() => ({
+    backgroundColor: banner.buttonStyle === 'outline' || banner.buttonStyle === 'ghost' ? 'transparent' : (banner.buttonBgColor || '#0a261d'),
+    color: banner.buttonStyle === 'outline' ? (banner.buttonBorderColor || '#0a261d') : banner.buttonStyle === 'ghost' ? (banner.textColor || '#111111') : (banner.buttonTextColor || '#FFFFFF'),
+    border: banner.buttonStyle === 'ghost' ? 'none' : `2px solid ${banner.buttonBorderColor || banner.buttonBgColor || '#0a261d'}`,
+    borderRadius: `${banner.buttonBorderRadius ?? 999}px`,
+    padding: `${banner.buttonPaddingY || 13}px ${banner.buttonPaddingX || 28}px`,
+    fontSize: `${banner.buttonFontSize || 14}px`,
+    fontWeight: banner.buttonFontWeight || '700',
+    fontFamily: banner.buttonFontFamily || 'sans-serif',
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: '6px',
+    width: 'fit-content',
+    boxShadow: `0 ${banner.buttonShadowOffsetY || 10}px ${banner.buttonShadowBlur || 18}px ${hexToRgba(banner.buttonShadowColor, banner.buttonShadowOpacity, 'rgba(0,0,0,0.14)')}`,
+  }), [
+    banner.buttonBgColor,
+    banner.buttonBorderColor,
+    banner.buttonBorderRadius,
+    banner.buttonFontFamily,
+    banner.buttonFontSize,
+    banner.buttonFontWeight,
+    banner.buttonPaddingX,
+    banner.buttonPaddingY,
+    banner.buttonShadowBlur,
+    banner.buttonShadowColor,
+    banner.buttonShadowOffsetY,
+    banner.buttonShadowOpacity,
+    banner.buttonStyle,
+    banner.buttonTextColor,
+    banner.textColor,
+  ]);
+
+  return (
+    <div
+      className={`flex h-full min-h-0 ${stackOnMobile ? 'flex-col md:flex-row' : 'flex-row'}`}
+      style={{
+        backgroundColor: banner.bgTransparent ? 'transparent' : (banner.bgColor || '#FFFFFF'),
+        gap: `${gap}px`,
+      }}
+    >
+      <div
+        className="relative flex min-w-0 flex-col overflow-hidden"
+        style={{
+          flexBasis: `${contentWidth}%`,
+          order: videoFirst ? 2 : 1,
+          padding: `clamp(24px, 5vw, ${contentPadding}px)`,
+          backgroundColor: banner.splitProductBgColor || '#FFFFFF',
+        }}
+      >
+        <m.div
+          key={`video-split-content-${sliderAnimationKey ?? banner.id}`}
+          className="relative z-10 flex max-w-xl flex-1 flex-col"
+          variants={sliderContentVariants}
+          initial={isSliderActive ? 'hidden' : false}
+          animate={isSliderActive === false ? 'hidden' : 'visible'}
+          style={{
+            alignItems: contentAlign,
+            justifyContent: justifyPositionMap[textPosition] || 'center',
+            textAlign: contentTextAlign,
+          }}
+        >
+          {banner.badge && (
+            <m.span
+              variants={sliderContentItemVariants}
+              className="inline-block font-bold uppercase tracking-widest"
+              style={{
+                color: banner.badgeColor || '#FFFFFF',
+                backgroundColor: banner.badgeBgColor || '#DC2626',
+                border: `1px solid ${banner.badgeBorderColor || 'transparent'}`,
+                borderRadius: `${banner.badgeBorderRadius || 4}px`,
+                fontFamily: banner.badgeFontFamily || 'sans-serif',
+                fontSize: (!isNaN(Number(banner.badgeSize)) && banner.badgeSize) ? `${banner.badgeSize}px` : '12px',
+                marginBottom: `${gapBadgeTitle}px`,
+                padding: `${banner.badgePaddingY || 4}px ${banner.badgePaddingX || 12}px`,
+              }}
+            >
+              {banner.badge}
+            </m.span>
+          )}
+          {banner.title && (
+            <m.h2 variants={sliderContentItemVariants} style={{ ...titleStyle, marginBottom: `${gapTitleSubtitle}px` }} className="whitespace-pre-line break-words">
+              {banner.title}
+            </m.h2>
+          )}
+          {banner.subtitle && (
+            <m.p
+              variants={sliderContentItemVariants}
+              style={{
+                ...subtitleStyle,
+                alignSelf: subtitleBlockAlign,
+                marginBottom: `${gapSubtitleButton}px`,
+                textAlign: subtitleTextAlign,
+              }}
+              className="whitespace-pre-line break-words"
+            >
+              {banner.subtitle}
+            </m.p>
+          )}
+          {(banner.buttonText || banner.link) && (
+            <m.div variants={sliderContentItemVariants} style={{ alignSelf: buttonBlockAlign }}>
+              <div style={buttonStyle}>
+                {banner.buttonIconLeft && <span>{banner.buttonIconLeft}</span>}
+                {banner.buttonText || 'Hemen İncele'}
+                {banner.buttonIconRight ? <span>{banner.buttonIconRight}</span> : null}
+              </div>
+            </m.div>
+          )}
+        </m.div>
+      </div>
+
+      <div
+        className="flex min-w-0 flex-col justify-center p-5 md:p-8"
+        style={{
+          flexBasis: `${mediaWidth}%`,
+          order: videoFirst ? 1 : 2,
+          backgroundColor: banner.videoFrameBgColor || '#FFFFFF',
+        }}
+      >
+        {banner.videoTitle && (
+          <div className="mb-4 text-center text-sm font-bold uppercase tracking-[0.18em] text-stone-800 md:text-base">
+            {banner.videoTitle}
+          </div>
+        )}
+        <div
+          className="relative aspect-video overflow-hidden shadow-2xl"
+          style={{
+            border: `${clampNumber(banner.videoFrameBorderWidth, 0, 28, 10)}px solid ${banner.videoFrameBorderColor || '#FFFFFF'}`,
+            borderRadius: `${clampNumber(banner.videoFrameBorderRadius, 0, 48, 28)}px`,
+          }}
+        >
+          {videoId ? (
+            <LiteYouTube
+              videoId={videoId}
+              title={banner.videoTitle || banner.title || 'Hero video'}
+              className="h-full w-full pointer-events-auto"
+              thumbnailQuality="maxres"
+            />
+          ) : (
+            <div className="flex h-full w-full items-center justify-center bg-stone-200 px-6 text-center text-sm font-semibold text-stone-500">
+              Video bağlantısı ekleyin
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+});
+
 const LuxuryCardBanner = React.memo(({ banner, idx, isSliderActive, sliderAnimationKey, showSliderArrows, showSliderDots, shouldAnimateMedia = true }: { banner: HeroBanner; idx: number } & SliderAnimationProps) => {
   const images = React.useMemo(
     () => [banner.imageUrl, ...(banner.gallery || [])].filter(Boolean),
@@ -851,6 +1037,7 @@ export const HeroBannerItem = React.memo(({
 } & SliderAnimationProps) => {
   const isLeadBanner = idx === 0;
   const isLuxuryCardTemplate = banner.designTemplate === 'luxury-card';
+  const isSplitLikeTemplate = banner.designTemplate === 'split-showcase' || banner.designTemplate === 'video-split';
   const isMobileOnly = banner.showOnlyOnMobile === true || banner.showOnlyOnMobile === 'true';
   const effectiveShowSliderArrows = showSliderArrows ?? banner.galleryShowArrows ?? true;
   const effectiveShowSliderDots = showSliderDots ?? banner.galleryShowDots ?? true;
@@ -1110,6 +1297,8 @@ export const HeroBannerItem = React.memo(({
     ? 'h-[520px]'
     : isLuxuryCardTemplate
     ? 'h-[520px] md:h-[620px] lg:h-[680px]'
+    : isSplitLikeTemplate
+    ? 'h-[520px] md:h-[600px] lg:h-[620px]'
     : `${isLeadBanner ? 'h-[400px]' : 'h-[350px]'} md:h-[420px] lg:h-[560px]`;
   const bannerRadius = Math.max(0, Math.min(56, Number(banner.borderRadius ?? (isLuxuryCardTemplate ? 32 : 16)) || (isLuxuryCardTemplate ? 32 : 16)));
   const luxuryHeight = banner.bannerHeight && banner.bannerHeight !== 'auto'
@@ -1144,6 +1333,8 @@ export const HeroBannerItem = React.memo(({
             <ProductSpotlightBanner banner={banner} idx={idx} isSliderActive={isSliderActive} sliderAnimationKey={sliderAnimationKey} />
           ) : banner.designTemplate === 'split-showcase' ? (
             <SplitShowcaseBanner banner={banner} idx={idx} isSliderActive={isSliderActive} sliderAnimationKey={sliderAnimationKey} />
+          ) : banner.designTemplate === 'video-split' ? (
+            <VideoSplitBanner banner={banner} isSliderActive={isSliderActive} sliderAnimationKey={sliderAnimationKey} />
           ) : (
             <>
           {(banner.type === 'video' || (banner.type !== 'text' && extractYoutubeId(banner.youtubeUrl))) ? (

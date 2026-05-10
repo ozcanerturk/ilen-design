@@ -49,6 +49,7 @@ const hasRecaptchaConfig = isConfiguredEnvValue(RECAPTCHA_SITE_KEY);
 const hasContactFormConfig = hasEmailJsConfig && hasRecaptchaConfig;
 
 type SendStatus = 'idle' | 'sending' | 'success' | 'error';
+type RecaptchaStatus = 'idle' | 'loading' | 'ready' | 'error';
 
 declare global {
   interface Window {
@@ -87,6 +88,8 @@ export default function Contact() {
   const recaptchaRef = useRef<HTMLDivElement>(null);
   const recaptchaWidgetIdRef = useRef<number | null>(null);
   const [recaptchaToken, setRecaptchaToken] = useState('');
+  const [recaptchaStatus, setRecaptchaStatus] = useState<RecaptchaStatus>(() => hasRecaptchaConfig ? 'loading' : 'idle');
+  const [recaptchaRetryKey, setRecaptchaRetryKey] = useState(0);
   const [captchaError, setCaptchaError] = useState(false);
   const [kvkkAccepted, setKvkkAccepted] = useState(false);
   const [kvkkError, setKvkkError] = useState(false);
@@ -96,6 +99,8 @@ export default function Contact() {
 
     let isCancelled = false;
     let renderRetryTimer: number | undefined;
+    setRecaptchaStatus('loading');
+    setCaptchaError(false);
     const renderRecaptcha = () => {
       if (isCancelled || !window.grecaptcha || !recaptchaRef.current || recaptchaWidgetIdRef.current !== null) return;
 
@@ -112,28 +117,38 @@ export default function Contact() {
           }
 
           setCaptchaError(true);
+          setRecaptchaStatus('error');
           if (import.meta.env.DEV) {
             console.warn('reCAPTCHA v2 render API hazir degil. App Check reCAPTCHA v3 scriptiyle yukleme sirasi cakismis olabilir.');
           }
           return;
         }
 
-        recaptchaWidgetIdRef.current = window.grecaptcha.render(recaptchaRef.current, {
-          sitekey: RECAPTCHA_SITE_KEY.trim(),
-          theme: document.querySelector('.public-dark-theme') ? 'dark' : 'light',
-          callback: (token) => {
-            setRecaptchaToken(token);
-            setCaptchaError(false);
-          },
-          'expired-callback': () => {
-            setRecaptchaToken('');
-            setCaptchaError(true);
-          },
-          'error-callback': () => {
-            setRecaptchaToken('');
-            setCaptchaError(true);
-          },
-        });
+        try {
+          recaptchaWidgetIdRef.current = window.grecaptcha.render(recaptchaRef.current, {
+            sitekey: RECAPTCHA_SITE_KEY.trim(),
+            theme: document.querySelector('.public-dark-theme') ? 'dark' : 'light',
+            callback: (token) => {
+              setRecaptchaToken(token);
+              setCaptchaError(false);
+              setRecaptchaStatus('ready');
+            },
+            'expired-callback': () => {
+              setRecaptchaToken('');
+              setCaptchaError(true);
+            },
+            'error-callback': () => {
+              setRecaptchaToken('');
+              setCaptchaError(true);
+              setRecaptchaStatus('error');
+            },
+          });
+          setRecaptchaStatus('ready');
+        } catch (error) {
+          console.warn('reCAPTCHA render edilemedi:', error);
+          setCaptchaError(true);
+          setRecaptchaStatus('error');
+        }
       };
 
       if (typeof window.grecaptcha.ready === 'function') {
@@ -163,14 +178,20 @@ export default function Contact() {
     script.async = true;
     script.defer = true;
     script.onload = renderRecaptcha;
+    script.onerror = () => {
+      if (isCancelled) return;
+      setCaptchaError(true);
+      setRecaptchaStatus('error');
+    };
     document.head.appendChild(script);
 
     return () => {
       isCancelled = true;
       if (renderRetryTimer) window.clearTimeout(renderRetryTimer);
       script.onload = null;
+      script.onerror = null;
     };
-  }, []);
+  }, [recaptchaRetryKey]);
 
   const handleSubmit = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -195,6 +216,7 @@ export default function Contact() {
 
     if (!recaptchaToken) {
       setCaptchaError(true);
+      if (recaptchaStatus !== 'loading') setRecaptchaStatus('error');
       setStatus('idle');
       return;
     }
@@ -431,8 +453,30 @@ export default function Contact() {
 
                     <div className="flex justify-center pt-1">
                       {hasRecaptchaConfig ? (
-                        <div className="contact-recaptcha-widget-shell">
-                          <div ref={recaptchaRef} className="contact-recaptcha-widget min-h-[78px]" />
+                        <div className="contact-recaptcha-widget-shell min-h-[78px]">
+                          <div ref={recaptchaRef} className="contact-recaptcha-widget" />
+                          {recaptchaStatus === 'loading' && (
+                            <div className="flex min-h-[78px] items-center justify-center gap-2 text-xs font-semibold text-stone-500">
+                              <Loader2 className="h-4 w-4 animate-spin text-[#D4AF37]" />
+                              Doğrulama yükleniyor...
+                            </div>
+                          )}
+                          {recaptchaStatus === 'error' && (
+                            <div className="flex min-h-[78px] flex-col items-center justify-center gap-2 text-center">
+                              <p className="text-xs font-semibold text-red-500">reCAPTCHA yüklenemedi.</p>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  recaptchaWidgetIdRef.current = null;
+                                  setRecaptchaToken('');
+                                  setRecaptchaRetryKey((key) => key + 1);
+                                }}
+                                className="rounded-lg bg-white px-3 py-2 text-xs font-bold text-stone-700 ring-1 ring-stone-200 transition-colors hover:bg-stone-50"
+                              >
+                                Yeniden dene
+                              </button>
+                            </div>
+                          )}
                         </div>
                       ) : (
                         <p className="px-2 py-3 text-center text-xs leading-5 text-amber-700">

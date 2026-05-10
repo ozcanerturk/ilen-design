@@ -28,18 +28,14 @@ export type MainNavItem = {
 
 const MAIN_NAV_ITEMS: MainNavItem[] = [
   { label: 'ANA SAYFA', to: '/', exact: true },
-  { label: 'ÜRÜNLER', to: '/urunler', matchPath: '/urun' },
   { label: 'PORTFOLYO', to: '/calismalarimiz' },
   { label: 'HAKKIMIZDA', to: '/hakkimizda' },
+  { label: 'YORUMLAR', to: '/musteri-yorumlari' },
   { label: 'S.S.S.', to: '/sikca-sorulan-sorular' },
   { label: 'İLETİŞİM', to: '/iletisim' },
 ];
 
-const MOBILE_NAV_ITEMS: MainNavItem[] = [
-  ...MAIN_NAV_ITEMS.slice(0, 5),
-  { label: 'YORUMLAR', to: '/musteri-yorumlari' },
-  MAIN_NAV_ITEMS[5],
-];
+const MOBILE_NAV_ITEMS: MainNavItem[] = MAIN_NAV_ITEMS;
 
 const getMainNavIsActive = (pathname: string, item: MainNavItem) => {
   if (item.exact) return pathname === item.to;
@@ -122,7 +118,7 @@ export function ProjectNavLinks({
             <span className={`flex h-7 w-7 items-center justify-center rounded-full shadow-sm ring-1 transition-all duration-300 ${categoryIconShellClass}`}>
               <Menu className="h-4 w-4" strokeWidth={2.15} />
             </span>
-            <span className="whitespace-nowrap transition-colors duration-300 group-hover/cat:text-[#c09d2f] group-focus-within/cat:text-[#c09d2f]">KATEGORİLER</span>
+            <span className="whitespace-nowrap transition-colors duration-300 group-hover/cat:text-[#c09d2f] group-focus-within/cat:text-[#c09d2f]">ÜRÜNLER</span>
             <ChevronDown className={`h-3 w-3 transition-all duration-300 group-hover/cat:-rotate-180 group-focus-within/cat:-rotate-180 ${categoryChevronClass}`} />
             <span className="pointer-events-none absolute bottom-0 left-0 h-[3px] w-full origin-center scale-x-0 bg-gradient-to-r from-transparent via-[#D4AF37] to-transparent opacity-90 transition-transform duration-500 ease-out group-hover/cat:scale-x-100 group-focus-within/cat:scale-x-100" />
           </button>

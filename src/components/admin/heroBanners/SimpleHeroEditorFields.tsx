@@ -4,6 +4,7 @@ import { LazyMotion, domAnimation } from 'framer-motion';
 import HeroBannerItem from '../../home/HeroBannerItem';
 import type { HomepageHeroLayout } from '../../../services/homepageSnapshot';
 import type { HeroBanner, HeroBannerFormData } from '../AdminHeroBanners';
+import { extractYoutubeId } from '../../../utils/youtube';
 import {
   ColorRow,
   IMAGE_ACCEPT,
@@ -24,6 +25,7 @@ interface SimpleHeroMediaFieldsProps {
   bannerPreviewImageUrl: string;
   splitContentBgUrl: string;
   isSplitShowcaseTemplate: boolean;
+  isVideoSplitTemplate: boolean;
   set: PatchHeroBannerForm;
   setBannerGalleryFiles: React.Dispatch<React.SetStateAction<File[]>>;
   setBannerImageFile: React.Dispatch<React.SetStateAction<File | null>>;
@@ -33,6 +35,7 @@ interface SimpleHeroMediaFieldsProps {
   handleGalleryFilesSelect: (event: React.ChangeEvent<HTMLInputElement>) => void;
   applyLuxuryCardTemplate: () => void;
   applySplitShowcaseTemplate: () => void;
+  applyVideoSplitTemplate: () => void;
 }
 
 export const SimpleHeroMediaFields = React.memo(function SimpleHeroMediaFields({
@@ -42,6 +45,7 @@ export const SimpleHeroMediaFields = React.memo(function SimpleHeroMediaFields({
   bannerPreviewImageUrl,
   splitContentBgUrl,
   isSplitShowcaseTemplate,
+  isVideoSplitTemplate,
   set,
   setBannerGalleryFiles,
   setBannerImageFile,
@@ -51,6 +55,7 @@ export const SimpleHeroMediaFields = React.memo(function SimpleHeroMediaFields({
   handleGalleryFilesSelect,
   applyLuxuryCardTemplate,
   applySplitShowcaseTemplate,
+  applyVideoSplitTemplate,
 }: SimpleHeroMediaFieldsProps) {
   const galleryImageCount = (bannerPreviewImageUrl ? 1 : 0) + (bannerFormData.gallery?.length || 0) + bannerGalleryFiles.length;
   const hasMultipleGalleryImages = galleryImageCount > 1;
@@ -59,7 +64,7 @@ export const SimpleHeroMediaFields = React.memo(function SimpleHeroMediaFields({
     <>
       <div>
         <p className="text-[10px] font-bold uppercase tracking-wider text-stone-400 mb-2">Taslak Seç</p>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <button type="button" onClick={applyLuxuryCardTemplate}
             className={`p-4 rounded-xl border-2 text-left transition-all ${bannerFormData.designTemplate === 'luxury-card' ? 'border-[#0a261d] bg-[#0a261d] text-white' : 'border-stone-200 bg-white text-stone-600 hover:border-stone-300'}`}>
             <span className="block text-sm font-bold">Lüks Kart</span>
@@ -70,10 +75,58 @@ export const SimpleHeroMediaFields = React.memo(function SimpleHeroMediaFields({
             <span className="block text-sm font-bold">Ürünlü</span>
             <span className={`block text-xs mt-1 ${bannerFormData.designTemplate === 'split-showcase' ? 'text-white/70' : 'text-stone-400'}`}>Metin paneli, ürün görseli.</span>
           </button>
+          <button type="button" onClick={applyVideoSplitTemplate}
+            className={`p-4 rounded-xl border-2 text-left transition-all ${bannerFormData.designTemplate === 'video-split' ? 'border-[#0a261d] bg-[#0a261d] text-white' : 'border-stone-200 bg-white text-stone-600 hover:border-stone-300'}`}>
+            <span className="block text-sm font-bold">Video + Yazı</span>
+            <span className={`block text-xs mt-1 ${bannerFormData.designTemplate === 'video-split' ? 'text-white/70' : 'text-stone-400'}`}>Bir tarafta YouTube, diğer tarafta yazılar.</span>
+          </button>
         </div>
       </div>
 
-      <div className="grid gap-5 md:grid-cols-2">
+      {isVideoSplitTemplate && (
+        <div className="space-y-4 rounded-xl border border-stone-200 bg-white p-4">
+          <SectionDivider title="Video Alanı" />
+          <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_260px]">
+            <div className="space-y-3">
+              <div>
+                <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-stone-500">YouTube Video URL</label>
+                <input
+                  type="text"
+                  value={bannerFormData.youtubeUrl || ''}
+                  onChange={(event) => set({ youtubeUrl: event.target.value })}
+                  className="w-full rounded-xl border border-stone-300 p-3 text-sm outline-none transition-all focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/20"
+                  placeholder="https://www.youtube.com/watch?v=..."
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-stone-500">Video Üst Başlığı</label>
+                <input
+                  type="text"
+                  value={bannerFormData.videoTitle || ''}
+                  onChange={(event) => set({ videoTitle: event.target.value })}
+                  className="w-full rounded-xl border border-stone-300 p-3 text-sm outline-none transition-all focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/20"
+                  placeholder="Atölyeden Bir Kesit"
+                />
+              </div>
+            </div>
+            <div className="overflow-hidden rounded-xl border border-stone-200 bg-stone-100">
+              {extractYoutubeId(bannerFormData.youtubeUrl) ? (
+                <img
+                  src={`https://img.youtube.com/vi/${extractYoutubeId(bannerFormData.youtubeUrl)}/hqdefault.jpg`}
+                  alt="Video önizleme"
+                  className="h-full min-h-[146px] w-full object-cover"
+                />
+              ) : (
+                <div className="flex min-h-[146px] items-center justify-center px-4 text-center text-xs font-semibold text-stone-400">
+                  Video URL ekleyince önizleme burada görünür.
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {!isVideoSplitTemplate && <div className="grid gap-5 md:grid-cols-2">
         <div className="space-y-3">
           <label className="block text-xs font-bold uppercase tracking-wider text-stone-500">Ana Görsel</label>
           <div className="relative aspect-video overflow-hidden rounded-xl border-2 border-stone-200 bg-stone-100">
@@ -136,9 +189,9 @@ export const SimpleHeroMediaFields = React.memo(function SimpleHeroMediaFields({
             </div>
           )}
         </div>
-      </div>
+      </div>}
 
-      {hasMultipleGalleryImages && (
+      {!isVideoSplitTemplate && hasMultipleGalleryImages && (
         <div className="space-y-3 rounded-xl border border-stone-200 bg-stone-50 p-4">
           <SectionDivider title="Galeri Geçiş Kontrolleri" />
           <div className="grid gap-3 md:grid-cols-2">
@@ -278,6 +331,7 @@ interface SimpleHeroDesignFieldsProps {
   isEditingMobileHero: boolean;
   isLuxuryCardTemplate: boolean;
   isSplitShowcaseTemplate: boolean;
+  isVideoSplitTemplate: boolean;
   set: PatchHeroBannerForm;
   handleChange: ChangeHeroBannerField;
 }
@@ -288,6 +342,7 @@ export const SimpleHeroDesignFields = React.memo(function SimpleHeroDesignFields
   isEditingMobileHero,
   isLuxuryCardTemplate,
   isSplitShowcaseTemplate,
+  isVideoSplitTemplate,
   set,
   handleChange,
 }: SimpleHeroDesignFieldsProps) {
@@ -354,7 +409,7 @@ export const SimpleHeroDesignFields = React.memo(function SimpleHeroDesignFields
         <div className="grid gap-4 md:grid-cols-3">
           <ColorRow label="Başlık Rengi" value={bannerFormData.textColor || '#FFFFFF'} name="textColor" onChange={handleChange} />
           <ColorRow label="Alt Yazı Rengi" value={bannerFormData.subtitleColor || '#CCCCCC'} name="subtitleColor" onChange={handleChange} />
-          <ColorRow label="Sol Panel Rengi" value={bannerFormData.splitProductBgColor || bannerFormData.bgColor || '#FFFFFF'} name={isSplitShowcaseTemplate ? 'splitProductBgColor' : 'bgColor'} onChange={handleChange} />
+          <ColorRow label="Sol Panel Rengi" value={bannerFormData.splitProductBgColor || bannerFormData.bgColor || '#FFFFFF'} name={(isSplitShowcaseTemplate || isVideoSplitTemplate) ? 'splitProductBgColor' : 'bgColor'} onChange={handleChange} />
           <ColorRow label="Rozet Rengi" value={bannerFormData.badgeColor || '#FFFFFF'} name="badgeColor" onChange={handleChange} />
           <ColorRow label="Rozet Arka Plan" value={bannerFormData.badgeBgColor || '#384044'} name="badgeBgColor" onChange={handleChange} />
           <ColorRow label="Rozet Kenarlık" value={bannerFormData.badgeBorderColor || '#FFFFFF'} name="badgeBorderColor" onChange={handleChange} />
@@ -414,12 +469,20 @@ export const SimpleHeroDesignFields = React.memo(function SimpleHeroDesignFields
               <NumberRow label="Koyu Katman" value={bannerFormData.overlayOpacity ?? 52} name="overlayOpacity" unit="%" onChange={handleChange} min={0} max={90} />
             </>
           )}
-          {isSplitShowcaseTemplate && (
+          {(isSplitShowcaseTemplate || isVideoSplitTemplate) && (
             <>
-              <SelectRow label="Büyük Görsel Tarafı" value={bannerFormData.splitMediaSide || 'right'} name="splitMediaSide" onChange={handleChange}
+              <SelectRow label={isVideoSplitTemplate ? 'Video Tarafı' : 'Büyük Görsel Tarafı'} value={bannerFormData.splitMediaSide || 'right'} name="splitMediaSide" onChange={handleChange}
                 options={[{ value: 'right', label: 'Sağda' }, { value: 'left', label: 'Solda' }]} />
-              <SelectRow label="Büyük Görsel Genişliği" value={bannerFormData.splitMediaWidth || '50'} name="splitMediaWidth" onChange={handleChange}
+              <SelectRow label={isVideoSplitTemplate ? 'Video Genişliği' : 'Büyük Görsel Genişliği'} value={bannerFormData.splitMediaWidth || '50'} name="splitMediaWidth" onChange={handleChange}
                 options={[{ value: '45', label: '%45' }, { value: '50', label: '%50' }, { value: '55', label: '%55' }, { value: '60', label: '%60' }]} />
+            </>
+          )}
+          {isVideoSplitTemplate && (
+            <>
+              <NumberRow label="Video Çerçeve Kalınlığı" value={bannerFormData.videoFrameBorderWidth || '10'} name="videoFrameBorderWidth" unit="px" onChange={handleChange} min={0} max={28} />
+              <NumberRow label="Video Köşe Yuvarlama" value={bannerFormData.videoFrameBorderRadius || '28'} name="videoFrameBorderRadius" unit="px" onChange={handleChange} min={0} max={48} />
+              <ColorRow label="Video Çerçeve Rengi" value={bannerFormData.videoFrameBorderColor || '#FFFFFF'} name="videoFrameBorderColor" onChange={handleChange} />
+              <ColorRow label="Video Alan Arka Planı" value={bannerFormData.videoFrameBgColor || '#FFFFFF'} name="videoFrameBgColor" onChange={handleChange} />
             </>
           )}
         </div>

@@ -134,6 +134,7 @@ const compactProduct = (product: Product): Product => stripUndefined({
   imageVariants: product.imageVariants || [],
   imageObjectPosition: product.imageObjectPosition,
   gallery: product.gallery || [],
+  galleryObjectPositions: product.galleryObjectPositions || [],
   category: product.category,
   categoryId: product.categoryId,
   categoryName: product.categoryName || product.category,
@@ -176,6 +177,7 @@ const compactStory = (story: HomepageStory): HomepageStory => stripUndefined({
   title: story.title || '',
   imageUrl: story.imageUrl || '',
   thumbnailUrl: story.thumbnailUrl || '',
+  thumbnailObjectPosition: story.thumbnailObjectPosition,
   items: Array.isArray(story.items)
     ? story.items.map((item) => ({
         type: item.type || 'image',

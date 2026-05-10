@@ -7,6 +7,8 @@ import { writeHomepageStorySettingsSnapshot, writeHomepageStorySnapshot } from '
 import { DEFAULT_HOMEPAGE_STORY_SETTINGS, readCachedHomepageSnapshot } from '../../services/homepageSnapshot';
 import { extractYoutubeId } from '../../utils/youtube';
 import { showAdminToast } from '../ui/AdminToast';
+import { useObjectUrl } from '../../hooks/useObjectUrls';
+import ImageFocusPicker from './ImageFocusPicker';
 
 interface StoryItem {
   type: 'image' | 'video' | 'youtube';
@@ -17,6 +19,7 @@ interface Story {
   id: string;
   imageUrl?: string;
   thumbnailUrl?: string;
+  thumbnailObjectPosition?: string;
   title?: string;
   items?: StoryItem[];
   order: number;
@@ -137,8 +140,10 @@ export default function AdminStories({
   const [editingStoryId, setEditingStoryId] = useState<string | null>(null);
   const [editingStoryItems, setEditingStoryItems] = useState<StoryItem[]>([]);
   const [editingStoryThumbnailUrl, setEditingStoryThumbnailUrl] = useState<string>('');
+  const [storyThumbnailObjectPosition, setStoryThumbnailObjectPosition] = useState('50% 50%');
   const [showStoryTitles, setShowStoryTitles] = useState(() => readCachedHomepageSnapshot()?.storySettings?.showTitles ?? DEFAULT_HOMEPAGE_STORY_SETTINGS.showTitles);
   const [storyTitlesSaving, setStoryTitlesSaving] = useState(false);
+  const newStoryThumbnailPreviewUrl = useObjectUrl(newStoryThumbnail);
 
   const loadStories = async () => {
     try {
@@ -151,6 +156,7 @@ export default function AdminStories({
           id: docSnap.id,
           imageUrl: typeof data.imageUrl === 'string' ? data.imageUrl : undefined,
           thumbnailUrl: typeof data.thumbnailUrl === 'string' ? data.thumbnailUrl : undefined,
+          thumbnailObjectPosition: typeof data.thumbnailObjectPosition === 'string' ? data.thumbnailObjectPosition : undefined,
           title: typeof data.title === 'string' ? data.title : undefined,
           items: normalizeStoryItems(data.items),
           order: normalizeStoryOrder(data.order, fallbackOrder),
@@ -229,6 +235,7 @@ export default function AdminStories({
       await addDoc(collection(db, 'stories'), {
         title: newStoryTitle.trim(),
         thumbnailUrl: thumbUrl,
+        thumbnailObjectPosition: storyThumbnailObjectPosition,
         items,
         order
       });
@@ -237,6 +244,7 @@ export default function AdminStories({
       setNewStoryThumbnail(null);
       setNewStoryFiles([]);
       setNewStoryYoutube('');
+      setStoryThumbnailObjectPosition('50% 50%');
       const latestStories = await loadStories();
       const snapshotSynced = await syncHomepageStorySnapshot(latestStories);
       showAdminToast(snapshotSynced
@@ -274,6 +282,7 @@ export default function AdminStories({
       await setDoc(doc(db, 'stories', editingStoryId), {
         title: newStoryTitle.trim(),
         thumbnailUrl: thumbUrl,
+        thumbnailObjectPosition: storyThumbnailObjectPosition,
         items: itemsToSave
       }, { merge: true });
 
@@ -282,6 +291,7 @@ export default function AdminStories({
       setNewStoryThumbnail(null);
       setNewStoryFiles([]);
       setNewStoryYoutube('');
+      setStoryThumbnailObjectPosition('50% 50%');
       const latestStories = await loadStories();
       const snapshotSynced = await syncHomepageStorySnapshot(latestStories);
       showAdminToast(snapshotSynced
@@ -371,6 +381,17 @@ export default function AdminStories({
                     onChange={e => { if (e.target.files?.[0]) setNewStoryThumbnail(e.target.files[0]); }}
                   />
                   {newStoryThumbnail && <span className="mt-2 block truncate text-[11px] font-bold text-emerald-600">Seçildi: {newStoryThumbnail.name}</span>}
+                  {newStoryThumbnailPreviewUrl && (
+                    <div className="mt-3">
+                      <ImageFocusPicker
+                        imageUrl={newStoryThumbnailPreviewUrl}
+                        value={storyThumbnailObjectPosition}
+                        onChange={setStoryThumbnailObjectPosition}
+                        aspectRatio="1 / 1"
+                        label="Story thumbnail çerçevesi"
+                      />
+                    </div>
+                  )}
                 </div>
 
                 <div className="rounded-xl border border-stone-200 bg-stone-50 p-3">
@@ -444,7 +465,7 @@ export default function AdminStories({
                           story.items && story.items[0]?.type === 'video' ? (
                             <video src={previewUrl} className="h-full w-full object-cover pointer-events-none" />
                           ) : (
-                            <img src={previewUrl} alt={story.title || 'Hikaye'} className="h-full w-full object-cover pointer-events-none" />
+                            <img src={previewUrl} alt={story.title || 'Hikaye'} className="h-full w-full object-cover pointer-events-none" style={{ objectPosition: story.thumbnailObjectPosition || '50% 50%' }} />
                           )
                         ) : (
                           <div className="flex h-full w-full items-center justify-center bg-stone-100 text-stone-300">
@@ -484,6 +505,7 @@ export default function AdminStories({
                             setEditingStoryId(story.id);
                             setNewStoryTitle(story.title || '');
                             setEditingStoryThumbnailUrl(story.thumbnailUrl || story.imageUrl || '');
+                            setStoryThumbnailObjectPosition(story.thumbnailObjectPosition || '50% 50%');
 
                             let prevItems = story.items || [];
                             if (prevItems.length === 0 && story.imageUrl) {
@@ -539,6 +561,7 @@ export default function AdminStories({
                     setNewStoryThumbnail(null);
                     setNewStoryFiles([]);
                     setNewStoryYoutube('');
+                    setStoryThumbnailObjectPosition('50% 50%');
                   }} className="flex h-9 w-9 items-center justify-center rounded-lg text-stone-400 transition-colors hover:bg-white hover:text-stone-900">
                     <X className="h-5 w-5" />
                   </button>
@@ -560,7 +583,7 @@ export default function AdminStories({
                       <div className="flex items-center gap-3">
                         {editingStoryThumbnailUrl && !newStoryThumbnail && (
                           <div className="h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-stone-100">
-                            <img src={editingStoryThumbnailUrl} className="h-full w-full object-cover" />
+                            <img src={editingStoryThumbnailUrl} className="h-full w-full object-cover" style={{ objectPosition: storyThumbnailObjectPosition }} />
                           </div>
                         )}
                         <input type="file" accept="image/*" className="min-w-0 flex-1 text-xs text-stone-500 file:mr-2 file:rounded-lg file:border-0 file:bg-stone-100 file:px-2 file:py-2 file:text-xs file:font-bold file:text-stone-700"
@@ -568,6 +591,17 @@ export default function AdminStories({
                         />
                       </div>
                       {newStoryThumbnail && <span className="mt-1 block truncate text-[11px] font-bold text-emerald-600">Yeni: {newStoryThumbnail.name}</span>}
+                      {(newStoryThumbnailPreviewUrl || editingStoryThumbnailUrl) && (
+                        <div className="mt-3">
+                          <ImageFocusPicker
+                            imageUrl={newStoryThumbnailPreviewUrl || editingStoryThumbnailUrl}
+                            value={storyThumbnailObjectPosition}
+                            onChange={setStoryThumbnailObjectPosition}
+                            aspectRatio="1 / 1"
+                            label="Story thumbnail çerçevesi"
+                          />
+                        </div>
+                      )}
                     </div>
                   </div>
 
@@ -635,6 +669,7 @@ export default function AdminStories({
                         setNewStoryThumbnail(null);
                         setNewStoryFiles([]);
                         setNewStoryYoutube('');
+                        setStoryThumbnailObjectPosition('50% 50%');
                       }}
                       className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-stone-100 text-sm font-bold text-stone-700 transition-colors hover:bg-stone-200"
                     >

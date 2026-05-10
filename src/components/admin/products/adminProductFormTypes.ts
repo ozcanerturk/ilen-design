@@ -20,6 +20,7 @@ export type AdminProductFormData = {
   imageObjectPosition?: string;
   category: string;
   gallery: string[];
+  galleryObjectPositions?: string[];
   isBestSeller: boolean;
   isNewArrival: boolean;
   youtubeUrl: string;
