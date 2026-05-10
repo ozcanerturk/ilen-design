@@ -17,6 +17,9 @@ import {
   getCustomProductBadgeText,
   getProductSystemBadgeStyle,
   getProductSystemBadgeText,
+  ensureLockedProductSystemBadgesVisible,
+  isLockedProductSystemBadgeKey,
+  isProductSystemBadgeVisible,
   normalizeSystemBadgeSettings,
   normalizeProductBadgeFontWeight,
 } from '../../utils/productCustomBadges';
@@ -203,7 +206,7 @@ export default function AdminProductBadges({
     const productBadges = loadedProducts.flatMap((product) => product.customBadges || []);
 
     setProducts(loadedProducts);
-    setSystemBadgeSettings(normalizeSystemBadgeSettings(asSystemBadgeSettings(settingsData.systemBadgeSettings)));
+    setSystemBadgeSettings(ensureLockedProductSystemBadgesVisible(asSystemBadgeSettings(settingsData.systemBadgeSettings)));
     setCustomBadges(normalizeCustomBadges([...asUnknownList(settingsData.customBadges), ...productBadges]));
   };
 
@@ -215,7 +218,7 @@ export default function AdminProductBadges({
   }, []);
 
   const updateSystemBadge = (key: ProductSystemBadgeKey, patch: Partial<ProductSystemBadgeSettings>) => {
-    setSystemBadgeSettings(prev => ({
+    setSystemBadgeSettings(prev => ensureLockedProductSystemBadgesVisible({
       ...prev,
       [key]: {
         ...prev[key],
@@ -251,6 +254,11 @@ export default function AdminProductBadges({
   };
 
   const hideSystemBadge = async (key: ProductSystemBadgeKey) => {
+    if (isLockedProductSystemBadgeKey(key)) {
+      setMessage('Yeni ve Popüler rozetleri kaldırılamaz.');
+      return;
+    }
+
     if (!window.confirm('Bu rozeti kaldırmak istediğinize emin misiniz?')) return;
     const previousSystemBadgeSettings = systemBadgeSettings;
     const previousEditingBadgeId = editingBadgeId;
@@ -280,7 +288,7 @@ export default function AdminProductBadges({
 
     try {
       const normalizedCustomBadges = normalizeCustomBadges(badgesToSave);
-      const normalizedSystemSettings = normalizeSystemBadgeSettings(settingsToSave);
+      const normalizedSystemSettings = ensureLockedProductSystemBadgesVisible(settingsToSave);
       const customBadgeById = new Map(normalizedCustomBadges.map((badge) => [badge.id, badge]));
 
       const updatedProducts = products.map((product) => {
@@ -515,7 +523,7 @@ export default function AdminProductBadges({
       : 'border-stone-200 bg-white hover:border-[#D4AF37]/60 hover:bg-[#FFFDF5]';
   const visibleSystemBadges = SYSTEM_BADGES.filter((item) => {
     const setting = systemBadgeSettings[item.key];
-    return setting?.cardPlacement !== 'hidden' || setting?.detailPlacement !== 'hidden';
+    return isProductSystemBadgeVisible(setting);
   });
 
   return (
@@ -535,7 +543,7 @@ export default function AdminProductBadges({
         </div>
         <div className="ml-4 flex shrink-0 items-center gap-3">
           <span className="rounded-full bg-[#0a261d]/10 px-2.5 py-1 text-xs font-bold text-[#0a261d]">
-            {SYSTEM_BADGES.length + customBadges.length} rozet
+            {visibleSystemBadges.length + customBadges.length} rozet
           </span>
           {openSections.productBadges ? <ChevronUp className="h-5 w-5 text-stone-500" /> : <ChevronDown className="h-5 w-5 text-stone-500" />}
         </div>
@@ -590,14 +598,16 @@ export default function AdminProductBadges({
                         {getProductSystemBadgeText(selectedSystemSetting, selectedSystemBadge.label, selectedSystemBadge.fallbackShortLabel, true)}
                       </span>
                     </span>
-                    <button
-                      type="button"
-                      onClick={() => hideSystemBadge(selectedSystemBadge.key)}
-                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-stone-400 transition-colors hover:bg-red-50 hover:text-red-500"
-                      title="Rozeti kart ve detayda gizle"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
+                    {!isLockedProductSystemBadgeKey(selectedSystemBadge.key) && (
+                      <button
+                        type="button"
+                        onClick={() => hideSystemBadge(selectedSystemBadge.key)}
+                        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-stone-400 transition-colors hover:bg-red-50 hover:text-red-500"
+                        title="Rozeti kart ve detayda gizle"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    )}
                   </div>
                   {renderDesignControls(
                     selectedSystemSetting,
@@ -716,14 +726,16 @@ export default function AdminProductBadges({
                       >
                         <PencilLine className="h-3.5 w-3.5" />
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => hideSystemBadge(item.key)}
-                        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-stone-400 transition-colors hover:bg-red-50 hover:text-red-500"
-                        title="Rozeti kart ve detayda gizle"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
+                      {!isLockedProductSystemBadgeKey(item.key) && (
+                        <button
+                          type="button"
+                          onClick={() => hideSystemBadge(item.key)}
+                          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-stone-400 transition-colors hover:bg-red-50 hover:text-red-500"
+                          title="Rozeti kart ve detayda gizle"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      )}
                       </div>
                     </div>
                   );

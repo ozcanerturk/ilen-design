@@ -243,12 +243,12 @@ const ProductDetail = React.memo(function ProductDetail() {
       return (
         <span
           key={badge.key}
-          className="product-badge product-discount-badge inline-flex h-7 max-w-full shrink-0 items-center justify-center gap-1 overflow-hidden whitespace-nowrap border leading-none shadow-md shadow-stone-950/12"
+          className="product-badge product-discount-badge inline-flex max-w-full shrink-0 items-center justify-center gap-1 overflow-hidden whitespace-nowrap border leading-none shadow-md shadow-stone-950/12"
           style={getProductSystemBadgeStyle(badge.key, badge.settings, options)}
           title={getProductSystemBadgeText(badge.settings, badge.label, badge.shortLabel)}
         >
-          <span className="product-discount-badge-rate min-w-0 truncate text-[12px] font-semibold">{discountText}</span>
-          <span className="product-discount-badge-label text-[9px] font-medium">İndirim</span>
+          <span className="product-discount-badge-rate min-w-0 truncate text-[14px] font-semibold">{discountText}</span>
+          <span className="product-discount-badge-label text-[8.5px] font-medium">İndirim</span>
         </span>
       );
     }

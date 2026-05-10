@@ -10,7 +10,7 @@ import type {
   ProductSystemBadgeKey,
   ProductSystemBadgeSettings,
 } from '../../types';
-import { Plus, Image as ImageIcon, X, CheckCircle, ChevronDown, ChevronUp, TrendingDown, Clock, Percent, Sparkles } from 'lucide-react';
+import { Plus, Image as ImageIcon, X, CheckCircle, ChevronDown, ChevronUp, TrendingDown, Clock, Percent, Sparkles, GripVertical } from 'lucide-react';
 import { uploadResponsiveImageToCloudflareR2, uploadToCloudflareR2 } from '../../utils/imageUpload';
 import { RESERVED_PRODUCT_FILTER_CATEGORIES } from '../../constants/productCategories';
 import { PRODUCT_VARIANTS } from '../../utils/imageVariants';
@@ -26,6 +26,8 @@ import {
   getProductSystemBadgeStyle,
   getProductSystemBadgeText,
   getVisibleCustomProductBadges,
+  ensureLockedProductSystemBadgesVisible,
+  isProductSystemBadgeVisible,
   normalizeSystemBadgeSettings,
   normalizeProductBadgeFontWeight,
 } from '../../utils/productCustomBadges';
@@ -33,6 +35,7 @@ import AdminProductCategoryManager from './products/AdminProductCategoryManager'
 import AdminProductListPanel from './products/AdminProductListPanel';
 import AdminProductSeoFields from './products/AdminProductSeoFields';
 import { showAdminToast } from '../ui/AdminToast';
+import ImageFocusPicker from './ImageFocusPicker';
 import type {
   AdminProductCardBadgeVisibility,
   AdminProductFormData,
@@ -58,6 +61,7 @@ type ProductWritePayload = Omit<Product, 'categoryId' | 'createdAt' | 'oldPrice'
   discount: string | null;
   imageVariants: NonNullable<Product['imageVariants']>;
   gallery: string[];
+  imageObjectPosition?: string;
   searchTerms: string[];
   youtubeUrl: string;
   seoTitle: string;
@@ -342,7 +346,7 @@ const getAdminProductBadges = (
   product: Pick<Product, 'discount' | 'oldPrice' | 'price' | 'isPriceDropped' | 'isNewArrival' | 'isBestSeller' | 'isLowStock' | 'cardBadgeVisibility' | 'systemBadgeSettings'>
 ) => {
   const discountValue = getDiscountValue(product);
-  return [
+  const badges: Array<AdminProductBadge | false | '' | undefined> = [
     discountValue && {
       key: 'discount',
       label: `%${discountValue} İndirim`,
@@ -376,7 +380,31 @@ const getAdminProductBadges = (
       icon: Clock,
       settings: getProductSystemBadgeSettings(product, 'lowStock'),
     },
-  ].filter(Boolean) as AdminProductBadge[];
+  ];
+
+  return badges.filter((badge): badge is AdminProductBadge => {
+    if (!badge) return false;
+    return isProductSystemBadgeVisible(badge.settings);
+  });
+};
+
+const applyGlobalHiddenSystemBadges = (
+  settings: Product['systemBadgeSettings'],
+  globalSettings: NonNullable<Product['systemBadgeSettings']>
+) => {
+  const nextSettings = normalizeSystemBadgeSettings(settings);
+
+  Object.entries(globalSettings).forEach(([key, setting]) => {
+    if (isProductSystemBadgeVisible(setting)) return;
+
+    nextSettings[key as ProductSystemBadgeKey] = {
+      ...nextSettings[key as ProductSystemBadgeKey],
+      cardPlacement: 'hidden',
+      detailPlacement: 'hidden',
+    };
+  });
+
+  return nextSettings;
 };
 
 export default function AdminProducts({
@@ -403,12 +431,13 @@ export default function AdminProducts({
   const [adminFilter, setAdminFilter] = useState('');
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [galleryFiles, setGalleryFiles] = useState<File[]>([]);
+  const [draggedGalleryIdx, setDraggedGalleryIdx] = useState<number | null>(null);
   const [imagePreviewUrl, setImagePreviewUrl] = useState('');
   const [newCategoryName, setNewCategoryName] = useState('');
   const [formTab, setFormTab] = useState<FormTab>('temel');
   const [formData, setFormData] = useState<AdminProductFormData>({
     id: '', name: '', description: '', price: 0, oldPrice: 0, discount: '', imageUrl: '', imageVariants: [],
-    category: '', gallery: [], isBestSeller: false, isNewArrival: false, youtubeUrl: '',
+    imageObjectPosition: '50% 50%', category: '', gallery: [], isBestSeller: false, isNewArrival: false, youtubeUrl: '',
     seoTitle: '', seoDescription: '', seoSlug: '', seoImageAlt: '', seoKeywords: '', seoNoIndex: false, sku: '', brand: 'ilen Design', isAvailable: true, dimensions: { width: '', depth: '', height: '' },
     isLowStock: false, isActive: true, isPriceDropped: false,
     cardBadgeVisibility: DEFAULT_CARD_BADGE_VISIBILITY,
@@ -501,7 +530,7 @@ export default function AdminProducts({
     try {
       const snapshot = await getDoc(doc(db, 'settings', 'productBadges'));
       const data = snapshot.exists() && isRecord(snapshot.data()) ? snapshot.data() : {};
-      const nextSystemSettings = normalizeSystemBadgeSettings(asSystemBadgeSettings(data.systemBadgeSettings));
+      const nextSystemSettings = ensureLockedProductSystemBadgesVisible(asSystemBadgeSettings(data.systemBadgeSettings));
       const nextCustomBadges = normalizeCustomBadges(data.customBadges);
 
       setGlobalSystemBadgeSettings(nextSystemSettings);
@@ -612,6 +641,7 @@ export default function AdminProducts({
         discount: (Number(formData.oldPrice) && Number(formData.oldPrice) > Number(formData.price)) ? formData.discount : null,
         imageUrl: finalImageUrl,
         imageVariants: finalImageVariants,
+        imageObjectPosition: formData.imageObjectPosition || '50% 50%',
         gallery: finalGalleryUrls,
         category: categoryName,
         categoryId: selectedCategory?.id || null,
@@ -643,7 +673,7 @@ export default function AdminProducts({
           ...DEFAULT_CARD_BADGE_VISIBILITY,
           ...(formData.cardBadgeVisibility || {}),
         },
-        systemBadgeSettings: normalizeSystemBadgeSettings(formData.systemBadgeSettings),
+        systemBadgeSettings: applyGlobalHiddenSystemBadges(formData.systemBadgeSettings, globalSystemBadgeSettings),
         customBadges: normalizeCustomBadges(formData.customBadges),
         order: typeof formData.order === 'number' ? formData.order : 9999,
         updatedAt: serverTimestamp()
@@ -676,7 +706,7 @@ export default function AdminProducts({
       if (!isEditing) {
         setFormData({
           id: '', name: '', description: '', price: 0, oldPrice: 0, discount: '', imageUrl: '',
-          imageVariants: [], category: categories[0]?.name || 'Saksı', gallery: [], isBestSeller: false, isNewArrival: false,
+          imageVariants: [], imageObjectPosition: '50% 50%', category: categories[0]?.name || '', gallery: [], isBestSeller: false, isNewArrival: false,
           youtubeUrl: '', seoTitle: '', seoDescription: '', seoSlug: '', seoImageAlt: '', seoKeywords: '', seoNoIndex: false, sku: '', brand: 'ilen Design', isAvailable: true,
           dimensions: { width: '', depth: '', height: '' },
           isLowStock: false, isActive: true, isPriceDropped: false,
@@ -690,6 +720,7 @@ export default function AdminProducts({
           ...prev,
           imageUrl: finalImageUrl || prev.imageUrl,
           imageVariants: finalImageVariants,
+          imageObjectPosition: formData.imageObjectPosition || prev.imageObjectPosition,
           gallery: finalGalleryUrls
         }));
       }
@@ -728,6 +759,7 @@ export default function AdminProducts({
       discount: p.discount || "",
       imageUrl: p.imageUrl,
       imageVariants: p.imageVariants || [],
+      imageObjectPosition: p.imageObjectPosition || '50% 50%',
       gallery: p.gallery || [],
       category: p.categoryName || p.category,
       isBestSeller: p.isBestSeller || false,
@@ -750,7 +782,7 @@ export default function AdminProducts({
         ...DEFAULT_CARD_BADGE_VISIBILITY,
         ...(p.cardBadgeVisibility || {}),
       },
-      systemBadgeSettings: normalizeSystemBadgeSettings(p.systemBadgeSettings || globalSystemBadgeSettings),
+      systemBadgeSettings: applyGlobalHiddenSystemBadges(p.systemBadgeSettings || globalSystemBadgeSettings, globalSystemBadgeSettings),
       customBadges: normalizeCustomBadges(p.customBadges || []),
       youtubePosition: p.youtubePosition || 'description',
       order: typeof p.order === 'number' ? p.order : 9999,
@@ -766,11 +798,55 @@ export default function AdminProducts({
     document.getElementById('product-form-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, [editProduct]);
 
-  const removeGalleryImage = (idx: number) => {
-    const newGallery = [...formData.gallery];
-    newGallery.splice(idx, 1);
-    setFormData({ ...formData, gallery: newGallery });
-  };
+  const reorderGalleryImages = React.useCallback((fromIndex: number, toIndex: number) => {
+    setFormData(prev => {
+      const gallery = [...(prev.gallery || [])];
+      if (
+        fromIndex === toIndex ||
+        fromIndex < 0 ||
+        toIndex < 0 ||
+        fromIndex >= gallery.length ||
+        toIndex >= gallery.length
+      ) {
+        return prev;
+      }
+
+      const [movedImage] = gallery.splice(fromIndex, 1);
+      gallery.splice(toIndex, 0, movedImage);
+      return { ...prev, gallery };
+    });
+  }, []);
+
+  const moveGalleryImage = React.useCallback((idx: number, direction: 'up' | 'down') => {
+    reorderGalleryImages(idx, direction === 'up' ? idx - 1 : idx + 1);
+  }, [reorderGalleryImages]);
+
+  const handleGalleryDragStart = React.useCallback((event: React.DragEvent, idx: number) => {
+    event.dataTransfer.effectAllowed = 'move';
+    event.dataTransfer.setData('text/plain', idx.toString());
+    setDraggedGalleryIdx(idx);
+  }, []);
+
+  const handleGalleryDragOver = React.useCallback((event: React.DragEvent) => {
+    event.preventDefault();
+    event.dataTransfer.dropEffect = 'move';
+  }, []);
+
+  const handleGalleryDrop = React.useCallback((event: React.DragEvent, dropIdx: number) => {
+    event.preventDefault();
+    const draggedIdx = Number.parseInt(event.dataTransfer.getData('text/plain'), 10);
+    if (!Number.isNaN(draggedIdx)) {
+      reorderGalleryImages(draggedIdx, dropIdx);
+    }
+    setDraggedGalleryIdx(null);
+  }, [reorderGalleryImages]);
+
+  const removeGalleryImage = React.useCallback((idx: number) => {
+    setFormData(prev => ({
+      ...prev,
+      gallery: (prev.gallery || []).filter((_, imageIdx) => imageIdx !== idx),
+    }));
+  }, []);
 
   const handleDuplicate = React.useCallback(async (p: Product) => {
     const newId = `${p.id}-kopya-${Date.now()}`;
@@ -833,7 +909,7 @@ export default function AdminProducts({
     setFormTab('temel');
     setFormData({
       id: '', name: '', description: '', price: 0, oldPrice: 0, discount: '', imageUrl: '',
-      imageVariants: [], category: categories[0]?.name || 'Saksı', gallery: [], isBestSeller: false, isNewArrival: false,
+      imageVariants: [], imageObjectPosition: '50% 50%', category: categories[0]?.name || '', gallery: [], isBestSeller: false, isNewArrival: false,
       youtubeUrl: '', seoTitle: '', seoDescription: '', seoSlug: '', seoImageAlt: '', seoKeywords: '', seoNoIndex: false, sku: '', brand: 'ilen Design', isAvailable: true,
       dimensions: { width: '', depth: '', height: '' },
       isLowStock: false, isActive: true, isPriceDropped: false,
@@ -1189,7 +1265,6 @@ export default function AdminProducts({
                               {categories.filter(c => c.name !== 'İndirimli Ürünler').map(c => (
                                 <option key={c.id} value={c.name}>{c.name}</option>
                               ))}
-                              {categories.filter(c => c.name !== 'İndirimli Ürünler').length === 0 && <option value="Saksı">Saksı</option>}
                             </select>
                           </div>
                           <div>
@@ -1255,7 +1330,7 @@ export default function AdminProducts({
                           <label className="block text-xs font-semibold text-stone-600 uppercase tracking-wider mb-2">Ana Kapak Görseli</label>
                           {(formData.imageUrl && !imageFile) && (
                             <div className="relative group mb-2 rounded-xl overflow-hidden border border-stone-200">
-                              <img src={formData.imageUrl} className="w-full h-40 object-cover" alt="Mevcut görsel" />
+                              <img src={formData.imageUrl} className="w-full h-40 object-cover" style={{ objectPosition: formData.imageObjectPosition || '50% 50%' }} alt="Mevcut görsel" />
                               <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                                 <span className="text-white text-xs font-semibold bg-black/50 px-3 py-1.5 rounded-lg">Değiştirmek için seçin</span>
                               </div>
@@ -1263,11 +1338,22 @@ export default function AdminProducts({
                           )}
                           {imageFile && (
                             <div className="relative mb-2 rounded-xl overflow-hidden border-2 border-green-400">
-                              <img src={imagePreviewUrl} className="w-full h-40 object-cover" alt="Yeni görsel" />
+                              <img src={imagePreviewUrl} className="w-full h-40 object-cover" style={{ objectPosition: formData.imageObjectPosition || '50% 50%' }} alt="Yeni görsel" />
                               <span className="absolute top-2 right-2 bg-green-500 text-white text-xs font-bold px-2.5 py-1 rounded-full shadow">Yeni</span>
                               <button type="button" onClick={() => setImageFile(null)} className="absolute top-2 left-2 bg-white/90 text-red-500 text-xs font-bold px-2.5 py-1 rounded-full shadow hover:bg-red-50 transition-colors">
                                 x— İptal
                               </button>
+                            </div>
+                          )}
+                          {(imagePreviewUrl || formData.imageUrl) && (
+                            <div className="mb-3">
+                              <ImageFocusPicker
+                                imageUrl={imagePreviewUrl || formData.imageUrl}
+                                value={formData.imageObjectPosition || '50% 50%'}
+                                onChange={(imageObjectPosition) => setFormData({ ...formData, imageObjectPosition })}
+                                aspectRatio="4 / 5"
+                                label="Ürün kartı kapak çerçevesi"
+                              />
                             </div>
                           )}
                           <label className="flex items-center justify-center gap-2 cursor-pointer w-full border-2 border-dashed border-stone-300 hover:border-[#c09d2f] py-3 px-4 rounded-xl text-sm text-stone-500 hover:text-[#c09d2f] transition-colors bg-stone-50 hover:bg-amber-50/30">
@@ -1289,15 +1375,52 @@ export default function AdminProducts({
                           {formData.gallery && formData.gallery.length > 0 && (
                             <div className="grid grid-cols-4 gap-2 mb-3">
                               {formData.gallery.map((gUrl, idx) => (
-                                <div key={idx} className="relative group rounded-lg overflow-hidden border border-stone-200 aspect-square">
+                                <div
+                                  key={`${gUrl}-${idx}`}
+                                  draggable
+                                  onDragStart={(event) => handleGalleryDragStart(event, idx)}
+                                  onDragOver={handleGalleryDragOver}
+                                  onDrop={(event) => handleGalleryDrop(event, idx)}
+                                  onDragEnd={() => setDraggedGalleryIdx(null)}
+                                  className={`relative group aspect-square cursor-grab overflow-hidden rounded-lg border bg-stone-100 transition-all active:cursor-grabbing ${
+                                    draggedGalleryIdx === idx
+                                      ? 'scale-95 border-[#D4AF37] opacity-60 ring-2 ring-[#D4AF37]/30'
+                                      : 'border-stone-200 hover:border-[#D4AF37]/60'
+                                  }`}
+                                >
                                   <img src={gUrl} alt="gallery" className="w-full h-full object-cover" />
-                                  <button
-                                    type="button"
-                                    onClick={() => removeGalleryImage(idx)}
-                                    className="absolute inset-0 bg-red-500/80 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white"
-                                  >
-                                    <X className="w-4 h-4" />
-                                  </button>
+                                  <div className="absolute left-1.5 top-1.5 flex items-center gap-1 rounded-full bg-black/60 px-1.5 py-1 text-[10px] font-bold text-white shadow-sm backdrop-blur">
+                                    <GripVertical className="h-3 w-3" />
+                                    {idx + 1}
+                                  </div>
+                                  <div className="absolute right-1.5 top-1.5 flex gap-1 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+                                    <button
+                                      type="button"
+                                      onClick={() => moveGalleryImage(idx, 'up')}
+                                      disabled={idx === 0}
+                                      aria-label={`${idx + 1}. galeri görselini öne al`}
+                                      className="flex h-7 w-7 items-center justify-center rounded-full bg-white/95 text-stone-700 shadow-sm transition-colors hover:bg-[#D4AF37] hover:text-white disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-white/95 disabled:hover:text-stone-700"
+                                    >
+                                      <ChevronUp className="h-3.5 w-3.5" />
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => moveGalleryImage(idx, 'down')}
+                                      disabled={idx === formData.gallery.length - 1}
+                                      aria-label={`${idx + 1}. galeri görselini geriye al`}
+                                      className="flex h-7 w-7 items-center justify-center rounded-full bg-white/95 text-stone-700 shadow-sm transition-colors hover:bg-[#D4AF37] hover:text-white disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-white/95 disabled:hover:text-stone-700"
+                                    >
+                                      <ChevronDown className="h-3.5 w-3.5" />
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => removeGalleryImage(idx)}
+                                      aria-label={`${idx + 1}. galeri görselini sil`}
+                                      className="flex h-7 w-7 items-center justify-center rounded-full bg-red-500/95 text-white shadow-sm transition-colors hover:bg-red-600"
+                                    >
+                                      <X className="h-3.5 w-3.5" />
+                                    </button>
+                                  </div>
                                 </div>
                               ))}
                             </div>
@@ -1321,7 +1444,9 @@ export default function AdminProducts({
 
                     {/* SEKMİ: ROZET */}
                     {formTab === 'etiket' && (() => {
-                      const previewBadges = getAdminProductBadges(formData);
+                      const previewBadges = getAdminProductBadges(formData).filter((badge) =>
+                        isProductSystemBadgeVisible(globalSystemBadgeSettings[badge.key])
+                      );
                       const cardImageLeftBadges = previewBadges.filter((badge) => badge.settings.cardPlacement === 'image-top-left');
                       const cardImageRightBadges = previewBadges.filter((badge) => badge.settings.cardPlacement === 'image-top-right');
                       const cardUnderTitleBadges = previewBadges.filter((badge) => badge.settings.cardPlacement === 'info-under-title');
@@ -1386,8 +1511,11 @@ export default function AdminProducts({
                           ? attachedBadge.cardPlacement !== 'hidden'
                           : attachedBadge.detailPlacement !== 'hidden';
                       };
+                      const visibleSystemBadgeOptions = CARD_BADGE_VISIBILITY_OPTIONS.filter((item) =>
+                        isProductSystemBadgeVisible(globalSystemBadgeSettings[item.key])
+                      );
                       const renderSystemBadgeSelector = (target: BadgeVisibilityTarget) => (
-                        CARD_BADGE_VISIBILITY_OPTIONS.map((item) => {
+                        visibleSystemBadgeOptions.map((item) => {
                           const currentSettings = getProductSystemBadgeSettings(formData, item.key);
                           const Icon = item.icon;
                           return (
@@ -1467,7 +1595,12 @@ export default function AdminProducts({
                             <div className="overflow-hidden rounded-2xl border border-stone-100 bg-white shadow-sm">
                               <div className="relative aspect-[5/4] bg-stone-100">
                                 {(imagePreviewUrl || formData.imageUrl) ? (
-                                  <img src={imagePreviewUrl || formData.imageUrl} alt={formData.name || 'Ürün önizleme'} className="h-full w-full object-cover" />
+                                  <img
+                                    src={imagePreviewUrl || formData.imageUrl}
+                                    alt={formData.name || 'Ürün önizleme'}
+                                    className="h-full w-full object-cover"
+                                    style={{ objectPosition: formData.imageObjectPosition || '50% 50%' }}
+                                  />
                                 ) : (
                                   <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-stone-300">
                                     <ImageIcon className="h-8 w-8" />
@@ -1618,6 +1751,7 @@ export default function AdminProducts({
               onDuplicateProduct={handleDuplicate}
               onDeleteProduct={handleDelete}
               onToggleProductActive={handleToggleProductActive}
+              globalSystemBadgeSettings={globalSystemBadgeSettings}
             />
 
           </div>

@@ -18,9 +18,13 @@ import type { Product } from '../types';
 import { runAfterPageSettled } from '../utils/runAfterCriticalPaint';
 import { buildWebPageSchema, canonicalUrl, getCategoryPath, getCategorySlug } from '../utils/seo';
 import { useShopInteractions } from '../contexts/ShopInteractionsContext';
+import { readLocalStorage, writeJsonLocalStorageIfChanged } from '../utils/localStorage';
 
 const PAGE_SIZE = 24;
 const INITIAL_PRODUCT_PLACEHOLDER_COUNT = 6;
+const PRODUCT_FILTER_CATEGORIES_CACHE_KEY = 'cachedProductFilterCategories';
+const PRODUCT_FILTER_CATEGORIES_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
+const REMOVED_DEFAULT_PRODUCT_CATEGORIES = new Set(['Saksı']);
 const SORT_OPTIONS = [
   { value: 'default', label: 'Varsayılan' },
   { value: 'newest', label: 'En Yeniler' },
@@ -157,7 +161,7 @@ const filterSnapshotProducts = (items: Product[], category: string, sortBy: stri
 
 const addUniqueCategory = (categories: string[], seen: Set<string>, category: string | undefined) => {
   const name = (category || '').trim();
-  if (!name || seen.has(name)) return;
+  if (!name || REMOVED_DEFAULT_PRODUCT_CATEGORIES.has(name) || seen.has(name)) return;
   seen.add(name);
   categories.push(name);
 };
@@ -171,6 +175,25 @@ const mergeCategoryLists = (...categoryGroups: Array<Array<string | undefined>>)
   });
 
   return categories;
+};
+
+const readCachedProductFilterCategories = () => {
+  try {
+    const cached = readLocalStorage(PRODUCT_FILTER_CATEGORIES_CACHE_KEY);
+    if (!cached) return [];
+
+    const parsed = JSON.parse(cached);
+    if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.items)) return [];
+
+    const savedAt = typeof parsed.savedAt === 'number' ? parsed.savedAt : 0;
+    if (Date.now() - savedAt > PRODUCT_FILTER_CATEGORIES_CACHE_TTL_MS) return [];
+
+    return parsed.items.filter((item: unknown): item is string =>
+      typeof item === 'string' && item.trim().length > 0
+    );
+  } catch {
+    return [];
+  }
 };
 
 const getSnapshotCategories = (
@@ -204,7 +227,10 @@ const ProductsPage = React.memo(function ProductsPage() {
   const initialSnapshotProducts = React.useMemo(() => getSnapshotProducts(initialSnapshot), [initialSnapshot]);
   const deferredCatalogHydrationDelay = initialSnapshotProducts.length > 0 ? 700 : 0;
   const initialSnapshotCategories = React.useMemo(
-    () => getSnapshotCategories(initialSnapshot, initialSnapshotProducts),
+    () => mergeCategoryLists(
+      getSnapshotCategories(initialSnapshot, initialSnapshotProducts),
+      readCachedProductFilterCategories()
+    ),
     [initialSnapshot, initialSnapshotProducts]
   );
   const [searchParams] = useSearchParams();
@@ -297,17 +323,37 @@ const ProductsPage = React.memo(function ProductsPage() {
       if (!isMounted) return;
       const nextProducts = getSnapshotProducts(snapshot);
       if (nextProducts.length === 0) {
-        setCategories(getSnapshotCategories(snapshot, []));
+        setCategories((currentCategories) => mergeCategoryLists(currentCategories, getSnapshotCategories(snapshot, [])));
         setIsLoadingCategories(false);
         return;
       }
       setSnapshotProducts(nextProducts);
-      setCategories(getSnapshotCategories(snapshot, nextProducts));
+      setCategories((currentCategories) => mergeCategoryLists(currentCategories, getSnapshotCategories(snapshot, nextProducts)));
       setProductLoadError(null);
       setIsLoadingCategories(false);
     };
 
     applySnapshot(initialSnapshot);
+
+    import('../services/categoryQueries')
+      .then(({ fetchProductFilterCategories }) => fetchProductFilterCategories())
+      .then((categoryNames) => {
+        if (!isMounted) return;
+        setCategories((currentCategories) => mergeCategoryLists(categoryNames, currentCategories));
+        writeJsonLocalStorageIfChanged(PRODUCT_FILTER_CATEGORIES_CACHE_KEY, {
+          items: categoryNames,
+          savedAt: Date.now(),
+        });
+        setCategoryLoadError(null);
+        setIsLoadingCategories(false);
+      })
+      .catch((err) => {
+        console.error('Kategori sekmeleri yüklenirken hata:', err);
+        if (isMounted) {
+          setCategoryLoadError('Kategori filtreleri yüklenemedi. Ürünleri yine de görüntüleyebilirsiniz.');
+          setIsLoadingCategories(false);
+        }
+      });
 
     const cancel = runAfterPageSettled(() => {
       fetchPublicHomepageSnapshotFile()
@@ -323,22 +369,6 @@ const ProductsPage = React.memo(function ProductsPage() {
             setIsLoadingCategories(false);
             setIsSnapshotHydrating(false);
             setHasLiveProductsStarted(true);
-          }
-        });
-
-      import('../services/categoryQueries')
-        .then(({ fetchProductFilterCategories }) => fetchProductFilterCategories())
-        .then((categoryNames) => {
-          if (!isMounted) return;
-          setCategories((currentCategories) => mergeCategoryLists(categoryNames, currentCategories));
-          setCategoryLoadError(null);
-          setIsLoadingCategories(false);
-        })
-        .catch((err) => {
-          console.error('Kategori sekmeleri yüklenirken hata:', err);
-          if (isMounted) {
-            setCategoryLoadError('Kategori filtreleri yüklenemedi. Ürünleri yine de görüntüleyebilirsiniz.');
-            setIsLoadingCategories(false);
           }
         });
     }, deferredCatalogHydrationDelay);
@@ -513,6 +543,7 @@ const ProductsPage = React.memo(function ProductsPage() {
               ) : categories.map((category) => {
                 const isActive = activeCategory === category;
                 const count = getCategoryDisplayCount(category);
+                const shouldShowCount = count !== null;
 
                 return (
                   <button
@@ -527,13 +558,14 @@ const ProductsPage = React.memo(function ProductsPage() {
                     }`}
                   >
                     <span className="min-w-0 truncate whitespace-nowrap">{formatCategoryLabel(category)}</span>
-                    {count !== null && (
-                      <span className={`products-category-count flex h-4 min-w-4 shrink-0 items-center justify-center rounded-full px-1 text-[9px] font-bold tracking-normal transition-colors sm:h-5 sm:min-w-5 sm:px-1.5 sm:text-[10px] ${
+                    <span
+                      aria-hidden={!shouldShowCount}
+                      className={`products-category-count flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[9px] font-bold tracking-normal transition-colors sm:h-5 sm:w-5 sm:text-[10px] ${
                         isActive ? 'bg-[#D4AF37] text-black' : 'bg-white text-stone-400 group-hover:bg-white group-hover:text-black'
-                      }`}>
-                        {count}
-                      </span>
-                    )}
+                      } ${shouldShowCount ? '' : 'invisible'}`}
+                    >
+                      {count ?? 0}
+                    </span>
                   </button>
                 );
               })}
@@ -572,6 +604,7 @@ const ProductsPage = React.memo(function ProductsPage() {
                 ) : categories.map((category) => {
                   const isActive = activeCategory === category;
                   const count = getCategoryDisplayCount(category);
+                  const shouldShowCount = count !== null;
                   return (
                     <button
                       key={category}
@@ -586,13 +619,14 @@ const ProductsPage = React.memo(function ProductsPage() {
                     >
                       <span className={`h-2 w-2 shrink-0 rounded-full transition-colors duration-200 ${isActive ? 'bg-[#D4AF37]' : 'bg-stone-200 group-hover:bg-[#D4AF37]'}`} />
                       <span className="min-w-0 flex-1 truncate">{formatCategoryLabel(category)}</span>
-                      {count !== null && (
-                        <span className={`products-category-count flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full px-2 text-[11px] font-bold tracking-normal transition-colors ${
+                      <span
+                        aria-hidden={!shouldShowCount}
+                        className={`products-category-count flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold tracking-normal transition-colors ${
                           isActive ? 'bg-[#D4AF37] text-black' : 'bg-stone-100 text-stone-400 group-hover:bg-white group-hover:text-black'
-                        }`}>
-                          {count}
-                        </span>
-                      )}
+                        } ${shouldShowCount ? '' : 'invisible'}`}
+                      >
+                        {count ?? 0}
+                      </span>
                     </button>
                   );
                 })}

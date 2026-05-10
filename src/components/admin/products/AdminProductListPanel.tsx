@@ -7,6 +7,7 @@ import {
   getProductSystemBadgeStyle,
   getProductSystemBadgeText,
   getVisibleCustomProductBadges,
+  isProductSystemBadgeVisible,
 } from '../../../utils/productCustomBadges';
 import { getAdminProductBadges } from './adminProductBadges';
 import { DISCOUNTED_CATEGORY } from '../../../constants/productCategories';
@@ -20,6 +21,7 @@ type AdminProductListPanelProps = {
   onDuplicateProduct: (product: Product) => void;
   onDeleteProduct: (id: string) => void;
   onToggleProductActive: (product: Product) => void;
+  globalSystemBadgeSettings: NonNullable<Product['systemBadgeSettings']>;
 };
 
 const getFilteredProducts = (products: Product[], adminFilter: string) =>
@@ -53,6 +55,7 @@ function AdminProductListPanelComponent({
   onDuplicateProduct,
   onDeleteProduct,
   onToggleProductActive,
+  globalSystemBadgeSettings,
 }: AdminProductListPanelProps) {
   const searchValue = adminFilter.startsWith('SEARCH:') ? adminFilter.replace('SEARCH:', '') : '';
   const visibleCategories = React.useMemo(
@@ -146,7 +149,9 @@ function AdminProductListPanelComponent({
               </thead>
               <tbody className="divide-y divide-stone-50">
                 {filtered.map((product) => {
-                  const badges = getAdminProductBadges(product);
+                  const badges = getAdminProductBadges(product).filter((badge) =>
+                    isProductSystemBadgeVisible(globalSystemBadgeSettings[badge.key])
+                  );
                   const customBadges = getVisibleCustomProductBadges(product.customBadges);
                   return (
                     <tr key={product.id} className={`hover:bg-stone-50/60 transition-colors group ${product.isActive === false ? 'opacity-60' : ''}`}>

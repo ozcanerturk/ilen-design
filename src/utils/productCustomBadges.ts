@@ -43,16 +43,24 @@ export const PRODUCT_SYSTEM_BADGE_KEYS: ProductSystemBadgeKey[] = [
   'lowStock',
 ];
 
+export const LOCKED_PRODUCT_SYSTEM_BADGE_KEYS: ProductSystemBadgeKey[] = [
+  'newArrival',
+  'bestSeller',
+];
+
+export const isLockedProductSystemBadgeKey = (key: ProductSystemBadgeKey) =>
+  LOCKED_PRODUCT_SYSTEM_BADGE_KEYS.includes(key);
+
 const DISCOUNT_BADGE_DESIGN: Pick<
   ProductBadgeDesign,
   'bgColor' | 'textColor' | 'borderColor' | 'darkBgColor' | 'darkTextColor' | 'darkBorderColor'
 > = {
   bgColor: '#FFFFFF',
-  textColor: '#FFC400',
-  borderColor: '#D4AF37',
+  textColor: '#EAB308',
+  borderColor: '#EAB308',
   darkBgColor: '#FFFFFF',
-  darkTextColor: '#FFC400',
-  darkBorderColor: '#D4AF37',
+  darkTextColor: '#EAB308',
+  darkBorderColor: '#EAB308',
 };
 
 export const DEFAULT_PRODUCT_SYSTEM_BADGE_SETTINGS: Record<ProductSystemBadgeKey, ProductSystemBadgeSettings> = {
@@ -60,12 +68,13 @@ export const DEFAULT_PRODUCT_SYSTEM_BADGE_SETTINGS: Record<ProductSystemBadgeKey
     cardPlacement: 'image-top-left',
     detailPlacement: 'image-top-left',
     ...DISCOUNT_BADGE_DESIGN,
-    fontSize: '11',
+    fontSize: '13',
     fontWeight: '600',
-    borderRadius: '999',
-    paddingX: '12',
-    paddingY: '5',
-    uppercase: true,
+    borderWidth: '1',
+    borderRadius: '10',
+    paddingX: '8',
+    paddingY: '3',
+    uppercase: false,
     showDot: false,
     showIcon: false,
   },
@@ -163,6 +172,27 @@ export const normalizeSystemBadgeSettings = (
     return acc;
   }, {});
 
+export const isProductSystemBadgeVisible = (settings?: ProductSystemBadgeSettings) =>
+  settings?.cardPlacement !== 'hidden' || settings?.detailPlacement !== 'hidden';
+
+export const ensureLockedProductSystemBadgesVisible = (
+  settings?: Product['systemBadgeSettings']
+): NonNullable<Product['systemBadgeSettings']> => {
+  const normalizedSettings = normalizeSystemBadgeSettings(settings);
+
+  LOCKED_PRODUCT_SYSTEM_BADGE_KEYS.forEach((key) => {
+    if (isProductSystemBadgeVisible(normalizedSettings[key])) return;
+
+    normalizedSettings[key] = {
+      ...normalizedSettings[key],
+      cardPlacement: DEFAULT_PRODUCT_SYSTEM_BADGE_SETTINGS[key].cardPlacement,
+      detailPlacement: DEFAULT_PRODUCT_SYSTEM_BADGE_SETTINGS[key].detailPlacement,
+    };
+  });
+
+  return normalizedSettings;
+};
+
 export const getProductSystemBadgeSettings = (
   product: Pick<Product, 'systemBadgeSettings' | 'cardBadgeVisibility'>,
   key: ProductSystemBadgeKey
@@ -204,6 +234,7 @@ const getBadgeStyle = (
   const paddingX = clampNumber(design.paddingX, clampNumber(defaults.paddingX, options.compact ? 8 : 10, 4, 24), 4, 24);
   const paddingY = clampNumber(design.paddingY, clampNumber(defaults.paddingY, options.compact ? 3 : 4, 2, 14), 2, 14);
   const borderRadius = clampNumber(design.borderRadius, clampNumber(defaults.borderRadius, 999, 0, 999), 0, 999);
+  const borderWidth = clampNumber(design.borderWidth, clampNumber(defaults.borderWidth, 1, 0, 6), 0, 6);
   const bgColor = getHexColor(design.bgColor, defaults.bgColor || '#0A261D');
   const textColor = getHexColor(design.textColor, defaults.textColor || '#F6D65B');
   const borderColor = getHexColor(design.borderColor, defaults.borderColor || bgColor);
@@ -219,7 +250,7 @@ const getBadgeStyle = (
     color: `var(--product-badge-text, ${textColor})`,
     borderColor: `var(--product-badge-border, ${borderColor})`,
     borderRadius,
-    borderWidth: 1,
+    borderWidth,
     borderStyle: 'solid',
     fontFamily: '"Inter", sans-serif',
     fontSynthesis: 'none',

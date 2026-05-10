@@ -60,11 +60,6 @@ const getPortfolioCardImageSizes = (index: number) => {
   return '(max-width: 639px) 100vw, (max-width: 1023px) 50vw, (max-width: 1279px) 33vw, 320px';
 };
 
-const getPortfolioAspectClass = (index: number) => {
-  const variants = ['aspect-[4/5]', 'aspect-[3/4]', 'aspect-[1/1]', 'aspect-[4/6]', 'aspect-[5/6]'];
-  return variants[index % variants.length];
-};
-
 const isEditableKeyboardTarget = (target: EventTarget | null) => {
   if (!(target instanceof HTMLElement)) return false;
   const tagName = target.tagName.toLowerCase();
@@ -125,8 +120,6 @@ const PortfolioCard = React.memo(function PortfolioCard({
   const allImages = React.useMemo(() => [item.imageUrl, ...(item.gallery || [])], [item.gallery, item.imageUrl]);
   const currentImageUrl = allImages[currentHoverIndex] || item.imageUrl;
   const youtubeId = extractYoutubeId(item.youtubeUrl);
-  const aspectClass = getPortfolioAspectClass(index);
-  const hasFooterContent = Boolean(item.projectName || item.location || item.year);
   const imageSizes = getPortfolioCardImageSizes(index);
 
   const openImage = React.useCallback(
@@ -143,9 +136,9 @@ const PortfolioCard = React.memo(function PortfolioCard({
       onMouseLeave={() => {
         setCurrentHoverIndex(0);
       }}
-      className="group relative mb-5 break-inside-avoid overflow-hidden rounded-[1.35rem] border border-white/10 bg-[#1b1b1b] shadow-sm shadow-black/30 transition-all duration-500 hover:-translate-y-1 hover:border-[#D4AF37]/60 hover:bg-[#222222] hover:shadow-xl hover:shadow-black/40"
+      className="group relative flex h-full min-h-[420px] flex-col overflow-hidden rounded-[1.35rem] border border-white/10 bg-[#1b1b1b] shadow-sm shadow-black/30 transition-all duration-500 hover:-translate-y-1 hover:border-[#D4AF37]/60 hover:bg-[#222222] hover:shadow-xl hover:shadow-black/40"
     >
-      <div className={`relative overflow-hidden bg-[#101010] ${youtubeId ? 'aspect-[4/5]' : aspectClass}`}>
+      <div className="relative aspect-[4/5] flex-none overflow-hidden bg-[#101010]">
         {(item.category || item.caption) && (
           <div className="absolute left-3 top-3 z-20 rounded-full border border-[#D4AF37]/25 bg-black/65 px-3 py-1 text-[10px] font-normal uppercase tracking-[0.14em] text-[#D4AF37] shadow-sm backdrop-blur-md">
             {item.category || item.caption}
@@ -225,8 +218,7 @@ const PortfolioCard = React.memo(function PortfolioCard({
         )}
       </div>
 
-      {hasFooterContent && (
-      <div className="relative z-10 p-4">
+      <div className="relative z-10 flex min-h-[88px] flex-col justify-center p-4">
         {item.projectName && (
         <div>
           <h3 className="mb-1 line-clamp-1 font-sans text-sm font-normal text-stone-100 transition-colors duration-300 group-hover:text-[#D4AF37]">
@@ -243,7 +235,6 @@ const PortfolioCard = React.memo(function PortfolioCard({
           </div>
         )}
       </div>
-      )}
     </div>
   );
 });
@@ -401,7 +392,7 @@ const Portfolio = React.memo(function Portfolio() {
            ) : portfolioImages.length === 0 ? (
              <div className="text-center text-stone-400 py-12">Henüz çalışma görseli eklenmemiş.</div>
            ) : (
-             <div className="columns-1 gap-5 sm:columns-2 lg:columns-3 xl:columns-4 [column-fill:_balance]">
+             <div className="grid auto-rows-fr grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {portfolioImages.map((img, idx) => (
                   <PortfolioCard
                     key={img.id}
@@ -536,6 +527,4 @@ const Portfolio = React.memo(function Portfolio() {
 });
 
 export default Portfolio;
-
-
 

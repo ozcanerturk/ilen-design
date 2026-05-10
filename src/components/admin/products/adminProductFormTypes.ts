@@ -17,6 +17,7 @@ export type AdminProductFormData = {
   discount: string;
   imageUrl: string;
   imageVariants: ResponsiveImageVariant[];
+  imageObjectPosition?: string;
   category: string;
   gallery: string[];
   isBestSeller: boolean;

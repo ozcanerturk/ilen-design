@@ -30,6 +30,7 @@ export interface ProductCustomBadge {
   darkBorderColor?: string;
   fontSize?: string;
   fontWeight?: string;
+  borderWidth?: string;
   borderRadius?: string;
   paddingX?: string;
   paddingY?: string;
@@ -61,6 +62,7 @@ export interface ProductBadgeDesign {
   darkBorderColor?: string;
   fontSize?: string;
   fontWeight?: string;
+  borderWidth?: string;
   borderRadius?: string;
   paddingX?: string;
   paddingY?: string;
@@ -90,6 +92,7 @@ export interface Product {
   discount?: string;
   imageUrl: string;
   imageVariants?: ResponsiveImageVariant[];
+  imageObjectPosition?: string;
   gallery?: string[];
   category: string;
   categoryId?: string;

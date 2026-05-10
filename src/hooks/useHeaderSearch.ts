@@ -3,8 +3,8 @@ import type { Product } from '../types';
 
 const SEARCH_DEBOUNCE_MS = 300;
 const TYPEWRITER_PLACEHOLDERS = ['Bahçe Çiti', 'Ahşap Saksı', 'Dekoratif Saksı'];
-const TYPEWRITER_TYPE_MS = 75;
-const TYPEWRITER_DELETE_MS = 38;
+const TYPEWRITER_TYPE_MS = 95;
+const TYPEWRITER_DELETE_MS = 55;
 const TYPEWRITER_HOLD_MS = 1400;
 const TYPEWRITER_RESTART_MS = 280;
 

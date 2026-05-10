@@ -132,6 +132,7 @@ const compactProduct = (product: Product): Product => stripUndefined({
   discount: product.discount,
   imageUrl: product.imageUrl,
   imageVariants: product.imageVariants || [],
+  imageObjectPosition: product.imageObjectPosition,
   gallery: product.gallery || [],
   category: product.category,
   categoryId: product.categoryId,

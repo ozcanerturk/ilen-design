@@ -11,7 +11,7 @@ import {
   Sparkles,
   TrendingDown,
 } from 'lucide-react';
-import { getProductSystemBadgeSettings } from '../../../utils/productCustomBadges';
+import { getProductSystemBadgeSettings, isProductSystemBadgeVisible } from '../../../utils/productCustomBadges';
 
 export type AdminProductBadge = {
   key: ProductSystemBadgeKey;
@@ -35,7 +35,7 @@ export const getAdminProductBadges = (
   product: Pick<Product, 'discount' | 'oldPrice' | 'price' | 'isPriceDropped' | 'isNewArrival' | 'isBestSeller' | 'isLowStock' | 'cardBadgeVisibility' | 'systemBadgeSettings'>
 ) => {
   const discountValue = getDiscountValue(product);
-  return [
+  const badges: Array<AdminProductBadge | false | '' | undefined> = [
     discountValue && {
       key: 'discount',
       label: `%${discountValue} İndirim`,
@@ -69,5 +69,10 @@ export const getAdminProductBadges = (
       icon: Clock,
       settings: getProductSystemBadgeSettings(product, 'lowStock'),
     },
-  ].filter(Boolean) as AdminProductBadge[];
+  ];
+
+  return badges.filter((badge): badge is AdminProductBadge => {
+    if (!badge) return false;
+    return isProductSystemBadgeVisible(badge.settings);
+  });
 };

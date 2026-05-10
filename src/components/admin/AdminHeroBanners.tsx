@@ -34,6 +34,7 @@ import {
 import { showAdminToast } from '../ui/AdminToast';
 import { extractYoutubeId } from '../../utils/youtube';
 import { useObjectUrl, useObjectUrls } from '../../hooks/useObjectUrls';
+import ImageFocusPicker from './ImageFocusPicker';
 
 type HeroBannerType = 'image' | 'video' | 'text';
 type HeroBannerTextAlign = 'left' | 'center' | 'right';
@@ -1498,7 +1499,18 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
                             {bannerPreviewImageUrl && (
                               <div>
                                 <SectionDivider title="Görsel Odak Noktası" />
-                                <p className="text-xs text-stone-400 mb-2 mt-2">Görsel küçültüldüğünde hangi bölge görünsün?</p>
+                                <p className="text-xs text-stone-400 mb-2 mt-2">Banner çerçevesinde hangi bölge görünsün?</p>
+                                <ImageFocusPicker
+                                  imageUrl={bannerPreviewImageUrl}
+                                  value={(isSplitShowcaseTemplate ? bannerFormData.splitMediaObjectPosition : bannerFormData.imageObjectPosition) || 'center'}
+                                  onChange={(imageObjectPosition) => set(
+                                    isSplitShowcaseTemplate
+                                      ? { imageObjectPosition, splitMediaObjectPosition: imageObjectPosition }
+                                      : { imageObjectPosition }
+                                  )}
+                                  aspectRatio="16 / 9"
+                                  label="Hero banner çerçevesi"
+                                />
                                 <div className="grid grid-cols-3 gap-1.5">
                                   {[
                                     ['top left', '↖'], ['top center', '↑'], ['top right', '↗'],

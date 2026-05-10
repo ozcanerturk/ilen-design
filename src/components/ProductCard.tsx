@@ -366,13 +366,13 @@ const ProductCard = memo(function ProductCard({
       return (
         <span
           key={badge.key}
-          className="product-badge product-discount-badge inline-flex h-[26px] max-w-full shrink-0 items-center justify-center gap-0.5 overflow-hidden whitespace-nowrap border leading-none shadow-md shadow-stone-950/12 md:h-7 md:gap-1"
+          className="product-badge product-discount-badge inline-flex max-w-full shrink-0 items-center justify-center gap-0.5 overflow-hidden whitespace-nowrap border leading-none shadow-md shadow-stone-950/12 md:gap-1"
           style={getProductSystemBadgeStyle(badge.key, badge.settings, options)}
           title={getProductSystemBadgeText(badge.settings, badge.label, badge.shortLabel)}
         >
-          <span className="product-discount-badge-rate min-w-0 truncate text-[11px] font-semibold md:text-[12px]">{discountText}</span>
+          <span className="product-discount-badge-rate min-w-0 truncate text-[13px] font-semibold md:text-[14px]">{discountText}</span>
           {!options.hideDiscountLabel && (
-            <span className="product-discount-badge-label text-[8.5px] font-medium md:text-[9px]">İndirim</span>
+            <span className="product-discount-badge-label text-[8px] font-medium md:text-[8.5px]">İndirim</span>
           )}
         </span>
       );
@@ -476,7 +476,7 @@ const ProductCard = memo(function ProductCard({
                       gallery[galleryIndex],
                       'product',
                       `absolute inset-0 h-full w-full object-cover transition-all duration-500 ease-out group-hover:scale-[1.035] ${galleryIndex === activeIndex ? 'opacity-100 z-10' : 'opacity-0 z-0'}`,
-                      undefined,
+                      isPrimaryGalleryImage ? { objectPosition: product.imageObjectPosition || '50% 50%' } : undefined,
                       isPrimaryGalleryImage ? product.imageVariants : undefined
                     )}
                     alt={isPrimaryGalleryImage ? productImageAlt : `${product.name} - ${galleryIndex + 1}`}

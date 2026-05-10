@@ -307,7 +307,7 @@ export default function Contact() {
                     </div>
                     <div>
                       <span className="block text-xs uppercase tracking-wider text-stone-400 mb-1">Atölye</span>
-                      <span className="font-medium text-white/90">Türkiye</span>
+                      <span className="font-medium text-white/90">İstanbul / Sancaktepe</span>
                     </div>
                   </div>
                 </div>

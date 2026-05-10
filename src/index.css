@@ -237,7 +237,7 @@
 .product-discount-badge-rate,
 .public-dark-theme .product-badge .product-discount-badge-rate,
 .public-dark-theme .product-detail-image-badges > span .product-discount-badge-rate {
-  color: #FFC400 !important;
+  color: #EAB308 !important;
 }
 
 .product-discount-badge-label,
@@ -248,8 +248,8 @@
 
 .public-dark-theme .product-detail-image-badges > span.product-discount-badge {
   background-color: #fff !important;
-  border-color: #D4AF37 !important;
-  color: #FFC400 !important;
+  border-color: #EAB308 !important;
+  color: #EAB308 !important;
   backdrop-filter: none !important;
 }
 

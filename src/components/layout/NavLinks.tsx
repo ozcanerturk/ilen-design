@@ -127,7 +127,7 @@ export function ProjectNavLinks({
             <span className="pointer-events-none absolute bottom-0 left-0 h-[3px] w-full origin-center scale-x-0 bg-gradient-to-r from-transparent via-[#D4AF37] to-transparent opacity-90 transition-transform duration-500 ease-out group-hover/cat:scale-x-100 group-focus-within/cat:scale-x-100" />
           </button>
 
-          <div className="invisible absolute left-0 top-full z-50 w-[252px] translate-y-4 pt-3 opacity-0 transition-all duration-500 ease-out group-hover/cat:visible group-hover/cat:translate-y-0 group-hover/cat:opacity-100 group-focus-within/cat:visible group-focus-within/cat:translate-y-0 group-focus-within/cat:opacity-100">
+          <div className="invisible absolute left-0 top-full z-50 w-[252px] translate-y-4 pt-3 opacity-0 transition-all duration-150 ease-out group-hover/cat:visible group-hover/cat:translate-y-0 group-hover/cat:opacity-100 group-hover/cat:duration-300 group-focus-within/cat:visible group-focus-within/cat:translate-y-0 group-focus-within/cat:opacity-100 group-focus-within/cat:duration-300">
             <div className={`relative overflow-hidden rounded-2xl border shadow-2xl ring-1 backdrop-blur-2xl transition-colors duration-300 ${dropdownSurfaceClass}`}>
               <div className="absolute left-0 top-0 h-[2px] w-full bg-gradient-to-r from-[#0a261d] via-[#D4AF37] to-[#0a261d] opacity-95"></div>
 
