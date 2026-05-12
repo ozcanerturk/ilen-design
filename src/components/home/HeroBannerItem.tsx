@@ -499,7 +499,7 @@ const VideoSplitBanner = React.memo(({ banner, isSliderActive, sliderAnimationKe
       }}
     >
       <div
-        className={`relative flex min-w-0 flex-col overflow-y-auto overflow-x-hidden ${stackOnMobile ? (forceMobileLayout ? '!basis-auto flex-1' : 'max-md:!basis-auto max-md:flex-1') : ''}`}
+        className={`relative flex min-w-0 flex-col overflow-hidden ${stackOnMobile ? (forceMobileLayout ? '!basis-auto flex-1' : 'max-md:!basis-auto max-md:flex-1') : ''}`}
         style={{
           flexBasis: `${contentWidth}%`,
           order: videoFirst ? 2 : 1,

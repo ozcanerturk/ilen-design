@@ -390,11 +390,11 @@ const ProductCard = memo(function ProductCard({
         )}
         {(badge.key === 'bestSeller' || badge.settings.showIcon !== false) && (
           <BadgeIcon
-            className={`h-3.5 w-3.5 shrink-0 ${badge.key === 'newArrival' ? 'text-[#D4AF37]' : badge.key === 'bestSeller' ? 'text-[#F59E0B]' : ''}`}
+            className="h-3.5 w-3.5 shrink-0"
             aria-hidden="true"
           />
         )}
-        <span className="min-w-0 truncate">
+        <span className="min-w-0 whitespace-nowrap">
           {badgeText}
         </span>
       </span>
@@ -414,7 +414,7 @@ const ProductCard = memo(function ProductCard({
       {badge.showDot && (
         <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-70" aria-hidden="true" />
       )}
-      <span className="min-w-0 truncate">
+      <span className="min-w-0 whitespace-nowrap">
         {getCustomProductBadgeText(badge, options.compact)}
       </span>
     </span>

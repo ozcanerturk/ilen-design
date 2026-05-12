@@ -10,7 +10,7 @@ import type {
   ProductSystemBadgeKey,
   ProductSystemBadgeSettings,
 } from '../../types';
-import { Plus, Image as ImageIcon, X, CheckCircle, ChevronDown, ChevronUp, TrendingDown, Clock, Percent, Sparkles, GripVertical } from 'lucide-react';
+import { Plus, Image as ImageIcon, X, Award, CheckCircle, ChevronDown, ChevronUp, TrendingDown, Clock, Percent, Sparkles, GripVertical } from 'lucide-react';
 import { uploadResponsiveImageToCloudflareR2, uploadToCloudflareR2 } from '../../utils/imageUpload';
 import { RESERVED_PRODUCT_FILTER_CATEGORIES } from '../../constants/productCategories';
 import { PRODUCT_VARIANTS } from '../../utils/imageVariants';
@@ -315,7 +315,7 @@ const CARD_BADGE_VISIBILITY_OPTIONS: {
     key: 'bestSeller',
     label: 'Popüler',
     sub: 'Popüler/çok satan rozeti',
-    icon: CheckCircle,
+    icon: Award,
   },
   {
     key: 'lowStock',
@@ -371,7 +371,7 @@ const getAdminProductBadges = (
     product.isBestSeller && {
       key: 'bestSeller',
       label: 'Popüler',
-      icon: CheckCircle,
+      icon: Award,
       settings: getProductSystemBadgeSettings(product, 'bestSeller'),
     },
     product.isLowStock && {
@@ -1092,14 +1092,68 @@ export default function AdminProducts({
   const handleDeleteCategory = React.useCallback(async (category: ProductCategory) => {
     if (confirm(`"${category.name}" kategorisini silmek istiyor musunuz?`)) {
       try {
+        const batch = writeBatch(db);
+        const categoryNameLower = normalizeCategoryNameForCompare(category.name);
+        
+        const productsToUpdate = products.filter(p => 
+          p.categoryId === category.id || 
+          normalizeCategoryNameForCompare(p.categoryName || '') === categoryNameLower || 
+          normalizeCategoryNameForCompare(p.category || '') === categoryNameLower
+        );
+        
+        productsToUpdate.forEach(p => {
+          const updatedProduct = {
+            ...p,
+            categoryId: undefined,
+            category: '',
+            categoryName: '',
+          };
+          batch.update(doc(db, 'products', p.id), {
+            categoryId: null,
+            category: '',
+            categoryName: '',
+            searchTerms: buildProductSearchTerms({
+              ...updatedProduct,
+              seoKeywords: p.seoKeywords,
+              description: p.description
+            })
+          });
+        });
+        
         await deleteDoc(doc(db, 'categories', category.id));
+        await batch.commit();
+        
         invalidateCategoryCache();
+        localStorage.removeItem('cachedNavCategories');
         loadCategories();
+        
+        if (productsToUpdate.length > 0) {
+          const nextProducts = products.map(p => {
+            if (productsToUpdate.some(up => up.id === p.id)) {
+              return {
+                ...p,
+                categoryId: undefined,
+                category: '',
+                categoryName: '',
+                searchTerms: buildProductSearchTerms({
+                  ...p,
+                  category: '',
+                  categoryName: '',
+                  seoKeywords: p.seoKeywords,
+                  description: p.description
+                })
+              };
+            }
+            return p;
+          });
+          await syncHomepageProductSnapshot(nextProducts);
+          void triggerSeoDeployAfterProductChange('admin:category-deleted', `${category.name} kategorisi silindi`);
+        }
       } catch (err: unknown) {
         showAdminToast('Silinemedi: ' + getErrorMessage(err));
       }
     }
-  }, [loadCategories]);
+  }, [loadCategories, products, syncHomepageProductSnapshot, triggerSeoDeployAfterProductChange]);
 
   return (
     <div className="mb-6 bg-white rounded-xl shadow-sm border border-stone-100 overflow-hidden">
@@ -1567,13 +1621,13 @@ export default function AdminProducts({
                                 className="h-4 w-4 shrink-0 rounded accent-[#D4AF37]"
                               />
                               <span
-                                className="inline-flex min-w-0 max-w-full shrink items-center gap-1 whitespace-nowrap border leading-none"
+                                className="product-badge inline-flex min-w-0 max-w-full shrink items-center gap-1 whitespace-nowrap border"
                                 style={getProductSystemBadgeStyle(item.key, currentSettings, { compact: true })}
                                 title={getProductSystemBadgeText(currentSettings, item.label, undefined)}
                               >
                                 {currentSettings.showDot && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-70" aria-hidden="true" />}
                                 {currentSettings.showIcon !== false && <Icon className="h-3 w-3 shrink-0" />}
-                                <span className="truncate">{getProductSystemBadgeText(currentSettings, item.label, undefined, true)}</span>
+                                <span className="whitespace-nowrap">{getProductSystemBadgeText(currentSettings, item.label, undefined, true)}</span>
                               </span>
                             </label>
                           );
@@ -1595,9 +1649,9 @@ export default function AdminProducts({
                               onChange={e => setManagedBadgeVisibility(badge, target, e.target.checked)}
                               className="h-4 w-4 shrink-0 rounded accent-[#D4AF37]"
                             />
-                            <span className="flex min-w-0 flex-1 items-center">
-                              {renderPreviewCustomBadge(badge, { compact: true })}
-                            </span>
+                          <span className="flex min-w-0 flex-1 items-center">
+                            {renderPreviewCustomBadge(badge, { compact: true })}
+                          </span>
                           </label>
                         ))
                       );

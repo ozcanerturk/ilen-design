@@ -267,7 +267,6 @@ const normalizeAnnouncementMode = (mode?: unknown): BannerAnimationMode => {
     mode === 'marquee' ||
     mode === 'marqueeReverse' ||
     mode === 'marqueeSingle' ||
-    mode === 'marqueeSingleFast' ||
     mode === 'slider' ||
     mode === 'countdown'
   ) {
@@ -778,8 +777,8 @@ export const preloadHomepageHeroBannerImage = (
   if (
     existing?.href === absolutePreloadHref &&
     (existing.media || undefined) === media &&
-    (existing.getAttribute('imagesrcset') || '') === srcSet &&
-    (existing.getAttribute('imagesizes') || '') === imageSizes
+    (existing.getAttribute('imagesrcset') || '') === (srcSet || '') &&
+    (existing.getAttribute('imagesizes') || '') === (imageSizes || '')
   ) {
     return;
   }

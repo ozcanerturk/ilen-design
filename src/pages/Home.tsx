@@ -23,6 +23,7 @@ import { useShopInteractions } from '../contexts/ShopInteractionsContext';
 
 import StoriesSection from '../components/home/StoriesSection';
 import PromoPostersSection from '../components/home/PromoPostersSection';
+import HeroBannersSection from '../components/home/HeroBannersSection';
 import Seo from '../components/Seo';
 import {
   DEFAULT_OG_IMAGE,
@@ -34,7 +35,6 @@ import {
 } from '../utils/seo';
 
 const BestSellersSection = React.lazy(() => import('../components/home/BestSellersSection'));
-const HeroBannersSection = React.lazy(() => import('../components/home/HeroBannersSection'));
 const loadDealsSection = () => import('../components/home/DealsSection');
 const DealsSection = React.lazy(loadDealsSection);
 const NewArrivalsSection = React.lazy(() => import('../components/home/NewArrivalsSection'));
@@ -542,9 +542,7 @@ const Home = React.memo(function Home() {
           <PromoPostersSection hasStories />
 
           {shouldLoadHeroBanners ? (
-            <React.Suspense fallback={<DeferredHeroBannersFallback hasStories reserveSpace={shouldReserveHeroSpace} reservedHeight={reservedHeroHeight} />}>
-              <HeroBannersSection hasStories />
-            </React.Suspense>
+            <HeroBannersSection hasStories />
           ) : (
             <DeferredHeroBannersFallback hasStories reserveSpace={shouldReserveHeroSpace} reservedHeight={reservedHeroHeight} />
           )}

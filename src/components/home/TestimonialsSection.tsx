@@ -47,9 +47,9 @@ const TestimonialsSection: React.FC = () => {
           {testimonials.slice(0, visibleLimit).map((item) => (
             <div
               key={item.id}
-              className="w-full md:w-[calc(33.33%-2rem)] bg-white p-4 md:p-8 rounded-2xl md:rounded-3xl shadow-sm hover:shadow-xl transition-all duration-500 border border-stone-100 flex flex-col relative group"
+              className="w-full md:w-[calc(33.33%-2rem)] bg-white p-4 md:p-8 rounded-2xl md:rounded-3xl shadow-sm hover:shadow-xl transition-all duration-300 border border-stone-100 flex flex-col relative group"
             >
-              <div className="absolute top-4 md:top-6 right-4 md:right-6 text-stone-100 group-hover:text-[#D4AF37]/20 transition-colors duration-500">
+              <div className="absolute top-4 md:top-6 right-4 md:right-6 text-stone-100 group-hover:text-[#D4AF37]/20 transition-colors duration-300">
                 <Quote className="w-8 h-8 md:w-12 md:h-12" />
               </div>
 

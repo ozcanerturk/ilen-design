@@ -2,7 +2,6 @@ export type BannerAnimationMode =
   | 'marquee'
   | 'marqueeReverse'
   | 'marqueeSingle'
-  | 'marqueeSingleFast'
   | 'slider'
   | 'countdown';
 

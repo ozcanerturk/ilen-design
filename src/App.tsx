@@ -188,6 +188,8 @@ function PublicAppShell() {
         // ignore
       }
 
+      window.dispatchEvent(new CustomEvent('themeChanged', { detail: { isDark: nextValue } }));
+
       return nextValue;
     });
   }, []);

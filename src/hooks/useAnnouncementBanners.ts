@@ -93,7 +93,6 @@ const normalizeAnnouncementMode = (mode?: unknown): BannerAnimationMode => {
     mode === 'marquee' ||
     mode === 'marqueeReverse' ||
     mode === 'marqueeSingle' ||
-    mode === 'marqueeSingleFast' ||
     mode === 'slider' ||
     mode === 'countdown'
   ) {
@@ -351,7 +350,7 @@ export const useAnnouncementBanners = (disableRemoteFetch = false) => {
 
   const activeBannerAnimationMode = normalizeAnnouncementMode(bannerMessages[0]?.animationMode);
   const activeBannerAnimationSpeed = normalizeAnnouncementSpeed(bannerMessages[0]?.animationSpeed);
-  const shouldUseSingleMarqueeBanner = ['marqueeSingle', 'marqueeSingleFast'].includes(activeBannerAnimationMode);
+  const shouldUseSingleMarqueeBanner = activeBannerAnimationMode === 'marqueeSingle';
   const shouldUseMarqueeBanner = ['marquee', 'marqueeReverse'].includes(activeBannerAnimationMode);
   const shouldUseSliderBanner = activeBannerAnimationMode === 'slider';
   const shouldUseCountdownBanner = activeBannerAnimationMode === 'countdown';
@@ -374,9 +373,7 @@ export const useAnnouncementBanners = (disableRemoteFetch = false) => {
   const activeSingleMarqueeMessage = bannerMessages.length > 0
     ? bannerMessages[bannerIndex % bannerMessages.length]
     : undefined;
-  const activeSingleMarqueeDuration = activeBannerAnimationMode === 'marqueeSingleFast'
-    ? 6
-    : Math.max(5, 15 - activeBannerAnimationSpeed);
+  const activeSingleMarqueeDuration = Math.max(5, 15 - activeBannerAnimationSpeed);
   const handleSingleMarqueeEnd = React.useCallback(() => {
     if (bannerMessages.length === 0) return;
     setBannerIndex((prevIndex) => (prevIndex + 1) % bannerMessages.length);
@@ -435,11 +432,9 @@ export const useAnnouncementBanners = (disableRemoteFetch = false) => {
     : shouldUseSliderBanner
       ? activeSliderMessage
       : activeSingleMarqueeMessage || bannerMessages[0];
-  const rawBgColor = normalizeAnnouncementColor(activeBannerStyleSource?.backgroundColor, '#0a261d').toLowerCase();
-  const isYellowBg = rawBgColor === '#d4af37';
-  const backgroundColor = isYellowBg ? '#D4AF37' : '#0a261d';
-  const textColor = isYellowBg ? '#0a261d' : '#D4AF37';
-  const borderBottomColor = isYellowBg ? '#0a261d' : '#D4AF37';
+  const backgroundColor = normalizeAnnouncementColor(activeBannerStyleSource?.backgroundColor, '#0a261d');
+  const textColor = normalizeAnnouncementColor(activeBannerStyleSource?.textColor, '#D4AF37');
+  const borderBottomColor = textColor;
 
   const activeBannerStyle = {
     backgroundColor,

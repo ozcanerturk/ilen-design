@@ -687,14 +687,31 @@ export default function AdminProductBadges({
                   <div className="min-w-0">
                     <h4 className="text-xs font-bold uppercase tracking-[0.08em] text-stone-800">Rozet Galerisi</h4>
                   </div>
-                  <button
-                    type="button"
-                    onClick={addCustomBadge}
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#0A261D] text-white transition-colors hover:bg-[#D4AF37] hover:text-[#0A261D]"
-                    title="Yeni rozet ekle"
-                  >
-                    <Plus className="h-4 w-4" />
-                  </button>
+                  <div className="flex items-center gap-2">
+                    {SYSTEM_BADGES.filter(item => !isProductSystemBadgeVisible(systemBadgeSettings[item.key])).map(hiddenBadge => (
+                      <button
+                        key={hiddenBadge.key}
+                        type="button"
+                        onClick={() => updateSystemBadge(hiddenBadge.key, {
+                          cardPlacement: 'info-under-title',
+                          detailPlacement: 'title-under'
+                        })}
+                        className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-2.5 text-xs font-bold text-stone-600 transition-colors hover:border-[#0A261D] hover:text-[#0A261D]"
+                        title={`${hiddenBadge.label} rozetini geri ekle`}
+                      >
+                        <Plus className="h-3.5 w-3.5" />
+                        {hiddenBadge.label} Ekle
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      onClick={addCustomBadge}
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#0A261D] text-white transition-colors hover:bg-[#D4AF37] hover:text-[#0A261D]"
+                      title="Yeni rozet ekle"
+                    >
+                      <Plus className="h-4 w-4" />
+                    </button>
+                  </div>
                 </div>
               </div>
               <div className="flex max-h-[620px] flex-wrap content-start gap-2 overflow-y-auto p-3">

@@ -243,11 +243,11 @@ const ProductDetail = React.memo(function ProductDetail() {
       return (
         <span
           key={badge.key}
-          className="product-badge product-discount-badge inline-flex max-w-full shrink-0 items-center justify-center gap-1 overflow-hidden whitespace-nowrap border leading-none shadow-md shadow-stone-950/12"
+          className="product-badge product-discount-badge inline-flex max-w-full shrink-0 items-center justify-center gap-1 overflow-hidden whitespace-nowrap border shadow-md shadow-stone-950/12"
           style={getProductSystemBadgeStyle(badge.key, badge.settings, options)}
           title={getProductSystemBadgeText(badge.settings, badge.label, badge.shortLabel)}
         >
-          <span className="product-discount-badge-rate min-w-0 truncate text-[14px] font-semibold">{discountText}</span>
+          <span className="product-discount-badge-rate min-w-0 whitespace-nowrap text-[14px] font-semibold">{discountText}</span>
           <span className="product-discount-badge-label mt-[1px] text-[8.5px] font-medium tracking-wide">İNDİRİM</span>
         </span>
       );
@@ -265,7 +265,7 @@ const ProductDetail = React.memo(function ProductDetail() {
         )}
         {(badge.key === 'bestSeller' || badge.settings.showIcon !== false) && (
           <BadgeIcon
-            className={`h-3.5 w-3.5 shrink-0 ${badge.key === 'newArrival' ? 'text-[#D4AF37]' : ''}`}
+            className="h-3.5 w-3.5 shrink-0"
             aria-hidden="true"
           />
         )}

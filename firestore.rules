@@ -128,16 +128,7 @@ service cloud.firestore {
     }
 
     function isValidAnnouncementSettings() {
-      return request.resource.data.keys().hasOnly([
-               'animationMode',
-               'animationSpeed',
-               'backgroundColor',
-               'textColor',
-               'fontSize',
-               'borderBottomEnabled',
-               'updatedAt'
-             ]) &&
-             (!('animationMode' in request.resource.data) ||
+      return (!('animationMode' in request.resource.data) ||
                request.resource.data.animationMode in [
                  'marquee',
                  'marqueeReverse',
@@ -151,9 +142,9 @@ service cloud.firestore {
                 request.resource.data.animationSpeed >= 1 &&
                 request.resource.data.animationSpeed <= 10)) &&
              (!('backgroundColor' in request.resource.data) ||
-               request.resource.data.backgroundColor.matches('^#[0-9A-Fa-f]{6}$')) &&
+               (request.resource.data.backgroundColor is string && request.resource.data.backgroundColor.matches('^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$'))) &&
              (!('textColor' in request.resource.data) ||
-               request.resource.data.textColor.matches('^#[0-9A-Fa-f]{6}$')) &&
+               (request.resource.data.textColor is string && request.resource.data.textColor.matches('^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$'))) &&
              (!('fontSize' in request.resource.data) ||
                (request.resource.data.fontSize is number &&
                 request.resource.data.fontSize >= 9 &&
@@ -195,9 +186,10 @@ service cloud.firestore {
 
     match /categories/{categoryId} {
       allow read: if true;
-      allow write: if isAdmin() &&
-                   isReasonableSize() &&
-                   request.resource.data.name is string;
+      allow create, update: if isAdmin() &&
+                            isReasonableSize() &&
+                            request.resource.data.name is string;
+      allow delete: if isAdmin();
     }
 
     match /banners/{bannerId} {

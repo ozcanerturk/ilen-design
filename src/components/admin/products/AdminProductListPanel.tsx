@@ -190,13 +190,13 @@ function AdminProductListPanelComponent({
                             return (
                               <span
                                 key={badge.key}
-                                className="inline-flex h-6 max-w-[110px] shrink-0 items-center gap-1 whitespace-nowrap border leading-none"
+                                className="product-badge inline-flex max-w-[110px] shrink-0 items-center gap-1 whitespace-nowrap border"
                                 style={getProductSystemBadgeStyle(badge.key, badge.settings, { compact: true })}
                                 title={getProductSystemBadgeText(badge.settings, badge.label, badge.shortLabel)}
                               >
                                 {badge.settings.showDot && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-70" aria-hidden="true" />}
                                 {badge.settings.showIcon !== false && <BadgeIcon className="h-3 w-3 shrink-0" />}
-                                <span className="truncate">{getProductSystemBadgeText(badge.settings, badge.label, badge.shortLabel, true)}</span>
+                                <span className="whitespace-nowrap">{getProductSystemBadgeText(badge.settings, badge.label, badge.shortLabel, true)}</span>
                               </span>
                             );
                           }) : (
@@ -205,12 +205,12 @@ function AdminProductListPanelComponent({
                           {customBadges.slice(0, 3).map((badge) => (
                             <span
                               key={badge.id}
-                              className="inline-flex h-6 max-w-[110px] shrink-0 items-center gap-1 whitespace-nowrap border leading-none"
+                              className="product-badge inline-flex max-w-[110px] shrink-0 items-center gap-1 whitespace-nowrap border"
                               style={getCustomProductBadgeStyle(badge, { compact: true })}
                               title={badge.label}
                             >
                               {badge.showDot && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-70" aria-hidden="true" />}
-                              <span className="truncate">{getCustomProductBadgeText(badge, true)}</span>
+                              <span className="whitespace-nowrap">{getCustomProductBadgeText(badge, true)}</span>
                             </span>
                           ))}
                           {customBadges.length > 3 && (

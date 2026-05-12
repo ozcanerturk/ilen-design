@@ -12,7 +12,7 @@ interface Banner {
   text: string;
   order: number;
   position?: 'left' | 'center' | 'right';
-  animationMode?: 'marquee' | 'marqueeReverse' | 'marqueeSingle' | 'marqueeSingleFast' | 'slider' | 'countdown';
+  animationMode?: 'marquee' | 'marqueeReverse' | 'marqueeSingle' | 'slider' | 'countdown';
   animationSpeed?: number;
   backgroundColor?: string;
   textColor?: string;
@@ -69,7 +69,6 @@ export default function AdminAnnouncements({
       mode === 'marquee' ||
       mode === 'marqueeReverse' ||
       mode === 'marqueeSingle' ||
-      mode === 'marqueeSingleFast' ||
       mode === 'slider' ||
       mode === 'countdown'
     ) {
@@ -368,7 +367,6 @@ export default function AdminAnnouncements({
                 <option value="marquee">Sürekli şerit</option>
                 <option value="marqueeReverse">Ters yönde şerit</option>
                 <option value="marqueeSingle">Tek tek kayan</option>
-                <option value="marqueeSingleFast">Hızlı tek tek kayan</option>
                 <option value="slider">Slider</option>
                 <option value="countdown">Geri sayım</option>
               </select>

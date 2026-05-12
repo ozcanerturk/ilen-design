@@ -85,11 +85,11 @@ const Testimonials = () => {
             ))}
           </div>
         ) : testimonials.length > 0 ? (
-          <div className="grid items-start gap-3 md:grid-cols-2 md:gap-6 lg:grid-cols-3">
+          <div className="grid items-stretch gap-3 md:grid-cols-2 md:gap-6 lg:grid-cols-3">
             {testimonials.map((item) => (
               <article
                 key={item.id}
-                className="relative flex flex-col rounded-2xl border border-stone-100 bg-white p-3.5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#D4AF37]/50 hover:shadow-xl hover:shadow-stone-900/10 md:rounded-3xl md:p-7"
+                className="relative flex h-full flex-col rounded-2xl border border-stone-100 bg-white p-3.5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#D4AF37]/50 hover:shadow-xl hover:shadow-stone-900/10 md:rounded-3xl md:p-7"
               >
                 <Quote className="absolute right-3.5 top-3.5 h-7 w-7 text-stone-100 md:right-5 md:top-5 md:h-10 md:w-10" aria-hidden="true" />
                 <div className="mb-2 flex gap-0.5 md:mb-4 md:gap-1">
@@ -100,7 +100,7 @@ const Testimonials = () => {
                 <p className="relative z-10 text-xs italic leading-5 text-stone-600 md:text-base md:leading-7">
                   "{item.comment}"
                 </p>
-                <div className="mt-3 border-t border-stone-100 pt-2.5 md:mt-5 md:pt-4">
+                <div className="mt-auto border-t border-stone-100 pt-2.5 md:mt-auto md:pt-4">
                   <h2 className="text-sm font-normal text-stone-950 md:text-base">{item.name}</h2>
                   <p className="mt-0.5 text-[10px] uppercase tracking-[0.14em] text-stone-400 md:mt-1 md:text-[11px] md:tracking-[0.18em]">{item.role}</p>
                 </div>

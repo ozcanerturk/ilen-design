@@ -136,7 +136,7 @@ const PortfolioCard = React.memo(function PortfolioCard({
       onMouseLeave={() => {
         setCurrentHoverIndex(0);
       }}
-      className="group relative flex h-full min-h-[420px] flex-col overflow-hidden rounded-[1.35rem] border border-stone-200/50 bg-white shadow-sm shadow-stone-900/5 transition-all duration-500 hover:-translate-y-1 hover:border-[#D4AF37]/60 hover:shadow-xl hover:shadow-stone-900/10"
+      className="group relative flex h-full min-h-[420px] flex-col overflow-hidden rounded-[1.35rem] border border-stone-200/50 bg-white shadow-sm shadow-stone-900/5 transition-all duration-300 hover:-translate-y-1 hover:border-[#D4AF37]/60 hover:shadow-xl hover:shadow-stone-900/10"
     >
       <div className="relative aspect-[4/5] flex-none overflow-hidden bg-stone-100">
         {(item.category || item.caption) && (

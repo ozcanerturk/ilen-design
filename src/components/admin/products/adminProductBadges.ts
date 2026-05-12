@@ -5,6 +5,7 @@ import type {
 } from '../../../types';
 import type { ComponentType } from 'react';
 import {
+  Award,
   CheckCircle,
   Clock,
   Percent,
@@ -59,7 +60,7 @@ export const getAdminProductBadges = (
     product.isBestSeller && {
       key: 'bestSeller',
       label: 'Popüler',
-      icon: CheckCircle,
+      icon: Award,
       settings: getProductSystemBadgeSettings(product, 'bestSeller'),
     },
     product.isLowStock && {

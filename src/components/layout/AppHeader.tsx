@@ -339,7 +339,7 @@ export function AppHeader({
           style={{
             ...activeBannerStyle,
           }}
-          className="relative flex min-h-[36px] items-center justify-center overflow-hidden bg-[#0a261d] px-4 py-2 text-center text-[9px] font-bold leading-tight tracking-[0.1em] text-[#D4AF37] sm:text-xs sm:tracking-[0.2em]"
+          className="relative flex min-h-[36px] items-center justify-center overflow-hidden px-4 py-2 text-center text-[9px] font-bold leading-tight tracking-[0.1em] sm:text-xs sm:tracking-[0.2em]"
         >
           {shouldUseSingleMarqueeBanner ? (
             <div
@@ -356,7 +356,7 @@ export function AppHeader({
           ) : shouldUseSliderBanner ? (
             <div
               key={`announcement-slider-${bannerIndex}-${activeSliderMessage?.text || ''}`}
-              className="relative mx-auto flex max-w-5xl items-center justify-center text-balance px-2 animate-[announcement-fade-slide_420ms_ease-out_both]"
+              className="relative mx-auto flex max-w-5xl items-center justify-center whitespace-nowrap px-2 animate-[announcement-fade-slide_420ms_ease-out_both]"
               style={{ visibility: (bannerLoaded && bannerMessages.length > 0) ? 'visible' : 'hidden' }}
             >
               {activeSliderMessage?.text || '\u00A0'}

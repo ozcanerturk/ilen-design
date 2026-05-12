@@ -74,7 +74,7 @@ const preloadAboutImage = (image: PublicAboutImage | undefined) =>
     img.src = image.imageUrl;
   });
 
-function AboutImageGallery({ images }: { images: PublicAboutImage[] }) {
+function AboutImageGallery({ images, isLoading }: { images: PublicAboutImage[], isLoading?: boolean }) {
   const visibleImages = getAboutImages(images).slice(0, 5);
   const [activeIndex, setActiveIndex] = React.useState(0);
   const primaryImage = visibleImages[activeIndex] || visibleImages[0];
@@ -98,6 +98,12 @@ function AboutImageGallery({ images }: { images: PublicAboutImage[] }) {
       currentIndex === visibleImages.length - 1 ? 0 : currentIndex + 1
     ));
   };
+
+  if (isLoading) {
+    return (
+      <div className="relative aspect-[4/5] w-full animate-pulse rounded-2xl bg-stone-200/80 shadow-2xl" />
+    );
+  }
 
   if (visibleImages.length === 1) {
     return (
@@ -150,14 +156,6 @@ function AboutImageGallery({ images }: { images: PublicAboutImage[] }) {
           >
             <ChevronRight className="h-5 w-5" aria-hidden="true" />
           </button>
-          <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-stone-950/45 px-3 py-1.5 backdrop-blur-sm">
-            {visibleImages.map((image, index) => (
-              <span
-                key={image.id}
-                className={`h-1.5 rounded-full transition-all ${index === activeIndex ? 'w-5 bg-[#D4AF37]' : 'w-1.5 bg-white/70'}`}
-              />
-            ))}
-          </div>
         </>
       )}
     </div>
@@ -166,6 +164,7 @@ function AboutImageGallery({ images }: { images: PublicAboutImage[] }) {
 
 export default function About() {
   const cachedAboutImages = readCachedPublicAboutImages() || readCachedAboutImages();
+  const [isLoading, setIsLoading] = React.useState(!cachedAboutImages || cachedAboutImages.length === 0);
   const [aboutImages, setAboutImages] = React.useState<PublicAboutImage[]>(() => getAboutImages(cachedAboutImages));
   const seoDescription = 'ilen Design, el işçiliği ahşap saksı, bahçe çiti ve dış mekan tasarımlarında doğal malzeme, dayanıklılık ve özel ölçü üretimi bir araya getirir.';
   const seoCanonicalUrl = React.useMemo(() => canonicalUrl('/hakkimizda'), []);
@@ -186,10 +185,14 @@ export default function About() {
           savedAt: Date.now(),
         });
         await preloadAboutImage(nextImages[0]);
-        if (isMounted) setAboutImages(nextImages);
+        if (isMounted) {
+          setAboutImages(nextImages);
+          setIsLoading(false);
+        }
       })
       .catch((err) => {
         console.warn('Hakkimizda gorselleri yuklenemedi:', err);
+        if (isMounted) setIsLoading(false);
       });
 
     return () => {
@@ -224,9 +227,7 @@ export default function About() {
           <div className="flex flex-col items-center gap-8 lg:flex-row lg:gap-16">
             <div className="w-full lg:w-1/2">
               <div className="relative">
-                <div className="about-image-backdrop absolute -inset-4 -rotate-2 rounded-3xl bg-[#0a261d] opacity-10" />
-                <div className="about-image-backdrop absolute -inset-4 rotate-2 rounded-3xl bg-[#D4AF37] opacity-20" />
-                <AboutImageGallery images={aboutImages} />
+                <AboutImageGallery images={aboutImages} isLoading={isLoading} />
               </div>
             </div>
 

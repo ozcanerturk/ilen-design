@@ -354,7 +354,7 @@ const StoriesSection: React.FC<StoriesSectionProps> = ({ onStoriesLoaded, reserv
           aria-hidden="true"
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-0">
-            <div className="flex min-h-[110px] items-start gap-6 px-1 py-3">
+            <div className="flex min-h-[110px] items-start justify-center gap-2 md:gap-6 px-1 py-3">
               {Array.from({ length: 5 }).map((_, index) => (
                 <div key={index} className="flex w-16 flex-shrink-0 flex-col items-center gap-1.5">
                   <div className="h-[78px] w-[78px] rounded-full bg-stone-100" />
@@ -380,7 +380,7 @@ const StoriesSection: React.FC<StoriesSectionProps> = ({ onStoriesLoaded, reserv
         style={{ paddingTop: reserveHeaderSpace ? 'calc(var(--app-header-height, 112px) + 1px)' : undefined }}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-0">
-          <div className="flex min-h-[110px] items-start gap-6 overflow-x-auto px-1 py-3 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="flex min-h-[110px] items-start justify-center gap-2 md:gap-6 overflow-x-auto px-1 py-3 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {stories.map((story, idx) => (
               <button
                 key={story.id}

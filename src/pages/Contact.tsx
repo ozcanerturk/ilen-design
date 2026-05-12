@@ -95,6 +95,21 @@ export default function Contact() {
   const [kvkkError, setKvkkError] = useState(false);
 
   React.useEffect(() => {
+    const handleThemeChange = () => {
+      if (recaptchaWidgetIdRef.current !== null) {
+        setRecaptchaToken('');
+        recaptchaWidgetIdRef.current = null;
+        if (recaptchaRef.current) {
+          recaptchaRef.current.innerHTML = '';
+        }
+        setRecaptchaRetryKey((key) => key + 1);
+      }
+    };
+    window.addEventListener('themeChanged', handleThemeChange);
+    return () => window.removeEventListener('themeChanged', handleThemeChange);
+  }, []);
+
+  React.useEffect(() => {
     if (!hasRecaptchaConfig || !recaptchaRef.current || recaptchaWidgetIdRef.current !== null) return;
 
     let isCancelled = false;
@@ -130,7 +145,7 @@ export default function Contact() {
         try {
           recaptchaWidgetIdRef.current = window.grecaptcha.render(recaptchaRef.current, {
             sitekey: RECAPTCHA_SITE_KEY.trim(),
-            theme: document.querySelector('.public-dark-theme') ? 'dark' : 'light',
+            theme: localStorage.getItem('homeDarkTheme') === 'true' ? 'dark' : 'light',
             callback: (token) => {
               setRecaptchaToken(token);
               setCaptchaError(false);
@@ -392,7 +407,7 @@ export default function Contact() {
                         id="from_name"
                         name="from_name"
                         required
-                        className="w-full px-5 py-3 bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37] transition-all font-sans text-stone-800"
+                        className="contact-form-input w-full px-5 py-3 bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37] transition-colors duration-300 font-sans text-stone-800"
                         placeholder=""
                       />
                     </div>
@@ -404,7 +419,7 @@ export default function Contact() {
                         id="phone"
                         name="phone"
                         required
-                        className="w-full px-5 py-3 bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37] transition-all font-sans text-stone-800"
+                        className="contact-form-input w-full px-5 py-3 bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37] transition-colors duration-300 font-sans text-stone-800"
                         placeholder=""
                       />
                     </div>
@@ -417,7 +432,7 @@ export default function Contact() {
                       id="from_email"
                       name="from_email"
                       required
-                      className="w-full px-5 py-3 bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37] transition-all font-sans text-stone-800"
+                      className="contact-form-input w-full px-5 py-3 bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37] transition-colors duration-300 font-sans text-stone-800"
                       placeholder=""
                     />
                   </div>
@@ -429,14 +444,14 @@ export default function Contact() {
                       name="message"
                       required
                       rows={3}
-                      className="w-full px-5 py-3 bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37] transition-all font-sans text-stone-800 resize-none"
+                      className="contact-form-input w-full px-5 py-3 bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37] transition-colors duration-300 font-sans text-stone-800 resize-none"
                       placeholder=""
                     ></textarea>
                   </div>
 
                   {/* reCAPTCHA Güvenlik Doğrulaması */}
                   <div
-                    className={`contact-recaptcha-panel rounded-2xl border p-4 transition-all ${
+                    className={`contact-recaptcha-panel rounded-2xl border p-4 transition-colors duration-300 ${
                       captchaError
                         ? 'border-red-300 bg-red-50/60'
                         : recaptchaToken
@@ -467,7 +482,7 @@ export default function Contact() {
                     <div className="flex justify-center pt-1">
                       {hasRecaptchaConfig ? (
                         <div className="contact-recaptcha-widget-shell min-h-[78px]">
-                          <div ref={recaptchaRef} className="contact-recaptcha-widget" />
+                          <div key={recaptchaRetryKey} ref={recaptchaRef} className="contact-recaptcha-widget" />
                           {recaptchaStatus === 'loading' && (
                             <div className="flex min-h-[78px] items-center justify-center gap-2 text-xs font-semibold text-stone-500">
                               <Loader2 className="h-4 w-4 animate-spin text-[#D4AF37]" />

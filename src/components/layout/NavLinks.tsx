@@ -35,7 +35,15 @@ const MAIN_NAV_ITEMS: MainNavItem[] = [
   { label: 'İLETİŞİM', to: '/iletisim' },
 ];
 
-const MOBILE_NAV_ITEMS: MainNavItem[] = MAIN_NAV_ITEMS;
+const MOBILE_NAV_ITEMS: MainNavItem[] = [
+  { label: 'ANA SAYFA', to: '/', exact: true },
+  { label: 'ÜRÜNLER', to: '/urunler' },
+  { label: 'PORTFOLYO', to: '/calismalarimiz' },
+  { label: 'HAKKIMIZDA', to: '/hakkimizda' },
+  { label: 'YORUMLAR', to: '/musteri-yorumlari' },
+  { label: 'S.S.S.', to: '/sikca-sorulan-sorular' },
+  { label: 'İLETİŞİM', to: '/iletisim' },
+];
 
 const getMainNavIsActive = (pathname: string, item: MainNavItem) => {
   if (item.exact) return pathname === item.to;
@@ -44,7 +52,7 @@ const getMainNavIsActive = (pathname: string, item: MainNavItem) => {
 };
 
 const getMainNavLinkClass = (isActive: boolean, isDarkSurface = false) =>
-  `group relative flex h-full shrink-0 items-center justify-center text-[10px] font-semibold uppercase tracking-[0.12em] transition-colors duration-500 ease-out lg:text-[11px] lg:tracking-[0.16em] xl:text-[11.5px] xl:tracking-[0.2em] ${isActive
+  `group relative flex h-full shrink-0 items-center justify-center text-[10px] font-semibold uppercase tracking-[0.12em] transition-colors duration-300 ease-out lg:text-[11px] lg:tracking-[0.16em] xl:text-[11.5px] xl:tracking-[0.2em] ${isActive
     ? 'text-[#c09d2f]'
     : isDarkSurface
       ? 'text-stone-300 hover:text-[#D4AF37] focus-visible:text-[#D4AF37]'
@@ -117,7 +125,7 @@ export function ProjectNavLinks({
                 </span>
                 <span className="whitespace-nowrap transition-colors duration-300 group-hover/cat:text-[#c09d2f] group-focus-within/cat:text-[#c09d2f]">ÜRÜNLER</span>
                 <ChevronDown className={`h-3 w-3 transition-all duration-300 group-hover/cat:-rotate-180 group-focus-within/cat:-rotate-180 ${categoryChevronClass}`} />
-                <span className="pointer-events-none absolute bottom-0 left-0 h-[3px] w-full origin-center scale-x-0 bg-gradient-to-r from-transparent via-[#D4AF37] to-transparent opacity-90 transition-transform duration-500 ease-out group-hover/cat:scale-x-100 group-focus-within/cat:scale-x-100" />
+                <span className="pointer-events-none absolute bottom-0 left-0 h-[3px] w-full origin-center scale-x-0 bg-gradient-to-r from-transparent via-[#D4AF37] to-transparent opacity-90 transition-transform duration-300 ease-out group-hover/cat:scale-x-100 group-focus-within/cat:scale-x-100" />
               </button>
 
               <div className="invisible absolute left-0 top-full z-50 w-[252px] translate-y-4 pt-3 opacity-0 transition-all duration-150 ease-out group-hover/cat:visible group-hover/cat:translate-y-0 group-hover/cat:opacity-100 group-hover/cat:duration-300 group-focus-within/cat:visible group-focus-within/cat:translate-y-0 group-focus-within/cat:opacity-100 group-focus-within/cat:duration-300">
@@ -198,13 +206,62 @@ export function ProjectNavLinks({
 
 export { ProjectNavLinks as NavLinks };
 
-export function MobileNavLinks({ onClose }: MobileNavLinksProps) {
+export function MobileNavLinks({ onClose, categories = [] }: MobileNavLinksProps) {
   const location = useLocation();
+  const [isProductsOpen, setIsProductsOpen] = React.useState(false);
 
   return (
     <>
       {MOBILE_NAV_ITEMS.map((item) => {
         const isActive = getMainNavIsActive(location.pathname, item);
+
+        if (item.label === 'ÜRÜNLER' && categories.length > 0) {
+          return (
+            <div
+              key={item.label}
+              className="mobile-nav-item border-b border-stone-100 py-0.5 last:border-b-0 flex flex-col"
+              data-active={isActive}
+            >
+              <button
+                type="button"
+                onClick={() => setIsProductsOpen(!isProductsOpen)}
+                className={`mobile-nav-link group w-full flex items-center justify-between rounded-xl px-3 py-3.5 transition-colors duration-200 ${isActive
+                    ? 'bg-[#D4AF37]/10 text-[#c09d2f]'
+                    : 'text-stone-700 hover:bg-stone-50 hover:text-[#c09d2f]'
+                  }`}
+              >
+                <span className="text-[13px] font-bold uppercase tracking-[0.16em]">{item.label}</span>
+                <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${isProductsOpen ? '-rotate-180' : ''} ${isActive ? 'text-[#D4AF37]' : 'text-stone-300 group-hover:text-[#D4AF37]'}`} />
+              </button>
+              
+              <div
+                className={`flex flex-col overflow-hidden transition-all duration-300 ease-in-out ${
+                  isProductsOpen ? 'max-h-[600px] opacity-100 mt-1' : 'max-h-0 opacity-0'
+                }`}
+              >
+                <div className="flex flex-col pl-4 pr-2 pb-2">
+                  <Link
+                    to="/urunler"
+                    onClick={onClose}
+                    className="block py-2.5 px-3 text-[11px] font-bold uppercase tracking-[0.15em] text-stone-600 hover:text-[#c09d2f] transition-colors"
+                  >
+                    Tümünü Gör
+                  </Link>
+                  {categories.map((category) => (
+                    <Link
+                      key={category}
+                      to={getCategoryPath(category)}
+                      onClick={onClose}
+                      className="block py-2.5 px-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-stone-500 hover:text-[#c09d2f] transition-colors"
+                    >
+                      {category}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            </div>
+          );
+        }
 
         return (
           <div
