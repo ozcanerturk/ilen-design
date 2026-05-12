@@ -39,28 +39,6 @@ const ABOUT_IMAGES_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
 const getAboutImages = (items: PublicAboutImage[] | null | undefined) =>
   items && items.length > 0 ? items : [DEFAULT_ABOUT_IMAGE];
 
-const readCachedAboutImages = () => {
-  try {
-    const cached = readLocalStorage(ABOUT_IMAGES_CACHE_KEY);
-    if (!cached) return null;
-
-    const parsed = JSON.parse(cached);
-    if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.items)) return null;
-
-    const savedAt = typeof parsed.savedAt === 'number' ? parsed.savedAt : 0;
-    if (Date.now() - savedAt > ABOUT_IMAGES_CACHE_TTL_MS) return null;
-
-    return parsed.items.filter((item: unknown): item is PublicAboutImage => (
-      !!item &&
-      typeof item === 'object' &&
-      typeof (item as PublicAboutImage).id === 'string' &&
-      typeof (item as PublicAboutImage).imageUrl === 'string'
-    ));
-  } catch {
-    return null;
-  }
-};
-
 const preloadAboutImage = (image: PublicAboutImage | undefined) =>
   new Promise<void>((resolve) => {
     if (!image?.imageUrl || typeof window === 'undefined') {
@@ -163,7 +141,7 @@ function AboutImageGallery({ images, isLoading }: { images: PublicAboutImage[], 
 }
 
 export default function About() {
-  const cachedAboutImages = readCachedPublicAboutImages() || readCachedAboutImages();
+  const cachedAboutImages = readCachedPublicAboutImages();
   const [isLoading, setIsLoading] = React.useState(!cachedAboutImages || cachedAboutImages.length === 0);
   const [aboutImages, setAboutImages] = React.useState<PublicAboutImage[]>(() => getAboutImages(cachedAboutImages));
   const seoDescription = 'ilen Design, el işçiliği ahşap saksı, bahçe çiti ve dış mekan tasarımlarında doğal malzeme, dayanıklılık ve özel ölçü üretimi bir araya getirir.';

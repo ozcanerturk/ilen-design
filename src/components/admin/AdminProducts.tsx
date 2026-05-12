@@ -600,9 +600,18 @@ export default function AdminProducts({
       return;
     }
 
-    const objectUrl = URL.createObjectURL(imageFile);
-    setImagePreviewUrl(objectUrl);
-    return () => URL.revokeObjectURL(objectUrl);
+    let objectUrl = '';
+    const timer = setTimeout(() => {
+      objectUrl = URL.createObjectURL(imageFile);
+      setImagePreviewUrl(objectUrl);
+    }, 150);
+
+    return () => {
+      clearTimeout(timer);
+      if (objectUrl) {
+        URL.revokeObjectURL(objectUrl);
+      }
+    };
   }, [imageFile]);
 
   const handleSave = async (e: React.FormEvent) => {

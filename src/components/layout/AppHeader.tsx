@@ -416,7 +416,6 @@ export const AppHeader = React.memo(function AppHeader({
                     aria-hidden="true"
                   >
                     <span className="css-typewriter truncate"></span>
-                    <span className="ml-0.5 h-4 w-px shrink-0 animate-pulse bg-current" />
                   </span>
                   <input
                     type="text"
@@ -509,7 +508,6 @@ export const AppHeader = React.memo(function AppHeader({
                     aria-hidden="true"
                   >
                     <span className="css-typewriter truncate"></span>
-                    <span className="ml-0.5 h-4 w-px shrink-0 animate-pulse bg-current" />
                   </span>
                   <input
                     type="text"

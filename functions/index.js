@@ -3,4 +3,5 @@ module.exports = {
   ...require('./cloudflareDeploy'),
   ...require('./homepageSnapshotAdmin'),
   ...require('./factoryReset'),
+  ...require('./contactFormSubmit'),
 };

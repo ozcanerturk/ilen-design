@@ -22,59 +22,81 @@ function InstagramIcon({ className }: { className?: string }) {
   );
 }
 
-const EMAILJS_SERVICE_ID = import.meta.env.VITE_EMAILJS_SERVICE_ID;
-const EMAILJS_TEMPLATE_ID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
-const EMAILJS_PUBLIC_KEY = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
-const RECAPTCHA_SITE_KEY = import.meta.env.VITE_RECAPTCHA_SITE_KEY;
-const EMAILJS_CONFIG_ERROR_MESSAGE = 'İletişim formu şu anda yapılandırılmamış. Lütfen WhatsApp, telefon veya e-posta ile iletişime geçin.';
-const EMAILJS_SEND_ERROR_MESSAGE = 'Mesaj gönderilemedi. Lütfen WhatsApp, telefon veya e-posta ile iletişime geçin.';
-const RECAPTCHA_REQUIRED_MESSAGE = 'Lütfen reCAPTCHA doğrulamasını tamamlayın.';
+const RECAPTCHA_V3_SITE_KEY = import.meta.env.VITE_RECAPTCHA_V3_SITE_KEY;
+const CONTACT_FORM_SUBMIT_ERROR_MESSAGE = 'Mesaj gönderilemedi. Lütfen WhatsApp, telefon veya e-posta ile iletişime geçin.';
+const CONTACT_FORM_CONFIG_ERROR_MESSAGE = 'İletişim formu şu anda yapılandırılmamış. Lütfen WhatsApp, telefon veya e-posta ile iletişime geçin.';
+const RECAPTCHA_ERROR_MESSAGE = 'Güvenlik doğrulaması tamamlanamadı. Lütfen tekrar deneyin.';
 
-const RECAPTCHA_RENDER_RETRY_INTERVAL_MS = 150;
-const RECAPTCHA_RENDER_MAX_ATTEMPTS = 20;
-const RECAPTCHA_SCRIPT_SRC = 'https://www.recaptcha.net/recaptcha/api.js?render=explicit';
-const RECAPTCHA_SCRIPT_SELECTOR = [
-  'script[src^="https://www.recaptcha.net/recaptcha/api.js"][src*="render=explicit"]',
-  'script[src^="https://www.google.com/recaptcha/api.js"][src*="render=explicit"]',
-].join(',');
+const RECAPTCHA_ACTION = 'contact_form';
+const RECAPTCHA_SCRIPT_SELECTOR = 'script[data-recaptcha-v3]';
 
 const isConfiguredEnvValue = (value: unknown): value is string =>
   typeof value === 'string' && value.trim().length > 0;
 
-const hasEmailJsConfig =
-  isConfiguredEnvValue(EMAILJS_SERVICE_ID) &&
-  isConfiguredEnvValue(EMAILJS_TEMPLATE_ID) &&
-  isConfiguredEnvValue(EMAILJS_PUBLIC_KEY);
-const hasRecaptchaConfig = isConfiguredEnvValue(RECAPTCHA_SITE_KEY);
-const hasContactFormConfig = hasEmailJsConfig && hasRecaptchaConfig;
+const hasRecaptchaConfig = isConfiguredEnvValue(RECAPTCHA_V3_SITE_KEY);
 
 type SendStatus = 'idle' | 'sending' | 'success' | 'error';
-type RecaptchaStatus = 'idle' | 'loading' | 'ready' | 'error';
 
 declare global {
   interface Window {
     grecaptcha?: {
-      ready?: (callback: () => void) => void;
-      render?: (
-        container: HTMLElement,
-        parameters: {
-          sitekey: string;
-          theme?: 'light' | 'dark';
-          callback: (token: string) => void;
-          'expired-callback': () => void;
-          'error-callback': () => void;
-        }
-      ) => number;
-      reset: (widgetId?: number) => void;
-      getResponse: (widgetId?: number) => string;
+      ready: (callback: () => void) => void;
+      execute: (siteKey: string, options: { action: string }) => Promise<string>;
     };
   }
 }
 
+let recaptchaScriptPromise: Promise<void> | null = null;
+
+const loadRecaptchaScript = (siteKey: string): Promise<void> => {
+  if (typeof window === 'undefined') return Promise.reject(new Error('No window'));
+  if (recaptchaScriptPromise) return recaptchaScriptPromise;
+
+  recaptchaScriptPromise = new Promise<void>((resolve, reject) => {
+    const existing = document.querySelector<HTMLScriptElement>(RECAPTCHA_SCRIPT_SELECTOR);
+    if (existing) {
+      if (window.grecaptcha?.execute) {
+        resolve();
+        return;
+      }
+      existing.addEventListener('load', () => resolve(), { once: true });
+      existing.addEventListener('error', () => reject(new Error('reCAPTCHA script load failed')), { once: true });
+      return;
+    }
+
+    const script = document.createElement('script');
+    script.src = `https://www.recaptcha.net/recaptcha/api.js?render=${encodeURIComponent(siteKey)}`;
+    script.async = true;
+    script.defer = true;
+    script.dataset.recaptchaV3 = 'true';
+    script.onload = () => resolve();
+    script.onerror = () => {
+      recaptchaScriptPromise = null;
+      reject(new Error('reCAPTCHA script load failed'));
+    };
+    document.head.appendChild(script);
+  });
+
+  return recaptchaScriptPromise;
+};
+
+const executeRecaptcha = async (siteKey: string): Promise<string> => {
+  await loadRecaptchaScript(siteKey);
+  if (!window.grecaptcha?.execute) {
+    throw new Error('grecaptcha not ready');
+  }
+  await new Promise<void>((resolve) => window.grecaptcha!.ready(resolve));
+  return window.grecaptcha.execute(siteKey.trim(), { action: RECAPTCHA_ACTION });
+};
+
 export default function Contact() {
   const formRef = useRef<HTMLFormElement>(null);
+  const submittingRef = useRef(false);
   const [status, setStatus] = useState<SendStatus>('idle');
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [kvkkAccepted, setKvkkAccepted] = useState(false);
+  const [kvkkError, setKvkkError] = useState(false);
+
   const seoDescription = 'ilen Design ile ahşap saksı, bahçe çiti, özel ölçü dış mekan tasarımları ve sipariş süreçleri için telefon, WhatsApp, e-posta veya iletişim formu üzerinden bağlantı kurun.';
   const structuredData = React.useMemo(() => [
     buildLocalBusinessSchema(),
@@ -85,185 +107,56 @@ export default function Contact() {
     []
   );
 
-  const recaptchaRef = useRef<HTMLDivElement>(null);
-  const recaptchaWidgetIdRef = useRef<number | null>(null);
-  const [recaptchaToken, setRecaptchaToken] = useState('');
-  const [recaptchaStatus, setRecaptchaStatus] = useState<RecaptchaStatus>(() => hasRecaptchaConfig ? 'loading' : 'idle');
-  const [recaptchaRetryKey, setRecaptchaRetryKey] = useState(0);
-  const [captchaError, setCaptchaError] = useState(false);
-  const [kvkkAccepted, setKvkkAccepted] = useState(false);
-  const [kvkkError, setKvkkError] = useState(false);
-
-  React.useEffect(() => {
-    const handleThemeChange = () => {
-      if (recaptchaWidgetIdRef.current !== null) {
-        setRecaptchaToken('');
-        recaptchaWidgetIdRef.current = null;
-        if (recaptchaRef.current) {
-          recaptchaRef.current.innerHTML = '';
-        }
-        setRecaptchaRetryKey((key) => key + 1);
-      }
-    };
-    window.addEventListener('themeChanged', handleThemeChange);
-    return () => window.removeEventListener('themeChanged', handleThemeChange);
-  }, []);
-
-  React.useEffect(() => {
-    if (!hasRecaptchaConfig || !recaptchaRef.current || recaptchaWidgetIdRef.current !== null) return;
-
-    let isCancelled = false;
-    let renderRetryTimer: number | undefined;
-    setRecaptchaStatus('loading');
-    setCaptchaError(false);
-    const renderRecaptcha = () => {
-      if (isCancelled || !window.grecaptcha || !recaptchaRef.current || recaptchaWidgetIdRef.current !== null) return;
-
-      const renderWidget = (attempt = 0) => {
-        if (isCancelled || !window.grecaptcha || !recaptchaRef.current || recaptchaWidgetIdRef.current !== null) return;
-
-        if (typeof window.grecaptcha.render !== 'function') {
-          if (attempt < RECAPTCHA_RENDER_MAX_ATTEMPTS) {
-            renderRetryTimer = window.setTimeout(
-              () => renderWidget(attempt + 1),
-              RECAPTCHA_RENDER_RETRY_INTERVAL_MS
-            );
-            return;
-          }
-
-          // grecaptcha v3 (App Check) mevcut ama v2 render API yok;
-          // Bu, App Check'in reCAPTCHA v3 scriptini zaten yüklediği anlamına gelir.
-          // Kullanıcıya fallback seçenek göster.
-          setCaptchaError(true);
-          setRecaptchaStatus('error');
-          if (import.meta.env.DEV) {
-            console.warn('reCAPTCHA v2 render API hazir degil. App Check reCAPTCHA v3 scriptiyle yukleme sirasi cakismis olabilir.');
-          }
-          return;
-        }
-
-        try {
-          recaptchaWidgetIdRef.current = window.grecaptcha.render(recaptchaRef.current, {
-            sitekey: RECAPTCHA_SITE_KEY.trim(),
-            theme: localStorage.getItem('homeDarkTheme') === 'true' ? 'dark' : 'light',
-            callback: (token) => {
-              setRecaptchaToken(token);
-              setCaptchaError(false);
-              setRecaptchaStatus('ready');
-            },
-            'expired-callback': () => {
-              setRecaptchaToken('');
-              setCaptchaError(true);
-            },
-            'error-callback': () => {
-              setRecaptchaToken('');
-              setCaptchaError(true);
-              setRecaptchaStatus('error');
-            },
-          });
-          setRecaptchaStatus('ready');
-        } catch (error) {
-          console.warn('reCAPTCHA render edilemedi:', error);
-          setCaptchaError(true);
-          setRecaptchaStatus('error');
-        }
-      };
-
-      if (typeof window.grecaptcha.ready === 'function') {
-        window.grecaptcha.ready(() => renderWidget());
-      } else {
-        renderWidget();
-      }
-    };
-
-    const existingScript = document.querySelector<HTMLScriptElement>(RECAPTCHA_SCRIPT_SELECTOR);
-    if (existingScript) {
-      if (window.grecaptcha) {
-        renderRecaptcha();
-      } else {
-        existingScript.addEventListener('load', renderRecaptcha, { once: true });
-      }
-
-      return () => {
-        isCancelled = true;
-        if (renderRetryTimer) window.clearTimeout(renderRetryTimer);
-        existingScript.removeEventListener('load', renderRecaptcha);
-      };
-    }
-
-    const script = document.createElement('script');
-    script.src = RECAPTCHA_SCRIPT_SRC;
-    script.async = true;
-    script.defer = true;
-    script.onload = renderRecaptcha;
-    script.onerror = () => {
-      if (isCancelled) return;
-      setCaptchaError(true);
-      setRecaptchaStatus('error');
-    };
-    document.head.appendChild(script);
-
-    return () => {
-      isCancelled = true;
-      if (renderRetryTimer) window.clearTimeout(renderRetryTimer);
-      script.onload = null;
-      script.onerror = null;
-    };
-  }, [recaptchaRetryKey]);
-
   const handleSubmit = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!formRef.current) return;
+    if (!formRef.current || submittingRef.current) return;
 
-    // KVKK doğrulama
     if (!kvkkAccepted) {
       setKvkkError(true);
       return;
     }
     setKvkkError(false);
 
+    if (!hasRecaptchaConfig) {
+      setStatus('error');
+      setStatusMessage(CONTACT_FORM_CONFIG_ERROR_MESSAGE);
+      return;
+    }
+
+    submittingRef.current = true;
     setStatus('sending');
     setStatusMessage(null);
 
-    if (!hasContactFormConfig) {
-      console.error('İletişim formu env yapılandırması eksik.');
-      setStatus('error');
-      setStatusMessage(EMAILJS_CONFIG_ERROR_MESSAGE);
-      return;
-    }
-
-    if (!recaptchaToken) {
-      setCaptchaError(true);
-      if (recaptchaStatus !== 'loading') setRecaptchaStatus('error');
-      setStatus('idle');
-      return;
-    }
-    setCaptchaError(false);
+    const formData = new FormData(formRef.current);
+    const payloadBase = {
+      fromName: String(formData.get('from_name') || '').trim(),
+      fromEmail: String(formData.get('from_email') || '').trim(),
+      phone: String(formData.get('phone') || '').trim(),
+      message: String(formData.get('message') || '').trim(),
+      kvkkAccepted: true,
+    };
 
     try {
-      const emailjs = await import('@emailjs/browser');
-      await emailjs.sendForm(
-        EMAILJS_SERVICE_ID.trim(),
-        EMAILJS_TEMPLATE_ID.trim(),
-        formRef.current,
-        EMAILJS_PUBLIC_KEY.trim()
-      );
+      const recaptchaToken = await executeRecaptcha(RECAPTCHA_V3_SITE_KEY!);
+      if (!recaptchaToken) {
+        setStatus('error');
+        setStatusMessage(RECAPTCHA_ERROR_MESSAGE);
+        return;
+      }
+
+      const { submitContactForm } = await import('../services/contactForm');
+      await submitContactForm({ ...payloadBase, recaptchaToken });
+
       setStatus('success');
       setStatusMessage(null);
       formRef.current.reset();
-      setRecaptchaToken('');
-      if (recaptchaWidgetIdRef.current !== null) {
-        window.grecaptcha?.reset(recaptchaWidgetIdRef.current);
-      }
       setKvkkAccepted(false);
     } catch (err) {
-      console.error('EmailJS gönderim hatası:', err);
+      console.error('İletişim formu gönderim hatası:', err);
       setStatus('error');
-      setStatusMessage(EMAILJS_SEND_ERROR_MESSAGE);
-      setRecaptchaToken('');
-      if (recaptchaWidgetIdRef.current !== null) {
-        window.grecaptcha?.reset(recaptchaWidgetIdRef.current);
-      }
+      setStatusMessage(CONTACT_FORM_SUBMIT_ERROR_MESSAGE);
+    } finally {
+      submittingRef.current = false;
     }
   };
 
@@ -375,15 +268,15 @@ export default function Contact() {
                       className="flex items-center gap-3 bg-red-50 border border-red-200 text-red-700 rounded-xl px-5 py-4 mb-6 text-sm font-medium"
                     >
                       <AlertCircle className="w-5 h-5 shrink-0" />
-                      {statusMessage ?? EMAILJS_SEND_ERROR_MESSAGE}
+                      {statusMessage ?? CONTACT_FORM_SUBMIT_ERROR_MESSAGE}
                     </div>
                   )}
-                  {!hasContactFormConfig && status !== 'error' && (
+                  {!hasRecaptchaConfig && status !== 'error' && (
                     <div
                       className="flex items-center gap-3 bg-amber-50 border border-amber-200 text-amber-800 rounded-xl px-5 py-4 mb-6 text-sm font-medium"
                     >
                       <AlertCircle className="w-5 h-5 shrink-0" />
-                      {EMAILJS_CONFIG_ERROR_MESSAGE}
+                      {CONTACT_FORM_CONFIG_ERROR_MESSAGE}
                     </div>
                   )}
                 </>
@@ -419,6 +312,8 @@ export default function Contact() {
                         id="phone"
                         name="phone"
                         required
+                        pattern="[\+]?[0-9\s\-\(\)]+"
+                        title="Geçerli bir telefon numarası giriniz."
                         className="contact-form-input w-full px-5 py-3 bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37] transition-colors duration-300 font-sans text-stone-800"
                         placeholder=""
                       />
@@ -432,6 +327,8 @@ export default function Contact() {
                       id="from_email"
                       name="from_email"
                       required
+                      pattern="[a-z0-9._%+\-]+@[a-z0-9.\-]+\.[a-z]{2,}$"
+                      title="Geçerli bir e-posta adresi giriniz."
                       className="contact-form-input w-full px-5 py-3 bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37] transition-colors duration-300 font-sans text-stone-800"
                       placeholder=""
                     />
@@ -449,76 +346,20 @@ export default function Contact() {
                     ></textarea>
                   </div>
 
-                  {/* reCAPTCHA Güvenlik Doğrulaması */}
-                  <div
-                    className={`contact-recaptcha-panel rounded-2xl border p-4 transition-colors duration-300 ${
-                      captchaError
-                        ? 'border-red-300 bg-red-50/60'
-                        : recaptchaToken
-                          ? 'border-emerald-200 bg-emerald-50/50'
-                          : 'border-stone-200 bg-stone-50/80'
-                    }`}
-                  >
-                    <div className="mb-3 flex items-start gap-3">
-                      <div
-                        className={`contact-recaptcha-icon mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
-                          captchaError
-                            ? 'bg-red-100 text-red-500'
-                            : recaptchaToken
-                              ? 'bg-emerald-100 text-emerald-600'
-                              : 'bg-white text-[#D4AF37] shadow-sm ring-1 ring-stone-100'
-                        }`}
-                      >
-                        {captchaError ? <AlertCircle className="h-4 w-4" /> : <ShieldCheck className="h-4 w-4" />}
-                      </div>
-                      <div className="min-w-0">
-                        <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-stone-500">Güvenlik Doğrulaması</p>
-                        <p className="mt-1 text-xs leading-5 text-stone-500">
-                          Mesajınızı göndermeden önce kısa bir doğrulama gerekiyor.
-                        </p>
-                      </div>
+                  {/* reCAPTCHA v3 — görünmez, Google rozet zorunlu */}
+                  <div className="flex items-start gap-3 rounded-2xl border border-stone-200 bg-stone-50/80 p-4">
+                    <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-[#D4AF37] shadow-sm ring-1 ring-stone-100">
+                      <ShieldCheck className="h-4 w-4" />
                     </div>
-
-                    <div className="flex justify-center pt-1">
-                      {hasRecaptchaConfig ? (
-                        <div className="contact-recaptcha-widget-shell min-h-[78px]">
-                          <div key={recaptchaRetryKey} ref={recaptchaRef} className="contact-recaptcha-widget" />
-                          {recaptchaStatus === 'loading' && (
-                            <div className="flex min-h-[78px] items-center justify-center gap-2 text-xs font-semibold text-stone-500">
-                              <Loader2 className="h-4 w-4 animate-spin text-[#D4AF37]" />
-                              Doğrulama yükleniyor...
-                            </div>
-                          )}
-                          {recaptchaStatus === 'error' && (
-                            <div className="flex min-h-[78px] flex-col items-center justify-center gap-2 text-center">
-                              <p className="text-xs font-semibold text-red-500">reCAPTCHA yüklenemedi.</p>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  recaptchaWidgetIdRef.current = null;
-                                  setRecaptchaToken('');
-                                  setRecaptchaRetryKey((key) => key + 1);
-                                }}
-                                className="rounded-lg bg-white px-3 py-2 text-xs font-bold text-stone-700 ring-1 ring-stone-200 transition-colors hover:bg-stone-50"
-                              >
-                                Yeniden dene
-                              </button>
-                            </div>
-                          )}
-                        </div>
-                      ) : (
-                        <p className="px-2 py-3 text-center text-xs leading-5 text-amber-700">
-                          reCAPTCHA site anahtarı eksik. Lütfen WhatsApp, telefon veya e-posta ile iletişime geçin.
-                        </p>
-                      )}
+                    <div className="min-w-0">
+                      <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-stone-500">Güvenlik Doğrulaması</p>
+                      <p className="mt-1 text-xs leading-5 text-stone-500">
+                        Bu site Google reCAPTCHA v3 ile korunmaktadır. Gönderim sırasında otomatik olarak doğrulanırsınız —{' '}
+                        <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" className="underline hover:text-stone-700">Gizlilik</a>
+                        {' '}ve{' '}
+                        <a href="https://policies.google.com/terms" target="_blank" rel="noopener noreferrer" className="underline hover:text-stone-700">Şartlar</a>.
+                      </p>
                     </div>
-
-                    {captchaError && (
-                      <div className="mt-3 flex items-center gap-2 rounded-xl bg-white/80 px-3 py-2 ring-1 ring-red-100">
-                        <AlertCircle className="h-3.5 w-3.5 flex-shrink-0 text-red-500" />
-                        <p className="text-xs font-medium text-red-500">{RECAPTCHA_REQUIRED_MESSAGE}</p>
-                      </div>
-                    )}
                   </div>
 
                   {/* KVKK Onay Kutusu */}

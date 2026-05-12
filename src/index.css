@@ -188,11 +188,11 @@
 
   .css-typewriter::before {
     content: "Bahçe Çiti";
-    animation: search-typewriter-text 9s infinite step-end;
+    animation: search-typewriter-text 18s infinite step-end;
   }
 
   .css-typewriter {
-    animation: search-typewriter-mask 9s infinite;
+    animation: search-typewriter-mask 18s infinite;
   }
 }
 
