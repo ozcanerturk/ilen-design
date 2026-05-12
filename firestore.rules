@@ -23,30 +23,6 @@ service cloud.firestore {
       return value is string && value.size() <= maxLength;
     }
 
-    function isOptionalStringField(data, key, maxLength) {
-      return !(key in data) || isSizedString(data.get(key, ''), maxLength);
-    }
-
-    function isOptionalNullableStringField(data, key, maxLength) {
-      return !(key in data) ||
-             data.get(key, null) == null ||
-             isSizedString(data.get(key, ''), maxLength);
-    }
-
-    function isOptionalBoolField(data, key) {
-      return !(key in data) || data.get(key, false) is bool;
-    }
-
-    function isOptionalNumberField(data, key) {
-      return !(key in data) || data.get(key, 0) is number;
-    }
-
-    function isOptionalNullableNumberField(data, key) {
-      return !(key in data) ||
-             data.get(key, null) == null ||
-             data.get(key, 0) is number;
-    }
-
     function isValidProductDimensionValue(value) {
       return value is number ||
              (value is string && value.size() <= 32);
@@ -60,27 +36,6 @@ service cloud.firestore {
               (!('width' in data.dimensions) || isValidProductDimensionValue(data.dimensions.width)) &&
               (!('depth' in data.dimensions) || isValidProductDimensionValue(data.dimensions.depth)) &&
               (!('height' in data.dimensions) || isValidProductDimensionValue(data.dimensions.height)));
-    }
-
-    function isOptionalListField(data, key, maxItems) {
-      return !(key in data) || (data.get(key, []) is list && data.get(key, []).size() <= maxItems);
-    }
-
-    function isOptionalMapField(data, key, maxFields) {
-      return !(key in data) || (data.get(key, {}) is map && data.get(key, {}).size() <= maxFields);
-    }
-
-    function isOptionalHexColorField(data, key) {
-      return !(key in data) ||
-             (data.get(key, '') is string &&
-              data.get(key, '').matches('^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$'));
-    }
-
-    function isOptionalNumericStringField(data, key, maxLength) {
-      return !(key in data) ||
-             (data.get(key, '') is string &&
-              data.get(key, '').size() <= maxLength &&
-              data.get(key, '').matches('^[0-9]+$'));
     }
 
     function isValidCustomBadgeList10(values) {
@@ -99,12 +54,10 @@ service cloud.firestore {
              value.size() <= 40;
     }
 
-    function checkMapDepth(data, maxDepth) {
-      return !(data is map) || (maxDepth > 0 && checkMapDepth(data, maxDepth - 1));
-    }
-
     function isValidSnapshotProduct(product) {
-      return !(product is map) || !('metadata' in product) || checkMapDepth(product.metadata, 3);
+      return !(product is map) ||
+             !('metadata' in product) ||
+             (product.metadata is map && product.metadata.size() <= 30);
     }
 
     function isValidDealsList(deals) {
