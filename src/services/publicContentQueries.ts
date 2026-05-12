@@ -120,7 +120,7 @@ const readCachedOrSnapshotItems = <T,>(
   return entry.items;
 };
 
-onHomepageSnapshotCached((snapshot) => {
+export const updatePublicContentCacheFromSnapshot = (snapshot: HomepageSnapshot | null) => {
   const snapshotFaqs = readSnapshotFaqs(snapshot);
   if (snapshotFaqs) {
     faqsCache = { items: snapshotFaqs, cachedAt: Date.now() };
@@ -130,7 +130,7 @@ onHomepageSnapshotCached((snapshot) => {
   if (snapshotTestimonials) {
     testimonialsCache = { items: snapshotTestimonials, cachedAt: Date.now() };
   }
-});
+};
 
 const readCachedCollection = <T,>(
   cache: CacheEntry<T> | null,

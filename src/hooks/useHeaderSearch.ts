@@ -13,72 +13,9 @@ export const useHeaderSearch = (_navCategories: string[]) => {
   const [isSearchLoading, setIsSearchLoading] = React.useState(false);
   const [isSearchOpen, setIsSearchOpen] = React.useState(false);
   const [searchQuery, setSearchQuery] = React.useState('');
-  const [placeholderIndex, setPlaceholderIndex] = React.useState(0);
-  const [placeholderCharCount, setPlaceholderCharCount] = React.useState(0);
-  const [isDeletingPlaceholder, setIsDeletingPlaceholder] = React.useState(false);
-  const [isPageVisible, setIsPageVisible] = React.useState(
-    () => typeof document === 'undefined' || document.visibilityState === 'visible'
-  );
   const searchPanelRef = React.useRef<HTMLDivElement | null>(null);
   const searchPlaceholders = TYPEWRITER_PLACEHOLDERS;
-  const currentPlaceholder = searchPlaceholders[placeholderIndex % searchPlaceholders.length] || '';
-  const placeholderText = currentPlaceholder.slice(0, placeholderCharCount);
-
-  React.useEffect(() => {
-    const handleVisibilityChange = () => {
-      setIsPageVisible(document.visibilityState === 'visible');
-    };
-
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-
-    return () => {
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
-    };
-  }, []);
-
-  React.useEffect(() => {
-    if (!isPageVisible) return;
-
-    const isFullyTyped = placeholderCharCount >= currentPlaceholder.length;
-    const isFullyDeleted = placeholderCharCount <= 0;
-    const timeoutDelay = isDeletingPlaceholder
-      ? TYPEWRITER_DELETE_MS
-      : isFullyTyped
-        ? TYPEWRITER_HOLD_MS
-        : isFullyDeleted
-          ? TYPEWRITER_RESTART_MS
-          : TYPEWRITER_TYPE_MS;
-
-    const timeoutId = window.setTimeout(() => {
-      if (isDeletingPlaceholder) {
-        if (isFullyDeleted) {
-          setIsDeletingPlaceholder(false);
-          setPlaceholderIndex((currentIndex) => (currentIndex + 1) % searchPlaceholders.length);
-          return;
-        }
-
-        setPlaceholderCharCount((currentCount) => Math.max(0, currentCount - 1));
-        return;
-      }
-
-      if (isFullyTyped) {
-        setIsDeletingPlaceholder(true);
-        return;
-      }
-
-      setPlaceholderCharCount((currentCount) => Math.min(currentPlaceholder.length, currentCount + 1));
-    }, timeoutDelay);
-
-    return () => {
-      window.clearTimeout(timeoutId);
-    };
-  }, [
-    currentPlaceholder,
-    isDeletingPlaceholder,
-    isPageVisible,
-    placeholderCharCount,
-    searchPlaceholders.length,
-  ]);
+  const placeholderText = ''; // Handled by CSS
 
   React.useEffect(() => {
     const term = searchQuery.trim();
@@ -89,26 +26,32 @@ export const useHeaderSearch = (_navCategories: string[]) => {
     }
 
     let isMounted = true;
+    const controller = new AbortController();
     setIsSearchLoading(true);
 
     const timeout = window.setTimeout(() => {
       import('../services/productQueries')
         .then(({ fetchActiveProductSearchResults }) => fetchActiveProductSearchResults(term, 6))
         .then((items) => {
-          if (isMounted) setSearchProducts(items);
+          if (isMounted && !controller.signal.aborted) {
+            setSearchProducts(items);
+          }
         })
         .catch((err) => {
-          if (!isMounted) return;
+          if (!isMounted || controller.signal.aborted) return;
           console.error('Arama urunleri cekilirken hata:', err);
           setSearchProducts([]);
         })
         .finally(() => {
-          if (isMounted) setIsSearchLoading(false);
+          if (isMounted && !controller.signal.aborted) {
+            setIsSearchLoading(false);
+          }
         });
     }, SEARCH_DEBOUNCE_MS);
 
     return () => {
       isMounted = false;
+      controller.abort();
       window.clearTimeout(timeout);
     };
   }, [isSearchOpen, searchQuery]);

@@ -9,7 +9,7 @@ const IMAGE_DECODE_ERROR_MESSAGE =
   'Gorsel dosyasi tarayicida okunamadi. Lutfen JPEG, PNG veya WebP formatinda baska bir dosya deneyin.';
 
 type LoadedImage = {
-  image: HTMLImageElement;
+  image: HTMLImageElement | ImageBitmap;
   width: number;
   height: number;
   cleanup: () => void;
@@ -45,7 +45,23 @@ const warnImageProcessingFallback = (message: string, error?: unknown) => {
   console.warn(`[imageUpload] ${message}`, error);
 };
 
-const loadImage = (file: File): Promise<LoadedImage | null> => {
+const loadImage = async (file: File): Promise<LoadedImage | null> => {
+  try {
+    if (typeof createImageBitmap !== 'undefined') {
+      const bitmap = await createImageBitmap(file);
+      return {
+        image: bitmap as unknown as HTMLImageElement, // Mock to satisfy signature where used with drawImage
+        width: bitmap.width,
+        height: bitmap.height,
+        cleanup: () => {
+          bitmap.close();
+        },
+      };
+    }
+  } catch (error) {
+    warnImageProcessingFallback('createImageBitmap basarisiz. Fallback new Image() kullaniliyor.', error);
+  }
+
   return new Promise((resolve) => {
     const img = new Image();
     const objectUrl = URL.createObjectURL(file);
@@ -251,7 +267,7 @@ const resizePreparedImage = (
     });
 };
 
-const uploadFileToCloudflareR2 = async (file: File): Promise<string> => {
+const uploadFileToCloudflareR2 = async (file: File, signal?: AbortSignal): Promise<string> => {
   if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
     throw new Error('Sadece JPEG, PNG ve WebP gorseller desteklenir.');
   }
@@ -270,13 +286,14 @@ const uploadFileToCloudflareR2 = async (file: File): Promise<string> => {
   uploadForm.append('image', file);
 
   const timeout = createUploadTimeoutSignal();
+  const fetchSignal = signal ? AbortSignal.any([timeout.signal, signal]) : timeout.signal;
   let res: Response;
   try {
     res = await fetch(uploaderUrl, {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}` },
       body: uploadForm,
-      signal: timeout.signal,
+      signal: fetchSignal,
     });
   } catch (error) {
     if (isUploadTimeoutError(error)) {
@@ -302,7 +319,8 @@ const uploadFileToCloudflareR2 = async (file: File): Promise<string> => {
 
 export const uploadToCloudflareR2 = async (
   file: File,
-  _options?: { variants?: VariantConfig[] }
+  _options?: { variants?: VariantConfig[] },
+  signal?: AbortSignal
 ): Promise<string> => {
   if (file.size > MAX_SOURCE_IMAGE_SIZE_MB * 1024 * 1024) {
     throw new Error(`Gorsel ${MAX_SOURCE_IMAGE_SIZE_MB} MB sinirini asiyor.`);
@@ -313,12 +331,13 @@ export const uploadToCloudflareR2 = async (
     throw new Error(`Sikistirilmis gorsel ${MAX_UPLOAD_IMAGE_SIZE_MB} MB sinirini asiyor.`);
   }
 
-  return uploadFileToCloudflareR2(compressed);
+  return uploadFileToCloudflareR2(compressed, signal);
 };
 
 export const uploadResponsiveImageToCloudflareR2 = async (
   file: File,
-  variants: VariantConfig[]
+  variants: VariantConfig[],
+  signal?: AbortSignal
 ): Promise<{ url: string; variants: ResponsiveImageVariant[] }> => {
   if (file.size > MAX_SOURCE_IMAGE_SIZE_MB * 1024 * 1024) {
     throw new Error(`Gorsel ${MAX_SOURCE_IMAGE_SIZE_MB} MB sinirini asiyor.`);
@@ -348,7 +367,7 @@ export const uploadResponsiveImageToCloudflareR2 = async (
     const existingRequest = uploadRequests.get(nextFile);
     if (existingRequest) return existingRequest;
 
-    const nextRequest = uploadFileToCloudflareR2(nextFile);
+    const nextRequest = uploadFileToCloudflareR2(nextFile, signal);
     uploadRequests.set(nextFile, nextRequest);
     return nextRequest;
   };

@@ -1,32 +1,49 @@
 import React from 'react';
 
-export const useIntersectionLoader = <T extends HTMLElement = HTMLElement>(rootMargin = '600px') => {
-  const [shouldLoad, setShouldLoad] = React.useState(false);
-  const ref = React.useRef<T | null>(null);
+const DEFAULT_ROOT_MARGIN = '600px';
 
-  React.useEffect(() => {
+export const useIntersectionLoader = <T extends HTMLElement = HTMLElement>(rootMargin = DEFAULT_ROOT_MARGIN) => {
+  const [shouldLoad, setShouldLoad] = React.useState(false);
+  const observerRef = React.useRef<IntersectionObserver | null>(null);
+  const nodeRef = React.useRef<T | null>(null);
+  const marginRef = React.useRef(rootMargin);
+
+  const setRef = React.useCallback((node: T | null) => {
+    if (observerRef.current) {
+      observerRef.current.disconnect();
+      observerRef.current = null;
+    }
+
+    nodeRef.current = node;
+    if (!node) return;
     if (shouldLoad) return;
+
     if (typeof IntersectionObserver === 'undefined') {
       setShouldLoad(true);
       return;
     }
 
-    const current = ref.current;
-    if (!current) return;
+      const observer = new IntersectionObserver(
+        ([entry]) => {
+          if (entry.isIntersecting) {
+            setShouldLoad(true);
+            observer.disconnect();
+            observerRef.current = null;
+          }
+        },
+        { rootMargin: marginRef.current }
+      );
 
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setShouldLoad(true);
-          observer.disconnect();
-        }
-      },
-      { rootMargin }
-    );
+      observer.observe(node);
+      observerRef.current = observer;
+    }, [shouldLoad]);
 
-    observer.observe(current);
-    return () => observer.disconnect();
-  }, [rootMargin, shouldLoad]);
+  React.useEffect(() => () => {
+    if (observerRef.current) {
+      observerRef.current.disconnect();
+      observerRef.current = null;
+    }
+  }, []);
 
-  return [ref, shouldLoad] as const;
+  return [setRef, shouldLoad] as const;
 };

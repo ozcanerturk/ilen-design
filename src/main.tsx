@@ -56,16 +56,10 @@ const mountApp = () => {
   );
 };
 
-const startApp = async () => {
-  if (!isAdminPath) {
-    try {
-      await bootstrapHomepageSnapshot();
-    } catch (error) {
-      console.warn('Homepage snapshot bootstrap failed before mount:', error);
-    }
-  }
+mountApp();
 
-  mountApp();
-};
-
-void startApp();
+if (!isAdminPath) {
+  void bootstrapHomepageSnapshot().catch((error) => {
+    console.warn('Homepage snapshot bootstrap failed:', error);
+  });
+}

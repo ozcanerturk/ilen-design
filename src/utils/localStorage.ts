@@ -37,6 +37,9 @@ export const writeLocalStorageIfChanged = (key: string, value: string) => {
     return false;
   } catch (error) {
     warnStorageFailureOnce('write', key, error);
+    if (error instanceof Error && error.name === 'QuotaExceededError') {
+      throw error;
+    }
     return false;
   }
 };
@@ -61,6 +64,9 @@ export const writeJsonLocalStorageIfChanged = (key: string, value: unknown) => {
     return writeLocalStorageIfChanged(key, serialized);
   } catch (error) {
     warnStorageFailureOnce('serialize', key, error);
+    if (error instanceof Error && error.name === 'QuotaExceededError') {
+      throw error;
+    }
     return false;
   }
 };

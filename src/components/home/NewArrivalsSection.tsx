@@ -8,7 +8,7 @@ interface NewArrivalsSectionProps {
   products: Product[];
   isLoading?: boolean;
   addToCart: (product: Product) => void;
-  favorites: string[];
+  favorites: Set<string>;
   toggleFavorite: (id: string) => void;
 }
 
@@ -50,4 +50,4 @@ const NewArrivalsSection: React.FC<NewArrivalsSectionProps> = ({ products, isLoa
   );
 };
 
-export default NewArrivalsSection;
+export default React.memo(NewArrivalsSection);

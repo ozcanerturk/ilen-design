@@ -70,7 +70,7 @@ export const useProductDetailData = (id?: string) => {
         setIsLoadingProduct(false);
 
         if (!foundProduct) return;
-        rememberRecentlyViewedProduct(foundProduct.id);
+        runAfterCriticalPaint(() => rememberRecentlyViewedProduct(foundProduct.id));
 
         cancelSimilarLoad = runAfterCriticalPaint(() => {
           if (!isMounted) return;

@@ -17,8 +17,9 @@ import {
 import type { Product } from '../types';
 import { runAfterPageSettled } from '../utils/runAfterCriticalPaint';
 import { buildWebPageSchema, canonicalUrl, getCategoryPath, getCategorySlug } from '../utils/seo';
-import { useShopInteractions } from '../contexts/ShopInteractionsContext';
+import { useShopInteractionsState, useShopInteractionsApi } from '../contexts/ShopInteractionsContext';
 import { readLocalStorage, writeJsonLocalStorageIfChanged } from '../utils/localStorage';
+import { useWindowVirtualizer } from '@tanstack/react-virtual';
 
 const PAGE_SIZE = 24;
 const INITIAL_PRODUCT_PLACEHOLDER_COUNT = 6;
@@ -60,6 +61,15 @@ const mergeUniqueProducts = (existing: Product[], incoming: Product[]) => {
   });
 
   return [...existing, ...uniqueIncoming];
+};
+
+const areProductListsShallowEqual = (current: Product[], next: Product[]) => {
+  if (current === next) return true;
+  if (current.length !== next.length) return false;
+  for (let index = 0; index < current.length; index += 1) {
+    if (current[index] !== next[index]) return false;
+  }
+  return true;
 };
 
 const getSnapshotHomeProducts = (snapshot: HomepageSnapshot | null | undefined) => [
@@ -222,7 +232,8 @@ const ProductCardPlaceholder = () => (
 );
 
 const ProductsPage = React.memo(function ProductsPage() {
-  const { addToCart, favorites, toggleFavorite } = useShopInteractions();
+  const { addToCart, toggleFavorite } = useShopInteractionsApi();
+  const { favorites } = useShopInteractionsState();
   const initialSnapshot = React.useMemo(() => readCachedHomepageSnapshot(), []);
   const initialSnapshotProducts = React.useMemo(() => getSnapshotProducts(initialSnapshot), [initialSnapshot]);
   const deferredCatalogHydrationDelay = React.useMemo(
@@ -261,12 +272,31 @@ const ProductsPage = React.memo(function ProductsPage() {
   const sortMenuRef = useRef<HTMLDivElement>(null);
   const isLoadingProductsRef = useRef(false);
   const productRequestIdRef = useRef(0);
-  const favoriteIds = React.useMemo(() => new Set(favorites), [favorites]);
   const selectedSortLabel = SORT_OPTIONS.find((option) => option.value === sortBy)?.label || SORT_OPTIONS[0].label;
   const categoryParam = searchParams.get('kategori');
   const shouldShowInitialProductPlaceholders = !hasLiveProductsStarted && products.length === 0 && isSnapshotHydrating;
   const shouldShowCategoryPlaceholders = isLoadingCategories && categories.length <= 1;
   const shouldSettleProductGrid = isProductTransitionPending;
+
+  const [columns, setColumns] = useState(2);
+
+  useEffect(() => {
+    const updateColumns = () => {
+      if (window.innerWidth >= 1280) setColumns(4);
+      else if (window.innerWidth >= 768) setColumns(3);
+      else setColumns(2);
+    };
+    updateColumns();
+    window.addEventListener('resize', updateColumns);
+    return () => window.removeEventListener('resize', updateColumns);
+  }, []);
+
+  const rowCount = Math.ceil(products.length / columns);
+  const rowVirtualizer = useWindowVirtualizer({
+    count: shouldShowInitialProductPlaceholders ? Math.ceil(INITIAL_PRODUCT_PLACEHOLDER_COUNT / columns) : rowCount,
+    estimateSize: () => 500,
+    overscan: 3,
+  });
   const categoryCounts = React.useMemo(() => {
     const counts = new Map<string, number>();
     categories.forEach((category) => {
@@ -331,7 +361,7 @@ const ProductsPage = React.memo(function ProductsPage() {
         setIsLoadingCategories(false);
         return;
       }
-      setSnapshotProducts(nextProducts);
+      setSnapshotProducts((prev) => areProductListsShallowEqual(prev, nextProducts) ? prev : nextProducts);
       setCategories((currentCategories) => mergeCategoryLists(currentCategories, getSnapshotCategories(snapshot, nextProducts)));
       setProductLoadError(null);
       setIsLoadingCategories(false);
@@ -445,9 +475,9 @@ const ProductsPage = React.memo(function ProductsPage() {
 
   useEffect(() => {
     if (hasLiveProductsStarted) return;
-    const nextProducts = filterSnapshotProducts(snapshotProducts, activeCategory, sortBy);
+    const nextProducts = filterSnapshotProducts(snapshotProducts, activeCategory, sortBy).slice(0, PAGE_SIZE);
     startProductTransition(() => {
-      setProducts(nextProducts.slice(0, PAGE_SIZE));
+      setProducts((prev) => areProductListsShallowEqual(prev, nextProducts) ? prev : nextProducts);
     });
     setLastProductDoc(null);
     setHasMoreProducts(false);
@@ -733,21 +763,50 @@ const ProductsPage = React.memo(function ProductsPage() {
           </div>
         )}
 
-        <div className={`grid grid-cols-2 items-stretch gap-3 gap-y-5 transition-opacity duration-150 ease-out sm:gap-6 sm:gap-y-8 md:grid-cols-3 md:gap-5 md:gap-y-7 xl:grid-cols-4 ${shouldSettleProductGrid ? 'opacity-90' : 'opacity-100'}`}>
-          {shouldShowInitialProductPlaceholders ? Array.from({ length: INITIAL_PRODUCT_PLACEHOLDER_COUNT }, (_, idx) => (
-            <ProductCardPlaceholder key={`product-placeholder-${idx}`} />
-          )) : products.map((product, idx) => (
-            <div key={product.id} className="h-full">
-              <ProductCard
-                product={product}
-                addToCart={addToCart}
-                isFavorite={favoriteIds.has(product.id)}
-                toggleFavorite={toggleFavorite}
-                deferImages={shouldSettleProductGrid || idx >= 6}
-                prioritizeImage={!shouldSettleProductGrid && idx < 4}
-              />
-            </div>
-          ))}
+        <div
+          className={`relative w-full transition-opacity duration-150 ease-out ${shouldSettleProductGrid ? 'opacity-90' : 'opacity-100'}`}
+          style={{ height: `${rowVirtualizer.getTotalSize()}px` }}
+        >
+          {rowVirtualizer.getVirtualItems().map((virtualRow) => {
+            const fromIndex = virtualRow.index * columns;
+            const toIndex = Math.min(fromIndex + columns, shouldShowInitialProductPlaceholders ? INITIAL_PRODUCT_PLACEHOLDER_COUNT : products.length);
+            
+            return (
+              <div
+                key={virtualRow.index}
+                data-index={virtualRow.index}
+                ref={rowVirtualizer.measureElement}
+                style={{
+                  position: 'absolute',
+                  top: 0,
+                  left: 0,
+                  width: '100%',
+                  transform: `translateY(${virtualRow.start}px)`,
+                }}
+                className="grid grid-cols-2 items-stretch gap-3 sm:gap-6 md:grid-cols-3 md:gap-5 xl:grid-cols-4 pb-5 sm:pb-8 md:pb-7"
+              >
+                {shouldShowInitialProductPlaceholders
+                  ? Array.from({ length: toIndex - fromIndex }, (_, idx) => (
+                      <ProductCardPlaceholder key={`product-placeholder-${fromIndex + idx}`} />
+                    ))
+                  : products.slice(fromIndex, toIndex).map((product, idx) => {
+                      const absoluteIdx = fromIndex + idx;
+                      return (
+                        <div key={product.id} className="h-full">
+                          <ProductCard
+                            product={product}
+                            addToCart={addToCart}
+                            isFavorite={favorites.has(product.id)}
+                            toggleFavorite={toggleFavorite}
+                            deferImages={absoluteIdx > 3}
+                            prioritizeImage={absoluteIdx < 2}
+                          />
+                        </div>
+                      );
+                    })}
+              </div>
+            );
+          })}
         </div>
 
         {hasLiveProductsStarted && (hasMoreProducts || isLoadingProducts) && (

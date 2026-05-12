@@ -169,6 +169,31 @@
     100% { opacity: 1; transform: translateY(0); }
   }
 
+  @keyframes search-typewriter-text {
+    0%, 25% { content: "Bahçe Çiti"; }
+    33%, 58% { content: "Ahşap Saksı"; }
+    66%, 92% { content: "Dekoratif Saksı"; }
+    100% { content: "Bahçe Çiti"; }
+  }
+
+  @keyframes search-typewriter-mask {
+    0%, 15% { clip-path: inset(0 100% 0 0); }
+    22%, 30% { clip-path: inset(0 0 0 0); }
+    33%, 45% { clip-path: inset(0 100% 0 0); }
+    52%, 60% { clip-path: inset(0 0 0 0); }
+    66%, 78% { clip-path: inset(0 100% 0 0); }
+    85%, 95% { clip-path: inset(0 0 0 0); }
+    100% { clip-path: inset(0 100% 0 0); }
+  }
+
+  .css-typewriter::before {
+    content: "Bahçe Çiti";
+    animation: search-typewriter-text 9s infinite step-end;
+  }
+
+  .css-typewriter {
+    animation: search-typewriter-mask 9s infinite;
+  }
 }
 
 @keyframes deal-button-shine {

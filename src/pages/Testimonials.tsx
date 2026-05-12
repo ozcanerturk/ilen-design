@@ -9,6 +9,7 @@ const Testimonials = () => {
   const initialTestimonials = React.useMemo(() => readCachedPublicTestimonials(), []);
   const [testimonials, setTestimonials] = useState<PublicTestimonial[]>(() => initialTestimonials ?? []);
   const [isLoading, setIsLoading] = useState(() => !initialTestimonials);
+  const [hasError, setHasError] = useState(false);
   const seoDescription = 'ilen Design müşterilerinin ahşap saksı, bahçe çiti ve özel dış mekan tasarımları hakkındaki yorumlarını inceleyin.';
   const seoCanonicalUrl = React.useMemo(() => canonicalUrl('/musteri-yorumlari'), []);
   const seoStructuredData = React.useMemo(
@@ -28,6 +29,7 @@ const Testimonials = () => {
         })
         .catch((err) => {
           console.error('Yorumlar yuklenirken hata:', err);
+          if (isMounted) setHasError(true);
         })
         .finally(() => {
           if (isMounted && updateLoading) setIsLoading(false);
@@ -83,6 +85,10 @@ const Testimonials = () => {
             {Array.from({ length: 6 }, (_, index) => (
               <div key={index} className="h-40 rounded-2xl border border-stone-100 bg-white shadow-sm md:h-56 md:rounded-3xl" aria-hidden="true" />
             ))}
+          </div>
+        ) : hasError ? (
+          <div className="rounded-3xl border border-stone-200 bg-white p-8 text-center text-red-500 font-semibold">
+            Yorumlar yüklenirken bir hata oluştu. Lütfen daha sonra tekrar deneyin.
           </div>
         ) : testimonials.length > 0 ? (
           <div className="grid items-stretch gap-3 md:grid-cols-2 md:gap-6 lg:grid-cols-3">

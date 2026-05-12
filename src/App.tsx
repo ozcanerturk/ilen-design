@@ -7,11 +7,13 @@ import { Footer } from './components/layout/Footer';
 import { FavoriteToast } from './components/ui/FavoriteToast';
 import { ShopInteractionsProvider } from './contexts/ShopInteractionsContext';
 import { useAnnouncementBanners } from './hooks/useAnnouncementBanners';
+import { AnnouncementProvider } from './contexts/AnnouncementContext';
 import { useAppShellUi } from './hooks/useAppShellUi';
 import { useCart } from './hooks/useCart';
 import { useFavorites } from './hooks/useFavorites';
 import { useHeaderCategories } from './hooks/useHeaderCategories';
 import { useHeaderSearch } from './hooks/useHeaderSearch';
+import { useSnapshotSync } from './hooks/useSnapshotSync';
 import { writeLocalStorageIfChanged } from './utils/localStorage';
 
 const CookieConsent = React.lazy(() => import('./components/CookieConsent'));
@@ -116,26 +118,7 @@ function PublicAppShell() {
     shouldLoadCookieConsent,
     shouldLoadPeripheralUi,
   } = useAppShellUi();
-  const {
-    bannerLoaded,
-    bannerMessages,
-    shouldUseSingleMarqueeBanner,
-    bannerIndex,
-    singleMarqueeCycle,
-    activeSingleMarqueeDuration,
-    activeSingleMarqueeMessage,
-    handleSingleMarqueeEnd,
-    shouldUseSliderBanner,
-    activeSliderMessage,
-    shouldUseCountdownBanner,
-    activeCountdownText,
-    activeBannerStyle,
-    shouldReserveAnnouncementSlot,
-    shouldUseMarqueeBanner,
-    marqueeBannerAnimationName,
-    marqueeBannerDuration,
-    marqueeLoopItems,
-  } = useAnnouncementBanners(disablePublicShellRemoteFetch);
+  const announcementState = useAnnouncementBanners(disablePublicShellRemoteFetch);
   const {
     searchPanelRef,
     isSearchOpen,
@@ -150,6 +133,8 @@ function PublicAppShell() {
     filteredSearchProducts,
     visibleSearchProducts,
   } = useHeaderSearch(navCategories);
+  useSnapshotSync();
+
   const {
     cart,
     isCartOpen,
@@ -161,17 +146,22 @@ function PublicAppShell() {
     totalPrice,
     totalSavings,
     handleCheckout,
+    cartToastMessage,
   } = useCart();
   const { favorites, toastMessage, toggleFavorite } = useFavorites();
 
   const handleAddToCart = React.useCallback<AddToCart>((product, quantity) => {
     addToCart(product, quantity);
   }, [addToCart]);
-  const shopInteractions = React.useMemo(() => ({
-    addToCart: handleAddToCart,
+
+  const shopInteractionsState = React.useMemo(() => ({
     favorites,
+  }), [favorites]);
+
+  const shopInteractionsApi = React.useMemo(() => ({
+    addToCart: handleAddToCart,
     toggleFavorite,
-  }), [favorites, handleAddToCart, toggleFavorite]);
+  }), [handleAddToCart, toggleFavorite]);
 
   const shouldRenderPublicPeripheralUi = shouldLoadPeripheralUi;
   const shouldRenderCookieConsent = shouldLoadCookieConsent;
@@ -199,28 +189,15 @@ function PublicAppShell() {
       <AppScrollRestoration />
       <div className={`flex min-h-screen flex-col font-sans transition-colors duration-300 ${shouldUsePublicDarkTheme ? 'public-dark-theme bg-[#141414] text-white' : 'bg-stone-50 text-stone-800'}`}>
         {toastMessage && <FavoriteToast message={toastMessage} />}
+        {cartToastMessage && <FavoriteToast message={cartToastMessage} />}
 
-        <AppHeader
-          headerRef={headerRef}
-          bannerLoaded={bannerLoaded}
-          bannerMessages={bannerMessages}
-          shouldUseSingleMarqueeBanner={shouldUseSingleMarqueeBanner}
-          bannerIndex={bannerIndex}
-          singleMarqueeCycle={singleMarqueeCycle}
-          activeSingleMarqueeDuration={activeSingleMarqueeDuration}
-          activeSingleMarqueeMessage={activeSingleMarqueeMessage}
-          onSingleMarqueeEnd={handleSingleMarqueeEnd}
-          shouldUseSliderBanner={shouldUseSliderBanner}
-          activeSliderMessage={activeSliderMessage}
-          shouldUseCountdownBanner={shouldUseCountdownBanner}
-          activeCountdownText={activeCountdownText}
-          activeBannerStyle={activeBannerStyle}
-          shouldReserveAnnouncementSlot={shouldReserveAnnouncementSlot}
-          shouldUseMarqueeBanner={shouldUseMarqueeBanner}
-          marqueeBannerAnimationName={marqueeBannerAnimationName}
-          marqueeBannerDuration={marqueeBannerDuration}
-          marqueeLoopItems={marqueeLoopItems}
-          navbarTheme={navbarTheme}
+        <AnnouncementProvider value={{
+          ...announcementState,
+          onSingleMarqueeEnd: announcementState.handleSingleMarqueeEnd,
+        }}>
+          <AppHeader
+            headerRef={headerRef}
+            navbarTheme={navbarTheme}
           isScrolled={isScrolled}
           navCategories={navCategories}
           onOpenMobileMenu={() => setIsMobileMenuOpen(true)}
@@ -239,10 +216,11 @@ function PublicAppShell() {
           favorites={favorites}
           totalItems={totalItems}
           onOpenCart={() => setIsCartOpen(true)}
-          showThemeToggle
-          isDarkTheme={shouldUsePublicDarkTheme}
-          onToggleDarkTheme={togglePublicDarkTheme}
-        />
+            showThemeToggle
+            isDarkTheme={shouldUsePublicDarkTheme}
+            onToggleDarkTheme={togglePublicDarkTheme}
+          />
+        </AnnouncementProvider>
 
         {isMobileMenuOpen && (
           <React.Suspense fallback={<PanelLoadingFallback side="left" label="Menü yükleniyor..." />}>
@@ -257,7 +235,7 @@ function PublicAppShell() {
         )}
 
         <div className="public-page-surface flex-1 transition-colors duration-300">
-          <ShopInteractionsProvider value={shopInteractions}>
+          <ShopInteractionsProvider state={shopInteractionsState} api={shopInteractionsApi}>
             <AppRoutes />
           </ShopInteractionsProvider>
         </div>

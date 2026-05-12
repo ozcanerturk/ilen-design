@@ -47,6 +47,7 @@ const writeAuditLog = async (entry) => {
     });
   } catch (err) {
     console.error('[factoryReset] audit log yazilamadi:', err);
+    throw new HttpsError('internal', 'Audit log yazilamadi.');
   }
 };
 

@@ -19,7 +19,7 @@ import {
   scheduleHomeDeferredSections,
   scheduleHomeHeroHydration,
 } from '../utils/homeOrchestration';
-import { useShopInteractions } from '../contexts/ShopInteractionsContext';
+import { useShopInteractionsState, useShopInteractionsApi } from '../contexts/ShopInteractionsContext';
 
 import StoriesSection from '../components/home/StoriesSection';
 import PromoPostersSection from '../components/home/PromoPostersSection';
@@ -239,6 +239,16 @@ const areHomeProductListsEqual = (current: Product[], next: Product[]) =>
 
 type HomeProductLists = Required<NonNullable<HomepageSnapshot['homeProducts']>>;
 
+const HOME_SEO_TITLE = 'ilen Design | Doğal Dokunuş, Özgün Tasarım';
+const HOME_SEO_DESCRIPTION = 'Doğallığın ve tasarımın buluştuğu nokta. Yaşam alanlarınıza estetik, dayanıklılık ve doğallığı bir arada sunuyoruz. %100 el işçiliği saksı ve çit modelleri.';
+const HOME_STRUCTURED_DATA = [
+  buildOrganizationSchema(),
+  buildLocalBusinessSchema(),
+  buildWebSiteSchema(),
+  buildWebPageSchema(HOME_SEO_TITLE, HOME_SEO_DESCRIPTION, '/'),
+];
+const HOME_CANONICAL_URL = canonicalUrl('/');
+
 const OPTIMISTIC_HOME_PRODUCTS_MAX_AGE_MS = 5 * 60 * 1000;
 const FIRESTORE_HOMEPAGE_SNAPSHOT_REFRESH_MIN_AGE_MS = 5 * 60 * 1000;
 const EMPTY_HOME_PRODUCTS_MESSAGE = 'Ana sayfada gösterilecek aktif vitrin ürünü bulunamadı. Ürün ekleyip aktif/fırsat/yeni/popüler alanlarını işaretlediğinizde bu bölüm otomatik güncellenir.';
@@ -321,9 +331,10 @@ const filterHomeProductsByActiveDocs = (products: HomeProductLists, activeProduc
   };
 };
 
-const Home = React.memo(function Home() {
-  const { addToCart, favorites, toggleFavorite } = useShopInteractions();
-  const cachedSnapshot = React.useMemo(() => readCachedHomepageSnapshot(), []);
+  const Home = React.memo(function Home() {
+    const { addToCart, toggleFavorite } = useShopInteractionsApi();
+    const { favorites } = useShopInteractionsState();
+    const cachedSnapshot = React.useMemo(() => readCachedHomepageSnapshot(), []);
   const cachedHomeProducts = getSnapshotHomeProductLists(cachedSnapshot);
   const canUseCachedHomeProducts = cachedHomeProducts && canUseSnapshotHomeProductsOptimistically(cachedSnapshot);
   const [dealsProducts, setDealsProducts] = useState<Product[]>(() => canUseCachedHomeProducts ? cachedHomeProducts.deals : []);
@@ -355,13 +366,6 @@ const Home = React.memo(function Home() {
   // loading sirasinda fallback rezerv yer acmayalim - sayfa baska zaman
   // duzgun "urun yok" durumuna gectiginde zıplama olmasin diye.
   const cachedHomeProductsKnownEmpty = !!cachedHomeProducts && !hasAnyHomeProduct(cachedHomeProducts);
-  const seoDescription = 'Doğallığın ve tasarımın buluştuğu nokta. Yaşam alanlarınıza estetik, dayanıklılık ve doğallığı bir arada sunuyoruz. %100 el işçiliği saksı ve çit modelleri.';
-  const structuredData = React.useMemo(() => [
-    buildOrganizationSchema(),
-    buildLocalBusinessSchema(),
-    buildWebSiteSchema(),
-    buildWebPageSchema('ilen Design | Doğal Dokunuş, Özgün Tasarım', seoDescription, '/'),
-  ], [seoDescription]);
   const ignoreStoriesLoaded = React.useCallback(() => undefined, []);
   const latestAppliedSnapshotFreshnessRef = React.useRef(getHomepageSnapshotFreshness(cachedSnapshot));
   const homeProductValidationRequestRef = React.useRef(0);
@@ -488,51 +492,42 @@ const Home = React.memo(function Home() {
         refreshFirestoreSnapshot();
       });
 
+    const orchestrationCleanups: Array<() => void> = [];
+    orchestrationCleanups.push(scheduleHomeDeferredSections(() => setShouldReleaseDeferredSections(true)));
+    orchestrationCleanups.push(scheduleHomeHeroHydration(() => setShouldLoadHeroBanners(true)));
+    orchestrationCleanups.push(scheduleHomeDealsReveal(() => {
+      setShouldLoadDeals(true);
+      setShouldPrioritizeDealImages(true);
+    }));
+
+    const preloadDealsTimer = window.setTimeout(() => {
+      void loadDealsSection();
+    }, 120);
+    orchestrationCleanups.push(() => window.clearTimeout(preloadDealsTimer));
+
     return () => {
       isMounted = false;
       backgroundTaskCleanups.forEach((cleanup) => cleanup());
       backgroundTaskCleanups.clear();
       unsubscribeSnapshotCache();
+      orchestrationCleanups.forEach((cleanup) => cleanup());
     };
-  }, []);
-
-  React.useEffect(() => {
-    return scheduleHomeDeferredSections(() => setShouldReleaseDeferredSections(true));
-  }, []);
-
-  React.useEffect(() => {
-    return scheduleHomeHeroHydration(() => setShouldLoadHeroBanners(true));
-  }, []);
-
-  React.useEffect(() => {
-    return scheduleHomeDealsReveal(() => {
-      setShouldLoadDeals(true);
-      setShouldPrioritizeDealImages(true);
-    });
-  }, []);
-
-  React.useEffect(() => {
-    const preloadDealsTimer = window.setTimeout(() => {
-      void loadDealsSection();
-    }, 120);
-
-    return () => window.clearTimeout(preloadDealsTimer);
   }, []);
 
   return (
     <>
       <Seo
-        title="ilen Design | Doğal Dokunuş, Özgün Tasarım"
-        description={seoDescription}
-        canonical={canonicalUrl('/')}
-        ogTitle="ilen Design | Doğal Dokunuş, Özgün Tasarım"
-        ogDescription={seoDescription}
+        title={HOME_SEO_TITLE}
+        description={HOME_SEO_DESCRIPTION}
+        canonical={HOME_CANONICAL_URL}
+        ogTitle={HOME_SEO_TITLE}
+        ogDescription={HOME_SEO_DESCRIPTION}
         ogImage={DEFAULT_OG_IMAGE}
         ogLocale="tr_TR"
         ogSiteName="ilen Design"
-        ogUrl={canonicalUrl('/')}
+        ogUrl={HOME_CANONICAL_URL}
         twitterCard="summary_large_image"
-        structuredData={structuredData}
+        structuredData={HOME_STRUCTURED_DATA}
       />
 
       <div className="home-page-surface transition-colors duration-300">
@@ -554,14 +549,14 @@ const Home = React.memo(function Home() {
           />
         ) : shouldLoadDeals ? (
           <React.Suspense fallback={<DeferredDealsSectionFallback />}>
-            <DealsSection
-              products={dealsProducts}
-              isLoading={isHomeProductsLoading}
-              addToCart={addToCart}
-              favorites={favorites}
-              toggleFavorite={toggleFavorite}
-              eagerImagesCount={shouldPrioritizeDealImages ? 4 : 0}
-            />
+              <DealsSection
+                products={dealsProducts}
+                isLoading={isHomeProductsLoading}
+                addToCart={addToCart}
+                favorites={favorites}
+                toggleFavorite={toggleFavorite}
+                eagerImagesCount={shouldPrioritizeDealImages ? 4 : 0}
+              />
           </React.Suspense>
         ) : (
           <DeferredDealsSectionFallback />

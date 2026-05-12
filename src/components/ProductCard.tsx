@@ -37,131 +37,150 @@ type ProductCardSystemBadge = {
   settings: ProductSystemBadgeSettings;
 };
 
-const deferredImageCallbacks = new Map<Element, () => void>();
-let deferredImageObserver: IntersectionObserver | null = null;
+const DEFERRED_IMAGE_VERTICAL_MARGIN = 360;
+const DEFERRED_IMAGE_HORIZONTAL_MARGIN = 720;
+const DEFERRED_IMAGE_OBSERVER_OPTIONS: IntersectionObserverInit = {
+  rootMargin: `${DEFERRED_IMAGE_VERTICAL_MARGIN}px ${DEFERRED_IMAGE_HORIZONTAL_MARGIN}px`,
+};
+
+type DeferredImageRegistry = {
+  callbacks: Map<Element, () => void>;
+  observer: IntersectionObserver | null;
+  observe: (element: Element, onVisible: () => void) => () => void;
+  reset: () => void;
+};
+
+const createDeferredImageRegistry = (): DeferredImageRegistry => {
+  const callbacks = new Map<Element, () => void>();
+  const registry: DeferredImageRegistry = {
+    callbacks,
+    observer: null,
+    observe: () => () => undefined,
+    reset: () => undefined,
+  };
+
+  const isElementWithinBounds = (element: Element) => {
+    const rect = element.getBoundingClientRect();
+    const viewportWidth = window.innerWidth || document.documentElement.clientWidth;
+    const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
+
+    return (
+      rect.bottom >= -DEFERRED_IMAGE_VERTICAL_MARGIN &&
+      rect.top <= viewportHeight + DEFERRED_IMAGE_VERTICAL_MARGIN &&
+      rect.right >= -DEFERRED_IMAGE_HORIZONTAL_MARGIN &&
+      rect.left <= viewportWidth + DEFERRED_IMAGE_HORIZONTAL_MARGIN
+    );
+  };
+
+  const disconnectIfIdle = () => {
+    if (callbacks.size > 0) return;
+    registry.observer?.disconnect();
+    registry.observer = null;
+  };
+
+  registry.observe = (element, onVisible) => {
+    if (typeof IntersectionObserver === 'undefined') {
+      onVisible();
+      return () => undefined;
+    }
+
+    if (isElementWithinBounds(element)) {
+      onVisible();
+      return () => undefined;
+    }
+
+    if (!registry.observer) {
+      registry.observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+
+          const callback = callbacks.get(entry.target);
+          if (!callback) return;
+
+          callbacks.delete(entry.target);
+          registry.observer?.unobserve(entry.target);
+          callback();
+        });
+        disconnectIfIdle();
+      }, DEFERRED_IMAGE_OBSERVER_OPTIONS);
+    }
+
+    callbacks.set(element, onVisible);
+    registry.observer.observe(element);
+
+    return () => {
+      callbacks.delete(element);
+      registry.observer?.unobserve(element);
+      disconnectIfIdle();
+    };
+  };
+
+  registry.reset = () => {
+    registry.observer?.disconnect();
+    registry.observer = null;
+    callbacks.clear();
+  };
+
+  return registry;
+};
+
+const deferredImageRegistry = createDeferredImageRegistry();
 
 if (import.meta.hot) {
   import.meta.hot.dispose(() => {
-    deferredImageObserver?.disconnect();
-    deferredImageObserver = null;
-    deferredImageCallbacks.clear();
+    deferredImageRegistry.reset();
   });
 }
 
-type DeferredImageObserverOptions = IntersectionObserverInit & { scrollMargin?: string };
-
-const DEFERRED_IMAGE_VERTICAL_MARGIN = 360;
-const DEFERRED_IMAGE_HORIZONTAL_MARGIN = 720;
-const DEFERRED_IMAGE_OBSERVER_OPTIONS: DeferredImageObserverOptions = {
-  rootMargin: `${DEFERRED_IMAGE_VERTICAL_MARGIN}px ${DEFERRED_IMAGE_HORIZONTAL_MARGIN}px`,
-  scrollMargin: `${DEFERRED_IMAGE_VERTICAL_MARGIN}px ${DEFERRED_IMAGE_HORIZONTAL_MARGIN}px`,
-};
-
-const isElementWithinDeferredImageBounds = (element: Element) => {
-  const rect = element.getBoundingClientRect();
-  const viewportWidth = window.innerWidth || document.documentElement.clientWidth;
-  const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
-
-  return (
-    rect.bottom >= -DEFERRED_IMAGE_VERTICAL_MARGIN &&
-    rect.top <= viewportHeight + DEFERRED_IMAGE_VERTICAL_MARGIN &&
-    rect.right >= -DEFERRED_IMAGE_HORIZONTAL_MARGIN &&
-    rect.left <= viewportWidth + DEFERRED_IMAGE_HORIZONTAL_MARGIN
-  );
-};
-
-const disconnectDeferredImageObserverIfIdle = () => {
-  if (deferredImageCallbacks.size > 0) return;
-  deferredImageObserver?.disconnect();
-  deferredImageObserver = null;
-};
-
-const observeDeferredProductImage = (element: Element, onVisible: () => void) => {
-  if (typeof IntersectionObserver === 'undefined') {
-    onVisible();
-    return () => undefined;
-  }
-
-  if (isElementWithinDeferredImageBounds(element)) {
-    onVisible();
-    return () => undefined;
-  }
-
-  if (!deferredImageObserver) {
-    deferredImageObserver = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-
-        const callback = deferredImageCallbacks.get(entry.target);
-        if (!callback) return;
-
-        deferredImageCallbacks.delete(entry.target);
-        deferredImageObserver?.unobserve(entry.target);
-        disconnectDeferredImageObserverIfIdle();
-        callback();
-      });
-    }, DEFERRED_IMAGE_OBSERVER_OPTIONS);
-  }
-
-  deferredImageCallbacks.set(element, onVisible);
-  deferredImageObserver.observe(element);
-
-  return () => {
-    deferredImageCallbacks.delete(element);
-    deferredImageObserver?.unobserve(element);
-    disconnectDeferredImageObserverIfIdle();
-  };
-};
+const observeDeferredProductImage = (element: Element, onVisible: () => void) =>
+  deferredImageRegistry.observe(element, onVisible);
 
 const isBadgeAt = (
   placement: ProductCustomBadgeCardPlacement | undefined,
   target: ProductCustomBadgeCardPlacement
 ) => placement === target;
 
-const ProductCard = memo(function ProductCard({
-  product,
-  addToCart,
-  isFavorite = false,
-  toggleFavorite,
-  deferImages = false,
-  prioritizeImage = false,
-}: ProductCardProps) {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const gallery = React.useMemo(
-    () => [product.imageUrl, ...(product.gallery || [])].filter(Boolean),
-    [product.gallery, product.imageUrl]
-  );
-  const cardRef = useRef<HTMLDivElement>(null);
-  const activeIndexRef = useRef(0);
-  const pendingActiveIndexRef = useRef(0);
-  const activeIndexFrameRef = useRef<number | null>(null);
-  const galleryBoundsRef = useRef<{ left: number; width: number } | null>(null);
-  const preloadedHoverImagesRef = useRef(new Set<string>());
-  const [shouldLoadImages, setShouldLoadImages] = useState(!deferImages);
-  const [hoverImageIndexes, setHoverImageIndexes] = useState<number[]>([]);
-  const [failedImageIndexes, setFailedImageIndexes] = useState<number[]>([]);
-  const productPath = getProductPath(product);
-  const productImageAlt = product.seoImageAlt || `${product.name} - ilen Design`;
-  const productCategoryLabel = product.categoryName || product.category;
-  const hasPriceDrop = Boolean(product.oldPrice && product.oldPrice > product.price);
-  const discountValue = React.useMemo(() => {
-    const explicitDiscount = product.discount?.replace(/[^0-9]/g, '');
-    if (explicitDiscount) return explicitDiscount;
+type ProductBadgesCache = {
+  discountValue: string;
+  badgeSettingsProduct: {
+    cardBadgeVisibility?: Product['cardBadgeVisibility'];
+    systemBadgeSettings?: Product['systemBadgeSettings'];
+  };
+  systemBadges: ProductCardSystemBadge[];
+  customBadges: ProductCustomBadge[];
+  imageLeftSystemBadges: ProductCardSystemBadge[];
+  imageRightSystemBadges: ProductCardSystemBadge[];
+  mobileDiscountBadge?: ProductCardSystemBadge;
+  titleSystemBadges: ProductCardSystemBadge[];
+  priceSystemBadges: ProductCardSystemBadge[];
+  imageLeftCustomBadges: ProductCustomBadge[];
+  imageRightCustomBadges: ProductCustomBadge[];
+  titleCustomBadges: ProductCustomBadge[];
+  priceCustomBadges: ProductCustomBadge[];
+  shouldShowTitleBadges: boolean;
+  shouldShowPriceBadges: boolean;
+};
 
-    if (product.oldPrice && product.oldPrice > product.price) {
-      return String(Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100));
-    }
+const badgeCache = new WeakMap<Product, ProductBadgesCache>();
 
-    return '';
-  }, [product.discount, product.oldPrice, product.price]);
-  const badgeSettingsProduct = React.useMemo(
-    () => ({
-      cardBadgeVisibility: product.cardBadgeVisibility,
-      systemBadgeSettings: product.systemBadgeSettings,
-    }),
-    [product.cardBadgeVisibility, product.systemBadgeSettings]
-  );
-  const systemBadges = React.useMemo(() => ([
+const getProductBadges = (product: Product): ProductBadgesCache => {
+  let cached = badgeCache.get(product);
+  if (cached) return cached;
+
+  const explicitDiscount = product.discount?.replace(/[^0-9]/g, '');
+  let discountValue = '';
+  if (explicitDiscount) {
+    discountValue = explicitDiscount;
+  } else if (product.oldPrice && product.oldPrice > product.price) {
+    discountValue = String(Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100));
+  }
+
+  const badgeSettingsProduct = {
+    cardBadgeVisibility: product.cardBadgeVisibility,
+    systemBadgeSettings: product.systemBadgeSettings,
+  };
+
+  const systemBadges = [
     discountValue && {
       key: 'discount',
       label: `%${discountValue} İndirim`,
@@ -195,29 +214,85 @@ const ProductCard = memo(function ProductCard({
       icon: Clock,
       settings: getProductSystemBadgeSettings(badgeSettingsProduct, 'lowStock'),
     },
-  ].filter(Boolean) as ProductCardSystemBadge[]), [
-    badgeSettingsProduct,
-    discountValue,
-    product.isBestSeller,
-    product.isLowStock,
-    product.isNewArrival,
-    product.isPriceDropped,
-  ]);
-  const customBadges = React.useMemo(
-    () => getVisibleCustomProductBadges(product.customBadges),
-    [product.customBadges]
-  );
+  ].filter(Boolean) as ProductCardSystemBadge[];
+
+  const customBadges = getVisibleCustomProductBadges(product.customBadges);
+
   const imageLeftSystemBadges = systemBadges.filter((badge) => isBadgeAt(badge.settings.cardPlacement, 'image-top-left'));
   const imageRightSystemBadges = systemBadges.filter((badge) => isBadgeAt(badge.settings.cardPlacement, 'image-top-right'));
   const mobileDiscountBadge = systemBadges.find((badge) => badge.key === 'discount');
   const titleSystemBadges = systemBadges.filter((badge) => isBadgeAt(badge.settings.cardPlacement, 'info-under-title'));
   const priceSystemBadges = systemBadges.filter((badge) => isBadgeAt(badge.settings.cardPlacement, 'info-above-price'));
+  
   const imageLeftCustomBadges = customBadges.filter((badge) => isBadgeAt(badge.cardPlacement, 'image-top-left'));
   const imageRightCustomBadges = customBadges.filter((badge) => isBadgeAt(badge.cardPlacement, 'image-top-right'));
   const titleCustomBadges = customBadges.filter((badge) => isBadgeAt(badge.cardPlacement, 'info-under-title'));
   const priceCustomBadges = customBadges.filter((badge) => isBadgeAt(badge.cardPlacement, 'info-above-price'));
+  
   const shouldShowTitleBadges = titleSystemBadges.length > 0 || titleCustomBadges.length > 0;
   const shouldShowPriceBadges = priceSystemBadges.length > 0 || priceCustomBadges.length > 0;
+
+  cached = {
+    discountValue,
+    badgeSettingsProduct,
+    systemBadges,
+    customBadges,
+    imageLeftSystemBadges,
+    imageRightSystemBadges,
+    mobileDiscountBadge,
+    titleSystemBadges,
+    priceSystemBadges,
+    imageLeftCustomBadges,
+    imageRightCustomBadges,
+    titleCustomBadges,
+    priceCustomBadges,
+    shouldShowTitleBadges,
+    shouldShowPriceBadges,
+  };
+
+  badgeCache.set(product, cached);
+  return cached;
+};
+
+const ProductCard = memo(function ProductCard({
+  product,
+  addToCart,
+  isFavorite = false,
+  toggleFavorite,
+  deferImages = false,
+  prioritizeImage = false,
+}: ProductCardProps) {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const gallery = React.useMemo(
+    () => [product.imageUrl, ...(product.gallery || [])].filter(Boolean),
+    [product.gallery, product.imageUrl]
+  );
+  const cardRef = useRef<HTMLDivElement>(null);
+  const activeIndexRef = useRef(0);
+  const pendingActiveIndexRef = useRef(0);
+  const activeIndexFrameRef = useRef<number | null>(null);
+  const galleryBoundsRef = useRef<{ left: number; width: number } | null>(null);
+  const preloadedHoverImagesRef = useRef(new Set<string>());
+  const [shouldLoadImages, setShouldLoadImages] = useState(!deferImages);
+  const [hoverImageIndexes, setHoverImageIndexes] = useState<number[]>([]);
+  const [failedImageIndexes, setFailedImageIndexes] = useState<number[]>([]);
+  const productPath = getProductPath(product);
+  const productImageAlt = product.seoImageAlt || `${product.name} - ilen Design`;
+  const productCategoryLabel = product.categoryName || product.category;
+  const hasPriceDrop = Boolean(product.oldPrice && product.oldPrice > product.price);
+  const {
+    imageLeftSystemBadges,
+    imageRightSystemBadges,
+    mobileDiscountBadge,
+    titleSystemBadges,
+    priceSystemBadges,
+    imageLeftCustomBadges,
+    imageRightCustomBadges,
+    titleCustomBadges,
+    priceCustomBadges,
+    shouldShowTitleBadges,
+    shouldShowPriceBadges,
+  } = getProductBadges(product);
 
   const handleAddToCart = (event: React.MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
@@ -444,7 +519,10 @@ const ProductCard = memo(function ProductCard({
   }, []);
 
   return (
-    <article className="product-card group flex h-full flex-col overflow-hidden rounded-[10px] border border-stone-100 bg-white shadow-[0_8px_20px_rgba(28,25,23,0.07)] transition-all duration-300 [contain:layout_paint_style] [content-visibility:auto] [contain-intrinsic-size:330px_480px] hover:border-[#D4AF37]/50 focus-within:border-[#D4AF37]/70 md:rounded-lg md:border-stone-200 md:shadow-[0_10px_28px_rgba(28,25,23,0.06)] md:[contain-intrinsic-size:360px_540px] md:hover:-translate-y-0.5 md:hover:border-[#D4AF37]/60 md:hover:shadow-[0_18px_42px_rgba(28,25,23,0.12)]">
+    <article 
+      onMouseEnter={() => import('../pages/ProductDetail').catch(() => {})}
+      className="product-card group flex h-full flex-col overflow-hidden rounded-[10px] border border-stone-100 bg-white shadow-[0_8px_20px_rgba(28,25,23,0.07)] transition-all duration-300 [contain:layout_paint_style] [content-visibility:auto] [contain-intrinsic-size:330px_480px] hover:border-[#D4AF37]/50 focus-within:border-[#D4AF37]/70 md:rounded-lg md:border-stone-200 md:shadow-[0_10px_28px_rgba(28,25,23,0.06)] md:[contain-intrinsic-size:360px_540px] md:hover:-translate-y-0.5 md:hover:border-[#D4AF37]/60 md:hover:shadow-[0_18px_42px_rgba(28,25,23,0.12)]"
+    >
       <div
         ref={cardRef}
         onPointerEnter={handleGalleryPointerEnter}
@@ -477,7 +555,8 @@ const ProductCard = memo(function ProductCard({
                       'product',
                       `absolute inset-0 h-full w-full object-cover transition-all duration-500 ease-out group-hover:scale-[1.035] ${galleryIndex === activeIndex ? 'opacity-100 z-10' : 'opacity-0 z-0'}`,
                       isPrimaryGalleryImage ? { objectPosition: product.imageObjectPosition || '50% 50%' } : undefined,
-                      isPrimaryGalleryImage ? product.imageVariants : undefined
+                      isPrimaryGalleryImage ? product.imageVariants : undefined,
+                      '(max-width: 768px) 45vw, 250px'
                     )}
                     alt={isPrimaryGalleryImage ? productImageAlt : `${product.name} - ${galleryIndex + 1}`}
                     width={500}

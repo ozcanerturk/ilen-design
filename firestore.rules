@@ -99,6 +99,26 @@ service cloud.firestore {
              value.size() <= 40;
     }
 
+    function checkMapDepth(data, maxDepth) {
+      return !(data is map) || (maxDepth > 0 && checkMapDepth(data, maxDepth - 1));
+    }
+
+    function isValidSnapshotProduct(product) {
+      return !(product is map) || !('metadata' in product) || checkMapDepth(product.metadata, 3);
+    }
+
+    function isValidDealsList(deals) {
+      return deals is list && deals.size() <= 8 &&
+             (deals.size() <= 0 || isValidSnapshotProduct(deals[0])) &&
+             (deals.size() <= 1 || isValidSnapshotProduct(deals[1])) &&
+             (deals.size() <= 2 || isValidSnapshotProduct(deals[2])) &&
+             (deals.size() <= 3 || isValidSnapshotProduct(deals[3])) &&
+             (deals.size() <= 4 || isValidSnapshotProduct(deals[4])) &&
+             (deals.size() <= 5 || isValidSnapshotProduct(deals[5])) &&
+             (deals.size() <= 6 || isValidSnapshotProduct(deals[6])) &&
+             (deals.size() <= 7 || isValidSnapshotProduct(deals[7]));
+    }
+
     function isValidSnapshotProductList8(products) {
       return products is list && products.size() <= 8;
     }
@@ -107,7 +127,7 @@ service cloud.firestore {
       return value is map &&
              value.size() <= 3 &&
              value.keys().hasOnly(['deals', 'bestSellers', 'newArrivals']) &&
-             (!('deals' in value) || isValidSnapshotProductList8(value.deals)) &&
+             (!('deals' in value) || isValidDealsList(value.deals)) &&
              (!('bestSellers' in value) || isValidSnapshotProductList8(value.bestSellers)) &&
              (!('newArrivals' in value) || isValidSnapshotProductList8(value.newArrivals));
     }
@@ -374,7 +394,7 @@ service cloud.firestore {
                   (!('testimonials' in request.resource.data) || request.resource.data.testimonials is list) &&
                   (!('testimonialsKnown' in request.resource.data) || request.resource.data.testimonialsKnown is bool) &&
                   (!('homeProducts' in request.resource.data) || request.resource.data.homeProducts is map) &&
-                  request.resource.data.updatedAt == request.time;
+                  ('updatedAt' in request.resource.data) && request.resource.data.updatedAt == request.time;
     }
 
     match /settings/productBadges {

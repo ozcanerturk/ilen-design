@@ -32,6 +32,16 @@ import {
   readCachedHomepageSnapshot,
 } from './homepageSnapshot';
 
+const parseProduct = (docId: string, data: DocumentData | undefined): Product | null => {
+  if (!data) return null;
+  const p = data as Product;
+  if (!p.name || typeof p.price !== 'number' || !p.imageUrl || !p.category) {
+    console.warn(`Product ${docId} is missing required fields. Skipping.`);
+    return null;
+  }
+  return { ...p, id: docId };
+};
+
 const sortByOrder = (products: Product[]) => {
   return products.sort(
     (a, b) =>
@@ -42,12 +52,19 @@ const sortByOrder = (products: Product[]) => {
 
 const isDiscountedCategory = (category?: string) => /ndirim/i.test(category || '');
 
+const NON_DIGIT_REGEX = /[^0-9]/g;
+
+const getNumericDiscount = (discount: string | undefined): number => {
+  if (!discount) return 0;
+  return parseInt(discount.replace(NON_DIGIT_REGEX, ''), 10);
+};
+
 const isDiscountedProduct = (product: Product) => {
   if (product.isPriceDropped) return true;
   if (product.oldPrice && product.oldPrice > product.price) return true;
   if (!product.discount) return false;
 
-  const discountValue = parseInt(product.discount.replace(/[^0-9]/g, ''), 10);
+  const discountValue = getNumericDiscount(product.discount);
   return !Number.isNaN(discountValue) && discountValue > 0;
 };
 
@@ -95,7 +112,7 @@ const clearActiveProductsCache = () => {
   activeProductCountCache.clear();
 };
 
-const clearProductQueryCaches = () => {
+export const clearProductQueryCaches = () => {
   clearActiveProductsCache();
   clearHomeProductsCache();
 };
@@ -106,12 +123,12 @@ const setHomeProductsCache = (products: HomeProducts) => {
   return homeProductsCache;
 };
 
-onHomepageSnapshotCached(clearProductQueryCaches);
-
 const readProducts = async (constraints: QueryConstraint[]): Promise<Product[]> => {
   await ensureAppCheck();
   const snapshot = await getDocs(query(collection(dbLite, 'products'), ...constraints));
-  return snapshot.docs.map((d) => ({ ...(d.data() as Product), id: d.id }));
+  return snapshot.docs
+    .map((d) => parseProduct(d.id, d.data()))
+    .filter((p): p is Product => p !== null);
 };
 
 const getCachedActiveProductCount = async (
@@ -161,7 +178,9 @@ export const fetchActiveProducts = async (forceRefresh = false): Promise<Product
   );
   await ensureAppCheck();
   const snapshot = await getDocs(activeProductsQuery);
-  const products = snapshot.docs.map((d) => ({ ...(d.data() as Product), id: d.id }));
+  const products = snapshot.docs
+    .map((d) => parseProduct(d.id, d.data()))
+    .filter((p): p is Product => p !== null);
   activeProductsCache = sortByOrder(products);
   activeProductsCacheExpiresAt = Date.now() + ACTIVE_PRODUCTS_CACHE_TTL_MS;
   return activeProductsCache;
@@ -196,8 +215,8 @@ export const fetchActiveProductById = async (id: string): Promise<Product | null
   const snapshot = await getDoc(doc(dbLite, 'products', id));
   if (!snapshot.exists()) return null;
 
-  const product = { ...(snapshot.data() as Product), id: snapshot.id };
-  return product.isActive === true ? product : null;
+  const product = parseProduct(snapshot.id, snapshot.data());
+  return product && product.isActive === true ? product : null;
 };
 
 export const fetchActiveProductsByIds = async (ids: string[]): Promise<Product[]> => {
@@ -215,8 +234,8 @@ export const fetchActiveProductsByIds = async (ids: string[]): Promise<Product[]
   const productsById = new Map<string, Product>();
   snapshots.forEach((snapshot) => {
     snapshot.docs.forEach((productDoc) => {
-      const product = { ...(productDoc.data() as Product), id: productDoc.id };
-      if (product.isActive === true) {
+      const product = parseProduct(productDoc.id, productDoc.data());
+      if (product && product.isActive === true) {
         productsById.set(product.id, product);
       }
     });
@@ -304,7 +323,7 @@ export const fetchHomeProducts = async (forceRefresh = false): Promise<HomeProdu
 
   let deals = dealsByFlag.filter((product) => {
     if (!product.discount) return true;
-    const discountValue = parseInt(product.discount.replace(/[^0-9]/g, ''), 10);
+    const discountValue = getNumericDiscount(product.discount);
     return Number.isNaN(discountValue) || discountValue > 0;
   });
 
@@ -318,8 +337,8 @@ export const fetchHomeProducts = async (forceRefresh = false): Promise<HomeProdu
     deals = fallbackProducts
       .filter((product) => {
         if (!product.discount) return false;
-        const discountValue = parseInt(product.discount.replace(/[^0-9]/g, ''), 10);
-        return discountValue > 0;
+        const discountValue = getNumericDiscount(product.discount);
+        return !Number.isNaN(discountValue) && discountValue > 0;
       })
       .slice(0, 8);
   }
@@ -363,11 +382,13 @@ export const fetchActiveProductPage = async ({
 
     await ensureAppCheck();
     const snapshot = await getDocs(query(collection(dbLite, 'products'), ...constraints));
-    const discountedPageWindow = getFilteredPageWindow(snapshot.docs, pageSize, (item, docSnapshot) => (
-      isDiscountedProduct({ ...(item as Product), id: docSnapshot.id })
-    ));
+    const discountedPageWindow = getFilteredPageWindow(snapshot.docs, pageSize, (item, docSnapshot) => {
+      const p = parseProduct(docSnapshot.id, item as DocumentData);
+      return p ? isDiscountedProduct(p) : false;
+    });
     const products = discountedPageWindow.pageDocs
-      .map((docSnapshot) => ({ ...(docSnapshot.data() as Product), id: docSnapshot.id }));
+      .map((docSnapshot) => parseProduct(docSnapshot.id, docSnapshot.data()))
+      .filter((p): p is Product => p !== null);
 
     return {
       products,
@@ -415,7 +436,9 @@ export const fetchActiveProductPage = async ({
     getDocs(productsQuery),
     countPromise,
   ]);
-  const products = snapshot.docs.map((d) => ({ ...(d.data() as Product), id: d.id }));
+  const products = snapshot.docs
+    .map((d) => parseProduct(d.id, d.data()))
+    .filter((p): p is Product => p !== null);
 
   return {
     products,

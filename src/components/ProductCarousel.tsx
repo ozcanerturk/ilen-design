@@ -7,7 +7,7 @@ import ProductCard from './ProductCard';
 interface ProductCarouselProps {
   products: Product[];
   addToCart: AddToCart;
-  favorites: string[];
+  favorites: Set<string>;
   toggleFavorite: (id: string) => void;
   seeAllLink: string;
   seeAllLabel?: string;
@@ -63,7 +63,6 @@ const ProductCarousel = React.memo(function ProductCarousel({
   const cancelScrollAnimationRef = useRef<(() => void) | null>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
-  const favoriteIds = React.useMemo(() => new Set(favorites), [favorites]);
 
   const SCROLL_AMOUNT = 560; // ~2 kart
 
@@ -183,7 +182,7 @@ const ProductCarousel = React.memo(function ProductCarousel({
             <ProductCard
               product={product}
               addToCart={addToCart}
-              isFavorite={favoriteIds.has(product.id)}
+              isFavorite={favorites.has(product.id)}
               toggleFavorite={toggleFavorite}
               deferImages={idx >= eagerImagesCount}
             />

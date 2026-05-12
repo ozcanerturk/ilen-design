@@ -1,31 +1,46 @@
 import React from 'react';
 import type { AddToCart } from '../types';
 
-type ShopInteractionsContextValue = {
+type ShopInteractionsStateValue = {
+  favorites: Set<string>;
+};
+
+type ShopInteractionsApiValue = {
   addToCart: AddToCart;
-  favorites: string[];
   toggleFavorite: (id: string) => void;
 };
 
-const ShopInteractionsContext = React.createContext<ShopInteractionsContextValue | null>(null);
+const ShopInteractionsStateContext = React.createContext<ShopInteractionsStateValue | null>(null);
+const ShopInteractionsApiContext = React.createContext<ShopInteractionsApiValue | null>(null);
 
 export const ShopInteractionsProvider = ({
-  value,
+  state,
+  api,
   children,
 }: {
-  value: ShopInteractionsContextValue;
+  state: ShopInteractionsStateValue;
+  api: ShopInteractionsApiValue;
   children: React.ReactNode;
 }) => (
-  <ShopInteractionsContext.Provider value={value}>
-    {children}
-  </ShopInteractionsContext.Provider>
+  <ShopInteractionsStateContext.Provider value={state}>
+    <ShopInteractionsApiContext.Provider value={api}>
+      {children}
+    </ShopInteractionsApiContext.Provider>
+  </ShopInteractionsStateContext.Provider>
 );
 
-export const useShopInteractions = () => {
-  const context = React.useContext(ShopInteractionsContext);
+export const useShopInteractionsState = () => {
+  const context = React.useContext(ShopInteractionsStateContext);
   if (!context) {
-    throw new Error('useShopInteractions must be used within ShopInteractionsProvider');
+    throw new Error('useShopInteractionsState must be used within ShopInteractionsProvider');
   }
   return context;
 };
 
+export const useShopInteractionsApi = () => {
+  const context = React.useContext(ShopInteractionsApiContext);
+  if (!context) {
+    throw new Error('useShopInteractionsApi must be used within ShopInteractionsProvider');
+  }
+  return context;
+};

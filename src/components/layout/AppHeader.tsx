@@ -6,34 +6,11 @@ import { CONTACT_INSTAGRAM_URL } from '../../constants/contact';
 import { BrandLogo, InstagramIcon } from './BrandLogo';
 import { DealButton } from './DealButton';
 import { NavLinks } from './NavLinks';
-import type { NavbarTheme, TopBannerMessage } from './appHeaderTypes';
-
-type MarqueeLoopItem = {
-  repeat: number;
-  items: TopBannerMessage[];
-  isDuplicateHalf: boolean;
-};
+import type { NavbarTheme } from './appHeaderTypes';
+import { useAnnouncementContext } from '../../contexts/AnnouncementContext';
 
 type AppHeaderProps = {
   headerRef: React.RefObject<HTMLDivElement | null>;
-  bannerLoaded: boolean;
-  bannerMessages: TopBannerMessage[];
-  shouldUseSingleMarqueeBanner: boolean;
-  bannerIndex: number;
-  singleMarqueeCycle: number;
-  activeSingleMarqueeDuration: number;
-  activeSingleMarqueeMessage?: TopBannerMessage;
-  onSingleMarqueeEnd: () => void;
-  shouldUseSliderBanner: boolean;
-  activeSliderMessage?: TopBannerMessage;
-  shouldUseCountdownBanner: boolean;
-  activeCountdownText?: string;
-  activeBannerStyle: React.CSSProperties;
-  shouldReserveAnnouncementSlot: boolean;
-  shouldUseMarqueeBanner: boolean;
-  marqueeBannerAnimationName: string;
-  marqueeBannerDuration: number;
-  marqueeLoopItems: MarqueeLoopItem[];
   navbarTheme: NavbarTheme;
   isScrolled: boolean;
   navCategories: string[];
@@ -50,7 +27,7 @@ type AppHeaderProps = {
   isSearchLoading: boolean;
   filteredSearchProducts: Product[];
   visibleSearchProducts: Product[];
-  favorites: string[];
+  favorites: Set<string>;
   totalItems: number;
   onOpenCart: () => void;
   showThemeToggle?: boolean;
@@ -58,26 +35,94 @@ type AppHeaderProps = {
   onToggleDarkTheme?: () => void;
 };
 
-export function AppHeader({
+const AppHeaderBanner = React.memo(function AppHeaderBanner() {
+  const {
+    bannerLoaded,
+    bannerMessages,
+    shouldUseSingleMarqueeBanner,
+    bannerIndex,
+    singleMarqueeCycle,
+    activeSingleMarqueeDuration,
+    activeSingleMarqueeMessage,
+    onSingleMarqueeEnd,
+    shouldUseSliderBanner,
+    activeSliderMessage,
+    shouldUseCountdownBanner,
+    activeCountdownText,
+    activeBannerStyle,
+    shouldReserveAnnouncementSlot,
+    shouldUseMarqueeBanner,
+    marqueeBannerAnimationName,
+    marqueeBannerDuration,
+    marqueeLoopItems,
+  } = useAnnouncementContext();
+
+  if (!shouldReserveAnnouncementSlot) return null;
+
+  return (
+    <div
+      style={{
+        ...activeBannerStyle,
+      }}
+      className="relative flex min-h-[36px] items-center justify-center overflow-hidden px-4 py-2 text-center text-[9px] font-bold leading-tight tracking-[0.1em] sm:text-xs sm:tracking-[0.2em]"
+    >
+      {shouldUseSingleMarqueeBanner ? (
+        <div
+          key={`single-marquee-${bannerIndex}-${singleMarqueeCycle}`}
+          className="absolute inset-y-0 left-0 flex items-center whitespace-nowrap will-change-transform"
+          onAnimationEnd={onSingleMarqueeEnd}
+          style={{
+            visibility: (bannerLoaded && bannerMessages.length > 0) ? 'visible' : 'hidden',
+            animation: `announcement-marquee-single-right ${activeSingleMarqueeDuration}s linear 1 both`,
+          }}
+        >
+          {activeSingleMarqueeMessage?.text || '\u00A0'}
+        </div>
+      ) : shouldUseSliderBanner ? (
+        <div
+          key={`announcement-slider-${bannerIndex}-${activeSliderMessage?.text || ''}`}
+          className="relative mx-auto flex max-w-5xl items-center justify-center whitespace-nowrap px-2 animate-[announcement-fade-slide_420ms_ease-out_both]"
+          style={{ visibility: (bannerLoaded && bannerMessages.length > 0) ? 'visible' : 'hidden' }}
+        >
+          {activeSliderMessage?.text || '\u00A0'}
+        </div>
+      ) : shouldUseCountdownBanner ? (
+        <div
+          className="relative mx-auto flex max-w-5xl items-center justify-center text-balance px-2 tabular-nums"
+          style={{ visibility: (bannerLoaded && bannerMessages.length > 0) ? 'visible' : 'hidden' }}
+        >
+          {activeCountdownText || activeSliderMessage?.text || '\u00A0'}
+        </div>
+      ) : shouldUseMarqueeBanner ? (
+        <div
+          className="absolute inset-y-0 left-0 flex w-max shrink-0 items-center whitespace-nowrap will-change-transform hover:[animation-play-state:paused]"
+          style={{
+            visibility: (bannerLoaded && bannerMessages.length > 0) ? 'visible' : 'hidden',
+            animation: `${marqueeBannerAnimationName} ${marqueeBannerDuration}s linear infinite`,
+          }}
+        >
+          {marqueeLoopItems.map((loop) => (
+            <div
+              key={loop.repeat}
+              className="flex shrink-0 items-center justify-start"
+              aria-hidden={loop.isDuplicateHalf}
+            >
+              {loop.items.map((message, idx) => (
+                <span key={`${loop.repeat}-${idx}`} className="inline-flex items-center">
+                  <span>{message.text}</span>
+                  <span className="mx-7 opacity-45 sm:mx-12">&bull;</span>
+                </span>
+              ))}
+            </div>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+});
+
+export const AppHeader = React.memo(function AppHeader({
   headerRef,
-  bannerLoaded,
-  bannerMessages,
-  shouldUseSingleMarqueeBanner,
-  bannerIndex,
-  singleMarqueeCycle,
-  activeSingleMarqueeDuration,
-  activeSingleMarqueeMessage,
-  onSingleMarqueeEnd,
-  shouldUseSliderBanner,
-  activeSliderMessage,
-  shouldUseCountdownBanner,
-  activeCountdownText,
-  activeBannerStyle,
-  shouldReserveAnnouncementSlot,
-  shouldUseMarqueeBanner,
-  marqueeBannerAnimationName,
-  marqueeBannerDuration,
-  marqueeLoopItems,
   navbarTheme,
   isScrolled,
   navCategories,
@@ -328,72 +373,15 @@ export function AppHeader({
     );
   };
 
+  const { shouldReserveAnnouncementSlot } = useAnnouncementContext();
+
   return (
     <div
       ref={headerRef}
       className="fixed top-0 left-0 right-0 z-50 w-full"
       data-has-banner-reserve={shouldReserveAnnouncementSlot ? 'true' : 'false'}
     >
-      {shouldReserveAnnouncementSlot && (
-        <div
-          style={{
-            ...activeBannerStyle,
-          }}
-          className="relative flex min-h-[36px] items-center justify-center overflow-hidden px-4 py-2 text-center text-[9px] font-bold leading-tight tracking-[0.1em] sm:text-xs sm:tracking-[0.2em]"
-        >
-          {shouldUseSingleMarqueeBanner ? (
-            <div
-              key={`single-marquee-${bannerIndex}-${singleMarqueeCycle}`}
-              className="absolute inset-y-0 left-0 flex items-center whitespace-nowrap will-change-transform"
-              onAnimationEnd={onSingleMarqueeEnd}
-              style={{
-                visibility: (bannerLoaded && bannerMessages.length > 0) ? 'visible' : 'hidden',
-                animation: `announcement-marquee-single-right ${activeSingleMarqueeDuration}s linear 1 both`,
-              }}
-            >
-              {activeSingleMarqueeMessage?.text || '\u00A0'}
-            </div>
-          ) : shouldUseSliderBanner ? (
-            <div
-              key={`announcement-slider-${bannerIndex}-${activeSliderMessage?.text || ''}`}
-              className="relative mx-auto flex max-w-5xl items-center justify-center whitespace-nowrap px-2 animate-[announcement-fade-slide_420ms_ease-out_both]"
-              style={{ visibility: (bannerLoaded && bannerMessages.length > 0) ? 'visible' : 'hidden' }}
-            >
-              {activeSliderMessage?.text || '\u00A0'}
-            </div>
-          ) : shouldUseCountdownBanner ? (
-            <div
-              className="relative mx-auto flex max-w-5xl items-center justify-center text-balance px-2 tabular-nums"
-              style={{ visibility: (bannerLoaded && bannerMessages.length > 0) ? 'visible' : 'hidden' }}
-            >
-              {activeCountdownText || activeSliderMessage?.text || '\u00A0'}
-            </div>
-          ) : shouldUseMarqueeBanner ? (
-            <div
-              className="absolute inset-y-0 left-0 flex w-max shrink-0 items-center whitespace-nowrap will-change-transform hover:[animation-play-state:paused]"
-              style={{
-                visibility: (bannerLoaded && bannerMessages.length > 0) ? 'visible' : 'hidden',
-                animation: `${marqueeBannerAnimationName} ${marqueeBannerDuration}s linear infinite`,
-              }}
-            >
-              {marqueeLoopItems.map((loop) => (
-                <div
-                  key={loop.repeat}
-                  className="flex shrink-0 items-center justify-start"
-                  aria-hidden={loop.isDuplicateHalf}
-                >
-                  {loop.items.map((message, idx) => (
-                    <span key={`${loop.repeat}-${idx}`} className="inline-flex items-center">
-                      <span>{message.text}</span>
-                      <span className="mx-7 opacity-45 sm:mx-12">&bull;</span>
-                    </span>
-                  ))}
-                </div>
-              ))}
-            </div>
-          ) : null}
-        </div>
-      )}
+      <AppHeaderBanner />
 
       <div className="relative w-full">
         <nav
@@ -427,7 +415,7 @@ export function AppHeader({
                     className={`pointer-events-none absolute inset-y-0 left-5 right-14 z-0 flex items-center truncate text-sm font-normal transition-opacity duration-150 ${typewriterPlaceholderClass} ${searchQuery ? 'opacity-0' : 'opacity-100'}`}
                     aria-hidden="true"
                   >
-                    <span className="truncate">{placeholderText}</span>
+                    <span className="css-typewriter truncate"></span>
                     <span className="ml-0.5 h-4 w-px shrink-0 animate-pulse bg-current" />
                   </span>
                   <input
@@ -489,10 +477,10 @@ export function AppHeader({
                   className={headerActionLinkClass}
                   aria-label="Favoriler"
                 >
-                  <Heart className={`h-5 w-5 transition-all group-hover/action:scale-110 min-[767px]:h-6 min-[767px]:w-6 ${favorites.length > 0 ? 'fill-[#D4AF37] text-[#D4AF37]' : ''}`} />
-                  {favorites.length > 0 && (
+                  <Heart className={`h-5 w-5 transition-all group-hover/action:scale-110 min-[767px]:h-6 min-[767px]:w-6 ${favorites.size > 0 ? 'fill-[#D4AF37] text-[#D4AF37]' : ''}`} />
+                  {favorites.size > 0 && (
                     <span className={`absolute right-0 top-0 flex h-4 min-w-4 translate-x-1/4 -translate-y-1/4 items-center justify-center rounded-full border-2 bg-[#D4AF37] px-1 text-[9px] font-black text-[#0a261d] shadow-sm md:right-1 md:top-1 ${counterBorderClass}`}>
-                      {favorites.length}
+                      {favorites.size}
                     </span>
                   )}
                 </Link>
@@ -520,7 +508,7 @@ export function AppHeader({
                     className={`pointer-events-none absolute inset-y-0 left-4 right-11 z-0 flex items-center truncate text-sm font-normal transition-opacity duration-150 ${typewriterPlaceholderClass} ${searchQuery ? 'opacity-0' : 'opacity-100'}`}
                     aria-hidden="true"
                   >
-                    <span className="truncate">{placeholderText}</span>
+                    <span className="css-typewriter truncate"></span>
                     <span className="ml-0.5 h-4 w-px shrink-0 animate-pulse bg-current" />
                   </span>
                   <input
@@ -581,4 +569,4 @@ export function AppHeader({
       </div>
     </div>
   );
-}
+});

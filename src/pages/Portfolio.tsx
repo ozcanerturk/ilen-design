@@ -274,7 +274,7 @@ const Portfolio = React.memo(function Portfolio() {
         });
     };
 
-    if (initialPortfolioImages) {
+    if (initialPortfolioImages && loadAttempt === 0) {
       setLoading(false);
       const cancelRefresh = runAfterPageSettled(() => {
         loadPortfolioImages(false);

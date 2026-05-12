@@ -8,17 +8,23 @@ interface DealsSectionProps {
   products: Product[];
   isLoading?: boolean;
   addToCart: (product: Product) => void;
-  favorites: string[];
+  favorites: Set<string>;
   toggleFavorite: (id: string) => void;
   eagerImagesCount?: number;
 }
+
+const NON_DIGIT_REGEX = /[^0-9]/g;
+
+const getNumericDiscount = (discount: string | undefined): number => {
+  if (!discount) return 0;
+  return parseInt(discount.replace(NON_DIGIT_REGEX, ''), 10);
+};
 
 const DealsSection: React.FC<DealsSectionProps> = ({ products, isLoading = false, addToCart, favorites, toggleFavorite, eagerImagesCount = 4 }) => {
   const deals = React.useMemo(() => products.filter(p => {
     if (p.isPriceDropped) return true;
     if (!p.discount) return false;
-    const discountVal = parseInt(p.discount.replace(/[^0-9]/g, ''));
-    return discountVal > 0;
+    return getNumericDiscount(p.discount) > 0;
   }).slice(0, 8), [products]);
 
   if (!isLoading && deals.length === 0) return null;
@@ -61,4 +67,4 @@ const DealsSection: React.FC<DealsSectionProps> = ({ products, isLoading = false
   );
 };
 
-export default DealsSection;
+export default React.memo(DealsSection);

@@ -31,7 +31,7 @@ interface AdminProductBadgesProps {
 }
 
 const getBadgeSettingsDoc = () => doc(db, 'settings', 'productBadges');
-const PRODUCT_BADGE_WRITE_BATCH_LIMIT = 500;
+const PRODUCT_BADGE_WRITE_BATCH_LIMIT = 490;
 
 const SYSTEM_BADGES: {
   key: ProductSystemBadgeKey;
@@ -172,6 +172,7 @@ const hasProductBadgeAssignmentsChanged = (
 const commitProductBadgeUpdates = async (productsToUpdate: Product[]) => {
   for (let index = 0; index < productsToUpdate.length; index += PRODUCT_BADGE_WRITE_BATCH_LIMIT) {
     const batch = writeBatch(db);
+    let operationCount = 0;
     productsToUpdate.slice(index, index + PRODUCT_BADGE_WRITE_BATCH_LIMIT).forEach((product) => {
       batch.set(doc(db, 'products', product.id), {
         systemBadgeSettings: product.systemBadgeSettings,
@@ -179,8 +180,11 @@ const commitProductBadgeUpdates = async (productsToUpdate: Product[]) => {
         searchTerms: buildProductSearchTerms(product),
         updatedAt: serverTimestamp(),
       }, { merge: true });
+      operationCount++;
     });
-    await batch.commit();
+    if (operationCount > 0 && operationCount <= 500) {
+      await batch.commit();
+    }
   }
 };
 

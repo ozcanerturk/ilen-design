@@ -8,7 +8,7 @@ interface BestSellersSectionProps {
   products: Product[];
   isLoading?: boolean;
   addToCart: (product: Product) => void;
-  favorites: string[];
+  favorites: Set<string>;
   toggleFavorite: (id: string) => void;
 }
 
@@ -50,4 +50,4 @@ const BestSellersSection: React.FC<BestSellersSectionProps> = ({ products, isLoa
   );
 };
 
-export default BestSellersSection;
+export default React.memo(BestSellersSection);

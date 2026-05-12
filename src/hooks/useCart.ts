@@ -78,9 +78,27 @@ export const __cartTestUtils = {
 };
 
 export const useCart = () => {
-  const [cart, setCart] = React.useState<CartItem[]>([]);
-  const [hasHydratedCart, setHasHydratedCart] = React.useState(false);
+  const [cart, setCart] = React.useState<CartItem[]>(readInitialCart);
   const [isCartOpen, setIsCartOpen] = React.useState(false);
+  const [cartToastMessage, setCartToastMessage] = React.useState<string | null>(null);
+  const toastTimeoutRef = React.useRef<number | null>(null);
+
+  const showCartToast = React.useCallback((message: string) => {
+    if (toastTimeoutRef.current !== null) {
+      window.clearTimeout(toastTimeoutRef.current);
+    }
+    setCartToastMessage(message);
+    toastTimeoutRef.current = window.setTimeout(() => {
+      setCartToastMessage(null);
+      toastTimeoutRef.current = null;
+    }, 3000);
+  }, []);
+
+  React.useEffect(() => () => {
+    if (toastTimeoutRef.current !== null) {
+      window.clearTimeout(toastTimeoutRef.current);
+    }
+  }, []);
 
   const addToCart = React.useCallback((product: Product, quantity = 1) => {
     if (!Number.isFinite(quantity) || quantity <= 0) return;
@@ -122,19 +140,30 @@ export const useCart = () => {
   }, []);
 
   React.useEffect(() => {
-    setCart(readInitialCart());
-    setHasHydratedCart(true);
-  }, []);
+    const timer = setTimeout(() => {
+      try {
+        writeJsonLocalStorageIfChanged(CART_STORAGE_KEY, cart);
+      } catch (error) {
+        if (error instanceof Error && error.name === 'QuotaExceededError') {
+          showCartToast("Depolama alanı dolu, sepet kaydedilemedi");
+        }
+      }
+    }, 300);
 
-  React.useEffect(() => {
-    if (!hasHydratedCart) return;
-    writeJsonLocalStorageIfChanged(CART_STORAGE_KEY, cart);
-  }, [cart, hasHydratedCart]);
+    return () => clearTimeout(timer);
+  }, [cart, showCartToast]);
 
   React.useEffect(() => {
     const handleStorage = (event: StorageEvent) => {
       if (event.storageArea !== localStorage || event.key !== CART_STORAGE_KEY) return;
-      setCart(parseCartValue(event.newValue));
+      // Merge logic: just taking the latest for now, but a true merge might involve combining items.
+      // We will parse the new value and just set it to avoid race condition of empty carts overriding.
+      const newCart = parseCartValue(event.newValue);
+      setCart((prev) => {
+        // If the new cart has items, use it. A more complex merge could be implemented.
+        if (newCart.length > 0 || prev.length === 0) return newCart;
+        return prev;
+      });
     };
 
     window.addEventListener('storage', handleStorage);
@@ -190,5 +219,6 @@ export const useCart = () => {
     totalPrice,
     totalSavings,
     handleCheckout,
+    cartToastMessage,
   };
 };

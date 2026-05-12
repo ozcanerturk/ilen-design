@@ -396,26 +396,28 @@ export default defineConfig(({ mode }) => {
       rollupOptions: {
         output: {
           manualChunks(id) {
-            if (id.includes('node_modules')) {
-              const normalizedId = id.replace(/\\/g, '/');
+            if (!id.includes('node_modules')) return;
+            const normalizedId = id.replace(/\\/g, '/');
 
-              if (
-                normalizedId.includes('firebase/firestore/lite') ||
-                normalizedId.includes('firebase-firestore-lite') ||
-                normalizedId.includes('@firebase/firestore/dist/lite') ||
-                normalizedId.includes('@firebase/firestore/dist/firestore/lite') ||
-                normalizedId.includes('/firestore/lite/')
-              ) return 'firebase-firestore-lite';
-              if (normalizedId.includes('@firebase/firestore') || normalizedId.includes('firebase/firestore')) return 'firebase-firestore';
-              if (normalizedId.includes('@firebase/auth') || normalizedId.includes('firebase/auth')) return 'firebase-auth';
-              if (normalizedId.includes('@firebase/app-check') || normalizedId.includes('firebase/app-check')) return 'firebase-app-check';
-              if (normalizedId.includes('@firebase') || normalizedId.includes('firebase/app')) return 'firebase-core';
-              if (
-                normalizedId.includes('/node_modules/react/') ||
-                normalizedId.includes('/node_modules/react-dom/') ||
-                normalizedId.includes('/node_modules/react-router')
-              ) return 'vendor';
-            }
+            if (
+              normalizedId.includes('firebase/firestore/lite') ||
+              normalizedId.includes('firebase-firestore-lite') ||
+              normalizedId.includes('@firebase/firestore/dist/lite') ||
+              normalizedId.includes('@firebase/firestore/dist/firestore/lite') ||
+              normalizedId.includes('/firestore/lite/')
+            ) return 'firebase-firestore-lite';
+            if (normalizedId.includes('@firebase/firestore') || normalizedId.includes('firebase/firestore')) return 'firebase-firestore';
+            if (normalizedId.includes('@firebase/auth') || normalizedId.includes('firebase/auth')) return 'firebase-auth';
+            if (normalizedId.includes('@firebase/app-check') || normalizedId.includes('firebase/app-check')) return 'firebase-app-check';
+            if (normalizedId.includes('@firebase') || normalizedId.includes('firebase/app')) return 'firebase-core';
+            if (normalizedId.includes('/framer-motion/')) return 'framer-motion';
+            if (normalizedId.includes('/lucide-react/')) return 'lucide-react';
+            if (normalizedId.includes('/@emailjs/')) return 'emailjs';
+            if (
+              normalizedId.includes('/node_modules/react/') ||
+              normalizedId.includes('/node_modules/react-dom/') ||
+              normalizedId.includes('/node_modules/react-router')
+            ) return 'react-vendor';
           }
         }
       }

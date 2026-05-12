@@ -245,8 +245,9 @@ export const useAnnouncementBanners = (disableRemoteFetch = false) => {
         import('../services/firebaseDbLite'),
         import('../services/firebaseAppCheck'),
       ])
-        .then(([{ collection, doc: firestoreDoc, getDocs, getDoc, limit, orderBy, query }, { dbLite }, { ensureAppCheck }]) =>
-          ensureAppCheck()
+        .then(([{ collection, doc: firestoreDoc, getDocs, getDoc, limit, orderBy, query }, { dbLite }, { ensureAppCheck }]) => {
+          if (!isMounted) return Promise.reject(new Error('unmounted'));
+          return ensureAppCheck()
             .then(() => getDocs(query(collection(dbLite, 'banners'), orderBy('order', 'asc'), limit(8))))
             .then((snapshot) =>
               getDoc(firestoreDoc(dbLite, 'settings', 'announcement'))
@@ -257,8 +258,8 @@ export const useAnnouncementBanners = (disableRemoteFetch = false) => {
                   return null;
                 })
                 .then((settingsSnapshot) => [snapshot, settingsSnapshot] as const)
-            )
-        )
+            );
+        })
         .then(([snapshot, settingsSnapshot]) => {
           if (!isMounted) return;
           if (snapshot.empty) {
@@ -288,6 +289,8 @@ export const useAnnouncementBanners = (disableRemoteFetch = false) => {
           applyBannerMessages(items);
         })
         .catch((err) => {
+          if (!isMounted) return;
+          if (err instanceof Error && err.message === 'unmounted') return;
           console.error('Banner mesajları çekilemedi:', err);
           setBannerLoaded(true);
         });

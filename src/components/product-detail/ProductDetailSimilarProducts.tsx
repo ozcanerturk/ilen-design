@@ -7,7 +7,7 @@ type ProductDetailSimilarProductsProps = {
   products: Product[];
   currentProductId: string;
   addToCart: AddToCart;
-  favorites: string[];
+  favorites: Set<string>;
   toggleFavorite: (id: string) => void;
 };
 
@@ -20,7 +20,7 @@ export default function ProductDetailSimilarProducts({
 }: ProductDetailSimilarProductsProps) {
   const carouselRef = React.useRef<HTMLDivElement>(null);
   const visibleProducts = React.useMemo(
-    () => products.filter((product) => product.id !== currentProductId),
+    () => products.filter((product) => product.id !== currentProductId).slice(0, 8),
     [currentProductId, products]
   );
 
@@ -68,7 +68,7 @@ export default function ProductDetailSimilarProducts({
         className="flex gap-4 overflow-x-auto pb-2 pt-1 snap-x snap-mandatory px-1 touch-pan-x [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
         style={{ WebkitOverflowScrolling: 'touch' }}
       >
-        {visibleProducts.map((similarProduct) => (
+        {visibleProducts.map((similarProduct, idx) => (
           <div
             key={similarProduct.id}
             className="flex-shrink-0 w-40 sm:w-52 md:w-64 flex flex-col snap-start"
@@ -76,9 +76,9 @@ export default function ProductDetailSimilarProducts({
             <ProductCard
               product={similarProduct}
               addToCart={addToCart}
-              isFavorite={favorites.includes(similarProduct.id)}
+              isFavorite={favorites.has(similarProduct.id)}
               toggleFavorite={toggleFavorite}
-              deferImages
+              deferImages={idx >= 3}
             />
           </div>
         ))}

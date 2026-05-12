@@ -3,19 +3,21 @@ import { readLocalStorage, writeJsonLocalStorageIfChanged } from '../utils/local
 
 const FAVORITES_STORAGE_KEY = 'favorites';
 
-const parseFavoritesValue = (saved: string | null): string[] => {
-  if (!saved) return [];
+const parseFavoritesValue = (saved: string | null): Set<string> => {
+  if (!saved) return new Set();
 
   let parsed: unknown;
   try {
     parsed = JSON.parse(saved);
   } catch {
-    return [];
+    return new Set();
   }
 
-  return Array.isArray(parsed)
-    ? parsed.filter((id): id is string => typeof id === 'string' && id.trim() !== '')
-    : [];
+  return new Set(
+    Array.isArray(parsed)
+      ? parsed.filter((id): id is string => typeof id === 'string' && id.trim() !== '')
+      : []
+  );
 };
 
 const readInitialFavorites = () => {
@@ -27,8 +29,7 @@ export const __favoritesTestUtils = {
 };
 
 export const useFavorites = () => {
-  const [favorites, setFavorites] = React.useState<string[]>([]);
-  const [hasHydratedFavorites, setHasHydratedFavorites] = React.useState(false);
+  const [favorites, setFavorites] = React.useState<Set<string>>(readInitialFavorites);
   const [toastMessage, setToastMessage] = React.useState<string | null>(null);
   const toastTimeoutRef = React.useRef<number | null>(null);
 
@@ -47,25 +48,22 @@ export const useFavorites = () => {
   const toggleFavorite = React.useCallback((id: string) => {
     if (!id) return;
     setFavorites((prev) => {
-      const isRemoving = prev.includes(id);
+      const next = new Set(prev);
+      const isRemoving = next.has(id);
       if (isRemoving) {
+        next.delete(id);
         showFavoriteToast('Ürün favorilerden çıkarıldı');
       } else {
+        next.add(id);
         showFavoriteToast('Ürün favorilere eklendi');
       }
-      return isRemoving ? prev.filter((favoriteId) => favoriteId !== id) : [...prev, id];
+      return next;
     });
   }, [showFavoriteToast]);
 
   React.useEffect(() => {
-    setFavorites(readInitialFavorites());
-    setHasHydratedFavorites(true);
-  }, []);
-
-  React.useEffect(() => {
-    if (!hasHydratedFavorites) return;
-    writeJsonLocalStorageIfChanged(FAVORITES_STORAGE_KEY, favorites);
-  }, [favorites, hasHydratedFavorites]);
+    writeJsonLocalStorageIfChanged(FAVORITES_STORAGE_KEY, Array.from(favorites));
+  }, [favorites]);
 
   React.useEffect(() => {
     const handleStorage = (event: StorageEvent) => {

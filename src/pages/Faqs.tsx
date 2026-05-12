@@ -10,6 +10,7 @@ const Faqs = () => {
   const [faqs, setFaqs] = useState<PublicFaq[]>(() => initialFaqs ?? []);
   const [openFaqId, setOpenFaqId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(() => !initialFaqs);
+  const [hasError, setHasError] = useState(false);
   const seoDescription = 'ilen Design ürünleri, özel ölçü üretim, teslimat ve bakım süreci hakkında sıkça sorulan soruların yanıtlarını inceleyin.';
   const seoCanonicalUrl = React.useMemo(() => canonicalUrl('/sikca-sorulan-sorular'), []);
   const seoStructuredData = React.useMemo(
@@ -29,6 +30,7 @@ const Faqs = () => {
         })
         .catch((err) => {
           console.error('SSS yuklenirken hata:', err);
+          if (isMounted) setHasError(true);
         })
         .finally(() => {
           if (isMounted && updateLoading) setIsLoading(false);
@@ -84,6 +86,10 @@ const Faqs = () => {
             {Array.from({ length: 6 }, (_, index) => (
               <div key={index} className="h-20 rounded-2xl border border-stone-100 bg-white shadow-sm" aria-hidden="true" />
             ))}
+          </div>
+        ) : hasError ? (
+          <div className="rounded-3xl border border-stone-200 bg-white p-8 text-center text-red-500 font-semibold">
+            Sorular yüklenirken bir hata oluştu. Lütfen daha sonra tekrar deneyin.
           </div>
         ) : faqs.length > 0 ? (
           <div className="space-y-3 md:space-y-4">

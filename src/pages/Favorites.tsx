@@ -5,13 +5,14 @@ import type { Product } from '../types';
 import ProductCard from '../components/ProductCard';
 import { fetchActiveProductsByIds } from '../services/productQueries';
 import Seo from '../components/Seo';
-import { useShopInteractions } from '../contexts/ShopInteractionsContext';
+import { useShopInteractionsState, useShopInteractionsApi } from '../contexts/ShopInteractionsContext';
 
-const getUniqueFavoriteIds = (favorites: string[]) =>
-  Array.from(new Set(favorites.filter(Boolean)));
+const getUniqueFavoriteIds = (favorites: Set<string>) =>
+  Array.from(favorites);
 
 export default function FavoritesPage() {
-  const { addToCart, favorites, toggleFavorite } = useShopInteractions();
+  const { addToCart, toggleFavorite } = useShopInteractionsApi();
+  const { favorites } = useShopInteractionsState();
   const [products, setProducts] = React.useState<Product[]>([]);
   const [isLoading, setIsLoading] = React.useState(false);
   const productsByIdRef = React.useRef(new Map<string, Product>());
@@ -20,7 +21,7 @@ export default function FavoritesPage() {
 
   React.useEffect(() => {
     const favoriteIds = getUniqueFavoriteIds(favorites);
-    const favoriteIdSet = new Set(favoriteIds);
+    const favoriteIdSet = favorites;
     const requestId = fetchRequestRef.current + 1;
     fetchRequestRef.current = requestId;
 
@@ -93,8 +94,6 @@ export default function FavoritesPage() {
     };
   }, [favorites]);
 
-  const favoriteIds = React.useMemo(() => new Set(favorites), [favorites]);
-
   return (
     <div className="pt-[calc(var(--app-header-height,6rem)+1rem)] min-h-screen bg-stone-50 transition-colors duration-300 pb-12 md:pb-24">
       <Seo title="Favorilerim | ilen Design" robots="noindex,nofollow,noarchive" />
@@ -129,7 +128,7 @@ export default function FavoritesPage() {
                 <ProductCard
                   product={product}
                   addToCart={addToCart}
-                  isFavorite={favoriteIds.has(product.id)}
+                  isFavorite={favorites.has(product.id)}
                   toggleFavorite={toggleFavorite}
                 />
               </div>

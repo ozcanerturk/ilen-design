@@ -29,7 +29,7 @@ import {
   truncateSeoDescription,
 } from '../utils/seo';
 import { getWhatsAppHref, showWhatsAppUnavailableMessage } from '../utils/whatsapp';
-import { useShopInteractions } from '../contexts/ShopInteractionsContext';
+import { useShopInteractionsState, useShopInteractionsApi } from '../contexts/ShopInteractionsContext';
 import { formatProductDimension, hasProductDimensionValue } from '../utils/productDimensions';
 
 type ProductDetailBadge = {
@@ -41,7 +41,8 @@ type ProductDetailBadge = {
 };
 
 const ProductDetail = React.memo(function ProductDetail() {
-  const { addToCart, favorites, toggleFavorite } = useShopInteractions();
+  const { addToCart, toggleFavorite } = useShopInteractionsApi();
+  const { favorites } = useShopInteractionsState();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { isLoadingProduct, product, similarProducts } = useProductDetailData(id);
@@ -122,7 +123,7 @@ const ProductDetail = React.memo(function ProductDetail() {
   }, [product]);
   const productId = product?.id;
   const isProductFavorite = React.useMemo(
-    () => (productId ? favorites.includes(productId) : false),
+    () => (productId ? favorites.has(productId) : false),
     [favorites, productId]
   );
 

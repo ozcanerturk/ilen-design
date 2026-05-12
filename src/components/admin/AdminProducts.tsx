@@ -277,19 +277,16 @@ const toLocalProductData = <T extends object>(data: T): Omit<T, 'createdAt' | 'u
   return localData;
 };
 
-const uploadGalleryFilesWithLimit = async (files: File[], concurrency = 2) => {
-  const results = new Array<string>(files.length);
-  let nextIndex = 0;
-
-  const workers = Array.from({ length: Math.min(concurrency, files.length) }, async () => {
-    while (nextIndex < files.length) {
-      const currentIndex = nextIndex;
-      nextIndex += 1;
-      results[currentIndex] = await uploadToCloudflareR2(files[currentIndex], { variants: PRODUCT_VARIANTS });
-    }
-  });
-
-  await Promise.all(workers);
+const uploadGalleryFilesWithLimit = async (files: File[], concurrency = 3, signal?: AbortSignal) => {
+  const results: string[] = [];
+  for (let i = 0; i < files.length; i += concurrency) {
+    if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
+    const chunk = files.slice(i, i + concurrency);
+    const uploaded = await Promise.all(
+      chunk.map(file => uploadToCloudflareR2(file, { variants: PRODUCT_VARIANTS }, signal))
+    );
+    results.push(...uploaded);
+  }
   return results;
 };
 
@@ -448,6 +445,14 @@ export default function AdminProducts({
   });
   const [globalSystemBadgeSettings, setGlobalSystemBadgeSettings] = useState<SystemBadgeSettings>(DEFAULT_SYSTEM_BADGE_SETTINGS);
   const [globalCustomBadges, setGlobalCustomBadges] = useState<ProductCustomBadge[]>([]);
+  const uploadAbortControllerRef = React.useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    return () => {
+      uploadAbortControllerRef.current?.abort();
+    };
+  }, []);
+
   const handleCategoryDragStart = React.useCallback((event: React.DragEvent, index: number) => {
     handleDragStart(event, index);
   }, [handleDragStart]);
@@ -617,17 +622,20 @@ export default function AdminProducts({
         }
       }
 
+      uploadAbortControllerRef.current = new AbortController();
+      const signal = uploadAbortControllerRef.current.signal;
+
       let finalImageUrl = formData.imageUrl;
       let finalImageVariants = formData.imageVariants || [];
       if (imageFile) {
-        const uploadedImage = await uploadResponsiveImageToCloudflareR2(imageFile, PRODUCT_VARIANTS);
+        const uploadedImage = await uploadResponsiveImageToCloudflareR2(imageFile, PRODUCT_VARIANTS, signal);
         finalImageUrl = uploadedImage.url;
         finalImageVariants = uploadedImage.variants;
       }
 
       const finalGalleryUrls = [...(formData.gallery || [])];
       if (galleryFiles.length > 0) {
-        finalGalleryUrls.push(...await uploadGalleryFilesWithLimit(galleryFiles));
+        finalGalleryUrls.push(...await uploadGalleryFilesWithLimit(galleryFiles, 3, signal));
       }
       const finalGalleryObjectPositions = finalGalleryUrls.map((_, index) =>
         formData.galleryObjectPositions?.[index] || '50% 50%'
@@ -738,7 +746,13 @@ export default function AdminProducts({
     } catch (err: unknown) {
       console.error(err);
       setUploading(false);
-      showAdminToast("Kaydedilemedi: " + getErrorMessage(err));
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        showAdminToast('Yükleme işlemi iptal edildi.');
+      } else {
+        showAdminToast("Kaydedilemedi: " + getErrorMessage(err));
+      }
+    } finally {
+      uploadAbortControllerRef.current = null;
     }
   };
 

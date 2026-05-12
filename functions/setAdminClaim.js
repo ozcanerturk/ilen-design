@@ -58,6 +58,7 @@ async function writeAuditLog(action, targetUid, callerUid) {
   } catch (err) {
     // Log yazma hatası ana işlemi engellemez, ama kaydedilir
     console.error('[AuditLog] Yazma hatası:', err);
+    throw new HttpsError('internal', 'Audit log yazilamadi.');
   }
 }
 
