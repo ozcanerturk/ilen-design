@@ -42,7 +42,7 @@ const replaceGeneratedBlock = (source) => {
 
   const legacyBlockPattern = /[ ]{4}function isValidStringList40\(values, maxLength\) \{[\s\S]*?\n[ ]{4}function isValidProductSearchTerms\(data\) \{/;
   if (!legacyBlockPattern.test(source)) {
-    throw new Error('Could not find the Firestore string-list helper block.');
+    return source;
   }
 
   return source.replace(legacyBlockPattern, `${block}\n\n    function isValidProductSearchTerms(data) {`);

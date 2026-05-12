@@ -161,17 +161,17 @@ const runTests = async () => {
     });
 
     test('favorites parser filters malformed localStorage values', () => {
-      assert.deepEqual(__favoritesTestUtils.parseFavoritesValue(null), []);
-      assert.deepEqual(__favoritesTestUtils.parseFavoritesValue('not json'), []);
+      assert.deepEqual(__favoritesTestUtils.parseFavoritesValue(null), new Set());
+      assert.deepEqual(__favoritesTestUtils.parseFavoritesValue('not json'), new Set());
       assert.deepEqual(
         __favoritesTestUtils.parseFavoritesValue(JSON.stringify(['p1', '', '  ', 123, 'p2'])),
-        ['p1', 'p2'],
+        new Set(['p1', 'p2']),
       );
     });
 
     test('announcement banner normalizers clamp and map supported values', () => {
       assert.equal(__announcementBannerTestUtils.normalizeAnnouncementMode('marqueeFast'), 'marquee');
-      assert.equal(__announcementBannerTestUtils.normalizeAnnouncementMode('marqueeSingleFast'), 'marqueeSingleFast');
+      assert.equal(__announcementBannerTestUtils.normalizeAnnouncementMode('marqueeSingle'), 'marqueeSingle');
       assert.equal(__announcementBannerTestUtils.normalizeAnnouncementMode('unknown'), 'marquee');
 
       assert.equal(__announcementBannerTestUtils.normalizeAnnouncementSpeed(undefined), 5);

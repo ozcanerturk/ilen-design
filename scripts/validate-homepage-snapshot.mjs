@@ -41,7 +41,7 @@ const isPlaceholderText = (value) => {
 
   const repeatedAltYazi = normalized
     .split(' ')
-    .every((part, index, parts) => (
+    .every((part, index) => (
       index % 2 === 0
         ? part === 'alt'
         : part === 'yazı' || part === 'yazi'
