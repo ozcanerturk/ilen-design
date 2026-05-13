@@ -43,7 +43,7 @@ type HeroBannerButtonStyle = 'filled' | 'outline' | 'ghost';
 type HeroBannerAnimationType = 'none' | 'fade' | 'slide-left' | 'slide-up' | 'zoom';
 type HeroBannerTextTransform = 'none' | 'uppercase' | 'lowercase' | 'capitalize';
 type HeroBannerButtonPosition = 'after-subtitle' | 'after-title' | 'bottom-fixed';
-type HeroBannerDesignTemplate = 'split-showcase' | 'luxury-card' | 'product-spotlight' | 'video-split';
+type HeroBannerDesignTemplate = 'split-showcase' | 'luxury-card' | 'product-spotlight' | 'video-split' | 'brand-story-card';
 type HeroBannerSplitMediaSide = 'right' | 'left';
 type HeroBannerSplitMediaWidth = '45' | '50' | '55' | '60';
 type HeroBannerEditTab = typeof BANNER_EDIT_TABS[number]['key'];
@@ -464,173 +464,100 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
   }, []);
 
   const applySplitShowcaseTemplate = useCallback(() => {
-    const mobileMode = isMobileOnlyBannerValue(bannerFormData.showOnlyOnMobile);
     setBannerMediaType('image');
     setPreviewMode(false);
     setBannerEditTab('design');
     set({
       designTemplate: 'split-showcase',
       width: 'full',
-      bannerHeight: mobileMode ? '540' : '600',
-      mobileHeight: mobileMode ? (bannerFormData.mobileHeight && bannerFormData.mobileHeight !== 'auto' ? bannerFormData.mobileHeight : '560') : bannerFormData.mobileHeight,
-      bgColor: '#FFFFFF',
-      textColor: '#111111',
-      subtitleColor: '#4B5563',
-      buttonBgColor: '#000000',
-      buttonTextColor: '#FFFFFF',
-      buttonBorderColor: '#000000',
-      buttonShadowColor: '#000000',
-      buttonShadowBlur: '18',
-      buttonShadowOffsetY: '10',
-      buttonShadowOpacity: '14',
-      buttonBorderRadius: '0',
-      buttonPaddingX: '28',
-      buttonPaddingY: '13',
-      buttonStyle: 'filled',
-      textAlign: 'left',
-      textPosition: 'bottom',
-      titleAlign: 'left',
-      subtitleAlign: 'left',
-      buttonAlignH: 'left',
-      fontWeight: '500',
-      subtitleFontWeight: '400',
-      textSize: mobileMode ? '34' : '44',
-      subtitleSize: mobileMode ? '14' : '16',
-      overlayOpacity: 0,
-      splitMediaSide: 'right',
-      splitMediaWidth: '50',
-      splitGap: '0',
-      splitProductScale: '88',
-      splitProductBgColor: '#FFFFFF',
-      splitProductObjectPosition: 'center',
-      splitMediaObjectPosition: 'center',
-      splitContentBgImageUrl: bannerFormData.splitContentBgImageUrl || '',
-      splitContentBgObjectPosition: bannerFormData.splitContentBgObjectPosition || 'center',
-      splitContentBgOverlayOpacity: bannerFormData.splitContentBgOverlayOpacity || '30',
-      splitContentPadding: mobileMode ? '28' : '64',
-      splitStackOnMobile: true,
+      textAlign: bannerFormData.textAlign || 'left',
+      textPosition: bannerFormData.textPosition || 'center',
+      splitMediaSide: bannerFormData.splitMediaSide || 'right',
     });
-  }, [bannerFormData.mobileHeight, bannerFormData.showOnlyOnMobile, bannerFormData.splitContentBgImageUrl, bannerFormData.splitContentBgObjectPosition, bannerFormData.splitContentBgOverlayOpacity, set]);
+  }, [bannerFormData.splitMediaSide, bannerFormData.textAlign, bannerFormData.textPosition, set]);
 
   const applyVideoSplitTemplate = useCallback(() => {
-    const mobileMode = isMobileOnlyBannerValue(bannerFormData.showOnlyOnMobile);
     setBannerMediaType('video');
     setPreviewMode(false);
     setBannerEditTab('media');
     set({
       designTemplate: 'video-split',
       width: 'full',
-      bannerHeight: mobileMode ? '540' : '600',
-      mobileHeight: mobileMode ? (bannerFormData.mobileHeight && bannerFormData.mobileHeight !== 'auto' ? bannerFormData.mobileHeight : '560') : bannerFormData.mobileHeight,
-      bgColor: '#FFFFFF',
-      textColor: '#111111',
-      subtitleColor: '#4B5563',
-      buttonBgColor: '#0a261d',
-      buttonTextColor: '#FFFFFF',
-      buttonBorderColor: '#0a261d',
-      buttonBorderRadius: '999',
-      buttonPaddingX: '28',
-      buttonPaddingY: '13',
-      buttonStyle: 'filled',
-      textAlign: 'left',
-      textPosition: 'center',
-      titleAlign: 'left',
-      subtitleAlign: 'left',
-      buttonAlignH: 'left',
-      fontWeight: '600',
-      subtitleFontWeight: '400',
-      textSize: mobileMode ? '32' : '44',
-      subtitleSize: mobileMode ? '14' : '16',
-      overlayOpacity: 0,
-      splitMediaSide: 'right',
-      splitMediaWidth: '50',
-      splitGap: '0',
-      splitProductBgColor: '#FFFFFF',
-      splitContentPadding: mobileMode ? '28' : '64',
-      splitStackOnMobile: true,
+      textAlign: bannerFormData.textAlign || 'left',
+      textPosition: bannerFormData.textPosition || 'center',
+      splitMediaSide: bannerFormData.splitMediaSide || 'right',
       videoTitle: bannerFormData.videoTitle || 'Atölyeden Bir Kesit',
-      videoTitleColor: bannerFormData.videoTitleColor || '#292524',
-      videoTitleSize: bannerFormData.videoTitleSize || '16',
-      videoFrameBorderColor: bannerFormData.videoFrameBorderColor || '#FFFFFF',
-      videoFrameBorderWidth: bannerFormData.videoFrameBorderWidth || '10',
-      videoFrameBorderRadius: bannerFormData.videoFrameBorderRadius || '28',
-      videoFrameBgColor: bannerFormData.videoFrameBgColor || '#FFFFFF',
     });
-  }, [
-    bannerFormData.mobileHeight,
-    bannerFormData.showOnlyOnMobile,
-    bannerFormData.videoFrameBgColor,
-    bannerFormData.videoFrameBorderColor,
-    bannerFormData.videoFrameBorderRadius,
-    bannerFormData.videoFrameBorderWidth,
-    bannerFormData.videoTitle,
-    set,
-  ]);
+  }, [bannerFormData.splitMediaSide, bannerFormData.textAlign, bannerFormData.textPosition, bannerFormData.videoTitle, set]);
 
   const applyLuxuryCardTemplate = useCallback(() => {
-    const mobileMode = isMobileOnlyBannerValue(bannerFormData.showOnlyOnMobile);
     setBannerMediaType('image');
     setPreviewMode(false);
     setBannerEditTab('design');
     set({
       designTemplate: 'luxury-card',
       width: 'full',
-      bannerHeight: mobileMode ? '520' : '620',
-      mobileHeight: mobileMode ? (bannerFormData.mobileHeight && bannerFormData.mobileHeight !== 'auto' ? bannerFormData.mobileHeight : '520') : bannerFormData.mobileHeight,
-      borderRadius: mobileMode ? '24' : '32',
-      paddingX: mobileMode ? '28' : '96',
-      paddingY: mobileMode ? '42' : '86',
-      contentMaxWidth: mobileMode ? '330' : '600',
-      bgColor: '#061016',
-      textColor: '#FFFFFF',
-      subtitleColor: '#F3F4F6',
-      overlayColor: '#000000',
-      overlayOpacity: 52,
-      overlayGradient: 'left',
-      overlayBlendMode: 'normal',
-      imageObjectPosition: 'center',
-      textAlign: 'left',
-      textPosition: 'center',
-      titleAlign: 'left',
-      subtitleAlign: 'left',
-      buttonAlignH: 'left',
+      textAlign: bannerFormData.textAlign || 'left',
+      textPosition: bannerFormData.textPosition || 'center',
       badge: bannerFormData.badge || 'YENİ KOLEKSİYON',
-      badgeColor: '#FFFFFF',
-      badgeBgColor: '#384044',
-      badgeBorderColor: '#FFFFFF',
-      badgeBorderRadius: '999',
-      badgePaddingX: '20',
-      badgePaddingY: '8',
-      badgeSize: '12',
       title: bannerFormData.title || 'Doğanın\nŞekli',
-      subtitle: bannerFormData.subtitle || 'El işçiliği ile şekillenen özgün ahşap tasarımları. Organik formlar ve eşsiz dokularla mekanlarınızı dönüştürün.',
-      fontFamily: "'Playfair Display', serif",
-      subtitleFontFamily: 'sans-serif',
-      textSize: mobileMode ? '48' : '86',
-      subtitleSize: mobileMode ? '15' : '18',
-      fontWeight: '400',
-      subtitleFontWeight: '700',
-      lineHeight: '0.98',
-      letterSpacing: '0',
-      titleTransform: 'none',
-      subtitleTransform: 'none',
+      subtitle:
+        bannerFormData.subtitle ||
+        'El işçiliği ile şekillenen özgün ahşap tasarımları. Organik formlar ve eşsiz dokularla mekanlarınızı dönüştürün.',
       buttonText: bannerFormData.buttonText || 'KEŞFET',
-      buttonIconRight: bannerFormData.buttonIconRight || '',
-      buttonBgColor: '#FFFFFF',
-      buttonTextColor: '#111111',
-      buttonBorderColor: '#FFFFFF',
-      buttonShadowColor: '#000000',
-      buttonShadowBlur: '38',
-      buttonShadowOffsetY: '18',
-      buttonShadowOpacity: '22',
-      buttonBorderRadius: '999',
-      buttonPaddingX: mobileMode ? '24' : '34',
-      buttonPaddingY: mobileMode ? '13' : '16',
-      buttonFontSize: mobileMode ? '12' : '13',
-      buttonFontWeight: '800',
-      buttonStyle: 'filled',
     });
-  }, [bannerFormData.badge, bannerFormData.buttonIconRight, bannerFormData.buttonText, bannerFormData.mobileHeight, bannerFormData.showOnlyOnMobile, bannerFormData.subtitle, bannerFormData.title, set]);
+  }, [
+    bannerFormData.badge,
+    bannerFormData.buttonText,
+    bannerFormData.subtitle,
+    bannerFormData.textAlign,
+    bannerFormData.textPosition,
+    bannerFormData.title,
+    set,
+  ]);
+
+  const applyBrandStoryCardTemplate = useCallback(() => {
+    setBannerMediaType('image');
+    setPreviewMode(false);
+    setBannerEditTab('design');
+    set({
+      designTemplate: 'brand-story-card',
+      width: 'full',
+      textAlign: bannerFormData.textAlign || 'left',
+      textPosition: bannerFormData.textPosition || 'center',
+      splitMediaSide: bannerFormData.splitMediaSide || 'left',
+      badge: bannerFormData.badge || 'YENİ KOLEKSİYON',
+      title: bannerFormData.title || 'Doğanın İzini\nEvinize Taşıyın',
+      subtitle:
+        bannerFormData.subtitle ||
+        'İLEN DESIGN ürünleri, estetik görünüm ve uzun ömür düşünülerek üretilmektedir. Doğal ahşabın sıcaklığını modern işçilik ile buluşturuyoruz.',
+      videoTitle: bannerFormData.videoTitle || 'USTALIK ESERİ\nSağlamlığın El İşçiliğiyle Buluşması',
+      buttonText: bannerFormData.buttonText || 'Tümünü Keşfet',
+    });
+  }, [
+    bannerFormData.badge,
+    bannerFormData.buttonText,
+    bannerFormData.secondButtonText,
+    bannerFormData.splitMediaSide,
+    bannerFormData.subtitle,
+    bannerFormData.textAlign,
+    bannerFormData.textPosition,
+    bannerFormData.title,
+    bannerFormData.videoTitle,
+    set,
+  ]);
+
+  const applyProductSpotlightTemplate = useCallback(() => {
+    setBannerMediaType('image');
+    setPreviewMode(false);
+    setBannerEditTab('design');
+    set({
+      designTemplate: 'product-spotlight',
+      width: 'full',
+      textAlign: bannerFormData.textAlign || 'left',
+      textPosition: bannerFormData.textPosition || 'center',
+    });
+  }, [bannerFormData.textAlign, bannerFormData.textPosition, set]);
 
   const closeBannerForm = useCallback(() => {
     setEditingBannerId(null);
@@ -918,6 +845,9 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
         ...persistedBannerFormData
       } = bannerFormData;
 
+      const templateAllowsVideoAlongsideImage =
+        bannerFormData.designTemplate === 'brand-story-card' ||
+        bannerFormData.designTemplate === 'video-split';
       const updateData = {
         ...persistedBannerFormData,
         showOnlyOnMobile: isSavingMobileOnly,
@@ -925,7 +855,10 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
         imageVariants: (bannerMediaType === 'image' || bannerMediaType === 'text') ? finalImageVariants : [],
         gallery: bannerMediaType === 'image' ? finalGalleryUrls : [],
         splitContentBgImageUrl: finalSplitContentBgImageUrl,
-        youtubeUrl: bannerMediaType === 'video' ? (bannerFormData.youtubeUrl || '') : '',
+        youtubeUrl:
+          bannerMediaType === 'video' || templateAllowsVideoAlongsideImage
+            ? (bannerFormData.youtubeUrl || '')
+            : '',
         type: bannerMediaType,
         updatedAt: serverTimestamp(),
       };
@@ -1077,7 +1010,7 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
     splitContentBgUrl,
   ]);
 
-  const simplePreviewShellClass = isEditingMobileHero ? 'mx-auto w-full max-w-[390px]' : 'w-full';
+  const simplePreviewShellClass = isEditingMobileHero ? 'mx-auto w-full max-w-[390px]' : 'w-full max-w-none';
   const bannerGalleryImageCount = (bannerPreviewImageUrl ? 1 : 0) + (bannerFormData.gallery?.length || 0) + bannerGalleryFiles.length;
   const hasMultipleBannerImages = bannerMediaType === 'image' && bannerGalleryImageCount > 1;
   const livePreviewBanner = useMemo<HeroBanner>(() => ({
@@ -1217,7 +1150,7 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
                 <form onSubmit={handleSaveBanner} className="flex flex-col flex-1 overflow-hidden">
                   <div className="flex-1 overflow-y-auto p-6">
                     {SIMPLE_HERO_EDITOR ? (
-                      <div className={`grid gap-6 ${isEditingMobileHero ? 'xl:grid-cols-[minmax(420px,0.9fr)_minmax(420px,0.8fr)]' : 'xl:grid-cols-[minmax(420px,0.85fr)_minmax(620px,1.25fr)]'}`}>
+                      <div className="flex flex-col gap-6">
                         <div className="space-y-5">
                           <SimpleHeroMediaFields
                             bannerFormData={bannerFormData}
@@ -1237,6 +1170,8 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
                             applyLuxuryCardTemplate={applyLuxuryCardTemplate}
                             applySplitShowcaseTemplate={applySplitShowcaseTemplate}
                             applyVideoSplitTemplate={applyVideoSplitTemplate}
+                            applyBrandStoryCardTemplate={applyBrandStoryCardTemplate}
+                            applyProductSpotlightTemplate={applyProductSpotlightTemplate}
                           />
 
                           <SimpleHeroContentFields
@@ -1828,7 +1763,7 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
                     {!previewMode && bannerEditTab === 'design' && (
                       <div className="space-y-5">
                         <SectionDivider title="Hero Taslak Modu" />
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                           <button type="button" onClick={applyLuxuryCardTemplate}
                             className={`p-4 rounded-xl border-2 text-left transition-all ${bannerFormData.designTemplate === 'luxury-card' ? 'border-[#0a261d] bg-[#0a261d] text-white' : 'border-stone-200 bg-white text-stone-600 hover:border-stone-300'}`}>
                             <span className="block text-sm font-bold">Lüks Kart</span>
@@ -1838,6 +1773,11 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
                             className={`p-4 rounded-xl border-2 text-left transition-all ${bannerFormData.designTemplate === 'split-showcase' ? 'border-[#0a261d] bg-[#0a261d] text-white' : 'border-stone-200 bg-white text-stone-600 hover:border-stone-300'}`}>
                             <span className="block text-sm font-bold">Ürünlü</span>
                             <span className={`block text-xs mt-1 ${bannerFormData.designTemplate === 'split-showcase' ? 'text-white/70' : 'text-stone-400'}`}>Metin paneli, ürün görseli.</span>
+                          </button>
+                          <button type="button" onClick={applyBrandStoryCardTemplate}
+                            className={`p-4 rounded-xl border-2 text-left transition-all ${bannerFormData.designTemplate === 'brand-story-card' ? 'border-[#0a261d] bg-[#0a261d] text-white' : 'border-stone-200 bg-white text-stone-600 hover:border-stone-300'}`}>
+                            <span className="block text-sm font-bold">Marka Hikayesi</span>
+                            <span className={`block text-xs mt-1 ${bannerFormData.designTemplate === 'brand-story-card' ? 'text-white/70' : 'text-stone-400'}`}>Geniş yumuşak kart, serif yazı.</span>
                           </button>
                         </div>
 

@@ -6,6 +6,15 @@ interface LiteYouTubeProps {
   title?: string;
   className?: string;
   thumbnailQuality?: 'maxres' | 'hq' | 'mq';
+  poster?: string;
+  /**
+   * Render variant for the play affordance:
+   * - 'default' (red-on-black pill, used everywhere else)
+   * - 'glass' (translucent glassmorphism circle that turns opaque white on hover)
+   */
+  playButtonVariant?: 'default' | 'glass';
+  /** Fires when the user clicks the thumbnail to load the iframe. */
+  onPlay?: () => void;
 }
 
 export default function LiteYouTube({
@@ -13,6 +22,9 @@ export default function LiteYouTube({
   title = "YouTube Video",
   className = "",
   thumbnailQuality = 'hq',
+  poster,
+  playButtonVariant = 'default',
+  onPlay,
 }: LiteYouTubeProps) {
   const [isLoaded, setIsLoaded] = useState(false);
   const [thumbnailIndex, setThumbnailIndex] = useState(0);
@@ -41,7 +53,7 @@ export default function LiteYouTube({
     },
     [thumbnailQuality, videoId],
   );
-  const activeThumbnail = thumbnails[thumbnailIndex] ?? thumbnails[thumbnails.length - 1];
+  const activeThumbnail = poster || (thumbnails[thumbnailIndex] ?? thumbnails[thumbnails.length - 1]);
 
   useEffect(() => {
     setThumbnailIndex(0);
@@ -54,7 +66,7 @@ export default function LiteYouTube({
   };
 
   return (
-    <div 
+    <div
       className={`relative group w-full h-full bg-stone-900 ${className}`}
     >
       {!isLoaded ? (
@@ -66,12 +78,15 @@ export default function LiteYouTube({
             e.preventDefault();
             e.stopPropagation();
             setIsLoaded(true);
+            onPlay?.();
           }}
         >
           <img
             src={activeThumbnail}
             alt={title}
-            className="absolute inset-0 w-full h-full object-cover"
+            className={`absolute inset-0 w-full h-full object-cover transition-transform duration-[1200ms] ease-out ${
+              playButtonVariant === 'glass' ? 'group-hover:scale-[1.04]' : ''
+            }`}
             loading="lazy"
             onError={showNextThumbnail}
             onLoad={(event) => {
@@ -86,11 +101,31 @@ export default function LiteYouTube({
               }
             }}
           />
-          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-            <div className="w-16 h-12 bg-black/80 rounded-xl flex items-center justify-center group-hover:bg-red-600 transition-colors duration-300 shadow-xl">
-              <Play className="w-6 h-6 text-white fill-white" />
+          {playButtonVariant === 'glass' ? (
+            <>
+              <div className="pointer-events-none absolute inset-0 bg-black/20 transition-colors duration-500 group-hover:bg-black/30" />
+              <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                <span
+                  aria-hidden
+                  className="
+                    hero-play-btn__core flex h-16 w-16 items-center justify-center rounded-full
+                    bg-white/90
+                    shadow-[0_8px_24px_rgba(0,0,0,0.3)]
+                    transition-transform duration-300 ease-out
+                    group-hover:scale-110
+                  "
+                >
+                  <Play className="hero-play-btn__icon h-5 w-5 translate-x-[2px] text-[#0a261d] fill-[#0a261d]" />
+                </span>
+              </div>
+            </>
+          ) : (
+            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+              <div className="w-16 h-12 bg-black/80 rounded-xl flex items-center justify-center group-hover:bg-red-600 transition-colors duration-300 shadow-xl">
+                <Play className="w-6 h-6 text-white fill-white" />
+              </div>
             </div>
-          </div>
+          )}
         </button>
       ) : (
         <iframe
