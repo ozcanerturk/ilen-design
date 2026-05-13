@@ -5,6 +5,7 @@ import {
   fetchPublicHomepageSnapshot,
   onHomepageSnapshotCached,
   readCachedHomepageSnapshot,
+  snapshotStoriesConfirmedEmpty,
   snapshotStoriesKnown,
   DEFAULT_HOMEPAGE_STORY_SETTINGS,
   type HomepageStory,
@@ -64,9 +65,11 @@ const StoryThumbnailImage = ({
 const StoriesSection: React.FC<StoriesSectionProps> = ({ onStoriesLoaded, reserveHeaderSpace = true }) => {
   const initialSnapshot = React.useMemo(() => readCachedHomepageSnapshot(), []);
   const initialStoriesKnown = snapshotStoriesKnown(initialSnapshot);
+  const initialStoriesConfirmedEmpty = snapshotStoriesConfirmedEmpty(initialSnapshot);
   const [stories, setStories] = useState<HomepageStory[]>(() => initialSnapshot?.stories || []);
   const [storySettings, setStorySettings] = useState<HomepageStorySettings>(() => initialSnapshot?.storySettings || DEFAULT_HOMEPAGE_STORY_SETTINGS);
   const [isLoadingStories, setIsLoadingStories] = useState(() => !initialStoriesKnown && (initialSnapshot?.stories?.length || 0) === 0);
+  const [storiesConfirmedEmpty, setStoriesConfirmedEmpty] = useState<boolean>(() => initialStoriesConfirmedEmpty);
   const [activeStory, setActiveStory] = useState<number | null>(null);
   const [activeStoryItem, setActiveStoryItem] = useState<number>(0);
   const onStoriesLoadedRef = React.useRef(onStoriesLoaded);
@@ -86,6 +89,11 @@ const StoriesSection: React.FC<StoriesSectionProps> = ({ onStoriesLoaded, reserv
       const nextStorySettings = snapshot?.storySettings || DEFAULT_HOMEPAGE_STORY_SETTINGS;
       setStories((prev) => storySignature(prev) === storySignature(nextStories) ? prev : nextStories);
       setStorySettings((prev) => storySettingsSignature(prev) === storySettingsSignature(nextStorySettings) ? prev : nextStorySettings);
+      if (snapshotStoriesConfirmedEmpty(snapshot)) {
+        setStoriesConfirmedEmpty(true);
+      } else if (nextStories.length > 0) {
+        setStoriesConfirmedEmpty(false);
+      }
       onStoriesLoadedRef.current(nextStories.length > 0);
       setIsLoadingStories(false);
       return true;
@@ -369,7 +377,27 @@ const StoriesSection: React.FC<StoriesSectionProps> = ({ onStoriesLoaded, reserv
   }
 
   if (stories.length === 0) {
-    return <>{renderStoryModal()}</>;
+    // Sadece Firestore DOGRULANMIS "story yok" durumunda yer ayirma. Inline/public
+    // snapshot bos JSON ile deploy edilmis olabilir; bu durumda skeleton'dan
+    // direkt null'a gecmek 134px CLS yaratir. storiesConfirmedEmpty layoutVerifiedAt
+    // sart kosup yalnizca Firestore onayli "kesin yok" durumunda null dondurur.
+    if (storiesConfirmedEmpty) {
+      return <>{renderStoryModal()}</>;
+    }
+    return (
+      <>
+        {renderStoryModal()}
+        <div
+          className="bg-white border-b border-stone-200"
+          style={{ paddingTop: reserveHeaderSpace ? 'calc(var(--app-header-height, 112px) + 1px)' : undefined }}
+          aria-hidden="true"
+        >
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-0">
+            <div className="min-h-[110px] py-3" />
+          </div>
+        </div>
+      </>
+    );
   }
 
   return (

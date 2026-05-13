@@ -196,6 +196,48 @@
   }
 }
 
+@keyframes deal-button-conic-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes deal-button-icon-pulse {
+  0%, 100% {
+    transform: scale(1) rotate(0deg);
+  }
+  25% {
+    transform: scale(1.2) rotate(5deg);
+  }
+  50% {
+    transform: scale(1) rotate(0deg);
+  }
+  75% {
+    transform: scale(1.2) rotate(-5deg);
+  }
+}
+
+.deal-button-conic {
+  animation: deal-button-conic-spin 3s linear infinite;
+  will-change: transform;
+}
+
+.deal-button-icon {
+  animation: deal-button-icon-pulse 2s ease-in-out infinite;
+  transform-origin: center;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deal-button-conic,
+  .deal-button-icon {
+    animation: none;
+  }
+}
+
 @keyframes deal-button-shine {
   0% {
     opacity: 0;

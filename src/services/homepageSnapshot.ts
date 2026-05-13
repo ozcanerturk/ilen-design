@@ -609,17 +609,48 @@ export const onHomepageSnapshotCached = (listener: (snapshot: HomepageSnapshot) 
   };
 };
 
+// Layout "known" flag'leri artık freshness TTL'ine bağlı değil. Cache verisi varsa
+// banner yüksekliği/poster yerleşimi gibi LAYOUT bilgileri her zaman güvenilir kabul
+// edilir; aksi halde cache 60sn'den eskidiğinde fallback default yükseklikler kullanılıp
+// Firestore gerçek değeri ile birlikte sayfa zıplamasi (CLS) yaşanıyor. Snapshot
+// içeriği (banner sayısı/url) zaten fetchFirestoreHomepageSnapshot() ile arka planda
+// tazeleniyor — bayat cache'in layout boyutlarını da yıktırması gereksiz.
 export const snapshotStoriesKnown = (snapshot: HomepageSnapshot | null | undefined) =>
-  snapshot?.storiesKnown === true && isHomepageSnapshotLayoutFresh(snapshot);
+  snapshot?.storiesKnown === true;
 
 export const snapshotHasStories = (snapshot: HomepageSnapshot | null | undefined, fallback = true) =>
   snapshotStoriesKnown(snapshot) ? (snapshot?.stories?.length || 0) > 0 : fallback;
 
 export const snapshotHeroBannersKnown = (snapshot: HomepageSnapshot | null | undefined) =>
-  snapshot?.heroBannersKnown === true && isHomepageSnapshotLayoutFresh(snapshot);
+  snapshot?.heroBannersKnown === true;
 
 export const snapshotPromoPostersKnown = (snapshot: HomepageSnapshot | null | undefined) =>
-  snapshot?.promoPostersKnown === true && isHomepageSnapshotLayoutFresh(snapshot);
+  snapshot?.promoPostersKnown === true;
+
+// "Confirmed empty" = sadece Firestore'dan dogrulanan (layoutVerifiedAt yazilmis)
+// snapshot'larda guvenilir. Inline/public JSON'dan gelen "heroBannersKnown=true,
+// heroBanners=[]" gibi durumlarda layoutVerifiedAt henuz YOK; bunu "boş, kesin" diye
+// kabul edip yer ayırmamak sayfa zıplamasi yaratiyor (Firestore'dan banner gelince
+// hero birden eklenip altindaki bolumler kayiyor). Bu helper'lar "yer ayirayim mi"
+// karari icin kullanilir; "known" helper'lari mevcut content fetch akisini bozmasin
+// diye dokunulmadi.
+export const snapshotHeroBannersConfirmedEmpty = (snapshot: HomepageSnapshot | null | undefined) => (
+  snapshotHeroBannersKnown(snapshot) &&
+  timestampToMillis(snapshot?.layoutVerifiedAt) > 0 &&
+  (snapshot?.heroBanners?.length || 0) === 0
+);
+
+export const snapshotPromoPostersConfirmedEmpty = (snapshot: HomepageSnapshot | null | undefined) => (
+  snapshotPromoPostersKnown(snapshot) &&
+  timestampToMillis(snapshot?.layoutVerifiedAt) > 0 &&
+  (snapshot?.promoPosters?.length || 0) === 0
+);
+
+export const snapshotStoriesConfirmedEmpty = (snapshot: HomepageSnapshot | null | undefined) => (
+  snapshotStoriesKnown(snapshot) &&
+  timestampToMillis(snapshot?.layoutVerifiedAt) > 0 &&
+  (snapshot?.stories?.length || 0) === 0
+);
 
 export const snapshotNavbarTheme = (snapshot: HomepageSnapshot | null | undefined): NavbarTheme =>
   isHomepageNavbarTheme(snapshot?.navbarTheme) ? snapshot.navbarTheme : DEFAULT_NAVBAR_THEME;

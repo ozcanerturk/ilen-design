@@ -8,7 +8,7 @@ import {
   getHomepageSnapshotFreshness,
   onHomepageSnapshotCached,
   readCachedHomepageSnapshot,
-  snapshotHeroBannersKnown,
+  snapshotHeroBannersConfirmedEmpty,
   snapshotHomeProductsKnown,
   type HomepageSnapshot,
 } from '../services/homepageSnapshot';
@@ -85,20 +85,29 @@ const DeferredHeroBannersFallback = ({
 }) => {
   if (!reserveSpace) return null;
 
-  // Reserved height varsa (cached snapshot'tan), o yukseklikte sabit yer ayir.
-  // Yoksa Tailwind responsive default'lara dus (mobile 400 / tablet 420 / desktop 560).
-  const innerProps = reservedHeight && reservedHeight > 0
-    ? { style: { height: `${reservedHeight}px` } }
-    : { className: 'h-[400px] md:h-[420px] lg:h-[560px]' };
+  // Gercek HeroBannersSection ile birebir ayni dis kabugu kullan:
+  // <section pb-2> > <header style={{ paddingTop, minHeight }}>. Boylece
+  // hydration anindaki fallback->gercek gecisinde dis yukseklik degismez.
+  const headerStyle: React.CSSProperties = {
+    paddingTop: hasStories ? 8 : 'calc(var(--app-header-height, 112px) + 12px)',
+  };
+  if (reservedHeight && reservedHeight > 0) {
+    headerStyle.minHeight = `${reservedHeight}px`;
+  }
+
+  // reservedHeight yoksa Tailwind responsive default ile minHeight olarak ayir
+  // (height degil — gercek section da minHeight kullaniyor).
+  const innerClass = reservedHeight && reservedHeight > 0
+    ? ''
+    : 'min-h-[400px] md:min-h-[420px] lg:min-h-[560px]';
 
   return (
-    <header
-      className="pb-4 px-4 sm:px-6 lg:px-8 xl:px-0 max-w-7xl mx-auto w-full overflow-hidden"
-      style={{ paddingTop: hasStories ? 8 : 'calc(var(--app-header-height, 112px) + 12px)' }}
-      aria-hidden="true"
-    >
-      <div className="rounded-2xl bg-transparent" {...innerProps} />
-    </header>
+    <section className="bg-stone-100 border-b-[0.5px] border-stone-200/60 pb-2 transition-colors duration-300" aria-hidden="true">
+      <header
+        className={`px-4 sm:px-6 lg:px-8 xl:px-0 max-w-7xl mx-auto w-full overflow-hidden ${innerClass}`}
+        style={headerStyle}
+      />
+    </section>
   );
 };
 
@@ -289,9 +298,12 @@ const isMobileOnlyHeroBanner = (banner: NonNullable<HomepageSnapshot['heroBanner
 
 const snapshotHasVisibleHeroBanner = (snapshot: HomepageSnapshot | null | undefined) => {
   const heroBanners = snapshot?.heroBanners;
-  // Snapshot kesin "hero yok" diyorsa (heroBannersKnown=true ve dizi bos): yer ayirma.
-  // Aksi durumda (snapshot bilinmiyor veya hero var): yer ayir, CLS yasanmasin.
-  if (snapshotHeroBannersKnown(snapshot) && (!heroBanners || heroBanners.length === 0)) {
+  // Sadece Firestore'dan DOGRULANMIS "hero yok" durumunda yer ayirmayı atla.
+  // Public/inline snapshot bos JSON ile deploy edilmis olabilir (heroBannersKnown=true,
+  // heroBanners=[], layoutVerifiedAt yok) — bu durumda yer ayirmazsak Firestore'dan
+  // gercek banner gelince sayfa ziplar. snapshotHeroBannersConfirmedEmpty layoutVerifiedAt
+  // sart kosup yalnizca Firestore'un onayladigi "kesin yok" durumunu yakaliyor.
+  if (snapshotHeroBannersConfirmedEmpty(snapshot)) {
     return false;
   }
   if (!heroBanners || heroBanners.length === 0) return true;
@@ -356,16 +368,24 @@ const filterHomeProductsByActiveDocs = (products: HomeProductLists, activeProduc
     const isMobile = window.matchMedia('(max-width: 767px)').matches;
     return computeHeroReservedHeight(cachedSnapshot?.heroBanners, isMobile);
   });
+
+  // Viewport degisiminde reserved height'i yeniden hesapla; aksi halde mobile/desktop
+  // gecisinde fallback ile gercek arasi mismatch zıplamaya yol acar.
+  React.useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const mediaQuery = window.matchMedia('(max-width: 767px)');
+    const sync = () => {
+      setReservedHeroHeight(computeHeroReservedHeight(cachedSnapshot?.heroBanners, mediaQuery.matches));
+    };
+    mediaQuery.addEventListener('change', sync);
+    return () => mediaQuery.removeEventListener('change', sync);
+  }, [cachedSnapshot]);
   const [shouldPrioritizeDealImages, setShouldPrioritizeDealImages] = useState(false);
   const [shouldReleaseDeferredSections, setShouldReleaseDeferredSections] = useState(false);
   const canLoadBestSellers = shouldReleaseDeferredSections && shouldLoadBestSellers;
   const canLoadNewArrivals = shouldReleaseDeferredSections && shouldLoadNewArrivals;
   const hasVisibleHomeProducts = dealsProducts.length > 0 || bestSellerProducts.length > 0 || newArrivalProducts.length > 0;
   const shouldShowHomeProductsUnavailable = !isHomeProductsLoading && !hasVisibleHomeProducts && !!homeProductsLoadError;
-  // Cached snapshot kesin "hic urun yok" diyorsa (snapshot known + tum listeler bos),
-  // loading sirasinda fallback rezerv yer acmayalim - sayfa baska zaman
-  // duzgun "urun yok" durumuna gectiginde zıplama olmasin diye.
-  const cachedHomeProductsKnownEmpty = !!cachedHomeProducts && !hasAnyHomeProduct(cachedHomeProducts);
   const ignoreStoriesLoaded = React.useCallback(() => undefined, []);
   const latestAppliedSnapshotFreshnessRef = React.useRef(getHomepageSnapshotFreshness(cachedSnapshot));
   const homeProductValidationRequestRef = React.useRef(0);
@@ -453,7 +473,15 @@ const filterHomeProductsByActiveDocs = (products: HomeProductLists, activeProduc
       setShouldReserveHeroSpace(snapshotHasVisibleHeroBanner(snapshot));
       const isMobile = typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches;
       setReservedHeroHeight(computeHeroReservedHeight(snapshot.heroBanners, isMobile));
-      applySnapshotProducts(snapshot);
+
+      // Cache listener'i public snapshot bos icerikle cache'lenince
+      // 'urun yok' state'ini set etmesin diye, sadece icerik VARSA uygula.
+      // Bos icerikli snapshot'lara guvenmek yerine fetchFirestoreNow akisi
+      // ile dogrudan urunleri yukluyoruz.
+      const homeProducts = getSnapshotHomeProductLists(snapshot);
+      if (homeProducts && hasAnyHomeProduct(homeProducts)) {
+        applySnapshotProducts(snapshot);
+      }
     });
 
     const refreshFirestoreSnapshot = () => {
@@ -472,24 +500,70 @@ const filterHomeProductsByActiveDocs = (products: HomeProductLists, activeProduc
       scheduleBackgroundTask(refreshFirestoreSnapshot);
     };
 
+    // Cold cache durumunda Firestore'dan dogrudan (gecikmesiz) cekmek gerekiyor;
+    // aksi halde public snapshot bos donerse kullanici 2sn+ "urun yok" mesaji gorur.
+    // Snapshot da bos/null donerse productQueries uzerinden urunleri direkt cekiyoruz —
+    // bu sayede snapshot dokumani henuz olusmamis (yeni deploy) veya AppCheck/permission
+    // hatasi varsa kullanici hala urunleri gorebilir.
+    const fetchFirestoreNow = () => {
+      fetchFirestoreHomepageSnapshot(true)
+        .then((snapshot) => {
+          if (!isMounted) return;
+          const homeProducts = getSnapshotHomeProductLists(snapshot);
+          if (homeProducts && hasAnyHomeProduct(homeProducts)) {
+            // Public snapshot bos icerikle deploy edilmis olabilir; freshness
+            // guard'i Firestore'un gercek verisini reddetmesin diye burada
+            // dogrudan applyHomeProductLists ile maksimum freshness uygulayalim.
+            latestAppliedSnapshotFreshnessRef.current = 0;
+            applyHomeProductLists(homeProducts, Date.now());
+            return;
+          }
+          // Snapshot da bos — productQueries fallback'i ile direkt urunleri yukle.
+          return import('../services/productQueries').then(({ fetchHomeProducts }) =>
+            fetchHomeProducts(true)
+          ).then((directHomeProducts) => {
+            if (!isMounted) return;
+            const products: HomeProductLists = {
+              deals: directHomeProducts?.deals || [],
+              bestSellers: directHomeProducts?.bestSellers || [],
+              newArrivals: directHomeProducts?.newArrivals || [],
+            };
+            latestAppliedSnapshotFreshnessRef.current = 0;
+            applyHomeProductLists(products, Date.now());
+          });
+        })
+        .catch((err) => {
+          console.warn('Guncel ana sayfa urunleri okunamadi:', err);
+          if (isMounted) {
+            setHomeProductsLoadError('Ana sayfa ürünleri şu anda yüklenemedi. Bağlantınızı kontrol edip ürünler sayfasını deneyebilirsiniz.');
+            setIsHomeProductsLoading(false);
+          }
+        });
+    };
+
     fetchPublicHomepageSnapshot()
       .then((snapshot) => {
-        if (!applySnapshotProducts(snapshot) && isMounted) {
-          setHomeProductsLoadError('Ana sayfa ürün özeti boş veya geçici olarak okunamadı. Tüm ürünler sayfasından koleksiyonu görüntüleyebilirsiniz.');
-          setIsHomeProductsLoading(false);
+        const homeProducts = getSnapshotHomeProductLists(snapshot);
+        const publicHasProducts = !!homeProducts && hasAnyHomeProduct(homeProducts);
+
+        if (publicHasProducts) {
+          // Public snapshot'ta urun var → normal akis.
+          applySnapshotProducts(snapshot);
+          if (shouldRefreshHomepageSnapshotFromFirestore(snapshot)) {
+            scheduleFirestoreSnapshotRefresh();
+          }
+          return;
         }
 
-        if (shouldRefreshHomepageSnapshotFromFirestore(snapshot)) {
-          scheduleFirestoreSnapshotRefresh();
-        }
+        // Public snapshot bos veya icerik yok — error mesajini hemen
+        // gosterme, Firestore'dan dogrudan cekmeyi dene. Public snapshot
+        // 'known but empty' state'i set edip 'urun yok' mesajini tetiklemesin
+        // diye burada applySnapshotProducts'i atliyoruz.
+        fetchFirestoreNow();
       })
       .catch((err) => {
         console.error('Ana sayfa snapshot verisi okunurken hata:', err);
-        if (isMounted) {
-          setHomeProductsLoadError('Ana sayfa ürünleri şu anda yüklenemedi. Bağlantınızı kontrol edip ürünler sayfasını deneyebilirsiniz.');
-          setIsHomeProductsLoading(false);
-        }
-        refreshFirestoreSnapshot();
+        fetchFirestoreNow();
       });
 
     const orchestrationCleanups: Array<() => void> = [];
@@ -543,7 +617,7 @@ const filterHomeProductsByActiveDocs = (products: HomeProductLists, activeProduc
           )}
         </div>
 
-        {shouldShowHomeProductsUnavailable || cachedHomeProductsKnownEmpty ? (
+        {shouldShowHomeProductsUnavailable ? (
           <HomeProductsUnavailable
             message={homeProductsLoadError || EMPTY_HOME_PRODUCTS_MESSAGE}
           />
@@ -562,7 +636,7 @@ const filterHomeProductsByActiveDocs = (products: HomeProductLists, activeProduc
           <DeferredDealsSectionFallback />
         )}
 
-        {!shouldShowHomeProductsUnavailable && !cachedHomeProductsKnownEmpty && (
+        {!shouldShowHomeProductsUnavailable && (
           <>
             <div ref={bestSellersGateRef}>
               {canLoadBestSellers ? (

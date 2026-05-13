@@ -13,8 +13,13 @@ import {
   type HomepageHeroSliderSettings,
   preloadHomepageHeroImages,
   readCachedHomepageSnapshot,
+  snapshotHeroBannersConfirmedEmpty,
   snapshotHeroBannersKnown,
 } from '../../services/homepageSnapshot';
+import {
+  shouldRunAmbientMotion,
+  subscribeToMotionPreferenceChange,
+} from '../../utils/motionPreferences';
 
 interface HeroBannersSectionProps {
   hasStories?: boolean;
@@ -25,25 +30,71 @@ const isMobileOnlyBanner = (banner: HeroBanner) => {
   return value === true || value === 'true';
 };
 
-const areHeroBannersEqual = (current: HeroBanner[], next: HeroBanner[]) =>
-  current.length === next.length &&
-  current.every((banner, index) => {
+const isShallowArrayEqual = (current: unknown, next: unknown): boolean => {
+  if (current === next) return true;
+  if (!Array.isArray(current) || !Array.isArray(next)) return false;
+  if (current.length !== next.length) return false;
+  for (let index = 0; index < current.length; index += 1) {
+    const a = current[index];
+    const b = next[index];
+    if (a === b) continue;
+    if (a && b && typeof a === 'object' && typeof b === 'object') {
+      const aKeys = Object.keys(a as Record<string, unknown>);
+      const bKeys = Object.keys(b as Record<string, unknown>);
+      if (aKeys.length !== bKeys.length) return false;
+      for (const key of aKeys) {
+        if (!Object.is((a as Record<string, unknown>)[key], (b as Record<string, unknown>)[key])) {
+          return false;
+        }
+      }
+      continue;
+    }
+    return false;
+  }
+  return true;
+};
+
+const isHeroBannerFieldEqual = (current: unknown, next: unknown): boolean => {
+  if (Object.is(current, next)) return true;
+  if (Array.isArray(current) || Array.isArray(next)) return isShallowArrayEqual(current, next);
+  return false;
+};
+
+const areHeroBannersEqual = (current: HeroBanner[], next: HeroBanner[]) => {
+  if (current === next) return true;
+  if (current.length !== next.length) return false;
+
+  for (let index = 0; index < current.length; index += 1) {
+    const banner = current[index];
     const nextBanner = next[index];
     if (!nextBanner) return false;
+    if (banner.id !== nextBanner.id) return false;
+    if ((banner.order || 0) !== (nextBanner.order || 0)) return false;
+    if (isMobileOnlyBanner(banner) !== isMobileOnlyBanner(nextBanner)) return false;
 
-    return (
-      banner.id === nextBanner?.id &&
-      (banner.order || 0) === (nextBanner.order || 0) &&
-      isMobileOnlyBanner(banner) === isMobileOnlyBanner(nextBanner) &&
-      JSON.stringify(banner) === JSON.stringify(nextBanner)
-    );
-  });
+    const currentRecord = banner as unknown as Record<string, unknown>;
+    const nextRecord = nextBanner as unknown as Record<string, unknown>;
+    const currentKeys = Object.keys(currentRecord);
+    const nextKeys = Object.keys(nextRecord);
+    if (currentKeys.length !== nextKeys.length) return false;
+
+    for (const key of currentKeys) {
+      if (!isHeroBannerFieldEqual(currentRecord[key], nextRecord[key])) return false;
+    }
+  }
+  return true;
+};
 
 const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = false }) => {
   const initialSnapshot = React.useMemo(() => readCachedHomepageSnapshot(), []);
   const initialHeroBannersRef = React.useRef<HeroBanner[]>(initialSnapshot?.heroBanners || []);
   const [heroBanners, setHeroBanners] = useState<HeroBanner[]>(() => initialSnapshot?.heroBanners || []);
   const [heroBannersKnown, setHeroBannersKnown] = useState<boolean>(() => snapshotHeroBannersKnown(initialSnapshot));
+  // "Kesin bos" sadece Firestore onayli snapshot icin gecerli. Inline/public JSON'dan
+  // gelen "known empty" durumlarinda yer ayrilmaya devam edilmeli (bk. CLS fix).
+  const [heroBannersConfirmedEmpty, setHeroBannersConfirmedEmpty] = useState<boolean>(
+    () => snapshotHeroBannersConfirmedEmpty(initialSnapshot)
+  );
   const [heroLayout, setHeroLayout] = useState<HomepageHeroLayout>(() => initialSnapshot?.heroLayout || 'flex');
   const [heroSliderSettings, setHeroSliderSettings] = useState<HomepageHeroSliderSettings>(() =>
     initialSnapshot?.heroSliderSettings || DEFAULT_HOMEPAGE_HERO_SLIDER_SETTINGS
@@ -58,6 +109,7 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = fa
   const [isPageVisible, setIsPageVisible] = useState(() =>
     typeof document === 'undefined' || document.visibilityState === 'visible'
   );
+  const [allowAmbientMotion, setAllowAmbientMotion] = useState(() => shouldRunAmbientMotion());
 
   useEffect(() => {
     preloadHomepageHeroImages({ version: 1, heroBanners: initialHeroBannersRef.current });
@@ -72,6 +124,11 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = fa
       setHeroBanners((prev) => areHeroBannersEqual(prev, nextHeroBanners) ? prev : nextHeroBanners);
       if (snapshotHeroBannersKnown(snapshot)) {
         setHeroBannersKnown(true);
+      }
+      if (snapshotHeroBannersConfirmedEmpty(snapshot)) {
+        setHeroBannersConfirmedEmpty(true);
+      } else if (nextHeroBanners.length > 0) {
+        setHeroBannersConfirmedEmpty(false);
       }
       setIsLoadingBanners(false);
       return true;
@@ -144,6 +201,10 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = fa
     return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
   }, []);
 
+  useEffect(() => subscribeToMotionPreferenceChange(() => {
+    setAllowAmbientMotion(shouldRunAmbientMotion());
+  }), []);
+
   const showSkeleton = isLoadingBanners && heroBanners.length === 0;
   const mobileOnlyHeroBanners = React.useMemo(
     () => heroBanners.filter(isMobileOnlyBanner),
@@ -156,16 +217,20 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = fa
   const visibleHeroBanners = isMobileViewport ? mobileOnlyHeroBanners : desktopHeroBanners;
   const shouldUseSlider = heroLayout === 'slider' && visibleHeroBanners.length > 1;
   const activeHeroIndex = visibleHeroBanners.length > 0 ? Math.min(currentHeroIndex, visibleHeroBanners.length - 1) : 0;
-  const shouldAnimateHero = isHeroInViewport && isPageVisible;
+  const shouldAnimateHero = isHeroInViewport && isPageVisible && allowAmbientMotion;
   const reservedHeroHeight = React.useMemo(() => {
     const computed = computeHeroReservedHeight(heroBanners, isMobileViewport);
-    if (computed > 0) return computed;
-    // Snapshot net bilmiyorsa konservatif default ile yer ayir; boylece veri
-    // gec gelse bile sayfa zıplamasin. heroBannersKnown=true ise zaten
-    // yukarida 'return null' tetiklenmis olur.
-    if (!heroBannersKnown) return isMobileViewport ? 400 : 560;
-    return 0;
-  }, [heroBanners, heroBannersKnown, isMobileViewport]);
+    // computed > 0: snapshot'taki gerçek bannerHeight/mobileHeight değeri.
+    // computed = 0: ya banner gelmemiş (cache yok) ya da banner var ama height
+    // belirtilmemiş. Bu durumda inline minHeight VERMEMELI — wrapper'a Tailwind
+    // responsive min-h class'ı verilir (h-[400px] md:h-[420px] lg:h-[560px]),
+    // bu HeroBannerItem'in default heightClass'ı ile birebir aynı. Banner Firestore'dan
+    // gelince ya bannerHeight inline uygulanır (CLS yok çünkü Tailwind default
+    // ve gerçek bannerHeight değeri birbirine yakın range'de) ya da Tailwind default
+    // kalır. fallback>computed mismatch'ini ortadan kaldırır.
+    return computed;
+  }, [heroBanners, isMobileViewport]);
+  const useTailwindFallbackHeight = reservedHeroHeight === 0 && !heroBannersKnown;
 
   useEffect(() => {
     setCurrentHeroIndex(0);
@@ -181,27 +246,22 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = fa
     return () => window.clearInterval(timer);
   }, [heroSliderSettings.autoplayEnabled, heroSliderSettings.autoplayMs, shouldAnimateHero, shouldUseSlider, visibleHeroBanners.length]);
 
-  // Snapshot hero banner durumunu net biliyorsa ve hic banner yoksa: hic render etme.
-  // Bilmiyorsa: skeleton + min-height ile yer ayir (Firestore yaniti gelene kadar
-  // sayfa zıplamasin diye). Yanit geldiginde ya gercek banner cizilir ya da
-  // heroBannersKnown=true olunca üstteki null guard tetiklenir.
-  if (heroBannersKnown && visibleHeroBanners.length === 0) return null;
+  // Sadece Firestore DOGRULANMIS "hero yok" durumunda hic render etme. Inline/public
+  // snapshot'tan gelen "known empty" yetersizdir — public JSON bos deploy edilmis
+  // olabilir, Firestore'da banner var olabilir; null donersek Firestore yaniti gelince
+  // hero birden eklenir ve sayfa ziplar.
+  if (heroBannersConfirmedEmpty && visibleHeroBanners.length === 0) return null;
 
-  const getBannerShellClass = (banner: Partial<HeroBanner>, idx: number) => {
-    const isFirst = idx === 0;
-    const isLeadBanner = idx === 0;
-    let widthClass = isFirst ? 'w-full md:w-[calc(50%-6px)] lg:w-[calc(66.666%-6px)]' : 'w-full md:w-[calc(50%-6px)] lg:w-[calc(33.333%-6px)]';
+  const getBannerShellWidthClass = (banner: Partial<HeroBanner>) => {
     if (banner.width && banner.width !== 'auto') {
-      if (banner.width === '1/4') { widthClass = `w-full md:w-[calc(50%-6px)] lg:w-[calc(25%-9px)]`; }
-      else if (banner.width === '1/3') { widthClass = `w-full md:w-[calc(50%-6px)] lg:w-[calc(33.333333%-8px)]`; }
-      else if (banner.width === '1/2') { widthClass = `w-full md:w-[calc(50%-6px)] lg:w-[calc(50%-6px)]`; }
-      else if (banner.width === '2/3') { widthClass = `w-full md:w-[calc(50%-6px)] lg:w-[calc(66.666667%-6px)]`; }
-      else if (banner.width === '3/4') { widthClass = `w-full md:w-[calc(50%-6px)] lg:w-[calc(75%-4px)]`; }
-      else if (banner.width === 'full') { widthClass = `w-full`; }
-    } else if (!banner.width || banner.width === 'auto') {
-      widthClass = 'w-full md:w-[calc(50%-6px)] lg:flex-1 lg:min-w-[300px]';
+      if (banner.width === '1/4') return `w-full md:w-[calc(50%-6px)] lg:w-[calc(25%-9px)]`;
+      if (banner.width === '1/3') return `w-full md:w-[calc(50%-6px)] lg:w-[calc(33.333333%-8px)]`;
+      if (banner.width === '1/2') return `w-full md:w-[calc(50%-6px)] lg:w-[calc(50%-6px)]`;
+      if (banner.width === '2/3') return `w-full md:w-[calc(50%-6px)] lg:w-[calc(66.666667%-6px)]`;
+      if (banner.width === '3/4') return `w-full md:w-[calc(50%-6px)] lg:w-[calc(75%-4px)]`;
+      if (banner.width === 'full') return `w-full`;
     }
-    return `${widthClass} ${isLeadBanner ? 'h-[400px]' : 'h-[350px]'} md:h-[420px] lg:h-[560px]`;
+    return 'w-full md:w-[calc(50%-6px)] lg:flex-1 lg:min-w-[300px]';
   };
 
   const headerStyle: React.CSSProperties = {
@@ -210,25 +270,36 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = fa
   if (reservedHeroHeight > 0) {
     headerStyle.minHeight = `${reservedHeroHeight}px`;
   }
+  // Snapshot bilinmiyor ve henuz banner yoksa, Tailwind responsive min-height
+  // ile yer ayir. HeroBannerItem default heightClass'i ile birebir ayni:
+  // h-[400px] md:h-[420px] lg:h-[560px] → min-h ile dis kabuk koru.
+  const headerFallbackHeightClass = useTailwindFallbackHeight
+    ? 'min-h-[400px] md:min-h-[420px] lg:min-h-[560px]'
+    : '';
 
   return (
     <section className="bg-stone-100 border-b-[0.5px] border-stone-200/60 pb-2 transition-colors duration-300">
       <header
         ref={heroSectionRef}
-        className="px-4 sm:px-6 lg:px-8 xl:px-0 max-w-7xl mx-auto w-full overflow-hidden"
+        className={`px-4 sm:px-6 lg:px-8 xl:px-0 max-w-7xl mx-auto w-full overflow-hidden ${headerFallbackHeightClass}`}
         style={headerStyle}
       >
       <LazyMotion features={domAnimation}>
       <div className="flex flex-wrap gap-3">
         {showSkeleton ? (
           [{ id: 'skeleton-1', width: 'full' }].map((banner, idx) => {
+            // Skeleton'da Tailwind h-class kullanma (gerçek banner geldiğinde
+            // h:560 → bannerHeight:420 gibi mismatch'ler shift yaratiyor). Sadece
+            // reservedHeroHeight varsa onunla minHeight ver; yoksa parent header
+            // zaten min-h responsive class ile yer ayirmis durumda.
+            const widthClass = getBannerShellWidthClass(banner);
             const skeletonStyle: React.CSSProperties = reservedHeroHeight > 0
               ? { minHeight: `${reservedHeroHeight}px` }
               : {};
             return (
               <div
                 key={`skeleton-${banner.id || idx}`}
-                className={`${getBannerShellClass(banner, idx)} bg-transparent animate-pulse rounded-2xl`}
+                className={`${widthClass} bg-transparent animate-pulse rounded-2xl`}
                 style={skeletonStyle}
               />
             );

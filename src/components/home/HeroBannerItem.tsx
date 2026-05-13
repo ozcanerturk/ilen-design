@@ -1305,13 +1305,10 @@ export const HeroBannerItem = React.memo(({
     banner.secondButtonTextColor,
   ]);
 
-  const heightClass = isMobileOnly
-    ? 'h-[520px]'
-    : isLuxuryCardTemplate
-    ? 'h-[520px] md:h-[620px] lg:h-[680px]'
-    : isSplitLikeTemplate
-    ? 'h-[520px] md:h-[600px] lg:h-[620px]'
-    : `${isLeadBanner ? 'h-[400px]' : 'h-[350px]'} md:h-[420px] lg:h-[560px]`;
+  // Admin'den bannerHeight/mobileHeight gelirse inline style.height kullanilir; Tailwind
+  // height class'lari KALDIRILIR ki ikisi çakışmasin (lg:h-[560px] vs inline 420px gibi
+  // bir çakışma layout shift'ine yol açiyor). Admin değeri yoksa Tailwind responsive
+  // default'lari etkin kalir (h-[400px] md:h-[420px] lg:h-[560px] vb.).
   const bannerRadius = Math.max(0, Math.min(56, Number(banner.borderRadius ?? (isLuxuryCardTemplate ? 32 : 16)) || (isLuxuryCardTemplate ? 32 : 16)));
   const luxuryHeight = banner.bannerHeight && banner.bannerHeight !== 'auto'
     ? Math.max(380, Math.min(820, Number(banner.bannerHeight) || 620))
@@ -1322,6 +1319,15 @@ export const HeroBannerItem = React.memo(({
   const resolvedAdminHeight = isMobileOnly
     ? mobileHeight
     : luxuryHeight;
+  const heightClass = resolvedAdminHeight
+    ? ''
+    : isMobileOnly
+      ? 'h-[520px]'
+      : isLuxuryCardTemplate
+        ? 'h-[520px] md:h-[620px] lg:h-[680px]'
+        : isSplitLikeTemplate
+          ? 'h-[520px] md:h-[600px] lg:h-[620px]'
+          : `${isLeadBanner ? 'h-[400px]' : 'h-[350px]'} md:h-[420px] lg:h-[560px]`;
 
   return (
     <div

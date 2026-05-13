@@ -305,18 +305,21 @@ export const fetchHomeProducts = async (forceRefresh = false): Promise<HomeProdu
       where('isActive', '==', true),
       where('isPriceDropped', '==', true),
       orderBy('order', 'asc'),
+      orderBy('__name__', 'asc'),
       limit(8),
     ]),
     readProducts([
       where('isActive', '==', true),
       where('isBestSeller', '==', true),
       orderBy('order', 'asc'),
+      orderBy('__name__', 'asc'),
       limit(8),
     ]),
     readProducts([
       where('isActive', '==', true),
       where('isNewArrival', '==', true),
       orderBy('createdAt', 'desc'),
+      orderBy('__name__', 'desc'),
       limit(8),
     ]),
   ]);
@@ -331,15 +334,12 @@ export const fetchHomeProducts = async (forceRefresh = false): Promise<HomeProdu
     const fallbackProducts = await readProducts([
       where('isActive', '==', true),
       orderBy('order', 'asc'),
+      orderBy('__name__', 'asc'),
       limit(40),
     ]);
 
     deals = fallbackProducts
-      .filter((product) => {
-        if (!product.discount) return false;
-        const discountValue = getNumericDiscount(product.discount);
-        return !Number.isNaN(discountValue) && discountValue > 0;
-      })
+      .filter(isDiscountedProduct)
       .slice(0, 8);
   }
 

@@ -227,9 +227,9 @@ export default function About() {
                 <div>
                   <h4 className="mb-4 font-sans text-2xl font-normal text-stone-950">Kalite ve Dayanıklılık</h4>
                   <ul className="list-disc space-y-2 pl-5 text-stone-600">
-                    <li>2 kat boya uygulanır.</li>
-                    <li>1 kat koruyucu vernik uygulanır.</li>
-                    <li>Membran destekli yapı kullanılmaz.</li>
+                    <li>2 kat boya, 1 kat koruyucu vernik uygulanır.</li>
+                    <li>Ürünlerimizin içerisinde membran kullanılır.</li>
+                    <li>Kullandığımız ahşap 2 cm kalınlığındadır.</li>
                     <li>Suya ve hava koşullarına dayanıklıdır.</li>
                   </ul>
                 </div>

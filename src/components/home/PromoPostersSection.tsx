@@ -6,6 +6,7 @@ import {
   fetchPublicHomepageSnapshot,
   onHomepageSnapshotCached,
   readCachedHomepageSnapshot,
+  snapshotPromoPostersConfirmedEmpty,
   snapshotPromoPostersKnown,
   type PromoPoster,
 } from '../../services/homepageSnapshot';
@@ -206,6 +207,9 @@ const PromoPostersSection: React.FC<PromoPostersSectionProps> = ({ hasStories = 
   const initialSnapshot = React.useMemo(() => readCachedHomepageSnapshot(), []);
   const [posters, setPosters] = useState<PromoPoster[]>(() => initialSnapshot?.promoPosters || []);
   const [postersKnown, setPostersKnown] = useState<boolean>(() => snapshotPromoPostersKnown(initialSnapshot));
+  const [postersConfirmedEmpty, setPostersConfirmedEmpty] = useState<boolean>(
+    () => snapshotPromoPostersConfirmedEmpty(initialSnapshot)
+  );
   const onPostersLoadedRef = React.useRef(onPostersLoaded);
 
   useEffect(() => {
@@ -224,6 +228,11 @@ const PromoPostersSection: React.FC<PromoPostersSectionProps> = ({ hasStories = 
       setPosters((prev) => posterSignature(prev) === posterSignature(nextPosters) ? prev : nextPosters);
       if (hasKnownPosters) {
         setPostersKnown(true);
+      }
+      if (snapshotPromoPostersConfirmedEmpty(snapshot)) {
+        setPostersConfirmedEmpty(true);
+      } else if (nextPosters.length > 0) {
+        setPostersConfirmedEmpty(false);
       }
       return true;
     };
@@ -263,17 +272,27 @@ const PromoPostersSection: React.FC<PromoPostersSectionProps> = ({ hasStories = 
     [posters]
   );
 
+  // Posterin gercek yuksekligine en yakin tahmin: snapshot biliniyorsa
+  // hesaplanan deger, bilinmiyorsa olasi en yuksek non-compact default (168).
+  // Once render edilen deger ile sonradan render edilen deger arasinda fark
+  // olursa CLS olusur — bu yuzden initial mount sirasinda hesaplanan degeri
+  // ref'te tutup, banner gelene kadar onu sabit veriyoruz.
+  const initialReservedRef = React.useRef<number | null>(null);
   const reservedPosterHeight = useMemo(() => {
     const computed = computePromoPostersReservedHeight(activePosters);
-    if (computed > 0) return computed;
-    // Snapshot net "poster yok" demediyse, konservatif default ile yer ayir
-    // (veri gec gelse bile sayfa zıplamasin).
+    if (computed > 0) {
+      initialReservedRef.current = computed;
+      return computed;
+    }
+    if (initialReservedRef.current !== null) return initialReservedRef.current;
     if (!postersKnown) return 168;
     return 0;
   }, [activePosters, postersKnown]);
 
-  // Snapshot poster durumunu net biliyorsa ve aktif poster yoksa: hic render etme.
-  if (postersKnown && activePosters.length === 0) return null;
+  // Sadece Firestore DOGRULANMIS "poster yok" durumunda hic render etme. Inline/public
+  // snapshot bos JSON ile deploy edilmis olabilir; Firestore'da poster varsa null
+  // donmek alttaki bolumlerin yukari kaymasina (CLS) yol acar.
+  if (postersConfirmedEmpty && activePosters.length === 0) return null;
 
   const sectionStyle: React.CSSProperties = {
     paddingTop: hasStories ? 16 : 'calc(var(--app-header-height, 112px) + 12px)',
