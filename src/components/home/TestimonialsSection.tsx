@@ -75,10 +75,10 @@ const TestimonialsSection: React.FC = () => {
           <div className="mt-5 md:mt-7 text-center">
             <Link
               to="/musteri-yorumlari"
-              className="inline-flex items-center justify-center gap-2 rounded-full border border-[#0a261d] bg-[#0a261d] px-6 py-2 text-xs font-medium uppercase tracking-wider text-white shadow-sm transition-all duration-300 hover:border-[#D4AF37] hover:bg-[#D4AF37] hover:text-[#0a261d] md:px-8 md:py-3 md:text-sm"
+              className="group inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border border-[#0a261d] bg-[#0a261d] px-6 py-2 text-xs font-medium uppercase tracking-wider text-white shadow-sm transition-all duration-300 hover:scale-105 hover:border-[#D4AF37] hover:bg-[#D4AF37] hover:text-[#0a261d] md:px-8 md:py-3 md:text-sm"
             >
               Daha Fazla Göster
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              <ArrowRight className="h-3.5 w-3.5 transition-opacity group-hover:opacity-80" aria-hidden="true" />
             </Link>
           </div>
         )}

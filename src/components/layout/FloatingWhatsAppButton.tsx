@@ -96,7 +96,7 @@ export function FloatingWhatsAppButton() {
 
                   setIsOpen(false);
                 }}
-                className="whatsapp-chat-option block rounded-xl border border-stone-200 bg-stone-50 px-3 py-3 text-sm font-semibold text-stone-800 transition-colors hover:border-emerald-200 hover:bg-emerald-50 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2"
+                className="whatsapp-chat-option block cursor-pointer rounded-xl border border-stone-200 bg-stone-50 px-3 py-3 text-sm font-semibold text-stone-800 transition-all hover:border-emerald-200 hover:bg-emerald-50 hover:opacity-80 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2"
               >
                 {option.label}
               </a>
@@ -113,7 +113,7 @@ export function FloatingWhatsAppButton() {
                 rows={3}
                 maxLength={500}
                 placeholder="Merhaba, bilgi almak istediğim bir konu var..."
-                className="whatsapp-chat-textarea w-full resize-none rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm text-stone-800 outline-none transition-colors placeholder:text-stone-400 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100"
+                className="whatsapp-chat-textarea w-full cursor-text resize-none rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm text-stone-800 caret-stone-900 outline-none transition-colors placeholder:text-stone-400 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 dark:caret-white"
               />
               <a
                 href={customWhatsAppHref ?? undefined}
@@ -129,9 +129,9 @@ export function FloatingWhatsAppButton() {
                   setIsOpen(false);
                   setCustomMessage('');
                 }}
-                className={`whatsapp-chat-submit mt-2 block rounded-xl px-3 py-2.5 text-center text-sm font-bold transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 ${
+                className={`whatsapp-chat-submit mt-2 block rounded-xl px-3 py-2.5 text-center text-sm font-bold transition-all focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 ${
                   customWhatsAppHref
-                    ? 'bg-[#25D366] text-white hover:bg-[#20b958]'
+                    ? 'cursor-pointer bg-[#25D366] text-white hover:bg-[#20b958] hover:opacity-80'
                     : 'cursor-not-allowed bg-stone-200 text-stone-500'
                 }`}
               >
@@ -156,8 +156,8 @@ export function FloatingWhatsAppButton() {
 
             setIsOpen((current) => !current);
           }}
-          className={`relative group flex items-center text-white h-[60px] px-[16px] rounded-full shadow-xl hover:shadow-lg active:scale-95 transition-all duration-300 ${
-            defaultWhatsAppHref ? 'bg-[#25D366] hover:bg-[#20b958]' : 'bg-stone-400 cursor-not-allowed'
+          className={`relative group flex h-[60px] items-center rounded-full px-[16px] text-white shadow-xl transition-all duration-300 hover:shadow-lg active:scale-95 ${
+            defaultWhatsAppHref ? 'cursor-pointer bg-[#25D366] hover:scale-105 hover:bg-[#20b958]' : 'cursor-not-allowed bg-stone-400'
           }`}
         >
           <span className="max-w-0 overflow-hidden opacity-0 transition-all duration-500 ease-in-out whitespace-nowrap font-bold text-base group-hover:max-w-xs group-hover:opacity-100 group-hover:mr-3">

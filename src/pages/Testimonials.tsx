@@ -155,7 +155,7 @@ const Testimonials = () => {
                 href={getWhatsAppHref('Merhaba, projeleriniz ve özel ölçü siparişleri hakkında bilgi almak istiyorum.') || '#'}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-auto inline-flex items-center gap-2 rounded-full bg-[#D4AF37] px-8 py-3.5 text-sm font-medium text-stone-950 transition-all hover:bg-white focus:outline-none focus:ring-2 focus:ring-[#D4AF37] focus:ring-offset-2 focus:ring-offset-[#0a261d]"
+                className="mt-auto inline-flex items-center gap-2 rounded-full bg-[#D4AF37] px-8 py-3.5 text-sm font-medium text-stone-950 !text-black transition-all hover:bg-white focus:outline-none focus:ring-2 focus:ring-[#D4AF37] focus:ring-offset-2 focus:ring-offset-[#0a261d]"
               >
                 <MessageCircle className="h-5 w-5" aria-hidden="true" />
                 WhatsApp'tan Bilgi Al
@@ -164,22 +164,22 @@ const Testimonials = () => {
           </div>
 
           {/* Değerlendirme Yazma Alanı */}
-          <div className="relative overflow-hidden rounded-3xl bg-white border border-stone-200 p-8 shadow-sm transition-all duration-300 hover:border-[#D4AF37]/50 hover:shadow-xl hover:shadow-stone-900/5 md:p-12 lg:p-16 group">
-            <div className="pointer-events-none absolute -right-20 -top-20 opacity-[0.03] transition-transform duration-500 group-hover:scale-110 group-hover:rotate-12">
-              <Star className="h-96 w-96 text-[#0a261d]" />
+          <div className="group relative overflow-hidden rounded-3xl border border-white/10 bg-[#141414] p-8 text-white shadow-sm md:p-12 lg:p-16">
+            <div className="pointer-events-none absolute -right-20 -top-20 opacity-[0.04] transition-transform duration-500 group-hover:scale-110 group-hover:rotate-12">
+              <Star className="h-96 w-96 text-[#D4AF37]" />
             </div>
             <div className="relative z-10 flex h-full flex-col items-start">
-              <h2 className="font-serif mb-4 text-2xl font-medium text-stone-950 md:text-3xl">
+              <h2 className="mb-4 font-serif text-2xl font-medium text-white md:text-3xl">
                 Siz de Değerlendirme Yazın
               </h2>
-              <p className="mb-8 text-sm leading-relaxed text-stone-600 md:text-base">
+              <p className="mb-8 text-sm leading-relaxed text-stone-300 md:text-base">
                 Hizmetlerimizden veya ürünlerimizden memnun kaldınız mı? Görüş ve deneyimlerinizi bizimle paylaşarak diğer müşterilerimize de ilham olabilirsiniz.
               </p>
               <a
                 href={getWhatsAppHref('Merhaba, aldığım hizmet/ürün hakkında değerlendirmemi iletmek istiyorum: ') || '#'}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-auto inline-flex items-center gap-2 rounded-full bg-stone-950 px-8 py-3.5 text-sm font-medium text-white transition-all hover:bg-[#D4AF37] hover:text-stone-950 focus:outline-none focus:ring-2 focus:ring-stone-950 focus:ring-offset-2"
+                className="mt-auto inline-flex items-center gap-2 rounded-full bg-[#D4AF37] px-8 py-3.5 text-sm font-medium text-stone-950 !text-black transition-all hover:bg-white focus:outline-none focus:ring-2 focus:ring-[#D4AF37] focus:ring-offset-2 focus:ring-offset-[#141414]"
               >
                 <Star className="h-5 w-5" aria-hidden="true" />
                 Değerlendirmeni Gönder

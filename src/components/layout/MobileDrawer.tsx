@@ -42,7 +42,7 @@ export function MobileDrawer({
           <button
             type="button"
             onClick={onClose}
-            className="mobile-drawer-close ml-3 inline-flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/10 text-stone-200 shadow-sm transition-colors duration-200 hover:border-[#D4AF37]/40 hover:text-[#c09d2f] hover:bg-white/15 active:scale-95"
+            className="mobile-drawer-close ml-3 inline-flex h-10 w-10 flex-shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/10 bg-white/10 text-stone-200 shadow-sm transition-all duration-200 hover:border-[#D4AF37]/40 hover:text-[#c09d2f] hover:bg-white/15 active:scale-95"
             aria-label="Menuyu kapat"
           >
             <X className="h-5 w-5" />
@@ -53,12 +53,12 @@ export function MobileDrawer({
             <button
               type="button"
               onClick={onToggleDarkTheme}
-              className="mobile-drawer-theme-toggle mb-4 flex w-full items-center justify-between gap-3 rounded-2xl border border-stone-200 bg-stone-50 px-4 py-3 text-left shadow-sm transition-all duration-200 hover:border-[#D4AF37]/45 hover:bg-white active:scale-[0.99]"
+              className="mobile-drawer-theme-toggle mb-4 flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border border-stone-200 bg-stone-50 px-4 py-3 text-left shadow-sm transition-all duration-200 hover:border-[#D4AF37]/45 hover:bg-white hover:opacity-80 active:scale-[0.99]"
               aria-label={isDarkTheme ? 'Açık temaya geç' : 'Koyu temaya geç'}
               aria-pressed={isDarkTheme}
             >
               <span className="flex min-w-0 items-center gap-3">
-                <span className="mobile-drawer-theme-icon flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#0a261d] text-[#D4AF37]">
+                <span className="mobile-drawer-theme-icon flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#0a261d] text-[#D4AF37]">
                   {isDarkTheme ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
                 </span>
                 <span className="min-w-0">
@@ -70,7 +70,7 @@ export function MobileDrawer({
                   </span>
                 </span>
               </span>
-              <span className={`mobile-drawer-theme-switch relative h-6 w-11 shrink-0 rounded-full border transition-colors duration-200 ${
+              <span className={`mobile-drawer-theme-switch relative h-6 w-11 shrink-0 cursor-pointer rounded-full border transition-colors duration-200 ${
                 isDarkTheme ? 'border-[#D4AF37]/55 bg-[#D4AF37]/25' : 'border-stone-300 bg-white'
               }`}>
                 <span className={`absolute top-1/2 h-4 w-4 -translate-y-1/2 rounded-full bg-[#D4AF37] shadow-sm transition-transform duration-200 ${

@@ -82,11 +82,11 @@ export function ProjectNavLinks({
     : 'border-[#D4AF37]/20 bg-[#0a261d]';
   const navTextClass = isNavbarSurfaceDark ? 'text-stone-300' : 'text-stone-500';
   const categoryButtonClass = isNavbarSurfaceDark
-    ? 'text-stone-200 hover:text-[#D4AF37] focus-visible:text-[#D4AF37]'
-    : 'text-stone-600 hover:text-[#c09d2f] focus-visible:text-[#c09d2f]';
+    ? 'border-white/15 bg-white/[0.03] text-stone-100 hover:border-[#D4AF37]/35 hover:bg-white/[0.06] hover:text-[#D4AF37] focus-visible:border-[#D4AF37]/35 focus-visible:text-[#D4AF37]'
+    : 'border-stone-200/80 bg-white/80 text-stone-700 hover:border-[#D4AF37]/35 hover:bg-white hover:text-[#c09d2f] focus-visible:border-[#D4AF37]/35 focus-visible:text-[#c09d2f]';
   const categoryIconShellClass = isNavbarSurfaceDark
-    ? 'bg-white/10 text-stone-200 ring-white/10 group-hover/cat:bg-[#D4AF37]/15 group-hover/cat:text-[#D4AF37] group-focus-within/cat:bg-[#D4AF37]/15 group-focus-within/cat:text-[#D4AF37]'
-    : 'bg-white text-stone-500 ring-stone-100/80 group-hover/cat:bg-[#D4AF37]/10 group-hover/cat:text-[#D4AF37] group-focus-within/cat:bg-[#D4AF37]/10 group-focus-within/cat:text-[#D4AF37]';
+    ? 'text-stone-200 group-hover/cat:text-[#D4AF37] group-focus-within/cat:text-[#D4AF37]'
+    : 'text-stone-600 group-hover/cat:text-[#D4AF37] group-focus-within/cat:text-[#D4AF37]';
   const categoryChevronClass = isNavbarSurfaceDark
     ? 'text-stone-300 group-hover/cat:text-[#D4AF37] group-focus-within/cat:text-[#D4AF37]'
     : 'text-stone-500 group-hover/cat:text-[#c09d2f] group-focus-within/cat:text-[#c09d2f]';
@@ -112,16 +112,16 @@ export function ProjectNavLinks({
   return (
     <div className={`hidden h-[52px] overflow-visible border-t border-b-[0.5px] transition-colors duration-300 md:flex ${navBarClass}`}>
       <div className={`relative mx-auto grid h-full w-full max-w-7xl grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-4 text-[11.5px] font-semibold uppercase tracking-[0.2em] transition-colors duration-300 sm:px-6 lg:gap-4 lg:px-8 xl:gap-8 ${navTextClass}`}>
-        <div className="group/cat relative z-10 flex h-full w-[132px] shrink-0 items-center justify-start md:ml-0 lg:w-[168px] xl:w-[184px] xl:-ml-8">
+        <div className="group/cat relative z-10 flex h-full w-[146px] shrink-0 items-center justify-start md:ml-0 lg:w-[168px] xl:w-[184px] xl:-ml-8">
           {shouldShowCategoryNav ? (
             <>
               <button
                 type="button"
-                className={`relative flex h-full items-center gap-2 text-[10px] font-bold uppercase tracking-[0.12em] transition-colors duration-300 focus-visible:outline-none lg:text-[11.5px] lg:tracking-[0.15em] ${categoryButtonClass}`}
+                className={`relative flex h-10 items-center gap-2.5 rounded-md border px-4 text-[10.5px] font-bold uppercase tracking-[0.12em] shadow-sm transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]/35 lg:text-[11.5px] lg:tracking-[0.15em] ${categoryButtonClass}`}
                 aria-haspopup="true"
               >
-                <span className={`flex h-7 w-7 items-center justify-center rounded-full shadow-sm ring-1 transition-all duration-300 ${categoryIconShellClass}`}>
-                  <Menu className="h-4 w-4" strokeWidth={2.15} />
+                <span className={`flex h-5 w-5 items-center justify-center transition-colors duration-300 ${categoryIconShellClass}`}>
+                  <Menu className="h-5 w-5" strokeWidth={2.2} />
                 </span>
                 <span className="whitespace-nowrap transition-colors duration-300 group-hover/cat:text-[#c09d2f] group-focus-within/cat:text-[#c09d2f]">ÜRÜNLER</span>
                 <ChevronDown className={`h-3 w-3 transition-all duration-300 group-hover/cat:-rotate-180 group-focus-within/cat:-rotate-180 ${categoryChevronClass}`} />
@@ -163,7 +163,7 @@ export function ProjectNavLinks({
           )}
         </div>
 
-        <div className="flex h-full min-w-0 items-center justify-center gap-4 lg:gap-7 xl:-translate-x-10 xl:gap-12 2xl:-translate-x-16 2xl:gap-14">
+        <div className="flex h-full min-w-0 items-center justify-center gap-5 min-[900px]:gap-6 lg:gap-7 xl:-translate-x-10 xl:gap-12 2xl:-translate-x-16 2xl:gap-14">
           {MAIN_NAV_ITEMS.map((item) => {
             const isActive = getMainNavIsActive(location.pathname, item);
 
@@ -181,7 +181,7 @@ export function ProjectNavLinks({
             href={CONTACT_INSTAGRAM_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className={`inline-flex h-9 w-9 items-center justify-center rounded-full transition-colors ${actionButtonClass}`}
+            className={`inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full transition-colors ${actionButtonClass}`}
             aria-label="Instagram hesabını aç"
           >
             <InstagramIcon className="h-5 w-5" />
@@ -191,7 +191,7 @@ export function ProjectNavLinks({
             <button
               type="button"
               onClick={onToggleDarkTheme}
-              className={`inline-flex h-9 w-9 items-center justify-center rounded-full transition-colors ${actionButtonClass}`}
+              className={`inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full transition-colors ${actionButtonClass}`}
               aria-label={isDarkTheme ? 'Açık temaya geç' : 'Koyu temaya geç'}
               aria-pressed={isDarkTheme}
             >

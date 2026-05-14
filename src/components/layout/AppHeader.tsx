@@ -159,13 +159,13 @@ export const AppHeader = React.memo(function AppHeader({
     ? (isScrolled ? 'bg-stone-950/80 backdrop-blur-md shadow-lg shadow-black/10' : 'bg-stone-950')
     : (isScrolled ? 'bg-[#0a261d]/95  shadow-lg shadow-black/10' : 'bg-[#0a261d]');
   const searchShellClass = isDarkNavbarSurface
-    ? 'border-[#D4AF37]/20 bg-white/[0.08] text-white shadow-inner shadow-black/20 focus-within:border-[#D4AF37]/60 focus-within:bg-white/[0.12] focus-within:ring-[#D4AF37]/20'
-    : 'border-transparent bg-stone-100 text-stone-900 focus-within:border-[#D4AF37]/50 focus-within:bg-white focus-within:ring-[#D4AF37]/10';
+    ? 'border-[#D4AF37]/20 bg-white/[0.08] text-white shadow-inner shadow-black/20 focus-within:border-[#D4AF37] focus-within:bg-white/[0.12] focus-within:ring-0'
+    : 'border-transparent bg-stone-100 text-stone-900 focus-within:border-[#D4AF37] focus-within:bg-white focus-within:ring-0';
   const iconButtonClass = isDarkNavbarSurface
     ? 'text-stone-200 hover:bg-white/10 hover:text-[#D4AF37]'
     : 'text-stone-700 hover:bg-stone-100 hover:text-[#D4AF37]';
   const counterBorderClass = isDarkNavbarSurface ? 'border-[#0a261d]' : 'border-white';
-  const headerActionLinkClass = `group/action relative inline-flex h-9 w-9 items-center justify-center rounded-full transition-all min-[380px]:h-10 min-[380px]:w-10 min-[767px]:h-11 min-[767px]:w-11 ${iconButtonClass}`;
+  const headerActionLinkClass = `group/action relative inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full transition-all min-[380px]:h-10 min-[380px]:w-10 min-[767px]:h-11 min-[767px]:w-11 ${iconButtonClass}`;
   const typewriterPlaceholderClass = isDarkNavbarSurface ? 'text-stone-300/75' : 'text-stone-400';
 
   const openSearchIfNeeded = () => {
@@ -410,7 +410,7 @@ export const AppHeader = React.memo(function AppHeader({
               </div>
 
               <div className="app-header-search-col relative hidden min-w-0 flex-1 min-[767px]:flex min-[767px]:justify-center">
-                <div className={`app-header-search-shell relative flex h-12 w-full max-w-[540px] items-center gap-3 overflow-hidden rounded-full border px-5 ring-4 ring-transparent transition-all duration-300 min-[1025px]:max-w-none ${searchShellClass}`}>
+                <div className={`app-header-search-shell relative flex h-12 w-full max-w-[540px] items-center gap-3 overflow-hidden rounded-full border px-5 transition-colors duration-300 min-[1025px]:max-w-none ${searchShellClass}`}>
                   <span
                     className={`pointer-events-none absolute inset-y-0 left-5 right-14 z-0 flex items-center truncate text-sm font-normal transition-opacity duration-150 ${typewriterPlaceholderClass} ${searchQuery ? 'opacity-0' : 'opacity-100'}`}
                     aria-hidden="true"
@@ -502,7 +502,7 @@ export const AppHeader = React.memo(function AppHeader({
 
             <div className="app-header-mobile-search pb-4 min-[767px]:hidden">
               <div className="flex items-center gap-2">
-                <div className={`relative flex h-10 min-w-0 flex-1 items-center gap-3 overflow-visible rounded-full border px-4 ring-2 ring-transparent transition-all duration-300 ${searchShellClass}`}>
+                <div className={`relative flex h-10 min-w-0 flex-1 items-center gap-3 overflow-visible rounded-full border px-4 transition-colors duration-300 ${searchShellClass}`}>
                   <span
                     className={`pointer-events-none absolute inset-y-0 left-4 right-11 z-0 flex items-center truncate text-sm font-normal transition-opacity duration-150 ${typewriterPlaceholderClass} ${searchQuery ? 'opacity-0' : 'opacity-100'}`}
                     aria-hidden="true"

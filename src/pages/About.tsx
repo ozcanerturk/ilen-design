@@ -101,7 +101,9 @@ export default function About() {
           <div
             className="lg:col-span-5 relative"
           >
-            <div className="aspect-[4/5] md:aspect-[3/4] rounded-t-full rounded-b-3xl overflow-hidden shadow-2xl border-4 border-white/80 relative z-10 bg-stone-100">
+            <div className="about-image-frame relative z-10 aspect-[4/5] rounded-[46%_46%_2rem_2rem] bg-gradient-to-br from-[#D4AF37] via-white to-[#0a261d] p-[3px] shadow-[22px_28px_70px_rgba(10,38,29,0.22),-16px_-16px_38px_rgba(212,175,55,0.16)] md:aspect-[3/4]">
+              <div className="about-image-frame-offset absolute -bottom-4 -right-4 h-full w-full rounded-[46%_46%_2rem_2rem] border border-[#D4AF37]/40 bg-[#0a261d]/5" aria-hidden="true" />
+              <div className="about-image-inner relative h-full w-full overflow-hidden rounded-[44%_44%_1.8rem_1.8rem] bg-stone-100 ring-8 ring-white/85">
               {aboutImages.length > 0 ? (
                 aboutImages.map((img, index) => (
                   <img
@@ -126,6 +128,7 @@ export default function About() {
                 <span className="block font-serif text-4xl leading-none text-[#D4AF37]">5+</span>
                 <span className="mt-2 block text-[10px] font-bold uppercase leading-4 tracking-[0.22em] text-stone-100">Yıllık<br/>Zanaat</span>
                 <span className="mt-3 block h-px w-10 bg-[#D4AF37]/60" aria-hidden="true" />
+              </div>
               </div>
             </div>
             {/* Decorations */}
@@ -301,19 +304,19 @@ export default function About() {
             </div>
           </div>
           <div className="md:w-1/2 h-[400px] md:h-auto relative">
-            <img
-              {...(firstAboutImage
-                ? getAboutImageAttrs(firstAboutImage.imageUrl, firstAboutImage.imageVariants, "(max-width: 768px) 100vw, 50vw")
-                : { src: "https://images.unsplash.com/photo-1540638349517-3bfcecb482ab?auto=format&fit=crop&w=1000&q=80" })}
+                <img
+                  {...(firstAboutImage
+                    ? getAboutImageAttrs(firstAboutImage.imageUrl, firstAboutImage.imageVariants, "(max-width: 768px) 100vw, 50vw")
+                    : { src: "https://images.unsplash.com/photo-1540638349517-3bfcecb482ab?auto=format&fit=crop&w=1000&q=80" })}
               alt={firstAboutImage?.alt || "Ahşap İşçiliği"}
-              className="w-full h-full object-cover absolute inset-0 transition-transform duration-1000 group-hover:scale-105"
-            />
-            {/* Gradient mask for smooth transition */}
-            <div className="absolute inset-0 bg-gradient-to-r from-stone-950 via-stone-950/50 to-transparent md:block hidden"></div>
-            <div className="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/50 to-transparent md:hidden block"></div>
+                  className="w-full h-full object-cover absolute inset-0 transition-transform duration-1000 group-hover:scale-105"
+                />
+                {/* Gradient mask for smooth transition */}
+                <div className="absolute inset-0 bg-gradient-to-r from-stone-950 via-stone-950/50 to-transparent md:block hidden"></div>
+                <div className="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/50 to-transparent md:hidden block"></div>
+          </div>
           </div>
         </div>
-      </div>
     </div>
   );
 }

@@ -607,7 +607,7 @@ const ProductCard = memo(function ProductCard({
               aria-label={isFavorite ? `${product.name} favorilerden çıkar` : `${product.name} favorilere ekle`}
               aria-pressed={isFavorite}
               title={isFavorite ? 'Favorilerden Çıkar' : 'Favorilere Ekle'}
-              className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/85 bg-white/95 text-stone-950 shadow-lg shadow-stone-950/12 transition-all duration-200 hover:bg-white hover:text-[#D4AF37] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/90 md:h-9 md:w-9 md:translate-y-1 md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100 md:group-focus-within:translate-y-0 md:group-focus-within:opacity-100 ${isFavorite ? 'text-[#D4AF37]' : ''}`}
+              className={`inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/85 bg-white/95 text-stone-950 shadow-lg shadow-stone-950/12 transition-all duration-200 hover:scale-105 hover:bg-white hover:text-[#D4AF37] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/90 md:h-9 md:w-9 md:translate-y-1 md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100 md:group-focus-within:translate-y-0 md:group-focus-within:opacity-100 ${isFavorite ? 'text-[#D4AF37]' : ''}`}
             >
               <Heart className={`h-[15px] w-[15px] transition-colors duration-200 md:h-[17px] md:w-[17px] ${isFavorite ? 'fill-[#D4AF37] text-[#D4AF37]' : 'fill-transparent text-current'}`} aria-hidden="true" />
             </button>
@@ -661,7 +661,7 @@ const ProductCard = memo(function ProductCard({
             <button
               type="button"
               onClick={handleAddToCart}
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#0A261D] p-1 text-white shadow-sm shadow-stone-950/10 transition-colors duration-200 hover:!bg-[#D4AF37] hover:text-[#0A261D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]/55 sm:h-9 sm:w-9 sm:p-1 md:h-10 md:w-10 md:p-1"
+              className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-[#0A261D] p-1 text-white shadow-sm shadow-stone-950/10 transition-all duration-200 hover:scale-105 hover:!bg-[#D4AF37] hover:text-[#0A261D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]/55 sm:h-9 sm:w-9 sm:p-1 md:h-10 md:w-10 md:p-1"
               aria-label={`${product.name} sepete ekle`}
               title="Sepete Ekle"
             >

@@ -62,7 +62,7 @@ const FaqsSection: React.FC = () => {
                     <span className={`min-w-0 font-sans text-sm font-medium leading-6 transition-colors md:text-lg ${isOpen ? 'text-[#0a261d]' : 'text-stone-800'}`}>
                       {faq.question}
                     </span>
-                    <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-colors ${isOpen ? 'border-[#0a261d] bg-[#0a261d] text-white' : 'border-stone-200 bg-white text-stone-400'}`}>
+                    <span className={`flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-colors hover:border-[#D4AF37]/70 hover:text-[#D4AF37] ${isOpen ? 'border-[#0a261d] bg-[#0a261d] text-white' : 'border-stone-200 bg-white text-stone-400'}`}>
                       {isOpen ? <Minus className="h-4 w-4" aria-hidden="true" /> : <Plus className="h-4 w-4" aria-hidden="true" />}
                     </span>
                   </button>

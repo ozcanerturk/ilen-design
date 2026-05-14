@@ -28,9 +28,9 @@ const baseSubtitle = 'whitespace-pre-line break-words font-light text-lg md:text
 const baseBadge =
   'inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em]';
 const baseButton =
-  'inline-flex items-center justify-center gap-2 rounded-full font-bold tracking-wide transition-all duration-300 hover:scale-[1.03] hover:shadow-xl';
+  'hero-banner-button inline-flex items-center justify-center gap-2 rounded-full font-bold tracking-wide transition-all duration-300 hover:scale-[1.03] hover:shadow-xl';
 const baseSecondary =
-  'inline-flex items-center justify-center gap-2 rounded-full font-bold tracking-wide border-2 transition-colors duration-300';
+  'hero-banner-button inline-flex items-center justify-center gap-2 rounded-full font-bold tracking-wide border-2 transition-colors duration-300';
 
 const VIDEO_SPLIT: HeroBannerThemeTokens = {
   rootBgClass: 'bg-[#0a261d]',
@@ -55,7 +55,7 @@ const BRAND_STORY: HeroBannerThemeTokens = {
   // moves up 2px, shadow deepens. transition-transform separately so the lift feels
   // springy while the shadow eases longer.
   buttonClass: [
-    'inline-flex items-center justify-center gap-2 rounded-full font-bold tracking-wide',
+    'hero-banner-button inline-flex items-center justify-center gap-2 rounded-full font-bold tracking-wide',
     'bg-[#0a261d] text-white px-6 py-3 text-[13px] sm:px-8 sm:py-4 sm:text-sm',
     'shadow-[0_6px_18px_rgba(10,38,29,0.28)]',
     'transition-[transform,box-shadow,background-color] duration-300 ease-out',

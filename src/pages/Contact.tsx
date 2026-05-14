@@ -304,7 +304,7 @@ export default function Contact() {
                         id="from_name"
                         name="from_name"
                         required
-                        className="contact-form-input w-full px-5 py-3 bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37] transition-colors duration-300 font-sans text-stone-800"
+                        className="contact-form-input w-full cursor-text px-5 py-3 bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37] transition-colors duration-300 font-sans text-stone-800"
                         placeholder=""
                       />
                     </div>
@@ -318,7 +318,7 @@ export default function Contact() {
                         required
                         pattern="[\+]?[0-9\s\-\(\)]+"
                         title="Geçerli bir telefon numarası giriniz."
-                        className="contact-form-input w-full px-5 py-3 bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37] transition-colors duration-300 font-sans text-stone-800"
+                        className="contact-form-input w-full cursor-text px-5 py-3 bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37] transition-colors duration-300 font-sans text-stone-800"
                         placeholder=""
                       />
                     </div>
@@ -333,7 +333,7 @@ export default function Contact() {
                       required
                       pattern="[a-z0-9._%+\-]+@[a-z0-9.\-]+\.[a-z]{2,}$"
                       title="Geçerli bir e-posta adresi giriniz."
-                      className="contact-form-input w-full px-5 py-3 bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37] transition-colors duration-300 font-sans text-stone-800"
+                      className="contact-form-input w-full cursor-text px-5 py-3 bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37] transition-colors duration-300 font-sans text-stone-800"
                       placeholder=""
                     />
                   </div>
@@ -345,7 +345,7 @@ export default function Contact() {
                       name="message"
                       required
                       rows={3}
-                      className="contact-form-input w-full px-5 py-3 bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37] transition-colors duration-300 font-sans text-stone-800 resize-none"
+                      className="contact-form-input w-full cursor-text px-5 py-3 bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37] transition-colors duration-300 font-sans text-stone-800 resize-none"
                       placeholder=""
                     ></textarea>
                   </div>
@@ -377,7 +377,7 @@ export default function Contact() {
                     <button
                       type="submit"
                       disabled={status === 'sending'}
-                      className="w-full py-4 bg-[#0a261d] hover:bg-stone-800 disabled:opacity-70 disabled:cursor-not-allowed text-white rounded-xl font-bold tracking-widest uppercase text-xs transition-all duration-300 shadow-lg flex items-center justify-center gap-2"
+                      className="w-full cursor-pointer py-4 bg-[#0a261d] hover:bg-[#123b2f] disabled:opacity-70 disabled:cursor-not-allowed text-white rounded-xl font-bold tracking-widest uppercase text-xs transition-all duration-300 shadow-lg flex items-center justify-center gap-2"
                     >
                       {status === 'sending' ? (
                         <>

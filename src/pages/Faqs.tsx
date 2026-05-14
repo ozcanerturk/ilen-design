@@ -128,7 +128,7 @@ const Faqs = () => {
                         {faq.question}
                       </span>
                     </div>
-                    <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-colors ${isOpen ? 'border-[#0a261d] bg-[#0a261d] text-white' : 'border-stone-200 bg-white text-stone-400'}`}>
+                    <span className={`flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-colors hover:border-[#D4AF37]/70 hover:text-[#D4AF37] ${isOpen ? 'border-[#0a261d] bg-[#0a261d] text-white' : 'border-stone-200 bg-white text-stone-400'}`}>
                       {isOpen ? <Minus className="h-4 w-4" aria-hidden="true" /> : <Plus className="h-4 w-4" aria-hidden="true" />}
                     </span>
                   </button>
@@ -149,17 +149,17 @@ const Faqs = () => {
           </div>
         )}
 
-        <section className="mt-12 rounded-2xl border border-stone-200 bg-white px-5 py-7 text-center shadow-sm md:mt-16 md:px-8 md:py-9">
+        <section className="faq-contact-cta mt-12 rounded-2xl border border-white/10 bg-[#0a261d] px-5 py-7 text-center text-white shadow-sm md:mt-16 md:px-8 md:py-9">
           <div className="mx-auto max-w-xl">
             <div>
-              <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#D4AF37]/10 text-[#D4AF37] [&>svg]:h-5 [&>svg]:w-5">
+              <div className="faq-contact-cta-icon mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#D4AF37]/10 text-[#D4AF37] [&>svg]:h-5 [&>svg]:w-5">
                 <MessageCircle className="h-4 w-4" aria-hidden="true" />
               </div>
 
-              <h2 className="text-2xl font-semibold leading-tight text-stone-950 md:text-3xl">
+              <h2 className="faq-contact-cta-title text-2xl font-semibold leading-tight text-[#D4AF37] md:text-3xl">
                 Farklı Bir Sorunuz Mu Var?
               </h2>
-              <p className="mx-auto mt-3 text-sm leading-7 text-stone-600 md:text-base">
+              <p className="faq-contact-cta-copy mx-auto mt-3 text-sm leading-7 text-stone-300 md:text-base">
                 Yanıtını bulamadığınız konular için bize ulaşın, en kısa sürede yardımcı olalım.
               </p>
             </div>
@@ -167,14 +167,14 @@ const Faqs = () => {
             <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
               <a
                 href="/iletisim"
-                className="group inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#0a261d] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#12382d]"
+                className="faq-contact-cta-primary group inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#D4AF37] px-5 py-3 text-sm font-semibold text-[#0a261d] transition-colors hover:bg-white"
               >
                 İletişime Geçin
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
               </a>
               <a
                 href={CONTACT_PHONE_HREF}
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-stone-200 bg-white px-5 py-3 text-sm font-semibold text-stone-800 transition-colors hover:border-[#D4AF37]/60 hover:text-[#0a261d]"
+                className="faq-contact-cta-secondary inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/15 bg-white/5 px-5 py-3 text-sm font-semibold text-white transition-colors hover:border-[#D4AF37]/60 hover:bg-[#D4AF37]/10 hover:text-[#D4AF37]"
               >
                 <PhoneCall className="h-4 w-4" aria-hidden="true" />
                 Bizi Arayın
