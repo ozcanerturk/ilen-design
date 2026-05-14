@@ -368,14 +368,13 @@ const Portfolio = React.memo(function Portfolio() {
         </div>
         <div className="relative z-10 mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
           <Images className="mx-auto mb-3 h-6 w-6 text-[#D4AF37] md:mb-4 md:h-8 md:w-8" aria-hidden="true" />
-          <span className="mb-3 block text-[10px] font-bold uppercase tracking-[0.24em] text-[#D4AF37] md:mb-4 md:text-xs">
+          <span className="mb-3 block text-[10px] font-bold uppercase tracking-[0.24em] text-white md:mb-4 md:text-xs">
             PORTFOLYO
           </span>
-          <h1 className="font-serif text-3xl font-normal text-white md:text-4xl lg:text-5xl">
-            Mekanlarınıza Değer Katan<br />
-            <span className="text-[#D4AF37] font-serif">Seçilmiş Projeler</span>
+          <h1 className="font-serif text-3xl font-normal text-[#D4AF37] md:text-4xl lg:text-5xl">
+            Öne Çıkan Projeler
           </h1>
-          <div className="mx-auto mt-6 mb-0 h-[1px] w-12 bg-[#D4AF37] md:mt-8 md:mb-0 md:w-16" />
+          <div className="mx-auto mt-6 mb-0 h-[1px] w-12 bg-[#D4AF37] md:mt-7 md:mb-0 md:w-16" />
         </div>
       </section>
 
