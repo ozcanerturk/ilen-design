@@ -922,6 +922,7 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   line-height: 1;
+  border-radius: 999px;
 }
 
 @media (min-width: 768px) {

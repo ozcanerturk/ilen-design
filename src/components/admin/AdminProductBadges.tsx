@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { collection, doc, getDoc, getDocs, serverTimestamp, setDoc, writeBatch } from 'firebase/firestore/lite';
-import { Award, ChevronDown, ChevronUp, Clock, PencilLine, Plus, Save, Sparkles, Trash2, TrendingDown } from 'lucide-react';
+import { ChevronDown, ChevronUp, Clock, Flame, PencilLine, Plus, Save, Sparkles, Trash2, TrendingDown } from 'lucide-react';
 import type {
   Product,
   ProductCustomBadge,
@@ -15,6 +15,9 @@ import { requestSeoDeploy } from '../../services/seoDeploy';
 import {
   getCustomProductBadgeStyle,
   getCustomProductBadgeText,
+  getProductSystemBadgeClassName,
+  getProductSystemBadgeIconClassName,
+  getProductSystemBadgeIconStyle,
   getProductSystemBadgeStyle,
   getProductSystemBadgeText,
   ensureLockedProductSystemBadgesVisible,
@@ -36,12 +39,12 @@ const PRODUCT_BADGE_WRITE_BATCH_LIMIT = 490;
 const SYSTEM_BADGES: {
   key: ProductSystemBadgeKey;
   label: string;
-  icon: React.ComponentType<{ className?: string }>;
+  icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>;
   fallbackShortLabel?: string;
 }[] = [
   { key: 'priceDropped', label: 'Fiyat Düştü', icon: TrendingDown, fallbackShortLabel: 'Düştü' },
   { key: 'newArrival', label: 'Yeni', icon: Sparkles },
-  { key: 'bestSeller', label: 'Popüler', icon: Award },
+  { key: 'bestSeller', label: 'Popüler', icon: Flame },
   { key: 'lowStock', label: 'Az Kaldı', icon: Clock, fallbackShortLabel: 'Az' },
 ];
 
@@ -119,7 +122,7 @@ const createCustomBadge = (overrides: Partial<ProductCustomBadge> = {}): Product
   fontSize: '10',
   fontWeight: '700',
   borderRadius: '999',
-  paddingX: '10',
+  paddingX: '9',
   paddingY: '4',
   uppercase: true,
   showDot: false,
@@ -468,7 +471,7 @@ export default function AdminProductBadges({
         {([
           { key: 'fontSize', label: 'Boyut', min: 8, max: 18, fallback: '10' },
           { key: 'borderRadius', label: 'Radius', min: 0, max: 999, fallback: '999' },
-          { key: 'paddingX', label: 'Yatay', min: 4, max: 24, fallback: '10' },
+          { key: 'paddingX', label: 'Yatay', min: 4, max: 24, fallback: '9' },
           { key: 'paddingY', label: 'Dikey', min: 2, max: 14, fallback: '4' },
         ] as Array<{ key: BadgeDesignStringKey; label: string; min: number; max: number; fallback: string }>).map(item => (
           <div key={item.key}>
@@ -541,7 +544,7 @@ export default function AdminProductBadges({
       >
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0a261d]/10">
-            <Award className="h-5 w-5 text-[#0a261d]" />
+            <Sparkles className="h-5 w-5 text-[#0a261d]" />
           </div>
           <div className="text-left">
             <h2 className="text-xl font-bold text-stone-900">Rozet Yönetimi</h2>
@@ -602,12 +605,12 @@ export default function AdminProductBadges({
                 <div>
                   <div className="mb-3 flex items-center justify-between gap-3 rounded-xl border border-stone-200 bg-white px-3 py-2">
                     <span
-                      className="product-badge inline-flex max-w-full shrink-0 items-center gap-1 whitespace-nowrap border leading-none"
+                      className={`product-badge inline-flex max-w-full shrink-0 items-center whitespace-nowrap border leading-none ${getProductSystemBadgeClassName(selectedSystemBadge.key)}`}
                       style={getProductSystemBadgeStyle(selectedSystemBadge.key, selectedSystemSetting, { compact: true })}
                     >
                       {selectedSystemSetting.showDot && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-70" aria-hidden="true" />}
-                      {selectedSystemSetting.showIcon !== false && SelectedSystemIcon && <SelectedSystemIcon className="h-3 w-3 shrink-0" />}
-                      <span className="truncate">
+                      {selectedSystemSetting.showIcon !== false && SelectedSystemIcon && <SelectedSystemIcon className={getProductSystemBadgeIconClassName(selectedSystemBadge.key, 'h-3 w-3')} style={getProductSystemBadgeIconStyle(selectedSystemBadge.key)} />}
+                      <span className="truncate font-semibold tracking-[0.04em]">
                         {getProductSystemBadgeText(selectedSystemSetting, selectedSystemBadge.label, selectedSystemBadge.fallbackShortLabel, true)}
                       </span>
                     </span>
@@ -736,12 +739,12 @@ export default function AdminProductBadges({
                       >
                         <div className="flex min-h-0 w-auto items-center justify-center px-0">
                           <span
-                            className="product-badge inline-flex max-w-[150px] items-center gap-1 whitespace-nowrap border leading-none"
+                            className={`product-badge inline-flex max-w-[150px] items-center whitespace-nowrap border leading-none ${getProductSystemBadgeClassName(item.key)}`}
                             style={getProductSystemBadgeStyle(item.key, setting, { compact: true })}
                           >
                             {setting.showDot && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-70" aria-hidden="true" />}
-                            {setting.showIcon !== false && <Icon className="h-3 w-3 shrink-0" />}
-                            <span className="truncate">
+                            {setting.showIcon !== false && <Icon className={getProductSystemBadgeIconClassName(item.key, 'h-3 w-3')} style={getProductSystemBadgeIconStyle(item.key)} />}
+                            <span className="truncate font-semibold tracking-[0.04em]">
                               {getProductSystemBadgeText(setting, item.label, item.fallbackShortLabel, true)}
                             </span>
                           </span>

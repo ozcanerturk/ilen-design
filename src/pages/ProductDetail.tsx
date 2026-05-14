@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { Check, ShieldCheck, Truck, Package, Phone, ChevronRight, ChevronDown, ChevronUp, Heart, Minus, Plus, TrendingDown, Percent, Sparkles, Award, Clock } from 'lucide-react';
+import { Check, ShieldCheck, Truck, Package, Phone, ChevronRight, ChevronDown, ChevronUp, Heart, Minus, Plus, TrendingDown, Percent, Sparkles, Flame, Clock } from 'lucide-react';
 import Seo from '../components/Seo';
 import LiteYouTube from '../components/LiteYouTube';
 import type { Product, ProductSystemBadgeKey, ProductSystemBadgeSettings } from '../types';
@@ -13,6 +13,9 @@ import { extractYoutubeId } from '../utils/youtube';
 import {
   getCustomProductBadgeStyle,
   getCustomProductBadgeText,
+  getProductSystemBadgeClassName,
+  getProductSystemBadgeIconClassName,
+  getProductSystemBadgeIconStyle,
   getProductSystemBadgeSettings,
   getProductSystemBadgeStyle,
   getProductSystemBadgeText,
@@ -36,7 +39,7 @@ type ProductDetailBadge = {
   key: ProductSystemBadgeKey;
   label: string;
   shortLabel?: string;
-  icon: React.ComponentType<{ className?: string }>;
+  icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>;
   settings: ProductSystemBadgeSettings;
 };
 
@@ -190,7 +193,7 @@ const ProductDetail = React.memo(function ProductDetail() {
     product.isBestSeller && {
       key: 'bestSeller',
       label: 'Popüler',
-      icon: Award,
+      icon: Flame,
       settings: getProductSystemBadgeSettings(product, 'bestSeller'),
     },
     product.isLowStock && {
@@ -257,7 +260,7 @@ const ProductDetail = React.memo(function ProductDetail() {
     return (
       <span
         key={badge.key}
-        className="product-badge inline-flex max-w-full shrink-0 items-center gap-1.5 whitespace-nowrap border leading-none"
+        className={`product-badge inline-flex max-w-full shrink-0 items-center whitespace-nowrap border leading-none ${getProductSystemBadgeClassName(badge.key)}`}
         style={getProductSystemBadgeStyle(badge.key, badge.settings, options)}
         title={getProductSystemBadgeText(badge.settings, badge.label, badge.shortLabel)}
       >
@@ -266,11 +269,12 @@ const ProductDetail = React.memo(function ProductDetail() {
         )}
         {(badge.key === 'bestSeller' || badge.settings.showIcon !== false) && (
           <BadgeIcon
-            className="h-3.5 w-3.5 shrink-0"
+            className={getProductSystemBadgeIconClassName(badge.key)}
+            style={getProductSystemBadgeIconStyle(badge.key)}
             aria-hidden="true"
           />
         )}
-        <span className="min-w-0 truncate">
+        <span className="min-w-0 truncate font-semibold tracking-[0.04em]">
           {badgeText}
         </span>
       </span>

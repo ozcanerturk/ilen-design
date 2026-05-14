@@ -19,13 +19,16 @@ const isHexColor = (value: string | undefined) =>
 const getHexColor = (value: string | undefined, fallback: string) =>
   isHexColor(value) ? value!.trim() : fallback;
 
+const PRODUCT_BADGE_PADDING_X = 9;
+const PRODUCT_BADGE_PADDING_Y = 5;
+
 export const normalizeProductBadgeFontWeight = (
   value: string | undefined,
   fallback = '600'
 ) => {
   const parsed = Number(value || fallback);
   if (!Number.isFinite(parsed)) return fallback;
-  return String(Math.min(600, Math.max(400, parsed)));
+  return String(Math.min(700, Math.max(400, parsed)));
 };
 
 export const getVisibleCustomProductBadges = (badges?: ProductCustomBadge[]) =>
@@ -52,16 +55,83 @@ export const LOCKED_PRODUCT_SYSTEM_BADGE_KEYS: ProductSystemBadgeKey[] = [
 export const isLockedProductSystemBadgeKey = (key: ProductSystemBadgeKey) =>
   LOCKED_PRODUCT_SYSTEM_BADGE_KEYS.includes(key);
 
-const DISCOUNT_BADGE_DESIGN: Pick<
-  ProductBadgeDesign,
-  'bgColor' | 'textColor' | 'borderColor' | 'darkBgColor' | 'darkTextColor' | 'darkBorderColor'
-> = {
+const DISCOUNT_BADGE_DESIGN: ProductBadgeDesign = {
   bgColor: '#FFFFFF',
-  textColor: '#EAB308',
-  borderColor: '#EAB308',
+  textColor: '#D97706',
+  borderColor: '#F2C94C',
   darkBgColor: '#FFFFFF',
-  darkTextColor: '#EAB308',
-  darkBorderColor: '#EAB308',
+  darkTextColor: '#D97706',
+  darkBorderColor: '#F2C94C',
+  fontSize: '13',
+  fontWeight: '700',
+  borderWidth: '2',
+  borderRadius: '999',
+  paddingX: String(PRODUCT_BADGE_PADDING_X),
+  paddingY: String(PRODUCT_BADGE_PADDING_Y),
+  uppercase: true,
+  showDot: false,
+  showIcon: false,
+};
+
+const NEW_ARRIVAL_BADGE_DESIGN: ProductBadgeDesign = {
+  bgColor: '#FFFFFF',
+  textColor: '#111111',
+  borderColor: '#FACC15',
+  darkBgColor: '#111111',
+  darkTextColor: '#FFFFFF',
+  darkBorderColor: '#FACC15',
+  fontSize: '10',
+  fontWeight: '700',
+  borderWidth: '1',
+  borderRadius: '999',
+  paddingX: String(PRODUCT_BADGE_PADDING_X),
+  paddingY: String(PRODUCT_BADGE_PADDING_Y),
+  uppercase: true,
+  showDot: false,
+  showIcon: true,
+};
+
+const BEST_SELLER_BADGE_DESIGN: ProductBadgeDesign = {
+  bgColor: '#FFFCF3',
+  textColor: '#111111',
+  borderColor: '#D4AF37',
+  darkBgColor: '#111111',
+  darkTextColor: '#FFFFFF',
+  darkBorderColor: '#655626',
+  fontSize: '10',
+  fontWeight: '700',
+  borderWidth: '1',
+  borderRadius: '999',
+  paddingX: String(PRODUCT_BADGE_PADDING_X),
+  paddingY: String(PRODUCT_BADGE_PADDING_Y),
+  uppercase: true,
+  showDot: false,
+  showIcon: true,
+};
+
+const PRICE_DROPPED_BADGE_DESIGN: ProductBadgeDesign = {
+  bgColor: '#FFFFFF',
+  textColor: '#159447',
+  borderColor: '#86D6A4',
+  darkBgColor: '#111111',
+  darkTextColor: '#FFFFFF',
+  darkBorderColor: '#1F6F3A',
+  fontSize: '10',
+  fontWeight: '600',
+  borderWidth: '1',
+  borderRadius: '999',
+  paddingX: String(PRODUCT_BADGE_PADDING_X),
+  paddingY: String(PRODUCT_BADGE_PADDING_Y),
+  uppercase: true,
+  showDot: false,
+  showIcon: true,
+};
+
+const FIXED_SYSTEM_BADGE_DESIGNS: Partial<Record<ProductSystemBadgeKey, ProductBadgeDesign>> = {
+  discount: DISCOUNT_BADGE_DESIGN,
+  priceDropped: PRICE_DROPPED_BADGE_DESIGN,
+  newArrival: NEW_ARRIVAL_BADGE_DESIGN,
+  bestSeller: BEST_SELLER_BADGE_DESIGN,
 };
 
 export const DEFAULT_PRODUCT_SYSTEM_BADGE_SETTINGS: Record<ProductSystemBadgeKey, ProductSystemBadgeSettings> = {
@@ -69,84 +139,37 @@ export const DEFAULT_PRODUCT_SYSTEM_BADGE_SETTINGS: Record<ProductSystemBadgeKey
     cardPlacement: 'image-top-left',
     detailPlacement: 'image-top-left',
     ...DISCOUNT_BADGE_DESIGN,
-    fontSize: '13',
-    fontWeight: '600',
-    borderWidth: '1',
-    borderRadius: '12',
-    paddingX: '8',
-    paddingY: '3',
-    uppercase: false,
-    showDot: false,
-    showIcon: false,
   },
   priceDropped: {
     cardPlacement: 'info-under-title',
     detailPlacement: 'title-under',
-    bgColor: '#ECFDF5',
-    textColor: '#047857',
-    borderColor: '#A7F3D0',
-    darkBgColor: '#064E3B',
-    darkTextColor: '#A7F3D0',
-    darkBorderColor: '#10B981',
-    fontSize: '10',
-    fontWeight: '500',
-    borderRadius: '999',
-    paddingX: '10',
-    paddingY: '4',
-    uppercase: true,
-    showDot: false,
-    showIcon: true,
+    ...PRICE_DROPPED_BADGE_DESIGN,
   },
   newArrival: {
     cardPlacement: 'info-under-title',
     detailPlacement: 'title-under',
-    bgColor: '#0A261D',
-    textColor: '#D4AF37',
-    borderColor: '#0A261D',
-    darkBgColor: '#0A261D',
-    darkTextColor: '#D4AF37',
-    darkBorderColor: '#0A261D',
-    fontSize: '10',
-    fontWeight: '600',
-    borderRadius: '999',
-    paddingX: '10',
-    paddingY: '4',
-    uppercase: true,
-    showDot: false,
-    showIcon: true,
+    ...NEW_ARRIVAL_BADGE_DESIGN,
   },
   bestSeller: {
     cardPlacement: 'info-under-title',
     detailPlacement: 'title-under',
-    bgColor: '#D4AF37',
-    textColor: '#0A261D',
-    borderColor: '#D4AF37',
-    darkBgColor: '#D4AF37',
-    darkTextColor: '#0A261D',
-    darkBorderColor: '#D4AF37',
-    fontSize: '10',
-    fontWeight: '700',
-    borderRadius: '999',
-    paddingX: '10',
-    paddingY: '4',
-    uppercase: true,
-    showDot: false,
-    showIcon: true,
+    ...BEST_SELLER_BADGE_DESIGN,
   },
   lowStock: {
     cardPlacement: 'info-under-title',
     detailPlacement: 'title-under',
-    bgColor: '#FEF2F2',
+    bgColor: '#FFFFFF',
     textColor: '#DC2626',
-    borderColor: '#FECACA',
-    darkBgColor: '#450A0A',
-    darkTextColor: '#FCA5A5',
-    darkBorderColor: '#991B1B',
+    borderColor: '#FCA5A5',
+    darkBgColor: '#FFFFFF',
+    darkTextColor: '#DC2626',
+    darkBorderColor: '#FCA5A5',
     fontSize: '10',
-    fontWeight: '500',
+    fontWeight: '600',
+    borderWidth: '1',
     borderRadius: '999',
-    paddingX: '10',
-    paddingY: '4',
+    paddingX: String(PRODUCT_BADGE_PADDING_X),
+    paddingY: String(PRODUCT_BADGE_PADDING_Y),
     uppercase: true,
     showDot: false,
     showIcon: true,
@@ -157,12 +180,11 @@ export const normalizeSystemBadgeSettings = (
   settings?: Product['systemBadgeSettings']
 ): NonNullable<Product['systemBadgeSettings']> =>
   PRODUCT_SYSTEM_BADGE_KEYS.reduce<NonNullable<Product['systemBadgeSettings']>>((acc, key) => {
-    const mergedSettings = key === 'discount'
-      ? { ...DEFAULT_PRODUCT_SYSTEM_BADGE_SETTINGS.discount, ...DISCOUNT_BADGE_DESIGN }
-      : {
-          ...DEFAULT_PRODUCT_SYSTEM_BADGE_SETTINGS[key],
-          ...(settings?.[key] || {}),
-        };
+    const mergedSettings = {
+      ...DEFAULT_PRODUCT_SYSTEM_BADGE_SETTINGS[key],
+      ...(settings?.[key] || {}),
+      ...(FIXED_SYSTEM_BADGE_DESIGNS[key] || {}),
+    };
     acc[key] = {
       ...mergedSettings,
       fontWeight: normalizeProductBadgeFontWeight(
@@ -198,20 +220,10 @@ export const getProductSystemBadgeSettings = (
   product: Pick<Product, 'systemBadgeSettings' | 'cardBadgeVisibility'>,
   key: ProductSystemBadgeKey
 ): ProductSystemBadgeSettings => {
-  if (key === 'discount') {
-    return {
-      ...DEFAULT_PRODUCT_SYSTEM_BADGE_SETTINGS.discount,
-      ...DISCOUNT_BADGE_DESIGN,
-      fontWeight: normalizeProductBadgeFontWeight(
-        DEFAULT_PRODUCT_SYSTEM_BADGE_SETTINGS.discount.fontWeight,
-        DEFAULT_PRODUCT_SYSTEM_BADGE_SETTINGS.discount.fontWeight
-      ),
-    };
-  }
-
   const setting = {
     ...DEFAULT_PRODUCT_SYSTEM_BADGE_SETTINGS[key],
     ...(product.systemBadgeSettings?.[key] || {}),
+    ...(FIXED_SYSTEM_BADGE_DESIGNS[key] || {}),
   };
 
   setting.fontWeight = normalizeProductBadgeFontWeight(
@@ -232,9 +244,9 @@ const getBadgeStyle = (
   options: { compact?: boolean; floating?: boolean } = {}
 ): CSSProperties => {
   const fontSize = clampNumber(design.fontSize, clampNumber(defaults.fontSize, options.compact ? 10 : 11, 8, 18), 8, 18);
-  const paddingX = clampNumber(design.paddingX, clampNumber(defaults.paddingX, options.compact ? 8 : 10, 4, 24), 4, 24);
-  const paddingY = clampNumber(design.paddingY, clampNumber(defaults.paddingY, options.compact ? 3 : 4, 2, 14), 2, 14);
-  const borderRadius = clampNumber(design.borderRadius, clampNumber(defaults.borderRadius, 999, 0, 999), 0, 999);
+  const paddingX = PRODUCT_BADGE_PADDING_X;
+  const paddingY = PRODUCT_BADGE_PADDING_Y;
+  const borderRadius = 999;
   const borderWidth = clampNumber(design.borderWidth, clampNumber(defaults.borderWidth, 1, 0, 6), 0, 6);
   const bgColor = getHexColor(design.bgColor, defaults.bgColor || '#0A261D');
   const textColor = getHexColor(design.textColor, defaults.textColor || '#F6D65B');
@@ -279,8 +291,8 @@ export const getCustomProductBadgeStyle = (
     fontSize: options.compact ? '10' : '11',
     fontWeight: '500',
     borderRadius: '999',
-    paddingX: options.compact ? '8' : '10',
-    paddingY: options.compact ? '3' : '4',
+    paddingX: String(PRODUCT_BADGE_PADDING_X),
+    paddingY: String(PRODUCT_BADGE_PADDING_Y),
     uppercase: true,
   }, options);
 
@@ -293,11 +305,32 @@ export const getProductSystemBadgeStyle = (
     {
       ...DEFAULT_PRODUCT_SYSTEM_BADGE_SETTINGS[key],
       ...(settings || {}),
-      ...(key === 'discount' ? DISCOUNT_BADGE_DESIGN : {}),
+      ...(FIXED_SYSTEM_BADGE_DESIGNS[key] || {}),
     },
     DEFAULT_PRODUCT_SYSTEM_BADGE_SETTINGS[key],
     options
   );
+
+export const getProductSystemBadgeClassName = (key: ProductSystemBadgeKey) => {
+  if (key === 'newArrival') return 'gap-1 shadow-[0_2px_8px_rgba(28,25,23,0.10)]';
+  if (key === 'bestSeller') return 'gap-1';
+  if (key === 'priceDropped') return 'gap-1 shadow-[0_2px_8px_rgba(34,197,94,0.14)]';
+  return 'gap-1.5';
+};
+
+export const getProductSystemBadgeIconClassName = (key: ProductSystemBadgeKey, fallback = 'h-3 w-3') => {
+  const baseClassName = `${fallback} shrink-0`;
+  if (key === 'newArrival') return `${baseClassName} text-[#D4AF37]`;
+  if (key === 'bestSeller') return baseClassName;
+  if (key === 'priceDropped') return `${baseClassName} text-[#22C55E] drop-shadow-[0_1px_2px_rgba(34,197,94,0.2)]`;
+  if (key === 'lowStock') return `${baseClassName} text-[#DC2626]`;
+  return baseClassName;
+};
+
+export const getProductSystemBadgeIconStyle = (key: ProductSystemBadgeKey): CSSProperties | undefined => {
+  if (key === 'bestSeller') return { color: 'rgba(194,65,12,1)' };
+  return undefined;
+};
 
 export const getCustomProductBadgeText = (badge: ProductCustomBadge, compact = false) => {
   let text = compact && badge.shortLabel ? badge.shortLabel : badge.label || '';

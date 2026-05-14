@@ -10,7 +10,7 @@ import type {
   ProductSystemBadgeKey,
   ProductSystemBadgeSettings,
 } from '../../types';
-import { Plus, Image as ImageIcon, X, Award, CheckCircle, ChevronDown, ChevronUp, TrendingDown, Clock, Percent, Sparkles, GripVertical } from 'lucide-react';
+import { Plus, Image as ImageIcon, X, CheckCircle, ChevronDown, ChevronUp, TrendingDown, Clock, Percent, Sparkles, GripVertical, Flame } from 'lucide-react';
 import { uploadResponsiveImageToCloudflareR2, uploadToCloudflareR2 } from '../../utils/imageUpload';
 import { RESERVED_PRODUCT_FILTER_CATEGORIES } from '../../constants/productCategories';
 import { PRODUCT_VARIANTS } from '../../utils/imageVariants';
@@ -22,6 +22,9 @@ import { invalidateCategoryCache } from '../../services/categoryCache';
 import {
   getCustomProductBadgeStyle,
   getCustomProductBadgeText,
+  getProductSystemBadgeClassName,
+  getProductSystemBadgeIconClassName,
+  getProductSystemBadgeIconStyle,
   getProductSystemBadgeSettings,
   getProductSystemBadgeStyle,
   getProductSystemBadgeText,
@@ -165,7 +168,7 @@ const createCustomBadge = (overrides: Partial<ProductCustomBadge> = {}): Product
   fontSize: '10',
   fontWeight: '700',
   borderRadius: '999',
-  paddingX: '10',
+  paddingX: '9',
   paddingY: '4',
   uppercase: true,
   showDot: false,
@@ -294,7 +297,7 @@ const CARD_BADGE_VISIBILITY_OPTIONS: {
   key: ProductSystemBadgeKey;
   label: string;
   sub: string;
-  icon: React.ComponentType<{ className?: string }>;
+  icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>;
 }[] = [
   {
     key: 'priceDropped',
@@ -312,7 +315,7 @@ const CARD_BADGE_VISIBILITY_OPTIONS: {
     key: 'bestSeller',
     label: 'Popüler',
     sub: 'Popüler/çok satan rozeti',
-    icon: Award,
+    icon: Flame,
   },
   {
     key: 'lowStock',
@@ -326,7 +329,7 @@ type AdminProductBadge = {
   key: ProductSystemBadgeKey;
   label: string;
   shortLabel?: string;
-  icon: React.ComponentType<{ className?: string }>;
+  icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>;
   settings: ProductSystemBadgeSettings;
 };
 
@@ -368,7 +371,7 @@ const getAdminProductBadges = (
     product.isBestSeller && {
       key: 'bestSeller',
       label: 'Popüler',
-      icon: Award,
+      icon: Flame,
       settings: getProductSystemBadgeSettings(product, 'bestSeller'),
     },
     product.isLowStock && {
@@ -1593,13 +1596,13 @@ export default function AdminProducts({
                         return (
                           <span
                             key={badge.key}
-                            className="inline-flex max-w-full shrink-0 items-center gap-1 whitespace-nowrap border leading-none"
+                            className={`product-badge inline-flex max-w-full shrink-0 items-center whitespace-nowrap border leading-none ${getProductSystemBadgeClassName(badge.key)}`}
                             style={getProductSystemBadgeStyle(badge.key, badge.settings, options)}
                             title={getProductSystemBadgeText(badge.settings, badge.label, badge.shortLabel)}
                           >
                             {badge.settings.showDot && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-70" aria-hidden="true" />}
-                            {badge.settings.showIcon !== false && <BadgeIcon className="h-3 w-3 shrink-0" />}
-                            <span className="min-w-0 truncate">
+                            {badge.settings.showIcon !== false && <BadgeIcon className={getProductSystemBadgeIconClassName(badge.key, 'h-3 w-3')} style={getProductSystemBadgeIconStyle(badge.key)} />}
+                            <span className="min-w-0 truncate font-semibold tracking-[0.04em]">
                               {getProductSystemBadgeText(badge.settings, badge.label, badge.shortLabel, options.compact)}
                             </span>
                           </span>
@@ -1644,13 +1647,13 @@ export default function AdminProducts({
                                 className="h-4 w-4 shrink-0 rounded accent-[#D4AF37]"
                               />
                               <span
-                                className="product-badge inline-flex min-w-0 max-w-full shrink items-center gap-1 whitespace-nowrap border"
+                                className={`product-badge inline-flex min-w-0 max-w-full shrink items-center whitespace-nowrap border ${getProductSystemBadgeClassName(item.key)}`}
                                 style={getProductSystemBadgeStyle(item.key, currentSettings, { compact: true })}
                                 title={getProductSystemBadgeText(currentSettings, item.label, undefined)}
                               >
                                 {currentSettings.showDot && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-70" aria-hidden="true" />}
-                                {currentSettings.showIcon !== false && <Icon className="h-3 w-3 shrink-0" />}
-                                <span className="whitespace-nowrap">{getProductSystemBadgeText(currentSettings, item.label, undefined, true)}</span>
+                                {currentSettings.showIcon !== false && <Icon className={getProductSystemBadgeIconClassName(item.key, 'h-3 w-3')} style={getProductSystemBadgeIconStyle(item.key)} />}
+                                <span className="whitespace-nowrap font-semibold tracking-[0.04em]">{getProductSystemBadgeText(currentSettings, item.label, undefined, true)}</span>
                               </span>
                             </label>
                           );

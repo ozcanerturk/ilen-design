@@ -687,7 +687,7 @@ export const snapshotHasPublicShell = (snapshot: HomepageSnapshot | null | undef
 const HERO_BANNER_HEIGHT_DEFAULT_DESKTOP = 560;
 const HERO_BANNER_HEIGHT_DEFAULT_MOBILE = 400;
 const HERO_BANNER_HEIGHT_MIN = 280;
-const HERO_BANNER_HEIGHT_MAX = 820;
+const HERO_BANNER_HEIGHT_MAX = 560;
 
 const clampHeroHeight = (value: number, fallback: number) => {
   if (!Number.isFinite(value) || value <= 0) return fallback;

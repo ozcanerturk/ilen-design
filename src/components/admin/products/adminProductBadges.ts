@@ -3,11 +3,10 @@ import type {
   ProductSystemBadgeKey,
   ProductSystemBadgeSettings,
 } from '../../../types';
-import type { ComponentType } from 'react';
+import type { ComponentType, CSSProperties } from 'react';
 import {
-  Award,
-  CheckCircle,
   Clock,
+  Flame,
   Percent,
   Sparkles,
   TrendingDown,
@@ -18,7 +17,7 @@ export type AdminProductBadge = {
   key: ProductSystemBadgeKey;
   label: string;
   shortLabel?: string;
-  icon: ComponentType<{ className?: string }>;
+  icon: ComponentType<{ className?: string; style?: CSSProperties }>;
   settings: ProductSystemBadgeSettings;
 };
 
@@ -60,7 +59,7 @@ export const getAdminProductBadges = (
     product.isBestSeller && {
       key: 'bestSeller',
       label: 'Popüler',
-      icon: Award,
+      icon: Flame,
       settings: getProductSystemBadgeSettings(product, 'bestSeller'),
     },
     product.isLowStock && {

@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { Phone, Mail, MapPin, CheckCircle, AlertCircle, Loader2, ShieldCheck } from 'lucide-react';
+import { Phone, Mail, MapPin, CheckCircle, AlertCircle, Loader2 } from 'lucide-react';
 import Seo from '../components/Seo';
 import {
   CONTACT_EMAIL,
@@ -161,7 +161,7 @@ export default function Contact() {
   };
 
   return (
-    <div className="pt-[calc(var(--app-header-height,6rem)+1rem)] min-h-screen bg-stone-50 transition-colors duration-300">
+    <div className="min-h-screen bg-stone-50 transition-colors duration-300">
       <Seo
         title="İletişim | ilen Design"
         description={seoDescription}
@@ -173,22 +173,29 @@ export default function Contact() {
         ogUrl={canonicalUrl('/iletisim')}
         structuredData={structuredData}
       />
-      <section className="pt-6 pb-6 md:pb-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-0">
+      <section className="relative overflow-hidden bg-[#0a261d] pt-[calc(var(--app-header-height,6rem)+1.5rem)] pb-2 md:pb-4 lg:pb-6 dark-theme-hero">
+        <div className="absolute inset-0">
+          <img
+            src="/comment_bg.webp"
+            alt="Hero Background"
+            className="w-full h-full object-cover opacity-60"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0a261d] via-[#0a261d]/40 to-transparent"></div>
+        </div>
+        <div className="relative z-10 mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
+          <Mail className="mx-auto mb-3 h-6 w-6 text-[#D4AF37] md:mb-4 md:h-8 md:w-8" aria-hidden="true" />
+          <span className="mb-3 block text-[10px] font-bold uppercase tracking-[0.24em] text-white md:mb-4 md:text-xs">
+            BİZE ULAŞIN
+          </span>
+          <h1 className="font-serif text-3xl font-normal text-[#D4AF37] md:text-4xl lg:text-5xl">
+            İletişim Bilgileri
+          </h1>
+          <div className="mx-auto mt-6 mb-0 h-[1px] w-12 bg-[#D4AF37] md:mt-7 md:mb-0 md:w-16" />
+        </div>
+      </section>
 
-          <div className="text-center mb-10 md:mb-12">
-            <span
-              className="mb-3 block font-sans text-[10px] font-normal uppercase tracking-[0.24em] text-[#D4AF37] md:text-xs"
-            >
-              Bize Ulaşın
-            </span>
-            <h1
-              className="mb-4 font-serif text-3xl font-normal tracking-tight text-stone-950 md:mb-6 md:text-5xl"
-            >
-              İletişim Bilgileri
-            </h1>
-            <div className="h-px w-24 bg-[#D4AF37] mx-auto"></div>
-          </div>
+      <section className="pt-4 pb-6 md:pt-6 md:pb-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-0">
 
           <div className="mx-auto max-w-5xl">
             <div className="bg-white rounded-3xl shadow-xl overflow-hidden flex flex-col md:flex-row border border-stone-100 transition-colors duration-300">
@@ -249,9 +256,6 @@ export default function Contact() {
               {/* Contact Form */}
               <div className="flex-1 p-10 md:p-14 bg-white">
                 <h3 className="mb-2 font-sans text-2xl font-normal text-stone-950">Mesaj Gönderin</h3>
-                <p className="text-stone-500 text-sm mb-8">
-                  Sorularınız için formu doldurabilirsiniz. Size en kısa sürede dönüş yapacağız.
-                </p>
 
                 {/* Başarı / Hata Mesajı */}
                 <>
@@ -344,22 +348,6 @@ export default function Contact() {
                       className="contact-form-input w-full px-5 py-3 bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37] transition-colors duration-300 font-sans text-stone-800 resize-none"
                       placeholder=""
                     ></textarea>
-                  </div>
-
-                  {/* reCAPTCHA v3 — görünmez, Google rozet zorunlu */}
-                  <div className="flex items-start gap-3 rounded-2xl border border-stone-200 bg-stone-50/80 p-4">
-                    <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-[#D4AF37] shadow-sm ring-1 ring-stone-100">
-                      <ShieldCheck className="h-4 w-4" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-stone-500">Güvenlik Doğrulaması</p>
-                      <p className="mt-1 text-xs leading-5 text-stone-500">
-                        Bu site Google reCAPTCHA v3 ile korunmaktadır. Gönderim sırasında otomatik olarak doğrulanırsınız —{' '}
-                        <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" className="underline hover:text-stone-700">Gizlilik</a>
-                        {' '}ve{' '}
-                        <a href="https://policies.google.com/terms" target="_blank" rel="noopener noreferrer" className="underline hover:text-stone-700">Şartlar</a>.
-                      </p>
-                    </div>
                   </div>
 
                   {/* KVKK Onay Kutusu */}

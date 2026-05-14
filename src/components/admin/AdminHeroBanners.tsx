@@ -35,6 +35,7 @@ import { showAdminToast } from '../ui/AdminToast';
 import { extractYoutubeId } from '../../utils/youtube';
 import { useObjectUrl, useObjectUrls } from '../../hooks/useObjectUrls';
 import ImageFocusPicker from './ImageFocusPicker';
+import { HERO_TITLE_FONT_FAMILY } from '../home/heroBannerThemes';
 
 type HeroBannerType = 'image' | 'video' | 'text';
 type HeroBannerTextAlign = 'left' | 'center' | 'right';
@@ -43,7 +44,7 @@ type HeroBannerButtonStyle = 'filled' | 'outline' | 'ghost';
 type HeroBannerAnimationType = 'none' | 'fade' | 'slide-left' | 'slide-up' | 'zoom';
 type HeroBannerTextTransform = 'none' | 'uppercase' | 'lowercase' | 'capitalize';
 type HeroBannerButtonPosition = 'after-subtitle' | 'after-title' | 'bottom-fixed';
-type HeroBannerDesignTemplate = 'split-showcase' | 'luxury-card' | 'product-spotlight' | 'video-split' | 'brand-story-card' | 'nature-card' | 'nature-split' | 'elegant-craftsmanship' | 'craftsmanship-grid';
+type HeroBannerDesignTemplate = 'video-split' | 'brand-story-card' | 'nature-card' | 'nature-split' | 'elegant-craftsmanship' | 'craftsmanship-grid';
 type HeroBannerSplitMediaSide = 'right' | 'left';
 type HeroBannerSplitMediaWidth = '45' | '50' | '55' | '60';
 type HeroBannerEditTab = typeof BANNER_EDIT_TABS[number]['key'];
@@ -222,28 +223,15 @@ export interface HeroBanner
     HeroBannerSpacingFields,
     HeroBannerDesignFields {}
 
-const FONT_OPTIONS = [
-  { value: 'sans-serif', label: 'Varsayılan (Sans-serif)' },
-  { value: 'serif', label: 'Serif' },
-  { value: 'monospace', label: 'Monospace' },
-  { value: 'cursive', label: 'Cursive (El yazısı)' },
-  { value: "'Playfair Display', serif", label: 'Playfair Display' },
-  { value: "'Montserrat', sans-serif", label: 'Montserrat' },
-  { value: "'Oswald', sans-serif", label: 'Oswald' },
-  { value: "'Raleway', sans-serif", label: 'Raleway' },
-  { value: "'Lora', serif", label: 'Lora' },
-  { value: "'Merriweather', serif", label: 'Merriweather' },
-  { value: "'Nunito', sans-serif", label: 'Nunito' },
-  { value: "'Poppins', sans-serif", label: 'Poppins' },
-  { value: "'Roboto', sans-serif", label: 'Roboto' },
-  { value: "'Caveat', cursive", label: 'Caveat' },
-  { value: "'Pacifico', cursive", label: 'Pacifico' },
-  { value: "'Cinzel', serif", label: 'Cinzel' },
-  { value: "'Dancing Script', cursive", label: 'Dancing Script' },
-  { value: "'Bebas Neue', sans-serif", label: 'Bebas Neue' },
-  { value: "'Anton', sans-serif", label: 'Anton' },
-  { value: "'Abril Fatface', cursive", label: 'Abril Fatface' },
-];
+const HERO_SUBTITLE_FONT_FAMILY = '"Inter", sans-serif';
+const HERO_BANNER_MAX_HEIGHT = 560;
+
+const clampHeroBannerHeightValue = (value: unknown) => {
+  if (value === 'auto' || value === '' || value == null) return value;
+  const numeric = Number(value);
+  if (!Number.isFinite(numeric) || numeric <= 0) return value;
+  return String(Math.min(HERO_BANNER_MAX_HEIGHT, Math.round(numeric)));
+};
 
 const defaultFormData = {
   imageUrl: '', imageVariants: [] as ResponsiveImageVariant[], gallery: [] as string[], title: '', subtitle: '', badge: '', link: '',
@@ -259,7 +247,7 @@ const defaultFormData = {
   textPosition: 'center' as 'top' | 'center' | 'bottom',
   textSize: '48', subtitleSize: '20',
   bgColor: '#0a261d', textColor: '#FFFFFF', subtitleColor: '#CCCCCC', width: 'full',
-  buttonText: '', fontFamily: 'sans-serif', subtitleFontFamily: 'sans-serif', bgTransparent: false,
+  buttonText: '', fontFamily: HERO_TITLE_FONT_FAMILY, subtitleFontFamily: HERO_SUBTITLE_FONT_FAMILY, bgTransparent: false,
   badgeFontFamily: 'sans-serif', badgeColor: '#FFFFFF', badgeSize: '12', badgeBgColor: '#DC2626', badgeBorderColor: '#FFFFFF', badgeBorderRadius: '999', badgePosition: 'above-title',
   badgePaddingX: '12', badgePaddingY: '4',
   overlayColor: '#000000', overlayOpacity: 30, overlayGradient: 'none',
@@ -310,7 +298,7 @@ const defaultFormData = {
   badgeOffsetX: '0', badgeOffsetY: '0',
   buttonOffsetX: '0', buttonOffsetY: '0',
   showOnlyOnMobile: false,
-  designTemplate: 'luxury-card' as HeroBannerDesignTemplate,
+  designTemplate: 'brand-story-card' as HeroBannerDesignTemplate,
   splitMediaSide: 'right' as HeroBannerSplitMediaSide,
   splitMediaWidth: '50' as HeroBannerSplitMediaWidth,
   splitGap: '0',
@@ -328,13 +316,13 @@ const defaultFormData = {
 export type HeroBannerFormData = typeof defaultFormData;
 type HeroBannerFieldValue = HeroBannerFormData[keyof HeroBannerFormData] | File | File[] | null;
 
-const defaultLuxuryHeroFormData = {
+const defaultBrandStoryHeroFormData = {
   ...defaultFormData,
-  designTemplate: 'luxury-card' as HeroBannerDesignTemplate,
-  bannerHeight: '620',
+  designTemplate: 'brand-story-card' as HeroBannerDesignTemplate,
+  bannerHeight: '560',
   borderRadius: '32',
   paddingX: '96',
-  paddingY: '86',
+  paddingY: '64',
   contentMaxWidth: '600',
   bgColor: '#061016',
   textColor: '#FFFFFF',
@@ -343,12 +331,12 @@ const defaultLuxuryHeroFormData = {
   overlayOpacity: 52,
   overlayGradient: 'left',
   overlayBlendMode: 'normal',
-  fontFamily: "'Playfair Display', serif",
-  subtitleFontFamily: 'sans-serif',
-  textSize: '86',
-  subtitleSize: '18',
+  fontFamily: HERO_TITLE_FONT_FAMILY,
+  subtitleFontFamily: HERO_SUBTITLE_FONT_FAMILY,
+  textSize: '64',
+  subtitleSize: '20',
   fontWeight: '400',
-  subtitleFontWeight: '700',
+  subtitleFontWeight: '300',
   lineHeight: '0.98',
   buttonBgColor: '#FFFFFF',
   buttonTextColor: '#111111',
@@ -362,7 +350,7 @@ const defaultLuxuryHeroFormData = {
 };
 
 const getMobileHeroFormData = () => ({
-  ...defaultLuxuryHeroFormData,
+  ...defaultBrandStoryHeroFormData,
   showOnlyOnMobile: true,
   width: 'full',
   bannerHeight: '520',
@@ -377,7 +365,7 @@ const getMobileHeroFormData = () => ({
   subtitleAlign: 'left',
   buttonAlignH: 'left',
   textSize: '48',
-  subtitleSize: '15',
+  subtitleSize: '18',
   buttonFontSize: '12',
   buttonPaddingX: '24',
   buttonPaddingY: '13',
@@ -447,9 +435,7 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
   const bannerGalleryPreviewUrls = useObjectUrls(bannerGalleryFiles);
   const bannerPreviewImageUrl = bannerImagePreviewUrl || bannerFormData.imageUrl;
   const splitContentBgUrl = splitContentBgPreviewUrl || bannerFormData.splitContentBgImageUrl || '';
-  const isSplitShowcaseTemplate = bannerFormData.designTemplate === 'split-showcase';
   const isVideoSplitTemplate = bannerFormData.designTemplate === 'video-split';
-  const isLuxuryCardTemplate = bannerFormData.designTemplate === 'luxury-card';
   const isEditingMobileHero = isMobileOnlyBannerValue(bannerFormData.showOnlyOnMobile);
   const desktopHeroBanners = useMemo(() => heroBanners.filter(banner => !isMobileOnlyBannerValue(banner.showOnlyOnMobile)), [heroBanners]);
   const mobileHeroBanners = useMemo(() => heroBanners.filter(banner => isMobileOnlyBannerValue(banner.showOnlyOnMobile)), [heroBanners]);
@@ -460,21 +446,11 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
   }, []);
 
   const handleChange = useCallback((name: string, value: HeroBannerFieldValue) => {
-    setBannerFormData(prev => ({ ...prev, [name]: value }));
+    const nextValue = name === 'bannerHeight' || name === 'mobileHeight'
+      ? clampHeroBannerHeightValue(value)
+      : value;
+    setBannerFormData(prev => ({ ...prev, [name]: nextValue }));
   }, []);
-
-  const applySplitShowcaseTemplate = useCallback(() => {
-    setBannerMediaType('image');
-    setPreviewMode(false);
-    setBannerEditTab('design');
-    set({
-      designTemplate: 'split-showcase',
-      width: 'full',
-      textAlign: bannerFormData.textAlign || 'left',
-      textPosition: bannerFormData.textPosition || 'center',
-      splitMediaSide: bannerFormData.splitMediaSide || 'right',
-    });
-  }, [bannerFormData.splitMediaSide, bannerFormData.textAlign, bannerFormData.textPosition, set]);
 
   const applyVideoSplitTemplate = useCallback(() => {
     setBannerMediaType('video');
@@ -487,34 +463,11 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
       textPosition: bannerFormData.textPosition || 'center',
       splitMediaSide: bannerFormData.splitMediaSide || 'right',
       videoTitle: bannerFormData.videoTitle || 'Atölyeden Bir Kesit',
+      secondButtonText: bannerFormData.secondButtonText || 'Çalışmalarımız →',
+      secondButtonLink: bannerFormData.secondButtonLink || '/calismalarimiz',
     });
-  }, [bannerFormData.splitMediaSide, bannerFormData.textAlign, bannerFormData.textPosition, bannerFormData.videoTitle, set]);
+  }, [bannerFormData.secondButtonLink, bannerFormData.secondButtonText, bannerFormData.splitMediaSide, bannerFormData.textAlign, bannerFormData.textPosition, bannerFormData.videoTitle, set]);
 
-  const applyLuxuryCardTemplate = useCallback(() => {
-    setBannerMediaType('image');
-    setPreviewMode(false);
-    setBannerEditTab('design');
-    set({
-      designTemplate: 'luxury-card',
-      width: 'full',
-      textAlign: bannerFormData.textAlign || 'left',
-      textPosition: bannerFormData.textPosition || 'center',
-      badge: bannerFormData.badge || 'YENİ KOLEKSİYON',
-      title: bannerFormData.title || 'Doğanın\nŞekli',
-      subtitle:
-        bannerFormData.subtitle ||
-        'El işçiliği ile şekillenen özgün ahşap tasarımları. Organik formlar ve eşsiz dokularla mekanlarınızı dönüştürün.',
-      buttonText: bannerFormData.buttonText || 'KEŞFET',
-    });
-  }, [
-    bannerFormData.badge,
-    bannerFormData.buttonText,
-    bannerFormData.subtitle,
-    bannerFormData.textAlign,
-    bannerFormData.textPosition,
-    bannerFormData.title,
-    set,
-  ]);
 
   const applyBrandStoryCardTemplate = useCallback(() => {
     setBannerMediaType('image');
@@ -533,10 +486,13 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
         'İLEN DESIGN ürünleri, estetik görünüm ve uzun ömür düşünülerek üretilmektedir. Doğal ahşabın sıcaklığını modern işçilik ile buluşturuyoruz.',
       videoTitle: bannerFormData.videoTitle || 'USTALIK ESERİ\nSağlamlığın El İşçiliğiyle Buluşması',
       buttonText: bannerFormData.buttonText || 'Tümünü Keşfet',
+      secondButtonText: bannerFormData.secondButtonText || 'Çalışmalarımız →',
+      secondButtonLink: bannerFormData.secondButtonLink || '/calismalarimiz',
     });
   }, [
     bannerFormData.badge,
     bannerFormData.buttonText,
+    bannerFormData.secondButtonLink,
     bannerFormData.secondButtonText,
     bannerFormData.splitMediaSide,
     bannerFormData.subtitle,
@@ -547,17 +503,6 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
     set,
   ]);
 
-  const applyProductSpotlightTemplate = useCallback(() => {
-    setBannerMediaType('image');
-    setPreviewMode(false);
-    setBannerEditTab('design');
-    set({
-      designTemplate: 'product-spotlight',
-      width: 'full',
-      textAlign: bannerFormData.textAlign || 'left',
-      textPosition: bannerFormData.textPosition || 'center',
-    });
-  }, [bannerFormData.textAlign, bannerFormData.textPosition, set]);
 
   const applyNatureCardTemplate = useCallback(() => {
     setBannerMediaType('image');
@@ -576,11 +521,13 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
         'İLEN DESIGN ile ahşabın en asil hali modern estetikle\nbuluşuyor. Yaşam alanlarınıza değer katan, uzun ömürlü ve\n%100 doğal tasarımlar.',
       buttonText: bannerFormData.buttonText || 'KOLEKSİYONU İNCELE',
       showSecondButton: true,
-      secondButtonText: bannerFormData.secondButtonText || 'TANITIM FİLMİ\nATÖLYE HİKAYEMİZ',
+      secondButtonText: bannerFormData.secondButtonText || 'Çalışmalarımız →',
+      secondButtonLink: bannerFormData.secondButtonLink || '/calismalarimiz',
     });
   }, [
     bannerFormData.badge,
     bannerFormData.buttonText,
+    bannerFormData.secondButtonLink,
     bannerFormData.secondButtonText,
     bannerFormData.splitMediaSide,
     bannerFormData.subtitle,
@@ -591,9 +538,9 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
   ]);
 
   const applyNatureSplitTemplate = useCallback(() => {
-    setBannerMediaType('video');
+    setBannerMediaType('image');
     setPreviewMode(false);
-    setBannerEditTab('design');
+    setBannerEditTab('media');
     set({
       designTemplate: 'nature-split',
       width: 'full',
@@ -607,19 +554,23 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
         'Doğanın ham ruhunu, modern çizgilerle evinizin kalbine taşıyoruz. Tescilli tasarımlar, ömürlük dayanıklılık.',
       buttonText: bannerFormData.buttonText || 'KOLEKSİYONU İNCELE',
       showSecondButton: true,
-      secondButtonText: bannerFormData.secondButtonText || 'SÜRECİ İZLE',
-      youtubeUrl: bannerFormData.youtubeUrl || 'https://www.youtube.com/watch?v=YOUR_VIDEO_ID',
-      videoTitle: '',
+      secondButtonText: bannerFormData.secondButtonText || 'Çalışmalarımız →',
+      secondButtonLink: bannerFormData.secondButtonLink || '/calismalarimiz',
+      youtubeUrl: bannerFormData.youtubeUrl || '',
+      videoTitle: bannerFormData.videoTitle || '',
     });
   }, [
     bannerFormData.badge,
     bannerFormData.buttonText,
+    bannerFormData.secondButtonLink,
     bannerFormData.secondButtonText,
     bannerFormData.splitMediaSide,
     bannerFormData.subtitle,
     bannerFormData.textAlign,
     bannerFormData.textPosition,
     bannerFormData.title,
+    bannerFormData.videoTitle,
+    bannerFormData.youtubeUrl,
     set,
   ]);
 
@@ -639,11 +590,13 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
         'Birinci sınıf Iroko ahşabından el işçiliğiyle üretilen, dış mekanlarınıza sıcaklık ve kalıcı lüks katacak tasarımlar.',
       buttonText: bannerFormData.buttonText || 'Ürünleri Keşfet',
       showSecondButton: true,
-      secondButtonText: bannerFormData.secondButtonText || 'Çalışmalarımıza Gözatın',
+      secondButtonText: bannerFormData.secondButtonText || 'Çalışmalarımız →',
+      secondButtonLink: bannerFormData.secondButtonLink || '/calismalarimiz',
     });
   }, [
     bannerFormData.badge,
     bannerFormData.buttonText,
+    bannerFormData.secondButtonLink,
     bannerFormData.secondButtonText,
     bannerFormData.subtitle,
     bannerFormData.textAlign,
@@ -668,11 +621,13 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
         'Yedi atölye, yüzlerce usta, tek bir tutku — ahşabın doğal sıcaklığını eve, terasa, bahçeye taşımak. Her ürün, koruyucu membran ve çok katlı boya teknolojisiyle yıllara dayanır.',
       buttonText: bannerFormData.buttonText || 'YENİ KOLEKSİYON',
       showSecondButton: true,
-      secondButtonText: bannerFormData.secondButtonText || 'ÜRÜNLERİ KEŞFET',
+      secondButtonText: bannerFormData.secondButtonText || 'Çalışmalarımız →',
+      secondButtonLink: bannerFormData.secondButtonLink || '/calismalarimiz',
     });
   }, [
     bannerFormData.badge,
     bannerFormData.buttonText,
+    bannerFormData.secondButtonLink,
     bannerFormData.secondButtonText,
     bannerFormData.subtitle,
     bannerFormData.textAlign,
@@ -850,9 +805,14 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
   const handleEditBanner = useCallback((banner: HeroBanner) => {
     const mobileBanner = isMobileOnlyBannerValue(banner.showOnlyOnMobile);
     const designTemplate: HeroBannerDesignTemplate =
-      banner.designTemplate === 'split-showcase' || banner.designTemplate === 'video-split'
+      banner.designTemplate === 'video-split' ||
+      banner.designTemplate === 'brand-story-card' ||
+      banner.designTemplate === 'nature-card' ||
+      banner.designTemplate === 'nature-split' ||
+      banner.designTemplate === 'elegant-craftsmanship' ||
+      banner.designTemplate === 'craftsmanship-grid'
         ? banner.designTemplate
-        : 'luxury-card';
+        : 'brand-story-card';
     setHeroDeviceTab(mobileBanner ? 'mobile' : 'desktop');
     setEditingBannerId(banner.id);
     setBannerFormData({
@@ -882,7 +842,7 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
     const isMobileDevice = device === 'mobile';
     setHeroDeviceTab(device);
     setEditingBannerId('new');
-    setBannerFormData(isMobileDevice ? getMobileHeroFormData() : { ...defaultLuxuryHeroFormData, showOnlyOnMobile: false });
+    setBannerFormData(isMobileDevice ? getMobileHeroFormData() : { ...defaultBrandStoryHeroFormData, showOnlyOnMobile: false });
     setBannerMediaType('image');
     setBannerImageFile(null);
     setBannerGalleryFiles([]);
@@ -957,21 +917,20 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
         videoAutoplay: _videoAutoplay,
         videoMuted: _videoMuted,
         videoLoop: _videoLoop,
-        showSecondButton: _showSecondButton,
-        secondButtonText: _secondButtonText,
-        secondButtonLink: _secondButtonLink,
-        secondButtonStyle: _secondButtonStyle,
-        secondButtonBgColor: _secondButtonBgColor,
-        secondButtonTextColor: _secondButtonTextColor,
-        secondButtonBorderColor: _secondButtonBorderColor,
         ...persistedBannerFormData
       } = bannerFormData;
 
       const templateAllowsVideoAlongsideImage =
         bannerFormData.designTemplate === 'brand-story-card' ||
-        bannerFormData.designTemplate === 'video-split';
+        bannerFormData.designTemplate === 'video-split' ||
+        bannerFormData.designTemplate === 'nature-split';
       const updateData = {
         ...persistedBannerFormData,
+        fontFamily: HERO_TITLE_FONT_FAMILY,
+        subtitleFontFamily: HERO_SUBTITLE_FONT_FAMILY,
+        subtitleFontWeight: '300',
+        bannerHeight: clampHeroBannerHeightValue(persistedBannerFormData.bannerHeight),
+        mobileHeight: clampHeroBannerHeightValue(persistedBannerFormData.mobileHeight),
         showOnlyOnMobile: isSavingMobileOnly,
         imageUrl: (bannerMediaType === 'image' || bannerMediaType === 'text') ? (finalImageUrl || '') : '',
         imageVariants: (bannerMediaType === 'image' || bannerMediaType === 'text') ? finalImageVariants : [],
@@ -1006,8 +965,8 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
 
   const previewTitleStyle = useMemo((): React.CSSProperties => ({
     color: bannerFormData.textColor,
-    fontFamily: bannerFormData.fontFamily,
-    fontSize: bannerFormData.textSize ? `${bannerFormData.textSize}px` : '48px',
+    fontFamily: HERO_TITLE_FONT_FAMILY,
+    fontSize: bannerFormData.textSize ? `${Math.min(72, Number(bannerFormData.textSize) || 48)}px` : '48px',
     fontWeight: bannerFormData.fontWeight || '700',
     letterSpacing: bannerFormData.letterSpacing ? `${bannerFormData.letterSpacing}px` : undefined,
     lineHeight: bannerFormData.lineHeight || '1.2',
@@ -1020,9 +979,9 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
 
   const previewSubtitleStyle = useMemo((): React.CSSProperties => ({
     color: bannerFormData.subtitleColor,
-    fontFamily: bannerFormData.subtitleFontFamily,
+    fontFamily: HERO_SUBTITLE_FONT_FAMILY,
     fontSize: bannerFormData.subtitleSize ? `${bannerFormData.subtitleSize}px` : '20px',
-    fontWeight: bannerFormData.subtitleFontWeight || '400',
+    fontWeight: '300',
     letterSpacing: bannerFormData.subtitleLetterSpacing ? `${bannerFormData.subtitleLetterSpacing}px` : undefined,
     textTransform: bannerFormData.subtitleTransform !== 'none' ? bannerFormData.subtitleTransform : undefined,
   }), [bannerFormData]);
@@ -1280,7 +1239,6 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
                             bannerGalleryPreviewUrls={bannerGalleryPreviewUrls}
                             bannerPreviewImageUrl={bannerPreviewImageUrl}
                             splitContentBgUrl={splitContentBgUrl}
-                            isSplitShowcaseTemplate={isSplitShowcaseTemplate}
                             isVideoSplitTemplate={isVideoSplitTemplate}
                             set={set}
                             setBannerGalleryFiles={setBannerGalleryFiles}
@@ -1289,11 +1247,8 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
                             handleChange={handleChange}
                             handleMainImageSelect={handleMainImageSelect}
                             handleGalleryFilesSelect={handleGalleryFilesSelect}
-                            applyLuxuryCardTemplate={applyLuxuryCardTemplate}
-                            applySplitShowcaseTemplate={applySplitShowcaseTemplate}
                             applyVideoSplitTemplate={applyVideoSplitTemplate}
                             applyBrandStoryCardTemplate={applyBrandStoryCardTemplate}
-                            applyProductSpotlightTemplate={applyProductSpotlightTemplate}
                             applyNatureCardTemplate={applyNatureCardTemplate}
                             applyNatureSplitTemplate={applyNatureSplitTemplate}
                             applyElegantCraftsmanshipTemplate={applyElegantCraftsmanshipTemplate}
@@ -1309,8 +1264,6 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
                             bannerFormData={bannerFormData}
                             heroLayout={heroLayout}
                             isEditingMobileHero={isEditingMobileHero}
-                            isLuxuryCardTemplate={isLuxuryCardTemplate}
-                            isSplitShowcaseTemplate={isSplitShowcaseTemplate}
                             isVideoSplitTemplate={isVideoSplitTemplate}
                             set={set}
                             handleChange={handleChange}
@@ -1365,109 +1318,6 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
                           zIndex: 30,
                         };
                       };
-
-                      if (isLuxuryCardTemplate) {
-                        return (
-                          <div className="flex gap-4">
-                            <div className="w-52 shrink-0 space-y-3">
-                              <p className="text-[10px] font-bold uppercase tracking-wider text-stone-400">Taslak Önizleme</p>
-                              <div className="p-3 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-500 space-y-2">
-                                <p>Büyük yuvarlatılmış görsel kart, solda serif başlık, etiket, açıklama çizgisi ve kapsül buton kullanır.</p>
-                                <button type="button" onClick={() => { setPreviewMode(false); setBannerEditTab('design'); }}
-                                  className="w-full py-2 rounded-lg bg-[#0a261d] text-white font-bold hover:bg-[#D4AF37] hover:text-[#0a261d] transition-colors">
-                                  Tasarım ayarlarına git
-                                </button>
-                              </div>
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <p className="text-[10px] text-stone-400 mb-2 font-medium">Önizleme</p>
-                              <div
-                                className="relative min-h-[420px] overflow-hidden border border-stone-200 bg-[#061016]"
-                                style={{ borderRadius: `${bannerFormData.borderRadius || 32}px` }}
-                              >
-                                {bannerPreviewImageUrl && (
-                                  <img src={bannerPreviewImageUrl} alt="Hero önizleme" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: bannerFormData.imageObjectPosition || 'center' }} />
-                                )}
-                                <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/35 to-black/10" />
-                                <div className="relative z-10 flex min-h-[420px] max-w-xl flex-col justify-center px-12 py-10 text-white">
-                                  {bannerFormData.badge && (
-                                    <span className="mb-7 w-fit px-5 py-2 font-bold uppercase tracking-[0.24em]" style={previewBadgeStyle}>
-                                      {bannerFormData.badge}
-                                    </span>
-                                  )}
-                                  <div style={previewTitleStyle} className="whitespace-pre-line break-words">{bannerFormData.title || 'Doğanın\nŞekli'}</div>
-                                  <div style={previewSubtitleStyle} className="mt-6 border-l-2 border-[#D4AF37] pl-5 whitespace-pre-line break-words">
-                                    {bannerFormData.subtitle || 'El işçiliği ile şekillenen özgün ahşap tasarımları.'}
-                                  </div>
-                                  <div className="mt-8"><span style={buttonStyle}>{bannerFormData.buttonText || 'KEŞFET'}{bannerFormData.buttonIconRight ? ` ${bannerFormData.buttonIconRight}` : ''}</span></div>
-                                </div>
-                                <div className="absolute bottom-5 left-1/2 z-20 flex -translate-x-1/2 gap-2">
-                                  <span className="h-1.5 w-9 rounded-full bg-white" />
-                                  <span className="h-1.5 w-2 rounded-full bg-white/45" />
-                                  <span className="h-1.5 w-2 rounded-full bg-white/45" />
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        );
-                      }
-
-                      if (isSplitShowcaseTemplate) {
-                        return (
-                          <div className="flex gap-4">
-                            <div className="w-52 shrink-0 space-y-3">
-                              <p className="text-[10px] font-bold uppercase tracking-wider text-stone-400">Taslak Önizleme</p>
-                              <div className="p-3 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-500 space-y-2">
-                                <p>Bu modda ana görsel büyük fotoğraf olarak kalır; metin paneline ayrıca arka plan görseli seçebilirsin.</p>
-                                <button type="button" onClick={() => { setPreviewMode(false); setBannerEditTab('design'); }}
-                                  className="w-full py-2 rounded-lg bg-[#0a261d] text-white font-bold hover:bg-[#D4AF37] hover:text-[#0a261d] transition-colors">
-                                  Tasarım ayarlarına git
-                                </button>
-                              </div>
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <p className="text-[10px] text-stone-400 mb-2 font-medium">Önizleme</p>
-                              <div className="w-full rounded-xl overflow-hidden relative border border-stone-200"
-                                style={{
-                                  minHeight: bannerFormData.bannerHeight !== 'auto' ? `${bannerFormData.bannerHeight}px` : '360px',
-                                  borderWidth: `${bannerFormData.borderWidth || 0}px`,
-                                  borderColor: bannerFormData.borderColor || '#D4AF37',
-                                  borderRadius: `${bannerFormData.borderRadius || 0}px`,
-                                }}>
-                                <div className="flex h-full min-h-[360px]" style={splitPreviewStyles.root}>
-                                  <div className="flex flex-col justify-center min-w-0" style={splitPreviewStyles.contentPanel}>
-                                    {splitContentBgUrl && <div className="absolute inset-0" style={splitPreviewStyles.contentOverlay} />}
-                                    <div className="relative z-10 max-w-md">
-                                      {bannerFormData.badge && (
-                                        <span className="inline-block mb-3 font-bold uppercase tracking-widest"
-                                          style={{ ...previewBadgeStyle, padding: '3px 12px' }}>
-                                          {bannerFormData.badge}
-                                        </span>
-                                      )}
-                                      <div style={previewTitleStyle} className="whitespace-pre-line break-words">{bannerFormData.title || 'Dream Your Way to Radiant Skin'}</div>
-                                      <div style={previewSubtitleStyle} className="mt-3 whitespace-pre-line break-words">{bannerFormData.subtitle || 'Kısa açıklama metni bu alanda görünür.'}</div>
-                                      {(bannerFormData.buttonText || bannerFormData.link) && (
-                                        <div className="mt-5">
-                                          <span style={buttonStyle}>{bannerFormData.buttonText || 'Shop Now'}</span>
-                                        </div>
-                                      )}
-                                    </div>
-                                  </div>
-                                  <div className="min-w-0" style={splitPreviewStyles.mediaPanel}>
-                                    {bannerPreviewImageUrl ? (
-                                      <img src={bannerPreviewImageUrl} alt="Ana görsel" className="w-full h-full object-cover" style={splitPreviewStyles.mediaImage} />
-                                    ) : (
-                                      <div className="w-full h-full min-h-[360px] bg-stone-100 flex items-center justify-center text-xs text-stone-400">
-                                        Ana görsel ekleyin
-                                      </div>
-                                    )}
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        );
-                      }
 
                       return (
                         <div className="flex gap-4">
@@ -1545,7 +1395,10 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
                             <p className="text-[10px] text-stone-400 mb-2 font-medium">Önizleme</p>
                             <div className="w-full rounded-xl overflow-hidden relative border border-stone-200"
                               style={{
-                                minHeight: bannerFormData.bannerHeight !== 'auto' ? `${bannerFormData.bannerHeight}px` : '320px',
+                                minHeight: bannerFormData.bannerHeight !== 'auto'
+                                  ? `${clampHeroBannerHeightValue(bannerFormData.bannerHeight)}px`
+                                  : '320px',
+                                maxHeight: `${HERO_BANNER_MAX_HEIGHT}px`,
                                 backgroundColor: bannerFormData.bgTransparent ? 'transparent' : (bannerFormData.bgColor || '#0a261d'),
                                 borderWidth: `${bannerFormData.borderWidth || 0}px`,
                                 borderColor: bannerFormData.borderColor || '#D4AF37',
@@ -1643,9 +1496,9 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
                                 <p className="text-xs text-stone-400 mb-2 mt-2">Banner çerçevesinde hangi bölge görünsün?</p>
                                 <ImageFocusPicker
                                   imageUrl={bannerPreviewImageUrl}
-                                  value={(isSplitShowcaseTemplate ? bannerFormData.splitMediaObjectPosition : bannerFormData.imageObjectPosition) || 'center'}
+                                  value={(false ? bannerFormData.splitMediaObjectPosition : bannerFormData.imageObjectPosition) || 'center'}
                                   onChange={(imageObjectPosition) => set(
-                                    isSplitShowcaseTemplate
+                                    false
                                       ? { imageObjectPosition, splitMediaObjectPosition: imageObjectPosition }
                                       : { imageObjectPosition }
                                   )}
@@ -1698,7 +1551,7 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
 
                             <div>
                               <SectionDivider title="Galeri Görselleri (Opsiyonel)" />
-                              {isSplitShowcaseTemplate && (
+                              {false && (
                                 <div className="mb-3 p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-800">
                                   Bu taslakta metin alanı arka planı Tasarım sekmesinden ayrı seçilir.
                                 </div>
@@ -1847,7 +1700,6 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
                               <ColorRow label="Kenarlık Rengi" value={bannerFormData.badgeBorderColor || '#FFFFFF'} name="badgeBorderColor" onChange={handleChange} />
                               <NumberRow label="Köşe Yuvarlama" value={bannerFormData.badgeBorderRadius || '999'} name="badgeBorderRadius" unit="px" onChange={handleChange} min={0} max={999} />
                               <NumberRow label="Yazı Boyutu" value={bannerFormData.badgeSize || '12'} name="badgeSize" unit="px" onChange={handleChange} />
-                              <SelectRow label="Font" value={bannerFormData.badgeFontFamily || 'sans-serif'} name="badgeFontFamily" onChange={handleChange} options={FONT_OPTIONS} />
                             </div>
                           </div>
                         )}
@@ -1890,16 +1742,6 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
                       <div className="space-y-5">
                         <SectionDivider title="Hero Taslak Modu" />
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                          <button type="button" onClick={applyLuxuryCardTemplate}
-                            className={`p-4 rounded-xl border-2 text-left transition-all ${bannerFormData.designTemplate === 'luxury-card' ? 'border-[#0a261d] bg-[#0a261d] text-white' : 'border-stone-200 bg-white text-stone-600 hover:border-stone-300'}`}>
-                            <span className="block text-sm font-bold">Lüks Kart</span>
-                            <span className={`block text-xs mt-1 ${bannerFormData.designTemplate === 'luxury-card' ? 'text-white/70' : 'text-stone-400'}`}>Büyük görsel, koyu vurgu.</span>
-                          </button>
-                          <button type="button" onClick={applySplitShowcaseTemplate}
-                            className={`p-4 rounded-xl border-2 text-left transition-all ${bannerFormData.designTemplate === 'split-showcase' ? 'border-[#0a261d] bg-[#0a261d] text-white' : 'border-stone-200 bg-white text-stone-600 hover:border-stone-300'}`}>
-                            <span className="block text-sm font-bold">Ürünlü</span>
-                            <span className={`block text-xs mt-1 ${bannerFormData.designTemplate === 'split-showcase' ? 'text-white/70' : 'text-stone-400'}`}>Metin paneli, ürün görseli.</span>
-                          </button>
                           <button type="button" onClick={applyBrandStoryCardTemplate}
                             className={`p-4 rounded-xl border-2 text-left transition-all ${bannerFormData.designTemplate === 'brand-story-card' ? 'border-[#0a261d] bg-[#0a261d] text-white' : 'border-stone-200 bg-white text-stone-600 hover:border-stone-300'}`}>
                             <span className="block text-sm font-bold">Marka Hikayesi</span>
@@ -1953,157 +1795,6 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
                         <div className="rounded-xl border border-stone-200 bg-stone-50 p-3 text-xs leading-relaxed text-stone-500">
                           Yazı bloğu tarafı metin kutusunun hero içinde nerede duracağını belirler. Yazı hizası başlık ve açıklamanın kendi içinde sola, ortaya veya sağa hizalanmasını ayarlar.
                         </div>
-
-                        {isLuxuryCardTemplate && (
-                          <>
-                            <div className="p-4 rounded-xl border border-[#D4AF37]/35 bg-[#D4AF37]/10 text-xs text-stone-700">
-                              Bu taslakta ana görsel arka plan olur. Başlıkta satır kırmak için Enter kullanabilir, galeriye ek görseller koyarak alttaki nokta geçişlerini kullanabilirsin.
-                            </div>
-
-                            <SectionDivider title="Lüks Görsel Kart Ayarları" />
-                            <div className="grid grid-cols-2 gap-4">
-                              <SelectRow label="Yükseklik" value={bannerFormData.bannerHeight || '620'} name="bannerHeight" onChange={handleChange}
-                                options={[
-                                  { value: '520', label: '520px' },
-                                  { value: '620', label: '620px' },
-                                  { value: '700', label: '700px' },
-                                  { value: '760', label: '760px' },
-                                ]} />
-                              <NumberRow label="Köşe Yuvarlama" value={bannerFormData.borderRadius || '32'} name="borderRadius" unit="px" onChange={handleChange} min={0} max={56} />
-                              <NumberRow label="Sol İç Boşluk" value={bannerFormData.paddingX || '96'} name="paddingX" unit="px" onChange={handleChange} min={24} max={160} />
-                              <NumberRow label="Üst/Alt İç Boşluk" value={bannerFormData.paddingY || '86'} name="paddingY" unit="px" onChange={handleChange} min={24} max={140} />
-                              <NumberRow label="Metin Genişliği" value={bannerFormData.contentMaxWidth || '600'} name="contentMaxWidth" unit="px" onChange={handleChange} min={320} max={900} />
-                              <NumberRow label="Koyu Overlay" value={bannerFormData.overlayOpacity ?? 52} name="overlayOpacity" unit="%" onChange={handleChange} min={0} max={90} />
-                              <SelectRow label="Görsel Odak Noktası" value={bannerFormData.imageObjectPosition || 'center'} name="imageObjectPosition" onChange={handleChange}
-                                options={[
-                                  { value: 'center', label: 'Merkez' },
-                                  { value: 'top', label: 'Üst' },
-                                  { value: 'bottom', label: 'Alt' },
-                                  { value: 'left', label: 'Sol' },
-                                  { value: 'right', label: 'Sağ' },
-                                ]} />
-                              <ColorRow label="Buton Rengi" value={bannerFormData.buttonBgColor || '#FFFFFF'} name="buttonBgColor" onChange={handleChange} />
-                            </div>
-                          </>
-                        )}
-
-                        {isSplitShowcaseTemplate && (
-                          <>
-                            <div className="p-4 rounded-xl border border-amber-200 bg-amber-50 text-xs text-amber-800">
-                              Ana görsel büyük fotoğraf olarak kullanılır. Metin paneline ayrı bir arka plan görseli seçebilir, görsel yoksa düz arka plan rengi kullanabilirsin.
-                            </div>
-
-                            <SectionDivider title="Bölünmüş Taslak Ayarları" />
-                            <div className="grid grid-cols-2 gap-4">
-                              <SelectRow label="Büyük Görsel Tarafı" value={bannerFormData.splitMediaSide || 'right'} name="splitMediaSide" onChange={handleChange}
-                                options={[
-                                  { value: 'right', label: 'Sağda' },
-                                  { value: 'left', label: 'Solda' },
-                                ]} />
-                              <SelectRow label="Büyük Görsel Genişliği" value={bannerFormData.splitMediaWidth || '50'} name="splitMediaWidth" onChange={handleChange}
-                                options={[
-                                  { value: '45', label: '%45' },
-                                  { value: '50', label: '%50' },
-                                  { value: '55', label: '%55' },
-                                  { value: '60', label: '%60' },
-                                ]} />
-                              <NumberRow label="Blok Aralığı" value={bannerFormData.splitGap || '0'} name="splitGap" unit="px" onChange={handleChange} min={0} max={64} />
-                              <NumberRow label="İç Boşluk" value={bannerFormData.splitContentPadding || '64'} name="splitContentPadding" unit="px" onChange={handleChange} min={20} max={120} />
-                              <ColorRow label="Metin Alanı Rengi" value={bannerFormData.splitProductBgColor || '#FFFFFF'} name="splitProductBgColor" onChange={handleChange} />
-                              <ColorRow label="Genel Arka Plan" value={bannerFormData.bgColor || '#FFFFFF'} name="bgColor" onChange={handleChange} />
-                              <ToggleRow
-                                label="Mobilde alt alta göster"
-                                checked={bannerFormData.splitStackOnMobile !== false}
-                                name="splitStackOnMobile"
-                                onChange={handleChange}
-                                desc="Mobilde iki kolon yerine daha hafif, okunabilir tek kolon düzeni kullanılır."
-                              />
-                            </div>
-
-                            <SectionDivider title="Metin Alanı Arka Planı" />
-                            <div className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1fr)_220px]">
-                              <div className="space-y-3">
-                                <label className="flex min-h-[120px] cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-stone-300 bg-white p-4 text-center text-stone-500 transition-colors hover:border-[#D4AF37] hover:text-[#D4AF37]">
-                                  <ImageIcon className="mb-2 h-5 w-5" />
-                                  <span className="text-sm font-bold">Metin alanı arka plan görseli seç</span>
-                                  <span className="mt-1 text-xs text-stone-400">Yazıların olduğu panelde arka plan olarak kullanılır.</span>
-                                  <input
-                                    type="file"
-                                    accept={IMAGE_ACCEPT}
-                                    className="hidden"
-                                    onChange={(event) => {
-                                      const file = event.target.files?.[0] || null;
-                                      setSplitContentBgFile(file);
-                                      event.currentTarget.value = '';
-                                    }}
-                                  />
-                                </label>
-                                {splitContentBgUrl && (
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      setSplitContentBgFile(null);
-                                      set({ splitContentBgImageUrl: '' });
-                                    }}
-                                    className="inline-flex h-9 items-center justify-center rounded-lg border border-red-200 bg-red-50 px-3 text-xs font-bold text-red-600 transition-colors hover:bg-red-100"
-                                  >
-                                    Arka plan görselini kaldır
-                                  </button>
-                                )}
-                              </div>
-                              <div className="overflow-hidden rounded-xl border border-stone-200 bg-stone-100">
-                                {splitContentBgUrl ? (
-                                  <img src={splitContentBgUrl} alt="Metin alanı arka planı" className="h-full min-h-[160px] w-full object-cover" style={{ objectPosition: bannerFormData.splitContentBgObjectPosition || 'center' }} />
-                                ) : (
-                                  <div className="flex h-full min-h-[160px] items-center justify-center px-4 text-center text-xs text-stone-400">Henüz arka plan görseli seçilmedi</div>
-                                )}
-                              </div>
-                            </div>
-
-                            <div className="grid grid-cols-2 gap-4">
-                              <SelectRow label="Metin Arka Plan Pozisyonu" value={bannerFormData.splitContentBgObjectPosition || 'center'} name="splitContentBgObjectPosition" onChange={handleChange}
-                                options={[
-                                  { value: 'center', label: 'Merkez' },
-                                  { value: 'top', label: 'Üst' },
-                                  { value: 'bottom', label: 'Alt' },
-                                  { value: 'left', label: 'Sol' },
-                                  { value: 'right', label: 'Sağ' },
-                                ]} />
-                              <NumberRow label="Metin Alanı Karartma" value={bannerFormData.splitContentBgOverlayOpacity || '30'} name="splitContentBgOverlayOpacity" unit="%" onChange={handleChange} min={0} max={90} />
-                              <SelectRow label="Büyük Görsel Pozisyonu" value={bannerFormData.splitMediaObjectPosition || 'center'} name="splitMediaObjectPosition" onChange={handleChange}
-                                options={[
-                                  { value: 'center', label: 'Merkez' },
-                                  { value: 'top', label: 'Üst' },
-                                  { value: 'bottom', label: 'Alt' },
-                                  { value: 'left', label: 'Sol' },
-                                  { value: 'right', label: 'Sağ' },
-                                ]} />
-                            </div>
-
-                            <div>
-                              <p className="text-[10px] text-stone-400 mb-2 font-bold uppercase tracking-wider">Hızlı Önizleme</p>
-                              <div className="rounded-xl overflow-hidden border border-stone-200">
-                                <div className="flex min-h-[300px]" style={splitPreviewStyles.root}>
-                                  <div className="flex flex-col justify-center min-w-0" style={splitPreviewStyles.contentPanel}>
-                                    {splitContentBgUrl && <div className="absolute inset-0" style={splitPreviewStyles.contentOverlay} />}
-                                    <div className="relative z-10">
-                                      <div style={previewTitleStyle} className="whitespace-pre-line break-words">{bannerFormData.title || 'Dream Your Way to Radiant Skin'}</div>
-                                      <div style={previewSubtitleStyle} className="mt-3 whitespace-pre-line break-words">{bannerFormData.subtitle || 'Lavish Dream Cream anti-wrinkle and firming...'}</div>
-                                      <div className="mt-5"><span style={buttonStyle}>{bannerFormData.buttonText || 'Shop Now'}</span></div>
-                                    </div>
-                                  </div>
-                                  <div className="min-w-0" style={splitPreviewStyles.mediaPanel}>
-                                    {bannerPreviewImageUrl ? (
-                                      <img src={bannerPreviewImageUrl} alt="Ana görsel" className="w-full h-full object-cover" style={splitPreviewStyles.mediaImage} />
-                                    ) : (
-                                      <div className="w-full h-full bg-stone-100 flex items-center justify-center text-xs text-stone-400">Ana görsel ekleyin</div>
-                                    )}
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          </>
-                        )}
                       </div>
                     )}
 
@@ -2112,8 +1803,7 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
                         <SectionDivider title="Başlık Yazı Ayarları" />
                         <div className="grid grid-cols-2 gap-4">
                           <ColorRow label="Renk" value={bannerFormData.textColor || '#FFFFFF'} name="textColor" onChange={handleChange} />
-                          <NumberRow label="Boyut" value={bannerFormData.textSize || '48'} name="textSize" unit="px" onChange={handleChange} min={8} max={200} />
-                          <SelectRow label="Font" value={bannerFormData.fontFamily || 'sans-serif'} name="fontFamily" onChange={handleChange} options={FONT_OPTIONS} />
+                          <NumberRow label="Boyut" value={bannerFormData.textSize || '48'} name="textSize" unit="px" onChange={handleChange} min={8} max={72} />
                           <SelectRow label="Kalınlık" value={bannerFormData.fontWeight || '700'} name="fontWeight" onChange={handleChange}
                             options={[
                               { value: '300', label: '300 - Light' }, { value: '400', label: '400 - Normal' },
@@ -2150,14 +1840,7 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
                         <SectionDivider title="Alt Yazı Ayarları" />
                         <div className="grid grid-cols-2 gap-4">
                           <ColorRow label="Renk" value={bannerFormData.subtitleColor || '#CCCCCC'} name="subtitleColor" onChange={handleChange} />
-                          <NumberRow label="Boyut" value={bannerFormData.subtitleSize || '20'} name="subtitleSize" unit="px" onChange={handleChange} min={8} max={100} />
-                          <SelectRow label="Font" value={bannerFormData.subtitleFontFamily || 'sans-serif'} name="subtitleFontFamily" onChange={handleChange} options={FONT_OPTIONS} />
-                          <SelectRow label="Kalınlık" value={bannerFormData.subtitleFontWeight || '400'} name="subtitleFontWeight" onChange={handleChange}
-                            options={[
-                              { value: '300', label: '300 - Light' }, { value: '400', label: '400 - Normal' },
-                              { value: '500', label: '500 - Medium' }, { value: '600', label: '600 - Semibold' },
-                              { value: '700', label: '700 - Bold' },
-                            ]} />
+                          <NumberRow label="Boyut" value={bannerFormData.subtitleSize || '20'} name="subtitleSize" unit="px" onChange={handleChange} min={8} max={24} />
                           <NumberRow label="Harf Aralığı" value={bannerFormData.subtitleLetterSpacing || '0'} name="subtitleLetterSpacing" unit="px" onChange={handleChange} min={-5} max={30} />
                           <SelectRow label="Büyük/Küçük Harf" value={bannerFormData.subtitleTransform || 'none'} name="subtitleTransform" onChange={handleChange}
                             options={[
@@ -2205,7 +1888,7 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
                           <SelectRow label="Yükseklik" value={bannerFormData.bannerHeight || 'auto'} name="bannerHeight" onChange={handleChange}
                             options={[
                               { value: 'auto', label: 'Otomatik (İçeriğe Göre)' }, { value: '300', label: '300px' }, { value: '400', label: '400px' },
-                              { value: '500', label: '500px' }, { value: '600', label: '600px - Büyük' }, { value: '700', label: '700px - Tam Ekran Yakını' }, { value: '800', label: '800px' },
+                              { value: '500', label: '500px' }, { value: '560', label: '560px - Maksimum' },
                             ]} />
                         </div>
 
@@ -2246,7 +1929,6 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
                           <NumberRow label="Yazı Boyutu" value={bannerFormData.buttonFontSize || '14'} name="buttonFontSize" unit="px" onChange={handleChange} min={8} max={32} />
                           <SelectRow label="Font Ağırlığı" value={bannerFormData.buttonFontWeight || '700'} name="buttonFontWeight" onChange={handleChange}
                             options={[{ value: '400', label: '400 - Normal' }, { value: '500', label: '500 - Medium' }, { value: '600', label: '600 - Semibold' }, { value: '700', label: '700 - Bold' }, { value: '800', label: '800 - Extrabold' }]} />
-                          <SelectRow label="Font Ailesi" value={bannerFormData.buttonFontFamily || 'sans-serif'} name="buttonFontFamily" onChange={handleChange} options={FONT_OPTIONS} />
                           <NumberRow label="Yatay Dolgu" value={bannerFormData.buttonPaddingX || '24'} name="buttonPaddingX" unit="px" onChange={handleChange} min={0} max={80} />
                           <NumberRow label="Dikey Dolgu" value={bannerFormData.buttonPaddingY || '12'} name="buttonPaddingY" unit="px" onChange={handleChange} min={0} max={40} />
                           <ColorRow label="Gölge Rengi" value={bannerFormData.buttonShadowColor || '#000000'} name="buttonShadowColor" onChange={handleChange} />

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Award } from 'lucide-react';
+import { ArrowRight, Flame } from 'lucide-react';
 import ProductCarousel from '../ProductCarousel';
 import { Product } from '../../types';
 
@@ -22,8 +22,8 @@ const BestSellersSection: React.FC<BestSellersSectionProps> = ({ products, isLoa
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-0">
         <div className="flex flex-col md:flex-row justify-between items-center md:items-end mb-3 md:mb-4 text-center md:text-left gap-3 md:gap-0">
           <div className="flex flex-col items-center md:items-start">
-            <div className="home-section-eyebrow inline-flex h-7 items-center gap-1.5 rounded-full border border-[#D4AF37]/35 bg-[#FFF8E1] px-2.5 text-[10px] uppercase text-[#0A261D] shadow-sm mb-2">
-              <Award className="h-3.5 w-3.5 text-[#D4AF37]" />
+            <div className="home-section-eyebrow inline-flex h-9 items-center gap-2 rounded-full border-2 border-[#FDE68A] bg-white px-3.5 text-[13px] font-bold uppercase text-[#C2410C] shadow-sm mb-2">
+              <Flame className="h-4 w-4 text-[#C2410C]" />
               Popüler
             </div>
             <h2 className="home-section-heading text-stone-900">En Çok Satanlar</h2>

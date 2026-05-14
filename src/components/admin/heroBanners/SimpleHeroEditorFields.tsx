@@ -5,6 +5,7 @@ import HeroBannerItem from '../../home/HeroBannerItem';
 import { HERO_BANNER_TEMPLATES } from '../../home/heroBannerThemes';
 import type { HomepageHeroLayout } from '../../../services/homepageSnapshot';
 import type { HeroBanner, HeroBannerFormData } from '../AdminHeroBanners';
+import { extractYoutubeId } from '../../../utils/youtube';
 import {
   IMAGE_ACCEPT,
   SectionDivider,
@@ -20,7 +21,6 @@ interface SimpleHeroMediaFieldsProps {
   bannerGalleryPreviewUrls: string[];
   bannerPreviewImageUrl: string;
   splitContentBgUrl: string;
-  isSplitShowcaseTemplate: boolean;
   isVideoSplitTemplate: boolean;
   set: PatchHeroBannerForm;
   setBannerGalleryFiles: React.Dispatch<React.SetStateAction<File[]>>;
@@ -29,11 +29,8 @@ interface SimpleHeroMediaFieldsProps {
   handleChange: ChangeHeroBannerField;
   handleMainImageSelect: (event: React.ChangeEvent<HTMLInputElement>) => void;
   handleGalleryFilesSelect: (event: React.ChangeEvent<HTMLInputElement>) => void;
-  applyLuxuryCardTemplate: () => void;
-  applySplitShowcaseTemplate: () => void;
   applyVideoSplitTemplate: () => void;
   applyBrandStoryCardTemplate: () => void;
-  applyProductSpotlightTemplate: () => void;
   applyNatureCardTemplate: () => void;
   applyNatureSplitTemplate: () => void;
   applyElegantCraftsmanshipTemplate: () => void;
@@ -44,22 +41,16 @@ const APPLY_FNS_BY_TEMPLATE: Array<{
   value: string;
   fnKey: keyof Pick<
     SimpleHeroMediaFieldsProps,
-    | 'applyLuxuryCardTemplate'
-    | 'applySplitShowcaseTemplate'
     | 'applyVideoSplitTemplate'
     | 'applyBrandStoryCardTemplate'
-    | 'applyProductSpotlightTemplate'
     | 'applyNatureCardTemplate'
     | 'applyNatureSplitTemplate'
     | 'applyElegantCraftsmanshipTemplate'
     | 'applyCraftsmanshipGridTemplate'
   >;
 }> = [
-  { value: 'luxury-card', fnKey: 'applyLuxuryCardTemplate' },
-  { value: 'split-showcase', fnKey: 'applySplitShowcaseTemplate' },
   { value: 'video-split', fnKey: 'applyVideoSplitTemplate' },
   { value: 'brand-story-card', fnKey: 'applyBrandStoryCardTemplate' },
-  { value: 'product-spotlight', fnKey: 'applyProductSpotlightTemplate' },
   { value: 'nature-card', fnKey: 'applyNatureCardTemplate' },
   { value: 'nature-split', fnKey: 'applyNatureSplitTemplate' },
   { value: 'elegant-craftsmanship', fnKey: 'applyElegantCraftsmanshipTemplate' },
@@ -80,6 +71,10 @@ export const SimpleHeroMediaFields = React.memo(function SimpleHeroMediaFields(p
   } = props;
   const isVideoTemplate = bannerFormData.designTemplate === 'video-split';
   const isBrandStoryTemplate = bannerFormData.designTemplate === 'brand-story-card';
+  const isNatureSplitTemplate = bannerFormData.designTemplate === 'nature-split';
+  const isCraftsmanshipGridTemplate = bannerFormData.designTemplate === 'craftsmanship-grid';
+  const videoId = extractYoutubeId(bannerFormData.youtubeUrl);
+  const showOptionalVideoFields = isVideoTemplate || isBrandStoryTemplate || isNatureSplitTemplate;
 
   return (
     <>
@@ -112,9 +107,9 @@ export const SimpleHeroMediaFields = React.memo(function SimpleHeroMediaFields(p
       </div>
 
 
-      {(isVideoTemplate || isBrandStoryTemplate) && (
+      {showOptionalVideoFields && (
         <div className="space-y-3 rounded-xl border border-stone-200 bg-white p-4">
-          <SectionDivider title="Video Alanı (Opsiyonel)" />
+          <SectionDivider title={isVideoTemplate ? 'Video Alanı' : 'Video Alanı (Opsiyonel)'} />
           <div>
             <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-stone-500">YouTube Video URL</label>
             <input
@@ -135,6 +130,28 @@ export const SimpleHeroMediaFields = React.memo(function SimpleHeroMediaFields(p
               placeholder="Atölyeden Bir Kesit"
             />
           </div>
+          {videoId && (
+            <div className="overflow-hidden rounded-xl border border-stone-200 bg-stone-50">
+              <div className="relative aspect-video bg-stone-900">
+                <img
+                  src={bannerPreviewImageUrl || `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`}
+                  className="h-full w-full object-cover opacity-85"
+                  alt="Video thumbnail"
+                  onError={(event) => {
+                    (event.target as HTMLImageElement).src = `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
+                  }}
+                />
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white/90 shadow-xl">
+                    <div className="ml-1 h-0 w-0 border-y-[8px] border-l-[13px] border-y-transparent border-l-[#0a261d]" />
+                  </div>
+                </div>
+              </div>
+              <p className="px-3 py-2 text-xs font-medium text-stone-500">
+                {bannerPreviewImageUrl ? 'Eklenen görsel video kapağı olarak kullanılacak.' : 'Görsel eklenmezse YouTube kapak görseli kullanılır.'}
+              </p>
+            </div>
+          )}
         </div>
       )}
 
@@ -142,7 +159,7 @@ export const SimpleHeroMediaFields = React.memo(function SimpleHeroMediaFields(p
         <div className="grid gap-5 md:grid-cols-2">
           <div className="space-y-3">
             <label className="block text-xs font-bold uppercase tracking-wider text-stone-500">
-              {isBrandStoryTemplate ? 'Ana Görsel / Video Kapak' : 'Ana Görsel'}
+              {isBrandStoryTemplate || isNatureSplitTemplate ? 'Ana Görsel / Video Kapak' : 'Ana Görsel'}
             </label>
             <div className="relative aspect-video overflow-hidden rounded-xl border-2 border-stone-200 bg-stone-100">
               {bannerPreviewImageUrl ? (
@@ -183,11 +200,17 @@ export const SimpleHeroMediaFields = React.memo(function SimpleHeroMediaFields(p
           </div>
 
           <div className="space-y-3">
-            <label className="block text-xs font-bold uppercase tracking-wider text-stone-500">Ek Görseller</label>
+            <label className="block text-xs font-bold uppercase tracking-wider text-stone-500">
+              {isCraftsmanshipGridTemplate ? 'Izgara Detay Görselleri' : 'Ek Görseller'}
+            </label>
             <label className="flex min-h-[120px] cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-stone-300 bg-stone-50 p-3 text-center transition-all hover:border-[#D4AF37] hover:text-[#D4AF37]">
               <Plus className="mb-2 h-5 w-5" />
-              <span className="text-sm font-bold">Galeri görseli ekle</span>
-              <span className="mt-1 text-xs text-stone-400">Birden fazla görsel eklenirse otomatik geçiş yapar.</span>
+              <span className="text-sm font-bold">{isCraftsmanshipGridTemplate ? 'Detay paneli görseli ekle' : 'Galeri görseli ekle'}</span>
+              <span className="mt-1 text-xs text-stone-400">
+                {isCraftsmanshipGridTemplate
+                  ? 'İlk üç görsel Doku, Usta Detayı ve Atölye Notu alanlarında görünür.'
+                  : 'Birden fazla görsel eklenirse otomatik geçiş yapar.'}
+              </span>
               <input type="file" accept={IMAGE_ACCEPT} multiple className="hidden" onChange={handleGalleryFilesSelect} />
             </label>
             {((bannerFormData.gallery && bannerFormData.gallery.length > 0) || bannerGalleryFiles.length > 0) && (
@@ -260,6 +283,54 @@ export const SimpleHeroContentFields = React.memo(function SimpleHeroContentFiel
             placeholder="KEŞFET"
           />
         </div>
+        <div className="md:col-span-2 rounded-xl border border-stone-200 bg-white p-3">
+          <label className="flex cursor-pointer items-start gap-3">
+            <input
+              type="checkbox"
+              checked={bannerFormData.showSecondButton === true}
+              onChange={(e) => {
+                if (e.target.checked) {
+                  set({
+                    showSecondButton: true,
+                    secondButtonText: bannerFormData.secondButtonText || 'Çalışmalarımız →',
+                    secondButtonLink: bannerFormData.secondButtonLink || '/calismalarimiz',
+                  });
+                } else {
+                  set({ showSecondButton: false });
+                }
+              }}
+              className="mt-1 h-4 w-4 rounded border-stone-300 text-[#0a261d] focus:ring-[#D4AF37]"
+            />
+            <span>
+              <span className="block text-xs font-bold uppercase tracking-wider text-stone-500">İkinci Buton</span>
+              <span className="mt-0.5 block text-xs text-stone-400">Taslaklarda çalışmalar sayfasına giden ek çağrı butonu.</span>
+            </span>
+          </label>
+          {bannerFormData.showSecondButton === true && (
+            <div className="mt-3 grid gap-3 md:grid-cols-2">
+              <div>
+                <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-stone-500">İkinci Buton Yazısı</label>
+                <input
+                  type="text"
+                  value={bannerFormData.secondButtonText || ''}
+                  onChange={(e) => set({ secondButtonText: e.target.value })}
+                  className="w-full rounded-xl border border-stone-300 p-3 text-sm outline-none transition-all focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/20"
+                  placeholder="Çalışmalarımız →"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-stone-500">İkinci Buton Linki</label>
+                <input
+                  type="text"
+                  value={bannerFormData.secondButtonLink || ''}
+                  onChange={(e) => set({ secondButtonLink: e.target.value })}
+                  className="w-full rounded-xl border border-stone-300 p-3 text-sm outline-none transition-all focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/20"
+                  placeholder="/calismalarimiz"
+                />
+              </div>
+            </div>
+          )}
+        </div>
         <div className="md:col-span-2">
           <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-stone-500">Başlık</label>
           <textarea
@@ -299,8 +370,6 @@ interface SimpleHeroDesignFieldsProps {
   bannerFormData: HeroBannerFormData;
   heroLayout: HomepageHeroLayout;
   isEditingMobileHero: boolean;
-  isLuxuryCardTemplate: boolean;
-  isSplitShowcaseTemplate: boolean;
   isVideoSplitTemplate: boolean;
   set: PatchHeroBannerForm;
   handleChange: ChangeHeroBannerField;
@@ -327,11 +396,10 @@ export const SimpleHeroDesignFields = React.memo(function SimpleHeroDesignFields
   bannerFormData,
   heroLayout,
   isEditingMobileHero,
-  isSplitShowcaseTemplate,
   isVideoSplitTemplate,
   set,
 }: SimpleHeroDesignFieldsProps) {
-  const splitLikeTemplate = isSplitShowcaseTemplate || isVideoSplitTemplate || bannerFormData.designTemplate === 'brand-story-card' || bannerFormData.designTemplate === 'nature-split';
+  const splitLikeTemplate = isVideoSplitTemplate || bannerFormData.designTemplate === 'brand-story-card' || bannerFormData.designTemplate === 'nature-split';
   const showWidthOption = heroLayout === 'flex' && !isEditingMobileHero;
 
   return (

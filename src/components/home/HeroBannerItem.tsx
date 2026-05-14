@@ -69,6 +69,9 @@ const getHeroImageFitStyle = (objectPosition?: string): React.CSSProperties => (
   objectPosition: objectPosition || 'center',
 });
 
+const isUsableYoutubeId = (id: string | null | undefined): id is string =>
+  !!id && !/your[_-]?video[_-]?id/i.test(id);
+
 const resolveAlign = (banner: HeroBanner): 'left' | 'center' | 'right' => {
   const a = banner.textAlign || banner.titleAlign;
   if (a === 'left' || a === 'center' || a === 'right') return a;
@@ -347,95 +350,6 @@ const BannerImageSlider = React.memo(({
   );
 });
 
-const LuxuryCardBanner = React.memo(({
-  banner,
-  idx,
-  isSliderActive,
-  sliderAnimationKey,
-  showSliderDots,
-  shouldAnimateMedia = true,
-  theme,
-}: { banner: HeroBanner; idx: number; theme: HeroBannerThemeTokens } & SliderAnimationProps) => {
-  const images = React.useMemo(
-    () => [banner.imageUrl, ...(banner.gallery || [])].filter(Boolean),
-    [banner.gallery, banner.imageUrl]
-  );
-  const imagesKey = React.useMemo(() => images.join('|'), [images]);
-  const [currentIdx, setCurrentIdx] = useState(0);
-  const isPriority = idx === 0;
-  const imageSizes = '(max-width: 767px) 100vw, (max-width: 1280px) 92vw, 1280px';
-  const align = resolveAlign(banner);
-  const vertical = resolveVertical(banner);
-
-  useEffect(() => {
-    if (images.length <= 1 || !shouldAnimateMedia) return;
-    const interval = window.setInterval(() => {
-      if (document.visibilityState !== 'visible') return;
-      setCurrentIdx((prev) => (prev + 1) % images.length);
-    }, 4500);
-    return () => window.clearInterval(interval);
-  }, [images.length, shouldAnimateMedia]);
-
-  useEffect(() => { setCurrentIdx(0); }, [imagesKey]);
-
-  const sidePadding = align === 'center' ? 'px-[clamp(28px,7vw,96px)]' : align === 'right' ? 'pr-[clamp(28px,7vw,96px)] pl-[clamp(20px,4vw,48px)]' : 'pl-[clamp(28px,7vw,96px)] pr-[clamp(20px,4vw,48px)]';
-
-  return (
-    <div className={`hero-template hero-template-luxury relative h-full w-full overflow-hidden ${theme.rootBgClass}`}>
-      {getAdjacentImageIndexes(images.length, currentIdx).map((imageIdx) => {
-        const imageUrl = images[imageIdx];
-        if (!imageUrl) return null;
-        return (
-          <m.img
-            key={`${imageUrl}-${imageIdx}-${isSliderActive ? sliderAnimationKey : 'idle'}`}
-            {...getResponsiveImageProps(imageUrl, 'banner', undefined, getHeroImageFitStyle(banner.imageObjectPosition), imageUrl === banner.imageUrl ? banner.imageVariants : undefined, imageSizes)}
-            alt={banner.title || 'Hero banner'}
-            width={1440}
-            height={860}
-            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${imageIdx === currentIdx ? 'opacity-100' : 'opacity-0'}`}
-            initial={false}
-            animate={{ scale: 1 }}
-            transition={{ duration: SLIDER_KEN_BURNS_DURATION, ease: 'linear' }}
-            loading={isPriority && imageIdx === 0 ? 'eager' : 'lazy'}
-            fetchPriority={isPriority && imageIdx === 0 ? 'high' : 'auto'}
-            decoding={isPriority && imageIdx === 0 ? 'sync' : 'async'}
-          />
-        );
-      })}
-
-      <div className={`absolute inset-0 ${theme.overlayClass}`} />
-
-      <div
-        className={`absolute inset-y-0 z-10 flex flex-col py-[clamp(42px,7vw,86px)] ${sidePadding} ${justifyClass[vertical]} ${textAlignClass[align]}`}
-        style={{
-          width: align === 'center' ? '100%' : 'min(100%, 720px)',
-          left: align === 'right' ? 'auto' : 0,
-          right: align === 'right' ? 0 : 'auto',
-        }}
-      >
-        <HeroContentBlock
-          banner={banner}
-          theme={theme}
-          sliderAnimationKey={sliderAnimationKey}
-          isSliderActive={isSliderActive}
-          contentKey="luxury-content"
-          primaryButtonFallback="KEŞFET"
-        />
-      </div>
-
-      {images.length > 1 && showSliderDots !== false && (
-        <div className="absolute bottom-7 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2">
-          {images.map((_, imageIdx) => (
-            <span
-              key={imageIdx}
-              className={`h-1.5 rounded-full transition-all duration-300 ${imageIdx === currentIdx ? `w-10 ${theme.accentDotClass}` : 'w-2 bg-white/45'}`}
-            />
-          ))}
-        </div>
-      )}
-    </div>
-  );
-});
 
 const NatureSplitBanner = React.memo(({
   banner,
@@ -446,35 +360,40 @@ const NatureSplitBanner = React.memo(({
 }: { banner: HeroBanner; theme: HeroBannerThemeTokens } & SliderAnimationProps) => {
   const videoFirst = banner.splitMediaSide === 'left';
   const videoId = extractYoutubeId(banner.youtubeUrl);
-  const hasVideo = !!videoId && banner.type !== 'text';
+  const hasVideo = isUsableYoutubeId(videoId) && banner.type !== 'text';
   const [isVideoPlaying, setIsVideoPlaying] = useState(false);
   
   const isStacked = forceMobileLayout;
-  const mediaSizing = isStacked ? 'w-full h-[45vh] min-h-[300px]' : 'w-full md:w-1/2 md:h-full';
-  const contentSizing = isStacked ? 'w-full min-h-[350px]' : 'w-full md:w-1/2 md:h-full';
+  const mediaSizing = isStacked ? 'w-full h-[240px]' : 'w-full md:w-1/2 md:h-full';
+  const contentSizing = isStacked ? 'w-full flex-1 min-h-0' : 'w-full md:w-1/2 md:h-full';
+  const align = resolveAlign(banner);
+  const contentBoxAlignClass =
+    align === 'center' ? 'mx-auto' : align === 'right' ? 'ml-auto' : 'mr-auto';
+  const rowJustifyClass =
+    align === 'center' ? 'justify-center' : align === 'right' ? 'justify-end' : 'justify-start';
 
   return (
     <div className={`hero-template hero-template-nature-split relative w-full h-full overflow-hidden flex ${isStacked ? 'flex-col' : 'flex-col md:flex-row'} ${theme.rootBgClass}`}>
       
       <div
-        className={`relative flex min-w-0 items-center justify-center overflow-hidden ${theme.contentBgClass} px-[clamp(24px,5vw,72px)] py-[clamp(32px,5vw,72px)] ${contentSizing}`}
+        className={`relative flex min-w-0 items-center justify-center overflow-hidden ${theme.contentBgClass} px-[clamp(22px,4vw,56px)] py-[clamp(24px,4vw,52px)] ${contentSizing}`}
         style={{ order: videoFirst ? 2 : 1 }}
       >
-        {/* Giant İ background */}
-        <div className="absolute -left-4 md:-left-8 top-1/2 -translate-y-1/2 text-[260px] md:text-[420px] font-serif font-black text-white/[0.04] select-none pointer-events-none z-0 leading-none">
+        {/* Decorative brand initial background */}
+        <div className="absolute left-8 top-[60%] -translate-y-1/2 text-[340px] md:left-10 md:text-[520px] font-serif font-black text-white/[0.055] select-none pointer-events-none z-0 leading-none">
           İ
         </div>
         
-        <div className="relative z-10 w-full max-w-lg">
+        <div className={`relative z-10 w-full max-w-lg ${contentBoxAlignClass}`}>
           <m.div
             key={`nature-split-content-${sliderAnimationKey ?? banner.id}`}
-            className={`flex h-full w-full flex-col items-start text-left gap-4 md:gap-5`}
+            className={`flex h-full w-full flex-col gap-3 md:gap-4 ${textAlignClass[align]}`}
             variants={sliderContentVariants}
             initial={isSliderActive ? 'hidden' : false}
             animate={isSliderActive === false ? 'hidden' : 'visible'}
           >
             {banner.badge && (
-              <m.div variants={sliderContentItemVariants} className="flex items-center gap-3">
+              <m.div variants={sliderContentItemVariants} className={`flex w-full items-center gap-3 ${rowJustifyClass}`}>
                 <div className="w-8 h-[1.5px] bg-[#D4AF37]"></div>
                 <span className="text-[9px] md:text-[11px] font-bold uppercase tracking-[0.24em] text-[#D4AF37]">
                   {banner.badge}
@@ -500,11 +419,11 @@ const NatureSplitBanner = React.memo(({
             )}
 
             {(banner.buttonText || banner.link || (banner.showSecondButton && banner.secondButtonText)) && (
-              <m.div variants={sliderContentItemVariants} className="mt-5 flex flex-wrap items-center gap-4 md:gap-6">
+              <m.div variants={sliderContentItemVariants} className={`mt-3 flex w-full flex-wrap items-center gap-3 md:gap-4 ${rowJustifyClass}`}>
                 {(banner.buttonText || banner.link) && (
                   <Link
                     to={banner.link || '/urunler'}
-                    className={`pointer-events-auto bg-[#D4AF37] text-[#0a261d] px-7 py-3.5 rounded-full text-[13px] font-bold tracking-wide shadow-lg transition-transform hover:scale-105`}
+                    className={`pointer-events-auto bg-[#D4AF37] text-[#0a261d] px-6 py-3 rounded-full text-[12px] font-bold tracking-wide shadow-lg transition-transform hover:scale-105`}
                   >
                     {banner.buttonText || 'KOLEKSİYONU İNCELE'}
                   </Link>
@@ -555,86 +474,6 @@ const NatureSplitBanner = React.memo(({
   );
 });
 
-const SplitShowcaseBanner = React.memo(({
-  banner,
-  idx,
-  isSliderActive,
-  sliderAnimationKey,
-  forceMobileLayout,
-  theme,
-}: { banner: HeroBanner; idx: number; theme: HeroBannerThemeTokens } & SliderAnimationProps) => {
-  const isPriority = idx === 0;
-  const mediaFirst = banner.splitMediaSide === 'left';
-  const mainImageSizes = '(max-width: 767px) 100vw, (max-width: 1280px) 50vw, 640px';
-
-  const mediaWidth = Number(banner.splitMediaWidth || 50);
-  const contentWidth = `${100 - mediaWidth}%`;
-  const imageWidth = `${mediaWidth}%`;
-  
-  const contentBgStyle: React.CSSProperties = banner.splitContentBgImageUrl ? {
-    backgroundImage: `url(${banner.splitContentBgImageUrl})`,
-    backgroundSize: 'cover',
-    backgroundPosition: banner.splitContentBgObjectPosition || 'center',
-  } : {};
-
-  return (
-    <div className={`hero-template hero-template-split flex h-full min-h-0 ${forceMobileLayout ? 'flex-col' : 'flex-col md:flex-row'} ${theme.rootBgClass}`}>
-      <div
-        className={`relative flex min-w-0 flex-col overflow-hidden ${theme.contentBgClass} px-[clamp(24px,5vw,64px)] py-[clamp(28px,5vw,64px)]`}
-        style={{
-          order: mediaFirst ? 2 : 1,
-          width: forceMobileLayout ? '100%' : contentWidth,
-          flex: forceMobileLayout ? '1 1 0%' : 'none',
-          ...contentBgStyle
-        }}
-      >
-        {banner.splitContentBgImageUrl && (
-          <div 
-            className="absolute inset-0 z-0 pointer-events-none" 
-            style={{ 
-              backgroundColor: `rgba(0,0,0,${Math.max(0, Math.min(90, Number(banner.splitContentBgOverlayOpacity || 30))) / 100})` 
-            }} 
-          />
-        )}
-        <div className="relative z-10 w-full h-full flex flex-col">
-          <HeroContentBlock
-            banner={banner}
-            theme={theme}
-            sliderAnimationKey={sliderAnimationKey}
-            isSliderActive={isSliderActive}
-            contentKey="split-content"
-            primaryButtonFallback="Hemen İncele"
-          />
-        </div>
-      </div>
-
-      <div
-        className={`relative min-w-0 ${forceMobileLayout ? 'h-[46%]' : 'h-full'}`}
-        style={{
-          order: mediaFirst ? 1 : 2,
-          width: forceMobileLayout ? '100%' : imageWidth,
-          flex: forceMobileLayout ? 'none' : 'none',
-        }}
-      >
-        {banner.imageUrl && (
-          <m.img
-            {...getResponsiveImageProps(banner.imageUrl, 'banner', undefined, getHeroImageFitStyle(banner.splitMediaObjectPosition || banner.imageObjectPosition), banner.imageVariants, mainImageSizes)}
-            alt={banner.title || 'Hero banner'}
-            width={1200}
-            height={900}
-            className="absolute inset-0 h-full w-full object-cover"
-            initial={false}
-            animate={{ scale: 1 }}
-            transition={{ duration: SLIDER_KEN_BURNS_DURATION, ease: 'linear' }}
-            loading={isPriority ? 'eager' : 'lazy'}
-            fetchPriority={isPriority ? 'high' : 'auto'}
-            decoding={isPriority ? 'sync' : 'async'}
-          />
-        )}
-      </div>
-    </div>
-  );
-});
 
 const VideoSplitBanner = React.memo(({
   banner,
@@ -647,11 +486,13 @@ const VideoSplitBanner = React.memo(({
   const videoId = extractYoutubeId(banner.youtubeUrl);
 
   return (
-    <div className={`hero-template hero-template-video-split flex h-full min-h-0 ${forceMobileLayout ? 'flex-col' : 'flex-col md:flex-row'} ${theme.rootBgClass}`}>
+    <div className={`hero-template hero-template-video-split relative flex h-full min-h-0 overflow-hidden ${forceMobileLayout ? 'flex-col' : 'flex-col md:flex-row'} ${theme.rootBgClass}`}>
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_22%_22%,rgba(212,175,55,0.18),transparent_34%),linear-gradient(135deg,rgba(255,255,255,0.06),transparent_32%)]" />
       <div
-        className={`relative flex min-w-0 flex-1 flex-col overflow-hidden ${theme.contentBgClass} px-[clamp(24px,5vw,64px)] py-[clamp(28px,5vw,64px)]`}
+        className={`relative flex min-w-0 flex-1 flex-col overflow-hidden ${theme.contentBgClass} px-[clamp(24px,5vw,64px)] py-[clamp(28px,5vw,60px)]`}
         style={{ order: videoFirst ? 2 : 1 }}
       >
+        <span className="pointer-events-none absolute -left-10 bottom-0 font-serif text-[190px] leading-none text-white/[0.035]" aria-hidden>İ</span>
         <HeroContentBlock
           banner={banner}
           theme={theme}
@@ -663,80 +504,39 @@ const VideoSplitBanner = React.memo(({
       </div>
 
       <div
-        className="flex min-w-0 flex-1 flex-col justify-center p-4 sm:p-5 md:p-8"
+        className="relative flex min-w-0 flex-1 flex-col justify-center p-4 sm:p-5 md:p-7"
         style={{ order: videoFirst ? 1 : 2 }}
       >
         {banner.videoTitle && (
-          <div className="mb-4 text-center text-sm font-bold uppercase tracking-[0.18em] text-white/80">
+          <div className="mb-3 text-center text-[11px] font-bold uppercase tracking-[0.22em] text-[#D4AF37]">
             {banner.videoTitle}
           </div>
         )}
-        <div className="hero-video-frame relative aspect-video overflow-hidden rounded-3xl border-[8px] border-[#D4AF37]/70 shadow-2xl">
+        <div className="hero-video-frame group relative aspect-video overflow-hidden rounded-[28px] border border-white/12 bg-black/35 shadow-[0_24px_70px_rgba(0,0,0,0.42)] ring-1 ring-[#D4AF37]/25">
           {videoId ? (
             <LiteYouTube
               videoId={videoId}
               title={banner.videoTitle || banner.title || 'Hero video'}
               className="h-full w-full pointer-events-auto"
               thumbnailQuality="maxres"
+              playButtonVariant="glass"
             />
           ) : (
-            <div className="flex h-full w-full items-center justify-center bg-stone-200 px-6 text-center text-sm font-semibold text-stone-500">
-              Video bağlantısı ekleyin
+            <div className="flex h-full w-full flex-col items-center justify-center bg-[#10271b] px-6 text-center">
+              <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-full border border-[#D4AF37]/45 bg-white/8 text-[#D4AF37]">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M8 5v14l11-7z" /></svg>
+              </div>
+              <span className="text-sm font-semibold text-white">Video bağlantısı ekleyin</span>
+              <span className="mt-1 text-xs text-white/45">YouTube URL girildiğinde burada oynatılır</span>
             </div>
           )}
+          <div className="pointer-events-none absolute inset-0 rounded-[28px] border border-white/10" />
         </div>
       </div>
     </div>
   );
 });
 
-const ProductSpotlightBanner = React.memo(({
-  banner,
-  idx,
-  isSliderActive,
-  sliderAnimationKey,
-  theme,
-}: { banner: HeroBanner; idx: number; theme: HeroBannerThemeTokens } & SliderAnimationProps) => {
-  const isPriority = idx === 0;
-  const mainImageSizes = '(max-width: 767px) 86vw, (max-width: 1280px) 68vw, 860px';
-
-  return (
-    <div className={`hero-template hero-template-spotlight relative h-full w-full overflow-hidden ${theme.rootBgClass}`}>
-      <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_73%_54%,rgba(255,255,255,0.22),transparent_32%),linear-gradient(to_bottom,rgba(255,255,255,0.06),transparent_26%,rgba(255,255,255,0.04)_100%)]" />
-      <div className="relative z-10 flex h-full items-center px-7 sm:px-10 lg:px-14">
-        <div className="relative z-20 w-full max-w-[460px]">
-          <HeroContentBlock
-            banner={banner}
-            theme={theme}
-            sliderAnimationKey={sliderAnimationKey}
-            isSliderActive={isSliderActive}
-            contentKey="spotlight-content"
-            primaryButtonFallback="Hemen İncele"
-          />
-        </div>
-
-        {banner.imageUrl && (
-          <div className="hidden md:block absolute right-0 top-1/2 h-[78%] w-[55%] -translate-y-1/2 overflow-hidden">
-            <m.img
-              {...getResponsiveImageProps(banner.imageUrl, 'banner', undefined, getHeroImageFitStyle(banner.imageObjectPosition), banner.imageVariants, mainImageSizes)}
-              alt={banner.title || 'Hero banner'}
-              width={1200}
-              height={675}
-              className="h-full w-full object-cover drop-shadow-2xl"
-              initial={false}
-              animate={{ scale: 1 }}
-              transition={{ duration: SLIDER_KEN_BURNS_DURATION, ease: 'linear' }}
-              loading={isPriority ? 'eager' : 'lazy'}
-              fetchPriority={isPriority ? 'high' : 'auto'}
-              decoding={isPriority ? 'sync' : 'async'}
-            />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#0a261d]/60 via-transparent to-transparent" />
-          </div>
-        )}
-      </div>
-    </div>
-  );
-});
 
 const NatureCardBanner = React.memo(({
   banner,
@@ -802,17 +602,17 @@ const NatureCardBanner = React.memo(({
           >
             <div className="flex items-center justify-between mb-6">
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#D4AF37]/20 text-[#D4AF37]">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 15V3m0 12l-4-4m4 4l4-4M2 17l.621 2.485A2 2 0 0 0 4.561 21h14.878a2 2 0 0 0 1.94-1.515L22 17"></path></svg>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                  <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 1.5 8.3A11 11 0 0 1 11 20z" />
+                  <path d="M2 22s2-7 9-10" />
+                </svg>
               </div>
-              <div className="flex -space-x-2">
-                {[1, 2, 3].map((i) => (
-                  <div key={i} className="h-8 w-8 rounded-full border-2 border-[#1e2e26] bg-stone-400 overflow-hidden">
-                    <img src={`https://i.pravatar.cc/100?img=${i+10}`} alt="avatar" className="w-full h-full object-cover" />
-                  </div>
+              <div className="grid grid-cols-3 gap-1.5" aria-hidden>
+                {['UV', 'SU', 'VİDA'].map((item) => (
+                  <span key={item} className="flex h-8 w-8 items-center justify-center rounded-xl border border-white/10 bg-black/20 text-[8px] font-bold text-[#D4AF37]">
+                    {item}
+                  </span>
                 ))}
-                <div className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#1e2e26] bg-[#D4AF37] text-[10px] font-bold text-[#0a261d]">
-                  +1k
-                </div>
               </div>
             </div>
             
@@ -821,8 +621,8 @@ const NatureCardBanner = React.memo(({
             
             <div className="border-t border-white/10 pt-4 flex items-center justify-between">
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-widest text-[#D4AF37] mb-1">Müşteri Memnuniyeti</p>
-                <p className="text-sm font-bold text-white">4.9 / 5 Yıldız</p>
+                <p className="text-[10px] font-bold uppercase tracking-widest text-[#D4AF37] mb-1">Atölye Standardı</p>
+                <p className="text-sm font-bold text-white">Iroko • Membran • Vida</p>
               </div>
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-black/20 text-[#D4AF37]">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
@@ -861,7 +661,7 @@ const BrandStoryCardBanner = React.memo(({
   // - md+ horizontal split: media fills the left half, content the right half.
   const isStacked = forceMobileLayout;
   const mediaSizing = isStacked
-    ? 'w-full aspect-[16/10]'
+    ? 'w-full h-[230px]'
     : 'w-full aspect-[4/3] md:w-1/2 md:aspect-auto md:h-full';
   const contentSizing = isStacked
     ? 'w-full'
@@ -934,7 +734,7 @@ const BrandStoryCardBanner = React.memo(({
         )}
       </div>
 
-      <div className={`relative flex items-center justify-center overflow-hidden px-6 sm:px-10 md:px-12 lg:px-16 py-8 sm:py-10 md:py-12 lg:py-14 ${contentSizing}`}>
+      <div className={`relative flex items-center justify-center overflow-hidden px-6 sm:px-10 md:px-12 lg:px-14 py-7 sm:py-9 md:py-10 lg:py-12 ${contentSizing}`}>
         <span
           aria-hidden
           className="hero-brand-story-decor hero-brand-story-decor--top-right pointer-events-none absolute -top-10 -right-10 h-32 w-32 sm:h-40 sm:w-40 md:-top-12 md:-right-12 md:h-60 md:w-60 rounded-full bg-[#D4AF37]/12"
@@ -967,31 +767,40 @@ const CraftsmanshipGridBanner = React.memo(({
   isSliderActive,
   sliderAnimationKey,
 }: { banner: HeroBanner; theme: HeroBannerThemeTokens; isMobileOnly?: boolean } & SliderAnimationProps) => {
-  const g1 = banner.gallery?.[0] || banner.imageUrl;
-  const g2 = banner.gallery?.[1] || banner.imageUrl;
-  const g3 = banner.gallery?.[2] || banner.imageUrl;
+  const align = resolveAlign(banner);
+  const alignItemsClass = textAlignClass[align];
+  const rowJustifyClass =
+    align === 'center' ? 'justify-center' : align === 'right' ? 'justify-end' : 'justify-start';
+  const textBoxAlignClass =
+    align === 'center' ? 'mx-auto' : align === 'right' ? 'ml-auto' : 'mr-auto';
+  const detailPanelImages = [banner.gallery?.[0], banner.gallery?.[1], banner.gallery?.[2]];
+  const craftDetailPanels = [
+    { label: 'Malzeme', value: 'Iroko', className: 'from-[#d4af37]/30 to-[#6f5630]/20' },
+    { label: 'Koruma', value: 'Membran', className: 'from-[#8fb59b]/25 to-[#1f3a2b]/30' },
+    { label: 'Üretim', value: 'Ölçülü', className: 'from-white/16 to-white/5' },
+  ];
 
   return (
-    <div className={`relative w-full h-full flex flex-col justify-between ${theme.rootBgClass} p-6 sm:p-12 lg:p-16`}>
+    <div className={`relative w-full h-full flex flex-col justify-between ${theme.rootBgClass} p-5 sm:p-8 lg:p-10`}>
       <div className={`absolute inset-0 z-0 ${theme.overlayClass}`} />
 
-      <div className="flex flex-col lg:flex-row gap-12 lg:gap-8 flex-1 max-w-[1400px] w-full mx-auto relative z-10 h-full">
+      <div className="flex flex-col lg:flex-row gap-6 lg:gap-7 flex-1 max-w-[1400px] w-full mx-auto relative z-10 h-full">
         <m.div
           key={`craft-content-${sliderAnimationKey ?? banner.id}`}
           variants={sliderContentVariants}
           initial={isSliderActive ? 'hidden' : false}
           animate={isSliderActive === false ? 'hidden' : 'visible'}
-          className="flex-1 flex flex-col justify-center"
+          className={`flex-1 flex flex-col justify-center ${alignItemsClass}`}
         >
           {banner.badge && (
-            <m.div variants={sliderContentItemVariants} className="flex items-center gap-2 mb-6">
+            <m.div variants={sliderContentItemVariants} className={`flex w-full items-center gap-2 mb-4 ${rowJustifyClass}`}>
               <span className="w-2 h-2 rounded-full bg-[#d4af37]" />
               <span className={theme.badgeClass}>{banner.badge}</span>
             </m.div>
           )}
 
           {banner.title && (
-            <m.h2 variants={sliderContentItemVariants} className={theme.titleClass + " mb-6"}>
+            <m.h2 variants={sliderContentItemVariants} className={theme.titleClass + " mb-4"} style={TITLE_STYLE}>
               {banner.title.split('\n').map((line, idx, arr) => {
                 if (line.toLowerCase().includes('el işçiliği')) {
                   const parts = line.split(/(el işçiliği)/i);
@@ -1015,12 +824,12 @@ const CraftsmanshipGridBanner = React.memo(({
           )}
 
           {banner.subtitle && (
-            <m.p variants={sliderContentItemVariants} className={theme.subtitleClass + " max-w-xl mb-10"}>
+            <m.p variants={sliderContentItemVariants} className={`${theme.subtitleClass} max-w-xl mb-6 ${textBoxAlignClass}`}>
               {banner.subtitle}
             </m.p>
           )}
 
-          <m.div variants={sliderContentItemVariants} className="flex flex-wrap items-center gap-4 mb-12">
+          <m.div variants={sliderContentItemVariants} className={`flex w-full flex-wrap items-center gap-3 mb-6 ${rowJustifyClass}`}>
             {(banner.buttonText || banner.link) && (
               <Link to={banner.link || '/urunler'} className={theme.buttonClass}>
                 {banner.buttonText || 'YENİ KOLEKSİYON'}
@@ -1035,22 +844,13 @@ const CraftsmanshipGridBanner = React.memo(({
             )}
           </m.div>
 
-          <m.div variants={sliderContentItemVariants} className="flex items-center gap-6 pb-6 mt-auto">
-            <div className="flex -space-x-2">
-              <div className="w-8 h-8 rounded-full bg-[#4a3623] border-2 border-[#0a1c12]"></div>
-              <div className="w-8 h-8 rounded-full bg-[#5a4633] border-2 border-[#0a1c12]"></div>
-              <div className="w-8 h-8 rounded-full bg-[#3a4633] border-2 border-[#0a1c12]"></div>
-              <div className="w-8 h-8 rounded-full bg-[#6a4633] border-2 border-[#0a1c12]"></div>
-            </div>
-            <div className="text-sm text-[#b4c5bc]">1000+ mutlu müşteri</div>
-            <div className="flex items-center gap-1 text-[#d4af37] ml-2">
-              <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20"><path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/></svg>
-              <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20"><path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/></svg>
-              <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20"><path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/></svg>
-              <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20"><path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/></svg>
-              <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20"><path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/></svg>
-              <span className="text-[#b4c5bc] ml-1 font-medium">4.9 / 5</span>
-            </div>
+          <m.div variants={sliderContentItemVariants} className={`flex w-full flex-wrap items-center gap-2 pb-2 mt-auto ${rowJustifyClass}`}>
+            {craftDetailPanels.map((panel) => (
+              <div key={panel.label} className={`rounded-full border border-white/10 bg-gradient-to-br ${panel.className} px-3 py-1.5`}>
+                <span className="mr-2 text-[10px] font-bold uppercase tracking-[0.16em] text-[#d4af37]">{panel.label}</span>
+                <span className="text-sm font-semibold text-white">{panel.value}</span>
+              </div>
+            ))}
           </m.div>
         </m.div>
 
@@ -1059,7 +859,7 @@ const CraftsmanshipGridBanner = React.memo(({
           variants={sliderContentVariants}
           initial={isSliderActive ? 'hidden' : false}
           animate={isSliderActive === false ? 'hidden' : 'visible'}
-          className="flex-1 flex flex-col gap-4 w-full h-[600px] lg:h-auto lg:max-w-[600px]"
+          className="flex-1 flex flex-col gap-3 w-full h-[320px] lg:h-auto lg:max-w-[560px]"
         >
           <div className="flex gap-4 flex-[2] min-h-0">
             <div className="flex-1 relative rounded-2xl overflow-hidden border border-white/5 group bg-stone-900">
@@ -1080,17 +880,54 @@ const CraftsmanshipGridBanner = React.memo(({
             </div>
             
             <div className="w-[180px] sm:w-[220px] flex flex-col gap-4 shrink-0">
-              <div className="flex-1 relative rounded-2xl overflow-hidden border border-white/5 bg-stone-900">
-                {g1 && <img src={g1} alt="Gallery 1" className="absolute inset-0 w-full h-full object-cover" />}
+              <div className="flex-1 relative rounded-2xl overflow-hidden border border-white/5 bg-gradient-to-br from-[#d4af37]/25 via-[#304733] to-[#0a1c12] p-4">
+                {detailPanelImages[0] && (
+                  <img src={detailPanelImages[0]} alt="Doku görseli" className="absolute inset-0 h-full w-full object-cover opacity-70" />
+                )}
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0a1c12]/85 via-[#0a1c12]/20 to-transparent" />
+                <div className="absolute inset-x-5 top-5 h-px bg-[#d4af37]/50" />
+                <div className="absolute bottom-4 left-4">
+                  <span className="block text-[10px] font-bold uppercase tracking-[0.2em] text-[#d4af37]">Doku</span>
+                  <span className="font-serif text-xl text-white">Ahşap izi</span>
+                </div>
               </div>
-              <div className="flex-1 relative rounded-2xl overflow-hidden border border-white/5 bg-stone-900">
-                {g2 && <img src={g2} alt="Gallery 2" className="absolute inset-0 w-full h-full object-cover" />}
+              <div className="flex-1 relative rounded-2xl overflow-hidden border border-white/5 bg-[#0f281b] p-4">
+                {detailPanelImages[1] ? (
+                  <img src={detailPanelImages[1]} alt="Atölye detayı" className="absolute inset-0 h-full w-full object-cover opacity-75" />
+                ) : (
+                  <div className="grid h-full grid-cols-3 gap-1.5 opacity-80" aria-hidden>
+                    <span className="rounded-full bg-[#d4af37]/70" />
+                    <span className="rounded-full bg-white/18" />
+                    <span className="rounded-full bg-[#7b5f35]/80" />
+                    <span className="rounded-full bg-white/12" />
+                    <span className="rounded-full bg-[#d4af37]/45" />
+                    <span className="rounded-full bg-white/18" />
+                  </div>
+                )}
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0f281b]/85 via-transparent to-transparent" />
+                <span className="absolute bottom-4 left-4 text-[10px] font-bold uppercase tracking-[0.2em] text-white/85">Usta Detayı</span>
               </div>
             </div>
           </div>
 
-          <div className="flex-1 min-h-[160px] relative rounded-2xl overflow-hidden border border-white/5 bg-stone-900">
-            {g3 && <img src={g3} alt="Gallery 3" className="absolute inset-0 w-full h-full object-cover" />}
+          <div className="flex-1 min-h-[120px] relative rounded-2xl overflow-hidden border border-white/5 bg-[#10271b] p-5">
+            {detailPanelImages[2] && (
+              <img src={detailPanelImages[2]} alt="Atölye notu" className="absolute inset-0 h-full w-full object-cover opacity-70" />
+            )}
+            <div className="absolute inset-0 bg-gradient-to-r from-[#10271b]/85 via-[#10271b]/35 to-transparent" />
+            <div className="absolute -right-8 -top-12 font-serif text-[150px] leading-none text-white/[0.035]" aria-hidden>İ</div>
+            <div className="relative z-10 flex h-full items-end justify-between gap-4">
+              <div>
+                <span className="block text-[10px] font-bold uppercase tracking-[0.2em] text-[#d4af37]">Atölye Notu</span>
+                <span className="font-serif text-2xl text-white">Detaydan bütüne</span>
+              </div>
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#d4af37" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d="M4 20h16" />
+                <path d="M6 16l4-10 4 10" />
+                <path d="M8 12h4" />
+                <path d="M16 6h2a2 2 0 0 1 0 4h-2v6" />
+              </svg>
+            </div>
           </div>
         </m.div>
       </div>
@@ -1099,24 +936,24 @@ const CraftsmanshipGridBanner = React.memo(({
         variants={sliderContentVariants}
         initial={isSliderActive ? 'hidden' : false}
         animate={isSliderActive === false ? 'hidden' : 'visible'}
-        className="w-full border-t border-white/10 pt-6 mt-8 relative z-10"
+        className="w-full border-t border-white/10 pt-4 mt-4 relative z-10"
       >
-        <div className="max-w-[1400px] mx-auto grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-8 text-[#b4c5bc]">
-          <div className="flex items-center gap-4 px-4 sm:px-0">
+        <div className="max-w-[1400px] mx-auto grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 text-[#b4c5bc]">
+          <div className="flex min-h-[78px] items-center justify-center gap-4 px-4 text-center sm:px-0">
             <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#d4af37" strokeWidth="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
             <div>
               <div className="text-white font-serif text-[17px] sm:text-lg">2 Yıl Garanti</div>
               <div className="text-sm">Tüm ürünlerde</div>
             </div>
           </div>
-          <div className="flex items-center gap-4 sm:border-l border-white/10 sm:pl-8 px-4 sm:px-0">
+          <div className="flex min-h-[78px] items-center justify-center gap-4 border-white/10 px-4 text-center sm:border-l sm:px-0 sm:pl-8">
             <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#d4af37" strokeWidth="1.5"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 1.5 8.3A11 11 0 0 1 11 20zM2 22s2-7 9-10"/></svg>
             <div>
               <div className="text-white font-serif text-[17px] sm:text-lg">Doğal Malzeme</div>
               <div className="text-sm">Sürdürülebilir</div>
             </div>
           </div>
-          <div className="flex items-center gap-4 sm:border-l border-white/10 sm:pl-8 px-4 sm:px-0">
+          <div className="flex min-h-[78px] items-center justify-center gap-4 border-white/10 px-4 text-center sm:border-l sm:px-0 sm:pl-8">
             <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#d4af37" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
             <div>
               <div className="text-white font-serif text-[17px] sm:text-lg">El İşçiliği</div>
@@ -1152,13 +989,13 @@ const ElegantCraftsmanshipBanner = React.memo(({
       <div className={`absolute inset-0 z-10 ${theme.overlayClass}`} />
 
       {/* Main Content */}
-      <div className="relative z-20 flex-1 flex flex-col justify-center items-center text-center px-6 sm:px-12 pt-16">
+      <div className="relative z-20 flex-1 flex flex-col justify-center items-center text-center px-6 sm:px-12 pt-12">
         <m.div
           key={`elegant-content-${sliderAnimationKey ?? banner.id}`}
           variants={sliderContentVariants}
           initial={isSliderActive ? 'hidden' : false}
           animate={isSliderActive === false ? 'hidden' : 'visible'}
-          className="w-full max-w-4xl flex flex-col items-center gap-6"
+          className="w-full max-w-4xl flex flex-col items-center gap-4"
         >
           {banner.badge && (
             <m.div variants={sliderContentItemVariants} className="flex items-center justify-center gap-4 w-full">
@@ -1169,7 +1006,7 @@ const ElegantCraftsmanshipBanner = React.memo(({
           )}
 
           {banner.title && (
-            <m.h2 variants={sliderContentItemVariants} className={theme.titleClass}>
+            <m.h2 variants={sliderContentItemVariants} className={theme.titleClass} style={TITLE_STYLE}>
               {banner.title.split('\n').map((line, idx, arr) => (
                 <React.Fragment key={idx}>
                   <span className={idx === arr.length - 1 ? 'text-[#eab308]' : 'text-white'}>{line}</span>
@@ -1185,7 +1022,7 @@ const ElegantCraftsmanshipBanner = React.memo(({
             </m.p>
           )}
 
-          <m.div variants={sliderContentItemVariants} className="mt-4 flex flex-wrap justify-center items-center gap-4">
+          <m.div variants={sliderContentItemVariants} className="mt-2 flex flex-wrap justify-center items-center gap-3">
             {(banner.buttonText || banner.link) && (
               <Link
                 to={banner.link || '/urunler'}
@@ -1217,25 +1054,25 @@ const ElegantCraftsmanshipBanner = React.memo(({
       >
         <div className="grid grid-cols-2 md:grid-cols-4 max-w-7xl mx-auto">
           {/* Item 1 */}
-          <div className="flex flex-col items-center justify-center p-6 border-r border-b md:border-b-0 border-white/5 text-center group">
+          <div className="flex flex-col items-center justify-center p-4 border-r border-b md:border-b-0 border-white/5 text-center group">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#eab308" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="mb-3 group-hover:scale-110 transition-transform"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
             <span className="text-[11px] font-bold text-white uppercase tracking-wider mb-1">UZUN YILLAR DAYANIM</span>
             <span className="text-[10px] text-stone-400">Dış mekan koşullarına dirençli</span>
           </div>
           {/* Item 2 */}
-          <div className="flex flex-col items-center justify-center p-6 md:border-r border-b md:border-b-0 border-white/5 text-center group">
+          <div className="flex flex-col items-center justify-center p-4 md:border-r border-b md:border-b-0 border-white/5 text-center group">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#eab308" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="mb-3 group-hover:scale-110 transition-transform"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 1.5 8.3A11 11 0 0 1 11 20zM2 22s2-7 9-10"></path></svg>
             <span className="text-[11px] font-bold text-white uppercase tracking-wider mb-1">%100 DOĞAL AHŞAP</span>
             <span className="text-[10px] text-stone-400">Sertifikalı birinci malzeme</span>
           </div>
           {/* Item 3 */}
-          <div className="flex flex-col items-center justify-center p-6 border-r border-white/5 text-center group">
+          <div className="flex flex-col items-center justify-center p-4 border-r border-white/5 text-center group">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#eab308" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="mb-3 group-hover:scale-110 transition-transform"><path d="M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"></path><path d="M8.21 13.89L7 23l5-3 5 3-1.21-9.12"></path></svg>
             <span className="text-[11px] font-bold text-white uppercase tracking-wider mb-1">EL İŞÇİLİĞİ</span>
             <span className="text-[10px] text-stone-400">Her parça usta ellerden çıkar</span>
           </div>
           {/* Item 4 */}
-          <div className="flex flex-col items-center justify-center p-6 text-center group">
+          <div className="flex flex-col items-center justify-center p-4 text-center group">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#eab308" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="mb-3 group-hover:scale-110 transition-transform"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
             <span className="text-[11px] font-bold text-white uppercase tracking-wider mb-1">ÖZEL ÖLÇÜ</span>
             <span className="text-[10px] text-stone-400">Projelere mimari Üretim</span>
@@ -1253,7 +1090,6 @@ export const HeroBannerItem = React.memo(({
   idx,
   isSliderActive,
   sliderAnimationKey,
-  showSliderArrows,
   showSliderDots,
   shouldAnimateMedia,
   forceMobileLayout,
@@ -1263,14 +1099,12 @@ export const HeroBannerItem = React.memo(({
   idx: number;
 } & SliderAnimationProps) => {
   const template = resolveBannerTemplate(banner);
-  const theme = getHeroBannerTheme(template === 'standard' ? 'luxury-card' : template);
-  const isLuxuryCardTemplate = template === 'luxury-card';
-  const isSplitLikeTemplate = template === 'split-showcase' || template === 'video-split' || template === 'nature-split';
+  const theme = getHeroBannerTheme(template === 'standard' ? 'brand-story-card' : template);
+  const isSplitLikeTemplate = template === 'video-split' || template === 'nature-split';
   const isBrandStoryTemplate = template === 'brand-story-card';
   const isElegantCraftsmanshipTemplate = template === 'elegant-craftsmanship';
   const isCraftsmanshipGridTemplate = template === 'craftsmanship-grid';
   const isMobileOnly = banner.showOnlyOnMobile === true || banner.showOnlyOnMobile === 'true';
-  const effectiveShowSliderArrows = showSliderArrows ?? banner.galleryShowArrows ?? true;
   const effectiveShowSliderDots = showSliderDots ?? banner.galleryShowDots ?? true;
 
   let widthClass = isMobileOnly ? 'w-full' : (isFirst ? 'w-full md:w-[calc(50%-6px)] lg:w-[calc(66.666%-6px)]' : 'w-full md:w-[calc(50%-6px)] lg:w-[calc(33.333%-6px)]');
@@ -1287,40 +1121,17 @@ export const HeroBannerItem = React.memo(({
 
   const heightClass = isMobileOnly
     ? isBrandStoryTemplate || isElegantCraftsmanshipTemplate || isCraftsmanshipGridTemplate
-      ? 'h-auto min-h-[520px]'
+      ? 'h-[520px] max-h-[560px]'
       : 'h-[520px]'
     : isBrandStoryTemplate || isElegantCraftsmanshipTemplate || isCraftsmanshipGridTemplate
-      ? 'h-auto md:h-[640px] lg:h-[680px]'
-      : isLuxuryCardTemplate
-        ? 'h-[520px] md:h-[620px] lg:h-[680px]'
-        : isSplitLikeTemplate
-          ? 'h-[520px] md:h-[600px] lg:h-[620px]'
+      ? 'h-[520px] md:h-[560px] lg:h-[560px]'
+      : isSplitLikeTemplate
+          ? 'h-[520px] md:h-[560px] lg:h-[560px]'
           : `${idx === 0 ? 'h-[400px]' : 'h-[350px]'} md:h-[420px] lg:h-[560px]`;
 
   return (
     <div className={`${widthClass} ${heightClass} relative overflow-hidden rounded-2xl`}>
       <div className="relative overflow-hidden block shadow-lg w-full h-full rounded-2xl">
-        {template === 'luxury-card' && (
-          <LuxuryCardBanner
-            banner={banner}
-            idx={idx}
-            isSliderActive={isSliderActive}
-            sliderAnimationKey={sliderAnimationKey}
-            showSliderArrows={effectiveShowSliderArrows}
-            showSliderDots={effectiveShowSliderDots}
-            shouldAnimateMedia={shouldAnimateMedia}
-            theme={theme}
-          />
-        )}
-        {template === 'product-spotlight' && (
-          <ProductSpotlightBanner
-            banner={banner}
-            idx={idx}
-            isSliderActive={isSliderActive}
-            sliderAnimationKey={sliderAnimationKey}
-            theme={theme}
-          />
-        )}
         {template === 'nature-card' && (
           <NatureCardBanner
             banner={banner}
@@ -1333,16 +1144,6 @@ export const HeroBannerItem = React.memo(({
         )}
         {template === 'brand-story-card' && (
           <BrandStoryCardBanner
-            banner={banner}
-            idx={idx}
-            isSliderActive={isSliderActive}
-            sliderAnimationKey={sliderAnimationKey}
-            forceMobileLayout={forceMobileLayout}
-            theme={theme}
-          />
-        )}
-        {template === 'split-showcase' && (
-          <SplitShowcaseBanner
             banner={banner}
             idx={idx}
             isSliderActive={isSliderActive}

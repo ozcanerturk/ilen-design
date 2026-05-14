@@ -30,6 +30,15 @@ type AdminHeroBannerListPanelProps = {
   onConfirmDeleteBanner: () => void;
 };
 
+const TEMPLATE_BADGES: Record<string, { label: string; className: string }> = {
+  'video-split': { label: 'Video', className: 'bg-red-100 text-red-700' },
+  'brand-story-card': { label: 'Marka', className: 'bg-[#0a261d] text-white' },
+  'nature-card': { label: 'Doğa', className: 'bg-emerald-100 text-emerald-800' },
+  'nature-split': { label: 'Doğa', className: 'bg-emerald-100 text-emerald-800' },
+  'elegant-craftsmanship': { label: 'Zarif', className: 'bg-[#0a261d] text-white' },
+  'craftsmanship-grid': { label: 'Izgara', className: 'bg-[#0a261d] text-white' },
+};
+
 function AdminHeroBannerListPanelComponent({
   heroDeviceTab,
   desktopHeroCount,
@@ -171,7 +180,9 @@ function AdminHeroBannerListPanelComponent({
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {visibleBanners.map((banner, idx) => (
+          {visibleBanners.map((banner, idx) => {
+            const templateBadge = TEMPLATE_BADGES[banner.designTemplate || ''] || TEMPLATE_BADGES['brand-story-card'];
+            return (
             <div
               key={banner.id}
               draggable
@@ -182,8 +193,8 @@ function AdminHeroBannerListPanelComponent({
             >
               <div className="flex h-full flex-col">
                 <div className="relative h-40 w-full shrink-0 overflow-hidden bg-stone-100">
-                  <div className={`absolute left-1 top-1 z-10 rounded-full px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wider shadow-sm ${banner.designTemplate === 'split-showcase' ? 'bg-amber-100 text-amber-800' : banner.designTemplate === 'video-split' ? 'bg-red-100 text-red-700' : 'bg-[#0a261d] text-white'}`}>
-                    {banner.designTemplate === 'split-showcase' ? 'Ürünlü' : banner.designTemplate === 'video-split' ? 'Video' : 'Lüks'}
+                  <div className={`absolute left-1 top-1 z-10 rounded-full px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wider shadow-sm ${templateBadge.className}`}>
+                    {templateBadge.label}
                   </div>
                   {isMobileOnlyBannerValue(banner.showOnlyOnMobile) && (
                     <div className="absolute bottom-1 right-1 z-10 flex items-center gap-1 rounded-full bg-white/90 px-1.5 py-0.5 text-[9px] font-bold text-[#0a261d] shadow-sm">
@@ -249,14 +260,8 @@ function AdminHeroBannerListPanelComponent({
                     {banner.buttonText && (
                       <span className="text-[10px] text-purple-700 bg-purple-50 px-1.5 py-0.5 rounded-full">Btn: {banner.buttonText}</span>
                     )}
-                    {banner.designTemplate === 'split-showcase' && (
-                      <span className="text-[10px] text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded-full">Ürünlü</span>
-                    )}
                     {banner.designTemplate === 'video-split' && (
                       <span className="text-[10px] text-red-700 bg-red-50 px-1.5 py-0.5 rounded-full">Video + Yazı</span>
-                    )}
-                    {banner.designTemplate === 'luxury-card' && (
-                      <span className="text-[10px] text-[#0a261d] bg-[#D4AF37]/20 px-1.5 py-0.5 rounded-full">Lüks</span>
                     )}
                     {isMobileOnlyBannerValue(banner.showOnlyOnMobile) && (
                       <span className="inline-flex items-center gap-1 text-[10px] text-[#0a261d] bg-[#0a261d]/10 px-1.5 py-0.5 rounded-full">
@@ -304,7 +309,8 @@ function AdminHeroBannerListPanelComponent({
                 </div>
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       )}
 

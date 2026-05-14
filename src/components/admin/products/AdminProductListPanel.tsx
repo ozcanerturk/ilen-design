@@ -4,6 +4,9 @@ import { CheckCircle, Edit2, Plus, Trash2, X } from 'lucide-react';
 import {
   getCustomProductBadgeStyle,
   getCustomProductBadgeText,
+  getProductSystemBadgeClassName,
+  getProductSystemBadgeIconClassName,
+  getProductSystemBadgeIconStyle,
   getProductSystemBadgeStyle,
   getProductSystemBadgeText,
   getVisibleCustomProductBadges,
@@ -190,13 +193,13 @@ function AdminProductListPanelComponent({
                             return (
                               <span
                                 key={badge.key}
-                                className="product-badge inline-flex max-w-[110px] shrink-0 items-center gap-1 whitespace-nowrap border"
+                                className={`product-badge inline-flex max-w-[110px] shrink-0 items-center whitespace-nowrap border ${getProductSystemBadgeClassName(badge.key)}`}
                                 style={getProductSystemBadgeStyle(badge.key, badge.settings, { compact: true })}
                                 title={getProductSystemBadgeText(badge.settings, badge.label, badge.shortLabel)}
                               >
                                 {badge.settings.showDot && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-70" aria-hidden="true" />}
-                                {badge.settings.showIcon !== false && <BadgeIcon className="h-3 w-3 shrink-0" />}
-                                <span className="whitespace-nowrap">{getProductSystemBadgeText(badge.settings, badge.label, badge.shortLabel, true)}</span>
+                                {badge.settings.showIcon !== false && <BadgeIcon className={getProductSystemBadgeIconClassName(badge.key, 'h-3 w-3')} style={getProductSystemBadgeIconStyle(badge.key)} />}
+                                <span className="whitespace-nowrap font-semibold tracking-[0.04em]">{getProductSystemBadgeText(badge.settings, badge.label, badge.shortLabel, true)}</span>
                               </span>
                             );
                           }) : (

@@ -230,6 +230,7 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = fa
   const shouldUseSlider = heroLayout === 'slider' && visibleHeroBanners.length > 1;
   const activeHeroIndex = visibleHeroBanners.length > 0 ? Math.min(currentHeroIndex, visibleHeroBanners.length - 1) : 0;
   const shouldAnimateHero = isHeroInViewport && isPageVisible && allowAmbientMotion;
+  const shouldRunSliderAutoplay = isHeroInViewport && isPageVisible;
   const reservedHeroHeight = React.useMemo(() => {
     const computed = computeHeroReservedHeight(heroBanners, isMobileViewport);
     // computed > 0: snapshot'taki gerçek bannerHeight/mobileHeight değeri.
@@ -249,14 +250,14 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = fa
   }, [heroLayout, visibleHeroBanners.length, isMobileViewport]);
 
   useEffect(() => {
-    if (!shouldUseSlider || !shouldAnimateHero || heroSliderSettings.autoplayEnabled === false) return;
+    if (!shouldUseSlider || !shouldRunSliderAutoplay || heroSliderSettings.autoplayEnabled === false) return;
     const timer = window.setInterval(() => {
       if (document.visibilityState !== 'visible') return;
       setCurrentHeroIndex((idx) => (idx + 1) % visibleHeroBanners.length);
     }, heroSliderSettings.autoplayMs);
 
     return () => window.clearInterval(timer);
-  }, [heroSliderSettings.autoplayEnabled, heroSliderSettings.autoplayMs, shouldAnimateHero, shouldUseSlider, visibleHeroBanners.length]);
+  }, [heroSliderSettings.autoplayEnabled, heroSliderSettings.autoplayMs, shouldRunSliderAutoplay, shouldUseSlider, visibleHeroBanners.length]);
 
   // Sadece Firestore DOGRULANMIS "hero yok" durumunda hic render etme. Inline/public
   // snapshot'tan gelen "known empty" yetersizdir — public JSON bos deploy edilmis
@@ -293,7 +294,7 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = fa
     <section className="bg-stone-100 border-b-[0.5px] border-stone-200/60 pb-2 transition-colors duration-300">
       <header
         ref={heroSectionRef}
-        className={`px-4 sm:px-6 lg:px-8 xl:px-0 max-w-7xl mx-auto w-full overflow-hidden ${headerFallbackHeightClass}`}
+        className={`px-4 sm:px-6 lg:px-8 xl:px-0 max-w-7xl mx-auto w-full overflow-visible ${headerFallbackHeightClass}`}
         style={headerStyle}
       >
       <LazyMotion features={domAnimation}>
@@ -317,23 +318,25 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = fa
             );
           })
         ) : shouldUseSlider ? (
-          <div className="relative w-full overflow-hidden">
-            <div
-              className="flex transition-transform duration-500 ease-out"
-              style={{ transform: `translateX(-${activeHeroIndex * 100}%)` }}
-            >
-              {visibleHeroBanners.map((banner, idx) => (
-                <div key={banner.id} className="w-full shrink-0">
-                  <HeroBannerItem
-                    banner={{ ...banner, width: 'full' }}
-                    isFirst
-                    idx={0}
-                    isSliderActive={idx === activeHeroIndex && shouldAnimateHero}
-                    sliderAnimationKey={`${banner.id}-${activeHeroIndex}`}
-                    shouldAnimateMedia={shouldAnimateHero}
-                  />
-                </div>
-              ))}
+          <div className="relative w-full overflow-visible">
+            <div className="relative w-full overflow-hidden rounded-2xl">
+              <div
+                className="flex transition-transform duration-500 ease-out"
+                style={{ transform: `translateX(-${activeHeroIndex * 100}%)` }}
+              >
+                {visibleHeroBanners.map((banner, idx) => (
+                  <div key={banner.id} className="w-full shrink-0">
+                    <HeroBannerItem
+                      banner={{ ...banner, width: 'full' }}
+                      isFirst
+                      idx={0}
+                      isSliderActive={idx === activeHeroIndex}
+                      sliderAnimationKey={`${banner.id}-${activeHeroIndex}`}
+                      shouldAnimateMedia={shouldAnimateHero}
+                    />
+                  </div>
+                ))}
+              </div>
             </div>
             {heroSliderSettings.showArrows && (
               <>
@@ -341,17 +344,17 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = fa
               type="button"
               aria-label="Önceki hero"
               onClick={() => setCurrentHeroIndex((idx) => (idx - 1 + visibleHeroBanners.length) % visibleHeroBanners.length)}
-              className="absolute left-4 top-1/2 z-20 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-stone-200 bg-white text-stone-700 shadow-md transition-colors hover:border-[#0a261d] hover:bg-[#0a261d] hover:text-[#D4AF37]"
+              className="absolute -left-4 sm:-left-6 top-1/2 z-30 flex h-10 w-10 sm:h-12 sm:w-12 -translate-y-1/2 items-center justify-center rounded-full border border-stone-200 bg-white text-stone-700 shadow-md transition-colors hover:border-[#0a261d] hover:bg-[#0a261d] hover:text-[#D4AF37]"
             >
-              <ChevronLeft className="h-6 w-6" />
+              <ChevronLeft className="h-5 w-5 sm:h-6 sm:w-6" />
             </button>
             <button
               type="button"
               aria-label="Sonraki hero"
               onClick={() => setCurrentHeroIndex((idx) => (idx + 1) % visibleHeroBanners.length)}
-              className="absolute right-4 top-1/2 z-20 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-stone-200 bg-white text-stone-700 shadow-md transition-colors hover:border-[#0a261d] hover:bg-[#0a261d] hover:text-[#D4AF37]"
+              className="absolute -right-4 sm:-right-6 top-1/2 z-30 flex h-10 w-10 sm:h-12 sm:w-12 -translate-y-1/2 items-center justify-center rounded-full border border-stone-200 bg-white text-stone-700 shadow-md transition-colors hover:border-[#0a261d] hover:bg-[#0a261d] hover:text-[#D4AF37]"
             >
-              <ChevronRight className="h-6 w-6" />
+              <ChevronRight className="h-5 w-5 sm:h-6 sm:w-6" />
             </button>
               </>
             )}

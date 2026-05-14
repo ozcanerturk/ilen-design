@@ -22,8 +22,8 @@ const NewArrivalsSection: React.FC<NewArrivalsSectionProps> = ({ products, isLoa
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-0">
         <div className="flex flex-col md:flex-row justify-between items-center md:items-end mb-3 md:mb-4 text-center md:text-left gap-3 md:gap-0">
           <div className="flex flex-col items-center md:items-start">
-            <div className="home-section-eyebrow inline-flex h-7 items-center gap-1.5 rounded-full border border-stone-200 bg-white px-2.5 text-[10px] uppercase text-[#0A261D] shadow-sm mb-2">
-              <Sparkles className="h-3.5 w-3.5 text-[#D4AF37]" />
+            <div className="home-section-eyebrow inline-flex h-9 items-center gap-2 rounded-full border border-stone-200 bg-white px-3.5 text-[13px] font-bold uppercase text-[#111827] shadow-[0_2px_9px_rgba(28,25,23,0.16)] mb-2">
+              <Sparkles className="h-4 w-4 text-[#D4AF37]" />
               Yeni
             </div>
             <h2 className="home-section-heading text-stone-900">Yeni Gelenler</h2>

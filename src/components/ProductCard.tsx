@@ -1,5 +1,5 @@
 import React, { memo, useEffect, useRef, useState } from 'react';
-import { Award, Clock, Heart, Percent, ShoppingBag, Sparkles, TrendingDown } from 'lucide-react';
+import { Clock, Flame, Heart, Percent, ShoppingBag, Sparkles, TrendingDown } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type {
   AddToCart,
@@ -13,6 +13,9 @@ import { getResponsiveImageProps } from '../utils/imageVariants';
 import {
   getCustomProductBadgeStyle,
   getCustomProductBadgeText,
+  getProductSystemBadgeClassName,
+  getProductSystemBadgeIconClassName,
+  getProductSystemBadgeIconStyle,
   getProductSystemBadgeSettings,
   getProductSystemBadgeStyle,
   getProductSystemBadgeText,
@@ -33,7 +36,7 @@ type ProductCardSystemBadge = {
   key: ProductSystemBadgeKey;
   label: string;
   shortLabel?: string;
-  icon: React.ComponentType<{ className?: string }>;
+  icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>;
   settings: ProductSystemBadgeSettings;
 };
 
@@ -204,7 +207,7 @@ const getProductBadges = (product: Product): ProductBadgesCache => {
     product.isBestSeller && {
       key: 'bestSeller',
       label: 'Popüler',
-      icon: Award,
+      icon: Flame,
       settings: getProductSystemBadgeSettings(badgeSettingsProduct, 'bestSeller'),
     },
     product.isLowStock && {
@@ -441,22 +444,24 @@ const ProductCard = memo(function ProductCard({
       return (
         <span
           key={badge.key}
-          className="product-badge product-discount-badge inline-flex max-w-full shrink-0 items-center justify-center gap-0.5 overflow-hidden whitespace-nowrap border leading-none shadow-md shadow-stone-950/12 md:gap-1"
+          className="product-badge product-discount-badge inline-flex max-w-full shrink-0 items-center justify-center gap-0.5 overflow-hidden whitespace-nowrap border text-center leading-none shadow-md shadow-stone-950/12 md:gap-1"
           style={getProductSystemBadgeStyle(badge.key, badge.settings, options)}
           title={getProductSystemBadgeText(badge.settings, badge.label, badge.shortLabel)}
         >
-          <span className="product-discount-badge-rate min-w-0 truncate text-[13px] font-semibold md:text-[14px]">{discountText}</span>
+          <span className="product-discount-badge-rate flex min-w-0 items-center truncate text-[13px] font-semibold leading-none md:text-[14px]">{discountText}</span>
           {!options.hideDiscountLabel && (
-            <span className="product-discount-badge-label mt-[1px] text-[8px] font-medium tracking-wide md:text-[8.5px]">İNDİRİM</span>
+            <span className="product-discount-badge-label flex items-center text-[8px] font-medium leading-none tracking-wide md:text-[8.5px]">İNDİRİM</span>
           )}
         </span>
       );
     }
 
+    const isFeaturedBadge = badge.key === 'newArrival' || badge.key === 'bestSeller';
+
     return (
       <span
         key={badge.key}
-        className="product-badge inline-flex max-w-full shrink-0 items-center gap-1.5 whitespace-nowrap border leading-none"
+        className={`product-badge inline-flex max-w-full shrink-0 items-center whitespace-nowrap border leading-none ${getProductSystemBadgeClassName(badge.key)}`}
         style={getProductSystemBadgeStyle(badge.key, badge.settings, options)}
         title={getProductSystemBadgeText(badge.settings, badge.label, badge.shortLabel)}
       >
@@ -465,11 +470,12 @@ const ProductCard = memo(function ProductCard({
         )}
         {(badge.key === 'bestSeller' || badge.settings.showIcon !== false) && (
           <BadgeIcon
-            className="h-3.5 w-3.5 shrink-0"
+            className={getProductSystemBadgeIconClassName(badge.key, 'h-3 w-3')}
+            style={getProductSystemBadgeIconStyle(badge.key)}
             aria-hidden="true"
           />
         )}
-        <span className="min-w-0 whitespace-nowrap">
+        <span className={`min-w-0 whitespace-nowrap ${isFeaturedBadge ? 'font-semibold tracking-[0.04em]' : ''}`}>
           {badgeText}
         </span>
       </span>
