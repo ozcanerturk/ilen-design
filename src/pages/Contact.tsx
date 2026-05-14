@@ -194,7 +194,7 @@ export default function Contact() {
         </div>
       </section>
 
-      <section className="pt-4 pb-6 md:pt-6 md:pb-12">
+      <section className="pt-4 pb-6 md:pt-6 md:pb-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-0">
 
           <div className="mx-auto max-w-5xl">

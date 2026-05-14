@@ -13,6 +13,7 @@ import {
   getVisibleProductCardMessages,
   MAX_PRODUCT_CARD_MESSAGES,
   normalizeProductCardMessages,
+  withDefaultProductCardMessages,
 } from '../../utils/productCardMessages';
 
 interface AdminProductCardMessagesProps {
@@ -57,6 +58,7 @@ export default function AdminProductCardMessages({
   const [products, setProducts] = useState<Product[]>([]);
   const [messages, setMessages] = useState<ProductCardMessage[]>([]);
   const [editingMessageId, setEditingMessageId] = useState<string | null>(null);
+  const [editingMessage, setEditingMessage] = useState<ProductCardMessage | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [message, setMessage] = useState('');
@@ -70,14 +72,15 @@ export default function AdminProductCardMessages({
     const settingsData = settingsSnapshot.exists() && isRecord(settingsSnapshot.data()) ? settingsSnapshot.data() : {};
     const loadedProducts = productsSnapshot.docs.map((docSnap) => ({ id: docSnap.id, ...docSnap.data() } as Product));
     const productMessages = loadedProducts.flatMap((product) => product.cardMessages || []);
-    const loadedMessages = normalizeProductCardMessages([
+    const loadedMessages = withDefaultProductCardMessages([
       ...(Array.isArray(settingsData.messages) ? settingsData.messages : []),
       ...productMessages,
     ]);
 
     setProducts(loadedProducts);
     setMessages(loadedMessages);
-    setEditingMessageId((current) => current || loadedMessages[0]?.id || null);
+    setEditingMessageId(null);
+    setEditingMessage(null);
   };
 
   useEffect(() => {
@@ -90,33 +93,50 @@ export default function AdminProductCardMessages({
   }, []);
 
   const updateMessage = (messageId: string, patch: Partial<ProductCardMessage>) => {
-    setMessages((current) => current.map((item) =>
-      item.id === messageId ? { ...item, ...patch } : item
-    ));
+    setEditingMessage((current) =>
+      current?.id === messageId ? { ...current, ...patch } : current
+    );
   };
 
   const addMessage = () => {
     const nextMessage = createProductCardMessage();
-    const wasAtLimit = messages.length >= MAX_PRODUCT_CARD_MESSAGES;
-    setMessages((current) => [nextMessage, ...current].slice(0, MAX_PRODUCT_CARD_MESSAGES));
     setEditingMessageId(nextMessage.id);
-    setMessage(wasAtLimit ? `En fazla ${MAX_PRODUCT_CARD_MESSAGES} yazı kullanılabilir; en eski yazı listeden çıkarıldı.` : '');
+    setEditingMessage(nextMessage);
+    setMessage('');
+  };
+
+  const selectMessage = (messageToEdit: ProductCardMessage) => {
+    setEditingMessageId(messageToEdit.id);
+    setEditingMessage({ ...messageToEdit });
+    setMessage('');
   };
 
   const removeMessage = async (messageId: string) => {
+    const isExistingMessage = messages.some((item) => item.id === messageId);
+    if (!isExistingMessage) {
+      setEditingMessageId(null);
+      setEditingMessage(null);
+      return;
+    }
+
     if (!window.confirm('Bu kart yazısını silmek istediğinize emin misiniz?')) return;
     const previousMessages = messages;
     const nextMessages = messages.filter((item) => item.id !== messageId);
     setMessages(nextMessages);
-    setEditingMessageId((current) => current === messageId ? nextMessages[0]?.id || null : current);
+    setEditingMessageId((current) => current === messageId ? null : current);
+    setEditingMessage((current) => current?.id === messageId ? null : current);
     const saved = await saveMessages(nextMessages);
     if (!saved) {
       setMessages(previousMessages);
       setEditingMessageId(messageId);
+      setEditingMessage(previousMessages.find((item) => item.id === messageId) || null);
     }
   };
 
-  const saveMessages = async (messagesToSave = messages): Promise<boolean> => {
+  const saveMessages = async (
+    messagesToSave = messages,
+    successMessage = 'Ürün kart yazıları kaydedildi ve ürünlere uygulandı.',
+  ): Promise<boolean> => {
     setIsSaving(true);
     setMessage('');
 
@@ -157,7 +177,7 @@ export default function AdminProductCardMessages({
       setProducts(updatedProducts);
       setMessages(normalizedMessages);
       window.dispatchEvent(new CustomEvent('productCardMessagesUpdated'));
-      setMessage('Ürün kart yazıları kaydedildi ve ürünlere uygulandı.');
+      setMessage(successMessage);
       return true;
     } catch (err: unknown) {
       console.error(err);
@@ -168,7 +188,33 @@ export default function AdminProductCardMessages({
     }
   };
 
-  const selectedMessage = messages.find((item) => item.id === editingMessageId);
+  const saveCurrentMessage = async () => {
+    if (!editingMessage) return;
+
+    const normalizedDraft = normalizeProductCardMessages([editingMessage])[0];
+    if (!normalizedDraft) {
+      setMessage('Kaydedilemedi: Mesaj metni boş olamaz.');
+      return;
+    }
+
+    const existingIndex = messages.findIndex((item) => item.id === normalizedDraft.id);
+    if (existingIndex === -1 && messages.length >= MAX_PRODUCT_CARD_MESSAGES) {
+      setMessage(`Kaydedilemedi: En fazla ${MAX_PRODUCT_CARD_MESSAGES} yazı kullanılabilir. Yeni yazı eklemek için galeriden bir yazı silin.`);
+      return;
+    }
+
+    const nextMessages = existingIndex >= 0
+      ? messages.map((item, index) => index === existingIndex ? normalizedDraft : item)
+      : [normalizedDraft, ...messages];
+
+    const saved = await saveMessages(nextMessages, 'Yazı kaydedildi ve ürünlere uygulandı.');
+    if (saved) {
+      setEditingMessageId(normalizedDraft.id);
+      setEditingMessage(normalizedDraft);
+    }
+  };
+
+  const selectedMessage = editingMessage;
   const visibleMessages = getVisibleProductCardMessages(messages);
 
   return (
@@ -282,20 +328,24 @@ export default function AdminProductCardMessages({
                       <div className="flex justify-end">
                         <button
                           type="button"
-                          onClick={() => saveMessages()}
+                          onClick={saveCurrentMessage}
                           disabled={isSaving}
                           className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#0A261D] px-4 text-xs font-bold text-white transition-colors hover:bg-[#D4AF37] hover:text-[#0A261D] disabled:opacity-60"
                         >
                           <Save className="h-4 w-4" />
-                          {isSaving ? 'Kaydediliyor' : 'Yazıları Kaydet'}
+                          {isSaving ? 'Kaydediliyor' : 'Yazıyı Kaydet'}
                         </button>
                       </div>
                     </div>
                   ) : (
                     <div className="flex min-h-[220px] items-center justify-center rounded-xl border border-dashed border-stone-300 bg-white px-4 text-center">
                       <div>
-                        <p className="text-sm font-bold text-stone-700">Henüz kart yazısı yok.</p>
-                        <p className="mt-1 text-xs text-stone-500">Yeni Yazı butonuyla ilk mesajı oluşturabilirsiniz.</p>
+                        <p className="text-sm font-bold text-stone-700">
+                          {messages.length > 0 ? 'Düzenlemek için bir yazı seçin.' : 'Henüz kart yazısı yok.'}
+                        </p>
+                        <p className="mt-1 text-xs text-stone-500">
+                          {messages.length > 0 ? 'Diğer yazılar sağdaki galeride durur; seçim yaptığınızda bu alanda düzenlenir.' : 'Yeni Yazı butonuyla ilk mesajı oluşturabilirsiniz.'}
+                        </p>
                       </div>
                     </div>
                   )}
@@ -312,7 +362,7 @@ export default function AdminProductCardMessages({
                         <button
                           key={item.id}
                           type="button"
-                          onClick={() => setEditingMessageId(item.id)}
+                          onClick={() => selectMessage(item)}
                           className={`rounded-xl border px-3 py-2 text-left transition-all ${
                             isEditing
                               ? 'border-red-300 bg-red-50 shadow-sm ring-2 ring-red-100'

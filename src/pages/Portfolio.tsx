@@ -378,7 +378,7 @@ const Portfolio = React.memo(function Portfolio() {
         </div>
       </section>
 
-      <section className="relative overflow-hidden pt-4 pb-12 md:pt-6 md:pb-16">
+      <section className="relative overflow-hidden pt-4 pb-6 md:pt-6 md:pb-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-0">
            {loading ? (
              <div className="text-center text-stone-400 py-12">Yükleniyor...</div>
@@ -412,7 +412,7 @@ const Portfolio = React.memo(function Portfolio() {
              </div>
            )}
           
-          <div className="mt-8 md:mt-16 text-center pb-8 border-b border-stone-200/50">
+          <div className="mt-8 border-b border-stone-200/50 pb-3 text-center md:mt-12 md:pb-4">
              <p className="text-stone-600 mb-6">Daha fazla referans görseli ve güncel projelerimiz için sosyal medya hesabımızı takip edebilirsiniz.</p>
              <a
                href={CONTACT_INSTAGRAM_URL}

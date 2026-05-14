@@ -47,6 +47,12 @@ export default function About() {
     return () => clearInterval(interval);
   }, [aboutImages.length]);
 
+  useEffect(() => {
+    if (currentImageIndex >= aboutImages.length) {
+      setCurrentImageIndex(0);
+    }
+  }, [aboutImages.length, currentImageIndex]);
+
   const seoDescription = 'ilen Design, el işçiliği ahşap saksı, bahçe çiti ve dış mekan tasarımlarında doğal malzeme, dayanıklılık ve özel ölçü üretimi bir araya getirir.';
   const seoCanonicalUrl = React.useMemo(() => canonicalUrl('/hakkimizda'), []);
   const primaryImageUrl = aboutImages.length > 0 ? (getSmallestImageVariantUrl(aboutImages[0].imageVariants) || aboutImages[0].imageUrl) : 'https://images.unsplash.com/photo-1622383563227-04401ab4e5ea?auto=format&fit=crop&w=2000&q=80';
@@ -114,6 +120,8 @@ export default function About() {
                     className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ${
                       index === currentImageIndex ? 'opacity-100' : 'opacity-0'
                     }`}
+                    style={{ zIndex: index === currentImageIndex ? 2 : 1 }}
+                    aria-hidden={index !== currentImageIndex}
                   />
                 ))
               ) : (
@@ -133,13 +141,13 @@ export default function About() {
               </div>
               </div>
               {aboutImages.length > 1 && (
-                <div className="relative z-10 mt-3 grid grid-cols-3 gap-2">
-                  {aboutImages.slice(0, 3).map((img, index) => (
+                <div className="relative z-10 mt-3 flex gap-2 overflow-x-auto pb-1">
+                  {aboutImages.map((img, index) => (
                     <button
                       key={img.id}
                       type="button"
                       onClick={() => setCurrentImageIndex(index)}
-                      className={`h-16 cursor-pointer overflow-hidden rounded-xl border transition-all duration-300 ${
+                      className={`h-16 w-20 shrink-0 cursor-pointer overflow-hidden rounded-xl border transition-all duration-300 ${
                         index === currentImageIndex
                           ? 'border-[#D4AF37] shadow-sm shadow-[#D4AF37]/20'
                           : 'border-stone-200 opacity-80 hover:border-[#D4AF37]/60 hover:opacity-100'
@@ -306,7 +314,7 @@ export default function About() {
       </div>
 
       {/* Workshop Snapshot / Bottom CTA visual */}
-      <div className="py-12 md:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 pt-10 pb-6 sm:px-6 lg:px-8 md:pt-12 md:pb-8">
         <div
           className="bg-stone-950 rounded-[2.5rem] overflow-hidden shadow-2xl flex flex-col md:flex-row relative"
         >

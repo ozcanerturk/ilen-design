@@ -92,7 +92,7 @@ const Faqs = () => {
         </div>
       </section>
 
-      <main className="mx-auto max-w-3xl px-4 pt-4 pb-12 sm:px-6 lg:px-8 md:pt-6 md:pb-16">
+      <main className="mx-auto max-w-3xl px-4 pt-4 pb-6 sm:px-6 lg:px-8 md:pt-6 md:pb-8">
         {isLoading ? (
           <div className="space-y-3">
             {Array.from({ length: 6 }, (_, index) => (

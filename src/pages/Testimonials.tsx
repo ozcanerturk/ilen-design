@@ -91,7 +91,7 @@ const Testimonials = () => {
         </div>
       </section>
 
-      <main className="mx-auto max-w-7xl px-4 pt-4 pb-12 sm:px-6 lg:px-8 xl:px-0 md:pt-6 md:pb-16">
+      <main className="mx-auto max-w-7xl px-4 pt-4 pb-6 sm:px-6 lg:px-8 xl:px-0 md:pt-6 md:pb-8">
         {isLoading ? (
           <div className="flex flex-wrap items-stretch justify-center gap-3 md:gap-6">
             {Array.from({ length: 6 }, (_, index) => (
@@ -164,9 +164,9 @@ const Testimonials = () => {
           </div>
 
           {/* Değerlendirme Yazma Alanı */}
-          <div className="group relative overflow-hidden rounded-3xl border border-[#D4AF37]/20 bg-[#10231b] p-6 text-white shadow-sm shadow-[#0a261d]/10 md:p-8 lg:p-10">
-            <div className="pointer-events-none absolute -right-20 -top-20 opacity-[0.06] transition-transform duration-500 group-hover:scale-110 group-hover:rotate-12">
-              <Star className="h-96 w-96 text-[#E8C766]" />
+          <div className="group relative overflow-hidden rounded-3xl border border-white/10 bg-[#080808] p-6 text-white shadow-sm shadow-black/20 md:p-8 lg:p-10">
+            <div className="pointer-events-none absolute -right-20 -top-20 opacity-[0.10] transition-transform duration-500 group-hover:scale-110 group-hover:rotate-12">
+              <Star className="h-96 w-96 text-[#6b6b6b]" />
             </div>
             <div className="relative z-10 flex h-full flex-col items-start">
               <h2 className="mb-3 font-serif text-2xl font-medium text-white md:text-[1.7rem]">
@@ -179,7 +179,7 @@ const Testimonials = () => {
                 href={getWhatsAppHref('Merhaba, aldığım hizmet/ürün hakkında değerlendirmemi iletmek istiyorum: ') || '#'}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-auto inline-flex cursor-pointer items-center gap-2 rounded-full bg-white px-7 py-3 text-sm font-medium text-[#0a261d] transition-all hover:bg-[#E8C766] focus:outline-none focus:ring-2 focus:ring-[#E8C766] focus:ring-offset-2 focus:ring-offset-[#10231b]"
+                className="mt-auto inline-flex cursor-pointer items-center gap-2 rounded-full bg-white px-7 py-3 text-sm font-medium text-[#0a261d] transition-all hover:bg-[#D4AF37] focus:outline-none focus:ring-2 focus:ring-[#D4AF37] focus:ring-offset-2 focus:ring-offset-[#080808]"
               >
                 <Star className="h-5 w-5" aria-hidden="true" />
                 Değerlendirmeni Gönder

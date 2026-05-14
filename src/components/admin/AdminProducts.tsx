@@ -40,6 +40,7 @@ import {
   getProductCardMessageStyle,
   getVisibleProductCardMessages,
   normalizeProductCardMessages,
+  withDefaultProductCardMessages,
 } from '../../utils/productCardMessages';
 import AdminProductCategoryManager from './products/AdminProductCategoryManager';
 import AdminProductListPanel from './products/AdminProductListPanel';
@@ -570,7 +571,7 @@ export default function AdminProducts({
     try {
       const snapshot = await getDoc(doc(db, 'settings', 'productCardMessages'));
       const data = snapshot.exists() && isRecord(snapshot.data()) ? snapshot.data() : {};
-      const nextMessages = normalizeProductCardMessages(data.messages);
+      const nextMessages = withDefaultProductCardMessages(data.messages);
       setGlobalProductCardMessages(nextMessages);
     } catch (err) {
       console.error('Kart yazilari yuklenemedi:', err);

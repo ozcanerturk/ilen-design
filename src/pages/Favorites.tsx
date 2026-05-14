@@ -95,7 +95,7 @@ export default function FavoritesPage() {
   }, [favorites]);
 
   return (
-    <div className="pt-[calc(var(--app-header-height,6rem)+1rem)] min-h-screen bg-stone-50 transition-colors duration-300 pb-12 md:pb-24">
+    <div className="favorites-page-surface pt-[calc(var(--app-header-height,6rem)+1rem)] min-h-screen bg-stone-50 transition-colors duration-300 pb-12 md:pb-24">
       <Seo title="Favorilerim | ilen Design" robots="noindex,nofollow,noarchive" />
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-0 pt-6 pb-6 md:pb-10">
         <div className="flex flex-col mb-10 w-full text-center items-center">
@@ -114,10 +114,10 @@ export default function FavoritesPage() {
 
         {isLoading && products.length === 0 ? (
           <div
-            className="flex flex-col items-center justify-center py-20 bg-white rounded-[3rem] border border-stone-100 shadow-sm px-6 text-center"
+            className="favorites-state-card flex flex-col items-center justify-center py-20 bg-white rounded-[3rem] border border-stone-100 shadow-sm px-6 text-center"
           >
-            <div className="w-20 h-20 bg-stone-50 rounded-full flex items-center justify-center mb-6">
-              <Heart className="w-10 h-10 text-stone-200" />
+            <div className="favorites-heart-orb w-20 h-20 bg-stone-50 rounded-full flex items-center justify-center mb-6">
+              <Heart className="favorites-heart-icon w-10 h-10 text-stone-200" />
             </div>
             <h2 className="mb-4 font-sans text-2xl font-normal text-stone-950">Favoriler yükleniyor</h2>
           </div>
@@ -136,10 +136,10 @@ export default function FavoritesPage() {
           </div>
         ) : (
           <div
-            className="flex flex-col items-center justify-center py-20 bg-white rounded-[3rem] border border-stone-100 shadow-sm px-6 text-center"
+            className="favorites-state-card flex flex-col items-center justify-center py-20 bg-white rounded-[3rem] border border-stone-100 shadow-sm px-6 text-center"
           >
-            <div className="w-20 h-20 bg-stone-50 rounded-full flex items-center justify-center mb-6">
-              <Heart className="w-10 h-10 text-stone-200" />
+            <div className="favorites-heart-orb w-20 h-20 bg-stone-50 rounded-full flex items-center justify-center mb-6">
+              <Heart className="favorites-heart-icon w-10 h-10 text-stone-200" />
             </div>
             <h2 className="mb-4 font-sans text-2xl font-normal text-stone-950">Henüz favori ürününüz yok</h2>
             <p className="text-stone-500 mb-8 max-w-sm">

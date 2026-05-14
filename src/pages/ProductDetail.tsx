@@ -140,7 +140,7 @@ const ProductDetail = React.memo(function ProductDetail() {
 
   if (isLoadingProduct) {
     return (
-      <div className="pt-[calc(var(--app-header-height,6rem)+1rem)] pb-24 min-h-[60vh] bg-stone-50 transition-colors duration-300 flex flex-col items-center justify-center text-center px-4">
+      <div className="pt-[calc(var(--app-header-height,6rem)+1rem)] pb-6 md:pb-8 min-h-[60vh] bg-stone-50 transition-colors duration-300 flex flex-col items-center justify-center text-center px-4">
         <div className="w-10 h-10 border-4 border-[#D4AF37] border-t-transparent rounded-full animate-spin mb-4"></div>
         <p className="text-stone-500 font-medium">Ürün bilgileri yükleniyor...</p>
       </div>
@@ -149,7 +149,7 @@ const ProductDetail = React.memo(function ProductDetail() {
 
   if (!product) {
     return (
-      <div className="pt-[calc(var(--app-header-height,6rem)+1rem)] pb-24 min-h-[60vh] bg-stone-50 transition-colors duration-300 flex flex-col items-center justify-center text-center px-4">
+      <div className="pt-[calc(var(--app-header-height,6rem)+1rem)] pb-6 md:pb-8 min-h-[60vh] bg-stone-50 transition-colors duration-300 flex flex-col items-center justify-center text-center px-4">
         <h2 className="mb-4 font-sans text-2xl font-normal text-stone-950 md:text-3xl">Ürün Bulunamadı</h2>
         <p className="text-stone-500 mb-8">Aradığınız ürün yayından kaldırılmış veya bağlantı hatalı olabilir.</p>
         <button onClick={() => navigate('/urunler')} className="px-6 py-3 bg-[#0a261d] text-white rounded-lg hover:bg-[#D4AF37] transition-colors">
@@ -282,7 +282,7 @@ const ProductDetail = React.memo(function ProductDetail() {
   };
 
   return (
-    <div className="pt-[var(--app-header-height,6rem)] pb-12 min-h-screen bg-stone-50 transition-colors duration-300">
+    <div className="pt-[var(--app-header-height,6rem)] pb-6 md:pb-8 min-h-screen bg-stone-50 transition-colors duration-300">
       <Seo
         title={seoTitle}
         description={seoDesc}
