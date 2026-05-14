@@ -585,13 +585,13 @@ const ProductsPage = React.memo(function ProductsPage() {
                     type="button"
                     onClick={() => handleCategoryChange(category)}
                     aria-pressed={isActive}
-                    className={`products-category-option group inline-flex h-9 max-w-[138px] shrink-0 snap-start appearance-none items-center justify-center gap-1.5 overflow-hidden rounded-full border px-2.5 text-[9px] font-medium uppercase leading-none tracking-[0.08em] transition-all duration-200 ease-out focus:outline-none sm:h-10 sm:max-w-[190px] sm:gap-2 sm:px-3 sm:text-[11px] sm:font-semibold sm:tracking-[0.12em] ${
+                    className={`products-category-option group inline-flex h-9 max-w-[138px] shrink-0 snap-start appearance-none items-center justify-center gap-1.5 overflow-hidden rounded-full border px-2.5 text-[10px] font-medium leading-none tracking-normal transition-all duration-200 ease-out cursor-pointer focus:outline-none sm:h-10 sm:max-w-[190px] sm:gap-2 sm:px-3 sm:text-[12px] sm:font-semibold ${
                       isActive
                         ? 'border-black bg-black text-white shadow-md shadow-black/10'
                         : 'border-stone-200 bg-stone-50 text-stone-600 hover:border-[#D4AF37]/45 hover:bg-[#D4AF37]/10 hover:text-black'
                     }`}
                   >
-                    <span className="min-w-0 truncate whitespace-nowrap">{formatCategoryLabel(category)}</span>
+                    <span className="min-w-0 truncate whitespace-nowrap">{category}</span>
                     <span
                       aria-hidden={!shouldShowCount}
                       className={`products-category-count flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[9px] font-bold tracking-normal transition-colors sm:h-5 sm:w-5 sm:text-[10px] ${
@@ -645,14 +645,14 @@ const ProductsPage = React.memo(function ProductsPage() {
                       type="button"
                       onClick={() => handleCategoryChange(category)}
                       aria-pressed={isActive}
-                      className={`products-category-option group mb-1.5 flex w-full min-w-0 items-center justify-between gap-3 rounded-xl border px-3 py-3 text-left text-[12px] font-semibold uppercase tracking-[0.12em] transition-all duration-200 focus:outline-none ${
+                      className={`products-category-option group mb-1.5 flex w-full min-w-0 items-center justify-between gap-3 rounded-xl border px-3 py-3 text-left text-[13px] font-semibold tracking-normal transition-all duration-200 cursor-pointer focus:outline-none ${
                         isActive
                           ? 'border-black bg-black text-white shadow-md shadow-black/12'
                           : 'border-transparent text-stone-600 hover:border-[#D4AF37]/40 hover:bg-[#D4AF37]/10 hover:text-black'
                       }`}
                     >
                       <span className={`h-2 w-2 shrink-0 rounded-full transition-colors duration-200 ${isActive ? 'bg-[#D4AF37]' : 'bg-stone-200 group-hover:bg-[#D4AF37]'}`} />
-                      <span className="min-w-0 flex-1 truncate">{formatCategoryLabel(category)}</span>
+                      <span className="min-w-0 flex-1 truncate">{category}</span>
                       <span
                         aria-hidden={!shouldShowCount}
                         className={`products-category-count flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold tracking-normal transition-colors ${

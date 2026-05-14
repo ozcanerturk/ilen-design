@@ -774,23 +774,18 @@ const CraftsmanshipGridBanner = React.memo(({
   const textBoxAlignClass =
     align === 'center' ? 'mx-auto' : align === 'right' ? 'ml-auto' : 'mr-auto';
   const detailPanelImages = [banner.gallery?.[0], banner.gallery?.[1], banner.gallery?.[2]];
-  const craftDetailPanels = [
-    { label: 'Malzeme', value: 'Iroko', className: 'from-[#d4af37]/30 to-[#6f5630]/20' },
-    { label: 'Koruma', value: 'Membran', className: 'from-[#8fb59b]/25 to-[#1f3a2b]/30' },
-    { label: 'Üretim', value: 'Ölçülü', className: 'from-white/16 to-white/5' },
-  ];
 
   return (
-    <div className={`relative w-full h-full flex flex-col justify-between ${theme.rootBgClass} p-5 sm:p-8 lg:p-10`}>
+    <div className={`relative flex h-full w-full min-h-0 flex-col justify-between gap-3 ${theme.rootBgClass} p-4 sm:p-6 lg:p-8`}>
       <div className={`absolute inset-0 z-0 ${theme.overlayClass}`} />
 
-      <div className="flex flex-col lg:flex-row gap-6 lg:gap-7 flex-1 max-w-[1400px] w-full mx-auto relative z-10 h-full">
+      <div className="relative z-10 mx-auto flex min-h-0 w-full max-w-[1400px] flex-1 flex-col gap-4 lg:flex-row lg:gap-6">
         <m.div
           key={`craft-content-${sliderAnimationKey ?? banner.id}`}
           variants={sliderContentVariants}
           initial={isSliderActive ? 'hidden' : false}
           animate={isSliderActive === false ? 'hidden' : 'visible'}
-          className={`flex-1 flex flex-col justify-center ${alignItemsClass}`}
+          className={`flex min-h-0 flex-1 flex-col justify-center ${alignItemsClass}`}
         >
           {banner.badge && (
             <m.div variants={sliderContentItemVariants} className={`flex w-full items-center gap-2 mb-4 ${rowJustifyClass}`}>
@@ -844,14 +839,6 @@ const CraftsmanshipGridBanner = React.memo(({
             )}
           </m.div>
 
-          <m.div variants={sliderContentItemVariants} className={`flex w-full flex-wrap items-center gap-2 pb-2 mt-auto ${rowJustifyClass}`}>
-            {craftDetailPanels.map((panel) => (
-              <div key={panel.label} className={`rounded-full border border-white/10 bg-gradient-to-br ${panel.className} px-3 py-1.5`}>
-                <span className="mr-2 text-[10px] font-bold uppercase tracking-[0.16em] text-[#d4af37]">{panel.label}</span>
-                <span className="text-sm font-semibold text-white">{panel.value}</span>
-              </div>
-            ))}
-          </m.div>
         </m.div>
 
         <m.div
@@ -859,7 +846,7 @@ const CraftsmanshipGridBanner = React.memo(({
           variants={sliderContentVariants}
           initial={isSliderActive ? 'hidden' : false}
           animate={isSliderActive === false ? 'hidden' : 'visible'}
-          className="flex-1 flex flex-col gap-3 w-full h-[320px] lg:h-auto lg:max-w-[560px]"
+          className="flex min-h-0 w-full flex-1 flex-col gap-3 h-[280px] sm:h-[300px] lg:h-full lg:max-w-[520px]"
         >
           <div className="flex gap-4 flex-[2] min-h-0">
             <div className="flex-1 relative rounded-2xl overflow-hidden border border-white/5 group bg-stone-900">
@@ -879,7 +866,7 @@ const CraftsmanshipGridBanner = React.memo(({
               )}
             </div>
             
-            <div className="w-[180px] sm:w-[220px] flex flex-col gap-4 shrink-0">
+            <div className="flex w-[150px] shrink-0 flex-col gap-3 sm:w-[190px]">
               <div className="flex-1 relative rounded-2xl overflow-hidden border border-white/5 bg-gradient-to-br from-[#d4af37]/25 via-[#304733] to-[#0a1c12] p-4">
                 {detailPanelImages[0] && (
                   <img src={detailPanelImages[0]} alt="Doku görseli" className="absolute inset-0 h-full w-full object-cover opacity-70" />
@@ -895,14 +882,7 @@ const CraftsmanshipGridBanner = React.memo(({
                 {detailPanelImages[1] ? (
                   <img src={detailPanelImages[1]} alt="Atölye detayı" className="absolute inset-0 h-full w-full object-cover opacity-75" />
                 ) : (
-                  <div className="grid h-full grid-cols-3 gap-1.5 opacity-80" aria-hidden>
-                    <span className="rounded-full bg-[#d4af37]/70" />
-                    <span className="rounded-full bg-white/18" />
-                    <span className="rounded-full bg-[#7b5f35]/80" />
-                    <span className="rounded-full bg-white/12" />
-                    <span className="rounded-full bg-[#d4af37]/45" />
-                    <span className="rounded-full bg-white/18" />
-                  </div>
+                  <div className="h-full rounded-xl bg-white/[0.03]" aria-hidden />
                 )}
                 <div className="absolute inset-0 bg-gradient-to-t from-[#0f281b]/85 via-transparent to-transparent" />
                 <span className="absolute bottom-4 left-4 text-[10px] font-bold uppercase tracking-[0.2em] text-white/85">Usta Detayı</span>
@@ -910,7 +890,7 @@ const CraftsmanshipGridBanner = React.memo(({
             </div>
           </div>
 
-          <div className="flex-1 min-h-[120px] relative rounded-2xl overflow-hidden border border-white/5 bg-[#10271b] p-5">
+          <div className="relative min-h-[92px] flex-1 overflow-hidden rounded-2xl border border-white/5 bg-[#10271b] p-4">
             {detailPanelImages[2] && (
               <img src={detailPanelImages[2]} alt="Atölye notu" className="absolute inset-0 h-full w-full object-cover opacity-70" />
             )}
@@ -936,24 +916,24 @@ const CraftsmanshipGridBanner = React.memo(({
         variants={sliderContentVariants}
         initial={isSliderActive ? 'hidden' : false}
         animate={isSliderActive === false ? 'hidden' : 'visible'}
-        className="w-full border-t border-white/10 pt-4 mt-4 relative z-10"
+        className="relative z-10 w-full shrink-0 border-t border-white/10 pt-3"
       >
-        <div className="max-w-[1400px] mx-auto grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 text-[#b4c5bc]">
-          <div className="flex min-h-[78px] items-center justify-center gap-4 px-4 text-center sm:px-0">
+        <div className="mx-auto grid max-w-[1400px] grid-cols-1 gap-2 text-[#b4c5bc] sm:grid-cols-3 sm:gap-4">
+          <div className="flex min-h-[54px] items-center justify-center gap-3 px-3 text-center sm:px-0">
             <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#d4af37" strokeWidth="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
             <div>
               <div className="text-white font-serif text-[17px] sm:text-lg">2 Yıl Garanti</div>
               <div className="text-sm">Tüm ürünlerde</div>
             </div>
           </div>
-          <div className="flex min-h-[78px] items-center justify-center gap-4 border-white/10 px-4 text-center sm:border-l sm:px-0 sm:pl-8">
+          <div className="flex min-h-[54px] items-center justify-center gap-3 border-white/10 px-3 text-center sm:border-l sm:px-0 sm:pl-5">
             <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#d4af37" strokeWidth="1.5"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 1.5 8.3A11 11 0 0 1 11 20zM2 22s2-7 9-10"/></svg>
             <div>
               <div className="text-white font-serif text-[17px] sm:text-lg">Doğal Malzeme</div>
               <div className="text-sm">Sürdürülebilir</div>
             </div>
           </div>
-          <div className="flex min-h-[78px] items-center justify-center gap-4 border-white/10 px-4 text-center sm:border-l sm:px-0 sm:pl-8">
+          <div className="flex min-h-[54px] items-center justify-center gap-3 border-white/10 px-3 text-center sm:border-l sm:px-0 sm:pl-5">
             <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#d4af37" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
             <div>
               <div className="text-white font-serif text-[17px] sm:text-lg">El İşçiliği</div>

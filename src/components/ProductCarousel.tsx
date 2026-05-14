@@ -150,7 +150,7 @@ const ProductCarousel = React.memo(function ProductCarousel({
           onClick={() => handleScroll('left')}
           disabled={!canScrollLeft}
           aria-label="Geri"
-          className="w-12 h-12 rounded-full bg-white border border-stone-200 text-stone-700 shadow-md flex items-center justify-center hover:bg-[#0a261d] hover:text-[#D4AF37] hover:border-[#0a261d] transition-colors"
+          className="w-12 h-12 cursor-pointer rounded-full bg-white border border-stone-200 text-stone-700 shadow-md flex items-center justify-center hover:bg-[#0a261d] hover:text-[#D4AF37] hover:border-[#0a261d] transition-colors disabled:cursor-not-allowed"
         >
           <ChevronLeft className="w-6 h-6" />
         </button>
@@ -162,7 +162,7 @@ const ProductCarousel = React.memo(function ProductCarousel({
           onClick={() => handleScroll('right')}
           disabled={!canScrollRight}
           aria-label="İleri"
-          className="w-12 h-12 rounded-full bg-white border border-stone-200 text-stone-700 shadow-md flex items-center justify-center hover:bg-[#0a261d] hover:text-[#D4AF37] hover:border-[#0a261d] transition-colors"
+          className="w-12 h-12 cursor-pointer rounded-full bg-white border border-stone-200 text-stone-700 shadow-md flex items-center justify-center hover:bg-[#0a261d] hover:text-[#D4AF37] hover:border-[#0a261d] transition-colors disabled:cursor-not-allowed"
         >
           <ChevronRight className="w-6 h-6" />
         </button>

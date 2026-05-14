@@ -51,18 +51,7 @@ const BRAND_STORY: HeroBannerThemeTokens = {
   titleClass: `${baseTitle} text-[#0a261d] text-[clamp(28px,4vw,50px)] font-normal leading-[1.08]`,
   subtitleClass: `${baseSubtitle} text-gray-500`,
   badgeClass: `${baseBadge} bg-[#F2ECD9] text-[#0a261d] border border-[#E6DCB8]`,
-  // Strong contrast (deep forest green on cream) + a physical "press lift" on hover:
-  // moves up 2px, shadow deepens. transition-transform separately so the lift feels
-  // springy while the shadow eases longer.
-  buttonClass: [
-    'hero-banner-button inline-flex items-center justify-center gap-2 rounded-full font-bold tracking-wide',
-    'bg-[#0a261d] text-white px-6 py-3 text-[13px] sm:px-8 sm:py-4 sm:text-sm',
-    'shadow-[0_6px_18px_rgba(10,38,29,0.28)]',
-    'transition-[transform,box-shadow,background-color] duration-300 ease-out',
-    'hover:-translate-y-1 hover:bg-[#0d2f24]',
-    'hover:shadow-[0_18px_36px_rgba(10,38,29,0.4)]',
-    'active:translate-y-0 active:shadow-[0_6px_18px_rgba(10,38,29,0.28)]',
-  ].join(' '),
+  buttonClass: `${baseButton} bg-[#0a261d] text-white px-6 py-3 text-[13px] shadow-[0_6px_18px_rgba(10,38,29,0.28)] hover:bg-[#0d2f24] sm:px-8 sm:py-4 sm:text-sm`,
   secondaryButtonClass: `${baseSecondary} border-stone-300 text-[#0a261d] px-8 py-4 text-sm hover:bg-[#0a261d] hover:text-white`,
   overlayClass: 'bg-black/15',
   accentDotClass: 'bg-[#D4AF37]',

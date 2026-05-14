@@ -341,7 +341,7 @@ export const AppHeader = React.memo(function AppHeader({
                       <div className="min-w-0 flex-1">
                         <h4 className={`${mobile ? 'text-xs' : 'text-sm'} truncate font-bold ${productTitleClass}`}>{product.name}</h4>
                         <div className="mt-0.5 flex min-w-0 items-center justify-between gap-3">
-                          <p className={`min-w-0 truncate text-[10px] font-semibold uppercase tracking-wider ${mutedTextClass}`}>{product.category}</p>
+                          <p className={`min-w-0 truncate text-[10px] font-semibold normal-case tracking-normal ${mutedTextClass}`}>{product.categoryName || product.category}</p>
                           <p className={mobile ? 'shrink-0 whitespace-nowrap text-xs font-bold text-[#D4AF37]' : 'shrink-0 whitespace-nowrap text-sm font-bold text-[#D4AF37]'}>
                             {product.price.toLocaleString('tr-TR')} TL
                           </p>
@@ -388,9 +388,9 @@ export const AppHeader = React.memo(function AppHeader({
           ref={searchPanelRef}
           className={`relative border-b transition-[background-color,border-color,box-shadow] duration-300 ${navSurfaceClass} ${navBackgroundClass}`}
         >
-          <div className="mx-auto max-w-7xl px-3 min-[380px]:px-4 sm:px-6 lg:px-8 xl:px-0">
+          <div className="mx-auto max-w-7xl px-0">
             <div className={`app-header-main-row flex items-center justify-between gap-2 min-[767px]:gap-7 ${isScrolled ? 'py-2 min-[767px]:py-3' : 'py-3 min-[767px]:py-4'}`}>
-              <div className="app-header-logo-col flex min-w-0 shrink-0 items-center justify-start gap-2 min-[767px]:w-44 min-[767px]:gap-3 lg:w-52 xl:-ml-8">
+              <div className="app-header-logo-col flex min-w-0 shrink-0 items-center justify-start gap-2 pl-0 -ml-3 min-[767px]:w-44 min-[767px]:gap-3 lg:w-52">
                 <button
                   type="button"
                   onClick={onOpenMobileMenu}
@@ -403,7 +403,7 @@ export const AppHeader = React.memo(function AppHeader({
                   <Menu className="h-5 w-5" strokeWidth={2.2} />
                 </button>
 
-                <Link to="/" className="group/logo flex shrink-0 cursor-pointer select-none items-center justify-center" aria-label="ilen Design ana sayfa">
+                <Link to="/" className="group/logo flex shrink-0 cursor-pointer select-none items-center justify-start pl-0 ml-0" aria-label="ilen Design ana sayfa">
                   <BrandLogo variant="drawer" darkSurface={isDarkNavbarSurface} className="app-header-desktop-logo hidden w-36 min-[767px]:flex lg:w-40" />
                   <BrandLogo variant="mobile" darkSurface={isDarkNavbarSurface} className="app-header-mobile-logo flex w-24 min-[380px]:w-28 min-[767px]:hidden" />
                 </Link>

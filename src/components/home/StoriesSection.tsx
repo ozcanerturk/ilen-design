@@ -427,7 +427,7 @@ const StoriesSection: React.FC<StoriesSectionProps> = ({ onStoriesLoaded, reserv
               <button
                 key={story.id}
                 onClick={() => { setActiveStory(idx); setActiveStoryItem(0); }}
-                className="flex w-[78px] flex-shrink-0 flex-col items-center gap-1.5 group hover:scale-105 transition-transform duration-300 origin-bottom"
+                className="group flex w-[78px] flex-shrink-0 cursor-pointer flex-col items-center gap-1.5 origin-bottom transition-transform duration-300 hover:scale-105"
               >
                 <div className="relative h-[78px] w-[78px] shrink-0 rounded-full bg-[linear-gradient(90deg,#0A261D_0%,#6F7435_18%,#D4AF37_42%,#E2C04A_50%,#D4AF37_58%,#6F7435_82%,#0A261D_100%)] shadow-sm transition-shadow duration-300 group-hover:shadow-[0_0_14px_rgba(73,99,53,0.45)]">
                   <div className="absolute inset-[3.5px] rounded-full bg-white" aria-hidden="true" />

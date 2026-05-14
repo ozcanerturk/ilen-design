@@ -24,6 +24,7 @@ import { getAdminAccessState } from '../utils/adminAccessState';
 
 type AdminSectionKey =
   | 'productBadges'
+  | 'productCardMessages'
   | 'products'
   | 'announcement'
   | 'about'
@@ -80,6 +81,7 @@ const readOrderedSnapshotCollection = (collectionName: string, readLimit: number
 
 const AdminSettings = React.lazy(() => import('../components/admin/AdminSettings'));
 const AdminProductBadges = React.lazy(() => import('../components/admin/AdminProductBadges'));
+const AdminProductCardMessages = React.lazy(() => import('../components/admin/AdminProductCardMessages'));
 const AdminProducts = React.lazy(() => import('../components/admin/AdminProducts'));
 const AdminAnnouncements = React.lazy(() => import('../components/admin/AdminAnnouncements'));
 const AdminAbout = React.lazy(() => import('../components/admin/AdminAbout'));
@@ -97,6 +99,13 @@ const ADMIN_SECTIONS: AdminSectionConfig[] = [
     description: 'Kart ve detay rozet ayarlarını yönetin',
     accentClassName: 'bg-[#0a261d]/10 text-[#0a261d]',
     component: AdminProductBadges,
+  },
+  {
+    key: 'productCardMessages',
+    title: 'Ürün Kart Yazıları',
+    description: 'Fiyat üstünde görünen uyarı yazılarını yönetin',
+    accentClassName: 'bg-red-50 text-red-600',
+    component: AdminProductCardMessages,
   },
   {
     key: 'products',

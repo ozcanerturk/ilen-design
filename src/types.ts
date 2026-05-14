@@ -38,6 +38,15 @@ export interface ProductCustomBadge {
   showDot?: boolean;
 }
 
+export interface ProductCardMessage {
+  id: string;
+  text: string;
+  enabled?: boolean;
+  bgColor?: string;
+  textColor?: string;
+  borderColor?: string;
+}
+
 export interface FirestoreTimestampLike {
   seconds: number;
   nanoseconds: number;
@@ -129,6 +138,7 @@ export interface Product {
   };
   systemBadgeSettings?: Partial<Record<ProductSystemBadgeKey, ProductSystemBadgeSettings>>;
   customBadges?: ProductCustomBadge[];
+  cardMessages?: ProductCardMessage[];
   youtubePosition?: 'gallery' | 'description';
   order?: number;
 }

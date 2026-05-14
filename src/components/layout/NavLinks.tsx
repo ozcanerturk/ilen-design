@@ -148,7 +148,7 @@ export function ProjectNavLinks({
                         to={getCategoryPath(category)}
                         className={`group/item flex items-center justify-between rounded-xl px-3.5 py-3 transition-all duration-300 ${dropdownItemClass}`}
                       >
-                        <span className={`w-full truncate text-left text-[11px] font-bold uppercase tracking-[0.15em] transition-colors duration-300 ${dropdownItemTextClass}`}>
+                        <span className={`w-full truncate text-left text-[12px] font-semibold normal-case tracking-normal transition-colors duration-300 ${dropdownItemTextClass}`}>
                           {category}
                         </span>
                         <ChevronRight className="h-3.5 w-3.5 shrink-0 -translate-x-2 text-[#D4AF37] opacity-0 transition-all duration-300 group-hover/item:translate-x-0 group-hover/item:opacity-100" />
@@ -252,7 +252,7 @@ export function MobileNavLinks({ onClose, categories = [] }: MobileNavLinksProps
                       key={category}
                       to={getCategoryPath(category)}
                       onClick={onClose}
-                      className="block py-2.5 px-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-stone-500 hover:text-[#c09d2f] transition-colors"
+                      className="block py-2.5 px-3 text-[12px] font-semibold normal-case tracking-normal text-stone-500 hover:text-[#c09d2f] transition-colors"
                     >
                       {category}
                     </Link>

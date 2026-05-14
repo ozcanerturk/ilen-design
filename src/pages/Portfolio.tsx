@@ -209,7 +209,7 @@ const PortfolioCard = React.memo(function PortfolioCard({
                   e.stopPropagation();
                   openImage(currentHoverIndex);
                 }}
-                className="pointer-events-auto flex items-center gap-2 text-white bg-black/60 backdrop-blur-sm border border-white/20 px-6 py-2.5 rounded-full tracking-wide text-sm font-medium transform translate-y-4 group-hover:translate-y-0 transition-all duration-500 hover:bg-[#D4AF37] hover:text-stone-900 hover:border-[#D4AF37]"
+                className="pointer-events-auto flex cursor-pointer items-center gap-2 text-white bg-black/60 backdrop-blur-sm border border-white/20 px-6 py-2.5 rounded-full tracking-wide text-sm font-medium transform translate-y-4 group-hover:translate-y-0 transition-all duration-500 hover:bg-[#D4AF37] hover:text-stone-900 hover:border-[#D4AF37]"
               >
                 <span>İncele</span>
               </button>

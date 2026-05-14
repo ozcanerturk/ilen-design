@@ -1,5 +1,6 @@
 import type {
   Product,
+  ProductCardMessage,
   ProductCustomBadge,
 } from '../../../types';
 import type { ResponsiveImageVariant } from '../../../utils/imageVariants';
@@ -40,6 +41,7 @@ export type AdminProductFormData = {
   cardBadgeVisibility: AdminProductCardBadgeVisibility;
   systemBadgeSettings: AdminProductSystemBadgeSettings;
   customBadges: ProductCustomBadge[];
+  cardMessages: ProductCardMessage[];
   youtubePosition?: 'gallery' | 'description';
   order?: number;
 };

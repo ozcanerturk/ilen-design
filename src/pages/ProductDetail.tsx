@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { Check, ShieldCheck, Truck, Package, Phone, ChevronRight, ChevronDown, ChevronUp, Heart, Minus, Plus, TrendingDown, Percent, Sparkles, Flame, Clock } from 'lucide-react';
+import { Check, ShieldCheck, Truck, ShoppingCart, Ruler, ChevronRight, ChevronDown, ChevronUp, Heart, Minus, Plus, TrendingDown, Percent, Sparkles, Flame, Clock } from 'lucide-react';
 import Seo from '../components/Seo';
 import LiteYouTube from '../components/LiteYouTube';
 import type { Product, ProductSystemBadgeKey, ProductSystemBadgeSettings } from '../types';
@@ -325,17 +325,17 @@ const ProductDetail = React.memo(function ProductDetail() {
               <ChevronRight className="w-4 h-4 text-stone-400 mx-1" />
               <Link to="/urunler" className="hover:text-[#0a261d] transition-colors whitespace-nowrap">Ürünler</Link>
             </li>
-            {product.category && (
+            {(product.categoryName || product.category) && (
               <li className="flex items-center">
                 <ChevronRight className="w-4 h-4 text-stone-400 mx-1" />
                 <Link to={getCategoryPath(product.category)} className="hover:text-[#0a261d] transition-colors whitespace-nowrap">
-                  {product.category}
+                  {product.categoryName || product.category}
                 </Link>
               </li>
             )}
             <li className="flex items-center">
               <ChevronRight className="w-4 h-4 text-stone-400 mx-1" />
-              <span className="text-stone-900 truncate max-w-[150px] sm:max-w-[300px]" title={product.name}>
+              <span className="text-[#D4AF37] truncate max-w-[150px] sm:max-w-[300px]" title={product.name}>
                 {product.name}
               </span>
             </li>
@@ -365,8 +365,8 @@ const ProductDetail = React.memo(function ProductDetail() {
           <div
             className="w-full md:w-7/12 lg:w-7/12 flex flex-col justify-center"
           >
-            <span className="mb-2 block font-sans text-xs font-normal tracking-[0.24em] text-[#D4AF37]">
-              {product.category?.replace(/i/g, 'İ').replace(/ı/g, 'I').toUpperCase()}
+            <span className="mb-2 block font-sans text-sm font-medium tracking-normal text-[#D4AF37]">
+              {product.categoryName || product.category}
             </span>
             {(detailSystemTitleAboveBadges.length > 0 || detailTitleAboveBadges.length > 0) && (
               <div className="mb-3 flex flex-wrap gap-2 pointer-events-none">
@@ -469,7 +469,7 @@ const ProductDetail = React.memo(function ProductDetail() {
                   type="button"
                   onClick={decreaseQuantity}
                   disabled={quantity <= 1}
-                  className="w-11 h-11 flex items-center justify-center text-stone-500 hover:text-stone-900 hover:bg-stone-100 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                  className="w-11 h-11 flex items-center justify-center text-stone-500 hover:text-stone-900 hover:bg-stone-100 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                 >
                   <Minus className="w-4 h-4" />
                 </button>
@@ -498,13 +498,13 @@ const ProductDetail = React.memo(function ProductDetail() {
                     commitQuantityInput();
                     event.currentTarget.blur();
                   }}
-                  className="w-14 text-center text-base font-bold text-stone-900 bg-transparent border-x border-stone-100 focus:outline-none focus:ring-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                  className="product-detail-quantity-input w-14 text-center text-base font-bold text-stone-900 bg-transparent border-x border-stone-100 focus:outline-none focus:ring-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                 />
                 <button
                   type="button"
                   onClick={increaseQuantity}
                   disabled={quantity >= 99}
-                  className="w-11 h-11 flex items-center justify-center text-stone-500 hover:text-stone-900 hover:bg-stone-100 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                  className="w-11 h-11 flex items-center justify-center text-stone-500 hover:text-stone-900 hover:bg-stone-100 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                 >
                   <Plus className="w-4 h-4" />
                 </button>
@@ -523,15 +523,15 @@ const ProductDetail = React.memo(function ProductDetail() {
                   onClick={() => {
                     addToCart(product, commitQuantityInput());
                   }}
-                  className="h-12 sm:h-14 w-full bg-[#0a261d] hover:bg-[#D4AF37] hover:text-stone-900 text-white rounded-xl font-bold tracking-[0.08em] uppercase flex items-center justify-center gap-2 transition-all duration-300 shadow-lg shadow-[#0a261d]/10 text-xs sm:text-sm active:scale-[0.98]"
+                  className="h-12 sm:h-14 w-full cursor-pointer rounded-xl border border-[#0a261d] bg-[#0a261d] text-white shadow-lg shadow-[#0a261d]/15 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#D4AF37] hover:bg-[#D4AF37] hover:text-stone-950 hover:shadow-[#D4AF37]/25 active:scale-[0.98] flex items-center justify-center gap-2.5 font-bold uppercase tracking-[0.08em] text-xs sm:text-sm"
                 >
-                  <Package className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
+                  <ShoppingCart className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" strokeWidth={2.2} />
                   Sepete Ekle
                 </button>
                 <button
                   type="button"
                   onClick={() => toggleFavorite(product.id)}
-                  className={`h-12 w-12 sm:h-14 sm:w-14 border rounded-xl transition-all duration-300 flex items-center justify-center shrink-0 active:scale-[0.96] ${
+                  className={`h-12 w-12 sm:h-14 sm:w-14 cursor-pointer border rounded-xl transition-all duration-300 flex items-center justify-center shrink-0 active:scale-[0.96] ${
                     isProductFavorite
                     ? 'bg-[#D4AF37]/10 border-[#D4AF37] text-[#D4AF37]'
                     : 'bg-white border-stone-200 text-stone-400 hover:text-[#D4AF37] hover:border-[#D4AF37]/50'
@@ -550,13 +550,13 @@ const ProductDetail = React.memo(function ProductDetail() {
                     event.preventDefault();
                     showWhatsAppUnavailableMessage();
                   }}
-                  className={`col-span-2 sm:col-span-1 h-12 sm:h-14 px-4 sm:px-5 border rounded-xl font-bold tracking-[0.06em] uppercase flex items-center justify-center gap-2 transition-all duration-300 text-xs sm:text-sm shrink-0 active:scale-[0.98] ${
+                  className={`col-span-2 sm:col-span-1 h-12 sm:h-14 px-4 sm:px-5 rounded-xl border font-bold tracking-[0.06em] uppercase flex items-center justify-center gap-2.5 transition-all duration-300 text-xs sm:text-sm shrink-0 active:scale-[0.98] ${
                     productWhatsAppHref
-                      ? 'bg-green-50 text-green-700 border-green-200 hover:bg-green-600 hover:text-white'
+                      ? 'bg-white text-[#0a261d] border-[#0a261d]/15 shadow-sm shadow-stone-900/5 hover:-translate-y-0.5 hover:bg-[#0a261d] hover:text-white hover:border-[#0a261d] hover:shadow-lg hover:shadow-[#0a261d]/15'
                       : 'bg-stone-100 text-stone-500 border-stone-200 cursor-not-allowed'
                   }`}
                 >
-                  <Phone className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
+                  <Ruler className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" strokeWidth={2.2} />
                   <span>Özel Ölçü</span>
                 </a>
               </div>

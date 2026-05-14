@@ -3,6 +3,7 @@ import { db } from '../../services/firebaseDb';
 import { collection, getDoc, getDocs, deleteDoc, doc, setDoc, serverTimestamp, addDoc, writeBatch, type FieldValue } from 'firebase/firestore/lite';
 import type {
   Product,
+  ProductCardMessage,
   ProductCategory,
   ProductCustomBadge,
   ProductCustomBadgeCardPlacement,
@@ -34,6 +35,12 @@ import {
   normalizeSystemBadgeSettings,
   normalizeProductBadgeFontWeight,
 } from '../../utils/productCustomBadges';
+import {
+  getProductCardMessageKey,
+  getProductCardMessageStyle,
+  getVisibleProductCardMessages,
+  normalizeProductCardMessages,
+} from '../../utils/productCardMessages';
 import AdminProductCategoryManager from './products/AdminProductCategoryManager';
 import AdminProductListPanel from './products/AdminProductListPanel';
 import AdminProductSeoFields from './products/AdminProductSeoFields';
@@ -84,6 +91,7 @@ type ProductWritePayload = Omit<Product, 'categoryId' | 'createdAt' | 'oldPrice'
   cardBadgeVisibility: CardBadgeVisibility;
   systemBadgeSettings: SystemBadgeSettings;
   customBadges: ProductCustomBadge[];
+  cardMessages: ProductCardMessage[];
   youtubePosition: NonNullable<Product['youtubePosition']>;
   order: number;
   createdAt?: FieldValue;
@@ -444,10 +452,12 @@ export default function AdminProducts({
     cardBadgeVisibility: DEFAULT_CARD_BADGE_VISIBILITY,
     systemBadgeSettings: DEFAULT_SYSTEM_BADGE_SETTINGS,
     customBadges: [],
+    cardMessages: [],
     youtubePosition: 'description', order: 9999
   });
   const [globalSystemBadgeSettings, setGlobalSystemBadgeSettings] = useState<SystemBadgeSettings>(DEFAULT_SYSTEM_BADGE_SETTINGS);
   const [globalCustomBadges, setGlobalCustomBadges] = useState<ProductCustomBadge[]>([]);
+  const [globalProductCardMessages, setGlobalProductCardMessages] = useState<ProductCardMessage[]>([]);
   const uploadAbortControllerRef = React.useRef<AbortController | null>(null);
 
   useEffect(() => {
@@ -556,6 +566,17 @@ export default function AdminProducts({
     }
   }, []);
 
+  const loadProductCardMessages = React.useCallback(async () => {
+    try {
+      const snapshot = await getDoc(doc(db, 'settings', 'productCardMessages'));
+      const data = snapshot.exists() && isRecord(snapshot.data()) ? snapshot.data() : {};
+      const nextMessages = normalizeProductCardMessages(data.messages);
+      setGlobalProductCardMessages(nextMessages);
+    } catch (err) {
+      console.error('Kart yazilari yuklenemedi:', err);
+    }
+  }, []);
+
   const triggerSeoDeployAfterProductChange = React.useCallback(async (source: string, reason: string) => {
     setIsSeoDeploying(true);
     setSeoDeployMessage('SEO yayını hazırlanıyor...');
@@ -585,17 +606,26 @@ export default function AdminProducts({
     loadProducts();
     loadCategories();
     loadProductBadgeSettings();
-  }, [loadCategories, loadProductBadgeSettings, loadProducts]);
+    loadProductCardMessages();
+  }, [loadCategories, loadProductBadgeSettings, loadProductCardMessages, loadProducts]);
 
   useEffect(() => {
     const handleProductBadgesUpdated = () => {
       loadProductBadgeSettings();
       loadProducts();
     };
+    const handleProductCardMessagesUpdated = () => {
+      loadProductCardMessages();
+      loadProducts();
+    };
 
     window.addEventListener('productBadgesUpdated', handleProductBadgesUpdated);
-    return () => window.removeEventListener('productBadgesUpdated', handleProductBadgesUpdated);
-  }, [loadProductBadgeSettings, loadProducts]);
+    window.addEventListener('productCardMessagesUpdated', handleProductCardMessagesUpdated);
+    return () => {
+      window.removeEventListener('productBadgesUpdated', handleProductBadgesUpdated);
+      window.removeEventListener('productCardMessagesUpdated', handleProductCardMessagesUpdated);
+    };
+  }, [loadProductBadgeSettings, loadProductCardMessages, loadProducts]);
 
   useEffect(() => {
     if (!imageFile) {
@@ -700,6 +730,7 @@ export default function AdminProducts({
         },
         systemBadgeSettings: applyGlobalHiddenSystemBadges(formData.systemBadgeSettings, globalSystemBadgeSettings),
         customBadges: normalizeCustomBadges(formData.customBadges),
+        cardMessages: normalizeProductCardMessages(formData.cardMessages),
         order: typeof formData.order === 'number' ? formData.order : 9999,
         updatedAt: serverTimestamp()
       };
@@ -738,6 +769,7 @@ export default function AdminProducts({
           cardBadgeVisibility: DEFAULT_CARD_BADGE_VISIBILITY,
           systemBadgeSettings: globalSystemBadgeSettings,
           customBadges: [],
+          cardMessages: [],
           youtubePosition: 'description', order: 9999
         });
       } else {
@@ -817,6 +849,7 @@ export default function AdminProducts({
       },
       systemBadgeSettings: applyGlobalHiddenSystemBadges(p.systemBadgeSettings || globalSystemBadgeSettings, globalSystemBadgeSettings),
       customBadges: normalizeCustomBadges(p.customBadges || []),
+      cardMessages: normalizeProductCardMessages(p.cardMessages || []),
       youtubePosition: p.youtubePosition || 'description',
       order: typeof p.order === 'number' ? p.order : 9999,
     });
@@ -961,6 +994,7 @@ export default function AdminProducts({
       cardBadgeVisibility: DEFAULT_CARD_BADGE_VISIBILITY,
       systemBadgeSettings: globalSystemBadgeSettings,
       customBadges: [],
+      cardMessages: [],
       youtubePosition: 'description', order: 9999
     });
   };
@@ -1064,6 +1098,33 @@ export default function AdminProducts({
           }),
         ],
       };
+    });
+  };
+
+  const setProductCardMessageVisibility = (
+    sourceMessage: ProductCardMessage,
+    checked: boolean
+  ) => {
+    setFormData(prev => {
+      const currentMessages = normalizeProductCardMessages(prev.cardMessages || []);
+      const sourceKey = getProductCardMessageKey(sourceMessage);
+      const hasMessage = currentMessages.some((item) => getProductCardMessageKey(item) === sourceKey);
+
+      if (checked && !hasMessage) {
+        return {
+          ...prev,
+          cardMessages: normalizeProductCardMessages([...currentMessages, sourceMessage]),
+        };
+      }
+
+      if (!checked && hasMessage) {
+        return {
+          ...prev,
+          cardMessages: currentMessages.filter((item) => getProductCardMessageKey(item) !== sourceKey),
+        };
+      }
+
+      return prev;
     });
   };
 
@@ -1570,6 +1631,9 @@ export default function AdminProducts({
                       const customCardUnderTitleBadges = customBadges.filter((badge) => badge.cardPlacement === 'info-under-title');
                       const customCardAbovePriceBadges = customBadges.filter((badge) => badge.cardPlacement === 'info-above-price');
                       const managedBadgeOptions = getManagedBadgeOptions(formData.customBadges || [], customBadgeLibrary);
+                      const productCardMessages = getVisibleProductCardMessages(formData.cardMessages || []);
+                      const selectedProductCardMessageIds = new Set(productCardMessages.map(getProductCardMessageKey));
+                      const selectableProductCardMessages = getVisibleProductCardMessages(globalProductCardMessages);
                       const renderPreviewCustomBadge = (
                         badge: ProductCustomBadge,
                         options: { compact?: boolean; floating?: boolean } = {}
@@ -1681,6 +1745,44 @@ export default function AdminProducts({
                           </label>
                         ))
                       );
+                      const renderProductCardMessageSelector = () => (
+                        selectableProductCardMessages.length > 0 ? (
+                          selectableProductCardMessages.map((cardMessage) => {
+                            const messageKey = getProductCardMessageKey(cardMessage);
+                            const isSelected = selectedProductCardMessageIds.has(messageKey);
+                            return (
+                              <label
+                                key={messageKey}
+                                className={`flex min-h-10 max-w-full cursor-pointer items-center gap-2 rounded-xl border px-2 py-2 transition-colors ${
+                                  isSelected
+                                    ? 'border-red-300 bg-red-50 text-red-900'
+                                    : 'border-stone-200 bg-white text-stone-500 hover:border-red-200 hover:bg-red-50/40'
+                                }`}
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={isSelected}
+                                  onChange={e => setProductCardMessageVisibility(cardMessage, e.target.checked)}
+                                  className="h-4 w-4 shrink-0 rounded accent-red-600"
+                                />
+                                <span className="flex min-w-0 flex-1 items-center">
+                                  <span
+                                    className="inline-block max-w-full text-xs font-semibold leading-none"
+                                    style={getProductCardMessageStyle(cardMessage)}
+                                    title={cardMessage.text}
+                                  >
+                                    <span className="truncate">{cardMessage.text}</span>
+                                  </span>
+                                </span>
+                              </label>
+                            );
+                          })
+                        ) : (
+                          <p className="w-full rounded-xl border border-dashed border-stone-200 bg-white px-3 py-4 text-center text-xs font-bold text-stone-400">
+                            Kart yazılarını Ürün Kart Yazıları alanından oluşturup aktif edebilirsiniz.
+                          </p>
+                        )
+                      );
                       return (
                         <div className="space-y-4">
                           <label className="flex items-center justify-between gap-4 cursor-pointer rounded-2xl border border-emerald-100 bg-emerald-50/70 p-4 transition-colors hover:bg-emerald-50">
@@ -1753,6 +1855,17 @@ export default function AdminProducts({
                                     {customCardAbovePriceBadges.map((badge) => renderPreviewCustomBadge(badge, { compact: true }))}
                                   </div>
                                 )}
+                                {productCardMessages.length > 0 && (
+                                  <div className="h-7 overflow-hidden">
+                                    <span
+                                      className="product-card-message inline-block max-w-full text-xs font-semibold leading-none"
+                                      style={getProductCardMessageStyle(productCardMessages[0])}
+                                      title={productCardMessages[0].text}
+                                    >
+                                      <span className="truncate">{productCardMessages[0].text}</span>
+                                    </span>
+                                  </div>
+                                )}
                                 <div className="flex items-end justify-between gap-3">
                                   <div>
                                     <span className="text-xl font-bold text-emerald-900">{Number(formData.price || 0).toLocaleString('tr-TR')}</span>
@@ -1783,6 +1896,16 @@ export default function AdminProducts({
                                   Ek rozetleri Rozet Yönetimi alanından oluşturabilirsin.
                                 </p>
                               )}
+                            </div>
+                          </div>
+
+                          <div className="rounded-2xl border border-stone-200 bg-white p-4">
+                            <div className="mb-3">
+                              <p className="text-sm font-bold text-stone-900">Ürün kartı fiyat üstü yazıları</p>
+                              <p className="mt-0.5 text-xs text-stone-500">Birden fazla seçilirse kartta dikey slider olarak sırayla görünür.</p>
+                            </div>
+                            <div className="flex flex-wrap content-start gap-2">
+                              {renderProductCardMessageSelector()}
                             </div>
                           </div>
 

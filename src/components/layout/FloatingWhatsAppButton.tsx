@@ -96,7 +96,7 @@ export function FloatingWhatsAppButton() {
 
                   setIsOpen(false);
                 }}
-                className="whatsapp-chat-option block cursor-pointer rounded-xl border border-stone-200 bg-stone-50 px-3 py-3 text-sm font-semibold text-stone-800 transition-all hover:border-emerald-200 hover:bg-emerald-50 hover:opacity-80 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2"
+                className="whatsapp-chat-option block cursor-pointer rounded-xl border border-stone-200 bg-stone-50 px-3 py-3 text-sm font-semibold text-stone-800 transition-all hover:border-emerald-200 hover:bg-emerald-50 hover:opacity-80 focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/45 focus:ring-offset-0"
               >
                 {option.label}
               </a>
@@ -113,7 +113,7 @@ export function FloatingWhatsAppButton() {
                 rows={3}
                 maxLength={500}
                 placeholder="Merhaba, bilgi almak istediğim bir konu var..."
-                className="whatsapp-chat-textarea w-full cursor-text resize-none rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm text-stone-800 caret-stone-900 outline-none transition-colors placeholder:text-stone-400 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 dark:caret-white"
+                className="whatsapp-chat-textarea w-full resize-none rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm text-stone-800 caret-stone-900 outline-none transition-colors placeholder:text-stone-400 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100"
               />
               <a
                 href={customWhatsAppHref ?? undefined}

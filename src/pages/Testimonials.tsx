@@ -107,9 +107,9 @@ const Testimonials = () => {
             {testimonials.map((item) => (
               <article
                 key={item.id}
-                className="relative flex w-full flex-col rounded-2xl border border-stone-100 bg-white p-3.5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#D4AF37]/50 hover:shadow-xl hover:shadow-stone-900/10 md:w-[calc(50%-0.75rem)] md:rounded-3xl md:p-7 lg:w-[calc(33.333%-1rem)]"
+                className="group relative flex w-full flex-col rounded-2xl border border-stone-100 bg-white p-3.5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#D4AF37]/50 hover:shadow-xl hover:shadow-stone-900/10 md:w-[calc(50%-0.75rem)] md:rounded-3xl md:p-7 lg:w-[calc(33.333%-1rem)]"
               >
-                <Quote className="absolute right-3.5 top-3.5 h-7 w-7 text-stone-100 md:right-5 md:top-5 md:h-10 md:w-10" aria-hidden="true" />
+                <Quote className="absolute right-3.5 top-3.5 h-7 w-7 text-stone-100 transition-colors duration-300 group-hover:text-[#D4AF37]/20 md:right-5 md:top-5 md:h-10 md:w-10" aria-hidden="true" />
                 <div className="mb-2 flex gap-0.5 md:mb-4 md:gap-1">
                   {Array.from({ length: Math.max(0, Math.min(5, item.rating || 5)) }, (_, index) => (
                     <Star key={index} className="h-3.5 w-3.5 fill-[#D4AF37] text-[#D4AF37] md:h-4 md:w-4" aria-hidden="true" />
@@ -138,24 +138,24 @@ const Testimonials = () => {
           </div>
         )}
 
-        <section className="mt-12 grid grid-cols-1 gap-6 md:mt-16 md:grid-cols-2 md:gap-8 lg:gap-12">
+        <section className="mt-8 grid grid-cols-1 gap-4 md:mt-10 md:grid-cols-2 md:gap-5 lg:gap-6">
           {/* Fiyat / Bilgi Alanı */}
-          <div className="relative overflow-hidden rounded-3xl bg-[#0a261d] p-8 md:p-12 lg:p-16">
+          <div className="relative overflow-hidden rounded-3xl bg-[#0a261d] p-6 md:p-8 lg:p-10">
             <div className="pointer-events-none absolute -right-20 -top-20 opacity-[0.03]">
               <MessageCircle className="h-96 w-96 text-white" />
             </div>
             <div className="relative z-10 flex h-full flex-col items-start">
-              <h2 className="font-serif mb-4 text-2xl font-medium text-white md:text-3xl">
+              <h2 className="font-serif mb-3 text-2xl font-medium text-white md:text-[1.7rem]">
                 Özel Ölçü veya Fiyat Bilgisi Mi Almak İstiyorsunuz?
               </h2>
-              <p className="mb-8 text-sm leading-relaxed text-stone-300 md:text-base">
+              <p className="mb-6 text-sm leading-relaxed text-stone-300 md:text-base">
                 Projelerinize özel ölçü seçenekleri ve detaylı fiyat bilgisi için WhatsApp üzerinden bizimle hemen iletişime geçebilirsiniz.
               </p>
               <a
                 href={getWhatsAppHref('Merhaba, projeleriniz ve özel ölçü siparişleri hakkında bilgi almak istiyorum.') || '#'}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-auto inline-flex items-center gap-2 rounded-full bg-[#D4AF37] px-8 py-3.5 text-sm font-medium text-stone-950 !text-black transition-all hover:bg-white focus:outline-none focus:ring-2 focus:ring-[#D4AF37] focus:ring-offset-2 focus:ring-offset-[#0a261d]"
+                className="mt-auto inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#D4AF37] px-7 py-3 text-sm font-medium text-stone-950 !text-black transition-all hover:bg-white focus:outline-none focus:ring-2 focus:ring-[#D4AF37] focus:ring-offset-2 focus:ring-offset-[#0a261d]"
               >
                 <MessageCircle className="h-5 w-5" aria-hidden="true" />
                 WhatsApp'tan Bilgi Al
@@ -164,22 +164,22 @@ const Testimonials = () => {
           </div>
 
           {/* Değerlendirme Yazma Alanı */}
-          <div className="group relative overflow-hidden rounded-3xl border border-white/10 bg-[#141414] p-8 text-white shadow-sm md:p-12 lg:p-16">
-            <div className="pointer-events-none absolute -right-20 -top-20 opacity-[0.04] transition-transform duration-500 group-hover:scale-110 group-hover:rotate-12">
-              <Star className="h-96 w-96 text-[#D4AF37]" />
+          <div className="group relative overflow-hidden rounded-3xl border border-[#D4AF37]/20 bg-[#10231b] p-6 text-white shadow-sm shadow-[#0a261d]/10 md:p-8 lg:p-10">
+            <div className="pointer-events-none absolute -right-20 -top-20 opacity-[0.06] transition-transform duration-500 group-hover:scale-110 group-hover:rotate-12">
+              <Star className="h-96 w-96 text-[#E8C766]" />
             </div>
             <div className="relative z-10 flex h-full flex-col items-start">
-              <h2 className="mb-4 font-serif text-2xl font-medium text-white md:text-3xl">
+              <h2 className="mb-3 font-serif text-2xl font-medium text-white md:text-[1.7rem]">
                 Siz de Değerlendirme Yazın
               </h2>
-              <p className="mb-8 text-sm leading-relaxed text-stone-300 md:text-base">
+              <p className="mb-6 text-sm leading-relaxed text-stone-300 md:text-base">
                 Hizmetlerimizden veya ürünlerimizden memnun kaldınız mı? Görüş ve deneyimlerinizi bizimle paylaşarak diğer müşterilerimize de ilham olabilirsiniz.
               </p>
               <a
                 href={getWhatsAppHref('Merhaba, aldığım hizmet/ürün hakkında değerlendirmemi iletmek istiyorum: ') || '#'}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-auto inline-flex items-center gap-2 rounded-full bg-[#D4AF37] px-8 py-3.5 text-sm font-medium text-stone-950 !text-black transition-all hover:bg-white focus:outline-none focus:ring-2 focus:ring-[#D4AF37] focus:ring-offset-2 focus:ring-offset-[#141414]"
+                className="mt-auto inline-flex cursor-pointer items-center gap-2 rounded-full bg-white px-7 py-3 text-sm font-medium text-[#0a261d] transition-all hover:bg-[#E8C766] focus:outline-none focus:ring-2 focus:ring-[#E8C766] focus:ring-offset-2 focus:ring-offset-[#10231b]"
               >
                 <Star className="h-5 w-5" aria-hidden="true" />
                 Değerlendirmeni Gönder

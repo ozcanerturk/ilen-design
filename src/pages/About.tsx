@@ -99,11 +99,12 @@ export default function About() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 lg:gap-8 items-center">
           <div
-            className="lg:col-span-5 relative"
+            className="relative lg:col-span-5"
           >
-            <div className="about-image-frame relative z-10 aspect-[4/5] rounded-[46%_46%_2rem_2rem] bg-gradient-to-br from-[#D4AF37] via-white to-[#0a261d] p-[3px] shadow-[22px_28px_70px_rgba(10,38,29,0.22),-16px_-16px_38px_rgba(212,175,55,0.16)] md:aspect-[3/4]">
-              <div className="about-image-frame-offset absolute -bottom-4 -right-4 h-full w-full rounded-[46%_46%_2rem_2rem] border border-[#D4AF37]/40 bg-[#0a261d]/5" aria-hidden="true" />
-              <div className="about-image-inner relative h-full w-full overflow-hidden rounded-[44%_44%_1.8rem_1.8rem] bg-stone-100 ring-8 ring-white/85">
+            <div className="about-image-frame relative z-10 mx-auto max-w-[500px] rounded-[2rem] border border-[#D4AF37]/25 bg-white p-3 shadow-[0_28px_70px_rgba(10,38,29,0.18)]">
+              <div className="absolute -left-5 -top-5 h-28 w-28 rounded-full border border-[#D4AF37]/30" aria-hidden="true" />
+              <div className="absolute -bottom-4 -right-4 h-32 w-32 rounded-3xl bg-[#0a261d]/10" aria-hidden="true" />
+              <div className="about-image-inner relative aspect-[4/5] overflow-hidden rounded-[1.5rem] bg-stone-100 md:aspect-[3/4]">
               {aboutImages.length > 0 ? (
                 aboutImages.map((img, index) => (
                   <img
@@ -122,18 +123,42 @@ export default function About() {
                   className="w-full h-full object-cover"
                 />
               )}
-              <div className="absolute inset-0 bg-stone-950/10 pointer-events-none"></div>
-              <div className="absolute bottom-5 right-5 z-20 hidden min-w-[142px] overflow-hidden rounded-lg border border-[#D4AF37]/35 bg-[#081d16]/88 px-5 py-4 text-left shadow-2xl shadow-black/35 backdrop-blur-md md:block">
-                <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-[#D4AF37] to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#071611]/45 via-transparent to-transparent pointer-events-none"></div>
+              <div className="absolute left-4 top-4 z-20 rounded-full border border-white/30 bg-white/85 px-4 py-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#0a261d] shadow-lg shadow-stone-950/10 backdrop-blur">
+                Hikayemiz
+              </div>
+              <div className="absolute bottom-4 right-4 z-20 hidden min-w-[150px] overflow-hidden rounded-2xl border border-[#D4AF37]/35 bg-[#081d16]/90 px-5 py-4 text-left shadow-2xl shadow-black/35 backdrop-blur-md md:block">
                 <span className="block font-serif text-4xl leading-none text-[#D4AF37]">5+</span>
                 <span className="mt-2 block text-[10px] font-bold uppercase leading-4 tracking-[0.22em] text-stone-100">Yıllık<br/>Zanaat</span>
-                <span className="mt-3 block h-px w-10 bg-[#D4AF37]/60" aria-hidden="true" />
               </div>
               </div>
+              {aboutImages.length > 1 && (
+                <div className="relative z-10 mt-3 grid grid-cols-3 gap-2">
+                  {aboutImages.slice(0, 3).map((img, index) => (
+                    <button
+                      key={img.id}
+                      type="button"
+                      onClick={() => setCurrentImageIndex(index)}
+                      className={`h-16 cursor-pointer overflow-hidden rounded-xl border transition-all duration-300 ${
+                        index === currentImageIndex
+                          ? 'border-[#D4AF37] shadow-sm shadow-[#D4AF37]/20'
+                          : 'border-stone-200 opacity-80 hover:border-[#D4AF37]/60 hover:opacity-100'
+                      }`}
+                      aria-label={`Hikaye görseli ${index + 1}`}
+                    >
+                      <img
+                        {...getAboutImageAttrs(img.imageUrl, img.imageVariants, "(max-width: 768px) 30vw, 160px")}
+                        alt=""
+                        className="h-full w-full object-cover"
+                      />
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
             {/* Decorations */}
-            <div className="absolute -bottom-6 -right-6 w-32 h-32 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] bg-[#D4AF37]/20 rounded-full -z-10 animate-[spin_20s_linear_infinite]"></div>
-            <div className="absolute top-1/4 -left-8 w-48 h-48 bg-stone-950/5 rounded-full blur-2xl -z-10"></div>
+            <div className="absolute -bottom-8 left-8 h-24 w-36 rounded-full bg-[#D4AF37]/15 blur-2xl -z-10"></div>
+            <div className="absolute top-1/4 -right-8 h-48 w-48 rounded-full bg-stone-950/5 blur-2xl -z-10"></div>
 
           </div>
           

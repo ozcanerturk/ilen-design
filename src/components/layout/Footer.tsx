@@ -1,10 +1,11 @@
 import { Link } from 'react-router-dom';
-import { Mail, Phone } from 'lucide-react';
+import { Mail, Phone, Youtube } from 'lucide-react';
 import {
   CONTACT_EMAIL,
   CONTACT_EMAIL_HREF,
   CONTACT_INSTAGRAM_HANDLE,
   CONTACT_INSTAGRAM_URL,
+  CONTACT_YOUTUBE_URL,
   CONTACT_PHONE_DISPLAY,
   CONTACT_PHONE_HREF,
 } from '../../constants/contact';
@@ -48,25 +49,50 @@ export function Footer() {
 
           <div className="flex w-full flex-col items-center md:items-start">
             <h3 className="mb-5 font-sans text-xs font-bold tracking-widest text-white lg:mb-6">İLETİŞİM BİLGİLERİ</h3>
-            <div className="mx-auto flex w-fit flex-col gap-3 text-stone-300 md:mx-0 lg:gap-4">
-              <a href={CONTACT_PHONE_HREF} className="group flex items-center justify-start gap-3 transition-colors hover:text-[#D4AF37] lg:gap-4">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded bg-white/5 transition-colors group-hover:bg-[#D4AF37]/10 lg:h-10 lg:w-10">
+            <div className="flex w-full max-w-sm flex-col gap-3 text-stone-300 md:max-w-none">
+              <a href={CONTACT_PHONE_HREF} className="group flex min-w-0 items-center gap-3 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2.5 transition-colors hover:border-[#D4AF37]/35 hover:bg-[#D4AF37]/10">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[#D4AF37]/10">
                   <Phone className="h-4 w-4 text-[#D4AF37]" />
-                </div>
-                <span className="font-medium tracking-wide">{CONTACT_PHONE_DISPLAY}</span>
+                </span>
+                <span className="min-w-0 text-left">
+                  <span className="block text-[10px] font-bold uppercase tracking-[0.16em] text-stone-500">Telefon</span>
+                  <span className="block font-medium tracking-wide text-stone-200 transition-colors group-hover:text-[#D4AF37]">{CONTACT_PHONE_DISPLAY}</span>
+                </span>
               </a>
-              <a href={CONTACT_INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="group flex items-center justify-start gap-3 transition-colors hover:text-[#D4AF37] lg:gap-4">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded bg-white/5 transition-colors group-hover:bg-[#D4AF37]/10 lg:h-10 lg:w-10">
-                  <InstagramIcon className="h-4 w-4 text-[#D4AF37]" />
-                </div>
-                <span className="font-medium">{CONTACT_INSTAGRAM_HANDLE}</span>
-              </a>
-              <a href={CONTACT_EMAIL_HREF} className="group flex min-w-0 items-center justify-start gap-3 transition-colors hover:text-[#D4AF37] lg:gap-4">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded bg-white/5 transition-colors group-hover:bg-[#D4AF37]/10 lg:h-10 lg:w-10">
+
+              <a href={CONTACT_EMAIL_HREF} className="group flex min-w-0 items-center gap-3 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2.5 transition-colors hover:border-[#D4AF37]/35 hover:bg-[#D4AF37]/10">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[#D4AF37]/10">
                   <Mail className="h-4 w-4 text-[#D4AF37]" />
-                </div>
-                <span className="min-w-0 break-all font-medium">{CONTACT_EMAIL}</span>
+                </span>
+                <span className="min-w-0 text-left">
+                  <span className="block text-[10px] font-bold uppercase tracking-[0.16em] text-stone-500">E-posta</span>
+                  <span className="block break-all font-medium text-stone-200 transition-colors group-hover:text-[#D4AF37]">{CONTACT_EMAIL}</span>
+                </span>
               </a>
+
+              <div className="flex items-center justify-center gap-2 pt-1 md:justify-start">
+                <a
+                  href={CONTACT_INSTAGRAM_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] transition-colors hover:border-[#D4AF37]/35 hover:bg-[#D4AF37]/10"
+                  aria-label="Instagram hesabını aç"
+                >
+                  <InstagramIcon className="h-4 w-4 text-[#D4AF37]" />
+                </a>
+                <a
+                  href={CONTACT_YOUTUBE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] transition-colors hover:border-[#D4AF37]/35 hover:bg-[#D4AF37]/10"
+                  aria-label="YouTube hesabını aç"
+                >
+                  <Youtube className="h-4 w-4 text-[#D4AF37]" />
+                </a>
+                <a href={CONTACT_INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="ml-1 text-sm font-medium text-stone-300 transition-colors hover:text-[#D4AF37]">
+                  {CONTACT_INSTAGRAM_HANDLE}
+                </a>
+              </div>
             </div>
           </div>
         </div>

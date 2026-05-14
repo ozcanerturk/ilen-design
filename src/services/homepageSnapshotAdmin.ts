@@ -3,6 +3,7 @@ import { getFunctions, httpsCallable } from 'firebase/functions';
 import type { HeroBanner } from '../components/admin/AdminHeroBanners';
 import type { NavbarTheme, TopBannerMessage } from '../components/layout/appHeaderTypes';
 import type { Product } from '../types';
+import { normalizeProductCardMessages } from '../utils/productCardMessages';
 import { app } from './firebaseApp';
 import { ensureAppCheck } from './firebaseAppCheck';
 import { db } from './firebaseDb';
@@ -144,6 +145,7 @@ const compactProduct = (product: Product): Product => stripUndefined({
   cardBadgeVisibility: product.cardBadgeVisibility,
   systemBadgeSettings: product.systemBadgeSettings,
   customBadges: compactProductCustomBadges(product.customBadges),
+  cardMessages: normalizeProductCardMessages(product.cardMessages),
   seoTitle: product.seoTitle,
   seoDescription: product.seoDescription,
   seoSlug: product.seoSlug,

@@ -43,6 +43,11 @@ service cloud.firestore {
              values.size() <= 10;
     }
 
+    function isValidProductCardMessageList10(values) {
+      return values is list &&
+             values.size() <= 10;
+    }
+
     function isValidProductSearchTerms(data) {
       return data.searchTerms is list &&
              data.searchTerms.size() > 0 &&
@@ -139,6 +144,7 @@ service cloud.firestore {
                     isValidProductSearchTerms(request.resource.data) &&
                     isValidProductDimensions(request.resource.data) &&
                     (!('customBadges' in request.resource.data) || isValidCustomBadgeList10(request.resource.data.customBadges)) &&
+                    (!('cardMessages' in request.resource.data) || isValidProductCardMessageList10(request.resource.data.cardMessages)) &&
                     (!("isActive" in request.resource.data) || request.resource.data.isActive is bool) &&
                     request.resource.data.createdAt == request.time;
 
@@ -151,6 +157,7 @@ service cloud.firestore {
                     isValidProductSearchTerms(request.resource.data) &&
                     isValidProductDimensions(request.resource.data) &&
                     (!('customBadges' in request.resource.data) || isValidCustomBadgeList10(request.resource.data.customBadges)) &&
+                    (!('cardMessages' in request.resource.data) || isValidProductCardMessageList10(request.resource.data.cardMessages)) &&
                     (!("isActive" in request.resource.data) || request.resource.data.isActive is bool) &&
                     request.resource.data.createdAt == resource.data.createdAt;
 
@@ -359,6 +366,17 @@ service cloud.firestore {
                    ]) &&
                    request.resource.data.systemBadgeSettings is map &&
                    (!('customBadges' in request.resource.data) || isValidCustomBadgeList10(request.resource.data.customBadges)) &&
+                   request.resource.data.updatedAt == request.time;
+    }
+
+    match /settings/productCardMessages {
+      allow read: if isAdmin();
+      allow write: if isAdmin() &&
+                   isReasonableSize() &&
+                   request.resource.data.keys().hasOnly([
+                     'messages', 'updatedAt'
+                   ]) &&
+                   (!('messages' in request.resource.data) || isValidProductCardMessageList10(request.resource.data.messages)) &&
                    request.resource.data.updatedAt == request.time;
     }
 

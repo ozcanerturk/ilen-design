@@ -21,6 +21,10 @@ import {
   getProductSystemBadgeText,
   getVisibleCustomProductBadges,
 } from '../utils/productCustomBadges';
+import {
+  getProductCardMessageStyle,
+  getVisibleProductCardMessages,
+} from '../utils/productCardMessages';
 import { getProductPath } from '../utils/seo';
 
 interface ProductCardProps {
@@ -266,6 +270,7 @@ const ProductCard = memo(function ProductCard({
   prioritizeImage = false,
 }: ProductCardProps) {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [activeCardMessageIndex, setActiveCardMessageIndex] = useState(0);
   const gallery = React.useMemo(
     () => [product.imageUrl, ...(product.gallery || [])].filter(Boolean),
     [product.gallery, product.imageUrl]
@@ -282,6 +287,13 @@ const ProductCard = memo(function ProductCard({
   const productPath = getProductPath(product);
   const productImageAlt = product.seoImageAlt || `${product.name} - ilen Design`;
   const productCategoryLabel = product.categoryName || product.category;
+  const visibleCardMessages = React.useMemo(
+    () => getVisibleProductCardMessages(product.cardMessages),
+    [product.cardMessages]
+  );
+  const activeCardMessage = visibleCardMessages.length > 0
+    ? visibleCardMessages[activeCardMessageIndex % visibleCardMessages.length]
+    : null;
   const hasPriceDrop = Boolean(product.oldPrice && product.oldPrice > product.price);
   const {
     imageLeftSystemBadges,
@@ -518,6 +530,17 @@ const ProductCard = memo(function ProductCard({
     setFailedImageIndexes([]);
   }, [product.id]);
 
+  useEffect(() => {
+    setActiveCardMessageIndex(0);
+    if (visibleCardMessages.length <= 1) return undefined;
+
+    const interval = window.setInterval(() => {
+      setActiveCardMessageIndex((current) => (current + 1) % visibleCardMessages.length);
+    }, 2800);
+
+    return () => window.clearInterval(interval);
+  }, [product.id, visibleCardMessages.length]);
+
   useEffect(() => () => {
     if (activeIndexFrameRef.current !== null) {
       window.cancelAnimationFrame(activeIndexFrameRef.current);
@@ -536,7 +559,7 @@ const ProductCard = memo(function ProductCard({
         onPointerLeave={resetGalleryPointerPreview}
         onKeyDown={handleGalleryKeyDown}
         onBlur={handleGalleryBlur}
-        className="relative aspect-square overflow-hidden bg-[#f4f1eb] md:aspect-[4/5]"
+        className="relative aspect-square overflow-hidden bg-[#f4f1eb] md:aspect-[5/6] lg:aspect-[4/5]"
       >
         <Link
           to={productPath}
@@ -620,9 +643,9 @@ const ProductCard = memo(function ProductCard({
 
       </div>
 
-      <div className="flex min-h-[96px] flex-1 flex-col px-2.5 pb-2 pt-1.5 md:min-h-[148px] md:px-4 md:pb-3 md:pt-2.5">
+      <div className="flex min-h-[96px] flex-1 flex-col px-2.5 pb-2 pt-1.5 md:min-h-[130px] md:px-4 md:pb-3 md:pt-2.5 lg:min-h-[148px]">
         <Link to={productPath} className="block min-w-0">
-          <p className="mb-1 line-clamp-1 text-[8px] font-normal uppercase leading-none tracking-normal text-[#D4AF37] md:mb-2 md:text-[10px] md:font-medium">
+          <p className="mb-1 line-clamp-1 text-[9px] font-normal leading-none tracking-normal text-[#D4AF37] md:mb-2 md:text-[11px] md:font-medium">
             {productCategoryLabel}
           </p>
           <h3 className="line-clamp-2 min-h-0 text-[14px] font-semibold leading-[1.25] tracking-normal text-stone-950 transition-colors duration-200 group-hover:text-[#0A261D] md:mb-1 md:line-clamp-1 md:min-h-[23px] md:text-[17px] md:leading-[1.34]">
@@ -642,6 +665,19 @@ const ProductCard = memo(function ProductCard({
             <div className="mb-1 hidden flex-wrap items-center gap-1 overflow-hidden md:mb-1 md:flex md:gap-1.5">
               {priceSystemBadges.slice(0, 2).map((badge) => renderSystemBadge(badge, { compact: true }))}
               {priceCustomBadges.slice(0, 2).map((badge) => renderCustomBadge(badge, { compact: true }))}
+            </div>
+          )}
+
+          {activeCardMessage && (
+            <div className="mb-1 h-[20px] overflow-hidden md:h-[22px]">
+              <div
+                key={`${product.id}-${activeCardMessage.id}-${activeCardMessageIndex}`}
+                className="product-card-message inline-block max-w-full text-[10px] font-semibold leading-none md:text-[11px]"
+                style={getProductCardMessageStyle(activeCardMessage)}
+                title={activeCardMessage.text}
+              >
+                <span className="truncate">{activeCardMessage.text}</span>
+              </div>
             </div>
           )}
 

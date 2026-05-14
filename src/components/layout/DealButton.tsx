@@ -14,7 +14,7 @@ export function DealButton({ to, label, mobileLabel, icon, className = '' }: Dea
   return (
     <Link
       to={to}
-      className={`relative group items-center justify-center px-1 transition-transform hover:scale-[1.02] ${className || 'inline-flex'}`}
+      className={`relative group items-center justify-center px-1 transition-transform hover:scale-[1.045] ${className || 'inline-flex'}`}
       aria-label={label}
     >
       <span className="absolute inset-x-2 -inset-y-1 rounded-full bg-[#D4AF37]/10 blur-md transition-all duration-500 group-hover:bg-[#D4AF37]/16" />

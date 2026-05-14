@@ -2,7 +2,7 @@ import React from 'react';
 import type { Product } from '../types';
 
 const SEARCH_DEBOUNCE_MS = 300;
-const TYPEWRITER_PLACEHOLDERS = ['Bahçe Çiti', 'Ahşap Saksı', 'Dekoratif Saksı'];
+const TYPEWRITER_PLACEHOLDERS = ['Dış Mekan Saksı Pervazlı', 'Dış Mekan Dekoratif Saksı', 'Bahçe Çiti'];
 const TYPEWRITER_TYPE_MS = 140;
 const TYPEWRITER_DELETE_MS = 80;
 const TYPEWRITER_HOLD_MS = 1400;
