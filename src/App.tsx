@@ -108,7 +108,7 @@ function AdminAppShell() {
 }
 
 function PublicAppShell() {
-  const disablePublicShellRemoteFetch = false;
+  const disablePublicShellRemoteFetch = true;
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isPublicDarkTheme, setIsPublicDarkTheme] = useState(readPublicDarkThemePreference);
   const navCategories = useHeaderCategories(disablePublicShellRemoteFetch);

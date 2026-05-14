@@ -2,13 +2,14 @@ import React, { useState, useEffect } from 'react';
 import { db } from '../../services/firebaseDb';
 import { collection, getDocs, getDoc, deleteDoc, doc, setDoc, addDoc, writeBatch } from 'firebase/firestore/lite';
 import { Pencil, Trash2, X, ChevronDown, ChevronUp, Film, GripVertical, ImagePlus, Link2, Plus, Save } from 'lucide-react';
-import { uploadToCloudflareR2 } from '../../utils/imageUpload';
+import { uploadResponsiveImageToCloudflareR2, uploadToCloudflareR2 } from '../../utils/imageUpload';
 import { writeHomepageStorySettingsSnapshot, writeHomepageStorySnapshot } from '../../services/homepageSnapshotAdmin';
 import { DEFAULT_HOMEPAGE_STORY_SETTINGS, readCachedHomepageSnapshot } from '../../services/homepageSnapshot';
 import { extractYoutubeId } from '../../utils/youtube';
 import { showAdminToast } from '../ui/AdminToast';
 import { useObjectUrl } from '../../hooks/useObjectUrls';
 import ImageFocusPicker from './ImageFocusPicker';
+import { STORY_THUMBNAIL_VARIANTS, type ResponsiveImageVariant } from '../../utils/imageVariants';
 
 interface StoryItem {
   type: 'image' | 'video' | 'youtube';
@@ -19,6 +20,7 @@ interface Story {
   id: string;
   imageUrl?: string;
   thumbnailUrl?: string;
+  thumbnailVariants?: ResponsiveImageVariant[];
   thumbnailObjectPosition?: string;
   title?: string;
   items?: StoryItem[];
@@ -156,6 +158,7 @@ export default function AdminStories({
           id: docSnap.id,
           imageUrl: typeof data.imageUrl === 'string' ? data.imageUrl : undefined,
           thumbnailUrl: typeof data.thumbnailUrl === 'string' ? data.thumbnailUrl : undefined,
+          thumbnailVariants: Array.isArray(data.thumbnailVariants) ? data.thumbnailVariants : undefined,
           thumbnailObjectPosition: typeof data.thumbnailObjectPosition === 'string' ? data.thumbnailObjectPosition : undefined,
           title: typeof data.title === 'string' ? data.title : undefined,
           items: normalizeStoryItems(data.items),
@@ -211,8 +214,11 @@ export default function AdminStories({
     setStoryUploading(true);
     try {
       let thumbUrl = '';
+      let thumbnailVariants: ResponsiveImageVariant[] = [];
       if (newStoryThumbnail) {
-        thumbUrl = await uploadToCloudflareR2(newStoryThumbnail);
+        const uploadedThumbnail = await uploadResponsiveImageToCloudflareR2(newStoryThumbnail, STORY_THUMBNAIL_VARIANTS);
+        thumbUrl = uploadedThumbnail.url;
+        thumbnailVariants = uploadedThumbnail.variants;
       }
 
       const items: StoryItem[] = [];
@@ -235,6 +241,7 @@ export default function AdminStories({
       await addDoc(collection(db, 'stories'), {
         title: newStoryTitle.trim(),
         thumbnailUrl: thumbUrl,
+        thumbnailVariants,
         thumbnailObjectPosition: storyThumbnailObjectPosition,
         items,
         order
@@ -259,8 +266,11 @@ export default function AdminStories({
     setStoryUploading(true);
     try {
       let thumbUrl = editingStoryThumbnailUrl;
+      let thumbnailVariants = stories.find((story) => story.id === editingStoryId)?.thumbnailVariants || [];
       if (newStoryThumbnail) {
-        thumbUrl = await uploadToCloudflareR2(newStoryThumbnail);
+        const uploadedThumbnail = await uploadResponsiveImageToCloudflareR2(newStoryThumbnail, STORY_THUMBNAIL_VARIANTS);
+        thumbUrl = uploadedThumbnail.url;
+        thumbnailVariants = uploadedThumbnail.variants;
       }
 
       const itemsToSave = [...editingStoryItems];
@@ -282,6 +292,7 @@ export default function AdminStories({
       await setDoc(doc(db, 'stories', editingStoryId), {
         title: newStoryTitle.trim(),
         thumbnailUrl: thumbUrl,
+        thumbnailVariants,
         thumbnailObjectPosition: storyThumbnailObjectPosition,
         items: itemsToSave
       }, { merge: true });

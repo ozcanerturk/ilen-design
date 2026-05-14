@@ -34,6 +34,10 @@ interface SimpleHeroMediaFieldsProps {
   applyVideoSplitTemplate: () => void;
   applyBrandStoryCardTemplate: () => void;
   applyProductSpotlightTemplate: () => void;
+  applyNatureCardTemplate: () => void;
+  applyNatureSplitTemplate: () => void;
+  applyElegantCraftsmanshipTemplate: () => void;
+  applyCraftsmanshipGridTemplate: () => void;
 }
 
 const APPLY_FNS_BY_TEMPLATE: Array<{
@@ -45,6 +49,10 @@ const APPLY_FNS_BY_TEMPLATE: Array<{
     | 'applyVideoSplitTemplate'
     | 'applyBrandStoryCardTemplate'
     | 'applyProductSpotlightTemplate'
+    | 'applyNatureCardTemplate'
+    | 'applyNatureSplitTemplate'
+    | 'applyElegantCraftsmanshipTemplate'
+    | 'applyCraftsmanshipGridTemplate'
   >;
 }> = [
   { value: 'luxury-card', fnKey: 'applyLuxuryCardTemplate' },
@@ -52,6 +60,10 @@ const APPLY_FNS_BY_TEMPLATE: Array<{
   { value: 'video-split', fnKey: 'applyVideoSplitTemplate' },
   { value: 'brand-story-card', fnKey: 'applyBrandStoryCardTemplate' },
   { value: 'product-spotlight', fnKey: 'applyProductSpotlightTemplate' },
+  { value: 'nature-card', fnKey: 'applyNatureCardTemplate' },
+  { value: 'nature-split', fnKey: 'applyNatureSplitTemplate' },
+  { value: 'elegant-craftsmanship', fnKey: 'applyElegantCraftsmanshipTemplate' },
+  { value: 'craftsmanship-grid', fnKey: 'applyCraftsmanshipGridTemplate' },
 ];
 
 export const SimpleHeroMediaFields = React.memo(function SimpleHeroMediaFields(props: SimpleHeroMediaFieldsProps) {
@@ -319,7 +331,7 @@ export const SimpleHeroDesignFields = React.memo(function SimpleHeroDesignFields
   isVideoSplitTemplate,
   set,
 }: SimpleHeroDesignFieldsProps) {
-  const splitLikeTemplate = isSplitShowcaseTemplate || isVideoSplitTemplate || bannerFormData.designTemplate === 'brand-story-card';
+  const splitLikeTemplate = isSplitShowcaseTemplate || isVideoSplitTemplate || bannerFormData.designTemplate === 'brand-story-card' || bannerFormData.designTemplate === 'nature-split';
   const showWidthOption = heroLayout === 'flex' && !isEditingMobileHero;
 
   return (

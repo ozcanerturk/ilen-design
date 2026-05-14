@@ -22,8 +22,6 @@ import {
 import { useShopInteractionsState, useShopInteractionsApi } from '../contexts/ShopInteractionsContext';
 
 import StoriesSection from '../components/home/StoriesSection';
-import PromoPostersSection from '../components/home/PromoPostersSection';
-import HeroBannersSection from '../components/home/HeroBannersSection';
 import Seo from '../components/Seo';
 import {
   DEFAULT_OG_IMAGE,
@@ -35,6 +33,7 @@ import {
 } from '../utils/seo';
 
 const BestSellersSection = React.lazy(() => import('../components/home/BestSellersSection'));
+const HeroBannersSection = React.lazy(() => import('../components/home/HeroBannersSection'));
 const loadDealsSection = () => import('../components/home/DealsSection');
 const DealsSection = React.lazy(loadDealsSection);
 const NewArrivalsSection = React.lazy(() => import('../components/home/NewArrivalsSection'));
@@ -55,7 +54,7 @@ const DeferredDealsSectionFallback = () => (
 );
 
 const HomeProductsUnavailable = ({ message }: { message: string }) => (
-  <section className="bg-stone-100 py-8 transition-colors duration-300 md:py-10">
+  <section className="min-h-[438px] bg-stone-100 py-8 transition-colors duration-300 sm:min-h-[534px] md:min-h-[638px] md:py-10">
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 xl:px-0">
       <div className="rounded-2xl border border-amber-200 bg-white px-5 py-5 shadow-sm shadow-stone-900/[0.04] md:flex md:items-center md:justify-between md:gap-6 md:px-7">
         <div>
@@ -559,11 +558,11 @@ const filterHomeProductsByActiveDocs = (products: HomeProductLists, activeProduc
         // gosterme, Firestore'dan dogrudan cekmeyi dene. Public snapshot
         // 'known but empty' state'i set edip 'urun yok' mesajini tetiklemesin
         // diye burada applySnapshotProducts'i atliyoruz.
-        fetchFirestoreNow();
+        scheduleBackgroundTask(fetchFirestoreNow);
       })
       .catch((err) => {
         console.error('Ana sayfa snapshot verisi okunurken hata:', err);
-        fetchFirestoreNow();
+        scheduleBackgroundTask(fetchFirestoreNow);
       });
 
     const orchestrationCleanups: Array<() => void> = [];
@@ -608,10 +607,10 @@ const filterHomeProductsByActiveDocs = (products: HomeProductLists, activeProduc
         <div className="pt-[calc(var(--app-header-height,112px)+1px)]">
           <StoriesSection reserveHeaderSpace={false} onStoriesLoaded={ignoreStoriesLoaded} />
 
-          <PromoPostersSection hasStories />
-
           {shouldLoadHeroBanners ? (
-            <HeroBannersSection hasStories />
+            <React.Suspense fallback={<DeferredHeroBannersFallback hasStories reserveSpace={shouldReserveHeroSpace} reservedHeight={reservedHeroHeight} />}>
+              <HeroBannersSection hasStories />
+            </React.Suspense>
           ) : (
             <DeferredHeroBannersFallback hasStories reserveSpace={shouldReserveHeroSpace} reservedHeight={reservedHeroHeight} />
           )}
@@ -629,7 +628,7 @@ const filterHomeProductsByActiveDocs = (products: HomeProductLists, activeProduc
                 addToCart={addToCart}
                 favorites={favorites}
                 toggleFavorite={toggleFavorite}
-                eagerImagesCount={shouldPrioritizeDealImages ? 4 : 0}
+                eagerImagesCount={shouldPrioritizeDealImages ? 1 : 0}
               />
           </React.Suspense>
         ) : (

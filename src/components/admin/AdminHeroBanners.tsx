@@ -43,7 +43,7 @@ type HeroBannerButtonStyle = 'filled' | 'outline' | 'ghost';
 type HeroBannerAnimationType = 'none' | 'fade' | 'slide-left' | 'slide-up' | 'zoom';
 type HeroBannerTextTransform = 'none' | 'uppercase' | 'lowercase' | 'capitalize';
 type HeroBannerButtonPosition = 'after-subtitle' | 'after-title' | 'bottom-fixed';
-type HeroBannerDesignTemplate = 'split-showcase' | 'luxury-card' | 'product-spotlight' | 'video-split' | 'brand-story-card';
+type HeroBannerDesignTemplate = 'split-showcase' | 'luxury-card' | 'product-spotlight' | 'video-split' | 'brand-story-card' | 'nature-card' | 'nature-split' | 'elegant-craftsmanship' | 'craftsmanship-grid';
 type HeroBannerSplitMediaSide = 'right' | 'left';
 type HeroBannerSplitMediaWidth = '45' | '50' | '55' | '60';
 type HeroBannerEditTab = typeof BANNER_EDIT_TABS[number]['key'];
@@ -558,6 +558,128 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
       textPosition: bannerFormData.textPosition || 'center',
     });
   }, [bannerFormData.textAlign, bannerFormData.textPosition, set]);
+
+  const applyNatureCardTemplate = useCallback(() => {
+    setBannerMediaType('image');
+    setPreviewMode(false);
+    setBannerEditTab('design');
+    set({
+      designTemplate: 'nature-card',
+      width: 'full',
+      textAlign: bannerFormData.textAlign || 'left',
+      textPosition: bannerFormData.textPosition || 'center',
+      splitMediaSide: bannerFormData.splitMediaSide || 'right',
+      badge: bannerFormData.badge || 'PREMIUM EL İŞÇİLİĞİ',
+      title: bannerFormData.title || 'Doğanın İzini\nEvinize Taşıyın',
+      subtitle:
+        bannerFormData.subtitle ||
+        'İLEN DESIGN ile ahşabın en asil hali modern estetikle\nbuluşuyor. Yaşam alanlarınıza değer katan, uzun ömürlü ve\n%100 doğal tasarımlar.',
+      buttonText: bannerFormData.buttonText || 'KOLEKSİYONU İNCELE',
+      showSecondButton: true,
+      secondButtonText: bannerFormData.secondButtonText || 'TANITIM FİLMİ\nATÖLYE HİKAYEMİZ',
+    });
+  }, [
+    bannerFormData.badge,
+    bannerFormData.buttonText,
+    bannerFormData.secondButtonText,
+    bannerFormData.splitMediaSide,
+    bannerFormData.subtitle,
+    bannerFormData.textAlign,
+    bannerFormData.textPosition,
+    bannerFormData.title,
+    set,
+  ]);
+
+  const applyNatureSplitTemplate = useCallback(() => {
+    setBannerMediaType('video');
+    setPreviewMode(false);
+    setBannerEditTab('design');
+    set({
+      designTemplate: 'nature-split',
+      width: 'full',
+      textAlign: bannerFormData.textAlign || 'left',
+      textPosition: bannerFormData.textPosition || 'center',
+      splitMediaSide: bannerFormData.splitMediaSide || 'right',
+      badge: bannerFormData.badge || 'ESKİZDEN GERÇEĞE',
+      title: bannerFormData.title || 'Modern\nAhşap\nMimarisi.',
+      subtitle:
+        bannerFormData.subtitle ||
+        'Doğanın ham ruhunu, modern çizgilerle evinizin kalbine taşıyoruz. Tescilli tasarımlar, ömürlük dayanıklılık.',
+      buttonText: bannerFormData.buttonText || 'KOLEKSİYONU İNCELE',
+      showSecondButton: true,
+      secondButtonText: bannerFormData.secondButtonText || 'SÜRECİ İZLE',
+      youtubeUrl: bannerFormData.youtubeUrl || 'https://www.youtube.com/watch?v=YOUR_VIDEO_ID',
+      videoTitle: '',
+    });
+  }, [
+    bannerFormData.badge,
+    bannerFormData.buttonText,
+    bannerFormData.secondButtonText,
+    bannerFormData.splitMediaSide,
+    bannerFormData.subtitle,
+    bannerFormData.textAlign,
+    bannerFormData.textPosition,
+    bannerFormData.title,
+    set,
+  ]);
+
+  const applyElegantCraftsmanshipTemplate = useCallback(() => {
+    setBannerMediaType('image');
+    setPreviewMode(false);
+    setBannerEditTab('design');
+    set({
+      designTemplate: 'elegant-craftsmanship',
+      width: 'full',
+      textAlign: bannerFormData.textAlign || 'center',
+      textPosition: bannerFormData.textPosition || 'center',
+      badge: bannerFormData.badge || 'İLEN DESIGN • PREMIUM KOLEKSİYON',
+      title: bannerFormData.title || 'Usta İşçilikle Gelen\nDoğal Zarafet.',
+      subtitle:
+        bannerFormData.subtitle ||
+        'Birinci sınıf Iroko ahşabından el işçiliğiyle üretilen, dış mekanlarınıza sıcaklık ve kalıcı lüks katacak tasarımlar.',
+      buttonText: bannerFormData.buttonText || 'Ürünleri Keşfet',
+      showSecondButton: true,
+      secondButtonText: bannerFormData.secondButtonText || 'Çalışmalarımıza Gözatın',
+    });
+  }, [
+    bannerFormData.badge,
+    bannerFormData.buttonText,
+    bannerFormData.secondButtonText,
+    bannerFormData.subtitle,
+    bannerFormData.textAlign,
+    bannerFormData.textPosition,
+    bannerFormData.title,
+    set,
+  ]);
+
+  const applyCraftsmanshipGridTemplate = useCallback(() => {
+    setBannerMediaType('image');
+    setPreviewMode(false);
+    setBannerEditTab('design');
+    set({
+      designTemplate: 'craftsmanship-grid',
+      width: 'full',
+      textAlign: bannerFormData.textAlign || 'left',
+      textPosition: bannerFormData.textPosition || 'center',
+      badge: bannerFormData.badge || 'DOĞADAN İLHAM ALAN TASARIMLAR',
+      title: bannerFormData.title || "Anadolu'da\nel işçiliği\nile dokundu.",
+      subtitle:
+        bannerFormData.subtitle ||
+        'Yedi atölye, yüzlerce usta, tek bir tutku — ahşabın doğal sıcaklığını eve, terasa, bahçeye taşımak. Her ürün, koruyucu membran ve çok katlı boya teknolojisiyle yıllara dayanır.',
+      buttonText: bannerFormData.buttonText || 'YENİ KOLEKSİYON',
+      showSecondButton: true,
+      secondButtonText: bannerFormData.secondButtonText || 'ÜRÜNLERİ KEŞFET',
+    });
+  }, [
+    bannerFormData.badge,
+    bannerFormData.buttonText,
+    bannerFormData.secondButtonText,
+    bannerFormData.subtitle,
+    bannerFormData.textAlign,
+    bannerFormData.textPosition,
+    bannerFormData.title,
+    set,
+  ]);
 
   const closeBannerForm = useCallback(() => {
     setEditingBannerId(null);
@@ -1172,6 +1294,10 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
                             applyVideoSplitTemplate={applyVideoSplitTemplate}
                             applyBrandStoryCardTemplate={applyBrandStoryCardTemplate}
                             applyProductSpotlightTemplate={applyProductSpotlightTemplate}
+                            applyNatureCardTemplate={applyNatureCardTemplate}
+                            applyNatureSplitTemplate={applyNatureSplitTemplate}
+                            applyElegantCraftsmanshipTemplate={applyElegantCraftsmanshipTemplate}
+                            applyCraftsmanshipGridTemplate={applyCraftsmanshipGridTemplate}
                           />
 
                           <SimpleHeroContentFields

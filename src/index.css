@@ -3,10 +3,7 @@
 @source "./AppRoutes.tsx";
 @source "./main.tsx";
 @source "./components";
-@source "./hooks";
 @source "./pages";
-@source "./services";
-@source "./utils";
 
 @font-face {
   font-family: "Inter";
@@ -29,7 +26,7 @@
 @font-face {
   font-family: "IlenLogoSerif";
   font-style: italic;
-  font-display: block;
+  font-display: swap;
   font-weight: 500;
   src: url("/fonts/static/playfair-display-latin-500-italic.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
@@ -37,7 +34,7 @@
 
 @theme {
   --font-sans: "Inter", sans-serif;
-  --font-serif: "Inter", sans-serif;
+  --font-serif: Georgia, "Times New Roman", serif;
   
   --color-stone-900: #1c1917;
   --color-stone-950: #0c0a09;
@@ -366,6 +363,14 @@
   background-color: #1a1a1a;
 }
 
+.public-dark-theme .public-page-surface section.about-story-section {
+  background-color: #0c0a09 !important;
+}
+
+.public-dark-theme .public-page-surface section.about-process-section {
+  background-color: #141414 !important;
+}
+
 .public-dark-theme .about-image-backdrop {
   display: none;
 }
@@ -389,6 +394,12 @@
   border-color: rgba(212, 175, 55, 0.42);
   color: #fff;
   box-shadow: none;
+}
+
+.public-dark-theme .home-page-surface .home-stories-section,
+.public-dark-theme .home-stories-section.bg-white {
+  background-color: #141414 !important;
+  border-bottom-width: 0 !important;
 }
 
 .public-dark-theme .product-card .bg-white\/95 {
@@ -899,7 +910,7 @@
 }
 
 .home-section-heading {
-  font-family: "Inter", sans-serif;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-size: 24px;
   font-weight: 560;
   letter-spacing: 0;
@@ -907,7 +918,7 @@
 }
 
 .home-section-eyebrow {
-  font-family: "Inter", sans-serif;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-weight: 700;
   letter-spacing: 0.08em;
   line-height: 1;

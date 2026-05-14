@@ -41,6 +41,12 @@ export const PRODUCT_VARIANTS: VariantConfig[] = [
   { width: 750, suffix: '750w', quality: 0.85 },
 ];
 
+export const STORY_THUMBNAIL_VARIANTS: VariantConfig[] = [
+  { width: 96, suffix: '96w', quality: 0.78 },
+  { width: 160, suffix: '160w', quality: 0.8 },
+  { width: 240, suffix: '240w', quality: 0.82 },
+];
+
 export const getResponsiveImageProps = (
   url: string,
   type: 'banner' | 'product',

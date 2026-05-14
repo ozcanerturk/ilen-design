@@ -13,7 +13,6 @@ const BACKUP_COLLECTIONS = [
   'categories',
   'banners',
   'heroBanners',
-  'promoPosters',
   'stories',
   'faqs',
   'testimonials',

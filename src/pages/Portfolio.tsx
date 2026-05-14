@@ -345,7 +345,7 @@ const Portfolio = React.memo(function Portfolio() {
   });
 
   return (
-    <div className="min-h-screen public-page-surface bg-stone-50 pt-[calc(var(--app-header-height,6rem)+1rem)] text-stone-900 transition-colors duration-300">
+    <div className="min-h-screen public-page-surface bg-stone-50 text-stone-900 transition-colors duration-300">
       <Seo
         title="Portfolyo | ilen Design"
         description={seoDescription}
@@ -357,22 +357,30 @@ const Portfolio = React.memo(function Portfolio() {
         canonical={seoCanonicalUrl}
         structuredData={seoStructuredData}
       />
-      <section className="relative overflow-hidden pt-6 pb-6 md:pb-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-0">
-          <div className="relative text-center mb-10 md:mb-12">
-             <span
-              className="mb-3 block font-sans text-[10px] font-normal uppercase tracking-[0.24em] text-[#D4AF37] md:text-xs"
-             >
-               Portfolyo
-             </span>
-             <h1
-              className="mb-4 font-sans text-3xl font-normal tracking-tight text-stone-950 md:mb-6 md:text-5xl"
-             >
-               Mekanlarınıza Değer Katan<br/>Seçilmiş Projeler
-             </h1>
-             <div className="h-px w-24 bg-[#D4AF37]/50 mx-auto"></div>
-          </div>
+      <section className="relative overflow-hidden bg-[#0a261d] pt-[calc(var(--app-header-height,6rem)+1.5rem)] pb-2 md:pb-4 lg:pb-6 dark-theme-hero">
+        <div className="absolute inset-0">
+          <img 
+            src="/portfolyo_bg.webp" 
+            alt="Hero Background" 
+            className="w-full h-full object-cover opacity-60"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0a261d] via-[#0a261d]/40 to-transparent"></div>
+        </div>
+        <div className="relative z-10 mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
+          <Images className="mx-auto mb-3 h-6 w-6 text-[#D4AF37] md:mb-4 md:h-8 md:w-8" aria-hidden="true" />
+          <span className="mb-3 block text-[10px] font-bold uppercase tracking-[0.24em] text-[#D4AF37] md:mb-4 md:text-xs">
+            PORTFOLYO
+          </span>
+          <h1 className="font-serif text-3xl font-normal text-white md:text-4xl lg:text-5xl">
+            Mekanlarınıza Değer Katan<br />
+            <span className="text-[#D4AF37] font-serif">Seçilmiş Projeler</span>
+          </h1>
+          <div className="mx-auto mt-6 mb-0 h-[1px] w-12 bg-[#D4AF37] md:mt-8 md:mb-0 md:w-16" />
+        </div>
+      </section>
 
+      <section className="relative overflow-hidden pt-4 pb-12 md:pt-6 md:pb-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-0">
            {loading ? (
              <div className="text-center text-stone-400 py-12">Yükleniyor...</div>
            ) : loadError ? (

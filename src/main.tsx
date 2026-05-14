@@ -3,7 +3,8 @@ import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import './index.css';
-import { bootstrapHomepageSnapshot } from './services/homepageSnapshot';
+import { bootstrapHomepageSnapshot, preloadHomepageHeroImages, readCachedHomepageSnapshot } from './services/homepageSnapshot';
+import { runAfterCriticalPaint } from './utils/runAfterCriticalPaint';
 
 const CHUNK_RECOVERY_KEY = 'ilen:chunk-recovery';
 
@@ -59,7 +60,10 @@ const mountApp = () => {
 mountApp();
 
 if (!isAdminPath) {
-  void bootstrapHomepageSnapshot().catch((error) => {
-    console.warn('Homepage snapshot bootstrap failed:', error);
-  });
+  preloadHomepageHeroImages(readCachedHomepageSnapshot());
+  runAfterCriticalPaint(() => {
+    void bootstrapHomepageSnapshot().catch((error) => {
+      console.warn('Homepage snapshot bootstrap failed:', error);
+    });
+  }, 18000);
 }

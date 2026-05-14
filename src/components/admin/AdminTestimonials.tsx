@@ -12,6 +12,7 @@ interface Testimonial {
   comment: string;
   rating: number;
   order: number;
+  date?: string;
 }
 
 type TestimonialFormData = Omit<Testimonial, 'id' | 'order'>;
@@ -23,7 +24,7 @@ interface AdminTestimonialsProps {
 }
 
 const TESTIMONIALS_PER_PAGE = 6;
-const DEFAULT_TESTIMONIAL_FORM: TestimonialFormData = { name: '', role: '', comment: '', rating: 5 };
+const DEFAULT_TESTIMONIAL_FORM: TestimonialFormData = { name: '', role: '', comment: '', rating: 5, date: '' };
 
 const normalizeTestimonialOrder = (value: unknown, fallback: number) =>
   typeof value === 'number' && Number.isFinite(value) ? value : fallback;
@@ -105,6 +106,7 @@ export default function AdminTestimonials({
           comment: typeof data.comment === 'string' ? data.comment : '',
           rating: typeof data.rating === 'number' ? data.rating : 5,
           order: normalizeTestimonialOrder(data.order, fallbackOrder),
+          date: typeof data.date === 'string' ? data.date : '',
         });
         fallbackOrder += 1;
       });
@@ -216,15 +218,26 @@ export default function AdminTestimonials({
                     placeholder="İç Mimar"
                   />
                 </div>
-                <div>
-                  <label className="mb-1 block text-xs font-bold uppercase tracking-[0.08em] text-stone-500">Puan</label>
-                  <select
-                    value={newTestimonial.rating}
-                    onChange={e => setNewTestimonial({ ...newTestimonial, rating: Number(e.target.value) })}
-                    className="h-10 w-full rounded-xl border border-stone-200 bg-stone-50 px-3 text-sm outline-none transition-colors focus:border-[#D4AF37] focus:bg-white"
-                  >
-                    {[5, 4, 3, 2, 1].map(n => <option key={n} value={n}>{n} Yıldız</option>)}
-                  </select>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div>
+                    <label className="mb-1 block text-xs font-bold uppercase tracking-[0.08em] text-stone-500">Puan</label>
+                    <select
+                      value={newTestimonial.rating}
+                      onChange={e => setNewTestimonial({ ...newTestimonial, rating: Number(e.target.value) })}
+                      className="h-10 w-full rounded-xl border border-stone-200 bg-stone-50 px-3 text-sm outline-none transition-colors focus:border-[#D4AF37] focus:bg-white"
+                    >
+                      {[5, 4, 3, 2, 1].map(n => <option key={n} value={n}>{n} Yıldız</option>)}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-bold uppercase tracking-[0.08em] text-stone-500">Tarih</label>
+                    <input
+                      type="date"
+                      value={newTestimonial.date || ''}
+                      onChange={e => setNewTestimonial({ ...newTestimonial, date: e.target.value })}
+                      className="h-10 w-full rounded-xl border border-stone-200 bg-stone-50 px-3 text-sm outline-none transition-colors focus:border-[#D4AF37] focus:bg-white"
+                    />
+                  </div>
                 </div>
                 <div>
                   <label className="mb-1 block text-xs font-bold uppercase tracking-[0.08em] text-stone-500">Yorum</label>
@@ -282,7 +295,7 @@ export default function AdminTestimonials({
                         <div className="relative z-10 flex shrink-0 gap-1">
                           <button
                             type="button"
-                            onClick={() => setEditingTestimonial({ id: t.id, name: t.name, role: t.role || '', comment: t.comment, rating: t.rating })}
+                            onClick={() => setEditingTestimonial({ id: t.id, name: t.name, role: t.role || '', comment: t.comment, rating: t.rating, date: t.date || '' })}
                             className="flex h-8 w-8 items-center justify-center rounded-lg text-stone-400 transition-colors hover:bg-[#D4AF37]/15 hover:text-[#0A261D]"
                             title="Düzenle"
                           >
@@ -377,11 +390,17 @@ export default function AdminTestimonials({
                       <input type="text" value={editingTestimonial.role} onChange={e => setEditingTestimonial({ ...editingTestimonial, role: e.target.value })} className="h-10 w-full rounded-xl border border-stone-200 bg-stone-50 px-3 text-sm outline-none focus:border-[#D4AF37] focus:bg-white" />
                     </div>
                   </div>
-                  <div>
-                    <label className="mb-1 block text-xs font-bold uppercase tracking-[0.08em] text-stone-500">Puan</label>
-                    <select value={editingTestimonial.rating} onChange={e => setEditingTestimonial({ ...editingTestimonial, rating: Number(e.target.value) })} className="h-10 w-full rounded-xl border border-stone-200 bg-stone-50 px-3 text-sm outline-none focus:border-[#D4AF37] focus:bg-white">
-                      {[5, 4, 3, 2, 1].map(n => <option key={n} value={n}>{n} Yıldız</option>)}
-                    </select>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div>
+                      <label className="mb-1 block text-xs font-bold uppercase tracking-[0.08em] text-stone-500">Puan</label>
+                      <select value={editingTestimonial.rating} onChange={e => setEditingTestimonial({ ...editingTestimonial, rating: Number(e.target.value) })} className="h-10 w-full rounded-xl border border-stone-200 bg-stone-50 px-3 text-sm outline-none focus:border-[#D4AF37] focus:bg-white">
+                        {[5, 4, 3, 2, 1].map(n => <option key={n} value={n}>{n} Yıldız</option>)}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-xs font-bold uppercase tracking-[0.08em] text-stone-500">Tarih</label>
+                      <input type="date" value={editingTestimonial.date || ''} onChange={e => setEditingTestimonial({ ...editingTestimonial, date: e.target.value })} className="h-10 w-full rounded-xl border border-stone-200 bg-stone-50 px-3 text-sm outline-none focus:border-[#D4AF37] focus:bg-white" />
+                    </div>
                   </div>
                   <div>
                     <label className="mb-1 block text-xs font-bold uppercase tracking-[0.08em] text-stone-500">Yorum</label>

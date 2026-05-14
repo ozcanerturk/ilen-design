@@ -12,12 +12,11 @@ import {
   buildHomepageFaqSnapshot,
   buildHomepageHeroSnapshot,
   buildHomepageProductSnapshot,
-  buildHomepagePromoPosterSnapshot,
   buildHomepageStorySnapshot,
   buildHomepageTestimonialSnapshot,
   writeHomepageSnapshotPatch,
 } from '../services/homepageSnapshotAdmin';
-import type { HomepageFaq, HomepageSnapshot, HomepageStory, HomepageTestimonial, PromoPoster } from '../services/homepageSnapshot';
+import type { HomepageFaq, HomepageSnapshot, HomepageStory, HomepageTestimonial } from '../services/homepageSnapshot';
 import { requestSeoDeploy } from '../services/seoDeploy';
 import Seo from '../components/Seo';
 import { AdminToastViewport } from '../components/ui/AdminToast';
@@ -29,7 +28,6 @@ type AdminSectionKey =
   | 'announcement'
   | 'about'
   | 'hero'
-  | 'posters'
   | 'portfolio'
   | 'faq'
   | 'testimonials'
@@ -54,7 +52,6 @@ const getSettledErrorMessage = (reason: unknown) =>
 const HOMEPAGE_SNAPSHOT_PRODUCT_READ_LIMIT = 80;
 const HOMEPAGE_SNAPSHOT_HERO_READ_LIMIT = 8;
 const HOMEPAGE_SNAPSHOT_STORY_READ_LIMIT = 12;
-const HOMEPAGE_SNAPSHOT_POSTER_READ_LIMIT = 6;
 const HOMEPAGE_SNAPSHOT_PUBLIC_CONTENT_READ_LIMIT = 20;
 
 const readHomepageSnapshotProducts = async () => {
@@ -87,7 +84,6 @@ const AdminProducts = React.lazy(() => import('../components/admin/AdminProducts
 const AdminAnnouncements = React.lazy(() => import('../components/admin/AdminAnnouncements'));
 const AdminAbout = React.lazy(() => import('../components/admin/AdminAbout'));
 const AdminHeroBanners = React.lazy(() => import('../components/admin/AdminHeroBanners'));
-const AdminPromoPosters = React.lazy(() => import('../components/admin/AdminPromoPosters'));
 const AdminPortfolio = React.lazy(() => import('../components/admin/AdminPortfolio'));
 const AdminFaq = React.lazy(() => import('../components/admin/AdminFaq'));
 const AdminTestimonials = React.lazy(() => import('../components/admin/AdminTestimonials'));
@@ -129,13 +125,6 @@ const ADMIN_SECTIONS: AdminSectionConfig[] = [
     description: 'Hero bölümündeki bannerları yönetin',
     accentClassName: 'bg-[#0a261d]/10 text-[#0a261d]',
     component: AdminHeroBanners,
-  },
-  {
-    key: 'posters',
-    title: 'Poster Yönetimi',
-    description: 'Anasayfada gösterilecek yatay kampanya posterlerini hazırlayın',
-    accentClassName: 'bg-cyan-100 text-cyan-700',
-    component: AdminPromoPosters,
   },
   {
     key: 'portfolio',
@@ -266,11 +255,10 @@ function AdminPanelContent() {
     setSnapshotMessage('');
 
     try {
-      const [heroResult, productsResult, storiesResult, posterResult, faqResult, testimonialResult] = await Promise.allSettled([
+      const [heroResult, productsResult, storiesResult, faqResult, testimonialResult] = await Promise.allSettled([
         readOrderedSnapshotCollection('heroBanners', HOMEPAGE_SNAPSHOT_HERO_READ_LIMIT),
         readHomepageSnapshotProducts(),
         readOrderedSnapshotCollection('stories', HOMEPAGE_SNAPSHOT_STORY_READ_LIMIT),
-        readOrderedSnapshotCollection('promoPosters', HOMEPAGE_SNAPSHOT_POSTER_READ_LIMIT),
         readOrderedSnapshotCollection('faqs', HOMEPAGE_SNAPSHOT_PUBLIC_CONTENT_READ_LIMIT),
         readOrderedSnapshotCollection('testimonials', HOMEPAGE_SNAPSHOT_PUBLIC_CONTENT_READ_LIMIT),
       ]);
@@ -304,16 +292,6 @@ function AdminPanelContent() {
         updatedSections.push('Hikayeler');
       } else {
         readErrors.push(`Hikayeler: ${getSettledErrorMessage(storiesResult.reason)}`);
-      }
-
-      if (posterResult.status === 'fulfilled') {
-        const promoPosters = posterResult.value.docs
-          .map((docSnap) => ({ id: docSnap.id, ...docSnap.data() } as PromoPoster))
-          .sort((a, b) => (a.order || 0) - (b.order || 0));
-        Object.assign(snapshotPatch, buildHomepagePromoPosterSnapshot(promoPosters));
-        updatedSections.push('Posterler');
-      } else {
-        readErrors.push(`Posterler: ${getSettledErrorMessage(posterResult.reason)}`);
       }
 
       if (faqResult.status === 'fulfilled') {

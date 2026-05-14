@@ -20,6 +20,7 @@ import {
   shouldRunAmbientMotion,
   subscribeToMotionPreferenceChange,
 } from '../../utils/motionPreferences';
+import { runAfterCriticalPaint } from '../../utils/runAfterCriticalPaint';
 
 interface HeroBannersSectionProps {
   hasStories?: boolean;
@@ -115,6 +116,7 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = fa
     preloadHomepageHeroImages({ version: 1, heroBanners: initialHeroBannersRef.current });
 
     let isMounted = true;
+    let cancelFirestoreRefresh: (() => void) | undefined;
     const applySnapshotBanners = (snapshot: Awaited<ReturnType<typeof fetchPublicHomepageSnapshot>>) => {
       if (!isMounted || !snapshot) return false;
       setHeroLayout(snapshot.heroLayout || 'flex');
@@ -140,13 +142,22 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = fa
 
     fetchPublicHomepageSnapshot()
       .then((snapshot) => {
-        if (!applySnapshotBanners(snapshot) && isMounted) {
+        const didApplyPublicSnapshot = applySnapshotBanners(snapshot);
+        if (!didApplyPublicSnapshot && isMounted) {
           setIsLoadingBanners(false);
         }
-        return fetchFirestoreHomepageSnapshot(true);
-      })
-      .then((snapshot) => {
-        applySnapshotBanners(snapshot);
+        if (!didApplyPublicSnapshot || (snapshot?.heroBanners?.length || 0) === 0) {
+          return fetchFirestoreHomepageSnapshot(true).then((firestoreSnapshot) => {
+            applySnapshotBanners(firestoreSnapshot);
+          });
+        }
+
+        cancelFirestoreRefresh = runAfterCriticalPaint(() => {
+          void fetchFirestoreHomepageSnapshot(true).then((firestoreSnapshot) => {
+            applySnapshotBanners(firestoreSnapshot);
+          });
+        }, 18000);
+        return undefined;
       })
       .catch((err) => {
         console.error('Hero bannerlar yüklenirken hata:', err);
@@ -155,6 +166,7 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = fa
 
     return () => {
       isMounted = false;
+      cancelFirestoreRefresh?.();
       unsubscribeSnapshotCache();
     };
   }, []);

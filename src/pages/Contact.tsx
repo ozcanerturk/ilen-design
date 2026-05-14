@@ -183,7 +183,7 @@ export default function Contact() {
               Bize Ulaşın
             </span>
             <h1
-              className="mb-4 font-sans text-3xl font-normal tracking-tight text-stone-950 md:mb-6 md:text-5xl"
+              className="mb-4 font-serif text-3xl font-normal tracking-tight text-stone-950 md:mb-6 md:text-5xl"
             >
               İletişim Bilgileri
             </h1>

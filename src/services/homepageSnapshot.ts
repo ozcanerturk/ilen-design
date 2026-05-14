@@ -95,6 +95,7 @@ export interface HomepageStory {
   title?: string;
   imageUrl?: string;
   thumbnailUrl?: string;
+  thumbnailVariants?: ResponsiveImageVariant[];
   thumbnailObjectPosition?: string;
   items?: Array<{
     type?: string;
@@ -117,6 +118,7 @@ export interface HomepageTestimonial {
   comment: string;
   rating?: number;
   order?: number;
+  date?: string;
 }
 
 const SNAPSHOT_CACHE_KEY = 'homepageSnapshot';
@@ -166,6 +168,21 @@ const sanitizeLocalImageVariants = (value: unknown): ResponsiveImageVariant[] | 
   return variants.length > 0 ? variants : undefined;
 };
 
+const sanitizeImageVariants = (value: unknown): ResponsiveImageVariant[] | undefined => {
+  if (!Array.isArray(value)) return undefined;
+
+  const variants = value
+    .filter((variant): variant is ResponsiveImageVariant =>
+      isRecord(variant) &&
+      typeof variant.width === 'number' &&
+      typeof variant.url === 'string' &&
+      variant.url.length > 0
+    )
+    .sort((a, b) => a.width - b.width);
+
+  return variants.length > 0 ? variants : undefined;
+};
+
 const sanitizeHeroBanners = (value: unknown): HeroBanner[] => {
   if (!Array.isArray(value)) return [];
 
@@ -199,7 +216,10 @@ const sanitizeStories = (value: unknown): HomepageStory[] => {
       typeof story.thumbnailUrl === 'string' ||
       Array.isArray(story.items)
     )
-  );
+  ).map((story) => ({
+    ...story,
+    thumbnailVariants: sanitizeImageVariants(story.thumbnailVariants),
+  }));
 };
 
 const sanitizeFaqs = (value: unknown): HomepageFaq[] => {

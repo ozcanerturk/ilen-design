@@ -2,8 +2,8 @@ import { runAfterCriticalPaint } from './runAfterCriticalPaint';
 
 const HOME_DEFERRED_SECTION_RELEASE_DELAY_MS = 900;
 const HOME_HERO_HYDRATION_DELAY_MS = 0;
-const HOME_DEALS_REVEAL_DELAY_MS = 180;
-const HOME_BACKGROUND_SNAPSHOT_REFRESH_DELAY_MS = 2200;
+const HOME_DEALS_REVEAL_DELAY_MS = 1400;
+const HOME_BACKGROUND_SNAPSHOT_REFRESH_DELAY_MS = 18000;
 
 export const scheduleHomeHeroHydration = (task: () => void) =>
   runAfterCriticalPaint(task, HOME_HERO_HYDRATION_DELAY_MS);

@@ -18,6 +18,7 @@ export type PublicTestimonial = {
   comment: string;
   rating: number;
   order: number;
+  date?: string;
 };
 
 export type PublicPortfolioItem = {
@@ -101,6 +102,7 @@ const readSnapshotTestimonials = (snapshot: HomepageSnapshot | null): PublicTest
     comment: testimonial.comment,
     rating: typeof testimonial.rating === 'number' ? testimonial.rating : 5,
     order: typeof testimonial.order === 'number' ? testimonial.order : index,
+    date: testimonial.date || '',
   })));
 };
 
@@ -195,6 +197,7 @@ const loadTestimonials = async () => {
       comment: typeof data.comment === 'string' ? data.comment : '',
       rating: typeof data.rating === 'number' ? data.rating : 5,
       order: typeof data.order === 'number' ? data.order : 9999,
+      date: typeof data.date === 'string' ? data.date : '',
     });
   });
 

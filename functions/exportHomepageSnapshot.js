@@ -257,6 +257,14 @@ const keepLocalImageVariants = (variants) => {
   return localVariants.length > 0 ? localVariants : undefined;
 };
 
+const keepImageVariants = (variants) => {
+  const nextVariants = (Array.isArray(variants) ? variants : [])
+    .filter((variant) => typeof variant?.width === 'number' && typeof variant?.url === 'string' && variant.url)
+    .sort((a, b) => a.width - b.width);
+
+  return nextVariants.length > 0 ? nextVariants : undefined;
+};
+
 const LOCAL_HERO_ASSET_OVERRIDES = [
   {
     sourceUrls: new Set([
@@ -562,6 +570,7 @@ const compactStory = (story) => stripUndefined({
   title: story.title || '',
   imageUrl: story.imageUrl || '',
   thumbnailUrl: story.thumbnailUrl || '',
+  thumbnailVariants: keepImageVariants(story.thumbnailVariants),
   items: Array.isArray(story.items)
     ? story.items
         .map((item) => ({

@@ -14,7 +14,6 @@ import {
   type HomepageHeroLayout,
   type HomepageHeroSliderSettings,
   type HomepageStorySettings,
-  type PromoPoster,
   type HomepageStory,
   type HomepageFaq,
   type HomepageTestimonial,
@@ -22,7 +21,6 @@ import {
 
 const SNAPSHOT_PRODUCT_LIMIT = 8;
 const SNAPSHOT_HERO_LIMIT = 8;
-const SNAPSHOT_POSTER_LIMIT = 6;
 const SNAPSHOT_STORY_LIMIT = 12;
 const SNAPSHOT_PUBLIC_CONTENT_LIMIT = 20;
 const SNAPSHOT_ANNOUNCEMENT_LIMIT = 8;
@@ -165,18 +163,12 @@ const compactHeroBanner = (banner: HeroBanner): HeroBanner => {
   return stripUndefined(compact);
 };
 
-const compactPromoPoster = (poster: PromoPoster): PromoPoster => {
-  const compact = { ...poster };
-  delete (compact as Record<string, unknown>).createdAt;
-  delete (compact as Record<string, unknown>).updatedAt;
-  return stripUndefined(compact);
-};
-
 const compactStory = (story: HomepageStory): HomepageStory => stripUndefined({
   id: story.id,
   title: story.title || '',
   imageUrl: story.imageUrl || '',
   thumbnailUrl: story.thumbnailUrl || '',
+  thumbnailVariants: story.thumbnailVariants || [],
   thumbnailObjectPosition: story.thumbnailObjectPosition,
   items: Array.isArray(story.items)
     ? story.items.map((item) => ({
@@ -319,19 +311,6 @@ export const writeHomepageHeroSnapshot = async (
   heroSliderSettings?: HomepageHeroSliderSettings
 ) => {
   await writeHomepageSnapshotPatch(buildHomepageHeroSnapshot(heroBanners, heroLayout, heroSliderSettings));
-};
-
-export const buildHomepagePromoPosterSnapshot = (promoPosters: PromoPoster[]): Partial<HomepageSnapshot> => {
-  const sortedPromoPosters = sortByOrder(promoPosters)
-    .filter((poster) => poster.isActive !== false)
-    .slice(0, SNAPSHOT_POSTER_LIMIT)
-    .map(compactPromoPoster);
-
-  return { promoPosters: sortedPromoPosters, promoPostersKnown: true };
-};
-
-export const writeHomepagePromoPosterSnapshot = async (promoPosters: PromoPoster[]) => {
-  await writeHomepageSnapshotPatch(buildHomepagePromoPosterSnapshot(promoPosters));
 };
 
 export const buildHomepageStorySnapshot = (stories: HomepageStory[]): Partial<HomepageSnapshot> => {

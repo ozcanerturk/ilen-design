@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Minus, Plus } from 'lucide-react';
+import { ArrowRight, MessageCircle, Minus, PhoneCall, Plus } from 'lucide-react';
 import Seo from '../components/Seo';
+import { CONTACT_PHONE_DISPLAY, CONTACT_PHONE_HREF } from '../constants/contact';
 import { fetchPublicFaqs, readCachedPublicFaqs, type PublicFaq } from '../services/publicContentQueries';
 import { runAfterPageSettled } from '../utils/runAfterCriticalPaint';
 import { buildFaqPageSchema, canonicalUrl } from '../utils/seo';
@@ -57,7 +58,7 @@ const Faqs = () => {
   }, [initialFaqs]);
 
   return (
-    <div className="min-h-screen bg-stone-50 pt-[calc(var(--app-header-height,6rem)+1rem)]">
+    <div className="min-h-screen bg-stone-50">
       <Seo
         title="Sıkça Sorulan Sorular | ilen Design"
         description={seoDescription}
@@ -70,17 +71,29 @@ const Faqs = () => {
         structuredData={seoStructuredData}
       />
 
-      <main className="mx-auto max-w-5xl px-4 pb-14 pt-6 sm:px-6 lg:px-8 md:pb-24">
-        <header className="mb-8 text-center md:mb-12">
-          <span className="mb-3 block text-[10px] font-normal uppercase tracking-[0.24em] text-[#D4AF37] md:text-xs">
-            Yardım
+      <section className="relative overflow-hidden bg-[#0a261d] pt-[calc(var(--app-header-height,6rem)+1.5rem)] pb-2 md:pb-4 lg:pb-6 dark-theme-hero">
+        <div className="absolute inset-0">
+          <img 
+            src="/comment_bg.webp" 
+            alt="Hero Background" 
+            className="w-full h-full object-cover opacity-60"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0a261d] via-[#0a261d]/40 to-transparent"></div>
+        </div>
+        <div className="relative z-10 mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
+          <MessageCircle className="mx-auto mb-3 h-6 w-6 text-[#D4AF37] md:mb-4 md:h-8 md:w-8" aria-hidden="true" />
+          <span className="mb-3 block text-[10px] font-bold uppercase tracking-[0.24em] text-[#D4AF37] md:mb-4 md:text-xs">
+            MERAK EDİLENLER
           </span>
-          <h1 className="text-3xl font-normal tracking-tight text-stone-950 md:text-5xl">
-            Sıkça Sorulan Sorular
+          <h1 className="font-serif text-3xl font-normal text-white md:text-4xl lg:text-5xl">
+            Sıkça Sorulan<br />
+            <span className="text-[#D4AF37] font-serif">Sorular</span>
           </h1>
-          <div className="mx-auto mt-5 h-px w-24 bg-[#D4AF37]" />
-        </header>
+          <div className="mx-auto mt-6 mb-0 h-[1px] w-12 bg-[#D4AF37] md:mt-8 md:mb-0 md:w-16" />
+        </div>
+      </section>
 
+      <main className="mx-auto max-w-3xl px-4 pt-4 pb-12 sm:px-6 lg:px-8 md:pt-6 md:pb-16">
         {isLoading ? (
           <div className="space-y-3">
             {Array.from({ length: 6 }, (_, index) => (
@@ -93,8 +106,9 @@ const Faqs = () => {
           </div>
         ) : faqs.length > 0 ? (
           <div className="space-y-3 md:space-y-4">
-            {faqs.map((faq) => {
+            {faqs.map((faq, index) => {
               const isOpen = openFaqId === faq.id;
+              const number = String(index + 1).padStart(2, '0');
 
               return (
                 <article
@@ -107,16 +121,21 @@ const Faqs = () => {
                     className="flex w-full items-center justify-between gap-4 px-4 py-4 text-left focus:outline-none md:px-6 md:py-5"
                     aria-expanded={isOpen}
                   >
-                    <span className={`text-sm font-normal leading-6 transition-colors md:text-lg ${isOpen ? 'text-stone-950' : 'text-stone-800'}`}>
-                      {faq.question}
-                    </span>
+                    <div className="flex items-center gap-3 md:gap-4">
+                      <span className="text-2xl md:text-3xl font-bold text-[#D4AF37] opacity-50 shrink-0">
+                        {number}
+                      </span>
+                      <span className={`text-sm font-normal leading-6 transition-colors md:text-lg ${isOpen ? 'text-stone-950' : 'text-stone-800'}`}>
+                        {faq.question}
+                      </span>
+                    </div>
                     <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-colors ${isOpen ? 'border-[#0a261d] bg-[#0a261d] text-white' : 'border-stone-200 bg-white text-stone-400'}`}>
                       {isOpen ? <Minus className="h-4 w-4" aria-hidden="true" /> : <Plus className="h-4 w-4" aria-hidden="true" />}
                     </span>
                   </button>
                   <div className={`grid transition-[grid-template-rows,opacity] duration-300 ease-in-out ${isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}>
                     <div className="overflow-hidden">
-                      <div className="border-t border-stone-100 px-4 pb-5 pt-4 text-sm leading-7 text-stone-600 md:px-6 md:text-base">
+                      <div className="border-t border-stone-100 px-4 pb-5 pt-4 text-sm leading-7 text-stone-600 md:px-6 md:text-base md:ml-12">
                         {faq.answer}
                       </div>
                     </div>
@@ -130,6 +149,40 @@ const Faqs = () => {
             Henüz yayınlanmış soru bulunmuyor.
           </div>
         )}
+
+        <section className="mt-12 rounded-2xl border border-stone-200 bg-white px-5 py-7 text-center shadow-sm md:mt-16 md:px-8 md:py-9">
+          <div className="mx-auto max-w-xl">
+            <div>
+              <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#D4AF37]/10 text-[#D4AF37] [&>svg]:h-5 [&>svg]:w-5">
+                <MessageCircle className="h-4 w-4" aria-hidden="true" />
+              </div>
+
+              <h2 className="text-2xl font-semibold leading-tight text-stone-950 md:text-3xl">
+                Farklı Bir Sorunuz Mu Var?
+              </h2>
+              <p className="mx-auto mt-3 text-sm leading-7 text-stone-600 md:text-base">
+                Yanıtını bulamadığınız konular için bize ulaşın, en kısa sürede yardımcı olalım.
+              </p>
+            </div>
+
+            <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+              <a
+                href="/iletisim"
+                className="group inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#0a261d] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#12382d]"
+              >
+                İletişime Geçin
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              </a>
+              <a
+                href={CONTACT_PHONE_HREF}
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-stone-200 bg-white px-5 py-3 text-sm font-semibold text-stone-800 transition-colors hover:border-[#D4AF37]/60 hover:text-[#0a261d]"
+              >
+                <PhoneCall className="h-4 w-4" aria-hidden="true" />
+                Bizi Arayın
+              </a>
+            </div>
+          </div>
+        </section>
       </main>
     </div>
   );

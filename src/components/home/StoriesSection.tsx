@@ -12,6 +12,8 @@ import {
   type HomepageStorySettings,
 } from '../../services/homepageSnapshot';
 import { useModalAccessibility } from '../../hooks/useModalAccessibility';
+import { buildImageSrcSet, getSmallestImageVariantUrl, type ResponsiveImageVariant } from '../../utils/imageVariants';
+import { runAfterCriticalPaint } from '../../utils/runAfterCriticalPaint';
 import { extractYoutubeId } from '../../utils/youtube';
 
 interface StoriesSectionProps {
@@ -22,7 +24,7 @@ interface StoriesSectionProps {
 type HomepageStoryItem = NonNullable<HomepageStory['items']>[number];
 
 const storySignature = (stories: HomepageStory[] | undefined) =>
-  (stories || []).map((story) => `${story.id}:${story.thumbnailUrl || ''}:${story.imageUrl || ''}:${story.thumbnailObjectPosition || ''}:${story.order || 0}`).join('|');
+  (stories || []).map((story) => `${story.id}:${story.thumbnailUrl || ''}:${buildImageSrcSet(story.thumbnailVariants) || ''}:${story.imageUrl || ''}:${story.thumbnailObjectPosition || ''}:${story.order || 0}`).join('|');
 
 const storySettingsSignature = (settings: HomepageStorySettings | undefined) =>
   `${settings?.showTitles !== false}`;
@@ -38,29 +40,29 @@ const StoryThumbnailImage = ({
   title,
   priority,
   objectPosition = '50% 50%',
+  variants,
 }: {
   src: string;
   title: string;
   priority: boolean;
   objectPosition?: string;
-}) => (
-  <>
+  variants?: ResponsiveImageVariant[];
+}) => {
+  const srcSet = buildImageSrcSet(variants);
+  return (
     <img
-      src={src}
+      src={getSmallestImageVariantUrl(variants) || src}
+      {...(srcSet ? { srcSet, sizes: '78px' } : {})}
       alt={title}
       loading={priority ? 'eager' : 'lazy'}
       fetchPriority={priority ? 'high' : 'auto'}
       decoding={priority ? 'sync' : 'async'}
-      className="sr-only"
+      className="block h-full w-full rounded-full object-cover"
+      style={{ objectPosition }}
       referrerPolicy="no-referrer"
     />
-    <span
-      className="block h-full w-full rounded-full bg-cover bg-center bg-no-repeat"
-      style={{ backgroundImage: `url("${src}")`, backgroundPosition: objectPosition }}
-      aria-hidden="true"
-    />
-  </>
-);
+  );
+};
 
 const StoriesSection: React.FC<StoriesSectionProps> = ({ onStoriesLoaded, reserveHeaderSpace = true }) => {
   const initialSnapshot = React.useMemo(() => readCachedHomepageSnapshot(), []);
@@ -72,14 +74,18 @@ const StoriesSection: React.FC<StoriesSectionProps> = ({ onStoriesLoaded, reserv
   const [storiesConfirmedEmpty, setStoriesConfirmedEmpty] = useState<boolean>(() => initialStoriesConfirmedEmpty);
   const [activeStory, setActiveStory] = useState<number | null>(null);
   const [activeStoryItem, setActiveStoryItem] = useState<number>(0);
+  const [shouldLoadStoryImages, setShouldLoadStoryImages] = useState(false);
   const onStoriesLoadedRef = React.useRef(onStoriesLoaded);
 
   useEffect(() => {
     onStoriesLoadedRef.current = onStoriesLoaded;
   }, [onStoriesLoaded]);
 
+  useEffect(() => runAfterCriticalPaint(() => setShouldLoadStoryImages(true), 2200), []);
+
   useEffect(() => {
     let isMounted = true;
+    let cancelFirestoreRefresh: (() => void) | undefined;
     const applySnapshotStories = (snapshot: Awaited<ReturnType<typeof fetchPublicHomepageSnapshot>>) => {
       if (!isMounted || !snapshot) return false;
       const nextStories = snapshot?.stories || [];
@@ -106,13 +112,20 @@ const StoriesSection: React.FC<StoriesSectionProps> = ({ onStoriesLoaded, reserv
     fetchPublicHomepageSnapshot()
       .then((snapshot) => {
         applySnapshotStories(snapshot);
-        return fetchFirestoreHomepageSnapshot();
-      })
-      .then((snapshot) => {
-        if (!applySnapshotStories(snapshot) && isMounted) {
-          onStoriesLoadedRef.current(false);
-          setIsLoadingStories(false);
-        }
+        cancelFirestoreRefresh = runAfterCriticalPaint(() => {
+          fetchFirestoreHomepageSnapshot()
+            .then((firestoreSnapshot) => {
+              if (!applySnapshotStories(firestoreSnapshot) && isMounted) {
+                onStoriesLoadedRef.current(false);
+                setIsLoadingStories(false);
+              }
+            })
+            .catch((err) => {
+              console.error('Hikayeler yüklenirken hata:', err);
+              onStoriesLoadedRef.current(false);
+              if (isMounted) setIsLoadingStories(false);
+            });
+        }, 18000);
       })
       .catch((err) => {
         console.error('Hikayeler yüklenirken hata:', err);
@@ -122,6 +135,7 @@ const StoriesSection: React.FC<StoriesSectionProps> = ({ onStoriesLoaded, reserv
 
     return () => {
       isMounted = false;
+      cancelFirestoreRefresh?.();
       unsubscribeSnapshotCache();
     };
   }, []);
@@ -357,7 +371,7 @@ const StoriesSection: React.FC<StoriesSectionProps> = ({ onStoriesLoaded, reserv
       <>
         {renderStoryModal()}
         <div
-          className="bg-white border-b border-stone-200"
+          className="home-stories-section bg-white border-b border-stone-200"
           style={{ paddingTop: reserveHeaderSpace ? 'calc(var(--app-header-height, 112px) + 1px)' : undefined }}
           aria-hidden="true"
         >
@@ -388,7 +402,7 @@ const StoriesSection: React.FC<StoriesSectionProps> = ({ onStoriesLoaded, reserv
       <>
         {renderStoryModal()}
         <div
-          className="bg-white border-b border-stone-200"
+          className="home-stories-section bg-white border-b border-stone-200"
           style={{ paddingTop: reserveHeaderSpace ? 'calc(var(--app-header-height, 112px) + 1px)' : undefined }}
           aria-hidden="true"
         >
@@ -404,7 +418,7 @@ const StoriesSection: React.FC<StoriesSectionProps> = ({ onStoriesLoaded, reserv
     <>
       {renderStoryModal()}
       <div
-        className="bg-white border-b border-stone-200 transition-colors duration-300"
+        className="home-stories-section bg-white border-b border-stone-200 transition-colors duration-300"
         style={{ paddingTop: reserveHeaderSpace ? 'calc(var(--app-header-height, 112px) + 1px)' : undefined }}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-0">
@@ -418,12 +432,13 @@ const StoriesSection: React.FC<StoriesSectionProps> = ({ onStoriesLoaded, reserv
                 <div className="relative h-[78px] w-[78px] shrink-0 rounded-full bg-[linear-gradient(90deg,#0A261D_0%,#6F7435_18%,#D4AF37_42%,#E2C04A_50%,#D4AF37_58%,#6F7435_82%,#0A261D_100%)] shadow-sm transition-shadow duration-300 group-hover:shadow-[0_0_14px_rgba(73,99,53,0.45)]">
                   <div className="absolute inset-[3.5px] rounded-full bg-white" aria-hidden="true" />
                   <div className="absolute inset-[6.5px] grid place-items-center overflow-hidden rounded-full bg-stone-100">
-                      {story.thumbnailUrl || story.imageUrl || (story.items && story.items.length > 0 && story.items[0].type === 'image' && story.items[0].url) ? (
+                      {shouldLoadStoryImages && (story.thumbnailUrl || story.imageUrl || (story.items && story.items.length > 0 && story.items[0].type === 'image' && story.items[0].url)) ? (
                         <StoryThumbnailImage
                           src={story.thumbnailUrl || story.imageUrl || (story.items && story.items[0].url) || ''}
                           title={story.title || 'Hikaye'}
-                          priority={idx === 0}
+                          priority={false}
                           objectPosition={story.thumbnailObjectPosition || '50% 50%'}
+                          variants={story.thumbnailVariants}
                         />
                       ) : (story.items && story.items.length > 0 && story.items[0].type === 'video' ? (
                         <video
