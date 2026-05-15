@@ -27,20 +27,16 @@ const TestimonialsSection: React.FC = () => {
   if (testimonials.length === 0) return null;
 
   return (
-    <section className="overflow-hidden border-b-[0.5px] border-stone-200/60 bg-stone-100 py-4 transition-colors duration-300 md:py-5">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 xl:px-0">
-        <div className="mb-4 text-center md:mb-5">
-          <span
-            className="mb-2 block font-sans text-[10px] font-medium uppercase tracking-[0.18em] text-[#c09d2f] md:text-xs md:tracking-[0.3em]"
-          >
+    <section className="home-section home-product-section--muted">
+      <div className="home-section-container">
+        <div className="home-section-intro">
+          <span className="home-section-kicker">
             Deneyimler
           </span>
-          <h2
-            className="mb-2 font-sans text-[23px] font-medium leading-[1.12] tracking-normal text-stone-900 md:mb-3 md:text-[32px]"
-          >
+          <h2 className="home-section-heading text-stone-900">
             Müşterilerimiz Ne Diyor?
           </h2>
-          <div className="mx-auto h-px w-16 bg-[#D4AF37] md:w-20"></div>
+          <div className="home-section-intro-divider"></div>
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:auto-rows-fr md:grid-cols-3 md:gap-5 lg:gap-6">
@@ -75,7 +71,7 @@ const TestimonialsSection: React.FC = () => {
           <div className="mt-5 text-center md:mt-6">
             <Link
               to="/musteri-yorumlari"
-                className="group inline-flex min-h-9 cursor-pointer items-center justify-center rounded-full border border-[#0a261d] bg-[#0a261d] px-5 py-2 text-[11px] font-medium uppercase tracking-[0.12em] text-white shadow-sm transition-all duration-300 hover:border-[#D4AF37] hover:bg-[#D4AF37] hover:text-[#0a261d] md:px-7 md:py-2.5 md:text-xs md:tracking-wider"
+                className="home-section-cta"
             >
               Daha Fazla
             </Link>

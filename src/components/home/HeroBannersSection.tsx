@@ -323,7 +323,7 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = fa
   const headerPaddingClass = hasStories ? 'pt-0 sm:pt-2' : '';
 
   return (
-    <section className="border-b-0 bg-stone-100 py-1.5 transition-colors duration-300 sm:pb-2 sm:pt-0 md:border-b-[0.5px] md:border-stone-200/60">
+    <section className="home-hero-section border-b-0 py-1.5 transition-colors duration-300 sm:pb-2 sm:pt-0 md:border-b-[0.5px] md:border-stone-200/60">
       <header
         ref={heroSectionRef}
         className={`px-4 sm:px-6 lg:px-8 xl:px-0 max-w-7xl mx-auto w-full overflow-visible ${headerPaddingClass} ${headerFallbackHeightClass}`}

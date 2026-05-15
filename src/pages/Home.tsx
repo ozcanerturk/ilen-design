@@ -103,7 +103,7 @@ const DeferredHeroBannersFallback = ({
     : 'min-h-[240px] sm:min-h-[400px] md:min-h-[520px] lg:min-h-[560px]';
 
   return (
-    <section className="border-b-0 bg-stone-100 py-1.5 transition-colors duration-300 sm:pb-2 sm:pt-0 md:border-b-[0.5px] md:border-stone-200/60" aria-hidden="true">
+    <section className="home-hero-section border-b-0 py-1.5 transition-colors duration-300 sm:pb-2 sm:pt-0 md:border-b-[0.5px] md:border-stone-200/60" aria-hidden="true">
       <header
         className={`px-4 sm:px-6 lg:px-8 xl:px-0 max-w-7xl mx-auto w-full overflow-hidden ${headerPaddingClass} ${innerClass}`}
         style={headerStyle}

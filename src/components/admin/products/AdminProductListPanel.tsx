@@ -155,7 +155,7 @@ function AdminProductListPanelComponent({
                   const badges = getAdminProductBadges(product).filter((badge) =>
                     isProductSystemBadgeVisible(globalSystemBadgeSettings[badge.key])
                   );
-                  const customBadges = getVisibleCustomProductBadges(product.customBadges);
+                  const customBadges: NonNullable<Product['customBadges']> = [];
                   return (
                     <tr key={product.id} className={`hover:bg-stone-50/60 transition-colors group ${product.isActive === false ? 'opacity-60' : ''}`}>
                       <td className="px-4 py-3">

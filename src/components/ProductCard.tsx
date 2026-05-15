@@ -1,5 +1,5 @@
 import React, { memo, useEffect, useRef, useState } from 'react';
-import { Clock, Flame, Heart, Percent, ShoppingBag, Sparkles, TrendingDown } from 'lucide-react';
+import { Heart, Percent, ShoppingBag } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type {
   AddToCart,
@@ -196,35 +196,9 @@ const getProductBadges = (product: Product): ProductBadgesCache => {
       icon: Percent,
       settings: getProductSystemBadgeSettings(badgeSettingsProduct, 'discount'),
     },
-    product.isPriceDropped && {
-      key: 'priceDropped',
-      label: 'Fiyat Düştü',
-      shortLabel: 'Düştü',
-      icon: TrendingDown,
-      settings: getProductSystemBadgeSettings(badgeSettingsProduct, 'priceDropped'),
-    },
-    product.isNewArrival && {
-      key: 'newArrival',
-      label: 'Yeni',
-      icon: Sparkles,
-      settings: getProductSystemBadgeSettings(badgeSettingsProduct, 'newArrival'),
-    },
-    product.isBestSeller && {
-      key: 'bestSeller',
-      label: 'Popüler',
-      icon: Flame,
-      settings: getProductSystemBadgeSettings(badgeSettingsProduct, 'bestSeller'),
-    },
-    product.isLowStock && {
-      key: 'lowStock',
-      label: 'Az Kaldı',
-      shortLabel: 'Az',
-      icon: Clock,
-      settings: getProductSystemBadgeSettings(badgeSettingsProduct, 'lowStock'),
-    },
   ].filter(Boolean) as ProductCardSystemBadge[];
 
-  const customBadges = getVisibleCustomProductBadges(product.customBadges);
+  const customBadges: ProductCustomBadge[] = [];
 
   const imageLeftSystemBadges = systemBadges.filter((badge) => isBadgeAt(badge.settings.cardPlacement, 'image-top-left'));
   const imageRightSystemBadges = systemBadges.filter((badge) => isBadgeAt(badge.settings.cardPlacement, 'image-top-right'));

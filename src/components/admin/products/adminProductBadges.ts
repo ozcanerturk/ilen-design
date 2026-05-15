@@ -5,11 +5,7 @@ import type {
 } from '../../../types';
 import type { ComponentType, CSSProperties } from 'react';
 import {
-  Clock,
-  Flame,
   Percent,
-  Sparkles,
-  TrendingDown,
 } from 'lucide-react';
 import { getProductSystemBadgeSettings, isProductSystemBadgeVisible } from '../../../utils/productCustomBadges';
 
@@ -42,32 +38,6 @@ export const getAdminProductBadges = (
       shortLabel: `%${discountValue}`,
       icon: Percent,
       settings: getProductSystemBadgeSettings(product, 'discount'),
-    },
-    product.isPriceDropped && {
-      key: 'priceDropped',
-      label: 'Fiyat Düştü',
-      shortLabel: 'Düştü',
-      icon: TrendingDown,
-      settings: getProductSystemBadgeSettings(product, 'priceDropped'),
-    },
-    product.isNewArrival && {
-      key: 'newArrival',
-      label: 'Yeni',
-      icon: Sparkles,
-      settings: getProductSystemBadgeSettings(product, 'newArrival'),
-    },
-    product.isBestSeller && {
-      key: 'bestSeller',
-      label: 'Popüler',
-      icon: Flame,
-      settings: getProductSystemBadgeSettings(product, 'bestSeller'),
-    },
-    product.isLowStock && {
-      key: 'lowStock',
-      label: 'Az Kaldı',
-      shortLabel: 'Az',
-      icon: Clock,
-      settings: getProductSystemBadgeSettings(product, 'lowStock'),
     },
   ];
 

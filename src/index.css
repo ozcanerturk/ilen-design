@@ -438,6 +438,22 @@
   border-color: transparent;
 }
 
+.public-dark-theme .home-hero-section {
+  background: #1a1a1a;
+}
+
+.public-dark-theme .home-product-section--light {
+  background: #141414;
+}
+
+.public-dark-theme .home-product-section--muted {
+  background: #1a1a1a;
+}
+
+.public-dark-theme .home-product-section-copy {
+  color: #b8b0a4;
+}
+
 .public-dark-theme .home-section-link {
   background-color: #1b1b1b;
   border-color: rgba(212, 175, 55, 0.28);
@@ -466,14 +482,14 @@
 
 @media (min-width: 768px) {
   .public-dark-theme .home-section-link {
-    background-color: transparent;
-    border-color: transparent;
+    background-color: #1b1b1b;
+    border-color: rgba(212, 175, 55, 0.28);
     color: #D4AF37;
   }
 
   .public-dark-theme .home-section-link:hover {
-    background-color: transparent;
-    color: #fff;
+    background-color: #D4AF37;
+    color: #141414;
   }
 
   .public-dark-theme .home-section-cta {
@@ -1080,10 +1096,10 @@
 
 .home-section-heading {
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  font-size: 24px;
-  font-weight: 560;
+  font-size: 25px;
+  font-weight: 620;
   letter-spacing: 0;
-  line-height: 1.12;
+  line-height: 1.08;
 }
 
 .home-section-eyebrow {
@@ -1097,7 +1113,7 @@
 .home-section {
   overflow: hidden;
   border-bottom: 0.5px solid rgba(214, 211, 209, 0.6);
-  padding-block: 18px;
+  padding-block: 28px;
   transition: background-color 300ms ease, border-color 300ms ease, color 300ms ease;
 }
 
@@ -1112,8 +1128,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 14px;
+  gap: 14px;
+  margin-bottom: 18px;
   text-align: center;
 }
 
@@ -1139,26 +1155,28 @@
 
 .home-section-link {
   display: inline-flex;
-  min-height: 36px;
+  min-height: 38px;
   align-items: center;
   justify-content: center;
   gap: 6px;
   border-radius: 999px;
-  border: 1px solid rgba(10, 38, 29, 0.16);
+  border: 1px solid rgba(10, 38, 29, 0.14);
   background-color: #fff;
-  padding: 8px 14px;
+  padding: 9px 15px;
   font-size: 12px;
   font-weight: 600;
   line-height: 1;
   color: #0a261d;
-  box-shadow: 0 3px 10px rgba(28, 25, 23, 0.06);
-  transition: border-color 200ms ease, background-color 200ms ease, color 200ms ease;
+  box-shadow: 0 7px 18px rgba(28, 25, 23, 0.07);
+  transition: border-color 200ms ease, background-color 200ms ease, color 200ms ease, transform 200ms ease, box-shadow 200ms ease;
 }
 
 .home-section-link:hover {
   border-color: #D4AF37;
   background-color: #D4AF37;
   color: #0a261d;
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px rgba(28, 25, 23, 0.1);
 }
 
 .home-section-cta {
@@ -1192,9 +1210,90 @@
   background-color: #D4AF37;
 }
 
+.home-hero-section {
+  background:
+    radial-gradient(circle at 12% 18%, rgba(212, 175, 55, 0.08), transparent 32%),
+    linear-gradient(180deg, #f8f6f1 0%, #f1eee7 100%);
+}
+
+.home-section-intro {
+  margin-inline: auto;
+  margin-bottom: 24px;
+  max-width: 42rem;
+  text-align: center;
+}
+
+.home-section-kicker {
+  display: block;
+  margin-bottom: 8px;
+  color: #c09d2f;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.home-section-intro-divider {
+  width: 64px;
+  height: 1px;
+  margin: 12px auto 0;
+  background-color: #D4AF37;
+}
+
+.home-section-intro-copy {
+  max-width: 36rem;
+  margin: 12px auto 0;
+  color: #6b6258;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.home-product-section {
+  position: relative;
+}
+
+.home-product-section--light {
+  background: linear-gradient(180deg, #ffffff 0%, #fbfaf7 100%);
+}
+
+.home-product-section--muted {
+  background: linear-gradient(180deg, #f5f3ef 0%, #ece8df 100%);
+}
+
+.home-product-header {
+  position: relative;
+}
+
+.home-product-header::after {
+  content: "";
+  width: 72px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #D4AF37, transparent);
+}
+
+.home-product-section-copy {
+  margin-top: 7px;
+  max-width: 32rem;
+  color: #6b6258;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.home-product-link svg {
+  transition: transform 200ms ease;
+}
+
+.home-product-link:hover svg {
+  transform: translateX(2px);
+}
+
 @media (min-width: 768px) {
   .home-section {
-    padding-block: 24px;
+    padding-block: 36px;
   }
 
   .home-section-container {
@@ -1205,7 +1304,7 @@
     flex-direction: row;
     align-items: flex-end;
     justify-content: space-between;
-    margin-bottom: 16px;
+    margin-bottom: 22px;
     text-align: left;
   }
 
@@ -1219,17 +1318,18 @@
   }
 
   .home-section-link {
-    min-height: auto;
-    border-color: transparent;
-    background-color: transparent;
-    padding: 0;
+    min-height: 40px;
+    border-color: rgba(212, 175, 55, 0.34);
+    background-color: rgba(255, 255, 255, 0.78);
+    padding: 10px 16px;
     font-size: 14px;
     color: #c09d2f;
-    box-shadow: none;
+    box-shadow: 0 8px 22px rgba(28, 25, 23, 0.06);
   }
 
   .home-section-link:hover {
-    background-color: transparent;
+    border-color: #D4AF37;
+    background-color: #fff;
     color: #0a261d;
   }
 
@@ -1252,13 +1352,45 @@
 
   .home-section-heading {
     font-size: 34px;
-    line-height: 1.08;
+  }
+
+  .home-section-intro {
+    margin-bottom: 32px;
+  }
+
+  .home-section-kicker {
+    margin-bottom: 10px;
+    font-size: 12px;
+    letter-spacing: 0.28em;
+  }
+
+  .home-section-intro-divider {
+    width: 80px;
+    margin-top: 14px;
+  }
+
+  .home-section-intro-copy {
+    margin-top: 14px;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  .home-product-header::after {
+    position: absolute;
+    bottom: 4px;
+    left: 0;
+    width: min(360px, 32vw);
+  }
+
+  .home-product-section-copy {
+    margin-top: 8px;
+    font-size: 14px;
   }
 }
 
 @media (min-width: 1024px) {
   .home-section-heading {
-    font-size: 36px;
+    font-size: 38px;
   }
 
   .home-section-container {

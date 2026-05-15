@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { Check, ShieldCheck, Truck, ShoppingCart, Ruler, ChevronRight, ChevronDown, ChevronUp, Heart, Minus, Plus, TrendingDown, Percent, Sparkles, Flame, Clock } from 'lucide-react';
+import { Check, ShieldCheck, Truck, ShoppingCart, Ruler, ChevronRight, ChevronDown, ChevronUp, Heart, Minus, Plus, Percent } from 'lucide-react';
 import Seo from '../components/Seo';
 import LiteYouTube from '../components/LiteYouTube';
 import type { Product, ProductSystemBadgeKey, ProductSystemBadgeSettings } from '../types';
@@ -200,39 +200,13 @@ const ProductDetail = React.memo(function ProductDetail() {
       icon: Percent,
       settings: getProductSystemBadgeSettings(product, 'discount'),
     },
-    product.isPriceDropped && {
-      key: 'priceDropped',
-      label: 'Fiyat Düştü',
-      shortLabel: 'Düştü',
-      icon: TrendingDown,
-      settings: getProductSystemBadgeSettings(product, 'priceDropped'),
-    },
-    product.isNewArrival && {
-      key: 'newArrival',
-      label: 'Yeni',
-      icon: Sparkles,
-      settings: getProductSystemBadgeSettings(product, 'newArrival'),
-    },
-    product.isBestSeller && {
-      key: 'bestSeller',
-      label: 'Popüler',
-      icon: Flame,
-      settings: getProductSystemBadgeSettings(product, 'bestSeller'),
-    },
-    product.isLowStock && {
-      key: 'lowStock',
-      label: 'Az Kaldı',
-      shortLabel: 'Az',
-      icon: Clock,
-      settings: getProductSystemBadgeSettings(product, 'lowStock'),
-    },
   ].filter(Boolean) as ProductDetailBadge[];
   const detailImageBadges = detailBadges.filter((badge) => badge.settings.detailPlacement === 'image-top-left');
   const detailSystemTitleAboveBadges = detailBadges.filter((badge) => badge.settings.detailPlacement === 'title-above');
   const detailSystemTitleUnderBadges = detailBadges.filter((badge) => badge.settings.detailPlacement === 'title-under');
   const detailSystemPriceUnderBadges = detailBadges.filter((badge) => badge.settings.detailPlacement === 'price-under');
   const detailSystemDescriptionAboveBadges = detailBadges.filter((badge) => badge.settings.detailPlacement === 'description-above');
-  const customBadges = getVisibleCustomProductBadges(product.customBadges);
+  const customBadges: NonNullable<Product['customBadges']> = [];
   const detailImageCustomBadges = customBadges.filter((badge) => badge.detailPlacement === 'image-top-left');
   const detailTitleAboveBadges = customBadges.filter((badge) => badge.detailPlacement === 'title-above');
   const detailTitleUnderBadges = customBadges.filter((badge) => badge.detailPlacement === 'title-under');

@@ -28,17 +28,17 @@ const FaqsSection: React.FC = () => {
   if (faqs.length === 0) return null;
 
   return (
-    <section className="border-y border-stone-100 border-b-stone-200/60 bg-white py-4 transition-colors duration-300 md:py-6">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 xl:px-0">
-        <div className="mx-auto mb-5 max-w-2xl text-center md:mb-10">
-          <span className="mb-2 block text-[10px] font-medium uppercase tracking-[0.18em] text-[#c09d2f] md:mb-3 md:text-xs md:tracking-[0.3em]">
+    <section className="home-section bg-white">
+      <div className="home-section-container">
+        <div className="home-section-intro">
+          <span className="home-section-kicker">
             Yardım
           </span>
-          <h2 className="font-sans text-[23px] font-medium leading-[1.12] tracking-normal text-stone-900 md:text-4xl">
+          <h2 className="home-section-heading text-stone-900">
             Sıkça Sorulan Sorular
           </h2>
-          <div className="mx-auto mt-3 h-px w-16 bg-[#D4AF37] md:mt-4 md:w-24" />
-          <p className="mx-auto mt-3 max-w-xl font-sans text-[13px] leading-5 text-stone-500 md:mt-4 md:text-base md:leading-6">
+          <div className="home-section-intro-divider" />
+          <p className="home-section-intro-copy">
             Aklınıza takılan soruların yanıtlarını sizin için derledik.
           </p>
         </div>
@@ -84,7 +84,7 @@ const FaqsSection: React.FC = () => {
             <div className="mt-5 text-center md:mt-8">
               <Link
                 to="/sikca-sorulan-sorular"
-                className="inline-flex min-h-9 items-center justify-center rounded-full border border-[#0a261d] bg-[#0a261d] px-5 py-2 text-[11px] font-medium uppercase tracking-[0.12em] text-white shadow-sm transition-all duration-300 hover:border-[#D4AF37] hover:bg-[#D4AF37] hover:text-[#0a261d] md:px-8 md:py-3 md:text-sm md:tracking-wider"
+                className="home-section-cta"
               >
                 Tümünü Gör
               </Link>

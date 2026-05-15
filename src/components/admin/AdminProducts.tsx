@@ -11,7 +11,7 @@ import type {
   ProductSystemBadgeKey,
   ProductSystemBadgeSettings,
 } from '../../types';
-import { Plus, Image as ImageIcon, X, CheckCircle, ChevronDown, ChevronUp, TrendingDown, Clock, Percent, Sparkles, GripVertical, Flame } from 'lucide-react';
+import { Plus, Image as ImageIcon, X, CheckCircle, ChevronDown, ChevronUp, Percent, GripVertical } from 'lucide-react';
 import { uploadResponsiveImageToCloudflareR2, uploadToCloudflareR2 } from '../../utils/imageUpload';
 import { RESERVED_PRODUCT_FILTER_CATEGORIES } from '../../constants/productCategories';
 import { PRODUCT_VARIANTS } from '../../utils/imageVariants';
@@ -308,32 +308,7 @@ const CARD_BADGE_VISIBILITY_OPTIONS: {
   label: string;
   sub: string;
   icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>;
-}[] = [
-  {
-    key: 'priceDropped',
-    label: 'Fiyat Düştü',
-    sub: 'Fiyat düştü rozeti',
-    icon: TrendingDown,
-  },
-  {
-    key: 'newArrival',
-    label: 'Yeni',
-    sub: 'Yeni ürün rozeti',
-    icon: Sparkles,
-  },
-  {
-    key: 'bestSeller',
-    label: 'Popüler',
-    sub: 'Popüler/çok satan rozeti',
-    icon: Flame,
-  },
-  {
-    key: 'lowStock',
-    label: 'Az Kaldı',
-    sub: 'Düşük stok rozeti',
-    icon: Clock,
-  },
-];
+}[] = [];
 
 type AdminProductBadge = {
   key: ProductSystemBadgeKey;
@@ -364,32 +339,6 @@ const getAdminProductBadges = (
       shortLabel: `%${discountValue}`,
       icon: Percent,
       settings: getProductSystemBadgeSettings(product, 'discount'),
-    },
-    product.isPriceDropped && {
-      key: 'priceDropped',
-      label: 'Fiyat Düştü',
-      shortLabel: 'Düştü',
-      icon: TrendingDown,
-      settings: getProductSystemBadgeSettings(product, 'priceDropped'),
-    },
-    product.isNewArrival && {
-      key: 'newArrival',
-      label: 'Yeni',
-      icon: Sparkles,
-      settings: getProductSystemBadgeSettings(product, 'newArrival'),
-    },
-    product.isBestSeller && {
-      key: 'bestSeller',
-      label: 'Popüler',
-      icon: Flame,
-      settings: getProductSystemBadgeSettings(product, 'bestSeller'),
-    },
-    product.isLowStock && {
-      key: 'lowStock',
-      label: 'Az Kaldı',
-      shortLabel: 'Az',
-      icon: Clock,
-      settings: getProductSystemBadgeSettings(product, 'lowStock'),
     },
   ];
 
@@ -1614,12 +1563,12 @@ export default function AdminProducts({
                       const cardImageRightBadges = previewBadges.filter((badge) => badge.settings.cardPlacement === 'image-top-right');
                       const cardUnderTitleBadges = previewBadges.filter((badge) => badge.settings.cardPlacement === 'info-under-title');
                       const cardAbovePriceBadges = previewBadges.filter((badge) => badge.settings.cardPlacement === 'info-above-price');
-                      const customBadges = getVisibleCustomProductBadges(formData.customBadges);
+                      const customBadges: ProductCustomBadge[] = [];
                       const customCardImageLeftBadges = customBadges.filter((badge) => badge.cardPlacement === 'image-top-left');
                       const customCardImageRightBadges = customBadges.filter((badge) => badge.cardPlacement === 'image-top-right');
                       const customCardUnderTitleBadges = customBadges.filter((badge) => badge.cardPlacement === 'info-under-title');
                       const customCardAbovePriceBadges = customBadges.filter((badge) => badge.cardPlacement === 'info-above-price');
-                      const managedBadgeOptions = getManagedBadgeOptions(formData.customBadges || [], customBadgeLibrary);
+                      const managedBadgeOptions: { badge: ProductCustomBadge; isAttached: boolean }[] = [];
                       const productCardMessages = getVisibleProductCardMessages(formData.cardMessages || []);
                       const selectedProductCardMessageIds = new Set(productCardMessages.map(getProductCardMessageKey));
                       const selectableProductCardMessages = getVisibleProductCardMessages(globalProductCardMessages);
@@ -1888,21 +1837,6 @@ export default function AdminProducts({
                             </div>
                           </div>
 
-                          <div className="rounded-2xl border border-stone-200 bg-stone-50/70 p-4">
-                            <div className="mb-3">
-                              <p className="text-sm font-bold text-stone-900">Ürün kartında gözükecek rozetler</p>
-                            </div>
-                            <div className="flex flex-wrap content-start gap-2">
-                              {renderSystemBadgeSelector('card')}
-                              {renderManagedBadgeSelector('card')}
-                              {managedBadgeOptions.length === 0 && (
-                                <p className="w-full rounded-xl border border-dashed border-stone-200 bg-white px-3 py-4 text-center text-xs font-bold text-stone-400">
-                                  Ek rozetleri Rozet Yönetimi alanından oluşturabilirsin.
-                                </p>
-                              )}
-                            </div>
-                          </div>
-
                           <div className="rounded-2xl border border-stone-200 bg-white p-4">
                             <div className="mb-3">
                               <p className="text-sm font-bold text-stone-900">Ürün kartı fiyat üstü yazıları</p>
@@ -1910,21 +1844,6 @@ export default function AdminProducts({
                             </div>
                             <div className="flex flex-wrap content-start gap-2">
                               {renderProductCardMessageSelector()}
-                            </div>
-                          </div>
-
-                          <div className="rounded-2xl border border-stone-200 bg-white p-4">
-                            <div className="mb-3">
-                              <p className="text-sm font-bold text-stone-900">Ürün detay sayfasında gözükecek rozetler</p>
-                            </div>
-                            <div className="flex flex-wrap content-start gap-2">
-                              {renderSystemBadgeSelector('detail')}
-                              {renderManagedBadgeSelector('detail')}
-                              {managedBadgeOptions.length === 0 && (
-                                <p className="w-full rounded-xl border border-dashed border-stone-200 bg-stone-50 px-3 py-4 text-center text-xs font-bold text-stone-400">
-                                  Ek rozetleri Rozet Yönetimi alanından oluşturabilirsin.
-                                </p>
-                              )}
                             </div>
                           </div>
 

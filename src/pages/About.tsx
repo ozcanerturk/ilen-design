@@ -126,9 +126,6 @@ export default function About() {
                 />
               )}
               <div className="absolute inset-0 bg-gradient-to-t from-[#071611]/45 via-transparent to-transparent pointer-events-none"></div>
-              <div className="absolute left-3 top-3 z-20 rounded-full border border-white/30 bg-white/85 px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.18em] text-[#0a261d] shadow-lg shadow-stone-950/10 backdrop-blur sm:left-4 sm:top-4 sm:px-4 sm:py-2 sm:text-[10px] sm:tracking-[0.2em]">
-                Hikayemiz
-              </div>
               <div className="absolute bottom-4 right-4 z-20 hidden min-w-[150px] overflow-hidden rounded-2xl border border-[#D4AF37]/35 bg-[#081d16]/90 px-5 py-4 text-left shadow-2xl shadow-black/35 backdrop-blur-md md:block">
                 <span className="block font-serif text-4xl leading-none text-[#D4AF37]">5+</span>
                 <span className="mt-2 block text-[10px] font-bold uppercase leading-4 tracking-[0.22em] text-stone-100">Yıllık<br/>Zanaat</span>
@@ -169,10 +166,6 @@ export default function About() {
             className="lg:col-span-6 lg:col-start-7 space-y-8 sm:space-y-10"
           >
             <div>
-              <div className="flex items-center gap-3 mb-4 sm:gap-4 sm:mb-6">
-                <div className="h-px bg-[#D4AF37] w-9 sm:w-12"></div>
-                <span className="text-[#D4AF37] text-[11px] font-bold tracking-[0.18em] uppercase sm:text-xs sm:tracking-[0.2em]">Hikayemiz</span>
-              </div>
               <h2 className="font-serif text-3xl text-stone-950 mb-5 leading-[1.12] sm:text-4xl md:text-5xl md:mb-8">
                 Mekanlarınıza <span className="font-normal">Doğal</span><br/>Bir Yaklaşım
               </h2>
