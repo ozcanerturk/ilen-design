@@ -35,14 +35,14 @@ const DealsSection: React.FC<DealsSectionProps> = ({ products, isLoading = false
       <div className="home-section-container">
         <div className="home-section-header home-product-header">
           <div className="home-section-title-stack">
-            <h2 className="home-section-heading text-stone-950">Öne Çıkan Fırsatlar</h2>
+            <h2 className="home-section-heading text-stone-900">Öne Çıkan Fırsatlar</h2>
             <p className="home-product-section-copy">
               Seçili tasarımlarda avantajlı fiyatlar
             </p>
           </div>
           <Link
             to="/urunler?kategori=indirimli"
-            className="home-section-link home-product-link"
+            className="home-section-link home-product-link !hidden md:!inline-flex"
           >
             Tümünü Gör <ArrowRight className="w-4 h-4" />
           </Link>

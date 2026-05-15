@@ -39,36 +39,36 @@ const TestimonialsSection: React.FC = () => {
           <div className="home-section-intro-divider"></div>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:auto-rows-fr md:grid-cols-3 md:gap-5 lg:gap-6">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:auto-rows-fr md:grid-cols-3 md:gap-6 lg:gap-7">
           {testimonials.slice(0, visibleLimit).map((item) => (
             <div
               key={item.id}
-              className="group relative flex h-full w-full flex-col rounded-xl border border-stone-100 bg-white p-3.5 shadow-sm transition-all duration-300 hover:shadow-xl sm:min-h-[190px] md:min-h-[220px] md:rounded-2xl md:p-5 lg:min-h-[230px] lg:p-6"
+              className="group relative flex h-full w-full flex-col rounded-2xl border border-stone-100 bg-white p-4 shadow-sm transition-all duration-300 hover:shadow-xl md:p-5"
             >
               <div className="absolute right-4 top-4 text-stone-100 transition-colors duration-300 group-hover:text-[#D4AF37]/20 md:right-5 md:top-5">
-                <Quote className="h-8 w-8 md:h-9 md:w-9 lg:h-10 lg:w-10" />
+                <Quote className="h-7 w-7 md:h-8 md:w-8" />
               </div>
 
-              <div className="mb-2.5 flex gap-1 md:mb-3">
+              <div className="mb-2 flex gap-1 md:mb-2.5">
                 {Array.from({ length: Math.max(0, Math.min(5, item.rating || 5)) }, (_, i) => (
-                  <Star key={i} className="w-3.5 h-3.5 md:w-4 md:h-4 fill-[#D4AF37] text-[#D4AF37]" />
+                  <Star key={i} className="h-3.5 w-3.5 fill-[#D4AF37] text-[#D4AF37] md:h-4 md:w-4" />
                 ))}
               </div>
 
-              <p className="relative z-10 mb-2 font-sans text-xs italic leading-5 text-stone-600 md:mb-3 md:text-sm md:leading-6">
+              <p className="relative z-10 mb-2.5 font-sans text-sm italic leading-relaxed text-stone-600 md:mb-3">
                 "{item.comment}"
               </p>
 
-              <div className="mt-3 border-t border-stone-50 pt-2 sm:mt-auto md:pt-3">
-                <h4 className="font-sans text-xs font-medium text-stone-900 md:text-sm">{item.name}</h4>
-                <p className="text-[10px] md:text-xs text-stone-400 uppercase tracking-widest mt-0.5">{item.role}</p>
+              <div className="mt-2 border-t border-stone-100 pt-2.5 sm:mt-auto md:pt-3">
+                <h4 className="font-sans text-sm font-semibold text-stone-900">{item.name}</h4>
+                <p className="mt-0.5 text-[11px] uppercase tracking-widest text-stone-400 md:text-xs">{item.role}</p>
               </div>
             </div>
           ))}
         </div>
 
         {testimonials.length > visibleLimit && (
-          <div className="mt-5 text-center md:mt-6">
+          <div className="mt-8 text-center md:mt-10">
             <Link
               to="/musteri-yorumlari"
                 className="home-section-cta"

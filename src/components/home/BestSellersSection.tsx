@@ -29,7 +29,7 @@ const BestSellersSection: React.FC<BestSellersSectionProps> = ({ products, isLoa
           </div>
           <Link
             to="/urunler"
-            className="home-section-link home-product-link"
+            className="home-section-link home-product-link !hidden md:!inline-flex"
           >
             Tüm Ürünler <ArrowRight className="w-4 h-4" />
           </Link>

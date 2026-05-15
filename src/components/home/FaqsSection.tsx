@@ -38,39 +38,36 @@ const FaqsSection: React.FC = () => {
             Sıkça Sorulan Sorular
           </h2>
           <div className="home-section-intro-divider" />
-          <p className="home-section-intro-copy">
-            Aklınıza takılan soruların yanıtlarını sizin için derledik.
-          </p>
         </div>
 
         <div className="mx-auto max-w-4xl">
-          <div className="space-y-2.5 md:space-y-4">
+          <div className="space-y-3 md:space-y-4">
             {faqs.slice(0, visibleLimit).map((faq, index) => {
               const isOpen = openFaq === index;
 
               return (
                 <div
                   key={faq.id}
-                  className={`overflow-hidden rounded-xl border bg-white transition-all duration-300 md:rounded-2xl ${isOpen ? 'border-[#D4AF37]/55 shadow-lg shadow-stone-900/5' : 'border-stone-200 hover:border-stone-300 hover:shadow-sm'}`}
+                  className={`overflow-hidden rounded-2xl border bg-white transition-all duration-300 ${isOpen ? 'border-[#D4AF37]/55 shadow-lg shadow-stone-900/5' : 'border-stone-200 hover:border-stone-300 hover:shadow-sm'}`}
                 >
                   <button
                     type="button"
                     onClick={() => setOpenFaq(isOpen ? null : index)}
-                    className="flex w-full items-center justify-between gap-3 px-3.5 py-3 text-left focus:outline-none md:gap-4 md:px-6 md:py-5"
+                    className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left focus:outline-none md:gap-5 md:px-6 md:py-5"
                     aria-expanded={isOpen}
                   >
-                    <span className={`min-w-0 font-sans text-[13px] font-medium leading-5 transition-colors md:text-lg md:leading-6 ${isOpen ? 'text-[#0a261d]' : 'text-stone-800'}`}>
+                    <span className={`min-w-0 font-sans text-sm font-semibold leading-relaxed transition-colors md:text-base lg:text-lg ${isOpen ? 'text-[#0a261d]' : 'text-stone-800'}`}>
                       {faq.question}
                     </span>
-                    <span className={`flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-colors hover:border-[#D4AF37]/70 hover:text-[#D4AF37] md:h-8 md:w-8 ${isOpen ? 'border-[#0a261d] bg-[#0a261d] text-white' : 'border-stone-200 bg-white text-stone-400'}`}>
-                      {isOpen ? <Minus className="h-3.5 w-3.5 md:h-4 md:w-4" aria-hidden="true" /> : <Plus className="h-3.5 w-3.5 md:h-4 md:w-4" aria-hidden="true" />}
+                    <span className={`flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-colors hover:border-[#D4AF37]/70 hover:text-[#D4AF37] md:h-9 md:w-9 ${isOpen ? 'border-[#0a261d] bg-[#0a261d] text-white' : 'border-stone-200 bg-white text-stone-400'}`}>
+                      {isOpen ? <Minus className="h-4 w-4" aria-hidden="true" /> : <Plus className="h-4 w-4" aria-hidden="true" />}
                     </span>
                   </button>
                   <div
                     className={`grid transition-[grid-template-rows,opacity] duration-300 ease-in-out ${isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}
                   >
                     <div className="overflow-hidden">
-                      <div className="border-t border-stone-100 px-3.5 pb-4 pt-3 font-sans text-[13px] leading-6 text-stone-600 md:px-6 md:pb-5 md:pt-4 md:text-base md:leading-7">
+                      <div className="border-t border-stone-100 px-5 pb-5 pt-4 font-sans text-sm leading-relaxed text-stone-600 md:px-6 md:pb-6 md:pt-5 md:text-[15px]">
                         {faq.answer}
                       </div>
                     </div>
@@ -81,7 +78,7 @@ const FaqsSection: React.FC = () => {
           </div>
 
           {faqs.length > visibleLimit && (
-            <div className="mt-5 text-center md:mt-8">
+            <div className="mt-8 text-center md:mt-10">
               <Link
                 to="/sikca-sorulan-sorular"
                 className="home-section-cta"
