@@ -685,13 +685,15 @@ export const snapshotHasPublicShell = (snapshot: HomepageSnapshot | null | undef
   isHomepageNavbarTheme(snapshot?.navbarTheme) || snapshotAnnouncementKnown(snapshot);
 
 const HERO_BANNER_HEIGHT_DEFAULT_DESKTOP = 560;
-const HERO_BANNER_HEIGHT_DEFAULT_MOBILE = 400;
-const HERO_BANNER_HEIGHT_MIN = 280;
+const HERO_BANNER_HEIGHT_DEFAULT_TABLET = 520;
+const HERO_BANNER_HEIGHT_DEFAULT_MOBILE = 260;
+const HERO_BANNER_HEIGHT_MIN = 220;
 const HERO_BANNER_HEIGHT_MAX = 560;
+const HERO_BANNER_HEIGHT_MAX_MOBILE = 320;
 
-const clampHeroHeight = (value: number, fallback: number) => {
+const clampHeroHeight = (value: number, fallback: number, max = HERO_BANNER_HEIGHT_MAX) => {
   if (!Number.isFinite(value) || value <= 0) return fallback;
-  return Math.max(HERO_BANNER_HEIGHT_MIN, Math.min(HERO_BANNER_HEIGHT_MAX, Math.round(value)));
+  return Math.max(HERO_BANNER_HEIGHT_MIN, Math.min(max, Math.round(value)));
 };
 
 const isMobileOnlyBanner = (banner: HeroBanner | null | undefined) => {
@@ -702,15 +704,21 @@ const isMobileOnlyBanner = (banner: HeroBanner | null | undefined) => {
 export const computeHeroReservedHeight = (
   banners: HeroBanner[] | undefined,
   isMobile: boolean,
+  isTablet = false,
 ): number => {
   if (!banners || banners.length === 0) return 0;
   const visible = banners.filter((banner) => isMobile ? isMobileOnlyBanner(banner) : !isMobileOnlyBanner(banner));
   if (visible.length === 0) return 0;
+  if (!isMobile && isTablet) return HERO_BANNER_HEIGHT_DEFAULT_TABLET;
 
   const heights = visible.map((banner) => {
     const raw = isMobile ? (banner as { mobileHeight?: unknown }).mobileHeight : (banner as { bannerHeight?: unknown }).bannerHeight;
     const numeric = Number(raw);
-    return clampHeroHeight(numeric, isMobile ? HERO_BANNER_HEIGHT_DEFAULT_MOBILE : HERO_BANNER_HEIGHT_DEFAULT_DESKTOP);
+    return clampHeroHeight(
+      numeric,
+      isMobile ? HERO_BANNER_HEIGHT_DEFAULT_MOBILE : HERO_BANNER_HEIGHT_DEFAULT_DESKTOP,
+      isMobile ? HERO_BANNER_HEIGHT_MAX_MOBILE : HERO_BANNER_HEIGHT_MAX
+    );
   });
 
   return Math.max(...heights);

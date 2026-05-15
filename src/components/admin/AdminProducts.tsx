@@ -36,11 +36,12 @@ import {
   normalizeProductBadgeFontWeight,
 } from '../../utils/productCustomBadges';
 import {
+  getDefaultProductCardMessages,
+  getProductCardMessageIcon,
   getProductCardMessageKey,
   getProductCardMessageStyle,
   getVisibleProductCardMessages,
   normalizeProductCardMessages,
-  withDefaultProductCardMessages,
 } from '../../utils/productCardMessages';
 import AdminProductCategoryManager from './products/AdminProductCategoryManager';
 import AdminProductListPanel from './products/AdminProductListPanel';
@@ -567,15 +568,8 @@ export default function AdminProducts({
     }
   }, []);
 
-  const loadProductCardMessages = React.useCallback(async () => {
-    try {
-      const snapshot = await getDoc(doc(db, 'settings', 'productCardMessages'));
-      const data = snapshot.exists() && isRecord(snapshot.data()) ? snapshot.data() : {};
-      const nextMessages = withDefaultProductCardMessages(data.messages);
-      setGlobalProductCardMessages(nextMessages);
-    } catch (err) {
-      console.error('Kart yazilari yuklenemedi:', err);
-    }
+  const loadProductCardMessages = React.useCallback(() => {
+    setGlobalProductCardMessages(getDefaultProductCardMessages());
   }, []);
 
   const triggerSeoDeployAfterProductChange = React.useCallback(async (source: string, reason: string) => {
@@ -615,18 +609,12 @@ export default function AdminProducts({
       loadProductBadgeSettings();
       loadProducts();
     };
-    const handleProductCardMessagesUpdated = () => {
-      loadProductCardMessages();
-      loadProducts();
-    };
 
     window.addEventListener('productBadgesUpdated', handleProductBadgesUpdated);
-    window.addEventListener('productCardMessagesUpdated', handleProductCardMessagesUpdated);
     return () => {
       window.removeEventListener('productBadgesUpdated', handleProductBadgesUpdated);
-      window.removeEventListener('productCardMessagesUpdated', handleProductCardMessagesUpdated);
     };
-  }, [loadProductBadgeSettings, loadProductCardMessages, loadProducts]);
+  }, [loadProductBadgeSettings, loadProducts]);
 
   useEffect(() => {
     if (!imageFile) {
@@ -1767,13 +1755,21 @@ export default function AdminProducts({
                                   className="h-4 w-4 shrink-0 rounded accent-red-600"
                                 />
                                 <span className="flex min-w-0 flex-1 items-center">
-                                  <span
-                                    className="inline-block max-w-full text-xs font-semibold leading-none"
-                                    style={getProductCardMessageStyle(cardMessage)}
-                                    title={cardMessage.text}
-                                  >
-                                    <span className="truncate">{cardMessage.text}</span>
-                                  </span>
+                                  {(() => {
+                                    const SelectorIcon = getProductCardMessageIcon(cardMessage.icon);
+                                    return (
+                                      <span
+                                        className="inline-flex max-w-full items-center gap-1.5 text-xs font-semibold leading-none"
+                                        style={getProductCardMessageStyle(cardMessage)}
+                                        title={cardMessage.text}
+                                      >
+                                        {SelectorIcon && (
+                                          <SelectorIcon className="h-3.5 w-3.5 shrink-0" strokeWidth={2.5} aria-hidden />
+                                        )}
+                                        <span className="truncate">{cardMessage.text}</span>
+                                      </span>
+                                    );
+                                  })()}
                                 </span>
                               </label>
                             );
@@ -1856,17 +1852,24 @@ export default function AdminProducts({
                                     {customCardAbovePriceBadges.map((badge) => renderPreviewCustomBadge(badge, { compact: true }))}
                                   </div>
                                 )}
-                                {productCardMessages.length > 0 && (
-                                  <div className="h-7 overflow-hidden">
-                                    <span
-                                      className="product-card-message inline-block max-w-full text-xs font-semibold leading-none"
-                                      style={getProductCardMessageStyle(productCardMessages[0])}
-                                      title={productCardMessages[0].text}
-                                    >
-                                      <span className="truncate">{productCardMessages[0].text}</span>
-                                    </span>
-                                  </div>
-                                )}
+                                {productCardMessages.length > 0 && (() => {
+                                  const previewMessage = productCardMessages[0];
+                                  const PreviewIcon = getProductCardMessageIcon(previewMessage.icon);
+                                  return (
+                                    <div className="h-7 overflow-hidden">
+                                      <span
+                                        className="product-card-message inline-flex max-w-full items-center gap-1.5 text-xs font-semibold leading-none"
+                                        style={getProductCardMessageStyle(previewMessage)}
+                                        title={previewMessage.text}
+                                      >
+                                        {PreviewIcon && (
+                                          <PreviewIcon className="h-3.5 w-3.5 shrink-0" strokeWidth={2.5} aria-hidden />
+                                        )}
+                                        <span className="truncate">{previewMessage.text}</span>
+                                      </span>
+                                    </div>
+                                  );
+                                })()}
                                 <div className="flex items-end justify-between gap-3">
                                   <div>
                                     <span className="text-xl font-bold text-emerald-900">{Number(formData.price || 0).toLocaleString('tr-TR')}</span>

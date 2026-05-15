@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Mail, Phone, Youtube } from 'lucide-react';
+import { Mail, Phone } from 'lucide-react';
 import {
   CONTACT_EMAIL,
   CONTACT_EMAIL_HREF,
@@ -9,99 +9,158 @@ import {
   CONTACT_PHONE_DISPLAY,
   CONTACT_PHONE_HREF,
 } from '../../constants/contact';
-import { BrandLogo, InstagramIcon } from './BrandLogo';
+import { BrandLogo, InstagramIcon, YoutubeIcon } from './BrandLogo';
+
+const exploreLinks = [
+  { to: '/', label: 'Ana Sayfa' },
+  { to: '/urunler', label: 'Ürünler' },
+  { to: '/calismalarimiz', label: 'Portfolyo' },
+  { to: '/hakkimizda', label: 'Hakkımızda' },
+];
+
+const supportLinks = [
+  { to: '/sikca-sorulan-sorular', label: 'S.S.S.' },
+  { to: '/musteri-yorumlari', label: 'Müşteri Yorumları' },
+  { to: '/iletisim', label: 'İletişim' },
+  { to: '/kullanim-sartlari', label: 'Kullanım Şartları' },
+];
+
+function SectionHeading({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="mb-3 flex items-center gap-2">
+      <span className="h-px w-5 bg-[#D4AF37]" aria-hidden="true" />
+      <h3 className="font-sans text-[10px] font-bold uppercase tracking-[0.28em] text-[#D4AF37]">
+        {children}
+      </h3>
+    </div>
+  );
+}
 
 export function Footer() {
   return (
-    <footer className="mt-auto shrink-0 border-t-[8px] border-[#D4AF37] bg-[#0a261d] py-7 text-stone-400 md:py-10 lg:py-11">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 xl:px-0">
-        <div className="grid grid-cols-1 gap-9 md:grid-cols-2 md:gap-x-10 md:gap-y-11 lg:grid-cols-[1.25fr_0.75fr_0.8fr_1.25fr] lg:items-start lg:gap-10">
-          <div className="flex flex-col items-center text-center md:items-start md:text-left">
-            <div className="mb-4 flex flex-col items-center md:items-start">
-              <div className="flex w-full max-w-[180px] flex-col items-center md:max-w-[150px] lg:max-w-[190px]">
-                <BrandLogo variant="footer" darkSurface className="w-full" />
-              </div>
+    <footer className="relative mt-auto shrink-0 overflow-hidden bg-[#0a261d] text-stone-300">
+      {/* Decorative top accent */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#D4AF37] to-transparent" aria-hidden="true" />
+
+      <div className="relative mx-auto w-full max-w-7xl px-5 pb-6 pt-10 sm:px-6 md:px-8 md:pt-12 lg:px-10 xl:px-0">
+        {/* Columns */}
+        <div className="grid grid-cols-1 gap-8 sm:grid-cols-3 sm:gap-x-6 sm:gap-y-10 md:grid-cols-12 md:gap-x-8 md:gap-y-10 lg:gap-10">
+          {/* Brand */}
+          <div className="flex flex-col items-center text-center sm:col-span-3 md:col-span-12 lg:col-span-4 lg:items-start lg:text-left">
+            <div className="w-[7.6rem] self-center lg:self-start">
+              <BrandLogo variant="footer" darkSurface className="w-full" />
             </div>
-            <p className="mb-4 font-sans text-sm font-medium text-[#D4AF37] lg:text-base">"Doğal Dokunuş, Özgün Tasarım"</p>
-            <p className="max-w-xs text-sm leading-relaxed text-stone-300/80 md:max-w-[16rem] lg:max-w-xs">
-              Doğallığın ve tasarımın buluştuğu nokta. Yaşam alanlarınıza estetik, dayanıklılık ve doğallığı bir arada sunuyoruz.
+            <p className="mt-3 font-serif text-lg italic leading-snug text-[#D4AF37]">
+              "Doğal Dokunuş, Özgün Tasarım"
+            </p>
+            <p className="mt-3 max-w-sm text-[14px] leading-relaxed text-stone-300/75">
+              Yaşam alanlarınıza estetik, dayanıklılık ve doğallığı bir arada
+              sunan butik bir tasarım atölyesi.
             </p>
           </div>
 
-          <div className="flex w-full flex-col items-center md:items-start">
-            <h3 className="mb-5 font-sans text-xs font-bold tracking-widest text-white lg:mb-6">HIZLI MENÜ</h3>
-            <div className="flex w-full flex-col gap-2.5 text-center text-sm font-medium md:w-fit md:text-left lg:gap-3">
-              <Link to="/" className="transition-colors hover:text-[#D4AF37]">Ana Sayfa</Link>
-              <Link to="/urunler" className="transition-colors hover:text-[#D4AF37]">Ürünler</Link>
-              <Link to="/calismalarimiz" className="transition-colors hover:text-[#D4AF37]">Portfolyo</Link>
-              <Link to="/hakkimizda" className="transition-colors hover:text-[#D4AF37]">Hakkımızda</Link>
-            </div>
-          </div>
+          {/* Explore */}
+          <nav
+            aria-label="Keşfet"
+            className="flex flex-col items-center text-center sm:items-start sm:text-left md:col-span-4 lg:col-span-2"
+          >
+            <SectionHeading>Keşfet</SectionHeading>
+            <ul className="flex flex-col gap-2.5 text-[14px] font-medium">
+              {exploreLinks.map((link) => (
+                <li key={link.to}>
+                  <Link
+                    to={link.to}
+                    className="group relative inline-flex items-center text-stone-200 transition-colors hover:text-[#D4AF37]"
+                  >
+                    <span className="absolute -left-4 h-1.5 w-1.5 -translate-x-1 rotate-45 bg-[#D4AF37] opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100" aria-hidden="true" />
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
 
-          <div className="flex w-full flex-col items-center md:items-start">
-            <h3 className="mb-5 font-sans text-xs font-bold tracking-widest text-white lg:mb-6">MÜŞTERİ HİZMETLERİ</h3>
-            <div className="flex w-full flex-col gap-2.5 text-center text-sm font-medium md:w-fit md:text-left lg:gap-3">
-              <Link to="/sikca-sorulan-sorular" className="transition-colors hover:text-[#D4AF37]">S.S.S.</Link>
-              <Link to="/musteri-yorumlari" className="transition-colors hover:text-[#D4AF37]">Müşteri Yorumları</Link>
-              <Link to="/iletisim" className="transition-colors hover:text-[#D4AF37]">İletişim</Link>
-            </div>
-          </div>
+          {/* Support */}
+          <nav
+            aria-label="Destek"
+            className="flex flex-col items-center text-center sm:items-start sm:text-left md:col-span-4 lg:col-span-3"
+          >
+            <SectionHeading>Destek</SectionHeading>
+            <ul className="flex flex-col gap-2.5 text-[14px] font-medium">
+              {supportLinks.map((link) => (
+                <li key={link.to}>
+                  <Link
+                    to={link.to}
+                    className="group relative inline-flex items-center text-stone-200 transition-colors hover:text-[#D4AF37]"
+                  >
+                    <span className="absolute -left-4 h-1.5 w-1.5 -translate-x-1 rotate-45 bg-[#D4AF37] opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100" aria-hidden="true" />
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
 
-          <div className="flex w-full flex-col items-center md:items-start">
-            <h3 className="mb-5 font-sans text-xs font-bold tracking-widest text-white lg:mb-6">İLETİŞİM BİLGİLERİ</h3>
-            <div className="flex w-full max-w-sm flex-col gap-3 text-stone-300 md:max-w-none">
-              <a href={CONTACT_PHONE_HREF} className="group flex min-w-0 items-center gap-3 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2.5 transition-colors hover:border-[#D4AF37]/35 hover:bg-[#D4AF37]/10">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[#D4AF37]/10">
+          {/* Contact */}
+          <div className="flex flex-col items-center text-center sm:items-start sm:text-left md:col-span-4 lg:col-span-3">
+            <SectionHeading>İletişim</SectionHeading>
+            <ul className="flex flex-col gap-2.5 text-[14px]">
+              <li>
+                <a
+                  href={CONTACT_PHONE_HREF}
+                  className="group inline-flex items-center gap-2.5 text-stone-200 transition-colors hover:text-[#D4AF37]"
+                >
                   <Phone className="h-4 w-4 text-[#D4AF37]" />
-                </span>
-                <span className="min-w-0 text-left">
-                  <span className="block text-[10px] font-bold uppercase tracking-[0.16em] text-stone-500">Telefon</span>
-                  <span className="block font-medium tracking-wide text-stone-200 transition-colors group-hover:text-[#D4AF37]">{CONTACT_PHONE_DISPLAY}</span>
-                </span>
-              </a>
-
-              <a href={CONTACT_EMAIL_HREF} className="group flex min-w-0 items-center gap-3 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2.5 transition-colors hover:border-[#D4AF37]/35 hover:bg-[#D4AF37]/10">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[#D4AF37]/10">
+                  <span className="font-medium tracking-wide">{CONTACT_PHONE_DISPLAY}</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href={CONTACT_EMAIL_HREF}
+                  className="group inline-flex items-center gap-2.5 text-stone-200 transition-colors hover:text-[#D4AF37]"
+                >
                   <Mail className="h-4 w-4 text-[#D4AF37]" />
-                </span>
-                <span className="min-w-0 text-left">
-                  <span className="block text-[10px] font-bold uppercase tracking-[0.16em] text-stone-500">E-posta</span>
-                  <span className="block break-all font-medium text-stone-200 transition-colors group-hover:text-[#D4AF37]">{CONTACT_EMAIL}</span>
-                </span>
-              </a>
+                  <span className="truncate font-medium">{CONTACT_EMAIL}</span>
+                </a>
+              </li>
+            </ul>
 
-              <div className="flex items-center justify-center gap-2 pt-1 md:justify-start">
-                <a
-                  href={CONTACT_INSTAGRAM_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] transition-colors hover:border-[#D4AF37]/35 hover:bg-[#D4AF37]/10"
-                  aria-label="Instagram hesabını aç"
-                >
-                  <InstagramIcon className="h-4 w-4 text-[#D4AF37]" />
-                </a>
-                <a
-                  href={CONTACT_YOUTUBE_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] transition-colors hover:border-[#D4AF37]/35 hover:bg-[#D4AF37]/10"
-                  aria-label="YouTube hesabını aç"
-                >
-                  <Youtube className="h-4 w-4 text-[#D4AF37]" />
-                </a>
-                <a href={CONTACT_INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="ml-1 text-sm font-medium text-stone-300 transition-colors hover:text-[#D4AF37]">
-                  {CONTACT_INSTAGRAM_HANDLE}
-                </a>
-              </div>
+            <div className="mt-5 flex items-center gap-2">
+              <a
+                href={CONTACT_INSTAGRAM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Instagram — ${CONTACT_INSTAGRAM_HANDLE}`}
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-[#D4AF37]/25 bg-white/[0.04] text-[#D4AF37] transition-all hover:-translate-y-0.5 hover:border-[#D4AF37] hover:bg-[#D4AF37] hover:text-[#0a261d]"
+              >
+                <InstagramIcon className="h-[16px] w-[16px]" />
+              </a>
+              <a
+                href={CONTACT_YOUTUBE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="YouTube — İlen Design"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-[#D4AF37]/25 bg-white/[0.04] text-[#D4AF37] transition-all hover:-translate-y-0.5 hover:border-[#D4AF37] hover:bg-[#D4AF37] hover:text-[#0a261d]"
+              >
+                <YoutubeIcon className="h-[16px] w-[16px]" />
+              </a>
             </div>
           </div>
         </div>
 
-        <div className="mt-9 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 text-center text-xs text-stone-500 md:mt-10 md:flex-row md:gap-6 md:pt-7 md:text-left lg:mt-11">
-          <span>&copy; 2026 ilen Design. Tüm hakları saklıdır.</span>
-          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 md:justify-end">
-            <Link to="/kullanim-sartlari" className="transition-colors hover:text-stone-300">Kullanım Şartları</Link>
-            <Link to="/cerez-politikasi" className="transition-colors hover:text-stone-300">Çerez Politikası</Link>
+        {/* Bottom bar */}
+        <div className="mt-6 flex flex-col items-center justify-between gap-2 border-t border-white/5 pt-4 text-center text-[11px] text-stone-500 md:flex-row md:gap-6 md:text-left">
+          <span className="tracking-wide">
+            &copy; 2026 <span className="font-semibold text-stone-300">ilen Design</span>. Tüm hakları saklıdır.
+          </span>
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 md:justify-end">
+            <Link to="/kullanim-sartlari" className="transition-colors hover:text-[#D4AF37]">
+              Kullanım Şartları
+            </Link>
+            <span className="h-1 w-1 rounded-full bg-stone-700" aria-hidden="true" />
+            <Link to="/cerez-politikasi" className="transition-colors hover:text-[#D4AF37]">
+              Çerez Politikası
+            </Link>
           </div>
         </div>
       </div>

@@ -45,6 +45,7 @@ export interface ProductCardMessage {
   bgColor?: string;
   textColor?: string;
   borderColor?: string;
+  icon?: string;
 }
 
 export interface FirestoreTimestampLike {

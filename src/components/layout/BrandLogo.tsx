@@ -19,6 +19,15 @@ export function InstagramIcon({ className }: { className?: string }) {
   );
 }
 
+export function YoutubeIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/>
+      <path d="m10 15 5-3-5-3z"/>
+    </svg>
+  );
+}
+
 export function BrandLogo({
   variant = 'desktop',
   darkSurface = false,
@@ -42,9 +51,9 @@ export function BrandLogo({
       label: 'text-[12px] gap-[0.76em]',
     },
     footer: {
-      word: 'text-[48px] gap-[0.25em]',
-      rule: 'w-[8.9rem]',
-      label: 'text-[13px] gap-[0.8em]',
+      word: 'text-[40px] gap-[0.24em]',
+      rule: 'w-[7.6rem]',
+      label: 'text-[11px] gap-[0.74em]',
     },
   }[variant];
   const surfaceClass = darkSurface ? 'ilen-brand-logo--dark-surface' : 'ilen-brand-logo--light-surface';

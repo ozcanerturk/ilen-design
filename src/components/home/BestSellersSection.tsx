@@ -18,19 +18,19 @@ const BestSellersSection: React.FC<BestSellersSectionProps> = ({ products, isLoa
   if (!isLoading && bestSellers.length === 0) return null;
 
   return (
-    <section className="py-5 md:py-6 bg-stone-100 border-b-[0.5px] border-stone-200/60 overflow-hidden transition-colors duration-300">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-0">
-        <div className="flex flex-col md:flex-row justify-between items-center md:items-end mb-3 md:mb-4 text-center md:text-left gap-3 md:gap-0">
+    <section className="overflow-hidden border-b-[0.5px] border-stone-200/60 bg-stone-100 py-4 transition-colors duration-300 md:py-6">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 xl:px-0">
+        <div className="mb-3 flex flex-col items-center justify-between gap-2.5 text-center md:mb-4 md:flex-row md:items-end md:gap-0 md:text-left">
           <div className="flex flex-col items-center md:items-start">
-            <div className="home-section-eyebrow inline-flex h-9 items-center gap-2 rounded-full border-2 border-[#FDE68A] bg-white px-3.5 text-[13px] font-bold uppercase text-[#C2410C] shadow-sm mb-2">
-              <Flame className="h-4 w-4 text-[#C2410C]" />
+            <div className="home-section-eyebrow mb-2 inline-flex h-7 items-center gap-1.5 rounded-full border border-[#FDE68A] bg-white px-2.5 text-[10px] font-bold uppercase leading-none text-[#C2410C] shadow-sm md:h-9 md:gap-2 md:border-2 md:px-3.5 md:text-[13px]">
+              <Flame className="h-3.5 w-3.5 text-[#C2410C] md:h-4 md:w-4" />
               Popüler
             </div>
             <h2 className="home-section-heading text-stone-900">En Çok Satanlar</h2>
           </div>
           <Link
             to="/urunler"
-            className="flex items-center gap-1 text-sm font-semibold text-[#c09d2f] hover:text-[#0a261d] transition-colors"
+            className="hidden items-center gap-1 text-sm font-semibold text-[#c09d2f] transition-colors hover:text-[#0a261d] md:flex"
           >
             Tüm Ürünler <ArrowRight className="w-4 h-4" />
           </Link>

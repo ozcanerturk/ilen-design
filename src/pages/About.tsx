@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { 
   Leaf, Ruler, ShieldCheck, Award, Heart, Truck,
-  TreePine, Hammer, PaintBucket, PackageCheck
+  Quote
 } from 'lucide-react';
 import Seo from '../components/Seo';
 import { canonicalUrl, buildAboutPageSchema } from '../utils/seo';
@@ -27,7 +27,6 @@ export default function About() {
     (initialAboutImages ?? []).filter(img => img.isActive)
   );
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
-  const firstAboutImage = aboutImages[0];
 
   useEffect(() => {
     let isMounted = true;
@@ -76,7 +75,7 @@ export default function About() {
       />
 
       {/* Hero Section */}
-      <section className="relative overflow-hidden bg-[#0a261d] pt-[calc(var(--app-header-height,6rem)+1.5rem)] pb-2 md:pb-4 lg:pb-6 dark-theme-hero">
+       <section className="relative overflow-hidden bg-[#0a261d] pt-[calc(var(--app-header-height,6rem)+1.5rem)] pb-2 md:pb-4 lg:pb-6 dark-theme-hero">
         <div className="absolute inset-0">
           <img 
             src="/about_bg.webp" 
@@ -86,32 +85,27 @@ export default function About() {
           <div className="absolute inset-0 bg-gradient-to-t from-[#0a261d] via-[#0a261d]/40 to-transparent"></div>
         </div>
         <div className="relative z-10 mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
-          <div>
-            <Leaf className="mx-auto mb-3 h-6 w-6 text-[#D4AF37] md:mb-4 md:h-8 md:w-8" aria-hidden="true" />
-            <span className="mb-3 block text-[10px] font-bold uppercase tracking-[0.24em] text-white md:mb-4 md:text-xs">
-              KURUMSAL ÖZGEÇMİŞİMİZ
-            </span>
-            <h1 className="font-serif text-3xl font-normal text-[#D4AF37] md:text-4xl lg:text-5xl">
-              Ahşaba Hayat Veren Tasarımlar<br />
-              <span className="text-[#D4AF37] font-serif"></span>
-            </h1>
-            <div className="mx-auto mt-6 mb-0 h-[1px] w-12 bg-[#D4AF37] md:mt-7 md:mb-0 md:w-16" />
-          </div>
+          <Quote className="mx-auto mb-3 h-6 w-6 text-[#D4AF37] md:mb-4 md:h-8 md:w-8" aria-hidden="true" />
+          <span className="mb-3 block text-[10px] font-bold uppercase tracking-[0.24em] text-white md:mb-4 md:text-xs">
+            SİZDEN GELENLER
+          </span>
+          <h1 className="font-serif text-3xl font-normal text-[#D4AF37] md:text-4xl lg:text-5xl">
+            Ahşaba Hayat Veren Tasarımlar
+          </h1>
+          <div className="mx-auto mt-6 mb-0 h-[1px] w-12 bg-[#D4AF37] md:mt-7 md:mb-0 md:w-16" />
         </div>
       </section>
 
       {/* Story Section */}
-      <section className="about-story-section bg-stone-50 pt-4 pb-12 md:pt-6 md:pb-16 transition-colors duration-300">
+      <section className="about-story-section bg-stone-50 pt-6 pb-10 md:pt-8 md:pb-16 transition-colors duration-300">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 lg:gap-8 items-center">
-          <div
-            className="relative lg:col-span-5"
-          >
-            <div className="about-image-frame relative z-10 mx-auto max-w-[500px] rounded-[2rem] border border-[#D4AF37]/25 bg-white p-3 shadow-[0_28px_70px_rgba(10,38,29,0.18)]">
-              <div className="absolute -left-5 -top-5 h-28 w-28 rounded-full border border-[#D4AF37]/30" aria-hidden="true" />
-              <div className="absolute -bottom-4 -right-4 h-32 w-32 rounded-3xl bg-[#0a261d]/10" aria-hidden="true" />
-              <div className="about-image-inner relative aspect-[4/5] overflow-hidden rounded-[1.5rem] bg-stone-100 md:aspect-[3/4]">
-              {aboutImages.length > 0 ? (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+            <div className="relative lg:col-span-5">
+              <div className="about-image-frame relative z-10 mx-auto max-w-[420px] rounded-3xl border border-[#D4AF37]/25 bg-white p-2.5 shadow-[0_20px_52px_rgba(10,38,29,0.16)] sm:max-w-[500px] sm:rounded-[2rem] sm:p-3 md:shadow-[0_28px_70px_rgba(10,38,29,0.18)]">
+              <div className="absolute -left-3 -top-3 h-20 w-20 rounded-full border border-[#D4AF37]/30 sm:-left-5 sm:-top-5 sm:h-28 sm:w-28" aria-hidden="true" />
+              <div className="absolute -bottom-3 -right-3 h-24 w-24 rounded-3xl bg-[#0a261d]/10 sm:-bottom-4 sm:-right-4 sm:h-32 sm:w-32" aria-hidden="true" />
+              <div className="about-image-inner relative aspect-[4/5] overflow-hidden rounded-2xl bg-stone-100 sm:rounded-[1.5rem] md:aspect-[3/4]">
+                {aboutImages.length > 0 ? (
                 aboutImages.map((img, index) => (
                   <img
                     key={img.id}
@@ -132,7 +126,7 @@ export default function About() {
                 />
               )}
               <div className="absolute inset-0 bg-gradient-to-t from-[#071611]/45 via-transparent to-transparent pointer-events-none"></div>
-              <div className="absolute left-4 top-4 z-20 rounded-full border border-white/30 bg-white/85 px-4 py-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#0a261d] shadow-lg shadow-stone-950/10 backdrop-blur">
+              <div className="absolute left-3 top-3 z-20 rounded-full border border-white/30 bg-white/85 px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.18em] text-[#0a261d] shadow-lg shadow-stone-950/10 backdrop-blur sm:left-4 sm:top-4 sm:px-4 sm:py-2 sm:text-[10px] sm:tracking-[0.2em]">
                 Hikayemiz
               </div>
               <div className="absolute bottom-4 right-4 z-20 hidden min-w-[150px] overflow-hidden rounded-2xl border border-[#D4AF37]/35 bg-[#081d16]/90 px-5 py-4 text-left shadow-2xl shadow-black/35 backdrop-blur-md md:block">
@@ -140,14 +134,16 @@ export default function About() {
                 <span className="mt-2 block text-[10px] font-bold uppercase leading-4 tracking-[0.22em] text-stone-100">Yıllık<br/>Zanaat</span>
               </div>
               </div>
-              {aboutImages.length > 1 && (
-                <div className="relative z-10 mt-3 flex gap-2 overflow-x-auto pb-1">
+            </div>
+
+            {aboutImages.length > 1 && (
+              <div className="relative z-10 mx-auto mt-5 grid max-w-[500px] grid-cols-4 gap-2 sm:flex sm:flex-wrap sm:justify-center sm:gap-3">
                   {aboutImages.map((img, index) => (
                     <button
                       key={img.id}
                       type="button"
                       onClick={() => setCurrentImageIndex(index)}
-                      className={`h-16 w-20 shrink-0 cursor-pointer overflow-hidden rounded-xl border transition-all duration-300 ${
+                      className={`aspect-[5/4] min-w-0 cursor-pointer overflow-hidden rounded-xl border bg-white shadow-sm transition-all duration-300 sm:h-16 sm:w-20 sm:shrink-0 ${
                         index === currentImageIndex
                           ? 'border-[#D4AF37] shadow-sm shadow-[#D4AF37]/20'
                           : 'border-stone-200 opacity-80 hover:border-[#D4AF37]/60 hover:opacity-100'
@@ -162,26 +158,25 @@ export default function About() {
                     </button>
                   ))}
                 </div>
-              )}
-            </div>
+            )}
             {/* Decorations */}
             <div className="absolute -bottom-8 left-8 h-24 w-36 rounded-full bg-[#D4AF37]/15 blur-2xl -z-10"></div>
             <div className="absolute top-1/4 -right-8 h-48 w-48 rounded-full bg-stone-950/5 blur-2xl -z-10"></div>
 
-          </div>
+            </div>
           
           <div
-            className="lg:col-span-6 lg:col-start-7 space-y-10"
+            className="lg:col-span-6 lg:col-start-7 space-y-8 sm:space-y-10"
           >
             <div>
-              <div className="flex items-center gap-4 mb-6">
-                <div className="h-px bg-[#D4AF37] w-12"></div>
-                <span className="text-[#D4AF37] text-xs font-bold tracking-[0.2em] uppercase">Hikayemiz</span>
+              <div className="flex items-center gap-3 mb-4 sm:gap-4 sm:mb-6">
+                <div className="h-px bg-[#D4AF37] w-9 sm:w-12"></div>
+                <span className="text-[#D4AF37] text-[11px] font-bold tracking-[0.18em] uppercase sm:text-xs sm:tracking-[0.2em]">Hikayemiz</span>
               </div>
-              <h2 className="font-serif text-4xl md:text-5xl text-stone-950 mb-8 leading-tight">
+              <h2 className="font-serif text-3xl text-stone-950 mb-5 leading-[1.12] sm:text-4xl md:text-5xl md:mb-8">
                 Mekanlarınıza <span className="font-normal">Doğal</span><br/>Bir Yaklaşım
               </h2>
-              <div className="space-y-6 text-stone-600 leading-relaxed font-light text-lg">
+              <div className="space-y-4 text-base text-stone-600 leading-relaxed font-light sm:space-y-6 sm:text-lg">
                 <p>
                   <strong className="font-medium text-stone-950">İlen Design,</strong> doğal ahşap ürünleri modern tasarım anlayışıyla birleştirerek yaşam alanlarını güzelleştirmek amacıyla kurulmuştur. Doğanın bize sunduğu benzersiz dokuları, yılların getirdiği ustalık ve ahşaba olan tutkumuzla harmanlayarak her bir parçaya ruh katıyoruz.
                 </p>
@@ -191,16 +186,16 @@ export default function About() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 pt-8 border-t border-stone-200/60">
+            <div className="grid grid-cols-1 gap-6 pt-7 border-t border-stone-200/60 sm:grid-cols-2 sm:gap-8 sm:pt-8">
               <div>
-                <h4 className="font-serif text-xl text-stone-950 mb-3 flex items-center gap-2">
+                <h4 className="font-serif text-lg text-stone-950 mb-2 flex items-center gap-2 sm:text-xl sm:mb-3">
                   <Leaf className="w-5 h-5 text-[#D4AF37]" />
                   Sürdürülebilir
                 </h4>
                 <p className="text-stone-500 font-light text-sm">Doğaya saygılı üretim süreçleri ve çevreye duyarlı, doğal ahşap materyaller.</p>
               </div>
               <div>
-                <h4 className="font-serif text-xl text-stone-950 mb-3 flex items-center gap-2">
+                <h4 className="font-serif text-lg text-stone-950 mb-2 flex items-center gap-2 sm:text-xl sm:mb-3">
                   <Award className="w-5 h-5 text-[#D4AF37]" />
                   Premium Kalite
                 </h4>
@@ -212,58 +207,19 @@ export default function About() {
         </div>
       </section>
 
-      {/* Process Section - Ahşabın Yolculuğu */}
-      <section className="about-process-section bg-white py-12 md:py-20 border-y border-stone-100 overflow-hidden relative transition-colors duration-300">
-        <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(ellipse_at_top_right,rgba(212,175,55,0.03),transparent_50%)] pointer-events-none"></div>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-20">
-            <span className="text-[#D4AF37] text-sm font-bold tracking-[0.3em] uppercase block mb-4">Üretim Sürecimiz</span>
-            <h2 className="font-serif text-4xl md:text-5xl text-stone-950">Ahşabın Yolculuğu</h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-8 md:gap-4 relative">
-            {/* Connecting Line */}
-            <div className="hidden md:block absolute top-12 left-[12.5%] right-[12.5%] w-3/4 h-[2px] bg-gradient-to-r from-transparent via-[#D4AF37]/30 to-transparent z-0"></div>
-
-            {[
-              { icon: TreePine, title: "Ağaç Seçimi", desc: "Dayanıklı ve projeye en uygun, karakteristik ağaçlar özenle seçilir." },
-              { icon: Hammer, title: "El İşçiliği", desc: "Ustalarımız ahşabı standart veya size özel ölçülere göre şekillendirir." },
-              { icon: PaintBucket, title: "Koruma & Boya", desc: "2 kat boya ve koruyucu membran ile dış etkenlere karşı zırhlanır." },
-              { icon: PackageCheck, title: "Teslimat", desc: "Kalite kontrolü yapılan ürünler, özenle paketlenip adresinize teslim edilir." }
-            ].map((step, idx) => (
-              <div
-                key={idx}
-                className="relative z-10 text-center px-4"
-              >
-                <div className="w-24 h-24 mx-auto bg-white rounded-full flex items-center justify-center mb-8 shadow-xl border border-stone-100 hover:scale-110 transition-transform duration-300 group relative z-10">
-                  <div className="w-20 h-20 rounded-full bg-stone-950 flex items-center justify-center group-hover:bg-[#D4AF37] transition-colors duration-300 shadow-inner">
-                    <step.icon className="w-8 h-8 text-white" />
-                  </div>
-                </div>
-                <div className="text-[#D4AF37] font-serif text-4xl opacity-[0.15] absolute top-2 right-1/4 -z-10 select-none transition-opacity duration-300 group-hover:opacity-30">
-                  0{idx + 1}
-                </div>
-                <h3 className="font-serif text-xl text-stone-950 mb-3 relative z-10">{step.title}</h3>
-                <p className="text-stone-500 font-light text-sm leading-relaxed relative z-10">{step.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* Values Section */}
-      <div className="bg-stone-950 text-white py-12 md:py-16 relative overflow-hidden">
-        <div className="opacity-[0.03] absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-[20vw] font-serif leading-none select-none tracking-tighter whitespace-nowrap">
+      <div className="bg-stone-950 text-white py-10 md:py-16 relative overflow-hidden">
+        <div className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 overflow-hidden text-center font-serif text-[27vw] leading-none tracking-normal text-white/5 select-none sm:text-[20vw]">
           ZANAAT
         </div>
         
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="text-center mb-16 md:mb-20">
-            <span className="text-[#D4AF37] text-sm font-bold tracking-[0.3em] uppercase block mb-4">Değerlerimiz</span>
-            <h2 className="font-serif text-4xl md:text-5xl lg:text-6xl text-white">Neden İlen Design?</h2>
+          <div className="text-center mb-10 md:mb-20">
+            <span className="text-[#D4AF37] text-[11px] font-bold tracking-[0.24em] uppercase block mb-3 sm:text-sm sm:tracking-[0.3em] sm:mb-4">Değerlerimiz</span>
+            <h2 className="font-serif text-3xl leading-tight text-white sm:text-4xl md:text-5xl lg:text-6xl">Neden İlen Design?</h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12">
+          <div className="grid grid-cols-1 gap-y-8 md:grid-cols-2 lg:grid-cols-3 md:gap-x-8 md:gap-y-12">
             {[
               {
                 icon: ShieldCheck,
@@ -298,13 +254,13 @@ export default function About() {
             ].map((value, idx) => (
               <div
                 key={idx}
-                className="group border-l hover:border-[#D4AF37] border-white/10 pl-6 py-2 transition-all duration-300 hover:translate-x-2"
+                className="group border-l hover:border-[#D4AF37] border-white/10 pl-5 py-1 transition-all duration-300 hover:translate-x-1 sm:pl-6 sm:py-2 sm:hover:translate-x-2"
               >
-                <div className="flex items-center gap-4 mb-4">
-                  <div className="w-12 h-12 bg-white/5 rounded-full flex items-center justify-center group-hover:bg-[#D4AF37]/10 transition-colors duration-300">
-                    <value.icon className="w-6 h-6 text-[#D4AF37]" />
+                <div className="flex items-center gap-3 mb-3 sm:gap-4 sm:mb-4">
+                  <div className="w-10 h-10 shrink-0 bg-white/5 rounded-full flex items-center justify-center group-hover:bg-[#D4AF37]/10 transition-colors duration-300 sm:w-12 sm:h-12">
+                    <value.icon className="w-5 h-5 text-[#D4AF37] sm:w-6 sm:h-6" />
                   </div>
-                  <h3 className="font-serif text-xl">{value.title}</h3>
+                  <h3 className="font-serif text-lg leading-tight sm:text-xl">{value.title}</h3>
                 </div>
                 <p className="text-stone-400 font-light text-sm leading-relaxed">{value.text}</p>
               </div>
@@ -313,43 +269,7 @@ export default function About() {
         </div>
       </div>
 
-      {/* Workshop Snapshot / Bottom CTA visual */}
-      <div className="mx-auto max-w-7xl px-4 pt-10 pb-6 sm:px-6 lg:px-8 md:pt-12 md:pb-8">
-        <div
-          className="bg-stone-950 rounded-[2.5rem] overflow-hidden shadow-2xl flex flex-col md:flex-row relative"
-        >
-          <div className="md:w-1/2 p-12 lg:p-20 flex flex-col justify-center relative z-10 text-white">
-            <span className="text-[#D4AF37] text-sm font-bold tracking-[0.2em] uppercase mb-4 block">Yakından Tanıyın</span>
-            <h3 className="font-serif text-4xl lg:text-5xl mb-6">Atölyemizden <br/>Evinize</h3>
-            <p className="text-stone-300 font-light leading-relaxed mb-10 text-lg">
-              Ağacın doğal güzelliğini kaybetmeden fonksiyonel bir sanat eserine dönüşme serüveni atölyemizde başlar. Vizyonunuzu hayata geçirmek için ahşabın kokusunun yayıldığı ortamımızda tutkuyla çalışıyoruz.
-            </p>
-            <div className="flex gap-8">
-              <div className="flex flex-col">
-                <div className="text-4xl font-serif text-[#D4AF37] mb-1">5<span className="text-2xl">+</span></div>
-                <div className="text-xs uppercase tracking-wider text-stone-400 font-medium">Yıllık Tecrübe</div>
-              </div>
-              <div className="w-px bg-white/20"></div>
-              <div className="flex flex-col">
-                <div className="text-4xl font-serif text-[#D4AF37] mb-1">%100</div>
-                <div className="text-xs uppercase tracking-wider text-stone-400 font-medium">El İşçiliği</div>
-              </div>
-            </div>
-          </div>
-          <div className="md:w-1/2 h-[400px] md:h-auto relative">
-                <img
-                  {...(firstAboutImage
-                    ? getAboutImageAttrs(firstAboutImage.imageUrl, firstAboutImage.imageVariants, "(max-width: 768px) 100vw, 50vw")
-                    : { src: "https://images.unsplash.com/photo-1540638349517-3bfcecb482ab?auto=format&fit=crop&w=1000&q=80" })}
-              alt={firstAboutImage?.alt || "Ahşap İşçiliği"}
-                  className="w-full h-full object-cover absolute inset-0 transition-transform duration-1000 group-hover:scale-105"
-                />
-                {/* Gradient mask for smooth transition */}
-                <div className="absolute inset-0 bg-gradient-to-r from-stone-950 via-stone-950/50 to-transparent md:block hidden"></div>
-                <div className="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/50 to-transparent md:hidden block"></div>
-          </div>
-          </div>
-        </div>
     </div>
   );
 }
+

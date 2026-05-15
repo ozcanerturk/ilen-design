@@ -22,6 +22,7 @@ import {
   getVisibleCustomProductBadges,
 } from '../utils/productCustomBadges';
 import {
+  getProductCardMessageIcon,
   getProductCardMessageStyle,
   getVisibleProductCardMessages,
 } from '../utils/productCardMessages';
@@ -668,18 +669,28 @@ const ProductCard = memo(function ProductCard({
             </div>
           )}
 
-          {activeCardMessage && (
-            <div className="mb-1 h-[20px] overflow-hidden md:h-[22px]">
-              <div
-                key={`${product.id}-${activeCardMessage.id}-${activeCardMessageIndex}`}
-                className="product-card-message inline-block max-w-full text-[10px] font-semibold leading-none md:text-[11px]"
-                style={getProductCardMessageStyle(activeCardMessage)}
-                title={activeCardMessage.text}
-              >
-                <span className="truncate">{activeCardMessage.text}</span>
+          {activeCardMessage && (() => {
+            const CardMessageIcon = getProductCardMessageIcon(activeCardMessage.icon);
+            return (
+              <div className="mb-1 h-[20px] overflow-hidden md:h-[22px]">
+                <div
+                  key={`${product.id}-${activeCardMessage.id}-${activeCardMessageIndex}`}
+                  className="product-card-message inline-flex max-w-full items-center gap-1.5 text-[10px] leading-none md:text-[11px]"
+                  style={getProductCardMessageStyle(activeCardMessage)}
+                  title={activeCardMessage.text}
+                >
+                  {CardMessageIcon && (
+                    <CardMessageIcon
+                      className="h-3.5 w-3.5 shrink-0 md:h-4 md:w-4"
+                      strokeWidth={2.75}
+                      aria-hidden
+                    />
+                  )}
+                  <span className="truncate">{activeCardMessage.text}</span>
+                </div>
               </div>
-            </div>
-          )}
+            );
+          })()}
 
           <div className="flex min-w-0 items-end justify-between gap-1.5 border-t border-stone-100 pt-1.5 md:gap-2 md:pt-2">
             <div className="min-w-0">

@@ -45,7 +45,7 @@ const DeferredHomeSectionFallback = ({ heightClass = 'min-h-[520px]' }: { height
 );
 
 const DeferredDealsSectionFallback = () => (
-  <section className="min-h-[438px] overflow-hidden bg-stone-100 py-6 transition-colors duration-300 sm:min-h-[534px] md:min-h-[638px] md:py-8" aria-hidden="true">
+  <section className="min-h-[438px] overflow-hidden bg-stone-100 pt-1 pb-5 transition-colors duration-300 sm:min-h-[534px] sm:py-5 md:min-h-[638px] md:py-8" aria-hidden="true">
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 xl:px-0">
       <div className="mb-5 min-h-[102px] md:mb-7 md:min-h-[72px]" />
       <div className="h-[268px] w-full sm:h-[364px] md:h-[486px]" />
@@ -87,23 +87,25 @@ const DeferredHeroBannersFallback = ({
   // Gercek HeroBannersSection ile birebir ayni dis kabugu kullan:
   // <section pb-2> > <header style={{ paddingTop, minHeight }}>. Boylece
   // hydration anindaki fallback->gercek gecisinde dis yukseklik degismez.
-  const headerStyle: React.CSSProperties = {
-    paddingTop: hasStories ? 8 : 'calc(var(--app-header-height, 112px) + 12px)',
-  };
+  const headerStyle: React.CSSProperties = {};
+  if (!hasStories) {
+    headerStyle.paddingTop = 'calc(var(--app-header-height, 112px) + 12px)';
+  }
   if (reservedHeight && reservedHeight > 0) {
     headerStyle.minHeight = `${reservedHeight}px`;
   }
 
   // reservedHeight yoksa Tailwind responsive default ile minHeight olarak ayir
   // (height degil — gercek section da minHeight kullaniyor).
+  const headerPaddingClass = hasStories ? 'pt-0 sm:pt-2' : '';
   const innerClass = reservedHeight && reservedHeight > 0
     ? ''
-    : 'min-h-[400px] md:min-h-[420px] lg:min-h-[560px]';
+    : 'min-h-[240px] sm:min-h-[400px] md:min-h-[520px] lg:min-h-[560px]';
 
   return (
-    <section className="bg-stone-100 border-b-[0.5px] border-stone-200/60 pb-2 transition-colors duration-300" aria-hidden="true">
+    <section className="border-b-0 bg-stone-100 py-1.5 transition-colors duration-300 sm:pb-2 sm:pt-0 md:border-b-[0.5px] md:border-stone-200/60" aria-hidden="true">
       <header
-        className={`px-4 sm:px-6 lg:px-8 xl:px-0 max-w-7xl mx-auto w-full overflow-hidden ${innerClass}`}
+        className={`px-4 sm:px-6 lg:px-8 xl:px-0 max-w-7xl mx-auto w-full overflow-hidden ${headerPaddingClass} ${innerClass}`}
         style={headerStyle}
       />
     </section>
@@ -365,7 +367,8 @@ const filterHomeProductsByActiveDocs = (products: HomeProductLists, activeProduc
   const [reservedHeroHeight, setReservedHeroHeight] = useState<number>(() => {
     if (typeof window === 'undefined') return 0;
     const isMobile = window.matchMedia('(max-width: 767px)').matches;
-    return computeHeroReservedHeight(cachedSnapshot?.heroBanners, isMobile);
+    const isTablet = window.matchMedia('(min-width: 768px) and (max-width: 1023px)').matches;
+    return computeHeroReservedHeight(cachedSnapshot?.heroBanners, isMobile, isTablet);
   });
 
   // Viewport degisiminde reserved height'i yeniden hesapla; aksi halde mobile/desktop
@@ -373,11 +376,16 @@ const filterHomeProductsByActiveDocs = (products: HomeProductLists, activeProduc
   React.useEffect(() => {
     if (typeof window === 'undefined') return undefined;
     const mediaQuery = window.matchMedia('(max-width: 767px)');
+    const tabletQuery = window.matchMedia('(min-width: 768px) and (max-width: 1023px)');
     const sync = () => {
-      setReservedHeroHeight(computeHeroReservedHeight(cachedSnapshot?.heroBanners, mediaQuery.matches));
+      setReservedHeroHeight(computeHeroReservedHeight(cachedSnapshot?.heroBanners, mediaQuery.matches, tabletQuery.matches));
     };
     mediaQuery.addEventListener('change', sync);
-    return () => mediaQuery.removeEventListener('change', sync);
+    tabletQuery.addEventListener('change', sync);
+    return () => {
+      mediaQuery.removeEventListener('change', sync);
+      tabletQuery.removeEventListener('change', sync);
+    };
   }, [cachedSnapshot]);
   const [shouldPrioritizeDealImages, setShouldPrioritizeDealImages] = useState(false);
   const [shouldReleaseDeferredSections, setShouldReleaseDeferredSections] = useState(false);
@@ -471,7 +479,8 @@ const filterHomeProductsByActiveDocs = (products: HomeProductLists, activeProduc
     const unsubscribeSnapshotCache = onHomepageSnapshotCached((snapshot) => {
       setShouldReserveHeroSpace(snapshotHasVisibleHeroBanner(snapshot));
       const isMobile = typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches;
-      setReservedHeroHeight(computeHeroReservedHeight(snapshot.heroBanners, isMobile));
+      const isTablet = typeof window !== 'undefined' && window.matchMedia('(min-width: 768px) and (max-width: 1023px)').matches;
+      setReservedHeroHeight(computeHeroReservedHeight(snapshot.heroBanners, isMobile, isTablet));
 
       // Cache listener'i public snapshot bos icerikle cache'lenince
       // 'urun yok' state'ini set etmesin diye, sadece icerik VARSA uygula.
@@ -605,8 +614,6 @@ const filterHomeProductsByActiveDocs = (products: HomeProductLists, activeProduc
 
       <div className="home-page-surface transition-colors duration-300">
         <div className="pt-[calc(var(--app-header-height,112px)+1px)]">
-          <StoriesSection reserveHeaderSpace={false} onStoriesLoaded={ignoreStoriesLoaded} />
-
           {shouldLoadHeroBanners ? (
             <React.Suspense fallback={<DeferredHeroBannersFallback hasStories reserveSpace={shouldReserveHeroSpace} reservedHeight={reservedHeroHeight} />}>
               <HeroBannersSection hasStories />
@@ -614,6 +621,8 @@ const filterHomeProductsByActiveDocs = (products: HomeProductLists, activeProduc
           ) : (
             <DeferredHeroBannersFallback hasStories reserveSpace={shouldReserveHeroSpace} reservedHeight={reservedHeroHeight} />
           )}
+
+          <StoriesSection reserveHeaderSpace={false} onStoriesLoaded={ignoreStoriesLoaded} />
         </div>
 
         {shouldShowHomeProductsUnavailable ? (

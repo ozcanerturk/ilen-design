@@ -139,7 +139,7 @@ const ProductCarousel = React.memo(function ProductCarousel({
   };
 
   if (products.length === 0) {
-    return <div className="h-[460px] md:h-[520px] w-full invisible"></div>;
+    return <div className="h-[404px] md:h-[520px] w-full invisible"></div>;
   }
 
   return (
@@ -171,13 +171,13 @@ const ProductCarousel = React.memo(function ProductCarousel({
       {/* Kaydırılabilir satır */}
       <div
         ref={scrollRef}
-        className="flex gap-4 overflow-x-auto pb-2 pt-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden px-1 touch-pan-x"
+        className="flex gap-3 overflow-x-auto px-1 pb-1 pt-0.5 [-ms-overflow-style:none] [scrollbar-width:none] touch-pan-x md:gap-4 md:pb-2 md:pt-1 [&::-webkit-scrollbar]:hidden"
         style={{ WebkitOverflowScrolling: 'touch' }}
       >
         {products.map((product, idx) => (
           <div
             key={`${keyPrefix}-${product.id}`}
-            className="flex-shrink-0 w-40 sm:w-52 md:w-64 flex flex-col"
+            className="flex w-[10.25rem] flex-shrink-0 flex-col sm:w-52 md:w-64"
           >
             <ProductCard
               product={product}
@@ -191,11 +191,11 @@ const ProductCarousel = React.memo(function ProductCarousel({
 
         {/* ── Tümünü Gör son kartı ── */}
         <div
-          className="flex-shrink-0 w-40 sm:w-48 md:w-56 flex flex-col"
+          className="flex w-[10.25rem] flex-shrink-0 flex-col sm:w-48 md:w-56"
         >
           <Link
             to={seeAllLink}
-            className="product-carousel-see-all-card relative flex flex-col items-center justify-center flex-1 overflow-hidden rounded-[10px] md:rounded-lg group/see"
+            className="product-carousel-see-all-card group/see relative flex flex-1 flex-col items-center justify-center overflow-hidden rounded-[10px] md:rounded-lg"
           >
             {/* Arka plan gradyanı */}
             <div className="product-carousel-see-all-bg absolute inset-0 bg-gradient-to-br from-[#0a261d] via-[#0e3328] to-[#1a4a36]" />
@@ -204,23 +204,23 @@ const ProductCarousel = React.memo(function ProductCarousel({
             <div className="product-carousel-see-all-light absolute -top-6 -left-6 w-24 h-24 rounded-full bg-white/5 blur-lg" />
 
             {/* İçerik */}
-            <div className="relative z-10 flex flex-col items-center gap-4 p-6 text-center">
+            <div className="relative z-10 flex flex-col items-center gap-3 p-4 text-center md:gap-4 md:p-6">
               {/* İkon halkası */}
-              <div className="product-carousel-see-all-icon w-14 h-14 rounded-full border-2 border-[#D4AF37]/60 flex items-center justify-center group-hover/see:border-[#D4AF37] group-hover/see:bg-[#D4AF37]/10 transition-all duration-300">
-                <Sparkles className="w-6 h-6 text-[#D4AF37] group-hover/see:scale-110 transition-transform duration-300" />
+              <div className="product-carousel-see-all-icon flex h-12 w-12 items-center justify-center rounded-full border-2 border-[#D4AF37]/60 transition-all duration-300 group-hover/see:border-[#D4AF37] group-hover/see:bg-[#D4AF37]/10 md:h-14 md:w-14">
+                <Sparkles className="h-5 w-5 text-[#D4AF37] transition-transform duration-300 group-hover/see:scale-110 md:h-6 md:w-6" />
               </div>
 
               <div className="flex flex-col gap-1">
-                <span className="product-carousel-see-all-title text-white font-sans font-semibold text-lg leading-tight">
+                <span className="product-carousel-see-all-title text-base font-semibold leading-tight text-white md:text-lg">
                   {seeAllLabel}
                 </span>
-                <span className="product-carousel-see-all-count text-[#D4AF37]/70 text-xs font-medium tracking-wider uppercase">
+                <span className="product-carousel-see-all-count text-[11px] font-medium uppercase tracking-wider text-[#D4AF37]/70 md:text-xs">
                   {products.length}+ ürün
                 </span>
               </div>
 
               {/* Buton */}
-              <div className="product-carousel-see-all-button flex items-center gap-1.5 px-4 py-2 bg-[#D4AF37] rounded-full text-[#0a261d] text-xs font-bold uppercase tracking-wider group-hover/see:bg-white transition-colors duration-300">
+              <div className="product-carousel-see-all-button flex items-center gap-1.5 rounded-full bg-[#D4AF37] px-3 py-2 text-[11px] font-semibold uppercase tracking-wider text-[#0a261d] transition-colors duration-300 group-hover/see:bg-white md:px-4 md:text-xs md:font-bold">
                 Keşfet
                 <ArrowRight className="w-3.5 h-3.5 group-hover/see:translate-x-0.5 transition-transform duration-300" />
               </div>

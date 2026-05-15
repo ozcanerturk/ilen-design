@@ -371,7 +371,7 @@ const StoriesSection: React.FC<StoriesSectionProps> = ({ onStoriesLoaded, reserv
       <>
         {renderStoryModal()}
         <div
-          className="home-stories-section bg-white border-b border-stone-200"
+          className="home-stories-section border-b-0 bg-white md:border-b md:border-stone-200"
           style={{ paddingTop: reserveHeaderSpace ? 'calc(var(--app-header-height, 112px) + 1px)' : undefined }}
           aria-hidden="true"
         >
@@ -402,7 +402,7 @@ const StoriesSection: React.FC<StoriesSectionProps> = ({ onStoriesLoaded, reserv
       <>
         {renderStoryModal()}
         <div
-          className="home-stories-section bg-white border-b border-stone-200"
+          className="home-stories-section border-b-0 bg-white md:border-b md:border-stone-200"
           style={{ paddingTop: reserveHeaderSpace ? 'calc(var(--app-header-height, 112px) + 1px)' : undefined }}
           aria-hidden="true"
         >
@@ -418,11 +418,11 @@ const StoriesSection: React.FC<StoriesSectionProps> = ({ onStoriesLoaded, reserv
     <>
       {renderStoryModal()}
       <div
-        className="home-stories-section bg-white border-b border-stone-200 transition-colors duration-300"
+        className="home-stories-section overflow-x-hidden border-b-0 bg-white transition-colors duration-300 md:border-b md:border-stone-200"
         style={{ paddingTop: reserveHeaderSpace ? 'calc(var(--app-header-height, 112px) + 1px)' : undefined }}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-0">
-          <div className="flex min-h-[110px] items-start justify-center gap-2 md:gap-6 overflow-x-auto px-1 py-3 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-0 min-w-0">
+          <div className="flex min-h-[110px] items-start md:justify-center gap-2 md:gap-6 overflow-x-auto px-1 py-3 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {stories.map((story, idx) => (
               <button
                 key={story.id}

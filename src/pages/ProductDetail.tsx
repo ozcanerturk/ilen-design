@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { Check, ShieldCheck, Truck, ShoppingCart, Ruler, ChevronRight, ChevronDown, ChevronUp, Heart, Minus, Plus, TrendingDown, Percent, Sparkles, Flame, Clock } from 'lucide-react';
 import Seo from '../components/Seo';
@@ -21,6 +21,11 @@ import {
   getProductSystemBadgeText,
   getVisibleCustomProductBadges,
 } from '../utils/productCustomBadges';
+import {
+  getProductCardMessageIcon,
+  getProductCardMessageStyle,
+  getVisibleProductCardMessages,
+} from '../utils/productCardMessages';
 import {
   absoluteUrl,
   buildBreadcrumbSchema,
@@ -54,6 +59,24 @@ const ProductDetail = React.memo(function ProductDetail() {
   const [quantityInput, setQuantityInput] = useState('1');
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showFullDescription, setShowFullDescription] = useState(false);
+  const [activeCardMessageIndex, setActiveCardMessageIndex] = useState(0);
+
+  const visibleCardMessages = React.useMemo(
+    () => getVisibleProductCardMessages(product?.cardMessages),
+    [product?.cardMessages],
+  );
+  const activeCardMessage = visibleCardMessages.length > 0
+    ? visibleCardMessages[activeCardMessageIndex % visibleCardMessages.length]
+    : null;
+
+  useEffect(() => {
+    setActiveCardMessageIndex(0);
+    if (visibleCardMessages.length <= 1) return undefined;
+    const interval = window.setInterval(() => {
+      setActiveCardMessageIndex((current) => (current + 1) % visibleCardMessages.length);
+    }, 2800);
+    return () => window.clearInterval(interval);
+  }, [product?.id, visibleCardMessages.length]);
 
   const setQuantityValue = React.useCallback((nextQuantity: number) => {
     const clampedQuantity = Math.min(99, Math.max(1, nextQuantity));
@@ -282,7 +305,7 @@ const ProductDetail = React.memo(function ProductDetail() {
   };
 
   return (
-    <div className="pt-[var(--app-header-height,6rem)] pb-6 md:pb-8 min-h-screen bg-stone-50 transition-colors duration-300">
+    <div className="min-h-screen bg-stone-50 pb-6 pt-[var(--app-header-height,6rem)] transition-colors duration-300 md:pb-8">
       <Seo
         title={seoTitle}
         description={seoDesc}
@@ -313,11 +336,11 @@ const ProductDetail = React.memo(function ProductDetail() {
         />
       )}
 
-      <div className="max-w-7xl mx-auto px-4 pt-4 sm:px-6 lg:px-8 xl:px-0">
+      <div className="mx-auto max-w-7xl px-2.5 pt-2 sm:px-5 md:pt-4 lg:px-8 xl:px-0">
         
         {/* Breadcrumb */}
-        <nav className="flex text-sm text-stone-500 mb-6 font-medium">
-          <ol className="flex items-center space-x-2 flex-wrap gap-y-1">
+        <nav className="hide-scrollbar mb-4 hidden overflow-x-auto text-xs font-medium text-stone-500 md:flex md:text-sm">
+          <ol className="flex min-w-max items-center gap-y-1 space-x-1.5 md:flex-wrap md:space-x-2">
             <li className="flex items-center">
               <Link to="/" className="hover:text-[#0a261d] transition-colors whitespace-nowrap">Ana Sayfa</Link>
             </li>
@@ -335,7 +358,7 @@ const ProductDetail = React.memo(function ProductDetail() {
             )}
             <li className="flex items-center">
               <ChevronRight className="w-4 h-4 text-stone-400 mx-1" />
-              <span className="text-[#D4AF37] truncate max-w-[150px] sm:max-w-[300px]" title={product.name}>
+              <span className="max-w-[130px] truncate text-[#D4AF37] sm:max-w-[300px]" title={product.name}>
                 {product.name}
               </span>
             </li>
@@ -343,7 +366,7 @@ const ProductDetail = React.memo(function ProductDetail() {
         </nav>
 
         {/* Product Top Section */}
-        <div className="flex flex-col md:flex-row gap-8 lg:gap-12 mb-12">
+        <div className="mx-auto mb-7 flex max-w-[520px] flex-col gap-4 md:mx-0 md:mb-10 md:max-w-none md:flex-row md:gap-7 lg:gap-10">
 
           <ProductDetailMediaGallery
             allMedia={allMedia}
@@ -363,9 +386,9 @@ const ProductDetail = React.memo(function ProductDetail() {
 
           {/* Info */}
           <div
-            className="w-full md:w-7/12 lg:w-7/12 flex flex-col justify-center"
+            className="flex w-full flex-col justify-center md:w-7/12 lg:w-7/12"
           >
-            <span className="mb-2 block font-sans text-sm font-medium tracking-normal text-[#D4AF37]">
+            <span className="mb-1.5 block font-sans text-xs font-medium tracking-normal text-[#D4AF37] md:mb-2 md:text-sm">
               {product.categoryName || product.category}
             </span>
             {(detailSystemTitleAboveBadges.length > 0 || detailTitleAboveBadges.length > 0) && (
@@ -374,28 +397,51 @@ const ProductDetail = React.memo(function ProductDetail() {
                 {detailTitleAboveBadges.map((badge) => renderCustomBadge(badge))}
               </div>
             )}
-            <h1 className="mb-2 font-sans text-2xl font-normal leading-snug tracking-tight text-stone-950 md:text-4xl">
+            <h1 className="mb-2 font-sans text-[23px] font-normal leading-[1.14] tracking-tight text-stone-950 md:text-4xl md:leading-snug">
               {product.name}
             </h1>
             {(detailSystemTitleUnderBadges.length > 0 || detailTitleUnderBadges.length > 0) && (
-              <div className="flex flex-wrap gap-2 mb-6 pointer-events-none">
+              <div className="pointer-events-none mb-3.5 flex flex-wrap gap-2 md:mb-5">
                 {detailSystemTitleUnderBadges.map((badge) => renderSystemBadge(badge))}
                 {detailTitleUnderBadges.map((badge) => renderCustomBadge(badge))}
               </div>
             )}
-            
-            <div className="flex items-center gap-4 mb-6 pb-6 border-b border-stone-200 relative">
+
+            {activeCardMessage && (() => {
+              const CardMessageIcon = getProductCardMessageIcon(activeCardMessage.icon);
+              return (
+                <div className="mb-2 mt-1 h-[18px] overflow-hidden md:h-[20px]">
+                  <div
+                    key={`${product.id}-${activeCardMessage.id}-${activeCardMessageIndex}`}
+                    className="product-card-message inline-flex max-w-full items-center gap-1.5 text-[12px] leading-none md:text-[13px]"
+                    style={getProductCardMessageStyle(activeCardMessage)}
+                    title={activeCardMessage.text}
+                  >
+                    {CardMessageIcon && (
+                      <CardMessageIcon
+                        className="h-3.5 w-3.5 shrink-0 md:h-4 md:w-4"
+                        strokeWidth={2.75}
+                        aria-hidden
+                      />
+                    )}
+                    <span className="truncate">{activeCardMessage.text}</span>
+                  </div>
+                </div>
+              );
+            })()}
+
+            <div className="relative mb-3.5 flex items-center gap-4 border-b border-stone-200 pb-3.5 md:mb-5 md:pb-5">
               <div className="flex flex-col gap-1">
-                <div className="flex items-center gap-4">
-                  <span className="font-sans font-semibold text-3xl text-stone-900">
+                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                  <span className="font-sans text-[26px] font-semibold leading-none text-stone-900 md:text-3xl">
                     {product.price.toLocaleString('tr-TR')} TL
                   </span>
                   {product.oldPrice && (
-                    <div className="flex items-center gap-3">
-                      <span className="font-sans text-stone-400 text-lg line-through">
+                    <div className="flex flex-wrap items-center gap-2 md:gap-3">
+                      <span className="font-sans text-base text-stone-400 line-through md:text-lg">
                         {product.oldPrice.toLocaleString('tr-TR')} TL
                       </span>
-                      <span className="px-3 py-1 bg-emerald-50 text-emerald-700 text-sm font-medium rounded-full whitespace-nowrap border border-emerald-100">
+                      <span className="whitespace-nowrap rounded-full border border-emerald-100 bg-emerald-50 px-2.5 py-1 text-[11px] font-medium text-emerald-700 md:px-3 md:text-sm">
                         {(product.oldPrice - product.price).toLocaleString('tr-TR')} TL kazanç
                       </span>
                     </div>
@@ -415,36 +461,36 @@ const ProductDetail = React.memo(function ProductDetail() {
               hasProductDimensionValue(product.dimensions.depth) ||
               hasProductDimensionValue(product.dimensions.height)
             ) && (
-              <div className="flex flex-wrap gap-3 mb-6">
+              <div className="mb-4 grid grid-cols-3 gap-2 md:mb-5 md:flex md:flex-wrap md:gap-3">
                 {hasProductDimensionValue(product.dimensions.height) && (
-                  <div className="px-4 py-2 bg-stone-100 rounded-xl border border-stone-200 flex flex-col items-center min-w-[80px]">
-                    <span className="text-[10px] text-stone-500 uppercase tracking-widest mb-0.5">Yükseklik</span>
+                  <div className="flex min-w-0 flex-col items-center rounded-xl border border-stone-200 bg-stone-100 px-2 py-2 md:min-w-[80px] md:px-4">
+                    <span className="mb-0.5 text-[9px] uppercase tracking-[0.14em] text-stone-500 md:text-[10px] md:tracking-widest">Yükseklik</span>
                     <span className="font-bold text-stone-900 text-sm">{formatProductDimension(product.dimensions.height)}</span>
                   </div>
                 )}
                 {hasProductDimensionValue(product.dimensions.width) && (
-                  <div className="px-4 py-2 bg-stone-100 rounded-xl border border-stone-200 flex flex-col items-center min-w-[80px]">
-                    <span className="text-[10px] text-stone-500 uppercase tracking-widest mb-0.5">En</span>
+                  <div className="flex min-w-0 flex-col items-center rounded-xl border border-stone-200 bg-stone-100 px-2 py-2 md:min-w-[80px] md:px-4">
+                    <span className="mb-0.5 text-[9px] uppercase tracking-[0.14em] text-stone-500 md:text-[10px] md:tracking-widest">En</span>
                     <span className="font-bold text-stone-900 text-sm">{formatProductDimension(product.dimensions.width)}</span>
                   </div>
                 )}
                 {hasProductDimensionValue(product.dimensions.depth) && (
-                  <div className="px-4 py-2 bg-stone-100 rounded-xl border border-stone-200 flex flex-col items-center min-w-[80px]">
-                    <span className="text-[10px] text-stone-500 uppercase tracking-widest mb-0.5">Uzunluk</span>
+                  <div className="flex min-w-0 flex-col items-center rounded-xl border border-stone-200 bg-stone-100 px-2 py-2 md:min-w-[80px] md:px-4">
+                    <span className="mb-0.5 text-[9px] uppercase tracking-[0.14em] text-stone-500 md:text-[10px] md:tracking-widest">Uzunluk</span>
                     <span className="font-bold text-stone-900 text-sm">{formatProductDimension(product.dimensions.depth)}</span>
                   </div>
                 )}
               </div>
             )}
 
-            <div className="mb-4">
+            <div className="mb-3.5">
               {(detailSystemDescriptionAboveBadges.length > 0 || detailDescriptionAboveBadges.length > 0) && (
                 <div className="mb-3 flex flex-wrap gap-2 pointer-events-none">
                   {detailSystemDescriptionAboveBadges.map((badge) => renderSystemBadge(badge))}
                   {detailDescriptionAboveBadges.map((badge) => renderCustomBadge(badge))}
                 </div>
               )}
-              <p className={`text-sm leading-6 text-stone-600 md:text-[15px] ${!showFullDescription && product.description.length > 200 ? 'line-clamp-3' : ''}`}>
+              <p className={`text-[13px] leading-6 text-stone-600 md:text-[15px] ${!showFullDescription && product.description.length > 200 ? 'line-clamp-3' : ''}`}>
                 {product.description}
               </p>
               {product.description.length > 200 && (
@@ -462,7 +508,7 @@ const ProductDetail = React.memo(function ProductDetail() {
             </div>
 
             {/* Adet Seçici */}
-            <div className="flex flex-wrap items-center gap-3 mb-6">
+            <div className="mb-4 flex flex-wrap items-center gap-3 md:mb-5">
               <span className="text-xs font-bold text-stone-500 uppercase tracking-[0.16em]">Adet</span>
               <div className="flex h-11 items-center border border-stone-200 rounded-xl overflow-hidden bg-white shadow-sm">
                 <button
@@ -517,13 +563,13 @@ const ProductDetail = React.memo(function ProductDetail() {
                   Toplam Tutar: <span className="text-stone-900 font-bold ml-1">{(product.price * quantity).toLocaleString('tr-TR')} TL</span>
                 </div>
               )}
-              <div className="grid grid-cols-[1fr_auto] sm:grid-cols-[1fr_auto_auto] gap-2 sm:gap-3">
+              <div className="grid grid-cols-[1fr_auto] gap-2 sm:grid-cols-[1fr_auto_auto] sm:gap-3">
                 <button
                   type="button"
                   onClick={() => {
                     addToCart(product, commitQuantityInput());
                   }}
-                  className="h-12 sm:h-14 w-full cursor-pointer rounded-xl border border-[#0a261d] bg-[#0a261d] text-white shadow-lg shadow-[#0a261d]/15 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#D4AF37] hover:bg-[#D4AF37] hover:text-stone-950 hover:shadow-[#D4AF37]/25 active:scale-[0.98] flex items-center justify-center gap-2.5 font-bold uppercase tracking-[0.08em] text-xs sm:text-sm"
+                  className="flex h-11 w-full cursor-pointer items-center justify-center gap-2.5 rounded-xl border border-[#0a261d] bg-[#0a261d] text-xs font-bold uppercase tracking-[0.08em] text-white shadow-lg shadow-[#0a261d]/15 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#D4AF37] hover:bg-[#D4AF37] hover:text-stone-950 hover:shadow-[#D4AF37]/25 active:scale-[0.98] sm:h-12 sm:text-sm"
                 >
                   <ShoppingCart className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" strokeWidth={2.2} />
                   Sepete Ekle
@@ -531,7 +577,7 @@ const ProductDetail = React.memo(function ProductDetail() {
                 <button
                   type="button"
                   onClick={() => toggleFavorite(product.id)}
-                  className={`h-12 w-12 sm:h-14 sm:w-14 cursor-pointer border rounded-xl transition-all duration-300 flex items-center justify-center shrink-0 active:scale-[0.96] ${
+                  className={`h-11 w-11 sm:h-12 sm:w-12 cursor-pointer border rounded-xl transition-all duration-300 flex items-center justify-center shrink-0 active:scale-[0.96] ${
                     isProductFavorite
                     ? 'bg-[#D4AF37]/10 border-[#D4AF37] text-[#D4AF37]'
                     : 'bg-white border-stone-200 text-stone-400 hover:text-[#D4AF37] hover:border-[#D4AF37]/50'
@@ -550,7 +596,7 @@ const ProductDetail = React.memo(function ProductDetail() {
                     event.preventDefault();
                     showWhatsAppUnavailableMessage();
                   }}
-                  className={`col-span-2 sm:col-span-1 h-12 sm:h-14 px-4 sm:px-5 rounded-xl border font-bold tracking-[0.06em] uppercase flex items-center justify-center gap-2.5 transition-all duration-300 text-xs sm:text-sm shrink-0 active:scale-[0.98] ${
+                  className={`col-span-2 flex h-11 shrink-0 items-center justify-center gap-2.5 rounded-xl border px-4 text-xs font-bold uppercase tracking-[0.06em] transition-all duration-300 active:scale-[0.98] sm:col-span-1 sm:h-12 sm:px-5 sm:text-sm ${
                     productWhatsAppHref
                       ? 'bg-white text-[#0a261d] border-[#0a261d]/15 shadow-sm shadow-stone-900/5 hover:-translate-y-0.5 hover:bg-[#0a261d] hover:text-white hover:border-[#0a261d] hover:shadow-lg hover:shadow-[#0a261d]/15'
                       : 'bg-stone-100 text-stone-500 border-stone-200 cursor-not-allowed'
@@ -562,7 +608,7 @@ const ProductDetail = React.memo(function ProductDetail() {
               </div>
             </div>
 
-            <p className="text-xs text-stone-400 mt-4 text-center sm:text-left">
+            <p className="mt-3 text-center text-[11px] leading-5 text-stone-400 sm:text-left md:mt-4 md:text-xs">
               Farklı ebat ve ağaç türü talepleriniz için WhatsApp'tan iletişime geçebilirsiniz.
             </p>
           </div>
@@ -570,8 +616,8 @@ const ProductDetail = React.memo(function ProductDetail() {
 
         {/* Video Section - Tam Genişlik (Container İçi) */}
         {product.youtubeUrl && (!product.youtubePosition || product.youtubePosition === 'description') && extractYoutubeId(product.youtubeUrl) && (
-          <section className="w-full mb-12">
-            <div className="w-full h-[250px] md:h-[350px] lg:h-[400px] rounded-3xl overflow-hidden shadow-xl border border-stone-100 bg-black">
+          <section className="mb-8 w-full md:mb-12">
+            <div className="h-[220px] w-full overflow-hidden rounded-2xl border border-stone-100 bg-black shadow-xl md:h-[350px] md:rounded-3xl lg:h-[400px]">
               <LiteYouTube
                 videoId={extractYoutubeId(product.youtubeUrl)!}
                 className="w-full h-full"
@@ -581,11 +627,11 @@ const ProductDetail = React.memo(function ProductDetail() {
         )}
 
         {/* Detailed Info Sections */}
-        <div className="grid grid-cols-1 gap-4 border-t border-stone-200 pt-8 md:grid-cols-2 md:gap-5">
+        <div className="grid grid-cols-1 gap-3 border-t border-stone-200 pt-5 md:grid-cols-2 md:gap-5 md:pt-7">
           
           {/* Features */}
           <div
-            className="rounded-2xl border border-stone-100 bg-white p-5 shadow-sm md:p-6"
+            className="rounded-2xl border border-stone-100 bg-white p-3.5 shadow-sm md:p-5"
           >
             <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-[#D4AF37]/10">
               <ShieldCheck className="h-5 w-5 text-[#D4AF37]" />
@@ -613,7 +659,7 @@ const ProductDetail = React.memo(function ProductDetail() {
 
           {/* Delivery & Process */}
           <div
-            className="rounded-2xl border border-stone-100 bg-white p-5 shadow-sm md:p-6"
+            className="rounded-2xl border border-stone-100 bg-white p-3.5 shadow-sm md:p-5"
           >
             <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-[#0a261d]/5">
               <Truck className="h-5 w-5 text-[#0a261d]" />
@@ -655,3 +701,4 @@ const ProductDetail = React.memo(function ProductDetail() {
 });
 
 export default ProductDetail;
+

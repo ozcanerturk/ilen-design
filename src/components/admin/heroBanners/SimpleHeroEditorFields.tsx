@@ -554,7 +554,6 @@ export const SimpleHeroPreviewPanel = React.memo(function SimpleHeroPreviewPanel
             idx={0}
             isSliderActive
             sliderAnimationKey={`admin-preview-${editingBannerId || 'new'}`}
-            forceMobileLayout={isEditingMobileHero}
           />
         </LazyMotion>
       </div>

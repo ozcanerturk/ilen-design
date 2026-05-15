@@ -105,7 +105,13 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = fa
   const [isMobileViewport, setIsMobileViewport] = useState(() =>
     typeof window !== 'undefined' ? window.matchMedia('(max-width: 767px)').matches : false
   );
+  const [isTabletViewport, setIsTabletViewport] = useState(() =>
+    typeof window !== 'undefined'
+      ? window.matchMedia('(min-width: 768px) and (max-width: 1023px)').matches
+      : false
+  );
   const heroSectionRef = React.useRef<HTMLElement | null>(null);
+  const sliderTouchStartXRef = React.useRef<number | null>(null);
   const [isHeroInViewport, setIsHeroInViewport] = useState(() => typeof window === 'undefined');
   const [isPageVisible, setIsPageVisible] = useState(() =>
     typeof document === 'undefined' || document.visibilityState === 'visible'
@@ -175,12 +181,18 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = fa
     if (typeof window === 'undefined') return;
 
     const mediaQuery = window.matchMedia('(max-width: 767px)');
-    const syncViewport = () => setIsMobileViewport(mediaQuery.matches);
+    const tabletQuery = window.matchMedia('(min-width: 768px) and (max-width: 1023px)');
+    const syncViewport = () => {
+      setIsMobileViewport(mediaQuery.matches);
+      setIsTabletViewport(tabletQuery.matches);
+    };
     syncViewport();
     mediaQuery.addEventListener('change', syncViewport);
+    tabletQuery.addEventListener('change', syncViewport);
 
     return () => {
       mediaQuery.removeEventListener('change', syncViewport);
+      tabletQuery.removeEventListener('change', syncViewport);
     };
   }, []);
 
@@ -232,17 +244,17 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = fa
   const shouldAnimateHero = isHeroInViewport && isPageVisible && allowAmbientMotion;
   const shouldRunSliderAutoplay = isHeroInViewport && isPageVisible;
   const reservedHeroHeight = React.useMemo(() => {
-    const computed = computeHeroReservedHeight(heroBanners, isMobileViewport);
+    const computed = computeHeroReservedHeight(heroBanners, isMobileViewport, isTabletViewport);
     // computed > 0: snapshot'taki gerçek bannerHeight/mobileHeight değeri.
     // computed = 0: ya banner gelmemiş (cache yok) ya da banner var ama height
     // belirtilmemiş. Bu durumda inline minHeight VERMEMELI — wrapper'a Tailwind
-    // responsive min-h class'ı verilir (h-[400px] md:h-[420px] lg:h-[560px]),
+    // responsive min-h class'ı verilir (h-[400px] md:h-[520px] lg:h-[560px]),
     // bu HeroBannerItem'in default heightClass'ı ile birebir aynı. Banner Firestore'dan
     // gelince ya bannerHeight inline uygulanır (CLS yok çünkü Tailwind default
     // ve gerçek bannerHeight değeri birbirine yakın range'de) ya da Tailwind default
     // kalır. fallback>computed mismatch'ini ortadan kaldırır.
     return computed;
-  }, [heroBanners, isMobileViewport]);
+  }, [heroBanners, isMobileViewport, isTabletViewport]);
   const useTailwindFallbackHeight = reservedHeroHeight === 0 && !heroBannersKnown;
 
   useEffect(() => {
@@ -277,24 +289,44 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = fa
     return 'w-full md:w-[calc(50%-6px)] lg:flex-1 lg:min-w-[300px]';
   };
 
-  const headerStyle: React.CSSProperties = {
-    paddingTop: hasStories ? 8 : 'calc(var(--app-header-height, 112px) + 12px)',
-  };
+  const headerStyle: React.CSSProperties = {};
+  if (!hasStories) {
+    headerStyle.paddingTop = 'calc(var(--app-header-height, 112px) + 12px)';
+  }
   if (reservedHeroHeight > 0) {
     headerStyle.minHeight = `${reservedHeroHeight}px`;
   }
+  const handleSliderTouchStart = (event: React.TouchEvent<HTMLDivElement>) => {
+    sliderTouchStartXRef.current = event.touches[0]?.clientX ?? null;
+  };
+  const handleSliderTouchEnd = (event: React.TouchEvent<HTMLDivElement>) => {
+    const startX = sliderTouchStartXRef.current;
+    sliderTouchStartXRef.current = null;
+    const endX = event.changedTouches[0]?.clientX;
+    if (startX == null || endX == null) return;
+
+    const deltaX = endX - startX;
+    if (Math.abs(deltaX) < 48) return;
+
+    setCurrentHeroIndex((idx) =>
+      deltaX < 0
+        ? (idx + 1) % visibleHeroBanners.length
+        : (idx - 1 + visibleHeroBanners.length) % visibleHeroBanners.length
+    );
+  };
   // Snapshot bilinmiyor ve henuz banner yoksa, Tailwind responsive min-height
   // ile yer ayir. HeroBannerItem default heightClass'i ile birebir ayni:
-  // h-[400px] md:h-[420px] lg:h-[560px] → min-h ile dis kabuk koru.
+  // h-[240px] sm:h-[360px] md:h-[520px] lg:h-[560px] → min-h ile dis kabuk koru.
   const headerFallbackHeightClass = useTailwindFallbackHeight
-    ? 'min-h-[400px] md:min-h-[420px] lg:min-h-[560px]'
+    ? 'min-h-[240px] sm:min-h-[400px] md:min-h-[520px] lg:min-h-[560px]'
     : '';
+  const headerPaddingClass = hasStories ? 'pt-0 sm:pt-2' : '';
 
   return (
-    <section className="bg-stone-100 border-b-[0.5px] border-stone-200/60 pb-2 transition-colors duration-300">
+    <section className="border-b-0 bg-stone-100 py-1.5 transition-colors duration-300 sm:pb-2 sm:pt-0 md:border-b-[0.5px] md:border-stone-200/60">
       <header
         ref={heroSectionRef}
-        className={`px-4 sm:px-6 lg:px-8 xl:px-0 max-w-7xl mx-auto w-full overflow-visible ${headerFallbackHeightClass}`}
+        className={`px-4 sm:px-6 lg:px-8 xl:px-0 max-w-7xl mx-auto w-full overflow-visible ${headerPaddingClass} ${headerFallbackHeightClass}`}
         style={headerStyle}
       >
       <LazyMotion features={domAnimation}>
@@ -319,7 +351,11 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = fa
           })
         ) : shouldUseSlider ? (
           <div className="relative w-full overflow-visible">
-            <div className="relative w-full overflow-hidden rounded-2xl">
+            <div
+              className="relative w-full touch-pan-y overflow-hidden rounded-2xl"
+              onTouchStart={handleSliderTouchStart}
+              onTouchEnd={handleSliderTouchEnd}
+            >
               <div
                 className="flex transition-transform duration-500 ease-out"
                 style={{ transform: `translateX(-${activeHeroIndex * 100}%)` }}
@@ -344,7 +380,7 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = fa
               type="button"
               aria-label="Önceki hero"
               onClick={() => setCurrentHeroIndex((idx) => (idx - 1 + visibleHeroBanners.length) % visibleHeroBanners.length)}
-              className="hero-banner-arrow absolute -left-4 sm:-left-6 top-1/2 z-30 flex h-10 w-10 sm:h-12 sm:w-12 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-stone-200 bg-white text-stone-700 shadow-md transition-all hover:scale-105 hover:border-[#0a261d] hover:bg-[#0a261d] hover:text-[#D4AF37]"
+              className="hero-banner-arrow absolute -left-4 sm:-left-6 top-1/2 z-30 hidden h-10 w-10 sm:h-12 sm:w-12 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-stone-200 bg-white text-stone-700 shadow-md transition-all hover:scale-105 hover:border-[#0a261d] hover:bg-[#0a261d] hover:text-[#D4AF37] md:flex"
             >
               <ChevronLeft className="h-5 w-5 sm:h-6 sm:w-6" />
             </button>
@@ -352,7 +388,7 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = fa
               type="button"
               aria-label="Sonraki hero"
               onClick={() => setCurrentHeroIndex((idx) => (idx + 1) % visibleHeroBanners.length)}
-              className="hero-banner-arrow absolute -right-4 sm:-right-6 top-1/2 z-30 flex h-10 w-10 sm:h-12 sm:w-12 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-stone-200 bg-white text-stone-700 shadow-md transition-all hover:scale-105 hover:border-[#0a261d] hover:bg-[#0a261d] hover:text-[#D4AF37]"
+              className="hero-banner-arrow absolute -right-4 sm:-right-6 top-1/2 z-30 hidden h-10 w-10 sm:h-12 sm:w-12 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-stone-200 bg-white text-stone-700 shadow-md transition-all hover:scale-105 hover:border-[#0a261d] hover:bg-[#0a261d] hover:text-[#D4AF37] md:flex"
             >
               <ChevronRight className="h-5 w-5 sm:h-6 sm:w-6" />
             </button>

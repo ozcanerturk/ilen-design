@@ -30,14 +30,14 @@ export default function ProductDetailMediaGallery({
   const showImageBadges = !!imageBadges && activeMedia?.type !== 'youtube';
 
   return (
-    <div className="w-full md:w-5/12 lg:w-5/12 mx-auto relative flex-shrink-0">
+    <div className="relative mx-auto w-full max-w-[420px] flex-shrink-0 sm:max-w-[480px] md:w-5/12 md:max-w-none lg:w-5/12">
       {showImageBadges && (
-        <div className="product-detail-image-badges absolute top-4 left-4 z-10 flex max-w-[calc(100%-5rem)] flex-col items-start gap-2 pointer-events-none">
+        <div className="product-detail-image-badges pointer-events-none absolute left-3 top-3 z-10 flex max-w-[calc(100%-4rem)] flex-col items-start gap-1.5 md:left-4 md:top-4 md:max-w-[calc(100%-5rem)] md:gap-2">
           {imageBadges}
         </div>
       )}
 
-      <div className="product-detail-media-frame aspect-square bg-stone-200 rounded-3xl overflow-hidden shadow-2xl border border-stone-100 relative group">
+      <div className="product-detail-media-frame group relative aspect-[4/3] overflow-hidden rounded-2xl border border-stone-100 bg-stone-200 shadow-md md:aspect-square md:rounded-3xl md:shadow-xl">
         {activeMedia?.type === 'youtube' ? (
           <LiteYouTube
             videoId={extractYoutubeId(activeMedia.url)!}
@@ -58,15 +58,15 @@ export default function ProductDetailMediaGallery({
               height={750}
               loading="eager"
               fetchPriority="high"
-              sizes="(max-width: 768px) calc(100vw - 32px), (max-width: 1280px) 42vw, 520px"
+              sizes="(max-width: 640px) min(420px, calc(100vw - 24px)), (max-width: 768px) 480px, (max-width: 1280px) 42vw, 520px"
               referrerPolicy="no-referrer"
               onClick={onOpenFullscreen}
             />
             <button
               onClick={onOpenFullscreen}
-              className="product-detail-gallery-control product-detail-gallery-expand absolute top-4 right-4 w-10 h-10 bg-white/80 backdrop-blur rounded-full flex items-center justify-center text-stone-800 opacity-0 group-hover:opacity-100 transition-opacity hover:bg-white hover:text-[#0a261d] cursor-pointer shadow-md z-20"
+              className="product-detail-gallery-control product-detail-gallery-expand absolute right-2.5 top-2.5 z-20 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-white/85 text-stone-800 opacity-100 shadow-md backdrop-blur transition-opacity hover:bg-white hover:text-[#0a261d] md:right-4 md:top-4 md:h-10 md:w-10 md:opacity-0 md:group-hover:opacity-100"
             >
-              <Maximize2 className="w-5 h-5" />
+              <Maximize2 className="h-3.5 w-3.5 md:h-5 md:w-5" />
             </button>
           </>
         )}
@@ -75,17 +75,17 @@ export default function ProductDetailMediaGallery({
           <>
             <button
               onClick={onPrevious}
-              className="product-detail-gallery-control absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/80 backdrop-blur rounded-full flex items-center justify-center text-stone-800 opacity-0 group-hover:opacity-100 transition-opacity hover:bg-white hover:text-[#0a261d] cursor-pointer shadow-md z-20"
+              className="product-detail-gallery-control absolute left-2.5 top-1/2 z-20 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/85 text-stone-800 opacity-100 shadow-md backdrop-blur transition-opacity hover:bg-white hover:text-[#0a261d] md:left-4 md:h-10 md:w-10 md:opacity-0 md:group-hover:opacity-100"
             >
-              <ChevronLeft className="w-6 h-6" />
+              <ChevronLeft className="h-4 w-4 md:h-6 md:w-6" />
             </button>
             <button
               onClick={onNext}
-              className="product-detail-gallery-control absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/80 backdrop-blur rounded-full flex items-center justify-center text-stone-800 opacity-0 group-hover:opacity-100 transition-opacity hover:bg-white hover:text-[#0a261d] cursor-pointer shadow-md z-20"
+              className="product-detail-gallery-control absolute right-2.5 top-1/2 z-20 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/85 text-stone-800 opacity-100 shadow-md backdrop-blur transition-opacity hover:bg-white hover:text-[#0a261d] md:right-4 md:h-10 md:w-10 md:opacity-0 md:group-hover:opacity-100"
             >
-              <ChevronRight className="w-6 h-6" />
+              <ChevronRight className="h-4 w-4 md:h-6 md:w-6" />
             </button>
-            <div className="absolute bottom-4 left-0 right-0 flex justify-center gap-2 z-20">
+            <div className="absolute bottom-3 left-0 right-0 z-20 flex justify-center gap-2 md:bottom-4">
               {allMedia.map((media, index) => (
                 <button
                   key={`dot-${media.type}-${media.url}-${index}`}
@@ -102,13 +102,13 @@ export default function ProductDetailMediaGallery({
       </div>
 
       {allMedia.length > 1 && (
-        <div className="flex gap-3 mt-4 overflow-x-auto pb-2 hide-scrollbar">
+        <div className="hide-scrollbar mt-2.5 flex gap-2 overflow-x-auto pb-1 md:mt-4 md:gap-3 md:pb-2">
           {allMedia.map((media, index) => (
             <button
               key={`${media.type}-${media.url}-${index}`}
               onClick={() => onSelect(index)}
               data-active={currentImageIndex === index}
-              className={`product-detail-thumbnail relative w-20 h-20 rounded-xl overflow-hidden flex-shrink-0 border-2 transition-all cursor-pointer ${currentImageIndex === index ? 'border-[#D4AF37]' : 'border-transparent hover:border-stone-300'}`}
+              className={`product-detail-thumbnail relative h-14 w-14 flex-shrink-0 cursor-pointer overflow-hidden rounded-xl border-2 transition-all sm:h-16 sm:w-16 md:h-20 md:w-20 ${currentImageIndex === index ? 'border-[#D4AF37]' : 'border-transparent hover:border-stone-300'}`}
             >
               {media.type === 'youtube' ? (
                 <div className="w-full h-full bg-stone-800 flex items-center justify-center relative">
