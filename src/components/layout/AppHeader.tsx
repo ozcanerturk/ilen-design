@@ -156,8 +156,8 @@ export const AppHeader = React.memo(function AppHeader({
     ? 'border-[#D4AF37]/20 shadow-black/20'
     : 'border-stone-100 shadow-stone-900/[0.06]';
   const navBackgroundClass = navbarTheme === 'dark'
-    ? (isScrolled ? 'bg-stone-950/80 backdrop-blur-md shadow-lg shadow-black/10' : 'bg-stone-950')
-    : (isScrolled ? 'bg-[#0a261d]/95  shadow-lg shadow-black/10' : 'bg-[#0a261d]');
+    ? (isScrolled ? 'bg-stone-950 shadow-md shadow-black/10' : 'bg-stone-950')
+    : (isScrolled ? 'bg-[#0a261d] shadow-md shadow-black/10' : 'bg-[#0a261d]');
   const searchShellClass = isDarkNavbarSurface
     ? 'border-[#D4AF37]/20 bg-white/[0.08] text-white shadow-inner shadow-black/20 focus-within:border-[#D4AF37] focus-within:bg-white/[0.12] focus-within:ring-0'
     : 'border-transparent bg-stone-100 text-stone-900 focus-within:border-[#D4AF37] focus-within:bg-white focus-within:ring-0';
@@ -379,6 +379,7 @@ export const AppHeader = React.memo(function AppHeader({
     <div
       ref={headerRef}
       className="fixed top-0 left-0 right-0 z-50 w-full"
+      style={{ contain: 'layout style' }}
       data-has-banner-reserve={shouldReserveAnnouncementSlot ? 'true' : 'false'}
     >
       <AppHeaderBanner />
@@ -389,7 +390,7 @@ export const AppHeader = React.memo(function AppHeader({
           className={`relative transition-[background-color,background,box-shadow] duration-300 ${navSurfaceClass} ${navBackgroundClass}`}
         >
           <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-8 xl:px-0">
-            <div className={`app-header-main-row flex items-center justify-between gap-2 min-[767px]:gap-7 ${isScrolled ? 'py-2 min-[767px]:py-3' : 'py-3 min-[767px]:py-4'}`}>
+            <div className="app-header-main-row flex items-center justify-between gap-2 py-3 min-[767px]:gap-7">
               <div className="app-header-logo-col flex min-w-0 shrink-0 items-center justify-start gap-2 pl-0 min-[767px]:w-44 min-[767px]:gap-3 lg:w-52">
                 <button
                   type="button"

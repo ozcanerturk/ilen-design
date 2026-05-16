@@ -583,9 +583,7 @@
 
 .public-dark-theme .favorites-heart-orb {
   border: 1px solid rgba(212, 175, 55, 0.34);
-  background:
-    radial-gradient(circle at 35% 25%, rgba(212, 175, 55, 0.16), transparent 54%),
-    #141414;
+  background: #141414;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.08),
     0 14px 28px rgba(0, 0, 0, 0.24);
@@ -1209,7 +1207,7 @@
   background-color: #0a261d;
   padding: 0.75rem 1.5rem;
   font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  font-size: 0.875rem;
+  font-size: 1rem;
   font-weight: 600;
   line-height: 1;
   color: #fff;
@@ -1361,7 +1359,7 @@
     border-color: #0a261d;
     background-color: #0a261d;
     padding: 0.875rem 1.75rem;
-    font-size: 0.9375rem;
+    font-size: 1rem;
     font-weight: 600;
     color: #fff;
     box-shadow: 0 6px 16px rgba(10, 38, 29, 0.16);
@@ -1568,4 +1566,107 @@
 .public-dark-theme .hero-video-frame {
   border-color: rgba(212, 175, 55, 0.55) !important;
   box-shadow: 0 24px 48px rgba(0, 0, 0, 0.55);
+}
+
+/* FAQ contact CTA card: the global `.public-page-surface section` rule
+ * paints every <section> with #141414, which would wash out the card's
+ * background. Force it to the standard dark surface tone. */
+.public-dark-theme .public-page-surface section.faq-contact-cta {
+  background-color: #080808 !important;
+}
+
+/* CTA buttons in dark theme: explicit hover states so the global
+ * dark-theme color overrides above don't bleed in and wash out the
+ * hover styles. */
+.public-dark-theme .public-page-surface .faq-contact-cta-primary {
+  color: #0a261d !important;
+}
+
+.public-dark-theme .public-page-surface .faq-contact-cta-primary:hover {
+  background-color: #fff !important;
+  color: #0a261d !important;
+}
+
+.public-dark-theme .public-page-surface .faq-contact-cta-secondary:hover {
+  background-color: #fff !important;
+  border-color: #fff !important;
+  color: #0a261d !important;
+}
+
+.public-dark-theme .public-page-surface .testimonial-cta-write:hover {
+  background-color: #fff !important;
+  color: #0a261d !important;
+}
+
+/* Policy pages (Kullanım Şartları, Çerez Politikası): force the inner
+ * content card to use the standard dark-surface tone in dark theme.
+ * The global `.public-page-surface section { background: #141414 }` rule
+ * would otherwise paint each <section> as a darker box inside the card. */
+.public-dark-theme .public-page-surface .policy-content-card {
+  background-color: #1b1b1b !important;
+}
+
+.public-dark-theme .public-page-surface .policy-content-card section {
+  background-color: transparent !important;
+}
+
+/* Mobile drawer dark theme: the drawer is rendered outside
+ * .public-page-surface, so the global page-surface overrides don't reach
+ * it. Style it explicitly here. */
+.public-dark-theme .mobile-drawer-panel {
+  background-color: #1b1b1b;
+  border-right-color: rgba(255, 255, 255, 0.08);
+}
+
+.public-dark-theme .mobile-drawer-body {
+  background-color: #1b1b1b;
+}
+
+.public-dark-theme .mobile-drawer-theme-toggle {
+  background-color: #232323;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.public-dark-theme .mobile-drawer-theme-title {
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.public-dark-theme .mobile-drawer-theme-subtitle {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.public-dark-theme .mobile-drawer-kicker > span:first-child {
+  color: rgba(255, 255, 255, 0.48);
+}
+
+.public-dark-theme .mobile-drawer-kicker-line {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.public-dark-theme .mobile-drawer-nav .mobile-nav-item {
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+.public-dark-theme .mobile-drawer-nav .mobile-nav-link {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.public-dark-theme .mobile-drawer-nav .mobile-nav-link:hover {
+  background-color: rgba(255, 255, 255, 0.06);
+  color: #D4AF37;
+}
+
+.public-dark-theme .mobile-drawer-nav [data-active="true"] .mobile-nav-link {
+  background-color: rgba(212, 175, 55, 0.12);
+  color: #D4AF37;
+}
+
+/* Mobile drawer products submenu: "Tümünü Gör" + category names share
+ * one consistent color in dark theme. */
+.public-dark-theme .mobile-drawer-nav .mobile-nav-products-submenu a {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.public-dark-theme .mobile-drawer-nav .mobile-nav-products-submenu a:hover {
+  color: #D4AF37;
 }

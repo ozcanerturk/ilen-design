@@ -1910,7 +1910,6 @@ export default function AdminProducts({
               onDuplicateProduct={handleDuplicate}
               onDeleteProduct={handleDelete}
               onToggleProductActive={handleToggleProductActive}
-              globalSystemBadgeSettings={globalSystemBadgeSettings}
             />
 
           </div>

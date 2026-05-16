@@ -36,7 +36,7 @@ export default function CookiePolicy() {
           </p>
         </div>
 
-        <div className="bg-white rounded-3xl p-8 md:p-12 shadow-sm border border-stone-100 space-y-8 text-stone-700">
+        <div className="policy-content-card bg-white rounded-3xl p-8 md:p-12 shadow-sm border border-stone-100 space-y-8 text-stone-700">
           
           <section>
             <h2 className="mb-4 text-2xl font-normal text-stone-950">1. Çerez (Cookie) Nedir?</h2>

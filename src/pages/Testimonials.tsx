@@ -93,9 +93,9 @@ const Testimonials = () => {
 
       <main className="mx-auto max-w-7xl px-3 pt-4 pb-6 sm:px-5 lg:px-8 xl:px-0 md:pt-6 md:pb-8">
         {isLoading ? (
-          <div className="flex flex-wrap items-stretch justify-center gap-3 md:gap-6">
+          <div className="flex flex-wrap items-stretch justify-center gap-3 md:gap-4 lg:gap-6">
             {Array.from({ length: 6 }, (_, index) => (
-              <div key={index} className="min-h-40 w-full rounded-2xl border border-stone-100 bg-white shadow-sm md:min-h-56 md:w-[calc(50%-0.75rem)] md:rounded-3xl lg:w-[calc(33.333%-1rem)]" aria-hidden="true" />
+              <div key={index} className="min-h-40 w-full rounded-2xl border border-stone-100 bg-white shadow-sm md:min-h-56 md:w-[calc(50%-0.5rem)] md:rounded-3xl lg:w-[calc(33.333%-1rem)]" aria-hidden="true" />
             ))}
           </div>
         ) : hasError ? (
@@ -103,11 +103,11 @@ const Testimonials = () => {
             Yorumlar yüklenirken bir hata oluştu. Lütfen daha sonra tekrar deneyin.
           </div>
         ) : testimonials.length > 0 ? (
-          <div className="flex flex-wrap items-stretch justify-center gap-3 md:gap-6">
+          <div className="flex flex-wrap items-stretch justify-center gap-3 md:gap-4 lg:gap-6">
             {testimonials.map((item) => (
               <article
                 key={item.id}
-                className="group relative flex w-full flex-col rounded-2xl border border-stone-100 bg-white p-3.5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#D4AF37]/50 hover:shadow-xl hover:shadow-stone-900/10 md:w-[calc(50%-0.75rem)] md:rounded-3xl md:p-7 lg:w-[calc(33.333%-1rem)]"
+                className="group relative flex w-full flex-col rounded-2xl border border-stone-100 bg-white p-3.5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#D4AF37]/50 hover:shadow-xl hover:shadow-stone-900/10 md:w-[calc(50%-0.5rem)] md:rounded-3xl md:p-7 lg:w-[calc(33.333%-1rem)]"
               >
                 <Quote className="absolute right-3.5 top-3.5 h-7 w-7 text-stone-100 transition-colors duration-300 group-hover:text-[#D4AF37]/20 md:right-5 md:top-5 md:h-10 md:w-10" aria-hidden="true" />
                 <div className="mb-2 flex gap-0.5 md:mb-4 md:gap-1">
@@ -138,14 +138,14 @@ const Testimonials = () => {
           </div>
         )}
 
-        <section className="mt-8 grid grid-cols-1 gap-3 md:mt-10 md:grid-cols-2 md:gap-3 lg:gap-4">
+        <section className="mt-7 grid grid-cols-1 gap-3 sm:mt-8 md:mt-[34px] md:grid-cols-2 md:gap-4 lg:mt-[42px] lg:gap-6">
           {/* Fiyat / Bilgi Alanı */}
           <div className="relative overflow-hidden rounded-3xl bg-[#0a261d] p-6 md:p-8 lg:p-10">
             <div className="pointer-events-none absolute -right-20 -top-20 opacity-[0.03]">
               <MessageCircle className="h-96 w-96 text-white" />
             </div>
             <div className="relative z-10 flex h-full flex-col items-start">
-              <h2 className="font-serif mb-3 text-2xl font-medium text-white md:text-[1.7rem]">
+              <h2 className="mb-3 font-serif text-2xl font-medium leading-tight text-[#D4AF37] md:text-[1.7rem]">
                 Özel Ölçü veya Fiyat Bilgisi Mi Almak İstiyorsunuz?
               </h2>
               <p className="mb-6 text-sm leading-relaxed text-stone-300 md:text-base">
@@ -164,12 +164,12 @@ const Testimonials = () => {
           </div>
 
           {/* Değerlendirme Yazma Alanı */}
-          <div className="group relative overflow-hidden rounded-3xl border border-white/10 bg-[#080808] p-6 text-white shadow-sm shadow-black/20 md:p-8 lg:p-10">
+          <div className="group relative overflow-hidden rounded-3xl bg-[#080808] p-6 text-white md:p-8 lg:p-10">
             <div className="pointer-events-none absolute -right-20 -top-20 opacity-[0.10] transition-transform duration-500 group-hover:scale-110 group-hover:rotate-12">
               <Star className="h-96 w-96 text-[#6b6b6b]" />
             </div>
             <div className="relative z-10 flex h-full flex-col items-start">
-              <h2 className="mb-3 font-serif text-2xl font-medium text-white md:text-[1.7rem]">
+              <h2 className="mb-3 font-serif text-2xl font-medium leading-tight text-[#D4AF37] md:text-[1.7rem]">
                 Siz de Değerlendirme Yazın
               </h2>
               <p className="mb-6 text-sm leading-relaxed text-stone-300 md:text-base">
@@ -179,7 +179,7 @@ const Testimonials = () => {
                 href={getWhatsAppHref('Merhaba, aldığım hizmet/ürün hakkında değerlendirmemi iletmek istiyorum: ') || '#'}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-auto inline-flex cursor-pointer items-center gap-2 rounded-full bg-white px-7 py-3 text-sm font-medium text-[#0a261d] transition-all hover:bg-[#D4AF37] focus:outline-none focus:ring-2 focus:ring-[#D4AF37] focus:ring-offset-2 focus:ring-offset-[#080808]"
+                className="testimonial-cta-write mt-auto inline-flex cursor-pointer items-center gap-2 rounded-full bg-white px-7 py-3 text-sm font-medium text-[#0a261d] transition-all hover:bg-[#D4AF37] focus:outline-none focus:ring-2 focus:ring-[#D4AF37] focus:ring-offset-2 focus:ring-offset-[#080808]"
               >
                 <Star className="h-5 w-5" aria-hidden="true" />
                 Değerlendirmeni Gönder

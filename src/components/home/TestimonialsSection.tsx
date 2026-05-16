@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Quote, Star } from 'lucide-react';
+import { ArrowRight, Quote, Star } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { fetchPublicTestimonials, type PublicTestimonial } from '../../services/publicContentQueries';
 import { useResponsiveLimit } from '../../utils/useResponsiveLimit';
@@ -76,6 +76,7 @@ const TestimonialsSection: React.FC = () => {
                 className="home-section-cta"
             >
               Daha Fazla Göster
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
         )}

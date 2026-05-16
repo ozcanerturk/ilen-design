@@ -101,6 +101,7 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = fa
     initialSnapshot?.heroSliderSettings || DEFAULT_HOMEPAGE_HERO_SLIDER_SETTINGS
   );
   const [currentHeroIndex, setCurrentHeroIndex] = useState(0);
+  const [isAutoplayPaused, setIsAutoplayPaused] = useState(false);
   const [isLoadingBanners, setIsLoadingBanners] = useState(() => !snapshotHeroBannersKnown(initialSnapshot));
   const [isMobileViewport, setIsMobileViewport] = useState(() =>
     typeof window !== 'undefined' ? window.matchMedia('(max-width: 767px)').matches : false
@@ -262,14 +263,14 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = fa
   }, [heroLayout, visibleHeroBanners.length, isMobileViewport]);
 
   useEffect(() => {
-    if (!shouldUseSlider || !shouldRunSliderAutoplay || heroSliderSettings.autoplayEnabled === false) return;
+    if (!shouldUseSlider || !shouldRunSliderAutoplay || heroSliderSettings.autoplayEnabled === false || isAutoplayPaused) return;
     const timer = window.setInterval(() => {
       if (document.visibilityState !== 'visible') return;
       setCurrentHeroIndex((idx) => (idx + 1) % visibleHeroBanners.length);
     }, heroSliderSettings.autoplayMs);
 
     return () => window.clearInterval(timer);
-  }, [heroSliderSettings.autoplayEnabled, heroSliderSettings.autoplayMs, shouldRunSliderAutoplay, shouldUseSlider, visibleHeroBanners.length]);
+  }, [heroSliderSettings.autoplayEnabled, heroSliderSettings.autoplayMs, shouldRunSliderAutoplay, shouldUseSlider, visibleHeroBanners.length, isAutoplayPaused]);
 
   // Sadece Firestore DOGRULANMIS "hero yok" durumunda hic render etme. Inline/public
   // snapshot'tan gelen "known empty" yetersizdir — public JSON bos deploy edilmis
@@ -308,6 +309,7 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = fa
     const deltaX = endX - startX;
     if (Math.abs(deltaX) < 48) return;
 
+    setIsAutoplayPaused(true);
     setCurrentHeroIndex((idx) =>
       deltaX < 0
         ? (idx + 1) % visibleHeroBanners.length
@@ -377,7 +379,10 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = fa
             <button
               type="button"
               aria-label="Önceki hero"
-              onClick={() => setCurrentHeroIndex((idx) => (idx - 1 + visibleHeroBanners.length) % visibleHeroBanners.length)}
+              onClick={() => {
+                setIsAutoplayPaused(true);
+                setCurrentHeroIndex((idx) => (idx - 1 + visibleHeroBanners.length) % visibleHeroBanners.length);
+              }}
               className="hero-banner-arrow absolute -left-4 lg:-left-6 top-1/2 z-30 hidden h-10 w-10 lg:h-12 lg:w-12 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-stone-200 bg-white text-stone-700 shadow-md transition-all hover:scale-105 hover:border-[#0a261d] hover:bg-[#0a261d] hover:text-[#D4AF37] lg:flex"
             >
               <ChevronLeft className="h-5 w-5 lg:h-6 lg:w-6" />
@@ -385,7 +390,10 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = fa
             <button
               type="button"
               aria-label="Sonraki hero"
-              onClick={() => setCurrentHeroIndex((idx) => (idx + 1) % visibleHeroBanners.length)}
+              onClick={() => {
+                setIsAutoplayPaused(true);
+                setCurrentHeroIndex((idx) => (idx + 1) % visibleHeroBanners.length);
+              }}
               className="hero-banner-arrow absolute -right-4 lg:-right-6 top-1/2 z-30 hidden h-10 w-10 lg:h-12 lg:w-12 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-stone-200 bg-white text-stone-700 shadow-md transition-all hover:scale-105 hover:border-[#0a261d] hover:bg-[#0a261d] hover:text-[#D4AF37] lg:flex"
             >
               <ChevronRight className="h-5 w-5 lg:h-6 lg:w-6" />
@@ -399,7 +407,10 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = fa
                   key={`dot-${banner.id}`}
                   type="button"
                   aria-label={`${idx + 1}. hero`}
-                  onClick={() => setCurrentHeroIndex(idx)}
+                  onClick={() => {
+                    setIsAutoplayPaused(true);
+                    setCurrentHeroIndex(idx);
+                  }}
                   className={`h-1.5 cursor-pointer rounded-full transition-all hover:opacity-80 ${idx === activeHeroIndex ? 'w-9 bg-white' : 'w-2 bg-white/50 hover:bg-white/75'}`}
                 />
               ))}

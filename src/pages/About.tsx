@@ -38,13 +38,15 @@ export default function About() {
     return () => { isMounted = false; };
   }, []);
 
+  const [isAutoplayPaused, setIsAutoplayPaused] = useState(false);
+
   useEffect(() => {
-    if (aboutImages.length <= 1) return;
+    if (aboutImages.length <= 1 || isAutoplayPaused) return;
     const interval = setInterval(() => {
       setCurrentImageIndex((prev) => (prev + 1) % aboutImages.length);
     }, 4000);
     return () => clearInterval(interval);
-  }, [aboutImages.length]);
+  }, [aboutImages.length, isAutoplayPaused]);
 
   useEffect(() => {
     if (currentImageIndex >= aboutImages.length) {
@@ -89,7 +91,7 @@ export default function About() {
           <span className="mb-3 block text-[10px] font-bold uppercase tracking-[0.24em] text-white md:mb-4 md:text-xs">
             SİZDEN GELENLER
           </span>
-          <h1 className="home-section-heading text-[#D4AF37]">
+          <h1 className="font-serif text-3xl font-normal text-[#D4AF37] md:text-4xl lg:text-5xl">
             Ahşaba Hayat Veren Tasarımlar
           </h1>
           <div className="mx-auto mt-6 mb-0 h-[1px] w-12 bg-[#D4AF37] md:mt-7 md:mb-0 md:w-16" />
@@ -139,7 +141,10 @@ export default function About() {
                     <button
                       key={img.id}
                       type="button"
-                      onClick={() => setCurrentImageIndex(index)}
+                      onClick={() => {
+                        setIsAutoplayPaused(true);
+                        setCurrentImageIndex(index);
+                      }}
                       className={`h-14 w-20 shrink-0 cursor-pointer overflow-hidden rounded-xl border bg-white shadow-sm transition-all duration-300 sm:h-16 sm:w-20 ${
                         index === currentImageIndex
                           ? 'border-[#D4AF37] shadow-sm shadow-[#D4AF37]/20'

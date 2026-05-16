@@ -19,16 +19,15 @@ const SLIDER_KEN_BURNS_DURATION = 5;
 const heroContentEase: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 const sliderContentVariants: Variants = {
-  hidden: { opacity: 0, y: 26 },
+  hidden: { opacity: 0 },
   visible: {
     opacity: 1,
-    y: 0,
     transition: { duration: 0.58, ease: heroContentEase, staggerChildren: 0.08 },
   },
 };
 const sliderContentItemVariants: Variants = {
-  hidden: { opacity: 0, y: 22 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.52, ease: heroContentEase } },
+  hidden: { opacity: 0 },
+  visible: { opacity: 1, transition: { duration: 0.52, ease: heroContentEase } },
 };
 
 interface SliderAnimationProps {
@@ -863,47 +862,25 @@ const CraftsmanshipGridBanner = React.memo(({
             </div>
             
             <div className="flex w-[120px] shrink-0 flex-col gap-2 lg:w-[190px] lg:gap-3">
-              <div className="flex-1 relative rounded-2xl overflow-hidden border border-white/5 bg-gradient-to-br from-[#d4af37]/25 via-[#304733] to-[#0a1c12] p-3 lg:p-4">
+              <div className="flex-1 relative rounded-2xl overflow-hidden border border-white/5 bg-[#0a1c12] p-3 lg:p-4">
                 {detailPanelImages[0] && (
-                  <img src={detailPanelImages[0]} alt="Doku görseli" className="absolute inset-0 h-full w-full object-cover opacity-70" />
+                  <img src={detailPanelImages[0]} alt="Doku görseli" className="absolute inset-0 h-full w-full object-cover" />
                 )}
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0a1c12]/85 via-[#0a1c12]/20 to-transparent" />
-                <div className="absolute inset-x-4 top-4 lg:inset-x-5 lg:top-5 h-px bg-[#d4af37]/50" />
-                <div className="absolute bottom-3 left-3 lg:bottom-4 lg:left-4">
-                  <span className="block text-[9px] lg:text-[10px] font-bold uppercase tracking-[0.2em] text-[#d4af37]">Doku</span>
-                  <span className="font-serif text-base lg:text-xl text-white">Ahşap izi</span>
-                </div>
               </div>
               <div className="flex-1 relative rounded-2xl overflow-hidden border border-white/5 bg-[#0f281b] p-3 lg:p-4">
                 {detailPanelImages[1] ? (
-                  <img src={detailPanelImages[1]} alt="Atölye detayı" className="absolute inset-0 h-full w-full object-cover opacity-75" />
+                  <img src={detailPanelImages[1]} alt="Atölye detayı" className="absolute inset-0 h-full w-full object-cover" />
                 ) : (
                   <div className="h-full rounded-xl bg-white/[0.03]" aria-hidden />
                 )}
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0f281b]/85 via-transparent to-transparent" />
-                <span className="absolute bottom-3 left-3 lg:bottom-4 lg:left-4 text-[9px] lg:text-[10px] font-bold uppercase tracking-[0.2em] text-white/85">Usta Detayı</span>
               </div>
             </div>
           </div>
 
           <div className="relative min-h-[78px] lg:min-h-[92px] flex-1 overflow-hidden rounded-2xl border border-white/5 bg-[#10271b] p-3 lg:p-4">
             {detailPanelImages[2] && (
-              <img src={detailPanelImages[2]} alt="Atölye notu" className="absolute inset-0 h-full w-full object-cover opacity-70" />
+              <img src={detailPanelImages[2]} alt="Atölye notu" className="absolute inset-0 h-full w-full object-cover" />
             )}
-            <div className="absolute inset-0 bg-gradient-to-r from-[#10271b]/85 via-[#10271b]/35 to-transparent" />
-            <div className="absolute -right-8 -top-10 lg:-top-12 font-serif text-[110px] lg:text-[150px] leading-none text-white/[0.035]" aria-hidden>İ</div>
-            <div className="relative z-10 flex h-full items-end justify-between gap-3 lg:gap-4">
-              <div>
-                <span className="block text-[9px] lg:text-[10px] font-bold uppercase tracking-[0.2em] text-[#d4af37]">Atölye Notu</span>
-                <span className="font-serif text-lg lg:text-2xl text-white">Detaydan bütüne</span>
-              </div>
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#d4af37" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="lg:h-[34px] lg:w-[34px]">
-                <path d="M4 20h16" />
-                <path d="M6 16l4-10 4 10" />
-                <path d="M8 12h4" />
-                <path d="M16 6h2a2 2 0 0 1 0 4h-2v6" />
-              </svg>
-            </div>
           </div>
         </m.div>
       </div>
@@ -918,8 +895,8 @@ const CraftsmanshipGridBanner = React.memo(({
           <div className="flex min-h-[48px] lg:min-h-[54px] items-center justify-center gap-2 lg:gap-3 px-2 text-center lg:px-0">
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#d4af37" strokeWidth="1.5" className="lg:h-8 lg:w-8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
             <div>
-              <div className="text-white font-serif text-base lg:text-lg">2 Yıl Garanti</div>
-              <div className="text-xs lg:text-sm">Tüm ürünlerde</div>
+              <div className="text-white font-serif text-base lg:text-lg">Özel Ölçü</div>
+              <div className="text-xs lg:text-sm">İsteğinize göre</div>
             </div>
           </div>
           <div className="flex min-h-[48px] lg:min-h-[54px] items-center justify-center gap-2 lg:gap-3 border-l border-white/10 px-2 pl-4 text-center lg:px-0 lg:pl-5">

@@ -105,12 +105,22 @@ export function ProjectNavLinks({
     ? 'text-stone-200 hover:bg-white/10 hover:text-[#D4AF37]'
     : 'text-stone-600 hover:bg-stone-100 hover:text-[#c09d2f]';
 
-  if (isScrolled) {
-    return null;
-  }
-
   return (
-    <div className={`hidden h-[52px] overflow-visible border-t transition-colors duration-300 md:flex ${navBarClass}`}>
+    <div
+      data-app-header-sub-nav
+      className={`hidden border-t md:flex ${navBarClass}`}
+      style={{
+        height: isScrolled ? 0 : 52,
+        overflow: isScrolled ? 'hidden' : 'visible',
+        borderTopWidth: isScrolled ? 0 : 1,
+        transform: isScrolled ? 'translate3d(0, -100%, 0)' : 'translate3d(0, 0, 0)',
+        opacity: isScrolled ? 0 : 1,
+        transition: 'transform 220ms cubic-bezier(0.4, 0, 0.2, 1), opacity 180ms ease-out',
+        willChange: 'transform, opacity',
+        pointerEvents: isScrolled ? 'none' : 'auto',
+      }}
+      aria-hidden={isScrolled}
+    >
       <div className={`relative mx-auto grid h-full w-full max-w-7xl grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-3 text-[11.5px] font-semibold uppercase tracking-[0.2em] transition-colors duration-300 sm:px-5 lg:gap-4 lg:px-8 xl:gap-8 xl:px-0 ${navTextClass}`}>
         <div className="group/cat relative z-10 flex h-full w-[146px] shrink-0 items-center justify-start md:ml-0 lg:w-[168px] xl:w-[184px]">
           {shouldShowCategoryNav ? (
@@ -235,8 +245,8 @@ export function MobileNavLinks({ onClose, categories = [] }: MobileNavLinksProps
               </button>
               
               <div
-                className={`flex flex-col overflow-hidden transition-all duration-300 ease-in-out ${
-                  isProductsOpen ? 'max-h-[600px] opacity-100 mt-1' : 'max-h-0 opacity-0'
+                className={`mobile-nav-products-submenu flex flex-col overflow-hidden transition-[max-height,opacity] duration-300 ease-in-out ${
+                  isProductsOpen ? 'max-h-[2000px] opacity-100 mt-1' : 'max-h-0 opacity-0'
                 }`}
               >
                 <div className="flex flex-col pl-4 pr-2 pb-2">
@@ -252,7 +262,7 @@ export function MobileNavLinks({ onClose, categories = [] }: MobileNavLinksProps
                       key={category}
                       to={getCategoryPath(category)}
                       onClick={onClose}
-                      className="block py-2.5 px-3 text-[12px] font-semibold normal-case tracking-normal text-stone-500 hover:text-[#c09d2f] transition-colors"
+                      className="block py-2.5 px-3 text-[12px] font-semibold normal-case tracking-normal text-stone-600 hover:text-[#c09d2f] transition-colors"
                     >
                       {category}
                     </Link>

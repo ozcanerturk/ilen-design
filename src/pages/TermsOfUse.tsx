@@ -36,7 +36,7 @@ export default function TermsOfUse() {
           </p>
         </div>
 
-        <div className="space-y-8 rounded-3xl border border-stone-100 bg-white p-8 text-stone-700 shadow-sm md:p-12">
+        <div className="policy-content-card space-y-8 rounded-3xl border border-stone-100 bg-white p-8 text-stone-700 shadow-sm md:p-12">
           <section>
             <h2 className="mb-4 text-2xl font-normal text-stone-950">1. Kapsam</h2>
             <p className="leading-relaxed">

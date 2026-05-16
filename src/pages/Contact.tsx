@@ -203,7 +203,6 @@ export default function Contact() {
               {/* Contact Info Cards */}
               <div className="flex-1 bg-[#0a261d] text-white p-10 md:p-14 relative overflow-hidden">
                 <div className="absolute top-0 right-0 w-64 h-64 bg-white opacity-5 rounded-full blur-3xl transform translate-x-1/2 -translate-y-1/2"></div>
-                <div className="absolute bottom-0 left-0 w-48 h-48 bg-[#D4AF37] opacity-10 rounded-full blur-3xl transform -translate-x-1/2 translate-y-1/2"></div>
 
                 <h3 className="relative z-10 mb-8 font-sans text-2xl font-normal text-[#D4AF37] md:text-3xl">Bize Ulaşın</h3>
                 <p className="text-stone-300 font-sans mb-12 relative z-10">

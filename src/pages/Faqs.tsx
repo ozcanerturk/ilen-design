@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowRight, MessageCircle, Minus, PhoneCall, Plus } from 'lucide-react';
+import { ArrowRight, MessageCircle, Minus, PhoneCall, Plus, Star } from 'lucide-react';
 import Seo from '../components/Seo';
 import { CONTACT_PHONE_DISPLAY, CONTACT_PHONE_HREF } from '../constants/contact';
 import { fetchPublicFaqs, readCachedPublicFaqs, type PublicFaq } from '../services/publicContentQueries';
@@ -104,7 +104,7 @@ const Faqs = () => {
             Sorular yüklenirken bir hata oluştu. Lütfen daha sonra tekrar deneyin.
           </div>
         ) : faqs.length > 0 ? (
-          <div className="space-y-3 md:space-y-4">
+          <div className="space-y-3 md:space-y-4 lg:space-y-6">
             {faqs.map((faq, index) => {
               const isOpen = openFaqId === faq.id;
               const number = String(index + 1).padStart(2, '0');
@@ -128,7 +128,7 @@ const Faqs = () => {
                         {faq.question}
                       </span>
                     </div>
-                    <span className={`flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-colors hover:border-[#D4AF37]/70 hover:text-[#D4AF37] ${isOpen ? 'border-[#0a261d] bg-[#0a261d] text-white' : 'border-stone-200 bg-white text-stone-400'}`}>
+                    <span className={`flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-colors hover:border-[#D4AF37]/70 hover:text-[#D4AF37] ${isOpen ? 'border-[#D4AF37] bg-[#D4AF37] text-[#0a261d]' : 'border-stone-200 bg-white text-stone-400'}`}>
                       {isOpen ? <Minus className="h-4 w-4" aria-hidden="true" /> : <Plus className="h-4 w-4" aria-hidden="true" />}
                     </span>
                   </button>
@@ -149,17 +149,20 @@ const Faqs = () => {
           </div>
         )}
 
-        <section className="faq-contact-cta mt-12 rounded-2xl border border-white/10 bg-[#0a261d] px-5 py-7 text-center text-white shadow-sm md:mt-16 md:px-8 md:py-9">
-          <div className="mx-auto max-w-xl">
+        <section className="faq-contact-cta group relative mt-7 overflow-hidden rounded-3xl bg-[#0a261d] p-6 text-center text-white sm:mt-8 md:mt-[34px] md:p-8 lg:mt-[42px] lg:p-10">
+          <div className="pointer-events-none absolute -right-20 -top-20 opacity-[0.10] transition-transform duration-500 group-hover:scale-110 group-hover:rotate-12">
+            <Star className="h-96 w-96 text-[#6b6b6b]" aria-hidden="true" />
+          </div>
+          <div className="relative z-10 mx-auto max-w-xl">
             <div>
-              <div className="faq-contact-cta-icon mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#D4AF37]/10 text-[#D4AF37] [&>svg]:h-5 [&>svg]:w-5">
+              <div className="faq-contact-cta-icon mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-[#D4AF37] bg-transparent text-[#D4AF37] [&>svg]:h-5 [&>svg]:w-5">
                 <MessageCircle className="h-4 w-4" aria-hidden="true" />
               </div>
 
-              <h2 className="faq-contact-cta-title text-2xl font-semibold leading-tight text-[#D4AF37] md:text-3xl">
+              <h2 className="faq-contact-cta-title mb-3 font-serif text-2xl font-medium leading-tight text-[#D4AF37] md:text-[1.7rem]">
                 Farklı Bir Sorunuz Mu Var?
               </h2>
-              <p className="faq-contact-cta-copy mx-auto mt-3 text-sm leading-7 text-stone-300 md:text-base">
+              <p className="faq-contact-cta-copy mx-auto text-sm leading-relaxed text-stone-300 md:text-base">
                 Yanıtını bulamadığınız konular için bize ulaşın, en kısa sürede yardımcı olalım.
               </p>
             </div>
@@ -174,7 +177,7 @@ const Faqs = () => {
               </a>
               <a
                 href={CONTACT_PHONE_HREF}
-                className="faq-contact-cta-secondary inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/15 bg-white/5 px-5 py-3 text-sm font-semibold text-white transition-colors hover:border-[#D4AF37]/60 hover:bg-[#D4AF37]/10 hover:text-[#D4AF37]"
+                className="faq-contact-cta-secondary inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/15 bg-white/5 px-5 py-3 text-sm font-semibold text-white transition-colors hover:border-white hover:bg-white hover:text-[#0a261d]"
               >
                 <PhoneCall className="h-4 w-4" aria-hidden="true" />
                 Bizi Arayın

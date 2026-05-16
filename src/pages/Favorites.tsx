@@ -147,9 +147,10 @@ export default function FavoritesPage() {
             </p>
             <Link
               to="/urunler"
-              className="inline-flex items-center gap-2 px-8 py-4 bg-[#0a261d] text-white rounded-full font-bold hover:bg-[#D4AF37] hover:text-stone-900 transition-all duration-300 shadow-xl"
+              className="home-section-cta"
             >
-              Ürünleri Keşfet <ArrowRight className="w-4 h-4" />
+              Ürünleri Keşfet
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
         )}

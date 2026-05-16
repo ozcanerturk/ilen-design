@@ -1,18 +1,6 @@
 import React from 'react';
 import type { Product, ProductCategory } from '../../../types';
 import { CheckCircle, Edit2, Plus, Trash2, X } from 'lucide-react';
-import {
-  getCustomProductBadgeStyle,
-  getCustomProductBadgeText,
-  getProductSystemBadgeClassName,
-  getProductSystemBadgeIconClassName,
-  getProductSystemBadgeIconStyle,
-  getProductSystemBadgeStyle,
-  getProductSystemBadgeText,
-  getVisibleCustomProductBadges,
-  isProductSystemBadgeVisible,
-} from '../../../utils/productCustomBadges';
-import { getAdminProductBadges } from './adminProductBadges';
 import { DISCOUNTED_CATEGORY } from '../../../constants/productCategories';
 
 type AdminProductListPanelProps = {
@@ -24,7 +12,6 @@ type AdminProductListPanelProps = {
   onDuplicateProduct: (product: Product) => void;
   onDeleteProduct: (id: string) => void;
   onToggleProductActive: (product: Product) => void;
-  globalSystemBadgeSettings: NonNullable<Product['systemBadgeSettings']>;
 };
 
 const getFilteredProducts = (products: Product[], adminFilter: string) =>
@@ -58,7 +45,6 @@ function AdminProductListPanelComponent({
   onDuplicateProduct,
   onDeleteProduct,
   onToggleProductActive,
-  globalSystemBadgeSettings,
 }: AdminProductListPanelProps) {
   const searchValue = adminFilter.startsWith('SEARCH:') ? adminFilter.replace('SEARCH:', '') : '';
   const visibleCategories = React.useMemo(
@@ -143,22 +129,21 @@ function AdminProductListPanelComponent({
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-stone-100 text-xs text-stone-500 uppercase tracking-wider">
-                  <th className="px-4 py-3 font-semibold">Ürün</th>
-                  <th className="px-4 py-3 font-semibold">Kategori</th>
-                  <th className="px-4 py-3 font-semibold">Fiyat</th>
-                  <th className="px-4 py-3 font-semibold">Rozetler</th>
-                  <th className="px-4 py-3 font-semibold text-right">İşlemler</th>
+                  <th className="px-3 py-3 font-semibold">Ürün</th>
+                  <th className="px-3 py-3 font-semibold">Kategori</th>
+                  <th className="px-3 py-3 font-semibold">Fiyat</th>
+                  <th className="px-3 py-3 font-semibold text-right">İşlemler</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-stone-50">
                 {filtered.map((product) => {
-                  const badges = getAdminProductBadges(product).filter((badge) =>
-                    isProductSystemBadgeVisible(globalSystemBadgeSettings[badge.key])
-                  );
-                  const customBadges: NonNullable<Product['customBadges']> = [];
+                  const hasDiscount = !!product.oldPrice && product.oldPrice > product.price;
+                  const discountPercent = hasDiscount
+                    ? Math.round(((product.oldPrice! - product.price) / product.oldPrice!) * 100)
+                    : 0;
                   return (
                     <tr key={product.id} className={`hover:bg-stone-50/60 transition-colors group ${product.isActive === false ? 'opacity-60' : ''}`}>
-                      <td className="px-4 py-3">
+                      <td className="px-3 py-3">
                         <div className="flex items-center gap-3">
                           <div className="relative w-12 h-12 shrink-0 rounded-xl overflow-hidden border border-stone-200 bg-stone-100">
                             <img src={product.imageUrl} alt={product.name} className={`w-full h-full object-cover ${product.isActive === false ? 'grayscale' : ''}`} />
@@ -170,60 +155,28 @@ function AdminProductListPanelComponent({
                           </div>
                           <div className="min-w-0">
                             <p className="font-semibold text-stone-900 text-sm truncate max-w-[160px]">{product.name}</p>
-                            {/* ID removed per user request */}
                           </div>
                         </div>
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-3 py-3">
                         <span className="bg-stone-100 text-stone-600 text-xs font-medium px-2 py-1 rounded-lg whitespace-nowrap">{product.categoryName || product.category}</span>
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-3 py-3">
                         <div className="flex flex-col gap-0.5">
-                          <span className="font-bold text-stone-900 whitespace-nowrap">{product.price.toLocaleString('tr-TR')} TL</span>
-                          {product.oldPrice && product.oldPrice > product.price && (
-                            <span className="text-[10px] text-stone-400 line-through">{product.oldPrice.toLocaleString('tr-TR')} TL</span>
-                          )}
-                        </div>
-                      </td>
-                      <td className="px-4 py-3">
-                        <div className="flex max-w-[240px] flex-wrap gap-1.5">
-                          {product.isActive === false && <span className="inline-flex h-6 items-center rounded-full border border-stone-200 bg-stone-100 px-2 text-[9px] font-bold uppercase tracking-[0.06em] text-stone-500">Pasif</span>}
-                          {(badges.length > 0 || customBadges.length > 0) ? badges.map((badge) => {
-                            const BadgeIcon = badge.icon;
-                            return (
-                              <span
-                                key={badge.key}
-                                className={`product-badge inline-flex max-w-[110px] shrink-0 items-center whitespace-nowrap border ${getProductSystemBadgeClassName(badge.key)}`}
-                                style={getProductSystemBadgeStyle(badge.key, badge.settings, { compact: true })}
-                                title={getProductSystemBadgeText(badge.settings, badge.label, badge.shortLabel)}
-                              >
-                                {badge.settings.showDot && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-70" aria-hidden="true" />}
-                                {badge.settings.showIcon !== false && <BadgeIcon className={getProductSystemBadgeIconClassName(badge.key, 'h-3 w-3')} style={getProductSystemBadgeIconStyle(badge.key)} />}
-                                <span className="whitespace-nowrap font-semibold tracking-[0.04em]">{getProductSystemBadgeText(badge.settings, badge.label, badge.shortLabel, true)}</span>
+                          <div className="flex items-center gap-1.5">
+                            <span className="font-bold text-stone-900 whitespace-nowrap">{product.price.toLocaleString('tr-TR')} TL</span>
+                            {hasDiscount && (
+                              <span className="inline-flex items-center rounded-md bg-red-50 px-1.5 text-[10px] font-bold leading-[18px] text-red-600">
+                                -%{discountPercent}
                               </span>
-                            );
-                          }) : (
-                            <span className="text-xs text-stone-300">Rozet yok</span>
-                          )}
-                          {customBadges.slice(0, 3).map((badge) => (
-                            <span
-                              key={badge.id}
-                              className="product-badge inline-flex max-w-[110px] shrink-0 items-center gap-1 whitespace-nowrap border"
-                              style={getCustomProductBadgeStyle(badge, { compact: true })}
-                              title={badge.label}
-                            >
-                              {badge.showDot && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-70" aria-hidden="true" />}
-                              <span className="whitespace-nowrap">{getCustomProductBadgeText(badge, true)}</span>
-                            </span>
-                          ))}
-                          {customBadges.length > 3 && (
-                            <span className="inline-flex h-6 items-center rounded-full border border-stone-200 bg-stone-50 px-2 text-[9px] font-bold text-stone-400">
-                              +{customBadges.length - 3}
-                            </span>
+                            )}
+                          </div>
+                          {hasDiscount && (
+                            <span className="text-[10px] text-stone-400 line-through">{product.oldPrice!.toLocaleString('tr-TR')} TL</span>
                           )}
                         </div>
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-3 py-3">
                         <div className="flex items-center justify-end gap-1">
                           <button
                             onClick={() => onToggleProductActive(product)}

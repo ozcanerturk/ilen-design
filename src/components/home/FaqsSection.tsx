@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Plus, Minus } from 'lucide-react';
+import { ArrowRight, Plus, Minus } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { fetchPublicFaqs, type PublicFaq } from '../../services/publicContentQueries';
 import { useResponsiveLimit } from '../../utils/useResponsiveLimit';
@@ -59,7 +59,7 @@ const FaqsSection: React.FC = () => {
                     <span className={`min-w-0 font-sans text-sm font-semibold leading-relaxed transition-colors md:text-base lg:text-lg ${isOpen ? 'text-[#0a261d]' : 'text-stone-800'}`}>
                       {faq.question}
                     </span>
-                    <span className={`flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-colors hover:border-[#D4AF37]/70 hover:text-[#D4AF37] md:h-9 md:w-9 ${isOpen ? 'border-[#0a261d] bg-[#0a261d] text-white' : 'border-stone-200 bg-white text-stone-400'}`}>
+                    <span className={`flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-colors hover:border-[#D4AF37]/70 hover:text-[#D4AF37] md:h-9 md:w-9 ${isOpen ? 'border-[#D4AF37] bg-[#D4AF37] text-[#0a261d]' : 'border-stone-200 bg-white text-stone-400'}`}>
                       {isOpen ? <Minus className="h-4 w-4" aria-hidden="true" /> : <Plus className="h-4 w-4" aria-hidden="true" />}
                     </span>
                   </button>
@@ -84,6 +84,7 @@ const FaqsSection: React.FC = () => {
                 className="home-section-cta"
               >
                 Tüm Soruları Gör
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
           )}
