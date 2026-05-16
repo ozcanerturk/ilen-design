@@ -71,15 +71,17 @@ export function BrandLogo({
         <span className="ilen-brand-logo__rule ilen-brand-logo__rule--primary" />
         <span className="ilen-brand-logo__rule ilen-brand-logo__rule--secondary" />
       </span>
-      <span className={`ilen-brand-logo__word flex items-center justify-center leading-none ${sizeClasses.word}`} aria-hidden="true">
-        {WORD_LETTERS.map((letter, index) => (
-          <span key={`${letter}-${index}`} className="ilen-brand-logo__word-letter">{letter}</span>
-        ))}
-      </span>
-      <span className={`ilen-brand-logo__label flex items-center justify-center leading-none ${sizeClasses.label}`} aria-hidden="true">
-        {LABEL_LETTERS.map((letter, index) => (
-          <span key={`${letter}-${index}`}>{letter}</span>
-        ))}
+      <span className="ilen-brand-logo__text-stack inline-flex flex-col items-stretch">
+        <span className={`ilen-brand-logo__word flex items-center justify-center leading-none ${sizeClasses.word}`} aria-hidden="true">
+          {WORD_LETTERS.map((letter, index) => (
+            <span key={`${letter}-${index}`} className="ilen-brand-logo__word-letter">{letter}</span>
+          ))}
+        </span>
+        <span className={`ilen-brand-logo__label flex items-center justify-center leading-none ${sizeClasses.label}`} aria-hidden="true">
+          {LABEL_LETTERS.map((letter, index) => (
+            <span key={`${letter}-${index}`}>{letter}</span>
+          ))}
+        </span>
       </span>
       <span className={`ilen-brand-logo__rule-stack ${sizeClasses.rule}`} aria-hidden="true">
         <span className="ilen-brand-logo__rule ilen-brand-logo__rule--secondary" />

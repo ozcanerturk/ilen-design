@@ -1256,9 +1256,9 @@
 }
 
 .home-section-intro-divider {
-  width: 64px;
+  width: 48px;
   height: 1px;
-  margin: 0.875rem auto 0;
+  margin: 1.5rem auto 0;
   background-color: #D4AF37;
 }
 
@@ -1389,8 +1389,8 @@
   }
 
   .home-section-intro-divider {
-    width: 80px;
-    margin-top: 1rem;
+    width: 64px;
+    margin-top: 1.75rem;
   }
 
   .home-section-intro-copy {

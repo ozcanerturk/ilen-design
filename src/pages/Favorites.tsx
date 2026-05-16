@@ -109,7 +109,7 @@ export default function FavoritesPage() {
           >
             Favorilerim
           </h1>
-          <div className="h-px w-24 bg-[#D4AF37] mb-8"></div>
+          <div className="mx-auto mt-6 mb-0 h-[1px] w-12 bg-[#D4AF37] md:mt-7 md:mb-0 md:w-16" />
         </div>
 
         {isLoading && products.length === 0 ? (
