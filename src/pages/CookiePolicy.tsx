@@ -25,7 +25,7 @@ export default function CookiePolicy() {
         ogUrl={seoCanonicalUrl}
         structuredData={seoStructuredData}
       />
-      <div className="max-w-7xl mx-auto px-4 pt-6 sm:px-6 lg:px-8 xl:px-0">
+      <div className="max-w-7xl mx-auto px-3 pt-6 sm:px-5 lg:px-8 xl:px-0">
         <div className="text-center mb-12">
           <Shield className="mx-auto mb-4 h-16 w-16 text-[#D4AF37]" />
           <h1 className="mb-4 font-sans text-3xl font-normal tracking-tight text-stone-950 md:text-5xl">

@@ -71,16 +71,16 @@ const Faqs = () => {
         structuredData={seoStructuredData}
       />
 
-      <section className="relative overflow-hidden bg-[#0a261d] pt-[calc(var(--app-header-height,6rem)+1.5rem)] pb-2 md:pb-4 lg:pb-6 dark-theme-hero">
-        <div className="absolute inset-0">
-          <img 
-            src="/comment_bg.webp" 
-            alt="Hero Background" 
-            className="w-full h-full object-cover opacity-60"
+      <section className="relative w-full overflow-hidden bg-[#0a261d] pt-[calc(var(--app-header-height,6rem)+1.5rem)] pb-2 md:pb-4 lg:pb-6 dark-theme-hero">
+        <div className="absolute inset-0 w-full">
+          <img
+            src="/comment_bg.webp"
+            alt="Hero Background"
+            className="block h-full w-full min-w-full object-cover opacity-60"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#0a261d] via-[#0a261d]/40 to-transparent"></div>
         </div>
-        <div className="relative z-10 mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
+        <div className="relative z-10 mx-auto max-w-4xl px-3 text-center sm:px-5 lg:px-8">
           <MessageCircle className="mx-auto mb-3 h-6 w-6 text-[#D4AF37] md:mb-4 md:h-8 md:w-8" aria-hidden="true" />
           <span className="mb-3 block text-[10px] font-bold uppercase tracking-[0.24em] text-white md:mb-4 md:text-xs">
             MERAK EDİLENLER
@@ -92,7 +92,7 @@ const Faqs = () => {
         </div>
       </section>
 
-      <main className="mx-auto max-w-3xl px-4 pt-4 pb-6 sm:px-6 lg:px-8 md:pt-6 md:pb-8">
+      <main className="mx-auto max-w-3xl px-3 pt-4 pb-6 sm:px-5 lg:px-8 md:pt-6 md:pb-8">
         {isLoading ? (
           <div className="space-y-3">
             {Array.from({ length: 6 }, (_, index) => (
@@ -120,11 +120,11 @@ const Faqs = () => {
                     className="flex w-full items-center justify-between gap-4 px-4 py-4 text-left focus:outline-none md:px-6 md:py-5"
                     aria-expanded={isOpen}
                   >
-                    <div className="flex items-center gap-3 md:gap-4">
-                      <span className="text-2xl md:text-3xl font-bold text-[#D4AF37] opacity-50 shrink-0">
+                    <div className="flex min-w-0 items-center gap-3 md:gap-4">
+                      <span className="w-8 shrink-0 text-center font-bold tabular-nums text-[#D4AF37] opacity-50 text-lg md:w-10 md:text-3xl">
                         {number}
                       </span>
-                      <span className={`text-sm font-normal leading-6 transition-colors md:text-lg ${isOpen ? 'text-stone-950' : 'text-stone-800'}`}>
+                      <span className={`min-w-0 text-sm font-normal leading-6 transition-colors md:text-lg ${isOpen ? 'text-stone-950' : 'text-stone-800'}`}>
                         {faq.question}
                       </span>
                     </div>
@@ -134,7 +134,7 @@ const Faqs = () => {
                   </button>
                   <div className={`grid transition-[grid-template-rows,opacity] duration-300 ease-in-out ${isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}>
                     <div className="overflow-hidden">
-                      <div className="border-t border-stone-100 px-4 pb-5 pt-4 text-sm leading-7 text-stone-600 md:px-6 md:text-base md:ml-12">
+                      <div className="border-t border-stone-100 px-4 pb-5 pt-4 text-sm leading-7 text-stone-600 md:px-6 md:text-base">
                         {faq.answer}
                       </div>
                     </div>

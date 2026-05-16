@@ -27,7 +27,7 @@ const TestimonialsSection: React.FC = () => {
   if (testimonials.length === 0) return null;
 
   return (
-    <section className="home-section home-product-section--muted">
+    <section className="home-section home-product-section--light">
       <div className="home-section-container">
         <div className="home-section-intro">
           <span className="home-section-kicker">
@@ -39,31 +39,33 @@ const TestimonialsSection: React.FC = () => {
           <div className="home-section-intro-divider"></div>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:auto-rows-fr md:grid-cols-3 md:gap-6 lg:gap-7">
+        <div className="flex flex-wrap items-stretch justify-center gap-3 md:gap-6">
           {testimonials.slice(0, visibleLimit).map((item) => (
-            <div
+            <article
               key={item.id}
-              className="group relative flex h-full w-full flex-col rounded-2xl border border-stone-100 bg-white p-4 shadow-sm transition-all duration-300 hover:shadow-xl md:p-5"
+              className="group relative flex w-full flex-col rounded-2xl border border-stone-100 bg-white p-3.5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#D4AF37]/50 hover:shadow-xl hover:shadow-stone-900/10 md:w-[calc(50%-0.75rem)] md:rounded-3xl md:p-7 lg:w-[calc(33.333%-1rem)]"
             >
-              <div className="absolute right-4 top-4 text-stone-100 transition-colors duration-300 group-hover:text-[#D4AF37]/20 md:right-5 md:top-5">
-                <Quote className="h-7 w-7 md:h-8 md:w-8" />
-              </div>
-
-              <div className="mb-2 flex gap-1 md:mb-2.5">
-                {Array.from({ length: Math.max(0, Math.min(5, item.rating || 5)) }, (_, i) => (
-                  <Star key={i} className="h-3.5 w-3.5 fill-[#D4AF37] text-[#D4AF37] md:h-4 md:w-4" />
+              <Quote className="absolute right-3.5 top-3.5 h-7 w-7 text-stone-100 transition-colors duration-300 group-hover:text-[#D4AF37]/20 md:right-5 md:top-5 md:h-10 md:w-10" aria-hidden="true" />
+              <div className="mb-2 flex gap-0.5 md:mb-4 md:gap-1">
+                {Array.from({ length: Math.max(0, Math.min(5, item.rating || 5)) }, (_, index) => (
+                  <Star key={index} className="h-3.5 w-3.5 fill-[#D4AF37] text-[#D4AF37] md:h-4 md:w-4" aria-hidden="true" />
                 ))}
               </div>
-
-              <p className="relative z-10 mb-2.5 font-sans text-sm italic leading-relaxed text-stone-600 md:mb-3">
+              <p className="relative z-10 text-xs italic leading-5 text-stone-600 md:text-base md:leading-7">
                 "{item.comment}"
               </p>
-
-              <div className="mt-2 border-t border-stone-100 pt-2.5 sm:mt-auto md:pt-3">
-                <h4 className="font-sans text-sm font-semibold text-stone-900">{item.name}</h4>
-                <p className="mt-0.5 text-[11px] uppercase tracking-widest text-stone-400 md:text-xs">{item.role}</p>
+              <div className="mt-auto border-t border-stone-100 pt-2.5 md:mt-auto md:pt-4 flex items-start justify-between gap-3">
+                <div>
+                  <h3 className="text-sm font-normal text-stone-950 md:text-base">{item.name}</h3>
+                  <p className="mt-0.5 text-[10px] uppercase tracking-[0.14em] text-stone-400 md:mt-1 md:text-[11px] md:tracking-[0.18em]">{item.role}</p>
+                </div>
+                {item.date && (
+                  <span className="shrink-0 text-[10px] text-stone-400 md:text-xs">
+                    {new Date(item.date).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })}
+                  </span>
+                )}
               </div>
-            </div>
+            </article>
           ))}
         </div>
 
@@ -73,7 +75,7 @@ const TestimonialsSection: React.FC = () => {
               to="/musteri-yorumlari"
                 className="home-section-cta"
             >
-              Daha Fazla
+              Daha Fazla Göster
             </Link>
           </div>
         )}

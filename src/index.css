@@ -46,11 +46,16 @@
   html {
     --app-header-height: 78px;
     overflow-y: scroll;
+    overflow-x: hidden;
     scrollbar-gutter: stable;
     /* scroll-behavior: smooth removed for scroll performance */
     font-family: "Inter", sans-serif;
     font-synthesis: none;
     text-rendering: optimizeLegibility;
+  }
+
+  body {
+    overflow-x: hidden;
   }
 
   @media (min-width: 768px) {
@@ -439,15 +444,17 @@
 }
 
 .public-dark-theme .home-hero-section {
-  background: #1a1a1a;
+  background: #0c0c0c;
 }
 
-.public-dark-theme .home-product-section--light {
-  background: #141414;
+.public-dark-theme .home-product-section--light,
+.public-dark-theme section.home-product-section--light.bg-white {
+  background: #1c1c1c;
 }
 
-.public-dark-theme .home-product-section--muted {
-  background: #1a1a1a;
+.public-dark-theme .home-product-section--muted,
+.public-dark-theme section.home-product-section--muted.bg-white {
+  background: #0c0c0c;
 }
 
 .public-dark-theme .home-product-section-copy {
@@ -507,7 +514,7 @@
 
 .public-dark-theme .home-page-surface .home-stories-section,
 .public-dark-theme .home-stories-section.bg-white {
-  background-color: #141414 !important;
+  background-color: #1c1c1c !important;
   border-bottom-width: 0 !important;
 }
 
@@ -1096,7 +1103,7 @@
 
 .home-section-heading {
   font-family: Georgia, "Times New Roman", serif;
-  font-size: 1.875rem;
+  font-size: 28px;
   font-weight: 400;
   font-style: normal;
   letter-spacing: -0.005em;
@@ -1114,7 +1121,7 @@
 .home-section {
   overflow: hidden;
   border-bottom: 0.5px solid rgba(214, 211, 209, 0.6);
-  padding-block: 3rem;
+  padding-block: 1.75rem;
   transition: background-color 300ms ease, border-color 300ms ease, color 300ms ease;
 }
 
@@ -1122,7 +1129,7 @@
   width: 100%;
   max-width: 80rem;
   margin-inline: auto;
-  padding-inline: 1rem;
+  padding-inline: 0.75rem;
 }
 
 .home-section-header {
@@ -1297,13 +1304,13 @@
 
 @media (min-width: 640px) {
   .home-section-container {
-    padding-inline: 1.5rem;
+    padding-inline: 1.25rem;
   }
 }
 
 @media (min-width: 768px) {
   .home-section {
-    padding-block: 4rem;
+    padding-block: 2.5rem;
   }
 
   .home-section-header {
@@ -1357,7 +1364,7 @@
   }
 
   .home-section-heading {
-    font-size: 2.25rem;
+    font-size: 42px;
     line-height: 1.18;
   }
 
@@ -1397,11 +1404,11 @@
 
 @media (min-width: 1024px) {
   .home-section {
-    padding-block: 4.5rem;
+    padding-block: 3rem;
   }
 
   .home-section-heading {
-    font-size: 2.625rem;
+    font-size: 42px;
     line-height: 1.16;
   }
 
@@ -1414,6 +1421,21 @@
   .home-section-container {
     padding-inline: 0;
   }
+}
+
+/*
+ * Hero banner shared tokens.
+ * Tüm template'lerin mobil/tablet/desktop'ta tutarlı padding ve split davranışı
+ * sergilemesi için ortak değişkenler. Tek noktadan ayarlanır.
+ */
+.hero-template {
+  --hero-pad-x: clamp(14px, 3.5vw, 56px);
+  --hero-pad-y: clamp(16px, 3.5vw, 52px);
+}
+
+.hero-template-pad {
+  padding-inline: var(--hero-pad-x);
+  padding-block: var(--hero-pad-y);
 }
 
 /*

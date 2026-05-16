@@ -554,7 +554,7 @@ const ProductsPage = React.memo(function ProductsPage() {
         structuredData={seoStructuredData}
       />
 
-      <main className="mx-auto max-w-7xl px-4 pb-6 pt-1 sm:px-6 lg:px-8 xl:px-0 md:pb-8 md:pt-2">
+      <main className="mx-auto max-w-7xl px-3 pb-6 pt-1 sm:px-5 lg:px-8 xl:px-0 md:pb-8 md:pt-2">
         <div className="mb-5 lg:hidden">
           <div className="products-category-panel relative max-w-full overflow-hidden rounded-2xl border border-stone-200/80 bg-white p-2 shadow-sm shadow-stone-900/[0.04]">
             <div className="pointer-events-none absolute inset-x-0 top-0 h-[4px] bg-gradient-to-r from-[#0a261d] via-[#D4AF37] to-[#0a261d] opacity-95" />
@@ -611,7 +611,7 @@ const ProductsPage = React.memo(function ProductsPage() {
           <aside className="hidden lg:block lg:self-start">
             <div
               className="sticky transition-[top] duration-300 ease-out"
-              style={{ top: 'calc(var(--app-header-height, 7rem) + 0.75rem)' }}
+              style={{ top: 'calc(var(--app-header-height, 6rem) + 0.75rem)' }}
             >
               <div className="products-category-panel relative overflow-hidden rounded-2xl border border-stone-200/80 bg-white shadow-sm shadow-stone-900/[0.04]">
                 <div className="pointer-events-none absolute inset-x-0 top-0 h-[4px] bg-gradient-to-r from-[#0a261d] via-[#D4AF37] to-[#0a261d] opacity-95" />
@@ -626,7 +626,7 @@ const ProductsPage = React.memo(function ProductsPage() {
                     </span>
                   </div>
                 </div>
-              <nav aria-label="Ürün kategorileri" className="max-h-[calc(100vh-var(--app-header-height,7rem)-4rem)] overflow-y-auto p-2">
+              <nav aria-label="Ürün kategorileri" className="max-h-[calc(100vh-var(--app-header-height,6rem)-4rem)] overflow-y-auto p-2">
                 {shouldShowCategoryPlaceholders ? (
                   Array.from({ length: 7 }, (_, idx) => (
                     <span

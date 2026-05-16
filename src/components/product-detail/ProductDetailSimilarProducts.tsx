@@ -38,13 +38,13 @@ export default function ProductDetailSimilarProducts({
   };
 
   return (
-    <div className="mt-10 border-t border-stone-200 pt-8 md:mt-16 md:pt-12">
-      <div className="mb-5 flex flex-col items-center justify-between md:mb-6 md:flex-row">
-        <div className="mb-4 flex flex-col items-center text-center md:mb-0 md:items-start md:text-left">
+    <div className="mt-5 border-t border-stone-200 pt-5 md:mt-7 md:pt-7">
+      <div className="mb-4 flex flex-col items-start justify-between gap-3 md:mb-5 md:flex-row md:items-end md:gap-0">
+        <div className="flex flex-col items-start text-left">
           <span className="mb-2 block font-sans text-[11px] font-bold uppercase tracking-[0.18em] text-[#c09d2f] md:text-xs md:tracking-[0.2em]">
             Benzer Tasarımlar
           </span>
-          <h3 className="font-serif text-[25px] leading-tight text-stone-900 md:text-4xl">İlginizi Çekebilecek Ürünler</h3>
+          <h3 className="home-section-heading text-stone-900">İlginizi Çekebilecek Ürünler</h3>
         </div>
 
         <div className="hidden gap-3 md:flex">

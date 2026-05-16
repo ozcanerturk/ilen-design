@@ -388,13 +388,13 @@ export const AppHeader = React.memo(function AppHeader({
           ref={searchPanelRef}
           className={`relative border-b transition-[background-color,border-color,box-shadow] duration-300 ${navSurfaceClass} ${navBackgroundClass}`}
         >
-          <div className="mx-auto max-w-7xl px-2 min-[767px]:px-6 lg:px-8 xl:px-0">
+          <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-8 xl:px-0">
             <div className={`app-header-main-row flex items-center justify-between gap-2 min-[767px]:gap-7 ${isScrolled ? 'py-2 min-[767px]:py-3' : 'py-3 min-[767px]:py-4'}`}>
               <div className="app-header-logo-col flex min-w-0 shrink-0 items-center justify-start gap-2 pl-0 min-[767px]:w-44 min-[767px]:gap-3 lg:w-52">
                 <button
                   type="button"
                   onClick={onOpenMobileMenu}
-                  className={`app-header-mobile-menu-button inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border shadow-sm transition-all duration-200 active:scale-95 min-[767px]:hidden ${isDarkNavbarSurface
+                  className={`app-header-mobile-menu-button -ml-2.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border shadow-sm transition-all duration-200 active:scale-95 min-[767px]:hidden ${isDarkNavbarSurface
                     ? 'border-white/10 bg-white/10 text-stone-100 hover:bg-white/15 hover:text-[#D4AF37]'
                     : 'border-stone-200 bg-white/90 text-stone-800 hover:border-[#D4AF37]/35 hover:text-black'
                     }`}
@@ -454,7 +454,7 @@ export const AppHeader = React.memo(function AppHeader({
                 {isSearchOpen && renderSearchDropdown()}
               </div>
 
-              <div className="app-header-actions-col flex shrink-0 items-center justify-end gap-1 sm:gap-2 min-[767px]:w-[220px] lg:w-[300px]">
+              <div className="app-header-actions-col -mr-2 flex shrink-0 items-center justify-end gap-1 sm:gap-2 min-[767px]:-mr-2.5 min-[767px]:w-[220px] lg:-mr-3 lg:w-[300px] xl:mr-0">
                 <a
                   href={CONTACT_INSTAGRAM_URL}
                   target="_blank"

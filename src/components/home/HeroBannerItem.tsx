@@ -383,9 +383,9 @@ const NatureSplitBanner = React.memo(({
 
   return (
     <div className={`hero-template hero-template-nature-split relative w-full h-full overflow-hidden flex flex-row ${theme.rootBgClass}`}>
-      
+
       <div
-        className={`relative flex min-w-0 items-center justify-center overflow-hidden ${theme.contentBgClass} px-[clamp(12px,3.5vw,56px)] py-[clamp(14px,3.5vw,52px)] ${contentSizing}`}
+        className={`hero-template-pad relative flex min-w-0 items-center justify-center overflow-hidden ${theme.contentBgClass} ${contentSizing}`}
         style={{ order: videoFirst ? 2 : 1 }}
       >
         {/* Decorative brand initial background */}
@@ -497,7 +497,7 @@ const VideoSplitBanner = React.memo(({
     <div className={`hero-template hero-template-video-split relative flex h-full min-h-0 overflow-hidden flex-row ${theme.rootBgClass}`}>
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_22%_22%,rgba(212,175,55,0.18),transparent_34%),linear-gradient(135deg,rgba(255,255,255,0.06),transparent_32%)]" />
       <div
-        className={`relative flex min-w-0 flex-1 flex-col overflow-hidden ${theme.contentBgClass} px-[clamp(12px,3.5vw,64px)] py-[clamp(14px,3.5vw,60px)]`}
+        className={`hero-template-pad relative flex min-w-0 flex-1 flex-col overflow-hidden ${theme.contentBgClass}`}
         style={{ order: videoFirst ? 2 : 1 }}
       >
         <span className="pointer-events-none absolute -left-10 bottom-0 font-serif text-[110px] sm:text-[150px] md:text-[190px] leading-none text-white/[0.035]" aria-hidden>İ</span>

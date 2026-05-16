@@ -310,10 +310,10 @@ const ProductDetail = React.memo(function ProductDetail() {
         />
       )}
 
-      <div className="mx-auto max-w-7xl px-2.5 pt-2 sm:px-5 md:pt-4 lg:px-8 xl:px-0">
-        
+      <div className="mx-auto w-full max-w-7xl px-3 pt-4 sm:px-5 md:pt-6 lg:px-8 xl:px-0">
+
         {/* Breadcrumb */}
-        <nav className="hide-scrollbar mb-4 hidden overflow-x-auto text-xs font-medium text-stone-500 md:flex md:text-sm">
+        <nav className="hide-scrollbar hidden overflow-x-auto text-xs font-medium text-stone-500 md:flex md:text-sm">
           <ol className="flex min-w-max items-center gap-y-1 space-x-1.5 md:flex-wrap md:space-x-2">
             <li className="flex items-center">
               <Link to="/" className="hover:text-[#0a261d] transition-colors whitespace-nowrap">Ana Sayfa</Link>
@@ -338,9 +338,10 @@ const ProductDetail = React.memo(function ProductDetail() {
             </li>
           </ol>
         </nav>
+        <div className="my-6 hidden h-px w-full bg-gradient-to-r from-[#D4AF37]/60 via-[#D4AF37]/30 to-transparent md:block" aria-hidden="true" />
 
         {/* Product Top Section */}
-        <div className="mx-auto mb-7 flex max-w-[520px] flex-col gap-4 md:mx-0 md:mb-10 md:max-w-none md:flex-row md:gap-7 lg:gap-10">
+        <div className="mx-auto mb-8 flex w-full flex-col gap-5 md:mx-0 md:mb-10 md:max-w-none md:flex-row md:gap-7 lg:gap-10">
 
           <ProductDetailMediaGallery
             allMedia={allMedia}
@@ -360,9 +361,9 @@ const ProductDetail = React.memo(function ProductDetail() {
 
           {/* Info */}
           <div
-            className="flex w-full flex-col justify-center md:w-7/12 lg:w-7/12"
+            className="flex w-full flex-col md:w-7/12 md:justify-center lg:w-7/12"
           >
-            <span className="mb-1.5 block font-sans text-xs font-medium tracking-normal text-[#D4AF37] md:mb-2 md:text-sm">
+            <span className="mb-2 block font-sans text-xs font-medium tracking-normal text-[#D4AF37] md:text-sm">
               {product.categoryName || product.category}
             </span>
             {(detailSystemTitleAboveBadges.length > 0 || detailTitleAboveBadges.length > 0) && (
@@ -371,7 +372,7 @@ const ProductDetail = React.memo(function ProductDetail() {
                 {detailTitleAboveBadges.map((badge) => renderCustomBadge(badge))}
               </div>
             )}
-            <h1 className="mb-2 font-sans text-[23px] font-normal leading-[1.14] tracking-tight text-stone-950 md:text-4xl md:leading-snug">
+            <h1 className="mb-2 font-sans text-[22px] font-normal leading-[1.2] tracking-tight text-stone-950 sm:text-2xl md:text-4xl md:leading-snug">
               {product.name}
             </h1>
             {(detailSystemTitleUnderBadges.length > 0 || detailTitleUnderBadges.length > 0) && (
@@ -404,8 +405,8 @@ const ProductDetail = React.memo(function ProductDetail() {
               );
             })()}
 
-            <div className="relative mb-3.5 flex items-center gap-4 border-b border-stone-200 pb-3.5 md:mb-5 md:pb-5">
-              <div className="flex flex-col gap-1">
+            <div className="relative mb-3.5 flex items-center justify-between gap-3 border-b border-stone-200 pb-3.5 md:mb-5 md:pb-5">
+              <div className="flex min-w-0 flex-col gap-1">
                 <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                   <span className="font-sans text-[26px] font-semibold leading-none text-stone-900 md:text-3xl">
                     {product.price.toLocaleString('tr-TR')} TL
@@ -428,6 +429,19 @@ const ProductDetail = React.memo(function ProductDetail() {
                   </div>
                 )}
               </div>
+              <button
+                type="button"
+                onClick={() => toggleFavorite(product.id)}
+                className={`flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-all duration-300 active:scale-[0.96] sm:hidden ${
+                  isProductFavorite
+                    ? 'border-[#D4AF37] bg-[#D4AF37]/10 text-[#D4AF37]'
+                    : 'border-stone-200 bg-white text-stone-400 hover:border-[#D4AF37]/50 hover:text-[#D4AF37]'
+                }`}
+                title={isProductFavorite ? 'Favorilerden Çıkar' : 'Favorilere Ekle'}
+                aria-label={isProductFavorite ? 'Favorilerden Çıkar' : 'Favorilere Ekle'}
+              >
+                <Heart className={`h-5 w-5 ${isProductFavorite ? 'fill-current' : ''}`} />
+              </button>
             </div>
 
             {product.dimensions && (
@@ -435,21 +449,21 @@ const ProductDetail = React.memo(function ProductDetail() {
               hasProductDimensionValue(product.dimensions.depth) ||
               hasProductDimensionValue(product.dimensions.height)
             ) && (
-              <div className="mb-4 grid grid-cols-3 gap-2 md:mb-5 md:flex md:flex-wrap md:gap-3">
+              <div className="mb-4 flex flex-wrap gap-2 md:mb-5 md:gap-3">
                 {hasProductDimensionValue(product.dimensions.height) && (
-                  <div className="flex min-w-0 flex-col items-center rounded-xl border border-stone-200 bg-stone-100 px-2 py-2 md:min-w-[80px] md:px-4">
+                  <div className="flex min-w-[88px] flex-1 flex-col items-center rounded-xl border border-stone-200 bg-stone-100 px-3 py-2 md:min-w-[80px] md:flex-none md:px-4">
                     <span className="mb-0.5 text-[9px] uppercase tracking-[0.14em] text-stone-500 md:text-[10px] md:tracking-widest">Yükseklik</span>
                     <span className="font-bold text-stone-900 text-sm">{formatProductDimension(product.dimensions.height)}</span>
                   </div>
                 )}
                 {hasProductDimensionValue(product.dimensions.width) && (
-                  <div className="flex min-w-0 flex-col items-center rounded-xl border border-stone-200 bg-stone-100 px-2 py-2 md:min-w-[80px] md:px-4">
+                  <div className="flex min-w-[88px] flex-1 flex-col items-center rounded-xl border border-stone-200 bg-stone-100 px-3 py-2 md:min-w-[80px] md:flex-none md:px-4">
                     <span className="mb-0.5 text-[9px] uppercase tracking-[0.14em] text-stone-500 md:text-[10px] md:tracking-widest">En</span>
                     <span className="font-bold text-stone-900 text-sm">{formatProductDimension(product.dimensions.width)}</span>
                   </div>
                 )}
                 {hasProductDimensionValue(product.dimensions.depth) && (
-                  <div className="flex min-w-0 flex-col items-center rounded-xl border border-stone-200 bg-stone-100 px-2 py-2 md:min-w-[80px] md:px-4">
+                  <div className="flex min-w-[88px] flex-1 flex-col items-center rounded-xl border border-stone-200 bg-stone-100 px-3 py-2 md:min-w-[80px] md:flex-none md:px-4">
                     <span className="mb-0.5 text-[9px] uppercase tracking-[0.14em] text-stone-500 md:text-[10px] md:tracking-widest">Uzunluk</span>
                     <span className="font-bold text-stone-900 text-sm">{formatProductDimension(product.dimensions.depth)}</span>
                   </div>
@@ -481,15 +495,15 @@ const ProductDetail = React.memo(function ProductDetail() {
               )}
             </div>
 
-            {/* Adet Seçici */}
-            <div className="mb-4 flex flex-wrap items-center gap-3 md:mb-5">
+            {/* Adet Seçici (sm+: ayrı satır) */}
+            <div className="mb-3 hidden items-center gap-3 sm:mb-5 sm:flex">
               <span className="text-xs font-bold text-stone-500 uppercase tracking-[0.16em]">Adet</span>
-              <div className="flex h-11 items-center border border-stone-200 rounded-xl overflow-hidden bg-white shadow-sm">
+              <div className="flex h-12 items-center border border-stone-200 rounded-xl overflow-hidden bg-white shadow-sm">
                 <button
                   type="button"
                   onClick={decreaseQuantity}
                   disabled={quantity <= 1}
-                  className="w-11 h-11 flex items-center justify-center text-stone-500 hover:text-stone-900 hover:bg-stone-100 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                  className="w-12 h-12 flex items-center justify-center text-stone-500 hover:text-stone-900 hover:bg-stone-100 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                 >
                   <Minus className="w-4 h-4" />
                 </button>
@@ -524,7 +538,7 @@ const ProductDetail = React.memo(function ProductDetail() {
                   type="button"
                   onClick={increaseQuantity}
                   disabled={quantity >= 99}
-                  className="w-11 h-11 flex items-center justify-center text-stone-500 hover:text-stone-900 hover:bg-stone-100 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                  className="w-12 h-12 flex items-center justify-center text-stone-500 hover:text-stone-900 hover:bg-stone-100 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                 >
                   <Plus className="w-4 h-4" />
                 </button>
@@ -537,28 +551,58 @@ const ProductDetail = React.memo(function ProductDetail() {
                   Toplam Tutar: <span className="text-stone-900 font-bold ml-1">{(product.price * quantity).toLocaleString('tr-TR')} TL</span>
                 </div>
               )}
-              <div className="grid grid-cols-[1fr_auto] gap-2 sm:grid-cols-[1fr_auto_auto] sm:gap-3">
+
+              {/* Mobile: Adet + Sepete Ekle + Özel Ölçü tek satır */}
+              <div className="flex items-stretch gap-2 sm:hidden">
+                <div className="flex h-12 shrink-0 items-center overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm">
+                  <button
+                    type="button"
+                    onClick={decreaseQuantity}
+                    disabled={quantity <= 1}
+                    className="flex h-12 w-8 cursor-pointer items-center justify-center text-stone-500 transition-colors hover:bg-stone-100 hover:text-stone-900 disabled:cursor-not-allowed disabled:opacity-30"
+                  >
+                    <Minus className="h-4 w-4" />
+                  </button>
+                  <input
+                    type="number"
+                    min={1}
+                    max={99}
+                    value={quantityInput}
+                    onChange={(event) => {
+                      const rawValue = event.target.value;
+                      setQuantityInput(rawValue);
+                      if (rawValue.trim() === '') return;
+                      const parsedQuantity = Number.parseInt(rawValue, 10);
+                      if (Number.isNaN(parsedQuantity)) return;
+                      setQuantityValue(parsedQuantity);
+                    }}
+                    onBlur={() => commitQuantityInput()}
+                    onKeyDown={(event) => {
+                      if (event.key !== 'Enter') return;
+                      event.preventDefault();
+                      commitQuantityInput();
+                      event.currentTarget.blur();
+                    }}
+                    className="product-detail-quantity-input w-8 border-x border-stone-100 bg-transparent text-center text-base font-bold text-stone-900 focus:outline-none focus:ring-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={increaseQuantity}
+                    disabled={quantity >= 99}
+                    className="flex h-12 w-8 cursor-pointer items-center justify-center text-stone-500 transition-colors hover:bg-stone-100 hover:text-stone-900 disabled:cursor-not-allowed disabled:opacity-30"
+                  >
+                    <Plus className="h-4 w-4" />
+                  </button>
+                </div>
                 <button
                   type="button"
                   onClick={() => {
                     addToCart(product, commitQuantityInput());
                   }}
-                  className="flex h-11 w-full cursor-pointer items-center justify-center gap-2.5 rounded-xl border border-[#0a261d] bg-[#0a261d] text-xs font-bold uppercase tracking-[0.08em] text-white shadow-lg shadow-[#0a261d]/15 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#D4AF37] hover:bg-[#D4AF37] hover:text-stone-950 hover:shadow-[#D4AF37]/25 active:scale-[0.98] sm:h-12 sm:text-sm"
+                  className="flex h-12 flex-[1.4] min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#0a261d] bg-[#0a261d] px-2 text-[11px] font-bold uppercase tracking-[0.04em] text-white shadow-lg shadow-[#0a261d]/15 transition-all duration-300 hover:border-[#D4AF37] hover:bg-[#D4AF37] hover:text-stone-950 active:scale-[0.98]"
                 >
-                  <ShoppingCart className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" strokeWidth={2.2} />
-                  Sepete Ekle
-                </button>
-                <button
-                  type="button"
-                  onClick={() => toggleFavorite(product.id)}
-                  className={`h-11 w-11 sm:h-12 sm:w-12 cursor-pointer border rounded-xl transition-all duration-300 flex items-center justify-center shrink-0 active:scale-[0.96] ${
-                    isProductFavorite
-                    ? 'bg-[#D4AF37]/10 border-[#D4AF37] text-[#D4AF37]'
-                    : 'bg-white border-stone-200 text-stone-400 hover:text-[#D4AF37] hover:border-[#D4AF37]/50'
-                  }`}
-                  title={isProductFavorite ? "Favorilerden Çıkar" : "Favorilere Ekle"}
-                >
-                  <Heart className={`w-5 h-5 ${isProductFavorite ? 'fill-current' : ''}`} />
+                  <ShoppingCart className="h-4 w-4 shrink-0" strokeWidth={2.2} />
+                  <span className="truncate">Sepete Ekle</span>
                 </button>
                 <a
                   href={productWhatsAppHref ?? undefined}
@@ -570,15 +614,60 @@ const ProductDetail = React.memo(function ProductDetail() {
                     event.preventDefault();
                     showWhatsAppUnavailableMessage();
                   }}
-                  className={`col-span-2 flex h-11 shrink-0 items-center justify-center gap-2.5 rounded-xl border px-4 text-xs font-bold uppercase tracking-[0.06em] transition-all duration-300 active:scale-[0.98] sm:col-span-1 sm:h-12 sm:px-5 sm:text-sm ${
+                  className={`flex h-12 flex-1 min-w-0 items-center justify-center gap-1.5 rounded-xl border px-2 text-[11px] font-bold uppercase tracking-[0.04em] transition-all duration-300 active:scale-[0.98] ${
                     productWhatsAppHref
-                      ? 'bg-white text-[#0a261d] border-[#0a261d]/15 shadow-sm shadow-stone-900/5 hover:-translate-y-0.5 hover:bg-[#0a261d] hover:text-white hover:border-[#0a261d] hover:shadow-lg hover:shadow-[#0a261d]/15'
-                      : 'bg-stone-100 text-stone-500 border-stone-200 cursor-not-allowed'
+                      ? 'cursor-pointer border-[#0a261d] bg-transparent text-[#0a261d] hover:bg-[#D4AF37] hover:border-[#D4AF37] hover:text-[#0a261d]'
+                      : 'cursor-not-allowed border-stone-200 bg-stone-100 text-stone-400'
                   }`}
                 >
-                  <Ruler className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" strokeWidth={2.2} />
+                  <Ruler className="h-4 w-4 shrink-0" strokeWidth={2.2} />
+                  <span className="truncate">Özel Ölçü</span>
+                </a>
+              </div>
+
+              {/* sm+: Sepete Ekle + Özel Ölçü kompakt, Favori kare */}
+              <div className="hidden grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_auto] gap-3 sm:grid md:max-w-[480px]">
+                <button
+                  type="button"
+                  onClick={() => {
+                    addToCart(product, commitQuantityInput());
+                  }}
+                  className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#0a261d] bg-[#0a261d] px-3 text-sm font-bold uppercase tracking-[0.06em] text-white shadow-lg shadow-[#0a261d]/15 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#D4AF37] hover:bg-[#D4AF37] hover:text-stone-950 hover:shadow-[#D4AF37]/25 active:scale-[0.98]"
+                >
+                  <ShoppingCart className="h-5 w-5 shrink-0" strokeWidth={2.2} />
+                  <span>Sepete Ekle</span>
+                </button>
+                <a
+                  href={productWhatsAppHref ?? undefined}
+                  target={productWhatsAppHref ? '_blank' : undefined}
+                  rel="noopener noreferrer"
+                  aria-disabled={!productWhatsAppHref}
+                  onClick={(event) => {
+                    if (productWhatsAppHref) return;
+                    event.preventDefault();
+                    showWhatsAppUnavailableMessage();
+                  }}
+                  className={`flex h-12 w-full items-center justify-center gap-2 rounded-xl border px-3 text-sm font-bold uppercase tracking-[0.06em] transition-all duration-300 active:scale-[0.98] ${
+                    productWhatsAppHref
+                      ? 'cursor-pointer border-[#0a261d] bg-transparent text-[#0a261d] hover:-translate-y-0.5 hover:border-[#D4AF37] hover:bg-[#D4AF37] hover:text-[#0a261d] hover:shadow-lg hover:shadow-[#D4AF37]/25'
+                      : 'cursor-not-allowed border-stone-200 bg-stone-100 text-stone-500'
+                  }`}
+                >
+                  <Ruler className="h-5 w-5 shrink-0" strokeWidth={2.2} />
                   <span>Özel Ölçü</span>
                 </a>
+                <button
+                  type="button"
+                  onClick={() => toggleFavorite(product.id)}
+                  className={`flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-xl border transition-all duration-300 active:scale-[0.96] ${
+                    isProductFavorite
+                      ? 'border-[#D4AF37] bg-[#D4AF37]/10 text-[#D4AF37]'
+                      : 'border-stone-200 bg-white text-stone-400 hover:border-[#D4AF37]/50 hover:text-[#D4AF37]'
+                  }`}
+                  title={isProductFavorite ? 'Favorilerden Çıkar' : 'Favorilere Ekle'}
+                >
+                  <Heart className={`h-5 w-5 ${isProductFavorite ? 'fill-current' : ''}`} />
+                </button>
               </div>
             </div>
 
@@ -605,7 +694,7 @@ const ProductDetail = React.memo(function ProductDetail() {
           
           {/* Features */}
           <div
-            className="rounded-2xl border border-stone-100 bg-white p-3.5 shadow-sm md:p-5"
+            className="rounded-2xl border border-stone-100 bg-white p-4 shadow-sm md:p-5"
           >
             <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-[#D4AF37]/10">
               <ShieldCheck className="h-5 w-5 text-[#D4AF37]" />
@@ -633,7 +722,7 @@ const ProductDetail = React.memo(function ProductDetail() {
 
           {/* Delivery & Process */}
           <div
-            className="rounded-2xl border border-stone-100 bg-white p-3.5 shadow-sm md:p-5"
+            className="rounded-2xl border border-stone-100 bg-white p-4 shadow-sm md:p-5"
           >
             <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-[#0a261d]/5">
               <Truck className="h-5 w-5 text-[#0a261d]" />

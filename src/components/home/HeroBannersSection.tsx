@@ -291,7 +291,7 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = fa
 
   const headerStyle: React.CSSProperties = {};
   if (!hasStories) {
-    headerStyle.paddingTop = 'calc(var(--app-header-height, 112px) + 12px)';
+    headerStyle.paddingTop = 'calc(var(--app-header-height, 6rem) + 12px)';
   }
   if (reservedHeroHeight > 0) {
     headerStyle.minHeight = `${reservedHeroHeight}px`;
@@ -326,7 +326,7 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = fa
     <section className="home-hero-section border-b-0 py-1.5 transition-colors duration-300 sm:pb-2 sm:pt-0 md:border-b-[0.5px] md:border-stone-200/60">
       <header
         ref={heroSectionRef}
-        className={`px-4 sm:px-6 lg:px-8 xl:px-0 max-w-7xl mx-auto w-full overflow-visible ${headerPaddingClass} ${headerFallbackHeightClass}`}
+        className={`px-3 sm:px-5 lg:px-8 xl:px-0 max-w-7xl mx-auto w-full overflow-visible ${headerPaddingClass} ${headerFallbackHeightClass}`}
         style={headerStyle}
       >
       <LazyMotion features={domAnimation}>
@@ -380,17 +380,17 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = fa
               type="button"
               aria-label="Önceki hero"
               onClick={() => setCurrentHeroIndex((idx) => (idx - 1 + visibleHeroBanners.length) % visibleHeroBanners.length)}
-              className="hero-banner-arrow absolute -left-4 sm:-left-6 top-1/2 z-30 hidden h-10 w-10 sm:h-12 sm:w-12 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-stone-200 bg-white text-stone-700 shadow-md transition-all hover:scale-105 hover:border-[#0a261d] hover:bg-[#0a261d] hover:text-[#D4AF37] md:flex"
+              className="hero-banner-arrow absolute -left-4 lg:-left-6 top-1/2 z-30 hidden h-10 w-10 lg:h-12 lg:w-12 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-stone-200 bg-white text-stone-700 shadow-md transition-all hover:scale-105 hover:border-[#0a261d] hover:bg-[#0a261d] hover:text-[#D4AF37] lg:flex"
             >
-              <ChevronLeft className="h-5 w-5 sm:h-6 sm:w-6" />
+              <ChevronLeft className="h-5 w-5 lg:h-6 lg:w-6" />
             </button>
             <button
               type="button"
               aria-label="Sonraki hero"
               onClick={() => setCurrentHeroIndex((idx) => (idx + 1) % visibleHeroBanners.length)}
-              className="hero-banner-arrow absolute -right-4 sm:-right-6 top-1/2 z-30 hidden h-10 w-10 sm:h-12 sm:w-12 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-stone-200 bg-white text-stone-700 shadow-md transition-all hover:scale-105 hover:border-[#0a261d] hover:bg-[#0a261d] hover:text-[#D4AF37] md:flex"
+              className="hero-banner-arrow absolute -right-4 lg:-right-6 top-1/2 z-30 hidden h-10 w-10 lg:h-12 lg:w-12 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-stone-200 bg-white text-stone-700 shadow-md transition-all hover:scale-105 hover:border-[#0a261d] hover:bg-[#0a261d] hover:text-[#D4AF37] lg:flex"
             >
-              <ChevronRight className="h-5 w-5 sm:h-6 sm:w-6" />
+              <ChevronRight className="h-5 w-5 lg:h-6 lg:w-6" />
             </button>
               </>
             )}

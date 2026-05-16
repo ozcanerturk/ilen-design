@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Flame } from 'lucide-react';
 import ProductCarousel from '../ProductCarousel';
 import { Product } from '../../types';
 
@@ -31,21 +31,25 @@ const DealsSection: React.FC<DealsSectionProps> = ({ products, isLoading = false
   if (!isLoading && deals.length === 0) return null;
 
   return (
-    <section className="home-section home-product-section home-product-section--light">
+    <section className="home-section home-product-section home-product-section--muted">
       <div className="home-section-container">
-        <div className="home-section-header home-product-header">
-          <div className="home-section-title-stack">
-            <h2 className="home-section-heading text-stone-900">Öne Çıkan Fırsatlar</h2>
-            <p className="home-product-section-copy">
-              Seçili tasarımlarda avantajlı fiyatlar
-            </p>
+        <div className="mb-6 md:mb-7">
+          <div className="flex items-center gap-3">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#7A2E1D] text-white">
+              <Flame size={17} />
+            </span>
+            <span className="text-xs font-bold uppercase tracking-[0.22em] text-[#7A2E1D]">Sınırlı süre</span>
           </div>
-          <Link
-            to="/urunler?kategori=indirimli"
-            className="home-section-link home-product-link !hidden md:!inline-flex"
-          >
-            Tümünü Gör <ArrowRight className="w-4 h-4" />
-          </Link>
+          <div className="mt-2 flex flex-row items-center justify-between gap-3 md:mt-3 md:items-end">
+            <h2 className="home-section-heading text-stone-950">Öne Çıkan Fırsatlar</h2>
+            <Link
+              to="/urunler?kategori=indirimli"
+              className="group inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-sm font-semibold text-[#D4AF37] transition-colors hover:text-[#b8932a] md:text-base"
+            >
+              Tümünü İncele
+              <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1 md:h-5 md:w-5" strokeWidth={2.2} />
+            </Link>
+          </div>
         </div>
 
         <ProductCarousel

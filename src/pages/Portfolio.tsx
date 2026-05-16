@@ -357,16 +357,16 @@ const Portfolio = React.memo(function Portfolio() {
         canonical={seoCanonicalUrl}
         structuredData={seoStructuredData}
       />
-      <section className="relative overflow-hidden bg-[#0a261d] pt-[calc(var(--app-header-height,6rem)+1.5rem)] pb-2 md:pb-4 lg:pb-6 dark-theme-hero">
-        <div className="absolute inset-0">
-          <img 
-            src="/portfolyo_bg.webp" 
-            alt="Hero Background" 
-            className="w-full h-full object-cover opacity-60"
+      <section className="relative w-full overflow-hidden bg-[#0a261d] pt-[calc(var(--app-header-height,6rem)+1.5rem)] pb-2 md:pb-4 lg:pb-6 dark-theme-hero">
+        <div className="absolute inset-0 w-full">
+          <img
+            src="/portfolyo_bg.webp"
+            alt="Hero Background"
+            className="block h-full w-full min-w-full object-cover opacity-60"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#0a261d] via-[#0a261d]/40 to-transparent"></div>
         </div>
-        <div className="relative z-10 mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
+        <div className="relative z-10 mx-auto max-w-4xl px-3 text-center sm:px-5 lg:px-8">
           <Images className="mx-auto mb-3 h-6 w-6 text-[#D4AF37] md:mb-4 md:h-8 md:w-8" aria-hidden="true" />
           <span className="mb-3 block text-[10px] font-bold uppercase tracking-[0.24em] text-white md:mb-4 md:text-xs">
             PORTFOLYO
@@ -379,7 +379,7 @@ const Portfolio = React.memo(function Portfolio() {
       </section>
 
       <section className="relative overflow-hidden pt-4 pb-6 md:pt-6 md:pb-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-0">
+        <div className="max-w-7xl mx-auto px-3 sm:px-5 lg:px-8 xl:px-0">
            {loading ? (
              <div className="text-center text-stone-400 py-12">Yükleniyor...</div>
            ) : loadError ? (

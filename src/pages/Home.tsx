@@ -46,7 +46,7 @@ const DeferredHomeSectionFallback = ({ heightClass = 'min-h-[520px]' }: { height
 
 const DeferredDealsSectionFallback = () => (
   <section className="min-h-[438px] overflow-hidden bg-stone-100 pt-1 pb-5 transition-colors duration-300 sm:min-h-[534px] sm:py-5 md:min-h-[638px] md:py-8" aria-hidden="true">
-    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 xl:px-0">
+    <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-8 xl:px-0">
       <div className="mb-5 min-h-[102px] md:mb-7 md:min-h-[72px]" />
       <div className="h-[268px] w-full sm:h-[364px] md:h-[486px]" />
     </div>
@@ -55,7 +55,7 @@ const DeferredDealsSectionFallback = () => (
 
 const HomeProductsUnavailable = ({ message }: { message: string }) => (
   <section className="min-h-[438px] bg-stone-100 py-8 transition-colors duration-300 sm:min-h-[534px] md:min-h-[638px] md:py-10">
-    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 xl:px-0">
+    <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-8 xl:px-0">
       <div className="rounded-2xl border border-amber-200 bg-white px-5 py-5 shadow-sm shadow-stone-900/[0.04] md:flex md:items-center md:justify-between md:gap-6 md:px-7">
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#c09d2f]">Ürün vitrini</p>
@@ -89,7 +89,7 @@ const DeferredHeroBannersFallback = ({
   // hydration anindaki fallback->gercek gecisinde dis yukseklik degismez.
   const headerStyle: React.CSSProperties = {};
   if (!hasStories) {
-    headerStyle.paddingTop = 'calc(var(--app-header-height, 112px) + 12px)';
+    headerStyle.paddingTop = 'calc(var(--app-header-height, 6rem) + 12px)';
   }
   if (reservedHeight && reservedHeight > 0) {
     headerStyle.minHeight = `${reservedHeight}px`;
@@ -105,7 +105,7 @@ const DeferredHeroBannersFallback = ({
   return (
     <section className="home-hero-section border-b-0 py-1.5 transition-colors duration-300 sm:pb-2 sm:pt-0 md:border-b-[0.5px] md:border-stone-200/60" aria-hidden="true">
       <header
-        className={`px-4 sm:px-6 lg:px-8 xl:px-0 max-w-7xl mx-auto w-full overflow-hidden ${headerPaddingClass} ${innerClass}`}
+        className={`px-3 sm:px-5 lg:px-8 xl:px-0 max-w-7xl mx-auto w-full overflow-hidden ${headerPaddingClass} ${innerClass}`}
         style={headerStyle}
       />
     </section>
@@ -613,7 +613,7 @@ const filterHomeProductsByActiveDocs = (products: HomeProductLists, activeProduc
       />
 
       <div className="home-page-surface transition-colors duration-300">
-        <div className="pt-[calc(var(--app-header-height,112px)+1px)]">
+        <div className="pt-[calc(var(--app-header-height,6rem)+1px)]">
           {shouldLoadHeroBanners ? (
             <React.Suspense fallback={<DeferredHeroBannersFallback hasStories reserveSpace={shouldReserveHeroSpace} reservedHeight={reservedHeroHeight} />}>
               <HeroBannersSection hasStories />

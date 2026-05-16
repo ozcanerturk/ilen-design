@@ -97,7 +97,7 @@ export default function FavoritesPage() {
   return (
     <div className="favorites-page-surface pt-[calc(var(--app-header-height,6rem)+1rem)] min-h-screen bg-stone-50 transition-colors duration-300 pb-12 md:pb-24">
       <Seo title="Favorilerim | ilen Design" robots="noindex,nofollow,noarchive" />
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-0 pt-6 pb-6 md:pb-10">
+      <main className="max-w-7xl mx-auto px-3 sm:px-5 lg:px-8 xl:px-0 pt-6 pb-6 md:pb-10">
         <div className="flex flex-col mb-10 w-full text-center items-center">
           <span
             className="mb-3 block font-sans text-[10px] font-normal uppercase tracking-[0.24em] text-[#D4AF37] md:text-xs"

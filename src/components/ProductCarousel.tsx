@@ -171,7 +171,7 @@ const ProductCarousel = React.memo(function ProductCarousel({
       {/* Kaydırılabilir satır */}
       <div
         ref={scrollRef}
-        className="flex gap-3 overflow-x-auto px-1 pb-1 pt-0.5 [-ms-overflow-style:none] [scrollbar-width:none] touch-pan-x md:gap-4 md:pb-2 md:pt-1 [&::-webkit-scrollbar]:hidden"
+        className="flex gap-3 overflow-x-auto pb-1 pt-0.5 [-ms-overflow-style:none] [scrollbar-width:none] touch-pan-x md:gap-4 md:pb-2 md:pt-1 [&::-webkit-scrollbar]:hidden"
         style={{ WebkitOverflowScrolling: 'touch' }}
       >
         {products.map((product, idx) => (

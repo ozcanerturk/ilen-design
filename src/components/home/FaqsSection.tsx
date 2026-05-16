@@ -28,7 +28,7 @@ const FaqsSection: React.FC = () => {
   if (faqs.length === 0) return null;
 
   return (
-    <section className="home-section bg-white">
+    <section className="home-section home-product-section home-product-section--muted bg-white">
       <div className="home-section-container">
         <div className="home-section-intro">
           <span className="home-section-kicker">
@@ -83,7 +83,7 @@ const FaqsSection: React.FC = () => {
                 to="/sikca-sorulan-sorular"
                 className="home-section-cta"
               >
-                Tümünü Gör
+                Tüm Soruları Gör
               </Link>
             </div>
           )}
