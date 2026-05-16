@@ -39,9 +39,6 @@ function SectionHeading({ children }: { children: React.ReactNode }) {
 export function Footer() {
   return (
     <footer className="relative mt-auto shrink-0 overflow-hidden bg-[#0a261d] text-stone-300">
-      {/* Decorative top accent */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#D4AF37] to-transparent" aria-hidden="true" />
-
       <div className="relative mx-auto w-full max-w-7xl px-3 pb-6 pt-10 sm:px-5 md:pt-12 lg:px-8 xl:px-0">
         {/* Columns */}
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-3 sm:gap-x-6 sm:gap-y-10 md:grid-cols-12 md:gap-x-8 md:gap-y-10 lg:gap-10">

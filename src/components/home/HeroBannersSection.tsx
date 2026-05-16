@@ -320,13 +320,11 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = fa
   const headerFallbackHeightClass = useTailwindFallbackHeight
     ? 'min-h-[240px] sm:min-h-[400px] md:min-h-[520px] lg:min-h-[560px]'
     : '';
-  const headerPaddingClass = hasStories ? 'pt-0 sm:pt-2' : '';
-
   return (
-    <section className="home-hero-section border-b-0 py-1.5 transition-colors duration-300 sm:pb-2 sm:pt-0 md:border-b-[0.5px] md:border-stone-200/60">
+    <section className="home-hero-section border-b-0 py-1 transition-colors duration-300 sm:py-2">
       <header
         ref={heroSectionRef}
-        className={`px-3 sm:px-5 lg:px-8 xl:px-0 max-w-7xl mx-auto w-full overflow-visible ${headerPaddingClass} ${headerFallbackHeightClass}`}
+        className={`px-3 sm:px-5 lg:px-8 xl:px-0 max-w-7xl mx-auto w-full overflow-visible ${headerFallbackHeightClass}`}
         style={headerStyle}
       >
       <LazyMotion features={domAnimation}>

@@ -110,9 +110,9 @@ export function ProjectNavLinks({
   }
 
   return (
-    <div className={`hidden h-[52px] overflow-visible border-t border-b-[0.5px] transition-colors duration-300 md:flex ${navBarClass}`}>
+    <div className={`hidden h-[52px] overflow-visible border-t transition-colors duration-300 md:flex ${navBarClass}`}>
       <div className={`relative mx-auto grid h-full w-full max-w-7xl grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-3 text-[11.5px] font-semibold uppercase tracking-[0.2em] transition-colors duration-300 sm:px-5 lg:gap-4 lg:px-8 xl:gap-8 ${navTextClass}`}>
-        <div className="group/cat relative z-10 flex h-full w-[146px] shrink-0 items-center justify-start md:ml-0 lg:w-[168px] xl:w-[184px] xl:-ml-8">
+        <div className="group/cat relative z-10 flex h-full w-[146px] shrink-0 items-center justify-start md:ml-0 lg:w-[168px] xl:w-[184px]">
           {shouldShowCategoryNav ? (
             <>
               <button
@@ -163,7 +163,7 @@ export function ProjectNavLinks({
           )}
         </div>
 
-        <div className="flex h-full min-w-0 items-center justify-center gap-5 min-[900px]:gap-6 lg:gap-7 xl:-translate-x-10 xl:gap-12 2xl:-translate-x-16 2xl:gap-14">
+        <div className="flex h-full min-w-0 items-center justify-center gap-5 min-[900px]:gap-6 lg:gap-7 xl:gap-12 2xl:gap-14">
           {MAIN_NAV_ITEMS.map((item) => {
             const isActive = getMainNavIsActive(location.pathname, item);
 
@@ -176,7 +176,7 @@ export function ProjectNavLinks({
           })}
         </div>
 
-        <div className="flex h-full shrink-0 items-center justify-end gap-1 xl:-mr-8">
+        <div className="flex h-full shrink-0 items-center justify-end gap-1">
           <a
             href={CONTACT_INSTAGRAM_URL}
             target="_blank"

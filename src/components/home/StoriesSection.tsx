@@ -371,7 +371,7 @@ const StoriesSection: React.FC<StoriesSectionProps> = ({ onStoriesLoaded, reserv
       <>
         {renderStoryModal()}
         <div
-          className="home-stories-section border-b-0 bg-white md:border-b md:border-stone-200"
+          className="home-stories-section border-b-0 bg-white"
           style={{ paddingTop: reserveHeaderSpace ? 'calc(var(--app-header-height, 6rem) + 1px)' : undefined }}
           aria-hidden="true"
         >
@@ -402,7 +402,7 @@ const StoriesSection: React.FC<StoriesSectionProps> = ({ onStoriesLoaded, reserv
       <>
         {renderStoryModal()}
         <div
-          className="home-stories-section border-b-0 bg-white md:border-b md:border-stone-200"
+          className="home-stories-section border-b-0 bg-white"
           style={{ paddingTop: reserveHeaderSpace ? 'calc(var(--app-header-height, 6rem) + 1px)' : undefined }}
           aria-hidden="true"
         >
@@ -418,7 +418,7 @@ const StoriesSection: React.FC<StoriesSectionProps> = ({ onStoriesLoaded, reserv
     <>
       {renderStoryModal()}
       <div
-        className="home-stories-section overflow-x-hidden border-b-0 bg-white transition-colors duration-300 md:border-b md:border-stone-200"
+        className="home-stories-section overflow-x-hidden border-b-0 bg-white transition-colors duration-300"
         style={{ paddingTop: reserveHeaderSpace ? 'calc(var(--app-header-height, 6rem) + 1px)' : undefined }}
       >
         <div className="max-w-7xl mx-auto px-3 sm:px-5 lg:px-8 xl:px-0 min-w-0">

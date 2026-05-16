@@ -783,7 +783,7 @@ const ProductsPage = React.memo(function ProductsPage() {
                   width: '100%',
                   transform: `translateY(${virtualRow.start}px)`,
                 }}
-                className="grid grid-cols-2 items-stretch gap-3 sm:gap-6 md:grid-cols-3 md:gap-5 xl:grid-cols-4 pb-5 sm:pb-8 md:pb-7"
+                className="grid grid-cols-2 items-stretch gap-3 sm:gap-4 md:grid-cols-3 md:gap-5 xl:grid-cols-4 xl:gap-6 pb-5 md:pb-6"
               >
                 {shouldShowInitialProductPlaceholders
                   ? Array.from({ length: toIndex - fromIndex }, (_, idx) => (

@@ -386,7 +386,7 @@ export const AppHeader = React.memo(function AppHeader({
       <div className="relative w-full">
         <nav
           ref={searchPanelRef}
-          className={`relative border-b transition-[background-color,border-color,box-shadow] duration-300 ${navSurfaceClass} ${navBackgroundClass}`}
+          className={`relative transition-[background-color,background,box-shadow] duration-300 ${navSurfaceClass} ${navBackgroundClass}`}
         >
           <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-8 xl:px-0">
             <div className={`app-header-main-row flex items-center justify-between gap-2 min-[767px]:gap-7 ${isScrolled ? 'py-2 min-[767px]:py-3' : 'py-3 min-[767px]:py-4'}`}>
@@ -394,7 +394,7 @@ export const AppHeader = React.memo(function AppHeader({
                 <button
                   type="button"
                   onClick={onOpenMobileMenu}
-                  className={`app-header-mobile-menu-button -ml-2.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border shadow-sm transition-all duration-200 active:scale-95 min-[767px]:hidden ${isDarkNavbarSurface
+                  className={`app-header-mobile-menu-button inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border shadow-sm transition-all duration-200 active:scale-95 min-[767px]:hidden ${isDarkNavbarSurface
                     ? 'border-white/10 bg-white/10 text-stone-100 hover:bg-white/15 hover:text-[#D4AF37]'
                     : 'border-stone-200 bg-white/90 text-stone-800 hover:border-[#D4AF37]/35 hover:text-black'
                     }`}
@@ -404,7 +404,7 @@ export const AppHeader = React.memo(function AppHeader({
                 </button>
 
                 <Link to="/" className="group/logo flex shrink-0 cursor-pointer select-none items-center justify-start pl-0 ml-0" aria-label="ilen Design ana sayfa">
-                  <BrandLogo variant="drawer" darkSurface={isDarkNavbarSurface} className="app-header-desktop-logo hidden w-36 min-[767px]:flex lg:w-[7.9rem]" />
+                  <BrandLogo variant="drawer" align="start" darkSurface={isDarkNavbarSurface} className="app-header-desktop-logo hidden w-36 min-[767px]:flex lg:w-[7.9rem]" />
                   <BrandLogo variant="mobile" darkSurface={isDarkNavbarSurface} className="app-header-mobile-logo flex w-24 min-[380px]:w-28 min-[767px]:hidden" />
                 </Link>
               </div>
@@ -454,7 +454,7 @@ export const AppHeader = React.memo(function AppHeader({
                 {isSearchOpen && renderSearchDropdown()}
               </div>
 
-              <div className="app-header-actions-col -mr-2 flex shrink-0 items-center justify-end gap-1 sm:gap-2 min-[767px]:-mr-2.5 min-[767px]:w-[220px] lg:-mr-3 lg:w-[300px] xl:mr-0">
+              <div className="app-header-actions-col flex shrink-0 items-center justify-end gap-1 sm:gap-2 min-[767px]:w-[220px] lg:w-[300px]">
                 <a
                   href={CONTACT_INSTAGRAM_URL}
                   target="_blank"

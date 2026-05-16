@@ -97,15 +97,14 @@ const DeferredHeroBannersFallback = ({
 
   // reservedHeight yoksa Tailwind responsive default ile minHeight olarak ayir
   // (height degil — gercek section da minHeight kullaniyor).
-  const headerPaddingClass = hasStories ? 'pt-0 sm:pt-2' : '';
   const innerClass = reservedHeight && reservedHeight > 0
     ? ''
     : 'min-h-[240px] sm:min-h-[400px] md:min-h-[520px] lg:min-h-[560px]';
 
   return (
-    <section className="home-hero-section border-b-0 py-1.5 transition-colors duration-300 sm:pb-2 sm:pt-0 md:border-b-[0.5px] md:border-stone-200/60" aria-hidden="true">
+    <section className="home-hero-section border-b-0 py-1 transition-colors duration-300 sm:py-2" aria-hidden="true">
       <header
-        className={`px-3 sm:px-5 lg:px-8 xl:px-0 max-w-7xl mx-auto w-full overflow-hidden ${headerPaddingClass} ${innerClass}`}
+        className={`px-3 sm:px-5 lg:px-8 xl:px-0 max-w-7xl mx-auto w-full overflow-hidden ${innerClass}`}
         style={headerStyle}
       />
     </section>
@@ -613,7 +612,7 @@ const filterHomeProductsByActiveDocs = (products: HomeProductLists, activeProduc
       />
 
       <div className="home-page-surface transition-colors duration-300">
-        <div className="pt-[calc(var(--app-header-height,6rem)+1px)]">
+        <div className="pt-[var(--app-header-height,6rem)]">
           {shouldLoadHeroBanners ? (
             <React.Suspense fallback={<DeferredHeroBannersFallback hasStories reserveSpace={shouldReserveHeroSpace} reservedHeight={reservedHeroHeight} />}>
               <HeroBannersSection hasStories />
