@@ -34,8 +34,8 @@ export const getAdminProductBadges = (
   const badges: Array<AdminProductBadge | false | '' | undefined> = [
     discountValue && {
       key: 'discount',
-      label: `%${discountValue} İndirim`,
-      shortLabel: `%${discountValue}`,
+      label: `-%${discountValue}`,
+      shortLabel: `-%${discountValue}`,
       icon: Percent,
       settings: getProductSystemBadgeSettings(product, 'discount'),
     },

@@ -2,7 +2,8 @@ import { deleteField, doc, serverTimestamp, setDoc } from 'firebase/firestore/li
 import { getFunctions, httpsCallable } from 'firebase/functions';
 import type { HeroBanner } from '../components/admin/AdminHeroBanners';
 import type { NavbarTheme, TopBannerMessage } from '../components/layout/appHeaderTypes';
-import type { Product } from '../types';
+import type { Product, ProductCategory } from '../types';
+import { RESERVED_PRODUCT_FILTER_CATEGORIES } from '../constants/productCategories';
 import { normalizeProductCardMessages } from '../utils/productCardMessages';
 import { app } from './firebaseApp';
 import { ensureAppCheck } from './firebaseAppCheck';
@@ -77,6 +78,11 @@ const isDiscountedProduct = (product: Product) => {
   return !Number.isNaN(discountValue) && discountValue > 0;
 };
 
+const isFeaturedDealProduct = (product: Product) => {
+  if (typeof product.isFeaturedDeal === 'boolean') return product.isFeaturedDeal;
+  return isDiscountedProduct(product);
+};
+
 const stripUndefined = <T,>(value: T): T => {
   if (Array.isArray(value)) {
     return value
@@ -139,6 +145,7 @@ const compactProduct = (product: Product): Product => stripUndefined({
   categoryName: product.categoryName || product.category,
   isBestSeller: product.isBestSeller || false,
   isNewArrival: product.isNewArrival || false,
+  isFeaturedDeal: typeof product.isFeaturedDeal === 'boolean' ? product.isFeaturedDeal : undefined,
   isLowStock: product.isLowStock || false,
   isActive: product.isActive !== false,
   isPriceDropped: product.isPriceDropped || false,
@@ -255,7 +262,7 @@ export const buildHomepageProductSnapshot = (products: Product[]): Partial<Homep
   const orderedProducts = sortByOrder(activeProducts);
 
   const deals = orderedProducts
-    .filter(isDiscountedProduct)
+    .filter(isFeaturedDealProduct)
     .slice(0, SNAPSHOT_PRODUCT_LIMIT)
     .map(compactProduct);
 
@@ -277,6 +284,24 @@ export const buildHomepageProductSnapshot = (products: Product[]): Partial<Homep
 
 export const writeHomepageProductSnapshot = async (products: Product[]) => {
   await writeHomepageSnapshotPatch(buildHomepageProductSnapshot(products), { removeAllProducts: true });
+};
+
+export const buildHomepageCategorySnapshot = (categories: ProductCategory[]): Partial<HomepageSnapshot> => {
+  const seen = new Set<string>(RESERVED_PRODUCT_FILTER_CATEGORIES);
+  const productCategories = sortByOrder(categories)
+    .filter((category) => category.isActive !== false)
+    .map((category) => category.name.trim())
+    .filter((name) => {
+      if (!name || seen.has(name)) return false;
+      seen.add(name);
+      return true;
+    });
+
+  return { productCategories };
+};
+
+export const writeHomepageCategorySnapshot = async (categories: ProductCategory[]) => {
+  await writeHomepageSnapshotPatch(buildHomepageCategorySnapshot(categories));
 };
 
 export const writeHomepageNavbarThemeSnapshot = async (navbarTheme: NavbarTheme) => {

@@ -147,7 +147,7 @@ export default function FavoritesPage() {
             </p>
             <Link
               to="/urunler"
-              className="home-section-cta"
+              className="app-cta app-cta--primary app-cta--icon-end"
             >
               Ürünleri Keşfet
               <ArrowRight className="h-4 w-4" aria-hidden="true" />

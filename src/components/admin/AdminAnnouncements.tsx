@@ -402,7 +402,7 @@ export default function AdminAnnouncements({
           </div>
 
           {/* Duyuru tasarımı */}
-          <div className="grid gap-4 rounded-xl border border-stone-200 bg-stone-50 p-5 md:grid-cols-4">
+          <div className="grid gap-4 rounded-xl border border-stone-200 bg-stone-50 p-5 md:grid-cols-3">
             <div>
               <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-stone-500">
                 Arka plan rengi
@@ -450,29 +450,6 @@ export default function AdminAnnouncements({
             </div>
 
             <div>
-              <div className="mb-2 flex items-center justify-between gap-3">
-                <label className="block text-xs font-bold uppercase tracking-wider text-stone-500">
-                  Font boyutu
-                </label>
-                <span className="rounded-full bg-white px-2.5 py-1 text-xs font-bold text-stone-600">
-                  {announcementSettings.fontSize}px
-                </span>
-              </div>
-              <input
-                type="range"
-                min={9}
-                max={18}
-                step={1}
-                value={announcementSettings.fontSize}
-                onChange={(e) => setAnnouncementSettings((prev) => ({ ...prev, fontSize: Number(e.target.value) }))}
-                onMouseUp={(e) => handleStyleSettingChange({ fontSize: Number(e.currentTarget.value) })}
-                onTouchEnd={(e) => handleStyleSettingChange({ fontSize: Number(e.currentTarget.value) })}
-                onBlur={(e) => handleStyleSettingChange({ fontSize: Number(e.currentTarget.value) })}
-                className="w-full accent-[#0a261d]"
-              />
-            </div>
-
-            <div>
               <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-stone-500">
                 Alt sarı çizgi
               </label>
@@ -506,11 +483,10 @@ export default function AdminAnnouncements({
             </div>
 
             <div
-              className="md:col-span-4 rounded-xl px-4 py-3 text-center text-xs font-bold uppercase tracking-[0.16em]"
+              className="rounded-xl px-3 py-2 text-center text-[11px] font-bold uppercase leading-tight tracking-[0.1em] md:col-span-3 md:px-4 md:text-[12px] md:tracking-[0.16em] lg:px-5 lg:py-2.5 lg:text-[14px]"
               style={{
                 backgroundColor: normalizeColor(announcementSettings.backgroundColor, DEFAULT_ANNOUNCEMENT_BACKGROUND),
                 color: normalizeColor(announcementSettings.textColor, DEFAULT_ANNOUNCEMENT_TEXT),
-                fontSize: `${normalizeFontSize(announcementSettings.fontSize)}px`,
                 borderBottom: announcementSettings.borderBottomEnabled ? '3px solid #D4AF37' : '0 solid transparent',
               }}
             >

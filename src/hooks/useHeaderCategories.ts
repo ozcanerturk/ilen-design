@@ -1,6 +1,11 @@
 import React from 'react';
 import { DISCOUNTED_CATEGORY } from '../constants/productCategories';
-import { readCachedHomepageSnapshot } from '../services/homepageSnapshot';
+import {
+  getHomepageSnapshotFreshness,
+  onHomepageSnapshotCached,
+  readCachedHomepageSnapshot,
+  type HomepageSnapshot,
+} from '../services/homepageSnapshot';
 import { writeJsonLocalStorageIfChanged } from '../utils/localStorage';
 import { runAfterPageSettled } from '../utils/runAfterCriticalPaint';
 
@@ -11,6 +16,7 @@ const HEADER_CATEGORIES_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
 type HeaderCategoriesCache = {
   items: string[];
   isFresh: boolean;
+  savedAt: number;
 };
 
 const SNAPSHOT_EXCLUDED_NAV_CATEGORIES = new Set([DISCOUNTED_CATEGORY]);
@@ -18,11 +24,11 @@ const SNAPSHOT_EXCLUDED_NAV_CATEGORIES = new Set([DISCOUNTED_CATEGORY]);
 const readCachedNavCategories = (): HeaderCategoriesCache => {
   try {
     const cached = localStorage.getItem(HEADER_CATEGORIES_CACHE_KEY);
-    if (!cached) return { items: [], isFresh: false };
+    if (!cached) return { items: [], isFresh: false, savedAt: 0 };
 
     const parsed = JSON.parse(cached);
     if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.items)) {
-      return { items: [], isFresh: false };
+      return { items: [], isFresh: false, savedAt: 0 };
     }
 
     const items = parsed.items.filter((item: unknown): item is string =>
@@ -33,14 +39,18 @@ const readCachedNavCategories = (): HeaderCategoriesCache => {
     return {
       items,
       isFresh: items.length > 0 && Date.now() - savedAt < HEADER_CATEGORIES_CACHE_TTL_MS,
+      savedAt,
     };
   } catch {
-    return { items: [], isFresh: false };
+    return { items: [], isFresh: false, savedAt: 0 };
   }
 };
 
-const readSnapshotNavCategories = () => {
-  const snapshot = readCachedHomepageSnapshot();
+const readSnapshotNavCategories = (snapshot: HomepageSnapshot | null = readCachedHomepageSnapshot()) => {
+  if (snapshot?.productCategories?.length) {
+    return snapshot.productCategories.filter((category) => !SNAPSHOT_EXCLUDED_NAV_CATEGORIES.has(category));
+  }
+
   const products = [
     ...(snapshot?.allProducts || []),
     ...(snapshot?.homeProducts?.deals || []),
@@ -62,20 +72,42 @@ const readSnapshotNavCategories = () => {
 
 export const useHeaderCategories = (disableRemoteFetch = false) => {
   const initialCategoryCache = React.useMemo(() => readCachedNavCategories(), []);
+  const initialSnapshot = React.useMemo(() => readCachedHomepageSnapshot(), []);
+  const initialSnapshotFreshness = React.useMemo(() => getHomepageSnapshotFreshness(initialSnapshot), [initialSnapshot]);
   const initialSnapshotCategories = React.useMemo(
-    () => disableRemoteFetch && !initialCategoryCache.isFresh ? readSnapshotNavCategories() : [],
-    [disableRemoteFetch, initialCategoryCache.isFresh]
+    () => disableRemoteFetch && (!initialCategoryCache.isFresh || initialSnapshotFreshness >= initialCategoryCache.savedAt)
+      ? readSnapshotNavCategories(initialSnapshot)
+      : [],
+    [disableRemoteFetch, initialCategoryCache.isFresh, initialCategoryCache.savedAt, initialSnapshot, initialSnapshotFreshness]
+  );
+  const shouldUseInitialSnapshotCategories = initialSnapshotCategories.length > 0 && (
+    !initialCategoryCache.isFresh ||
+    initialSnapshotFreshness >= initialCategoryCache.savedAt
   );
   const [navCategories, setNavCategories] = React.useState<string[]>(
-    initialCategoryCache.items.length > 0 ? initialCategoryCache.items : initialSnapshotCategories
+    shouldUseInitialSnapshotCategories
+      ? initialSnapshotCategories
+      : initialCategoryCache.items.length > 0
+        ? initialCategoryCache.items
+        : initialSnapshotCategories
   );
 
   React.useEffect(() => {
-    if (initialCategoryCache.isFresh) return undefined;
+    const unsubscribeSnapshot = onHomepageSnapshotCached((snapshot) => {
+      const categories = readSnapshotNavCategories(snapshot);
+      if (categories.length === 0) return;
+      setNavCategories(categories);
+      writeJsonLocalStorageIfChanged(HEADER_CATEGORIES_CACHE_KEY, {
+        items: categories,
+        savedAt: Date.now(),
+      });
+    });
+
+    if (initialCategoryCache.isFresh) return unsubscribeSnapshot;
 
     if (disableRemoteFetch) {
       setNavCategories((prev) => prev.length > 0 ? prev : readSnapshotNavCategories());
-      return undefined;
+      return unsubscribeSnapshot;
     }
 
     let isMounted = true;
@@ -98,6 +130,7 @@ export const useHeaderCategories = (disableRemoteFetch = false) => {
     return () => {
       isMounted = false;
       cancel();
+      unsubscribeSnapshot();
     };
   }, [disableRemoteFetch, initialCategoryCache.isFresh]);
 

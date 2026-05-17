@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowRight, MessageCircle, Minus, PhoneCall, Plus, Star } from 'lucide-react';
+import { ArrowRight, ChevronDown, ChevronUp, MessageCircle, PhoneCall, Star } from 'lucide-react';
 import Seo from '../components/Seo';
 import { CONTACT_PHONE_DISPLAY, CONTACT_PHONE_HREF } from '../constants/contact';
 import { fetchPublicFaqs, readCachedPublicFaqs, type PublicFaq } from '../services/publicContentQueries';
@@ -58,7 +58,7 @@ const Faqs = () => {
   }, [initialFaqs]);
 
   return (
-    <div className="min-h-screen bg-stone-50">
+    <div className="faq-page-surface min-h-screen bg-[#fafaf9] text-stone-900 transition-colors duration-300">
       <Seo
         title="Sıkça Sorulan Sorular | ilen Design"
         description={seoDescription}
@@ -81,7 +81,6 @@ const Faqs = () => {
           <div className="absolute inset-0 bg-gradient-to-t from-[#0a261d] via-[#0a261d]/40 to-transparent"></div>
         </div>
         <div className="relative z-10 mx-auto max-w-4xl px-3 text-center sm:px-5 lg:px-8">
-          <MessageCircle className="mx-auto mb-3 h-6 w-6 text-[#D4AF37] md:mb-4 md:h-8 md:w-8" aria-hidden="true" />
           <span className="mb-3 block text-[10px] font-bold uppercase tracking-[0.24em] text-white md:mb-4 md:text-xs">
             MERAK EDİLENLER
           </span>
@@ -92,11 +91,11 @@ const Faqs = () => {
         </div>
       </section>
 
-      <main className="mx-auto max-w-3xl px-3 pt-4 pb-6 sm:px-5 lg:px-8 md:pt-6 md:pb-8">
+      <main className="mx-auto max-w-4xl px-3 pt-4 pb-6 sm:px-5 lg:px-8 md:pt-6 md:pb-8">
         {isLoading ? (
           <div className="space-y-3">
             {Array.from({ length: 6 }, (_, index) => (
-              <div key={index} className="h-20 rounded-2xl border border-stone-100 bg-white shadow-sm" aria-hidden="true" />
+              <div key={index} className="h-14 rounded-2xl border border-stone-100 bg-white shadow-sm md:h-[68px]" aria-hidden="true" />
             ))}
           </div>
         ) : hasError ? (
@@ -104,37 +103,34 @@ const Faqs = () => {
             Sorular yüklenirken bir hata oluştu. Lütfen daha sonra tekrar deneyin.
           </div>
         ) : faqs.length > 0 ? (
-          <div className="space-y-3 md:space-y-4 lg:space-y-6">
-            {faqs.map((faq, index) => {
+          <div className="faq-list space-y-3 md:space-y-4 lg:space-y-5">
+            {faqs.map((faq) => {
               const isOpen = openFaqId === faq.id;
-              const number = String(index + 1).padStart(2, '0');
 
               return (
                 <article
                   key={faq.id}
-                  className={`overflow-hidden rounded-2xl border transition-all duration-300 ${isOpen ? 'border-[#D4AF37]/55 bg-white shadow-lg shadow-stone-900/5' : 'border-stone-200 bg-white hover:border-stone-300'}`}
+                  className={`faq-card ${isOpen ? 'faq-card--open' : ''}`}
                 >
                   <button
                     type="button"
                     onClick={() => setOpenFaqId(isOpen ? null : faq.id)}
-                    className="flex w-full items-center justify-between gap-4 px-4 py-4 text-left focus:outline-none md:px-6 md:py-5"
+                    className="faq-card-trigger"
                     aria-expanded={isOpen}
                   >
-                    <div className="flex min-w-0 items-center gap-3 md:gap-4">
-                      <span className="w-8 shrink-0 text-center font-bold tabular-nums text-[#D4AF37] opacity-50 text-lg md:w-10 md:text-3xl">
-                        {number}
-                      </span>
-                      <span className={`min-w-0 text-sm font-normal leading-6 transition-colors md:text-lg ${isOpen ? 'text-stone-950' : 'text-stone-800'}`}>
-                        {faq.question}
-                      </span>
-                    </div>
-                    <span className={`flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-colors hover:border-[#D4AF37]/70 hover:text-[#D4AF37] ${isOpen ? 'border-[#D4AF37] bg-[#D4AF37] text-[#0a261d]' : 'border-stone-200 bg-white text-stone-400'}`}>
-                      {isOpen ? <Minus className="h-4 w-4" aria-hidden="true" /> : <Plus className="h-4 w-4" aria-hidden="true" />}
+                    <span className={`faq-card-dot-shell ${isOpen ? 'faq-card-dot-shell--open' : ''}`} aria-hidden="true">
+                      <span className="faq-card-dot" />
+                    </span>
+                    <span className="faq-card-question">
+                      {faq.question}
+                    </span>
+                    <span className="faq-card-icon" aria-hidden="true">
+                      {isOpen ? <ChevronUp className="h-5 w-5" strokeWidth={2.25} aria-hidden="true" /> : <ChevronDown className="h-5 w-5" strokeWidth={2.25} aria-hidden="true" />}
                     </span>
                   </button>
                   <div className={`grid transition-[grid-template-rows,opacity] duration-300 ease-in-out ${isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}>
                     <div className="overflow-hidden">
-                      <div className="border-t border-stone-100 px-4 pb-5 pt-4 text-sm leading-7 text-stone-600 md:px-6 md:text-base">
+                      <div className="faq-card-answer">
                         {faq.answer}
                       </div>
                     </div>
@@ -170,14 +166,14 @@ const Faqs = () => {
             <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
               <a
                 href="/iletisim"
-                className="faq-contact-cta-primary group inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#D4AF37] px-5 py-3 text-sm font-semibold text-[#0a261d] transition-colors hover:bg-white"
+                className="faq-contact-cta-primary app-cta app-cta--gold app-cta--icon-end"
               >
                 İletişime Geçin
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </a>
               <a
                 href={CONTACT_PHONE_HREF}
-                className="faq-contact-cta-secondary inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/15 bg-white/5 px-5 py-3 text-sm font-semibold text-white transition-colors hover:border-white hover:bg-white hover:text-[#0a261d]"
+                className="faq-contact-cta-secondary app-cta app-cta--ghost-light"
               >
                 <PhoneCall className="h-4 w-4" aria-hidden="true" />
                 Bizi Arayın

@@ -6,7 +6,7 @@ import { useResponsiveLimit } from '../../utils/useResponsiveLimit';
 
 const TestimonialsSection: React.FC = () => {
   const [testimonials, setTestimonials] = useState<PublicTestimonial[]>([]);
-  const visibleLimit = useResponsiveLimit(2, 6);
+  const visibleLimit = useResponsiveLimit(2, 8);
 
   useEffect(() => {
     let isMounted = true;
@@ -43,7 +43,7 @@ const TestimonialsSection: React.FC = () => {
           {testimonials.slice(0, visibleLimit).map((item) => (
             <article
               key={item.id}
-              className="group relative flex w-full flex-col rounded-2xl border border-stone-100 bg-white p-3.5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#D4AF37]/50 hover:shadow-xl hover:shadow-stone-900/10 md:w-[calc(50%-0.75rem)] md:rounded-3xl md:p-7 lg:w-[calc(33.333%-1rem)]"
+              className="group relative flex w-full flex-col rounded-2xl border border-stone-100 bg-white p-3.5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#D4AF37]/50 hover:shadow-xl hover:shadow-stone-900/10 md:w-[calc(50%-0.75rem)] md:rounded-3xl md:p-5 lg:w-[calc(25%-1.125rem)] lg:p-6"
             >
               <Quote className="absolute right-3.5 top-3.5 h-7 w-7 text-stone-100 transition-colors duration-300 group-hover:text-[#D4AF37]/20 md:right-5 md:top-5 md:h-10 md:w-10" aria-hidden="true" />
               <div className="mb-2 flex gap-0.5 md:mb-4 md:gap-1">
@@ -73,7 +73,7 @@ const TestimonialsSection: React.FC = () => {
           <div className="mt-8 text-center md:mt-10">
             <Link
               to="/musteri-yorumlari"
-                className="home-section-cta"
+              className="app-cta app-cta--primary app-cta--icon-end"
             >
               Daha Fazla Göster
               <ArrowRight className="h-4 w-4" aria-hidden="true" />

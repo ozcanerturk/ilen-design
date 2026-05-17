@@ -442,7 +442,6 @@ export const useAnnouncementBanners = (disableRemoteFetch = false) => {
   const activeBannerStyle = {
     backgroundColor,
     color: textColor,
-    fontSize: `${normalizeAnnouncementFontSize(activeBannerStyleSource?.fontSize)}px`,
     borderBottom: activeBannerStyleSource?.borderBottomEnabled === true ? `3px solid ${borderBottomColor}` : '0 solid transparent',
   };
 
@@ -461,7 +460,7 @@ export const useAnnouncementBanners = (disableRemoteFetch = false) => {
     shouldUseCountdownBanner,
     activeCountdownText,
     activeBannerStyle,
-    shouldReserveAnnouncementSlot: bannerMessages.length > 0,
+    shouldReserveAnnouncementSlot: true,
     shouldUseMarqueeBanner,
     marqueeBannerAnimationName,
     marqueeBannerDuration,

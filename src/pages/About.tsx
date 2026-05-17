@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { 
-  Leaf, Ruler, ShieldCheck, Award, Heart, Truck,
-  Quote
+  Leaf, Ruler, ShieldCheck, Award, Heart, Truck
 } from 'lucide-react';
 import Seo from '../components/Seo';
 import { canonicalUrl, buildAboutPageSchema } from '../utils/seo';
@@ -87,7 +86,6 @@ export default function About() {
           <div className="absolute inset-0 bg-gradient-to-t from-[#0a261d] via-[#0a261d]/40 to-transparent"></div>
         </div>
         <div className="relative z-10 mx-auto max-w-4xl px-3 text-center sm:px-5 lg:px-8">
-          <Quote className="mx-auto mb-3 h-6 w-6 text-[#D4AF37] md:mb-4 md:h-8 md:w-8" aria-hidden="true" />
           <span className="mb-3 block text-[10px] font-bold uppercase tracking-[0.24em] text-white md:mb-4 md:text-xs">
             SİZDEN GELENLER
           </span>
@@ -103,10 +101,8 @@ export default function About() {
         <div className="max-w-7xl mx-auto px-3 sm:px-5 lg:px-8 xl:px-0">
           <div className="grid grid-cols-1 gap-8 md:gap-10 lg:grid-cols-12 lg:gap-8 lg:items-start">
             <div className="relative lg:col-span-5">
-              <div className="about-image-frame relative z-10 mx-auto w-full rounded-2xl border border-[#D4AF37]/25 bg-white p-2 shadow-[0_20px_52px_rgba(10,38,29,0.16)] sm:max-w-[500px] sm:rounded-[2rem] sm:p-3 md:shadow-[0_28px_70px_rgba(10,38,29,0.18)]">
-              <div className="absolute -left-5 -top-5 hidden h-28 w-28 rounded-full border border-[#D4AF37]/30 sm:block" aria-hidden="true" />
-              <div className="absolute -bottom-4 -right-4 hidden h-32 w-32 rounded-3xl bg-[#0a261d]/10 sm:block" aria-hidden="true" />
-              <div className="about-image-inner relative aspect-[3/4] overflow-hidden rounded-xl bg-stone-100 sm:aspect-[4/5] sm:rounded-[1.5rem] md:aspect-[3/4]">
+              <div className="about-image-frame relative z-10 mx-auto w-full rounded-[1.5rem] border border-stone-200/80 bg-white p-2 shadow-[0_18px_48px_rgba(10,38,29,0.14)] ring-1 ring-white/80 sm:max-w-[500px] sm:rounded-[2rem] sm:p-3 md:shadow-[0_28px_72px_rgba(10,38,29,0.16)]">
+              <div className="about-image-inner relative aspect-[3/4] overflow-hidden rounded-[1.1rem] bg-stone-100 ring-1 ring-stone-950/5 sm:aspect-[4/5] sm:rounded-[1.6rem] md:aspect-[3/4]">
                 {aboutImages.length > 0 ? (
                 aboutImages.map((img, index) => (
                   <img
@@ -128,10 +124,6 @@ export default function About() {
                 />
               )}
               <div className="absolute inset-0 bg-gradient-to-t from-[#071611]/45 via-transparent to-transparent pointer-events-none"></div>
-              <div className="absolute bottom-4 right-4 z-20 hidden min-w-[150px] overflow-hidden rounded-2xl border border-[#D4AF37]/35 bg-[#081d16]/90 px-5 py-4 text-left shadow-2xl shadow-black/35 backdrop-blur-md md:block">
-                <span className="block font-serif text-4xl leading-none text-[#D4AF37]">5+</span>
-                <span className="mt-2 block text-[10px] font-bold uppercase leading-4 tracking-[0.22em] text-stone-100">Yıllık<br/>Zanaat</span>
-              </div>
               </div>
             </div>
 
@@ -198,6 +190,20 @@ export default function About() {
                   Premium Kalite
                 </h4>
                 <p className="text-stone-500 font-light text-sm">Birinci sınıf ağaç seçimi ve uzun yıllar dayanacak ustalık eseri kusursuz işçilik.</p>
+              </div>
+              <div>
+                <h4 className="font-serif text-lg text-stone-950 mb-2 flex items-center justify-center gap-2 sm:text-xl sm:mb-3 lg:justify-start">
+                  <Ruler className="w-5 h-5 text-[#D4AF37]" />
+                  Özel Ölçü
+                </h4>
+                <p className="text-stone-500 font-light text-sm">Mekanınızın ihtiyaçlarına göre özel olarak şekillendirilen, size özgü ölçü ve formlar.</p>
+              </div>
+              <div>
+                <h4 className="font-serif text-lg text-stone-950 mb-2 flex items-center justify-center gap-2 sm:text-xl sm:mb-3 lg:justify-start">
+                  <Heart className="w-5 h-5 text-[#D4AF37]" />
+                  El Emeği
+                </h4>
+                <p className="text-stone-500 font-light text-sm">Her parçada hissedilen, tutkulu zanaatkârlar tarafından özenle işlenen sıcak detaylar.</p>
               </div>
             </div>
           </div>

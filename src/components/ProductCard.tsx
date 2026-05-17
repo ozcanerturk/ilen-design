@@ -191,8 +191,8 @@ const getProductBadges = (product: Product): ProductBadgesCache => {
   const systemBadges = [
     discountValue && {
       key: 'discount',
-      label: `%${discountValue} İndirim`,
-      shortLabel: `%${discountValue}`,
+      label: `-%${discountValue}`,
+      shortLabel: `-%${discountValue}`,
       icon: Percent,
       settings: getProductSystemBadgeSettings(badgeSettingsProduct, 'discount'),
     },
@@ -431,14 +431,11 @@ const ProductCard = memo(function ProductCard({
       return (
         <span
           key={badge.key}
-          className="product-badge product-discount-badge inline-flex max-w-full shrink-0 items-center justify-center gap-0.5 overflow-hidden whitespace-nowrap border text-center leading-none shadow-md shadow-stone-950/12 md:gap-1"
+          className="product-badge product-discount-badge inline-flex max-w-full shrink-0 items-center justify-center overflow-hidden whitespace-nowrap border text-center leading-none shadow-md shadow-stone-950/12"
           style={getProductSystemBadgeStyle(badge.key, badge.settings, options)}
           title={getProductSystemBadgeText(badge.settings, badge.label, badge.shortLabel)}
         >
           <span className="product-discount-badge-rate flex min-w-0 items-center truncate text-[13px] font-semibold leading-none md:text-[14px]">{discountText}</span>
-          {!options.hideDiscountLabel && (
-            <span className="product-discount-badge-label flex items-center text-[8px] font-medium leading-none tracking-wide md:text-[8.5px]">İNDİRİM</span>
-          )}
         </span>
       );
     }

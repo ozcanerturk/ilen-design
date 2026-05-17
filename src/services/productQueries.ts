@@ -60,6 +60,7 @@ const getNumericDiscount = (discount: string | undefined): number => {
 };
 
 const isDiscountedProduct = (product: Product) => {
+  if (typeof product.isFeaturedDeal === 'boolean') return product.isFeaturedDeal;
   if (product.isPriceDropped) return true;
   if (product.oldPrice && product.oldPrice > product.price) return true;
   if (!product.discount) return false;

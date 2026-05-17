@@ -111,6 +111,7 @@ export interface Product {
   searchTerms?: string[];
   isBestSeller?: boolean;
   isNewArrival?: boolean;
+  isFeaturedDeal?: boolean;
   youtubeUrl?: string;
   seoTitle?: string;
   seoDescription?: string;

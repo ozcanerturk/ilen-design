@@ -1196,28 +1196,103 @@
   box-shadow: 0 10px 22px rgba(28, 25, 23, 0.1);
 }
 
-.home-section-cta {
+.app-cta {
   display: inline-flex;
-  min-height: 44px;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
+  min-height: 40px;
+  padding: 0.5rem 1rem;
   border-radius: 999px;
-  border: 1px solid #0a261d;
-  background-color: #0a261d;
-  padding: 0.75rem 1.5rem;
+  border: 1px solid transparent;
   font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  font-size: 1rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   line-height: 1;
-  color: #fff;
-  box-shadow: 0 5px 14px rgba(10, 38, 29, 0.14);
-  transition: border-color 200ms ease, background-color 200ms ease, color 200ms ease;
+  letter-spacing: 0;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color 200ms ease, background-color 200ms ease, color 200ms ease, transform 200ms ease, box-shadow 200ms ease;
 }
 
-.home-section-cta:hover {
-  border-color: #D4AF37;
+.app-cta:focus-visible {
+  outline: 2px solid rgba(212, 175, 55, 0.85);
+  outline-offset: 3px;
+}
+
+.app-cta--icon-end > svg:last-child {
+  transition: transform 200ms ease;
+}
+
+.app-cta--icon-end:hover > svg:last-child {
+  transform: translateX(2px);
+}
+
+@media (min-width: 768px) {
+  .app-cta {
+    min-height: 44px;
+    padding: 0.6875rem 1.375rem;
+    font-size: 0.875rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .app-cta {
+    min-height: 46px;
+    padding: 0.75rem 1.5rem;
+    font-size: 0.875rem;
+  }
+}
+
+.app-cta--primary {
+  background-color: #0a261d;
+  border-color: #0a261d;
+  color: #ffffff;
+  box-shadow: 0 5px 14px rgba(10, 38, 29, 0.14);
+}
+
+.app-cta--primary:hover {
   background-color: #D4AF37;
+  border-color: #D4AF37;
+  color: #0a261d;
+}
+
+.app-cta--gold {
+  background-color: #D4AF37;
+  border-color: #D4AF37;
+  color: #0a261d;
+  box-shadow: 0 5px 14px rgba(212, 175, 55, 0.22);
+}
+
+.app-cta--gold:hover {
+  background-color: #ffffff;
+  border-color: #ffffff;
+  color: #0a261d;
+}
+
+.app-cta--light {
+  background-color: #ffffff;
+  border-color: #ffffff;
+  color: #0a261d;
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.14);
+}
+
+.app-cta--light:hover {
+  background-color: #D4AF37;
+  border-color: #D4AF37;
+  color: #0a261d;
+}
+
+.app-cta--ghost-light {
+  background-color: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+.app-cta--ghost-light:hover {
+  background-color: #ffffff;
+  border-color: #ffffff;
   color: #0a261d;
 }
 
@@ -1279,6 +1354,174 @@
 
 .home-product-section--muted {
   background: linear-gradient(180deg, #f5f3ef 0%, #ece8df 100%);
+}
+
+.faq-page-surface {
+  background: #fafaf9;
+}
+
+.faq-card {
+  overflow: hidden;
+  border: 1px solid rgba(214, 211, 209, 0.92);
+  border-radius: 1.75rem;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 12px 34px rgba(10, 38, 29, 0.04);
+  transition: border-color 240ms ease, background-color 240ms ease, box-shadow 240ms ease;
+}
+
+.faq-card:hover {
+  border-color: rgba(168, 162, 158, 0.8);
+}
+
+.faq-card--open {
+  border-color: rgba(212, 175, 55, 0.86);
+  box-shadow: 0 22px 54px rgba(10, 38, 29, 0.08);
+}
+
+.faq-card-trigger {
+  display: grid;
+  width: 100%;
+  min-height: 56px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.75rem 0.875rem;
+  text-align: left;
+  cursor: pointer;
+  font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.faq-card-trigger:hover .faq-card-icon,
+.faq-card-trigger:focus-visible .faq-card-icon {
+  background: #D4AF37;
+  color: #0a261d;
+}
+
+.faq-card-trigger:focus-visible {
+  outline: 2px solid rgba(212, 175, 55, 0.85);
+  outline-offset: 3px;
+}
+
+.faq-card-dot-shell {
+  display: flex;
+  width: 1.25rem;
+  height: 1.25rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  transition: background-color 240ms ease;
+}
+
+.faq-card-dot-shell--open {
+  background: rgba(212, 175, 55, 0.12);
+}
+
+.faq-card-dot {
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 999px;
+  background: #cfcac4;
+  transition: background-color 240ms ease;
+}
+
+.faq-card--open .faq-card-dot {
+  background: #D4AF37;
+}
+
+.faq-card-question {
+  min-width: 0;
+  color: #0c0a09;
+  font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 0.875rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.4;
+}
+
+.faq-card-icon {
+  display: flex;
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: #f1efed;
+  color: #6b6258;
+  transition: background-color 240ms ease, color 240ms ease;
+}
+
+.faq-card--open .faq-card-icon {
+  background: #111111;
+  color: #ffffff;
+}
+
+.faq-card-answer {
+  margin: 0 0.875rem 1rem 2.25rem;
+  border-left: 2px solid rgba(212, 175, 55, 0.36);
+  padding: 0 0.5rem 0 0.875rem;
+  color: #57534e;
+  font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 0.75rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.6667;
+}
+
+@media (min-width: 640px) {
+  .faq-card-trigger {
+    gap: 0.75rem;
+  }
+
+  .faq-card-answer {
+    margin-left: 2.75rem;
+    margin-right: 0.875rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .faq-card {
+    border-radius: 1.75rem;
+  }
+
+  .faq-card-trigger {
+    min-height: 68px;
+    padding: 1rem 1.25rem;
+  }
+
+  .faq-card-dot-shell {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  .faq-card-dot {
+    width: 0.625rem;
+    height: 0.625rem;
+  }
+
+  .faq-card-question {
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+
+  .faq-card-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .faq-card-answer {
+    margin: 0 1.25rem 1.5rem 3.5rem;
+    padding: 0 1.25rem 0 1.25rem;
+    font-size: 1rem;
+    line-height: 1.75;
+  }
+}
+
+@media (min-width: 1024px) {
+  .faq-card-question {
+    font-size: 1rem;
+  }
 }
 
 .home-product-header {
@@ -1573,6 +1816,57 @@
  * background. Force it to the standard dark surface tone. */
 .public-dark-theme .public-page-surface section.faq-contact-cta {
   background-color: #080808 !important;
+}
+
+.public-dark-theme .faq-page-surface {
+  background: #141414 !important;
+}
+
+.public-dark-theme .faq-card {
+  background: #1b1b1b;
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.28);
+}
+
+.public-dark-theme .faq-card:hover {
+  border-color: rgba(212, 175, 55, 0.42);
+}
+
+.public-dark-theme .faq-card--open {
+  background: #181818;
+  border-color: rgba(212, 175, 55, 0.78);
+  box-shadow: 0 24px 58px rgba(0, 0, 0, 0.34);
+}
+
+.public-dark-theme .faq-card-question {
+  color: #f8f7f3;
+}
+
+.public-dark-theme .faq-card-answer {
+  border-left-color: rgba(212, 175, 55, 0.46);
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.public-dark-theme .faq-card-dot {
+  background: rgba(255, 255, 255, 0.34);
+}
+
+.public-dark-theme .faq-card-dot-shell--open {
+  background: rgba(212, 175, 55, 0.16);
+}
+
+.public-dark-theme .faq-card--open .faq-card-dot {
+  background: #D4AF37;
+}
+
+.public-dark-theme .faq-card-icon {
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.68);
+}
+
+.public-dark-theme .faq-card--open .faq-card-icon {
+  background: #D4AF37;
+  color: #0a261d;
 }
 
 /* CTA buttons in dark theme: explicit hover states so the global

@@ -22,6 +22,7 @@ const getNumericDiscount = (discount: string | undefined): number => {
 
 const DealsSection: React.FC<DealsSectionProps> = ({ products, isLoading = false, addToCart, favorites, toggleFavorite, eagerImagesCount = 4 }) => {
   const deals = React.useMemo(() => products.filter(p => {
+    if (typeof p.isFeaturedDeal === 'boolean') return p.isFeaturedDeal;
     if (p.isPriceDropped) return true;
     if (p.oldPrice && p.oldPrice > p.price) return true;
     if (!p.discount) return false;

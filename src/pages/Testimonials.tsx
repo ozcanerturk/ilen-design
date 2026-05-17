@@ -80,7 +80,6 @@ const Testimonials = () => {
           <div className="absolute inset-0 bg-gradient-to-t from-[#0a261d] via-[#0a261d]/40 to-transparent"></div>
         </div>
         <div className="relative z-10 mx-auto max-w-4xl px-3 text-center sm:px-5 lg:px-8">
-          <Quote className="mx-auto mb-3 h-6 w-6 text-[#D4AF37] md:mb-4 md:h-8 md:w-8" aria-hidden="true" />
           <span className="mb-3 block text-[10px] font-bold uppercase tracking-[0.24em] text-white md:mb-4 md:text-xs">
             SİZDEN GELENLER
           </span>
@@ -94,8 +93,8 @@ const Testimonials = () => {
       <main className="mx-auto max-w-7xl px-3 pt-4 pb-6 sm:px-5 lg:px-8 xl:px-0 md:pt-6 md:pb-8">
         {isLoading ? (
           <div className="flex flex-wrap items-stretch justify-center gap-3 md:gap-4 lg:gap-6">
-            {Array.from({ length: 6 }, (_, index) => (
-              <div key={index} className="min-h-40 w-full rounded-2xl border border-stone-100 bg-white shadow-sm md:min-h-56 md:w-[calc(50%-0.5rem)] md:rounded-3xl lg:w-[calc(33.333%-1rem)]" aria-hidden="true" />
+            {Array.from({ length: 8 }, (_, index) => (
+              <div key={index} className="min-h-40 w-full rounded-2xl border border-stone-100 bg-white shadow-sm md:min-h-56 md:w-[calc(50%-0.5rem)] md:rounded-3xl lg:w-[calc(25%-1.125rem)]" aria-hidden="true" />
             ))}
           </div>
         ) : hasError ? (
@@ -107,7 +106,7 @@ const Testimonials = () => {
             {testimonials.map((item) => (
               <article
                 key={item.id}
-                className="group relative flex w-full flex-col rounded-2xl border border-stone-100 bg-white p-3.5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#D4AF37]/50 hover:shadow-xl hover:shadow-stone-900/10 md:w-[calc(50%-0.5rem)] md:rounded-3xl md:p-7 lg:w-[calc(33.333%-1rem)]"
+                className="group relative flex w-full flex-col rounded-2xl border border-stone-100 bg-white p-3.5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#D4AF37]/50 hover:shadow-xl hover:shadow-stone-900/10 md:w-[calc(50%-0.5rem)] md:rounded-3xl md:p-5 lg:w-[calc(25%-1.125rem)] lg:p-6"
               >
                 <Quote className="absolute right-3.5 top-3.5 h-7 w-7 text-stone-100 transition-colors duration-300 group-hover:text-[#D4AF37]/20 md:right-5 md:top-5 md:h-10 md:w-10" aria-hidden="true" />
                 <div className="mb-2 flex gap-0.5 md:mb-4 md:gap-1">
@@ -155,9 +154,9 @@ const Testimonials = () => {
                 href={getWhatsAppHref('Merhaba, projeleriniz ve özel ölçü siparişleri hakkında bilgi almak istiyorum.') || '#'}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-auto inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#D4AF37] px-7 py-3 text-sm font-medium text-stone-950 !text-black transition-all hover:bg-white focus:outline-none focus:ring-2 focus:ring-[#D4AF37] focus:ring-offset-2 focus:ring-offset-[#0a261d]"
+                className="app-cta app-cta--gold mt-auto"
               >
-                <MessageCircle className="h-5 w-5" aria-hidden="true" />
+                <MessageCircle className="h-4 w-4" aria-hidden="true" />
                 WhatsApp'tan Bilgi Al
               </a>
             </div>
@@ -179,9 +178,9 @@ const Testimonials = () => {
                 href={getWhatsAppHref('Merhaba, aldığım hizmet/ürün hakkında değerlendirmemi iletmek istiyorum: ') || '#'}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="testimonial-cta-write mt-auto inline-flex cursor-pointer items-center gap-2 rounded-full bg-white px-7 py-3 text-sm font-medium text-[#0a261d] transition-all hover:bg-[#D4AF37] focus:outline-none focus:ring-2 focus:ring-[#D4AF37] focus:ring-offset-2 focus:ring-offset-[#080808]"
+                className="testimonial-cta-write app-cta app-cta--light mt-auto"
               >
-                <Star className="h-5 w-5" aria-hidden="true" />
+                <Star className="h-4 w-4" aria-hidden="true" />
                 Değerlendirmeni Gönder
               </a>
             </div>

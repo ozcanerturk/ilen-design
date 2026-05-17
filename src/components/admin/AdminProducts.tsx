@@ -17,9 +17,10 @@ import { RESERVED_PRODUCT_FILTER_CATEGORIES } from '../../constants/productCateg
 import { PRODUCT_VARIANTS } from '../../utils/imageVariants';
 import { buildProductSearchTerms } from '../../utils/productSearch';
 import { slugifySeo } from '../../utils/seo';
-import { writeHomepageProductSnapshot } from '../../services/homepageSnapshotAdmin';
+import { writeHomepageCategorySnapshot, writeHomepageProductSnapshot } from '../../services/homepageSnapshotAdmin';
 import { requestSeoDeploy } from '../../services/seoDeploy';
 import { invalidateCategoryCache } from '../../services/categoryCache';
+import { writeJsonLocalStorageIfChanged } from '../../utils/localStorage';
 import {
   getCustomProductBadgeStyle,
   getCustomProductBadgeText,
@@ -98,6 +99,21 @@ type ProductWritePayload = Omit<Product, 'categoryId' | 'createdAt' | 'oldPrice'
   order: number;
   createdAt?: FieldValue;
   updatedAt: FieldValue;
+};
+
+const HEADER_CATEGORIES_CACHE_KEY = 'cachedNavCategories';
+
+const getPublicNavCategoryNames = (items: ProductCategory[]) => {
+  const seen = new Set<string>(RESERVED_PRODUCT_FILTER_CATEGORIES);
+  return [...items]
+    .sort((a, b) => a.order - b.order)
+    .filter((category) => category.isActive !== false)
+    .map((category) => category.name.trim())
+    .filter((name) => {
+      if (!name || seen.has(name)) return false;
+      seen.add(name);
+      return true;
+    });
 };
 
 const DEFAULT_CARD_BADGE_VISIBILITY: CardBadgeVisibility = {
@@ -335,8 +351,8 @@ const getAdminProductBadges = (
   const badges: Array<AdminProductBadge | false | '' | undefined> = [
     discountValue && {
       key: 'discount',
-      label: `%${discountValue} İndirim`,
-      shortLabel: `%${discountValue}`,
+      label: `-%${discountValue}`,
+      shortLabel: `-%${discountValue}`,
       icon: Percent,
       settings: getProductSystemBadgeSettings(product, 'discount'),
     },
@@ -397,7 +413,7 @@ export default function AdminProducts({
   const [formTab, setFormTab] = useState<FormTab>('temel');
   const [formData, setFormData] = useState<AdminProductFormData>({
     id: '', name: '', description: '', price: 0, oldPrice: 0, discount: '', imageUrl: '', imageVariants: [],
-    imageObjectPosition: '50% 50%', category: '', gallery: [], galleryObjectPositions: [], isBestSeller: false, isNewArrival: false, youtubeUrl: '',
+    imageObjectPosition: '50% 50%', category: '', gallery: [], galleryObjectPositions: [], isBestSeller: false, isNewArrival: false, isFeaturedDeal: false, youtubeUrl: '',
     seoTitle: '', seoDescription: '', seoSlug: '', seoImageAlt: '', seoKeywords: '', seoNoIndex: false, sku: '', brand: 'ilen Design', isAvailable: true, dimensions: { width: '', depth: '', height: '' },
     isLowStock: false, isActive: true, isPriceDropped: false,
     cardBadgeVisibility: DEFAULT_CARD_BADGE_VISIBILITY,
@@ -546,6 +562,24 @@ export default function AdminProducts({
     await writeHomepageProductSnapshot(nextProducts);
   }, []);
 
+  const syncPublicCategoryNavigation = React.useCallback((nextCategories: ProductCategory[]) => {
+    const navCategories = getPublicNavCategoryNames(nextCategories);
+
+    try {
+      writeJsonLocalStorageIfChanged(HEADER_CATEGORIES_CACHE_KEY, {
+        items: navCategories,
+        savedAt: Date.now(),
+      });
+    } catch {
+      // Navbar cache is only a same-browser fast path; Firestore snapshot remains authoritative.
+    }
+
+    void writeHomepageCategorySnapshot(nextCategories).catch((err) => {
+      console.warn('Kategori snapshot guncellenemedi:', err);
+      showAdminToast('Kategori kaydedildi ancak navbar snapshot güncellenemedi. Gerekirse Snapshot Yenile butonunu kullanın.');
+    });
+  }, []);
+
   useEffect(() => {
     loadProducts();
     loadCategories();
@@ -647,6 +681,7 @@ export default function AdminProducts({
         }),
         isBestSeller: formData.isBestSeller,
         isNewArrival: formData.isNewArrival,
+        isFeaturedDeal: formData.isFeaturedDeal,
         youtubeUrl: formData.youtubeUrl || "",
         youtubePosition: formData.youtubePosition || 'description',
         seoTitle: formData.seoTitle || "",
@@ -700,7 +735,7 @@ export default function AdminProducts({
       if (!isEditing) {
         setFormData({
           id: '', name: '', description: '', price: 0, oldPrice: 0, discount: '', imageUrl: '',
-          imageVariants: [], imageObjectPosition: '50% 50%', category: categories[0]?.name || '', gallery: [], galleryObjectPositions: [], isBestSeller: false, isNewArrival: false,
+          imageVariants: [], imageObjectPosition: '50% 50%', category: categories[0]?.name || '', gallery: [], galleryObjectPositions: [], isBestSeller: false, isNewArrival: false, isFeaturedDeal: false,
           youtubeUrl: '', seoTitle: '', seoDescription: '', seoSlug: '', seoImageAlt: '', seoKeywords: '', seoNoIndex: false, sku: '', brand: 'ilen Design', isAvailable: true,
           dimensions: { width: '', depth: '', height: '' },
           isLowStock: false, isActive: true, isPriceDropped: false,
@@ -767,6 +802,9 @@ export default function AdminProducts({
       category: p.categoryName || p.category,
       isBestSeller: p.isBestSeller || false,
       isNewArrival: p.isNewArrival || false,
+      isFeaturedDeal: typeof p.isFeaturedDeal === 'boolean'
+        ? p.isFeaturedDeal
+        : Boolean((p.oldPrice && p.oldPrice > p.price) || p.isPriceDropped || (p.discount && parseInt(p.discount.replace(/[^0-9]/g, ''), 10) > 0)),
       youtubeUrl: p.youtubeUrl || "",
       seoTitle: p.seoTitle || "",
       seoDescription: p.seoDescription || "",
@@ -925,7 +963,7 @@ export default function AdminProducts({
     setFormTab('temel');
     setFormData({
       id: '', name: '', description: '', price: 0, oldPrice: 0, discount: '', imageUrl: '',
-      imageVariants: [], imageObjectPosition: '50% 50%', category: categories[0]?.name || '', gallery: [], galleryObjectPositions: [], isBestSeller: false, isNewArrival: false,
+      imageVariants: [], imageObjectPosition: '50% 50%', category: categories[0]?.name || '', gallery: [], galleryObjectPositions: [], isBestSeller: false, isNewArrival: false, isFeaturedDeal: false,
       youtubeUrl: '', seoTitle: '', seoDescription: '', seoSlug: '', seoImageAlt: '', seoKeywords: '', seoNoIndex: false, sku: '', brand: 'ilen Design', isAvailable: true,
       dimensions: { width: '', depth: '', height: '' },
       isLowStock: false, isActive: true, isPriceDropped: false,
@@ -1081,14 +1119,17 @@ export default function AdminProducts({
     }
     try {
       const order = getNextCategoryOrder(categories);
-      await addDoc(collection(db, 'categories'), { name: categoryName, order });
+      const categoryRef = await addDoc(collection(db, 'categories'), { name: categoryName, order });
+      const nextCategories = [...categories, { id: categoryRef.id, name: categoryName, order }];
       invalidateCategoryCache();
+      setCategories(nextCategories);
+      syncPublicCategoryNavigation(nextCategories);
       setNewCategoryName('');
       loadCategories();
     } catch (err: unknown) {
       showAdminToast("Kategori eklenemedi: " + getErrorMessage(err));
     }
-  }, [categories, loadCategories, newCategoryName]);
+  }, [categories, loadCategories, newCategoryName, syncPublicCategoryNavigation]);
 
   const handleMoveCategory = React.useCallback(async (index: number, direction: 'up' | 'down') => {
     if ((direction === 'up' && index === 0) || (direction === 'down' && index === categories.length - 1)) return;
@@ -1107,12 +1148,21 @@ export default function AdminProducts({
       batch.set(doc(db, 'categories', normalized[index].id), { order: orderA }, { merge: true });
       batch.set(doc(db, 'categories', normalized[swapIndex].id), { order: orderB }, { merge: true });
       await batch.commit();
+      const nextCategories = normalized
+        .map((category, categoryIndex) => {
+          if (categoryIndex === index) return { ...category, order: orderA };
+          if (categoryIndex === swapIndex) return { ...category, order: orderB };
+          return category;
+        })
+        .sort((a, b) => a.order - b.order);
       invalidateCategoryCache();
+      setCategories(nextCategories);
+      syncPublicCategoryNavigation(nextCategories);
       loadCategories();
     } catch (err: unknown) {
       showAdminToast('Sıralama güncellenemedi: ' + getErrorMessage(err));
     }
-  }, [categories, loadCategories]);
+  }, [categories, loadCategories, syncPublicCategoryNavigation]);
 
   const handleDeleteCategory = React.useCallback(async (category: ProductCategory) => {
     if (confirm(`"${category.name}" kategorisini silmek istiyor musunuz?`)) {
@@ -1149,7 +1199,11 @@ export default function AdminProducts({
         await batch.commit();
         
         invalidateCategoryCache();
-        localStorage.removeItem('cachedNavCategories');
+        const nextCategories = categories
+          .filter((item) => item.id !== category.id)
+          .map((item, index) => ({ ...item, order: index }));
+        setCategories(nextCategories);
+        syncPublicCategoryNavigation(nextCategories);
         loadCategories();
         
         if (productsToUpdate.length > 0) {
@@ -1178,7 +1232,7 @@ export default function AdminProducts({
         showAdminToast('Silinemedi: ' + getErrorMessage(err));
       }
     }
-  }, [loadCategories, products, syncHomepageProductSnapshot, triggerSeoDeployAfterProductChange]);
+  }, [categories, loadCategories, products, syncHomepageProductSnapshot, syncPublicCategoryNavigation, triggerSeoDeployAfterProductChange]);
 
   return (
     <div className="mb-6 bg-white rounded-xl shadow-sm border border-stone-100 overflow-hidden">
@@ -1417,6 +1471,45 @@ export default function AdminProducts({
                               </select>
                             </div>
                           )}
+                        </div>
+                        <div className="pt-3 border-t border-stone-100 space-y-2">
+                          <label className="block text-xs font-semibold text-stone-600 uppercase tracking-wider">Anasayfa Bölümleri</label>
+                          <p className="text-[11px] text-stone-500 leading-relaxed">Bu ürünün anasayfada hangi bölümlerde gösterileceğini seçin.</p>
+                          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                            <label className={`flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2.5 transition-colors ${
+                              formData.isFeaturedDeal ? 'border-[#7A2E1D]/40 bg-[#FFF8F2] text-[#7A2E1D]' : 'border-stone-200 bg-white text-stone-500 hover:border-stone-300'
+                            }`}>
+                              <input
+                                type="checkbox"
+                                checked={formData.isFeaturedDeal}
+                                onChange={e => setFormData({ ...formData, isFeaturedDeal: e.target.checked })}
+                                className="h-4 w-4 shrink-0 rounded accent-[#7A2E1D]"
+                              />
+                              <span className="text-xs font-semibold">Öne Çıkan Fırsatlar</span>
+                            </label>
+                            <label className={`flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2.5 transition-colors ${
+                              formData.isBestSeller ? 'border-[#0A3622]/40 bg-[#F2FBF6] text-[#0A3622]' : 'border-stone-200 bg-white text-stone-500 hover:border-stone-300'
+                            }`}>
+                              <input
+                                type="checkbox"
+                                checked={formData.isBestSeller}
+                                onChange={e => setFormData({ ...formData, isBestSeller: e.target.checked })}
+                                className="h-4 w-4 shrink-0 rounded accent-[#0A3622]"
+                              />
+                              <span className="text-xs font-semibold">En Çok Satanlar</span>
+                            </label>
+                            <label className={`flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2.5 transition-colors ${
+                              formData.isNewArrival ? 'border-[#8A5A2B]/40 bg-[#FFF8EC] text-[#8A5A2B]' : 'border-stone-200 bg-white text-stone-500 hover:border-stone-300'
+                            }`}>
+                              <input
+                                type="checkbox"
+                                checked={formData.isNewArrival}
+                                onChange={e => setFormData({ ...formData, isNewArrival: e.target.checked })}
+                                className="h-4 w-4 shrink-0 rounded accent-[#8A5A2B]"
+                              />
+                              <span className="text-xs font-semibold">Yeni Gelenler</span>
+                            </label>
+                          </div>
                         </div>
                       </>
                     )}

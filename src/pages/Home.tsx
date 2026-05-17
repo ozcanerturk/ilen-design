@@ -124,6 +124,7 @@ const HOME_PRODUCT_PRIMITIVE_FIELDS = [
   'categoryName',
   'isBestSeller',
   'isNewArrival',
+  'isFeaturedDeal',
   'isLowStock',
   'isActive',
   'isPriceDropped',
@@ -324,6 +325,7 @@ const getUniqueHomeProductIds = (products: HomeProductLists) => (
 );
 
 const isDealProduct = (product: Product) => {
+  if (typeof product.isFeaturedDeal === 'boolean') return product.isFeaturedDeal;
   if (product.isPriceDropped) return true;
   if (product.oldPrice && product.oldPrice > product.price) return true;
   if (!product.discount) return false;

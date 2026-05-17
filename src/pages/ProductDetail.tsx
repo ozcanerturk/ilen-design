@@ -195,8 +195,8 @@ const ProductDetail = React.memo(function ProductDetail() {
   const detailBadges = [
     discountValue && {
       key: 'discount',
-      label: `%${discountValue} İndirim`,
-      shortLabel: `%${discountValue}`,
+      label: `-%${discountValue}`,
+      shortLabel: `-%${discountValue}`,
       icon: Percent,
       settings: getProductSystemBadgeSettings(product, 'discount'),
     },
@@ -244,12 +244,11 @@ const ProductDetail = React.memo(function ProductDetail() {
       return (
         <span
           key={badge.key}
-          className="product-badge product-discount-badge inline-flex max-w-full shrink-0 items-center justify-center gap-1 overflow-hidden whitespace-nowrap border shadow-md shadow-stone-950/12"
+          className="product-badge product-discount-badge inline-flex max-w-full shrink-0 items-center justify-center overflow-hidden whitespace-nowrap border shadow-md shadow-stone-950/12"
           style={getProductSystemBadgeStyle(badge.key, badge.settings, options)}
           title={getProductSystemBadgeText(badge.settings, badge.label, badge.shortLabel)}
         >
           <span className="product-discount-badge-rate min-w-0 whitespace-nowrap text-[14px] font-semibold">{discountText}</span>
-          <span className="product-discount-badge-label mt-[1px] text-[8.5px] font-medium tracking-wide">İNDİRİM</span>
         </span>
       );
     }

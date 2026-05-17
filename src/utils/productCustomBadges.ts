@@ -55,6 +55,9 @@ export const LOCKED_PRODUCT_SYSTEM_BADGE_KEYS: ProductSystemBadgeKey[] = [
 export const isLockedProductSystemBadgeKey = (key: ProductSystemBadgeKey) =>
   LOCKED_PRODUCT_SYSTEM_BADGE_KEYS.includes(key);
 
+const DISCOUNT_BADGE_PADDING_X = 8;
+const DISCOUNT_BADGE_PADDING_Y = 4;
+
 const DISCOUNT_BADGE_DESIGN: ProductBadgeDesign = {
   bgColor: '#FFFFFF',
   textColor: '#D97706',
@@ -66,8 +69,8 @@ const DISCOUNT_BADGE_DESIGN: ProductBadgeDesign = {
   fontWeight: '700',
   borderWidth: '2',
   borderRadius: '999',
-  paddingX: String(PRODUCT_BADGE_PADDING_X),
-  paddingY: String(PRODUCT_BADGE_PADDING_Y),
+  paddingX: String(DISCOUNT_BADGE_PADDING_X),
+  paddingY: String(DISCOUNT_BADGE_PADDING_Y),
   uppercase: true,
   showDot: false,
   showIcon: false,
@@ -244,8 +247,8 @@ const getBadgeStyle = (
   options: { compact?: boolean; floating?: boolean } = {}
 ): CSSProperties => {
   const fontSize = clampNumber(design.fontSize, clampNumber(defaults.fontSize, options.compact ? 10 : 11, 8, 18), 8, 18);
-  const paddingX = PRODUCT_BADGE_PADDING_X;
-  const paddingY = PRODUCT_BADGE_PADDING_Y;
+  const paddingX = clampNumber(design.paddingX, clampNumber(defaults.paddingX, PRODUCT_BADGE_PADDING_X, 0, 20), 0, 20);
+  const paddingY = clampNumber(design.paddingY, clampNumber(defaults.paddingY, PRODUCT_BADGE_PADDING_Y, 0, 20), 0, 20);
   const borderRadius = 999;
   const borderWidth = clampNumber(design.borderWidth, clampNumber(defaults.borderWidth, 1, 0, 6), 0, 6);
   const bgColor = getHexColor(design.bgColor, defaults.bgColor || '#0A261D');
