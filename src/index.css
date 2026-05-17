@@ -1306,6 +1306,18 @@
   color: #0a261d;
 }
 
+.app-cta--outline-gold {
+  background-color: transparent;
+  border-color: #D4AF37;
+  color: #D4AF37;
+}
+
+.app-cta--outline-gold:hover {
+  background-color: #D4AF37;
+  border-color: #D4AF37;
+  color: #0a261d;
+}
+
 .home-section-divider {
   width: 64px;
   height: 1px;
@@ -1768,18 +1780,6 @@
  * kontrast yeterli). */
 .public-dark-theme .hero-play-btn__core {
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55) !important;
-}
-
-/* Primary button on brand-story uses dark green on cream by default; in dark
- * mode swap to gold-on-deep-green for contrast. */
-.public-dark-theme .hero-template-brand-story a[class*="bg-[#0a261d]"] {
-  background-color: #D4AF37 !important;
-  color: #0a261d !important;
-  box-shadow: 0 4px 14px rgba(212, 175, 55, 0.28) !important;
-}
-
-.public-dark-theme .hero-template .hero-banner-button {
-  color: #0a261d !important;
 }
 
 .public-dark-theme .hero-banner-arrow {

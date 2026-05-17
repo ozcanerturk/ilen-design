@@ -323,10 +323,10 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = fa
     ? 'min-h-[240px] sm:min-h-[400px] md:min-h-[520px] lg:min-h-[560px]'
     : '';
   return (
-    <section className="home-hero-section border-b-0 py-1 transition-colors duration-300 sm:py-2">
+    <section className="home-hero-section border-b-0 p-0 transition-colors duration-300">
       <header
         ref={heroSectionRef}
-        className={`px-3 sm:px-5 lg:px-8 xl:px-0 max-w-7xl mx-auto w-full overflow-visible ${headerFallbackHeightClass}`}
+        className={`px-0 max-w-7xl mx-auto w-full overflow-visible ${headerFallbackHeightClass}`}
         style={headerStyle}
       >
       <LazyMotion features={domAnimation}>
@@ -344,7 +344,7 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = fa
             return (
               <div
                 key={`skeleton-${banner.id || idx}`}
-                className={`${widthClass} bg-transparent animate-pulse rounded-2xl`}
+                className={`${widthClass} bg-transparent animate-pulse`}
                 style={skeletonStyle}
               />
             );
@@ -352,7 +352,7 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = fa
         ) : shouldUseSlider ? (
           <div className="relative w-full overflow-visible">
             <div
-              className="relative w-full touch-pan-y overflow-hidden rounded-2xl"
+              className="relative w-full touch-pan-y overflow-hidden"
               onTouchStart={handleSliderTouchStart}
               onTouchEnd={handleSliderTouchEnd}
             >

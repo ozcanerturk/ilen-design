@@ -399,12 +399,6 @@ const ALIGN_OPTIONS: Array<{ value: 'left' | 'center' | 'right'; label: string }
   { value: 'right', label: 'Sağ' },
 ];
 
-const VERTICAL_OPTIONS: Array<{ value: 'top' | 'center' | 'bottom'; label: string }> = [
-  { value: 'top', label: 'Üstte' },
-  { value: 'center', label: 'Ortada' },
-  { value: 'bottom', label: 'Altta' },
-];
-
 const SPLIT_SIDE_OPTIONS: Array<{ value: 'left' | 'right'; label: string }> = [
   { value: 'left', label: 'Solda' },
   { value: 'right', label: 'Sağda' },
@@ -424,49 +418,25 @@ export const SimpleHeroDesignFields = React.memo(function SimpleHeroDesignFields
     <div className="space-y-4 rounded-xl border border-stone-200 bg-white p-4">
       <SectionDivider title="Yerleşim" />
 
-      <div className="grid gap-4 md:grid-cols-2">
-        <div>
-          <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-stone-500">Yazı Hizası</p>
-          <div className="grid grid-cols-3 gap-1.5">
-            {ALIGN_OPTIONS.map((opt) => {
-              const current = bannerFormData.textAlign || 'left';
-              const isActive = current === opt.value;
-              return (
-                <button
-                  key={opt.value}
-                  type="button"
-                  onClick={() => set({ textAlign: opt.value, titleAlign: opt.value, subtitleAlign: opt.value, buttonAlignH: opt.value })}
-                  className={`rounded-lg border px-2 py-2 text-xs font-bold transition-all ${
-                    isActive ? 'border-[#0a261d] bg-[#0a261d] text-white' : 'border-stone-200 bg-white text-stone-500 hover:border-stone-300'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div>
-          <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-stone-500">Dikey Yerleşim</p>
-          <div className="grid grid-cols-3 gap-1.5">
-            {VERTICAL_OPTIONS.map((opt) => {
-              const current = bannerFormData.textPosition || 'center';
-              const isActive = current === opt.value;
-              return (
-                <button
-                  key={opt.value}
-                  type="button"
-                  onClick={() => set({ textPosition: opt.value })}
-                  className={`rounded-lg border px-2 py-2 text-xs font-bold transition-all ${
-                    isActive ? 'border-[#0a261d] bg-[#0a261d] text-white' : 'border-stone-200 bg-white text-stone-500 hover:border-stone-300'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              );
-            })}
-          </div>
+      <div>
+        <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-stone-500">Yazı Hizası</p>
+        <div className="grid grid-cols-3 gap-1.5">
+          {ALIGN_OPTIONS.map((opt) => {
+            const current = bannerFormData.textAlign || 'left';
+            const isActive = current === opt.value;
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                onClick={() => set({ textAlign: opt.value, titleAlign: opt.value, subtitleAlign: opt.value, buttonAlignH: opt.value })}
+                className={`rounded-lg border px-2 py-2 text-xs font-bold transition-all ${
+                  isActive ? 'border-[#0a261d] bg-[#0a261d] text-white' : 'border-stone-200 bg-white text-stone-500 hover:border-stone-300'
+                }`}
+              >
+                {opt.label}
+              </button>
+            );
+          })}
         </div>
       </div>
 

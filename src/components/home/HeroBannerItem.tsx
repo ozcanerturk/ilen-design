@@ -104,6 +104,7 @@ interface ContentBlockProps {
   primaryButtonFallback?: string;
   showFeatureRow?: boolean;
   showSubtitleDivider?: boolean;
+  hideBadge?: boolean;
 }
 
 const HeroContentBlock: React.FC<ContentBlockProps> = ({
@@ -115,6 +116,7 @@ const HeroContentBlock: React.FC<ContentBlockProps> = ({
   primaryButtonFallback,
   showFeatureRow,
   showSubtitleDivider,
+  hideBadge,
 }) => {
   const align = resolveAlign(banner);
   const vertical = resolveVertical(banner);
@@ -127,7 +129,7 @@ const HeroContentBlock: React.FC<ContentBlockProps> = ({
       initial={isSliderActive ? 'hidden' : false}
       animate={isSliderActive === false ? 'hidden' : 'visible'}
     >
-      {banner.badge && (
+      {!hideBadge && banner.badge && (
         <m.span variants={sliderContentItemVariants} className={`hidden sm:inline-flex w-fit ${theme.badgeClass}`}>
           {banner.badge}
         </m.span>
@@ -172,6 +174,7 @@ const HeroContentBlock: React.FC<ContentBlockProps> = ({
               className={`pointer-events-auto hero-content-primary-btn ${theme.buttonClass}`}
             >
               {banner.buttonText || primaryButtonFallback || 'Keşfet'}
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="ml-1 h-3 w-3 sm:h-[18px] sm:w-[18px]"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
             </Link>
           )}
           {banner.showSecondButton && banner.secondButtonText && (
@@ -180,6 +183,7 @@ const HeroContentBlock: React.FC<ContentBlockProps> = ({
               className={`pointer-events-auto hidden sm:inline-flex ${theme.secondaryButtonClass}`}
             >
               {banner.secondButtonText}
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="ml-1 h-3 w-3 sm:h-[18px] sm:w-[18px]"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
             </Link>
           )}
         </m.div>
@@ -432,20 +436,19 @@ const NatureSplitBanner = React.memo(({
                 {(banner.buttonText || banner.link) && (
                   <Link
                     to={banner.link || '/urunler'}
-                    className={`pointer-events-auto bg-[#D4AF37] text-[#0a261d] px-2.5 sm:px-6 py-1 sm:py-3 rounded-full text-[9px] sm:text-[12px] font-medium sm:font-bold tracking-wide shadow-lg transition-transform hover:scale-105`}
+                    className={`pointer-events-auto ${theme.buttonClass}`}
                   >
                     {banner.buttonText || 'KOLEKSİYONU İNCELE'}
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="ml-1 h-3 w-3 sm:h-[18px] sm:w-[18px]"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
                   </Link>
                 )}
                 {banner.showSecondButton && banner.secondButtonText && (
                   <Link
                     to={banner.secondButtonLink || '/iletisim'}
-                    className={`pointer-events-auto group hidden sm:flex items-center gap-3 text-white/70 hover:text-white transition-colors`}
+                    className={`pointer-events-auto hidden sm:inline-flex ${theme.secondaryButtonClass}`}
                   >
-                    <div className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 group-hover:border-white/50 bg-white/5 transition-colors">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="ml-1"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
-                    </div>
-                    <span className="text-[11px] md:text-[12px] font-bold uppercase tracking-wider">{banner.secondButtonText}</span>
+                    {banner.secondButtonText}
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="ml-1 h-3 w-3 sm:h-[18px] sm:w-[18px]"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
                   </Link>
                 )}
               </m.div>
@@ -584,23 +587,6 @@ const NatureCardBanner = React.memo(({
             contentKey="nature-content"
             primaryButtonFallback="KOLEKSİYONU İNCELE"
           />
-          {banner.showSecondButton && banner.secondButtonText && (
-            <m.div variants={sliderContentItemVariants} className="mt-4 lg:mt-6 flex flex-wrap items-center gap-3 lg:gap-4">
-              <Link
-                to={banner.secondButtonLink || '/hakkimizda'}
-                className="group flex items-center gap-3 lg:gap-4 text-white hover:text-[#D4AF37] transition-colors"
-              >
-                <div className="flex h-9 w-9 lg:h-12 lg:w-12 items-center justify-center rounded-full border border-white/40 group-hover:border-[#D4AF37]/60">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="ml-1 lg:h-[18px] lg:w-[18px]"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
-                </div>
-                <div className="flex flex-col">
-                  {banner.secondButtonText.split('\n').map((line, i) => (
-                    <span key={i} className={i === 0 ? "text-[10px] font-bold tracking-widest opacity-80" : "text-sm font-semibold"}>{line}</span>
-                  ))}
-                </div>
-              </Link>
-            </m.div>
-          )}
         </div>
 
         {/* Sağ Kart Paneli */}
@@ -655,13 +641,7 @@ const BrandStoryCardBanner = React.memo(({
   const videoId = extractYoutubeId(banner.youtubeUrl);
   const hasVideo = !!videoId && banner.type !== 'text';
   const [isVideoPlaying, setIsVideoPlaying] = useState(false);
-  const overlayBadgeLines = (banner.videoTitle || '').split('\n').filter(Boolean);
-  const overlayKicker = overlayBadgeLines[0];
-  const overlayHeadlineLines = overlayBadgeLines.slice(1);
-  const overlayHeadlineMain = overlayHeadlineLines.slice(0, -1).join('\n');
-  const overlayHeadlineAccent = overlayHeadlineLines[overlayHeadlineLines.length - 1] || '';
-  const showOverlayBadge =
-    !isVideoPlaying && (overlayKicker || overlayHeadlineMain || overlayHeadlineAccent);
+  const showOverlayBadge = !isVideoPlaying && !!banner.badge;
 
   const mediaSizing = 'w-1/2 h-full';
   const contentSizing = 'w-1/2 h-full';
@@ -699,38 +679,23 @@ const BrandStoryCardBanner = React.memo(({
           <div className="absolute left-0 top-4 md:top-7 z-10 max-w-[88%] sm:max-w-[82%] transition-opacity duration-500 hidden md:block">
             <div className="relative rounded-tr-[22px] rounded-br-[22px] md:rounded-tr-[28px] md:rounded-br-[28px] bg-[#0a261d]/92 backdrop-blur-sm pl-4 pr-5 py-3 md:pl-6 md:pr-7 md:py-5 shadow-xl">
               <span className="absolute left-0 top-0 h-full w-[3px] bg-[#D4AF37]" aria-hidden />
-              {overlayKicker && (
-                <div className="flex items-center gap-2 text-[#D4AF37]">
-                  <svg
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden
-                  >
-                    <circle cx="12" cy="8" r="6" />
-                    <path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11" />
-                  </svg>
-                  <p className="text-[10px] md:text-[11px] font-bold uppercase tracking-[0.22em] md:tracking-[0.24em]">{overlayKicker}</p>
-                </div>
-              )}
-              {(overlayHeadlineMain || overlayHeadlineAccent) && (
-                <p
-                  className="mt-1.5 md:mt-2 text-base sm:text-lg md:text-2xl font-normal leading-tight text-white"
-                  style={TITLE_STYLE}
+              <div className="flex items-center gap-2 text-[#D4AF37]">
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden
                 >
-                  {overlayHeadlineMain && (
-                    <span className="block">{overlayHeadlineMain}</span>
-                  )}
-                  {overlayHeadlineAccent && (
-                    <span className="block text-[#D4AF37]">{overlayHeadlineAccent}</span>
-                  )}
-                </p>
-              )}
+                  <circle cx="12" cy="8" r="6" />
+                  <path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11" />
+                </svg>
+                <p className="text-[10px] md:text-[11px] font-bold uppercase tracking-[0.22em] md:tracking-[0.24em]">{banner.badge}</p>
+              </div>
             </div>
           </div>
         )}
@@ -755,6 +720,7 @@ const BrandStoryCardBanner = React.memo(({
             primaryButtonFallback="Tümünü Keşfet"
             showFeatureRow
             showSubtitleDivider
+            hideBadge
           />
         </div>
       </div>
@@ -1095,8 +1061,8 @@ export const HeroBannerItem = React.memo(({
     : ({ '--hero-desktop-height': desktopHeightValue } as React.CSSProperties);
 
   return (
-    <div className={`${widthClass} ${heightClass} relative overflow-hidden rounded-2xl`} style={heightStyle}>
-      <div className="relative overflow-hidden block shadow-lg w-full h-full rounded-2xl">
+    <div className={`${widthClass} ${heightClass} relative overflow-hidden`} style={heightStyle}>
+      <div className="relative overflow-hidden block shadow-lg w-full h-full">
         {template === 'nature-card' && (
           <NatureCardBanner
             banner={banner}
