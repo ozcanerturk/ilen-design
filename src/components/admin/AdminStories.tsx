@@ -22,6 +22,7 @@ interface Story {
   thumbnailUrl?: string;
   thumbnailVariants?: ResponsiveImageVariant[];
   thumbnailObjectPosition?: string;
+  thumbnailObjectPositionMobile?: string;
   title?: string;
   items?: StoryItem[];
   order: number;
@@ -143,6 +144,7 @@ export default function AdminStories({
   const [editingStoryItems, setEditingStoryItems] = useState<StoryItem[]>([]);
   const [editingStoryThumbnailUrl, setEditingStoryThumbnailUrl] = useState<string>('');
   const [storyThumbnailObjectPosition, setStoryThumbnailObjectPosition] = useState('50% 50%');
+  const [storyThumbnailObjectPositionMobile, setStoryThumbnailObjectPositionMobile] = useState<string | undefined>(undefined);
   const [showStoryTitles, setShowStoryTitles] = useState(() => readCachedHomepageSnapshot()?.storySettings?.showTitles ?? DEFAULT_HOMEPAGE_STORY_SETTINGS.showTitles);
   const [storyTitlesSaving, setStoryTitlesSaving] = useState(false);
   const newStoryThumbnailPreviewUrl = useObjectUrl(newStoryThumbnail);
@@ -243,6 +245,7 @@ export default function AdminStories({
         thumbnailUrl: thumbUrl,
         thumbnailVariants,
         thumbnailObjectPosition: storyThumbnailObjectPosition,
+        ...(storyThumbnailObjectPositionMobile !== undefined ? { thumbnailObjectPositionMobile: storyThumbnailObjectPositionMobile } : {}),
         items,
         order
       });
@@ -252,6 +255,7 @@ export default function AdminStories({
       setNewStoryFiles([]);
       setNewStoryYoutube('');
       setStoryThumbnailObjectPosition('50% 50%');
+      setStoryThumbnailObjectPositionMobile(undefined);
       const latestStories = await loadStories();
       const snapshotSynced = await syncHomepageStorySnapshot(latestStories);
       showAdminToast(snapshotSynced
@@ -294,6 +298,7 @@ export default function AdminStories({
         thumbnailUrl: thumbUrl,
         thumbnailVariants,
         thumbnailObjectPosition: storyThumbnailObjectPosition,
+        thumbnailObjectPositionMobile: storyThumbnailObjectPositionMobile ?? null,
         items: itemsToSave
       }, { merge: true });
 
@@ -303,6 +308,7 @@ export default function AdminStories({
       setNewStoryFiles([]);
       setNewStoryYoutube('');
       setStoryThumbnailObjectPosition('50% 50%');
+      setStoryThumbnailObjectPositionMobile(undefined);
       const latestStories = await loadStories();
       const snapshotSynced = await syncHomepageStorySnapshot(latestStories);
       showAdminToast(snapshotSynced
@@ -391,6 +397,15 @@ export default function AdminStories({
                   <input type="file" accept="image/*" className="block w-full text-xs text-stone-500 file:mr-3 file:rounded-lg file:border-0 file:bg-white file:px-3 file:py-2 file:text-xs file:font-bold file:text-stone-700"
                     onChange={e => { if (e.target.files?.[0]) setNewStoryThumbnail(e.target.files[0]); }}
                   />
+                  <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50/60 px-3 py-2 text-[11px] leading-relaxed text-stone-600">
+                    <div className="mb-1 font-bold uppercase tracking-wider text-stone-700">Önerilen ölçüler</div>
+                    <ul className="list-disc pl-4 space-y-0.5">
+                      <li><span className="font-semibold">Oran:</span> 1:1 (kare) — dairesel hikaye balonu olarak gösterilir.</li>
+                      <li><span className="font-semibold">Çözünürlük:</span> 400 × 400 px (min.), ideal 600 × 600 px.</li>
+                      <li><span className="font-semibold">Format:</span> JPG / WebP, maks. 200 KB.</li>
+                      <li><span className="font-semibold">İpucu:</span> yüz veya ürünü ortalayın; köşeler dairede kırpılır. Odak noktasını aşağıdaki seçiciden ayarlayın.</li>
+                    </ul>
+                  </div>
                   {newStoryThumbnail && <span className="mt-2 block truncate text-[11px] font-bold text-emerald-600">Seçildi: {newStoryThumbnail.name}</span>}
                   {newStoryThumbnailPreviewUrl && (
                     <div className="mt-3">
@@ -398,6 +413,8 @@ export default function AdminStories({
                         imageUrl={newStoryThumbnailPreviewUrl}
                         value={storyThumbnailObjectPosition}
                         onChange={setStoryThumbnailObjectPosition}
+                        valueMobile={storyThumbnailObjectPositionMobile}
+                        onChangeMobile={setStoryThumbnailObjectPositionMobile}
                         aspectRatio="1 / 1"
                         label="Story thumbnail çerçevesi"
                       />
@@ -413,6 +430,15 @@ export default function AdminStories({
                   <input type="file" accept="image/*" multiple className="block w-full text-xs text-stone-500 file:mr-3 file:rounded-lg file:border-0 file:bg-white file:px-3 file:py-2 file:text-xs file:font-bold file:text-stone-700"
                     onChange={e => { if (e.target.files) setNewStoryFiles(Array.from(e.target.files)); }}
                   />
+                  <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50/60 px-3 py-2 text-[11px] leading-relaxed text-stone-600">
+                    <div className="mb-1 font-bold uppercase tracking-wider text-stone-700">Önerilen ölçüler</div>
+                    <ul className="list-disc pl-4 space-y-0.5">
+                      <li><span className="font-semibold">Oran:</span> 9:16 (dikey, Instagram Story formatı).</li>
+                      <li><span className="font-semibold">Çözünürlük:</span> 1080 × 1920 px (önerilir).</li>
+                      <li><span className="font-semibold">Format:</span> JPG / WebP, dosya başı maks. 500 KB.</li>
+                      <li><span className="font-semibold">İpucu:</span> görseller tam ekran modalda gösterilir; siyah kenar oluşmaması için 9:16 dikey çekin.</li>
+                    </ul>
+                  </div>
                   {newStoryFiles.length > 0 && <span className="mt-2 block text-[11px] font-bold text-emerald-600">{newStoryFiles.length} görsel seçildi</span>}
                 </div>
 
@@ -517,6 +543,7 @@ export default function AdminStories({
                             setNewStoryTitle(story.title || '');
                             setEditingStoryThumbnailUrl(story.thumbnailUrl || story.imageUrl || '');
                             setStoryThumbnailObjectPosition(story.thumbnailObjectPosition || '50% 50%');
+                            setStoryThumbnailObjectPositionMobile(story.thumbnailObjectPositionMobile);
 
                             let prevItems = story.items || [];
                             if (prevItems.length === 0 && story.imageUrl) {
@@ -573,6 +600,7 @@ export default function AdminStories({
                     setNewStoryFiles([]);
                     setNewStoryYoutube('');
                     setStoryThumbnailObjectPosition('50% 50%');
+                    setStoryThumbnailObjectPositionMobile(undefined);
                   }} className="flex h-9 w-9 items-center justify-center rounded-lg text-stone-400 transition-colors hover:bg-white hover:text-stone-900">
                     <X className="h-5 w-5" />
                   </button>
@@ -601,6 +629,14 @@ export default function AdminStories({
                           onChange={e => { if (e.target.files?.[0]) setNewStoryThumbnail(e.target.files[0]); }}
                         />
                       </div>
+                      <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50/60 px-3 py-2 text-[11px] leading-relaxed text-stone-600">
+                        <div className="mb-1 font-bold uppercase tracking-wider text-stone-700">Kapak için öneri</div>
+                        <ul className="list-disc pl-4 space-y-0.5">
+                          <li><span className="font-semibold">Oran:</span> 1:1 (kare) — dairesel balonda kırpılır.</li>
+                          <li><span className="font-semibold">Çözünürlük:</span> 400 × 400 px (min.), ideal 600 × 600 px.</li>
+                          <li><span className="font-semibold">Format:</span> JPG / WebP, maks. 200 KB.</li>
+                        </ul>
+                      </div>
                       {newStoryThumbnail && <span className="mt-1 block truncate text-[11px] font-bold text-emerald-600">Yeni: {newStoryThumbnail.name}</span>}
                       {(newStoryThumbnailPreviewUrl || editingStoryThumbnailUrl) && (
                         <div className="mt-3">
@@ -608,6 +644,8 @@ export default function AdminStories({
                             imageUrl={newStoryThumbnailPreviewUrl || editingStoryThumbnailUrl}
                             value={storyThumbnailObjectPosition}
                             onChange={setStoryThumbnailObjectPosition}
+                            valueMobile={storyThumbnailObjectPositionMobile}
+                            onChangeMobile={setStoryThumbnailObjectPositionMobile}
                             aspectRatio="1 / 1"
                             label="Story thumbnail çerçevesi"
                           />
@@ -657,6 +695,14 @@ export default function AdminStories({
                       <input type="file" accept="image/*" multiple className="block w-full text-xs text-stone-500 file:mr-3 file:rounded-lg file:border-0 file:bg-white file:px-3 file:py-2 file:text-xs file:font-bold file:text-stone-700"
                         onChange={e => { if (e.target.files) setNewStoryFiles(Array.from(e.target.files)); }}
                       />
+                      <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50/60 px-3 py-2 text-[11px] leading-relaxed text-stone-600">
+                        <div className="mb-1 font-bold uppercase tracking-wider text-stone-700">Hikaye görselleri için öneri</div>
+                        <ul className="list-disc pl-4 space-y-0.5">
+                          <li><span className="font-semibold">Oran:</span> 9:16 (dikey).</li>
+                          <li><span className="font-semibold">Çözünürlük:</span> 1080 × 1920 px.</li>
+                          <li><span className="font-semibold">Format:</span> JPG / WebP, maks. 500 KB.</li>
+                        </ul>
+                      </div>
                       {newStoryFiles.length > 0 && <span className="mt-2 block text-[11px] font-bold text-emerald-600">+{newStoryFiles.length} yeni görsel eklenecek</span>}
                     </div>
                     <div>
@@ -681,6 +727,7 @@ export default function AdminStories({
                         setNewStoryFiles([]);
                         setNewStoryYoutube('');
                         setStoryThumbnailObjectPosition('50% 50%');
+                        setStoryThumbnailObjectPositionMobile(undefined);
                       }}
                       className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-stone-100 text-sm font-bold text-stone-700 transition-colors hover:bg-stone-200"
                     >

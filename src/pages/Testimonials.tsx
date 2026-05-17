@@ -70,7 +70,7 @@ const Testimonials = () => {
         structuredData={seoStructuredData}
       />
 
-      <section className="relative w-full overflow-hidden bg-[#0a261d] pt-[calc(var(--app-header-height,6rem)+1.5rem)] pb-2 md:pb-4 lg:pb-6 dark-theme-hero">
+      <section className="relative w-full overflow-hidden bg-[#0a261d] pt-[calc(var(--app-header-height,6rem)+0.75rem)] sm:pt-[calc(var(--app-header-height,6rem)+1.25rem)] lg:pt-[calc(var(--app-header-height,6rem)+2rem)] pb-2 md:pb-4 lg:pb-6 dark-theme-hero">
         <div className="absolute inset-0 w-full">
           <img
             src="/comment_bg.webp"
@@ -90,7 +90,7 @@ const Testimonials = () => {
         </div>
       </section>
 
-      <main className="mx-auto max-w-7xl px-3 pt-4 pb-6 sm:px-5 lg:px-8 xl:px-0 md:pt-6 md:pb-8">
+      <main className="mx-auto max-w-7xl px-3 pt-3 pb-6 sm:px-5 sm:pt-5 lg:px-8 lg:pt-8 xl:px-0 md:pb-8">
         {isLoading ? (
           <div className="flex flex-wrap items-stretch justify-center gap-3 md:gap-4 lg:gap-6">
             {Array.from({ length: 8 }, (_, index) => (

@@ -103,8 +103,10 @@ export interface Product {
   imageUrl: string;
   imageVariants?: ResponsiveImageVariant[];
   imageObjectPosition?: string;
+  imageObjectPositionMobile?: string;
   gallery?: string[];
   galleryObjectPositions?: string[];
+  galleryObjectPositionsMobile?: string[];
   category: string;
   categoryId?: string;
   categoryName?: string;

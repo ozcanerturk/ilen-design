@@ -19,9 +19,11 @@ export type AdminProductFormData = {
   imageUrl: string;
   imageVariants: ResponsiveImageVariant[];
   imageObjectPosition?: string;
+  imageObjectPositionMobile?: string;
   category: string;
   gallery: string[];
   galleryObjectPositions?: string[];
+  galleryObjectPositionsMobile?: string[];
   isBestSeller: boolean;
   isNewArrival: boolean;
   isFeaturedDeal: boolean;

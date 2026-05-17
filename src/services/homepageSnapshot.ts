@@ -84,6 +84,7 @@ export interface PromoPoster {
   borderRadius?: string;
   overlayOpacity?: string;
   imageObjectPosition?: string;
+  imageObjectPositionMobile?: string;
   textAlign?: 'left' | 'center' | 'right';
   badgePosition?: 'top-edge' | 'top-right' | 'text-top' | 'hidden';
   isActive?: boolean;
@@ -97,6 +98,7 @@ export interface HomepageStory {
   thumbnailUrl?: string;
   thumbnailVariants?: ResponsiveImageVariant[];
   thumbnailObjectPosition?: string;
+  thumbnailObjectPositionMobile?: string;
   items?: Array<{
     type?: string;
     url?: string;

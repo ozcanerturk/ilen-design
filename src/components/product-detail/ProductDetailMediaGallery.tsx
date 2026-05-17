@@ -86,7 +86,7 @@ export default function ProductDetailMediaGallery({
       )}
 
       <div
-        className="product-detail-media-frame group relative aspect-[4/3] touch-pan-y select-none overflow-hidden rounded-lg border border-stone-100 bg-stone-200 shadow-md md:aspect-square md:rounded-xl md:shadow-xl"
+        className="product-detail-media-frame group relative aspect-square touch-pan-y select-none overflow-hidden rounded-lg border border-stone-100 bg-stone-200 shadow-md md:rounded-xl md:shadow-xl"
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
@@ -102,8 +102,11 @@ export default function ProductDetailMediaGallery({
               {...getResponsiveImageProps(
                 activeMedia?.url || '',
                 'product',
-                'w-full h-full object-cover hover:scale-105 transition-transform duration-700 ease-out cursor-pointer',
-                { objectPosition: activeMedia?.objectPosition || '50% 50%' },
+                'img-focus-responsive w-full h-full object-cover hover:scale-105 transition-transform duration-700 ease-out cursor-pointer',
+                {
+                  ['--obj-pos' as string]: activeMedia?.objectPosition || '50% 50%',
+                  ['--obj-pos-mobile' as string]: activeMedia?.objectPositionMobile || activeMedia?.objectPosition || '50% 50%',
+                } as React.CSSProperties,
                 activeMedia?.variants
               )}
               alt={`${productName} - ${currentImageIndex + 1}`}
@@ -173,7 +176,7 @@ export default function ProductDetailMediaGallery({
                   </div>
                 </div>
               ) : (
-                <img {...getResponsiveImageProps(media.url, 'product', 'w-full h-full object-cover', { objectPosition: media.objectPosition || '50% 50%' }, media.variants)} alt={`${productName} - görsel ${index + 1}`} />
+                <img {...getResponsiveImageProps(media.url, 'product', 'img-focus-responsive w-full h-full object-cover', { ['--obj-pos' as string]: media.objectPosition || '50% 50%', ['--obj-pos-mobile' as string]: media.objectPositionMobile || media.objectPosition || '50% 50%' } as React.CSSProperties, media.variants)} alt={`${productName} - görsel ${index + 1}`} />
               )}
             </button>
           ))}

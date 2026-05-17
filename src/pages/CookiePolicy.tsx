@@ -13,7 +13,7 @@ export default function CookiePolicy() {
   );
 
   return (
-    <div className="min-h-screen bg-stone-50 pt-[calc(var(--app-header-height,6rem)+1rem)] pb-20">
+    <div className="min-h-screen bg-stone-50 pt-[calc(var(--app-header-height,6rem)+0.75rem)] sm:pt-[calc(var(--app-header-height,6rem)+1.25rem)] lg:pt-[calc(var(--app-header-height,6rem)+2rem)] pb-20">
       <Seo
         title="Çerez Politikası | ilen Design"
         description={seoDescription}
@@ -25,7 +25,7 @@ export default function CookiePolicy() {
         ogUrl={seoCanonicalUrl}
         structuredData={seoStructuredData}
       />
-      <div className="max-w-7xl mx-auto px-3 pt-6 sm:px-5 lg:px-8 xl:px-0">
+      <div className="max-w-7xl mx-auto px-3 sm:px-5 lg:px-8 xl:px-0">
         <div className="text-center mb-12">
           <Shield className="mx-auto mb-4 h-16 w-16 text-[#D4AF37]" />
           <h1 className="mb-4 font-sans text-3xl font-normal tracking-tight text-stone-950 md:text-5xl">

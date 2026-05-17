@@ -468,6 +468,15 @@ export default function AdminPortfolio({
                             }}
                           />
                         </label>
+                        <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50/60 px-3 py-2 text-[11px] leading-relaxed text-stone-600">
+                          <div className="mb-1 font-bold uppercase tracking-wider text-stone-700">Önerilen ölçüler</div>
+                          <ul className="list-disc pl-4 space-y-0.5">
+                            <li><span className="font-semibold">Oran:</span> 4:5 (dikey portre) — portfolyo kartı bu çerçevede gösterilir.</li>
+                            <li><span className="font-semibold">Çözünürlük:</span> en az 1200 × 1500 px, ideal 1600 × 2000 px.</li>
+                            <li><span className="font-semibold">Format:</span> JPG / WebP, maks. 2 MB.</li>
+                            <li><span className="font-semibold">İpucu:</span> projenin en güçlü kadrajını seçin; kategori etiketi sol üstte görsel üzerine yerleşir, üst kısımda %15 sade alan bırakın.</li>
+                          </ul>
+                        </div>
                       </div>
 
                       <div>
@@ -541,6 +550,15 @@ export default function AdminPortfolio({
                             }}
                           />
                         </label>
+                        <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50/60 px-3 py-2 text-[11px] leading-relaxed text-stone-600">
+                          <div className="mb-1 font-bold uppercase tracking-wider text-stone-700">Galeri görselleri için öneri</div>
+                          <ul className="list-disc pl-4 space-y-0.5">
+                            <li><span className="font-semibold">Oran:</span> 4:5 (dikey) veya 1:1 — projenin tamamı aynı oranda olsun.</li>
+                            <li><span className="font-semibold">Çözünürlük:</span> 1600 × 2000 px (4:5) veya 1600 × 1600 px (1:1).</li>
+                            <li><span className="font-semibold">Format:</span> JPG / WebP, dosya başı maks. 1.5 MB.</li>
+                            <li><span className="font-semibold">İpucu:</span> ilk görsel proje kapağı yerine geçer; farklı açılar ve detay çekimleri ekleyin.</li>
+                          </ul>
+                        </div>
                       </div>
                     </div>
 

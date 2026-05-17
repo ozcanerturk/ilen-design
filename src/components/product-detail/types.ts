@@ -5,4 +5,5 @@ export type ProductDetailMedia = {
   url: string;
   variants?: ResponsiveImageVariant[];
   objectPosition?: string;
+  objectPositionMobile?: string;
 };

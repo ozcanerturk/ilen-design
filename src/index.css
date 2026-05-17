@@ -266,6 +266,16 @@
   }
 }
 
+.img-focus-responsive {
+  object-position: var(--obj-pos-mobile, var(--obj-pos, 50% 50%));
+}
+
+@media (min-width: 768px) {
+  .img-focus-responsive {
+    object-position: var(--obj-pos, 50% 50%);
+  }
+}
+
 .product-card-message {
   animation: product-card-message-rise 360ms ease-out both;
 }

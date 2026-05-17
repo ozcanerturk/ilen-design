@@ -74,6 +74,7 @@ interface HeroBannerMediaFields {
   videoFrameBorderRadius?: string;
   videoFrameBgColor?: string;
   imageObjectPosition?: string;
+  imageObjectPositionMobile?: string;
   videoAutoplay?: boolean;
   videoMuted?: boolean;
   videoLoop?: boolean;
@@ -252,6 +253,7 @@ const defaultFormData = {
   badgePaddingX: '12', badgePaddingY: '4',
   overlayColor: '#000000', overlayOpacity: 30, overlayGradient: 'none',
   imageObjectPosition: 'center',
+  imageObjectPositionMobile: '' as string,
   textShadow: false, textShadowColor: '#000000',
   letterSpacing: '0', lineHeight: '1.2', subtitleLetterSpacing: '0',
   fontWeight: '700', subtitleFontWeight: '400',
@@ -1488,6 +1490,15 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
                                   <input type="file" accept={IMAGE_ACCEPT} className="hidden" onChange={handleMainImageSelect} />
                                 </label>
                               )}
+                              <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50/60 px-3 py-2 text-[11px] leading-relaxed text-stone-600">
+                                <div className="mb-1 font-bold uppercase tracking-wider text-stone-700">Önerilen ölçüler</div>
+                                <ul className="list-disc pl-4 space-y-0.5">
+                                  <li><span className="font-semibold">Oran:</span> 16:9 (yatay) — banner çerçevesi geniş ekranda bu orana göre kırpılır.</li>
+                                  <li><span className="font-semibold">Çözünürlük:</span> en az 1920 × 1080 px, ideal 2560 × 1440 px.</li>
+                                  <li><span className="font-semibold">Format:</span> JPG / WebP, maks. 400 KB (LCP performansı için).</li>
+                                  <li><span className="font-semibold">İpucu:</span> önemli detayları orta %60'lık bölgede tutun; mobilde kenarlardan kırpılır. Odak noktasını aşağıdaki seçiciden ayarlayın.</li>
+                                </ul>
+                              </div>
                             </div>
 
                             {bannerPreviewImageUrl && (
@@ -1502,7 +1513,10 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
                                       ? { imageObjectPosition, splitMediaObjectPosition: imageObjectPosition }
                                       : { imageObjectPosition }
                                   )}
+                                  valueMobile={bannerFormData.imageObjectPositionMobile || undefined}
+                                  onChangeMobile={(imageObjectPositionMobile) => set({ imageObjectPositionMobile })}
                                   aspectRatio="16 / 9"
+                                  aspectRatioMobile="3 / 4"
                                   label="Hero banner çerçevesi"
                                 />
                                 <div className="grid grid-cols-3 gap-1.5">
@@ -1561,6 +1575,15 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
                                 <span className="font-bold">Ek Görsel Ekle</span>
                                 <input type="file" accept={IMAGE_ACCEPT} multiple className="hidden" onChange={handleGalleryFilesSelect} />
                               </label>
+                              <div className="mb-3 rounded-lg border border-amber-200 bg-amber-50/60 px-3 py-2 text-[11px] leading-relaxed text-stone-600">
+                                <div className="mb-1 font-bold uppercase tracking-wider text-stone-700">Galeri görselleri için öneri</div>
+                                <ul className="list-disc pl-4 space-y-0.5">
+                                  <li><span className="font-semibold">Oran:</span> 16:9 — ana görselle aynı oranda kullanın (aksi halde slayt geçişlerinde sıçrama olur).</li>
+                                  <li><span className="font-semibold">Çözünürlük:</span> 1920 × 1080 px (min.), ideal 2560 × 1440 px.</li>
+                                  <li><span className="font-semibold">Format:</span> JPG / WebP, dosya başı maks. 400 KB.</li>
+                                  <li><span className="font-semibold">İpucu:</span> aynı ürün/sahnenin farklı açılarını ekleyin; ışık ve renk tonu tutarlı olsun.</li>
+                                </ul>
+                              </div>
                               {((bannerFormData.gallery && bannerFormData.gallery.length > 0) || bannerGalleryFiles.length > 0) ? (
                                 <div className="flex flex-wrap gap-2">
                                   {bannerFormData.gallery?.map((gUrl, gIdx) => (
@@ -1675,6 +1698,15 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
                                   <input type="file" accept={IMAGE_ACCEPT} className="hidden" onChange={handleMainImageSelect} />
                                 </label>
                               )}
+                              <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50/60 px-3 py-2 text-[11px] leading-relaxed text-stone-600">
+                                <div className="mb-1 font-bold uppercase tracking-wider text-stone-700">Arka plan görseli için öneri</div>
+                                <ul className="list-disc pl-4 space-y-0.5">
+                                  <li><span className="font-semibold">Oran:</span> 16:9 (yatay banner ile aynı).</li>
+                                  <li><span className="font-semibold">Çözünürlük:</span> 1920 × 1080 px (min.).</li>
+                                  <li><span className="font-semibold">Format:</span> JPG / WebP, maks. 400 KB.</li>
+                                  <li><span className="font-semibold">İpucu:</span> üzerine metin geleceği için kontrastı düşük, sade bir görsel seçin; overlay opaklığı ile okunabilirliği artırabilirsiniz.</li>
+                                </ul>
+                              </div>
                             </div>
                           </div>
                         )}

@@ -11,7 +11,7 @@ import type {
   ProductSystemBadgeKey,
   ProductSystemBadgeSettings,
 } from '../../types';
-import { Plus, Image as ImageIcon, X, CheckCircle, ChevronDown, ChevronUp, Percent, GripVertical } from 'lucide-react';
+import { Plus, Image as ImageIcon, X, CheckCircle, ChevronDown, ChevronUp, Percent, GripVertical, RefreshCw, Loader2 } from 'lucide-react';
 import { uploadResponsiveImageToCloudflareR2, uploadToCloudflareR2 } from '../../utils/imageUpload';
 import { RESERVED_PRODUCT_FILTER_CATEGORIES } from '../../constants/productCategories';
 import { PRODUCT_VARIANTS } from '../../utils/imageVariants';
@@ -891,6 +891,7 @@ export default function AdminProducts({
       ...prev,
       gallery: (prev.gallery || []).filter((_, imageIdx) => imageIdx !== idx),
       galleryObjectPositions: (prev.galleryObjectPositions || []).filter((_, imageIdx) => imageIdx !== idx),
+      galleryObjectPositionsMobile: (prev.galleryObjectPositionsMobile || []).filter((_, imageIdx) => imageIdx !== idx),
     }));
   }, []);
 
@@ -900,6 +901,33 @@ export default function AdminProducts({
       galleryObjectPositions[idx] = objectPosition;
       return { ...prev, galleryObjectPositions };
     });
+  }, []);
+
+  const updateGalleryObjectPositionMobile = React.useCallback((idx: number, objectPosition: string) => {
+    setFormData(prev => {
+      const galleryObjectPositionsMobile = [...(prev.galleryObjectPositionsMobile || [])];
+      galleryObjectPositionsMobile[idx] = objectPosition;
+      return { ...prev, galleryObjectPositionsMobile };
+    });
+  }, []);
+
+  const [replacingGalleryIdx, setReplacingGalleryIdx] = useState<number | null>(null);
+
+  const replaceGalleryImage = React.useCallback(async (idx: number, file: File) => {
+    setReplacingGalleryIdx(idx);
+    try {
+      const { url } = await uploadResponsiveImageToCloudflareR2(file, PRODUCT_VARIANTS);
+      setFormData(prev => {
+        const gallery = [...(prev.gallery || [])];
+        if (idx < 0 || idx >= gallery.length) return prev;
+        gallery[idx] = url;
+        return { ...prev, gallery };
+      });
+    } catch (err) {
+      showAdminToast('Görsel değiştirilemedi: ' + (err instanceof Error ? err.message : 'Bilinmeyen hata'));
+    } finally {
+      setReplacingGalleryIdx(null);
+    }
   }, []);
 
   const handleDuplicate = React.useCallback(async (p: Product) => {
@@ -1517,54 +1545,77 @@ export default function AdminProducts({
                     {/* SEKMİ: GÖRSEL */}
                     {formTab === 'gorsel' && (
                       <>
-                        <div>
-                          <label className="block text-xs font-semibold text-stone-600 uppercase tracking-wider mb-2">Ana Kapak Görseli</label>
-                          {(formData.imageUrl && !imageFile) && (
-                            <div className="relative group mb-2 rounded-xl overflow-hidden border border-stone-200">
-                              <img src={formData.imageUrl} className="w-full h-40 object-cover" style={{ objectPosition: formData.imageObjectPosition || '50% 50%' }} alt="Mevcut görsel" />
-                              <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                                <span className="text-white text-xs font-semibold bg-black/50 px-3 py-1.5 rounded-lg">Değiştirmek için seçin</span>
-                              </div>
-                            </div>
-                          )}
-                          {imageFile && (
-                            <div className="relative mb-2 rounded-xl overflow-hidden border-2 border-green-400">
-                              <img src={imagePreviewUrl} className="w-full h-40 object-cover" style={{ objectPosition: formData.imageObjectPosition || '50% 50%' }} alt="Yeni görsel" />
-                              <span className="absolute top-2 right-2 bg-green-500 text-white text-xs font-bold px-2.5 py-1 rounded-full shadow">Yeni</span>
-                              <button type="button" onClick={() => setImageFile(null)} className="absolute top-2 left-2 bg-white/90 text-red-500 text-xs font-bold px-2.5 py-1 rounded-full shadow hover:bg-red-50 transition-colors">
-                                x— İptal
-                              </button>
-                            </div>
-                          )}
-                          {(imagePreviewUrl || formData.imageUrl) && (
-                            <div className="mb-3">
-                              <ImageFocusPicker
-                                imageUrl={imagePreviewUrl || formData.imageUrl}
-                                value={formData.imageObjectPosition || '50% 50%'}
-                                onChange={(imageObjectPosition) => setFormData({ ...formData, imageObjectPosition })}
-                                aspectRatio="4 / 5"
-                                label="Ürün kartı ve detay kapak çerçevesi"
-                              />
-                            </div>
-                          )}
-                          <label className="flex items-center justify-center gap-2 cursor-pointer w-full border-2 border-dashed border-stone-300 hover:border-[#c09d2f] py-3 px-4 rounded-xl text-sm text-stone-500 hover:text-[#c09d2f] transition-colors bg-stone-50 hover:bg-amber-50/30">
-                            <ImageIcon className="w-4 h-4" />
-                            {formData.imageUrl ? 'Görseli Değiştir' : 'Ana Görsel Seç'}
-                            <input type="file" accept="image/*" className="hidden" onChange={e => {
-                              if (e.target.files && e.target.files[0]) setImageFile(e.target.files[0]);
-                            }} />
-                          </label>
-                        </div>
-
-                        <div className="pt-3 border-t border-stone-100">
-                          <div className="flex items-center justify-between mb-2">
-                            <label className="block text-xs font-semibold text-stone-600 uppercase tracking-wider">Galeri Görselleri</label>
-                            {formData.gallery && formData.gallery.length > 0 && (
-                              <span className="text-xs text-stone-400">{formData.gallery.length} görsel</span>
+                        <div className="rounded-xl border border-stone-200 bg-white p-3">
+                          <div className="mb-2 flex items-center justify-between">
+                            <label className="block text-xs font-semibold text-stone-600 uppercase tracking-wider">Ana Kapak Görseli</label>
+                            {imageFile && (
+                              <span className="rounded-full bg-green-500 px-2 py-0.5 text-[10px] font-bold text-white shadow-sm">Yeni</span>
                             )}
                           </div>
+
+                          {(imagePreviewUrl || formData.imageUrl) ? (
+                            <div className="flex gap-3">
+                              {/* Sol: küçük önizleme + yükle butonu */}
+                              <div className="flex w-28 shrink-0 flex-col gap-2">
+                                <div className={`relative aspect-[5/6] overflow-hidden rounded-lg border ${imageFile ? 'border-green-400' : 'border-stone-200'}`}>
+                                  <img src={imagePreviewUrl || formData.imageUrl} className="h-full w-full object-cover" style={{ objectPosition: formData.imageObjectPosition || '50% 50%' }} alt="Ana kapak önizleme" />
+                                  {imageFile && (
+                                    <button type="button" onClick={() => setImageFile(null)} aria-label="Yeni seçimi iptal et" className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-white/95 text-red-500 shadow hover:bg-red-50">
+                                      <X className="h-3 w-3" />
+                                    </button>
+                                  )}
+                                </div>
+                                <label className="flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-dashed border-stone-300 bg-stone-50 px-2 py-1.5 text-[11px] font-bold text-stone-500 transition-colors hover:border-[#c09d2f] hover:text-[#c09d2f]">
+                                  <ImageIcon className="h-3.5 w-3.5" />
+                                  Değiştir
+                                  <input type="file" accept="image/*" className="hidden" onChange={e => { if (e.target.files && e.target.files[0]) setImageFile(e.target.files[0]); }} />
+                                </label>
+                              </div>
+
+                              {/* Sağ: compact focus picker */}
+                              <div className="flex-1 min-w-0">
+                                <ImageFocusPicker
+                                  imageUrl={imagePreviewUrl || formData.imageUrl}
+                                  value={formData.imageObjectPosition || '50% 50%'}
+                                  onChange={(imageObjectPosition) => setFormData({ ...formData, imageObjectPosition })}
+                                  valueMobile={formData.imageObjectPositionMobile}
+                                  onChangeMobile={(imageObjectPositionMobile) => setFormData({ ...formData, imageObjectPositionMobile })}
+                                  aspectRatio="5 / 6"
+                                  aspectRatioMobile="1 / 1"
+                                  label="Kart çerçeve odağı"
+                                  compact
+                                />
+                              </div>
+                            </div>
+                          ) : (
+                            <label className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-stone-300 bg-stone-50 px-4 py-6 text-sm text-stone-500 transition-colors hover:border-[#c09d2f] hover:bg-amber-50/30 hover:text-[#c09d2f]">
+                              <ImageIcon className="h-4 w-4" />
+                              Ana Görsel Seç
+                              <input type="file" accept="image/*" className="hidden" onChange={e => { if (e.target.files && e.target.files[0]) setImageFile(e.target.files[0]); }} />
+                            </label>
+                          )}
+
+                          <details className="mt-2 rounded-lg bg-stone-50 px-3 py-1.5 text-[11px] text-stone-500 [&_summary::-webkit-details-marker]:hidden">
+                            <summary className="cursor-pointer font-bold text-stone-600 hover:text-[#c09d2f]">Önerilen yükleme ölçüleri</summary>
+                            <ul className="mt-2 list-disc space-y-0.5 pl-4 leading-relaxed">
+                              <li><span className="font-semibold">Oran:</span> 5:6 dikey — ürün kartı ve detay kapağı bu çerçeveyi kullanır (tablet ve masaüstü).</li>
+                              <li><span className="font-semibold">Çözünürlük:</span> en az 1250 × 1500 px, ideal 1600 × 1920 px.</li>
+                              <li><span className="font-semibold">Format:</span> JPG / WebP, maks. 2 MB.</li>
+                              <li><span className="font-semibold">İpucu:</span> ürünü ortalayın; üst/alt %10 boşluk bırakın (mobilde 1:1'e kırpılır).</li>
+                            </ul>
+                          </details>
+                        </div>
+
+                        <div className="rounded-xl border border-stone-200 bg-white p-3">
+                          <div className="mb-2 flex items-center justify-between">
+                            <label className="block text-xs font-semibold text-stone-600 uppercase tracking-wider">Galeri Görselleri</label>
+                            {formData.gallery && formData.gallery.length > 0 && (
+                              <span className="rounded-full bg-stone-100 px-2 py-0.5 text-[10px] font-bold text-stone-500">{formData.gallery.length} görsel</span>
+                            )}
+                          </div>
+
                           {formData.gallery && formData.gallery.length > 0 && (
-                            <div className="grid grid-cols-4 gap-2 mb-3">
+                            <div className="mb-3 space-y-2">
                               {formData.gallery.map((gUrl, idx) => (
                                 <div
                                   key={`${gUrl}-${idx}`}
@@ -1573,70 +1624,111 @@ export default function AdminProducts({
                                   onDragOver={handleGalleryDragOver}
                                   onDrop={(event) => handleGalleryDrop(event, idx)}
                                   onDragEnd={() => setDraggedGalleryIdx(null)}
-                                  className={`relative group aspect-square cursor-grab overflow-hidden rounded-lg border bg-stone-100 transition-all active:cursor-grabbing ${
+                                  className={`group flex items-stretch gap-3 rounded-lg border bg-stone-50 p-2 transition-all ${
                                     draggedGalleryIdx === idx
-                                      ? 'scale-95 border-[#D4AF37] opacity-60 ring-2 ring-[#D4AF37]/30'
-                                      : 'border-stone-200 hover:border-[#D4AF37]/60'
+                                      ? 'border-[#D4AF37] opacity-60 ring-2 ring-[#D4AF37]/30'
+                                      : 'border-stone-200 hover:border-[#D4AF37]/40'
                                   }`}
                                 >
-                                  <img src={gUrl} alt="gallery" className="w-full h-full object-cover" />
-                                  <div className="absolute left-1.5 top-1.5 flex items-center gap-1 rounded-full bg-black/60 px-1.5 py-1 text-[10px] font-bold text-white shadow-sm backdrop-blur">
-                                    <GripVertical className="h-3 w-3" />
-                                    {idx + 1}
+                                  {/* Sol: drag tutamağı + sıra no */}
+                                  <div className="flex w-7 flex-col items-center justify-center gap-1 cursor-grab active:cursor-grabbing text-stone-400">
+                                    <GripVertical className="h-4 w-4" />
+                                    <span className="text-[11px] font-bold text-stone-500">{idx + 1}</span>
                                   </div>
-                                  <div className="absolute right-1.5 top-1.5 flex gap-1 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+
+                                  {/* Orta: küçük thumbnail + değiştir */}
+                                  <label
+                                    className={`group/replace relative h-20 w-20 shrink-0 overflow-hidden rounded-md border border-stone-200 bg-white ${replacingGalleryIdx === idx ? 'cursor-wait' : 'cursor-pointer'}`}
+                                    title="Görseli değiştir"
+                                  >
+                                    <img src={gUrl} alt={`galeri ${idx + 1}`} className="h-full w-full object-cover" />
+                                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-black/55 text-white opacity-0 transition-opacity group-hover/replace:opacity-100">
+                                      <RefreshCw className="h-4 w-4" />
+                                      <span className="text-[10px] font-bold">Değiştir</span>
+                                    </div>
+                                    {replacingGalleryIdx === idx && (
+                                      <div className="absolute inset-0 flex items-center justify-center bg-white/80">
+                                        <Loader2 className="h-5 w-5 animate-spin text-[#0a261d]" />
+                                      </div>
+                                    )}
+                                    <input
+                                      type="file"
+                                      accept="image/*"
+                                      className="hidden"
+                                      disabled={replacingGalleryIdx !== null}
+                                      onChange={(e) => {
+                                        const file = e.target.files?.[0];
+                                        if (file) replaceGalleryImage(idx, file);
+                                        e.target.value = '';
+                                      }}
+                                    />
+                                  </label>
+
+                                  {/* Sağ: compact picker */}
+                                  <div className="min-w-0 flex-1">
+                                    <ImageFocusPicker
+                                      imageUrl={gUrl}
+                                      value={formData.galleryObjectPositions?.[idx] || '50% 50%'}
+                                      onChange={(objectPosition) => updateGalleryObjectPosition(idx, objectPosition)}
+                                      valueMobile={formData.galleryObjectPositionsMobile?.[idx]}
+                                      onChangeMobile={(objectPosition) => updateGalleryObjectPositionMobile(idx, objectPosition)}
+                                      aspectRatio="1 / 1"
+                                      label="Odak"
+                                      compact
+                                    />
+                                  </div>
+
+                                  {/* Sağ uç: kontroller */}
+                                  <div className="flex flex-col items-center justify-center gap-1">
                                     <button
                                       type="button"
                                       onClick={() => moveGalleryImage(idx, 'up')}
                                       disabled={idx === 0}
-                                      aria-label={`${idx + 1}. galeri görselini öne al`}
-                                      className="flex h-7 w-7 items-center justify-center rounded-full bg-white/95 text-stone-700 shadow-sm transition-colors hover:bg-[#D4AF37] hover:text-white disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-white/95 disabled:hover:text-stone-700"
+                                      aria-label={`${idx + 1}. görseli öne al`}
+                                      className="flex h-6 w-6 items-center justify-center rounded-md border border-stone-200 bg-white text-stone-500 transition-colors hover:border-[#D4AF37] hover:text-[#D4AF37] disabled:cursor-not-allowed disabled:opacity-30"
                                     >
-                                      <ChevronUp className="h-3.5 w-3.5" />
+                                      <ChevronUp className="h-3 w-3" />
                                     </button>
                                     <button
                                       type="button"
                                       onClick={() => moveGalleryImage(idx, 'down')}
                                       disabled={idx === formData.gallery.length - 1}
-                                      aria-label={`${idx + 1}. galeri görselini geriye al`}
-                                      className="flex h-7 w-7 items-center justify-center rounded-full bg-white/95 text-stone-700 shadow-sm transition-colors hover:bg-[#D4AF37] hover:text-white disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-white/95 disabled:hover:text-stone-700"
+                                      aria-label={`${idx + 1}. görseli geriye al`}
+                                      className="flex h-6 w-6 items-center justify-center rounded-md border border-stone-200 bg-white text-stone-500 transition-colors hover:border-[#D4AF37] hover:text-[#D4AF37] disabled:cursor-not-allowed disabled:opacity-30"
                                     >
-                                      <ChevronDown className="h-3.5 w-3.5" />
+                                      <ChevronDown className="h-3 w-3" />
                                     </button>
                                     <button
                                       type="button"
                                       onClick={() => removeGalleryImage(idx)}
-                                      aria-label={`${idx + 1}. galeri görselini sil`}
-                                      className="flex h-7 w-7 items-center justify-center rounded-full bg-red-500/95 text-white shadow-sm transition-colors hover:bg-red-600"
+                                      aria-label={`${idx + 1}. görseli sil`}
+                                      className="flex h-6 w-6 items-center justify-center rounded-md border border-red-200 bg-white text-red-500 transition-colors hover:border-red-500 hover:bg-red-50"
                                     >
-                                      <X className="h-3.5 w-3.5" />
+                                      <X className="h-3 w-3" />
                                     </button>
                                   </div>
                                 </div>
                               ))}
                             </div>
                           )}
-                          {formData.gallery && formData.gallery.length > 0 && (
-                            <div className="mb-3 grid gap-3 md:grid-cols-2">
-                              {formData.gallery.map((gUrl, idx) => (
-                                <ImageFocusPicker
-                                  key={`gallery-focus-${gUrl}-${idx}`}
-                                  imageUrl={gUrl}
-                                  value={formData.galleryObjectPositions?.[idx] || '50% 50%'}
-                                  onChange={(objectPosition) => updateGalleryObjectPosition(idx, objectPosition)}
-                                  aspectRatio="1 / 1"
-                                  label={`Detay galeri görseli ${idx + 1}`}
-                                />
-                              ))}
-                            </div>
-                          )}
-                          <label className="flex items-center justify-center gap-2 cursor-pointer w-full border-2 border-dashed border-stone-300 hover:border-[#c09d2f] py-3 px-4 rounded-xl text-sm text-stone-500 hover:text-[#c09d2f] transition-colors bg-stone-50 hover:bg-amber-50/30">
-                            <ImageIcon className="w-4 h-4" />
+
+                          <label className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-stone-300 bg-stone-50 px-4 py-2.5 text-sm text-stone-500 transition-colors hover:border-[#c09d2f] hover:bg-amber-50/30 hover:text-[#c09d2f]">
+                            <ImageIcon className="h-4 w-4" />
                             Galeri Görseli Ekle (Çoklu)
                             <input type="file" accept="image/*" multiple className="hidden" onChange={e => {
                               if (e.target.files) setGalleryFiles(prev => [...prev, ...Array.from(e.target.files!)]);
                             }} />
                           </label>
+
+                          <details className="mt-2 rounded-lg bg-stone-50 px-3 py-1.5 text-[11px] text-stone-500 [&_summary::-webkit-details-marker]:hidden">
+                            <summary className="cursor-pointer font-bold text-stone-600 hover:text-[#c09d2f]">Önerilen yükleme ölçüleri</summary>
+                            <ul className="mt-2 list-disc space-y-0.5 pl-4 leading-relaxed">
+                              <li><span className="font-semibold">Oran:</span> 1:1 kare — detay sayfa galerisi kare çerçevede gösterilir.</li>
+                              <li><span className="font-semibold">Çözünürlük:</span> en az 1400 × 1400 px, ideal 1800 × 1800 px.</li>
+                              <li><span className="font-semibold">Format:</span> JPG / WebP, dosya başı maks. 2 MB.</li>
+                              <li><span className="font-semibold">İpucu:</span> aynı arka plan/aydınlatma kullanın; farklı açılar (önden, yandan, detay) ekleyin.</li>
+                            </ul>
+                          </details>
                           {galleryFiles.length > 0 && (
                             <div className="mt-2 flex items-center justify-between bg-green-50 border border-green-200 rounded-lg px-3 py-2">
                               <span className="text-xs text-green-700 font-medium">{galleryFiles.length} yeni dosya seçildi</span>

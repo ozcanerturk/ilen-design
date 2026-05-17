@@ -62,10 +62,11 @@ const getAdjacentImageIndexes = (imageCount: number, currentIndex: number) => {
   ]));
 };
 
-const getHeroImageFitStyle = (objectPosition?: string): React.CSSProperties => ({
+const getHeroImageFitStyle = (objectPosition?: string, objectPositionMobile?: string): React.CSSProperties => ({
   aspectRatio: 'auto',
-  objectPosition: objectPosition || 'center',
-});
+  ['--obj-pos' as string]: objectPosition || 'center',
+  ['--obj-pos-mobile' as string]: objectPositionMobile || objectPosition || 'center',
+} as React.CSSProperties);
 
 const isUsableYoutubeId = (id: string | null | undefined): id is string =>
   !!id && !/your[_-]?video[_-]?id/i.test(id);
@@ -307,11 +308,11 @@ const BannerImageSlider = React.memo(({
     return (
       <m.img
         ref={setSliderElement}
-        {...getResponsiveImageProps(images[0] || '', 'banner', undefined, getHeroImageFitStyle(banner.imageObjectPosition), banner.imageVariants, imageSizes)}
+        {...getResponsiveImageProps(images[0] || '', 'banner', undefined, getHeroImageFitStyle(banner.imageObjectPosition, banner.imageObjectPositionMobile), banner.imageVariants, imageSizes)}
         alt={banner.title}
         width={1200}
         height={675}
-        className="absolute inset-0 h-full w-full object-cover transform transition-transform duration-[10s] ease-out"
+        className="img-focus-responsive absolute inset-0 h-full w-full object-cover transform transition-transform duration-[10s] ease-out"
         initial={false}
         animate={{ scale: 1 }}
         transition={{ duration: SLIDER_KEN_BURNS_DURATION, ease: 'linear' }}
@@ -332,11 +333,11 @@ const BannerImageSlider = React.memo(({
         return (
           <m.img
             key={`${imageUrl}-${i}-${isSliderActive ? sliderAnimationKey : 'idle'}`}
-            {...getResponsiveImageProps(imageUrl, 'banner', undefined, getHeroImageFitStyle(banner.imageObjectPosition), imageUrl === banner.imageUrl ? banner.imageVariants : undefined, imageSizes)}
+            {...getResponsiveImageProps(imageUrl, 'banner', undefined, getHeroImageFitStyle(banner.imageObjectPosition, banner.imageObjectPositionMobile), imageUrl === banner.imageUrl ? banner.imageVariants : undefined, imageSizes)}
             alt={banner.title}
             width={1200}
             height={675}
-            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ease-out transform ${i === currentIdx ? 'opacity-100 z-0' : 'opacity-0 -z-10'}`}
+            className={`img-focus-responsive absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ease-out transform ${i === currentIdx ? 'opacity-100 z-0' : 'opacity-0 -z-10'}`}
             initial={false}
             animate={{ scale: 1 }}
             transition={{ duration: SLIDER_KEN_BURNS_DURATION, ease: 'linear' }}
@@ -471,8 +472,11 @@ const NatureSplitBanner = React.memo(({
           <img
             src={banner.imageUrl}
             alt={banner.title || 'Nature Split'}
-            className="absolute inset-0 w-full h-full object-cover"
-            style={{ objectPosition: banner.imageObjectPosition || 'center' }}
+            className="img-focus-responsive absolute inset-0 w-full h-full object-cover"
+            style={{
+              ['--obj-pos' as string]: banner.imageObjectPosition || 'center',
+              ['--obj-pos-mobile' as string]: banner.imageObjectPositionMobile || banner.imageObjectPosition || 'center',
+            } as React.CSSProperties}
           />
         ) : (
           <div className="absolute inset-0 bg-stone-800" />
@@ -679,8 +683,11 @@ const BrandStoryCardBanner = React.memo(({
           <img
             src={banner.imageUrl}
             alt={banner.title || 'Brand Story'}
-            className="absolute inset-0 w-full h-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.05]"
-            style={{ objectPosition: banner.imageObjectPosition || 'center' }}
+            className="img-focus-responsive absolute inset-0 w-full h-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.05]"
+            style={{
+              ['--obj-pos' as string]: banner.imageObjectPosition || 'center',
+              ['--obj-pos-mobile' as string]: banner.imageObjectPositionMobile || banner.imageObjectPosition || 'center',
+            } as React.CSSProperties}
           />
         ) : null}
 

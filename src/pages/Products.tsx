@@ -541,7 +541,7 @@ const ProductsPage = React.memo(function ProductsPage() {
   };
 
   return (
-    <div className="pt-[calc(var(--app-header-height,6rem)+0.35rem)] min-h-screen bg-stone-50 transition-colors duration-300 pb-12 md:pb-24">
+    <div className="pt-[calc(var(--app-header-height,6rem)+0.75rem)] sm:pt-[calc(var(--app-header-height,6rem)+1.25rem)] lg:pt-[calc(var(--app-header-height,6rem)+2rem)] min-h-screen bg-stone-50 transition-colors duration-300 pb-12 md:pb-24">
       <Seo
         title={seoTitle}
         description={seoDescription}
@@ -554,7 +554,7 @@ const ProductsPage = React.memo(function ProductsPage() {
         structuredData={seoStructuredData}
       />
 
-      <main className="mx-auto max-w-7xl px-3 pb-6 pt-1 sm:px-5 lg:px-8 xl:px-0 md:pb-8 md:pt-2">
+      <main className="mx-auto max-w-7xl px-3 pb-6 sm:px-5 lg:px-8 xl:px-0 md:pb-8">
         <div className="mb-5 lg:hidden">
           <div className="products-category-panel relative max-w-full overflow-hidden rounded-2xl border border-stone-200/80 bg-white p-2 shadow-sm shadow-stone-900/[0.04]">
             <div className="pointer-events-none absolute inset-x-0 top-0 h-[4px] bg-gradient-to-r from-[#0a261d] via-[#D4AF37] to-[#0a261d] opacity-95" />

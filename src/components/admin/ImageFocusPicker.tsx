@@ -1,11 +1,18 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { Monitor, Smartphone } from 'lucide-react';
+
+type FocusMode = 'desktop' | 'mobile';
 
 type ImageFocusPickerProps = {
   imageUrl: string;
   value?: string;
   onChange: (value: string) => void;
+  valueMobile?: string;
+  onChangeMobile?: (value: string) => void;
   aspectRatio?: string;
+  aspectRatioMobile?: string;
   label?: string;
+  compact?: boolean;
 };
 
 const parsePosition = (value?: string) => {
@@ -43,11 +50,21 @@ export default function ImageFocusPicker({
   imageUrl,
   value,
   onChange,
+  valueMobile,
+  onChangeMobile,
   aspectRatio = '4 / 5',
+  aspectRatioMobile,
   label = 'Görselde görünecek alan',
+  compact = false,
 }: ImageFocusPickerProps) {
-  const [x, y] = parsePosition(value);
+  const supportsMobile = typeof onChangeMobile === 'function';
+  const [mode, setMode] = useState<FocusMode>('desktop');
+
+  const isMobile = supportsMobile && mode === 'mobile';
+  const activeValue = isMobile ? (valueMobile ?? value) : value;
+  const [x, y] = parsePosition(activeValue);
   const objectPosition = formatPosition(x, y);
+  const activeAspectRatio = isMobile ? (aspectRatioMobile ?? aspectRatio) : aspectRatio;
 
   const updateFromPointer = (event: React.PointerEvent<HTMLButtonElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
@@ -55,7 +72,12 @@ export default function ImageFocusPicker({
 
     const nextX = Math.min(100, Math.max(0, ((event.clientX - rect.left) / rect.width) * 100));
     const nextY = Math.min(100, Math.max(0, ((event.clientY - rect.top) / rect.height) * 100));
-    onChange(formatPosition(nextX, nextY));
+    const next = formatPosition(nextX, nextY);
+    if (isMobile && onChangeMobile) {
+      onChangeMobile(next);
+    } else {
+      onChange(next);
+    }
   };
 
   return (
@@ -64,10 +86,34 @@ export default function ImageFocusPicker({
         <span className="text-xs font-bold uppercase tracking-wider text-stone-500">{label}</span>
         <span className="text-[11px] font-semibold text-stone-400">{objectPosition}</span>
       </div>
+
+      {supportsMobile && (
+        <div className="mb-3 flex items-center gap-1.5 rounded-lg bg-white p-1 ring-1 ring-stone-200">
+          <button
+            type="button"
+            onClick={() => setMode('desktop')}
+            className={`flex flex-1 items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-[11px] font-bold transition-colors ${mode === 'desktop' ? 'bg-[#0a261d] text-white' : 'text-stone-500 hover:bg-stone-100'}`}
+            aria-pressed={mode === 'desktop'}
+          >
+            <Monitor className="h-3.5 w-3.5" />
+            Masaüstü
+          </button>
+          <button
+            type="button"
+            onClick={() => setMode('mobile')}
+            className={`flex flex-1 items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-[11px] font-bold transition-colors ${mode === 'mobile' ? 'bg-[#0a261d] text-white' : 'text-stone-500 hover:bg-stone-100'}`}
+            aria-pressed={mode === 'mobile'}
+          >
+            <Smartphone className="h-3.5 w-3.5" />
+            Mobil
+          </button>
+        </div>
+      )}
+
       <button
         type="button"
-        className="group relative mx-auto block w-full max-w-xs overflow-hidden rounded-xl border-2 border-stone-200 bg-stone-100 focus:outline-none focus:ring-2 focus:ring-[#0a261d]/20"
-        style={{ aspectRatio }}
+        className={`group relative mx-auto block w-full overflow-hidden rounded-xl border-2 border-stone-200 bg-stone-100 focus:outline-none focus:ring-2 focus:ring-[#0a261d]/20 ${compact ? 'max-w-[140px]' : 'max-w-xs'}`}
+        style={{ aspectRatio: activeAspectRatio }}
         onPointerDown={(event) => {
           event.currentTarget.setPointerCapture(event.pointerId);
           updateFromPointer(event);
@@ -91,9 +137,13 @@ export default function ImageFocusPicker({
           style={{ left: `${x}%`, top: `${y}%` }}
         />
       </button>
+
       <p className="mt-2 text-[11px] font-medium leading-relaxed text-stone-400">
-        Çerçevede görünmesini istediğin noktaya tıkla veya sürükle.
+        {isMobile
+          ? 'Mobil çerçevede (dikey/dar ekran) görünmesini istediğin noktaya tıkla.'
+          : 'Çerçevede görünmesini istediğin noktaya tıkla veya sürükle.'}
       </p>
+
     </div>
   );
 }

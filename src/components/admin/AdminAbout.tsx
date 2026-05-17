@@ -212,6 +212,15 @@ export default function AdminAbout({ openSections, toggleSection }: AdminAboutPr
                     onChange={(event) => setSelectedFiles(Array.from(event.target.files || []))}
                     className="block w-full text-xs text-stone-500 file:mr-3 file:rounded-lg file:border-0 file:bg-stone-100 file:px-3 file:py-2 file:text-xs file:font-bold file:text-stone-700"
                   />
+                  <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50/60 px-3 py-2 text-[11px] leading-relaxed text-stone-600">
+                    <div className="mb-1 font-bold uppercase tracking-wider text-stone-700">Önerilen ölçüler</div>
+                    <ul className="list-disc pl-4 space-y-0.5">
+                      <li><span className="font-semibold">Oran:</span> 4:5 (dikey portre) — hakkımızda kartları bu çerçevede gösterilir.</li>
+                      <li><span className="font-semibold">Çözünürlük:</span> en az 1200 × 1500 px, ideal 1600 × 2000 px.</li>
+                      <li><span className="font-semibold">Format:</span> JPG / WebP, dosya başı maks. 2 MB.</li>
+                      <li><span className="font-semibold">İpucu:</span> ilk yüklenen görsel ana büyük görsel olarak kullanılır; sıralamayı aşağıdan değiştirebilirsiniz.</li>
+                    </ul>
+                  </div>
                 </div>
 
                 {previewUrls.length > 0 && (

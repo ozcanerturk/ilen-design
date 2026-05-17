@@ -531,7 +531,7 @@ const ProductCard = memo(function ProductCard({
         onPointerLeave={resetGalleryPointerPreview}
         onKeyDown={handleGalleryKeyDown}
         onBlur={handleGalleryBlur}
-        className="relative aspect-square overflow-hidden bg-[#f4f1eb] md:aspect-[5/6] lg:aspect-[4/5]"
+        className="relative aspect-square overflow-hidden bg-[#f4f1eb] md:aspect-[5/6]"
       >
         <Link
           to={productPath}
@@ -554,8 +554,11 @@ const ProductCard = memo(function ProductCard({
                     {...getResponsiveImageProps(
                       gallery[galleryIndex],
                       'product',
-                      `absolute inset-0 h-full w-full object-cover transition-all duration-500 ease-out group-hover:scale-[1.035] ${galleryIndex === activeIndex ? 'opacity-100 z-10' : 'opacity-0 z-0'}`,
-                      isPrimaryGalleryImage ? { objectPosition: product.imageObjectPosition || '50% 50%' } : undefined,
+                      `img-focus-responsive absolute inset-0 h-full w-full object-cover transition-all duration-500 ease-out group-hover:scale-[1.035] ${galleryIndex === activeIndex ? 'opacity-100 z-10' : 'opacity-0 z-0'}`,
+                      {
+                        ['--obj-pos' as string]: product.imageObjectPosition || '50% 50%',
+                        ['--obj-pos-mobile' as string]: product.imageObjectPositionMobile || product.imageObjectPosition || '50% 50%',
+                      } as React.CSSProperties,
                       isPrimaryGalleryImage ? product.imageVariants : undefined,
                       '(max-width: 768px) 45vw, 250px'
                     )}

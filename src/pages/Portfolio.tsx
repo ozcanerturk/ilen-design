@@ -357,7 +357,7 @@ const Portfolio = React.memo(function Portfolio() {
         canonical={seoCanonicalUrl}
         structuredData={seoStructuredData}
       />
-      <section className="relative w-full overflow-hidden bg-[#0a261d] pt-[calc(var(--app-header-height,6rem)+1.5rem)] pb-2 md:pb-4 lg:pb-6 dark-theme-hero">
+      <section className="relative w-full overflow-hidden bg-[#0a261d] pt-[calc(var(--app-header-height,6rem)+0.75rem)] sm:pt-[calc(var(--app-header-height,6rem)+1.25rem)] lg:pt-[calc(var(--app-header-height,6rem)+2rem)] pb-2 md:pb-4 lg:pb-6 dark-theme-hero">
         <div className="absolute inset-0 w-full">
           <img
             src="/portfolyo_bg.webp"
@@ -377,7 +377,7 @@ const Portfolio = React.memo(function Portfolio() {
         </div>
       </section>
 
-      <section className="relative overflow-hidden pt-4 pb-6 md:pt-6 md:pb-8">
+      <section className="relative overflow-hidden pt-3 pb-6 sm:pt-5 lg:pt-8 md:pb-8">
         <div className="max-w-7xl mx-auto px-3 sm:px-5 lg:px-8 xl:px-0">
            {loading ? (
              <div className="text-center text-stone-400 py-12">Yükleniyor...</div>

@@ -24,7 +24,7 @@ interface StoriesSectionProps {
 type HomepageStoryItem = NonNullable<HomepageStory['items']>[number];
 
 const storySignature = (stories: HomepageStory[] | undefined) =>
-  (stories || []).map((story) => `${story.id}:${story.thumbnailUrl || ''}:${buildImageSrcSet(story.thumbnailVariants) || ''}:${story.imageUrl || ''}:${story.thumbnailObjectPosition || ''}:${story.order || 0}`).join('|');
+  (stories || []).map((story) => `${story.id}:${story.thumbnailUrl || ''}:${buildImageSrcSet(story.thumbnailVariants) || ''}:${story.imageUrl || ''}:${story.thumbnailObjectPosition || ''}:${story.thumbnailObjectPositionMobile || ''}:${story.order || 0}`).join('|');
 
 const storySettingsSignature = (settings: HomepageStorySettings | undefined) =>
   `${settings?.showTitles !== false}`;
@@ -40,12 +40,14 @@ const StoryThumbnailImage = ({
   title,
   priority,
   objectPosition = '50% 50%',
+  objectPositionMobile,
   variants,
 }: {
   src: string;
   title: string;
   priority: boolean;
   objectPosition?: string;
+  objectPositionMobile?: string;
   variants?: ResponsiveImageVariant[];
 }) => {
   const srcSet = buildImageSrcSet(variants);
@@ -57,8 +59,11 @@ const StoryThumbnailImage = ({
       loading={priority ? 'eager' : 'lazy'}
       fetchPriority={priority ? 'high' : 'auto'}
       decoding={priority ? 'sync' : 'async'}
-      className="block h-full w-full rounded-full object-cover"
-      style={{ objectPosition }}
+      className="img-focus-responsive block h-full w-full rounded-full object-cover"
+      style={{
+        ['--obj-pos' as string]: objectPosition,
+        ['--obj-pos-mobile' as string]: objectPositionMobile || objectPosition,
+      } as React.CSSProperties}
       referrerPolicy="no-referrer"
     />
   );
@@ -438,6 +443,7 @@ const StoriesSection: React.FC<StoriesSectionProps> = ({ onStoriesLoaded, reserv
                           title={story.title || 'Hikaye'}
                           priority={false}
                           objectPosition={story.thumbnailObjectPosition || '50% 50%'}
+                          objectPositionMobile={story.thumbnailObjectPositionMobile}
                           variants={story.thumbnailVariants}
                         />
                       ) : (story.items && story.items.length > 0 && story.items[0].type === 'video' ? (

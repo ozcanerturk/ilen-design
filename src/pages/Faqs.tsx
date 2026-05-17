@@ -71,7 +71,7 @@ const Faqs = () => {
         structuredData={seoStructuredData}
       />
 
-      <section className="relative w-full overflow-hidden bg-[#0a261d] pt-[calc(var(--app-header-height,6rem)+1.5rem)] pb-2 md:pb-4 lg:pb-6 dark-theme-hero">
+      <section className="relative w-full overflow-hidden bg-[#0a261d] pt-[calc(var(--app-header-height,6rem)+0.75rem)] sm:pt-[calc(var(--app-header-height,6rem)+1.25rem)] lg:pt-[calc(var(--app-header-height,6rem)+2rem)] pb-2 md:pb-4 lg:pb-6 dark-theme-hero">
         <div className="absolute inset-0 w-full">
           <img
             src="/comment_bg.webp"
@@ -91,7 +91,7 @@ const Faqs = () => {
         </div>
       </section>
 
-      <main className="mx-auto max-w-4xl px-3 pt-4 pb-6 sm:px-5 lg:px-8 md:pt-6 md:pb-8">
+      <main className="mx-auto max-w-4xl px-3 pb-6 sm:px-5 lg:px-8 md:pb-8">
         {isLoading ? (
           <div className="space-y-3">
             {Array.from({ length: 6 }, (_, index) => (

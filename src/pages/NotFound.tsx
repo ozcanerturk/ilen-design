@@ -3,7 +3,7 @@ import Seo from '../components/Seo';
 
 export default function NotFound() {
   return (
-    <main className="min-h-[60vh] bg-stone-50 px-4 pb-24 pt-[calc(var(--app-header-height,6rem)+2.5rem)] text-center transition-colors duration-300">
+    <main className="min-h-[60vh] bg-stone-50 px-4 pb-24 pt-[calc(var(--app-header-height,6rem)+0.75rem)] sm:pt-[calc(var(--app-header-height,6rem)+1.25rem)] lg:pt-[calc(var(--app-header-height,6rem)+2rem)] text-center transition-colors duration-300">
       <Seo
         title="Sayfa Bulunamadı | ilen Design"
         description="Aradığınız sayfa bulunamadı. ilen Design ürünlerini ve tasarımlarını keşfetmek için ana sayfaya dönebilirsiniz."

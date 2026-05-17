@@ -76,7 +76,7 @@ export default function About() {
       />
 
       {/* Hero Section */}
-       <section className="relative w-full overflow-hidden bg-[#0a261d] pt-[calc(var(--app-header-height,6rem)+1.5rem)] pb-2 md:pb-4 lg:pb-6 dark-theme-hero">
+       <section className="relative w-full overflow-hidden bg-[#0a261d] pt-[calc(var(--app-header-height,6rem)+0.75rem)] sm:pt-[calc(var(--app-header-height,6rem)+1.25rem)] lg:pt-[calc(var(--app-header-height,6rem)+2rem)] pb-2 md:pb-4 lg:pb-6 dark-theme-hero">
         <div className="absolute inset-0 w-full">
           <img
             src="/about_bg.webp"
@@ -97,7 +97,7 @@ export default function About() {
       </section>
 
       {/* Story Section */}
-      <section className="about-story-section bg-stone-50 pt-4 pb-6 md:pt-6 md:pb-8 transition-colors duration-300">
+      <section className="about-story-section bg-stone-50 pt-3 pb-6 sm:pt-5 lg:pt-8 md:pb-8 transition-colors duration-300">
         <div className="max-w-7xl mx-auto px-3 sm:px-5 lg:px-8 xl:px-0">
           <div className="grid grid-cols-1 gap-8 md:gap-10 lg:grid-cols-12 lg:gap-8 lg:items-start">
             <div className="relative lg:col-span-5">
@@ -212,7 +212,7 @@ export default function About() {
       </section>
 
       {/* Values Section */}
-      <section className="about-process-section bg-stone-950 text-white pt-4 pb-6 md:pt-6 md:pb-8 relative overflow-hidden">
+      <section className="about-process-section bg-stone-950 text-white pt-3 pb-6 sm:pt-5 lg:pt-8 md:pb-8 relative overflow-hidden">
         <div className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 overflow-hidden text-center font-serif text-[27vw] leading-none tracking-normal text-white/5 select-none sm:text-[20vw]">
           ZANAAT
         </div>

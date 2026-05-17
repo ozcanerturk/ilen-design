@@ -48,6 +48,58 @@ type ProductDetailBadge = {
   settings: ProductSystemBadgeSettings;
 };
 
+const BULLET_PATTERN = /^\s*([-•*–]|\d+[.)])\s+(.*)$/;
+
+const renderProductDescription = (text: string, className: string) => {
+  const lines = text.replace(/\r\n/g, '\n').split('\n');
+  const blocks: React.ReactNode[] = [];
+  let listBuffer: string[] = [];
+  let paragraphBuffer: string[] = [];
+
+  const flushList = () => {
+    if (listBuffer.length === 0) return;
+    blocks.push(
+      <ul key={`ul-${blocks.length}`} className="list-disc space-y-1 pl-5 marker:text-stone-400">
+        {listBuffer.map((item, idx) => (
+          <li key={idx}>{item}</li>
+        ))}
+      </ul>
+    );
+    listBuffer = [];
+  };
+
+  const flushParagraph = () => {
+    if (paragraphBuffer.length === 0) return;
+    blocks.push(
+      <p key={`p-${blocks.length}`} className="whitespace-pre-line">
+        {paragraphBuffer.join('\n')}
+      </p>
+    );
+    paragraphBuffer = [];
+  };
+
+  for (const rawLine of lines) {
+    const line = rawLine.trimEnd();
+    const match = BULLET_PATTERN.exec(line);
+    if (match) {
+      flushParagraph();
+      listBuffer.push(match[2]);
+      continue;
+    }
+    if (line.trim() === '') {
+      flushList();
+      flushParagraph();
+      continue;
+    }
+    flushList();
+    paragraphBuffer.push(line);
+  }
+  flushList();
+  flushParagraph();
+
+  return <div className={`${className} space-y-2`}>{blocks}</div>;
+};
+
 const ProductDetail = React.memo(function ProductDetail() {
   const { addToCart, toggleFavorite } = useShopInteractionsApi();
   const { favorites } = useShopInteractionsState();
@@ -108,10 +160,21 @@ const ProductDetail = React.memo(function ProductDetail() {
       if (!product) return [];
 
       const media: ProductDetailMedia[] = [
-        { type: 'image', url: product.imageUrl, variants: product.imageVariants, objectPosition: product.imageObjectPosition || '50% 50%' },
+        {
+          type: 'image',
+          url: product.imageUrl,
+          variants: product.imageVariants,
+          objectPosition: product.imageObjectPosition || '50% 50%',
+          objectPositionMobile: product.imageObjectPositionMobile,
+        },
       ];
       (product.gallery || []).forEach((img, index) => {
-        media.push({ type: 'image', url: img, objectPosition: product.galleryObjectPositions?.[index] || '50% 50%' });
+        media.push({
+          type: 'image',
+          url: img,
+          objectPosition: product.galleryObjectPositions?.[index] || '50% 50%',
+          objectPositionMobile: product.galleryObjectPositionsMobile?.[index],
+        });
       });
       if (product.youtubeUrl && product.youtubePosition === 'gallery' && extractYoutubeId(product.youtubeUrl)) {
         media.push({ type: 'youtube', url: product.youtubeUrl });
@@ -163,7 +226,7 @@ const ProductDetail = React.memo(function ProductDetail() {
 
   if (isLoadingProduct) {
     return (
-      <div className="pt-[calc(var(--app-header-height,6rem)+1rem)] pb-6 md:pb-8 min-h-[60vh] bg-stone-50 transition-colors duration-300 flex flex-col items-center justify-center text-center px-4">
+      <div className="pt-[calc(var(--app-header-height,6rem)+0.75rem)] sm:pt-[calc(var(--app-header-height,6rem)+1.25rem)] lg:pt-[calc(var(--app-header-height,6rem)+2rem)] pb-6 md:pb-8 min-h-[60vh] bg-stone-50 transition-colors duration-300 flex flex-col items-center justify-center text-center px-4">
         <div className="w-10 h-10 border-4 border-[#D4AF37] border-t-transparent rounded-full animate-spin mb-4"></div>
         <p className="text-stone-500 font-medium">Ürün bilgileri yükleniyor...</p>
       </div>
@@ -172,7 +235,7 @@ const ProductDetail = React.memo(function ProductDetail() {
 
   if (!product) {
     return (
-      <div className="pt-[calc(var(--app-header-height,6rem)+1rem)] pb-6 md:pb-8 min-h-[60vh] bg-stone-50 transition-colors duration-300 flex flex-col items-center justify-center text-center px-4">
+      <div className="pt-[calc(var(--app-header-height,6rem)+0.75rem)] sm:pt-[calc(var(--app-header-height,6rem)+1.25rem)] lg:pt-[calc(var(--app-header-height,6rem)+2rem)] pb-6 md:pb-8 min-h-[60vh] bg-stone-50 transition-colors duration-300 flex flex-col items-center justify-center text-center px-4">
         <h2 className="mb-4 font-sans text-2xl font-normal text-stone-950 md:text-3xl">Ürün Bulunamadı</h2>
         <p className="text-stone-500 mb-8">Aradığınız ürün yayından kaldırılmış veya bağlantı hatalı olabilir.</p>
         <button onClick={() => navigate('/urunler')} className="px-6 py-3 bg-[#0a261d] text-white rounded-lg hover:bg-[#D4AF37] transition-colors">
@@ -309,7 +372,7 @@ const ProductDetail = React.memo(function ProductDetail() {
         />
       )}
 
-      <div className="mx-auto w-full max-w-7xl px-3 pt-4 sm:px-5 md:pt-6 lg:px-8 xl:px-0">
+      <div className="mx-auto w-full max-w-7xl px-3 pt-3 sm:px-5 sm:pt-5 lg:px-8 lg:pt-8 xl:px-0">
 
         {/* Breadcrumb */}
         <nav className="hide-scrollbar hidden overflow-x-auto text-xs font-medium text-stone-500 md:flex md:text-sm">
@@ -477,9 +540,16 @@ const ProductDetail = React.memo(function ProductDetail() {
                   {detailDescriptionAboveBadges.map((badge) => renderCustomBadge(badge))}
                 </div>
               )}
-              <p className={`text-[13px] leading-6 text-stone-600 md:text-[15px] ${!showFullDescription && product.description.length > 200 ? 'line-clamp-3' : ''}`}>
-                {product.description}
-              </p>
+              {(!showFullDescription && product.description.length > 200) ? (
+                <p className="line-clamp-3 whitespace-pre-line text-[13px] leading-6 text-stone-600 md:text-[15px]">
+                  {product.description}
+                </p>
+              ) : (
+                renderProductDescription(
+                  product.description,
+                  'text-[13px] leading-6 text-stone-600 md:text-[15px]'
+                )
+              )}
               {product.description.length > 200 && (
                 <button
                   onClick={() => setShowFullDescription(!showFullDescription)}

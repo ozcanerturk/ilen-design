@@ -197,6 +197,15 @@ export const SimpleHeroMediaFields = React.memo(function SimpleHeroMediaFields(p
                 <input type="file" accept={IMAGE_ACCEPT} className="hidden" onChange={handleMainImageSelect} />
               </label>
             )}
+            <div className="rounded-lg border border-amber-200 bg-amber-50/60 px-3 py-2 text-[11px] leading-relaxed text-stone-600">
+              <div className="mb-1 font-bold uppercase tracking-wider text-stone-700">Önerilen ölçüler</div>
+              <ul className="list-disc pl-4 space-y-0.5">
+                <li><span className="font-semibold">Oran:</span> 16:9 (yatay) — hero çerçevesi bu oranı kullanır.</li>
+                <li><span className="font-semibold">Çözünürlük:</span> 1920 × 1080 px (min.), ideal 2560 × 1440 px.</li>
+                <li><span className="font-semibold">Format:</span> JPG / WebP, maks. 400 KB.</li>
+                <li><span className="font-semibold">İpucu:</span> kompozisyonu ortalayın; mobilde kenarlardan kırpılır.</li>
+              </ul>
+            </div>
           </div>
 
           <div className="space-y-3">
@@ -213,6 +222,15 @@ export const SimpleHeroMediaFields = React.memo(function SimpleHeroMediaFields(p
               </span>
               <input type="file" accept={IMAGE_ACCEPT} multiple className="hidden" onChange={handleGalleryFilesSelect} />
             </label>
+            <div className="rounded-lg border border-amber-200 bg-amber-50/60 px-3 py-2 text-[11px] leading-relaxed text-stone-600">
+              <div className="mb-1 font-bold uppercase tracking-wider text-stone-700">Önerilen ölçüler</div>
+              <ul className="list-disc pl-4 space-y-0.5">
+                <li><span className="font-semibold">Oran:</span> 16:9 — ana görselle aynı oranı kullanın.</li>
+                <li><span className="font-semibold">Çözünürlük:</span> en az 1600 × 900 px.</li>
+                <li><span className="font-semibold">Format:</span> JPG / WebP, dosya başı maks. 400 KB.</li>
+                <li><span className="font-semibold">İpucu:</span> {isCraftsmanshipGridTemplate ? 'ilk üç görselin sırası önemlidir; doku, usta detayı ve atölye notu sırasıyla yüklenir.' : 'tüm görseller aynı tarz ve renk tonunda olsun ki geçişler tutarlı görünsün.'}</li>
+              </ul>
+            </div>
             {((bannerFormData.gallery && bannerFormData.gallery.length > 0) || bannerGalleryFiles.length > 0) && (
               <div className="flex flex-wrap gap-2">
                 {bannerFormData.gallery?.map((gUrl: string, gIdx: number) => (
