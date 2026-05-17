@@ -76,7 +76,7 @@ export default function About() {
       />
 
       {/* Hero Section */}
-       <section className="relative w-full overflow-hidden bg-[#0a261d] pt-[calc(var(--app-header-height,6rem)+0.75rem)] sm:pt-[calc(var(--app-header-height,6rem)+1.25rem)] lg:pt-[calc(var(--app-header-height,6rem)+2rem)] pb-2 md:pb-4 lg:pb-6 dark-theme-hero">
+       <section className="relative w-full overflow-hidden bg-[#0a261d] pt-[calc(var(--app-header-height,6rem)+0.75rem)] sm:pt-[calc(var(--app-header-height,6rem)+1.25rem)] lg:pt-[calc(var(--app-header-height,6rem)+1.5rem)] pb-3 sm:pb-5 lg:pb-6 dark-theme-hero">
         <div className="absolute inset-0 w-full">
           <img
             src="/about_bg.webp"
@@ -97,9 +97,9 @@ export default function About() {
       </section>
 
       {/* Story Section */}
-      <section className="about-story-section bg-stone-50 pt-3 pb-6 sm:pt-5 lg:pt-8 md:pb-8 transition-colors duration-300">
+      <section className="about-story-section bg-stone-50 pt-3 pb-3 sm:pt-5 sm:pb-5 lg:pt-6 lg:pb-6 transition-colors duration-300">
         <div className="max-w-7xl mx-auto px-3 sm:px-5 lg:px-8 xl:px-0">
-          <div className="grid grid-cols-1 gap-8 md:gap-10 lg:grid-cols-12 lg:gap-8 lg:items-start">
+          <div className="grid grid-cols-1 gap-3 sm:gap-5 lg:grid-cols-12 lg:gap-8 lg:items-start">
             <div className="relative lg:col-span-5">
               <div className="about-image-frame relative z-10 mx-auto w-full rounded-[1.5rem] border border-stone-200/80 bg-white p-2 shadow-[0_18px_48px_rgba(10,38,29,0.14)] ring-1 ring-white/80 sm:max-w-[500px] sm:rounded-[2rem] sm:p-3 md:shadow-[0_28px_72px_rgba(10,38,29,0.16)]">
               <div className="about-image-inner relative aspect-[3/4] overflow-hidden rounded-[1.1rem] bg-stone-100 ring-1 ring-stone-950/5 sm:aspect-[4/5] sm:rounded-[1.6rem] md:aspect-[3/4]">
@@ -212,7 +212,7 @@ export default function About() {
       </section>
 
       {/* Values Section */}
-      <section className="about-process-section bg-stone-950 text-white pt-3 pb-6 sm:pt-5 lg:pt-8 md:pb-8 relative overflow-hidden">
+      <section className="about-process-section bg-stone-950 text-white pt-3 pb-3 sm:pt-5 sm:pb-5 lg:pt-6 lg:pb-6 relative overflow-hidden">
         <div className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 overflow-hidden text-center font-serif text-[27vw] leading-none tracking-normal text-white/5 select-none sm:text-[20vw]">
           ZANAAT
         </div>

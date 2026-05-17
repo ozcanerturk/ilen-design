@@ -70,7 +70,7 @@ const Testimonials = () => {
         structuredData={seoStructuredData}
       />
 
-      <section className="relative w-full overflow-hidden bg-[#0a261d] pt-[calc(var(--app-header-height,6rem)+0.75rem)] sm:pt-[calc(var(--app-header-height,6rem)+1.25rem)] lg:pt-[calc(var(--app-header-height,6rem)+2rem)] pb-2 md:pb-4 lg:pb-6 dark-theme-hero">
+      <section className="relative w-full overflow-hidden bg-[#0a261d] pt-[calc(var(--app-header-height,6rem)+0.75rem)] sm:pt-[calc(var(--app-header-height,6rem)+1.25rem)] lg:pt-[calc(var(--app-header-height,6rem)+1.5rem)] pb-3 sm:pb-5 lg:pb-6 dark-theme-hero">
         <div className="absolute inset-0 w-full">
           <img
             src="/comment_bg.webp"
@@ -90,11 +90,11 @@ const Testimonials = () => {
         </div>
       </section>
 
-      <main className="mx-auto max-w-7xl px-3 pt-3 pb-6 sm:px-5 sm:pt-5 lg:px-8 lg:pt-8 xl:px-0 md:pb-8">
+      <main className="mx-auto max-w-7xl px-3 pt-3 pb-3 sm:px-5 sm:pt-5 sm:pb-5 lg:px-8 lg:pt-6 lg:pb-6 xl:px-0">
         {isLoading ? (
-          <div className="flex flex-wrap items-stretch justify-center gap-3 md:gap-4 lg:gap-6">
+          <div className="flex flex-wrap items-stretch justify-center gap-3 sm:gap-5 lg:gap-6">
             {Array.from({ length: 8 }, (_, index) => (
-              <div key={index} className="min-h-40 w-full rounded-2xl border border-stone-100 bg-white shadow-sm md:min-h-56 md:w-[calc(50%-0.5rem)] md:rounded-3xl lg:w-[calc(25%-1.125rem)]" aria-hidden="true" />
+              <div key={index} className="min-h-40 w-full rounded-2xl border border-stone-100 bg-white shadow-sm md:min-h-56 md:w-[calc(50%-0.625rem)] md:rounded-3xl lg:w-[calc(25%-1.125rem)]" aria-hidden="true" />
             ))}
           </div>
         ) : hasError ? (
@@ -102,11 +102,11 @@ const Testimonials = () => {
             Yorumlar yüklenirken bir hata oluştu. Lütfen daha sonra tekrar deneyin.
           </div>
         ) : testimonials.length > 0 ? (
-          <div className="flex flex-wrap items-stretch justify-center gap-3 md:gap-4 lg:gap-6">
+          <div className="flex flex-wrap items-stretch justify-center gap-3 sm:gap-5 lg:gap-6">
             {testimonials.map((item) => (
               <article
                 key={item.id}
-                className="group relative flex w-full flex-col rounded-2xl border border-stone-100 bg-white p-3.5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#D4AF37]/50 hover:shadow-xl hover:shadow-stone-900/10 md:w-[calc(50%-0.5rem)] md:rounded-3xl md:p-5 lg:w-[calc(25%-1.125rem)] lg:p-6"
+                className="group relative flex w-full flex-col rounded-2xl border border-stone-100 bg-white p-3.5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#D4AF37]/50 hover:shadow-xl hover:shadow-stone-900/10 md:w-[calc(50%-0.625rem)] md:rounded-3xl md:p-5 lg:w-[calc(25%-1.125rem)] lg:p-6"
               >
                 <Quote className="absolute right-3.5 top-3.5 h-7 w-7 text-stone-100 transition-colors duration-300 group-hover:text-[#D4AF37]/20 md:right-5 md:top-5 md:h-10 md:w-10" aria-hidden="true" />
                 <div className="mb-2 flex gap-0.5 md:mb-4 md:gap-1">
@@ -137,7 +137,7 @@ const Testimonials = () => {
           </div>
         )}
 
-        <section className="mt-7 grid grid-cols-1 gap-3 sm:mt-8 md:mt-[34px] md:grid-cols-2 md:gap-4 lg:mt-[42px] lg:gap-6">
+        <section className="mt-3 grid grid-cols-1 gap-3 sm:mt-5 sm:gap-5 md:grid-cols-2 lg:mt-6 lg:gap-6">
           {/* Fiyat / Bilgi Alanı */}
           <div className="relative overflow-hidden rounded-3xl bg-[#0a261d] p-6 md:p-8 lg:p-10">
             <div className="pointer-events-none absolute -right-20 -top-20 opacity-[0.03]">

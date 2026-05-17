@@ -541,7 +541,7 @@ const ProductsPage = React.memo(function ProductsPage() {
   };
 
   return (
-    <div className="pt-[calc(var(--app-header-height,6rem)+0.75rem)] sm:pt-[calc(var(--app-header-height,6rem)+1.25rem)] lg:pt-[calc(var(--app-header-height,6rem)+2rem)] min-h-screen bg-stone-50 transition-colors duration-300 pb-12 md:pb-24">
+    <div className="pt-[calc(var(--app-header-height,6rem)+0.75rem)] sm:pt-[calc(var(--app-header-height,6rem)+1.25rem)] lg:pt-[calc(var(--app-header-height,6rem)+1.5rem)] min-h-screen bg-stone-50 transition-colors duration-300 pb-3 sm:pb-5 lg:pb-6">
       <Seo
         title={seoTitle}
         description={seoDescription}
@@ -554,8 +554,8 @@ const ProductsPage = React.memo(function ProductsPage() {
         structuredData={seoStructuredData}
       />
 
-      <main className="mx-auto max-w-7xl px-3 pb-6 sm:px-5 lg:px-8 xl:px-0 md:pb-8">
-        <div className="mb-5 lg:hidden">
+      <main className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-8 xl:px-0">
+        <div className="mb-3 sm:mb-5 lg:hidden">
           <div className="products-category-panel relative max-w-full overflow-hidden rounded-2xl border border-stone-200/80 bg-white p-2 shadow-sm shadow-stone-900/[0.04]">
             <div className="pointer-events-none absolute inset-x-0 top-0 h-[4px] bg-gradient-to-r from-[#0a261d] via-[#D4AF37] to-[#0a261d] opacity-95" />
             <div className="mb-2 flex items-center justify-between gap-3 px-1.5 pt-1">
@@ -564,8 +564,9 @@ const ProductsPage = React.memo(function ProductsPage() {
             </div>
             <nav
               aria-label="Product categories"
-              className="flex max-w-full min-w-0 snap-x items-center gap-1.5 overflow-x-auto overscroll-x-contain pb-0.5 [scrollbar-width:none] sm:gap-2 sm:pb-1 [&::-webkit-scrollbar]:hidden"
+              className="max-w-full min-w-0 snap-x overflow-x-auto overscroll-x-contain pb-0.5 [scrollbar-width:none] sm:pb-1 [&::-webkit-scrollbar]:hidden"
             >
+              <div className="mx-auto flex w-max items-center gap-1.5 sm:mx-0 sm:gap-2">
               {shouldShowCategoryPlaceholders ? (
                 Array.from({ length: 5 }, (_, idx) => (
                   <span
@@ -585,29 +586,31 @@ const ProductsPage = React.memo(function ProductsPage() {
                     type="button"
                     onClick={() => handleCategoryChange(category)}
                     aria-pressed={isActive}
-                    className={`products-category-option group inline-flex h-9 max-w-[138px] shrink-0 snap-start appearance-none items-center justify-center gap-1.5 overflow-hidden rounded-full border px-2.5 text-[10px] font-medium leading-none tracking-normal transition-all duration-200 ease-out cursor-pointer focus:outline-none sm:h-10 sm:max-w-[190px] sm:gap-2 sm:px-3 sm:text-[12px] sm:font-semibold ${
+                    className={`products-category-option group inline-flex h-9 max-w-[138px] shrink-0 snap-start appearance-none items-center justify-center gap-1.5 rounded-full border px-2.5 text-[10px] font-medium leading-tight tracking-normal transition-all duration-200 ease-out cursor-pointer focus:outline-none sm:h-10 sm:max-w-[190px] sm:gap-2 sm:px-3 sm:text-[12px] sm:font-semibold ${
                       isActive
                         ? 'border-black bg-black text-white shadow-md shadow-black/10'
                         : 'border-stone-200 bg-stone-50 text-stone-600 hover:border-[#D4AF37]/45 hover:bg-[#D4AF37]/10 hover:text-black'
                     }`}
                   >
                     <span className="min-w-0 truncate whitespace-nowrap">{category}</span>
-                    <span
-                      aria-hidden={!shouldShowCount}
-                      className={`products-category-count flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[9px] font-bold tracking-normal transition-colors sm:h-5 sm:w-5 sm:text-[10px] ${
-                        isActive ? 'bg-[#D4AF37] text-black' : 'bg-white text-stone-400 group-hover:bg-white group-hover:text-black'
-                      } ${shouldShowCount ? '' : 'invisible'}`}
-                    >
-                      {count ?? 0}
-                    </span>
+                    {shouldShowCount && (
+                      <span
+                        className={`products-category-count flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[9px] font-bold tracking-normal transition-colors sm:h-5 sm:w-5 sm:text-[10px] ${
+                          isActive ? 'bg-[#D4AF37] text-black' : 'bg-white text-stone-400 group-hover:bg-white group-hover:text-black'
+                        }`}
+                      >
+                        {count ?? 0}
+                      </span>
+                    )}
                   </button>
                 );
               })}
+              </div>
             </nav>
           </div>
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-[230px_minmax(0,1fr)] xl:grid-cols-[250px_minmax(0,1fr)]">
+        <div className="grid lg:grid-cols-[230px_minmax(0,1fr)] lg:gap-6 xl:grid-cols-[250px_minmax(0,1fr)]">
           <aside className="hidden lg:block lg:self-start">
             <div
               className="sticky transition-[top] duration-300 ease-out"
@@ -653,14 +656,15 @@ const ProductsPage = React.memo(function ProductsPage() {
                     >
                       <span className={`h-2 w-2 shrink-0 rounded-full transition-colors duration-200 ${isActive ? 'bg-[#D4AF37]' : 'bg-stone-200 group-hover:bg-[#D4AF37]'}`} />
                       <span className="min-w-0 flex-1 truncate">{category}</span>
-                      <span
-                        aria-hidden={!shouldShowCount}
-                        className={`products-category-count flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold tracking-normal transition-colors ${
-                          isActive ? 'bg-[#D4AF37] text-black' : 'bg-stone-100 text-stone-400 group-hover:bg-white group-hover:text-black'
-                        } ${shouldShowCount ? '' : 'invisible'}`}
-                      >
-                        {count ?? 0}
-                      </span>
+                      {shouldShowCount && (
+                        <span
+                          className={`products-category-count flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold tracking-normal transition-colors ${
+                            isActive ? 'bg-[#D4AF37] text-black' : 'bg-stone-100 text-stone-400 group-hover:bg-white group-hover:text-black'
+                          }`}
+                        >
+                          {count ?? 0}
+                        </span>
+                      )}
                     </button>
                   );
                 })}
@@ -670,150 +674,146 @@ const ProductsPage = React.memo(function ProductsPage() {
           </aside>
 
           <section className="min-w-0">
-        <div className="mb-6 flex w-full flex-col gap-3 border-b border-stone-200 pb-4 sm:flex-row sm:items-center sm:justify-between md:mb-8">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="truncate text-lg font-normal text-stone-950 md:text-xl">{activeCategory}</h1>
-              <span className="text-xs font-medium text-stone-500">
-            {products.length} ürün gösteriliyor
-              </span>
-              {shouldShowProductTotal && (
-                <span className="text-xs font-medium text-stone-400">
-                  {activeProductTotal} toplam
-                </span>
-              )}
-            </div>
-          </div>
-          <div ref={sortMenuRef} className="relative w-full sm:w-auto">
-            <button
-              type="button"
-              onClick={() => setIsSortMenuOpen((isOpen) => !isOpen)}
-              className="flex w-full items-center justify-between gap-2 rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-left transition-colors hover:border-stone-300 hover:bg-stone-50 focus:outline-none sm:w-52"
-              aria-haspopup="listbox"
-              aria-expanded={isSortMenuOpen}
-            >
-              <span className="flex min-w-0 items-center gap-2">
-                <ArrowUpDown className="h-4 w-4 shrink-0 text-[#D4AF37]" />
-                <span className="min-w-0 truncate text-sm font-normal text-stone-800">
-                  {selectedSortLabel}
-                </span>
-              </span>
-              <ChevronDown className={`h-4 w-4 shrink-0 text-stone-400 transition-transform ${isSortMenuOpen ? 'rotate-180' : ''}`} />
-            </button>
-
-            {isSortMenuOpen && (
-              <div
-                role="listbox"
-                className="absolute right-0 z-30 mt-2 w-full min-w-52 overflow-hidden rounded-2xl border border-stone-200 bg-white p-1.5 shadow-xl shadow-stone-900/10"
-              >
-                {SORT_OPTIONS.map((option) => {
-                  const isSelected = sortBy === option.value;
-
-                  return (
-                    <button
-                      key={option.value}
-                      type="button"
-                      role="option"
-                      aria-selected={isSelected}
-                      onClick={() => {
-                        startProductTransition(() => {
-                          setSortBy(option.value);
-                        });
-                        setIsSortMenuOpen(false);
-                      }}
-                      className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-sm font-medium transition-colors ${
-                        isSelected
-                          ? 'bg-[#D4AF37]/12 text-[#0a261d]'
-                          : 'text-stone-600 hover:bg-stone-100'
-                      }`}
-                    >
-                      <span>{option.label}</span>
-                      {isSelected && <span className="h-1.5 w-1.5 rounded-full bg-[#D4AF37]" />}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        </div>
-
-        {(productLoadError || categoryLoadError) && (
-          <div
-            className="mb-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-stone-800"
-            role="alert"
-          >
-            {productLoadError && (
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <p className="font-medium">{productLoadError}</p>
+            <div className="mb-3 border-b border-stone-200 pb-3 sm:mb-5 sm:pb-4 lg:mb-6 lg:pb-5">
+              <h1 className="truncate text-xl font-normal leading-tight text-stone-950 md:text-2xl">{activeCategory}</h1>
+              <div className="mt-1 flex w-full items-center justify-between gap-3 sm:items-end sm:gap-4">
+                <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5 text-xs font-medium text-stone-500 md:text-sm">
+                  <span>{products.length} ürün gösteriliyor</span>
+                  {shouldShowProductTotal && (
+                    <span className="text-stone-400">/ {activeProductTotal} toplam</span>
+                  )}
+                </div>
+                <div ref={sortMenuRef} className="relative w-44 shrink-0 sm:w-52">
                 <button
                   type="button"
-                  onClick={() => void loadProductPage(true)}
-                  disabled={isLoadingProducts}
-                  className="inline-flex h-9 shrink-0 items-center justify-center rounded-lg bg-[#0a261d] px-4 text-xs font-bold uppercase tracking-[0.08em] text-white transition-colors hover:bg-[#D4AF37] hover:text-stone-950 disabled:cursor-wait disabled:opacity-60"
+                  onClick={() => setIsSortMenuOpen((isOpen) => !isOpen)}
+                  className="flex w-full items-center justify-between gap-2 rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-left transition-colors hover:border-stone-300 hover:bg-stone-50 focus:outline-none"
+                  aria-haspopup="listbox"
+                  aria-expanded={isSortMenuOpen}
                 >
-                  Tekrar Dene
+                  <span className="flex min-w-0 items-center gap-2">
+                    <ArrowUpDown className="h-4 w-4 shrink-0 text-[#D4AF37]" />
+                    <span className="min-w-0 truncate text-sm font-normal text-stone-800">
+                      {selectedSortLabel}
+                    </span>
+                  </span>
+                  <ChevronDown className={`h-4 w-4 shrink-0 text-stone-400 transition-transform ${isSortMenuOpen ? 'rotate-180' : ''}`} />
                 </button>
-              </div>
-            )}
-            {categoryLoadError && (
-              <p className={productLoadError ? 'mt-2 text-xs text-stone-600' : 'text-sm font-medium'}>
-                {categoryLoadError}
-              </p>
-            )}
-          </div>
-        )}
 
-        <div
-          className={`relative w-full transition-opacity duration-150 ease-out ${shouldSettleProductGrid ? 'opacity-90' : 'opacity-100'}`}
-          style={{ height: `${rowVirtualizer.getTotalSize()}px` }}
-        >
-          {rowVirtualizer.getVirtualItems().map((virtualRow) => {
-            const fromIndex = virtualRow.index * columns;
-            const toIndex = Math.min(fromIndex + columns, shouldShowInitialProductPlaceholders ? INITIAL_PRODUCT_PLACEHOLDER_COUNT : products.length);
-            
-            return (
-              <div
-                key={virtualRow.index}
-                data-index={virtualRow.index}
-                ref={rowVirtualizer.measureElement}
-                style={{
-                  position: 'absolute',
-                  top: 0,
-                  left: 0,
-                  width: '100%',
-                  transform: `translateY(${virtualRow.start}px)`,
-                }}
-                className="grid grid-cols-2 items-stretch gap-3 sm:gap-4 md:grid-cols-3 md:gap-5 xl:grid-cols-4 xl:gap-6 pb-5 md:pb-6"
-              >
-                {shouldShowInitialProductPlaceholders
-                  ? Array.from({ length: toIndex - fromIndex }, (_, idx) => (
-                      <ProductCardPlaceholder key={`product-placeholder-${fromIndex + idx}`} />
-                    ))
-                  : products.slice(fromIndex, toIndex).map((product, idx) => {
-                      const absoluteIdx = fromIndex + idx;
+                {isSortMenuOpen && (
+                  <div
+                    role="listbox"
+                    className="absolute right-0 z-30 mt-2 w-full min-w-52 overflow-hidden rounded-2xl border border-stone-200 bg-white p-1.5 shadow-xl shadow-stone-900/10"
+                  >
+                    {SORT_OPTIONS.map((option) => {
+                      const isSelected = sortBy === option.value;
+
                       return (
-                        <div key={product.id} className="h-full">
-                          <ProductCard
-                            product={product}
-                            addToCart={addToCart}
-                            isFavorite={favorites.has(product.id)}
-                            toggleFavorite={toggleFavorite}
-                            deferImages={absoluteIdx > 3}
-                            prioritizeImage={absoluteIdx < 2}
-                          />
-                        </div>
+                        <button
+                          key={option.value}
+                          type="button"
+                          role="option"
+                          aria-selected={isSelected}
+                          onClick={() => {
+                            startProductTransition(() => {
+                              setSortBy(option.value);
+                            });
+                            setIsSortMenuOpen(false);
+                          }}
+                          className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-sm font-medium transition-colors ${
+                            isSelected
+                              ? 'bg-[#D4AF37]/12 text-[#0a261d]'
+                              : 'text-stone-600 hover:bg-stone-100'
+                          }`}
+                        >
+                          <span>{option.label}</span>
+                          {isSelected && <span className="h-1.5 w-1.5 rounded-full bg-[#D4AF37]" />}
+                        </button>
                       );
                     })}
+                  </div>
+                )}
+                </div>
               </div>
-            );
-          })}
-        </div>
+            </div>
 
-        {hasLiveProductsStarted && (hasMoreProducts || isLoadingProducts) && (
-          <div ref={observerTarget} className="mt-6 md:mt-12 flex justify-center py-4 md:py-8">
-            <div className="w-8 h-8 border-4 border-[#D4AF37] border-t-transparent rounded-full animate-spin"></div>
-          </div>
-        )}
+            {(productLoadError || categoryLoadError) && (
+              <div
+                className="mb-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-stone-800 sm:mb-5"
+                role="alert"
+              >
+                {productLoadError && (
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <p className="font-medium">{productLoadError}</p>
+                    <button
+                      type="button"
+                      onClick={() => void loadProductPage(true)}
+                      disabled={isLoadingProducts}
+                      className="inline-flex h-9 shrink-0 items-center justify-center rounded-lg bg-[#0a261d] px-4 text-xs font-bold uppercase tracking-[0.08em] text-white transition-colors hover:bg-[#D4AF37] hover:text-stone-950 disabled:cursor-wait disabled:opacity-60"
+                    >
+                      Tekrar Dene
+                    </button>
+                  </div>
+                )}
+                {categoryLoadError && (
+                  <p className={productLoadError ? 'mt-2 text-xs text-stone-600' : 'text-sm font-medium'}>
+                    {categoryLoadError}
+                  </p>
+                )}
+              </div>
+            )}
+
+            <div
+              className={`relative w-full transition-opacity duration-150 ease-out ${shouldSettleProductGrid ? 'opacity-90' : 'opacity-100'}`}
+              style={{ height: `${rowVirtualizer.getTotalSize()}px` }}
+            >
+              {rowVirtualizer.getVirtualItems().map((virtualRow) => {
+                const fromIndex = virtualRow.index * columns;
+                const toIndex = Math.min(fromIndex + columns, shouldShowInitialProductPlaceholders ? INITIAL_PRODUCT_PLACEHOLDER_COUNT : products.length);
+
+                return (
+                  <div
+                    key={virtualRow.index}
+                    data-index={virtualRow.index}
+                    ref={rowVirtualizer.measureElement}
+                    style={{
+                      position: 'absolute',
+                      top: 0,
+                      left: 0,
+                      width: '100%',
+                      transform: `translateY(${virtualRow.start}px)`,
+                    }}
+                    className="grid grid-cols-2 items-stretch gap-3 sm:gap-4 md:grid-cols-3 md:gap-5 xl:grid-cols-4 xl:gap-6 pb-3 sm:pb-4 md:pb-5 xl:pb-6"
+                  >
+                    {shouldShowInitialProductPlaceholders
+                      ? Array.from({ length: toIndex - fromIndex }, (_, idx) => (
+                          <ProductCardPlaceholder key={`product-placeholder-${fromIndex + idx}`} />
+                        ))
+                      : products.slice(fromIndex, toIndex).map((product, idx) => {
+                          const absoluteIdx = fromIndex + idx;
+                          return (
+                            <div key={product.id} className="h-full">
+                              <ProductCard
+                                product={product}
+                                addToCart={addToCart}
+                                isFavorite={favorites.has(product.id)}
+                                toggleFavorite={toggleFavorite}
+                                deferImages={absoluteIdx > 3}
+                                prioritizeImage={absoluteIdx < 2}
+                              />
+                            </div>
+                          );
+                        })}
+                  </div>
+                );
+              })}
+            </div>
+
+            {hasLiveProductsStarted && (hasMoreProducts || isLoadingProducts) && (
+              <div ref={observerTarget} className="mt-3 flex justify-center py-4 sm:mt-5 sm:py-5 lg:mt-6 lg:py-6">
+                <div className="h-8 w-8 animate-spin rounded-full border-4 border-[#D4AF37] border-t-transparent"></div>
+              </div>
+            )}
           </section>
         </div>
       </main>

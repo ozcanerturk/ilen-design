@@ -95,23 +95,30 @@ export default function FavoritesPage() {
   }, [favorites]);
 
   return (
-    <div className="favorites-page-surface pt-[calc(var(--app-header-height,6rem)+0.75rem)] sm:pt-[calc(var(--app-header-height,6rem)+1.25rem)] lg:pt-[calc(var(--app-header-height,6rem)+2rem)] min-h-screen bg-stone-50 transition-colors duration-300 pb-12 md:pb-24">
+    <div className="favorites-page-surface min-h-screen bg-stone-50 transition-colors duration-300">
       <Seo title="Favorilerim | ilen Design" robots="noindex,nofollow,noarchive" />
-      <main className="max-w-7xl mx-auto px-3 sm:px-5 lg:px-8 xl:px-0 pb-6 md:pb-10">
-        <div className="flex flex-col mb-10 w-full text-center items-center">
-          <span
-            className="mb-3 block font-sans text-[10px] font-normal uppercase tracking-[0.24em] text-[#D4AF37] md:text-xs"
-          >
-            Beğendiğiniz Tasarımlar
+
+      <section className="relative w-full overflow-hidden bg-[#0a261d] pt-[calc(var(--app-header-height,6rem)+0.75rem)] sm:pt-[calc(var(--app-header-height,6rem)+1.25rem)] lg:pt-[calc(var(--app-header-height,6rem)+1.5rem)] pb-3 sm:pb-5 lg:pb-6 dark-theme-hero">
+        <div className="absolute inset-0 w-full">
+          <img
+            src="/comment_bg.webp"
+            alt="Hero Background"
+            className="block h-full w-full min-w-full object-cover opacity-60"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0a261d] via-[#0a261d]/40 to-transparent"></div>
+        </div>
+        <div className="relative z-10 mx-auto max-w-4xl px-3 text-center sm:px-5 lg:px-8">
+          <span className="mb-3 block text-[10px] font-bold uppercase tracking-[0.24em] text-white md:mb-4 md:text-xs">
+            BEĞENDİĞİNİZ TASARIMLAR
           </span>
-          <h1
-            className="mb-4 font-sans text-3xl font-normal tracking-tight text-stone-950 md:mb-6 md:text-5xl"
-          >
+          <h1 className="font-serif text-3xl font-normal text-[#D4AF37] md:text-4xl lg:text-5xl">
             Favorilerim
           </h1>
           <div className="mx-auto mt-6 mb-0 h-[1px] w-12 bg-[#D4AF37] md:mt-7 md:mb-0 md:w-16" />
         </div>
+      </section>
 
+      <main className="max-w-7xl mx-auto px-3 pt-3 pb-3 sm:px-5 sm:pt-5 sm:pb-5 lg:px-8 lg:pt-6 lg:pb-6 xl:px-0">
         {isLoading && products.length === 0 ? (
           <div
             className="favorites-state-card flex flex-col items-center justify-center py-20 bg-white rounded-[3rem] border border-stone-100 shadow-sm px-6 text-center"
@@ -122,9 +129,9 @@ export default function FavoritesPage() {
             <h2 className="mb-4 font-sans text-2xl font-normal text-stone-950">Favoriler yükleniyor</h2>
           </div>
         ) : products.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 gap-y-10">
+          <div className="grid grid-cols-2 items-stretch gap-3 sm:gap-4 md:grid-cols-3 md:gap-5 xl:grid-cols-4 xl:gap-6">
             {products.map((product) => (
-              <div key={product.id}>
+              <div key={product.id} className="h-full">
                 <ProductCard
                   product={product}
                   addToCart={addToCart}

@@ -1,7 +1,8 @@
 import React from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, Sparkles } from 'lucide-react';
 import type { AddToCart, Product } from '../../types';
-import ProductCard from '../ProductCard';
+import ProductCarousel from '../ProductCarousel';
 
 type ProductDetailSimilarProductsProps = {
   products: Product[];
@@ -18,7 +19,6 @@ export default function ProductDetailSimilarProducts({
   favorites,
   toggleFavorite,
 }: ProductDetailSimilarProductsProps) {
-  const carouselRef = React.useRef<HTMLDivElement>(null);
   const visibleProducts = React.useMemo(
     () => products.filter((product) => product.id !== currentProductId).slice(0, 8),
     [currentProductId, products]
@@ -26,64 +26,36 @@ export default function ProductDetailSimilarProducts({
 
   if (visibleProducts.length === 0) return null;
 
-  const scrollCarousel = (direction: 'left' | 'right') => {
-    if (!carouselRef.current) return;
-
-    const { scrollLeft } = carouselRef.current;
-    const scrollAmount = 560;
-    carouselRef.current.scrollTo({
-      left: direction === 'left' ? scrollLeft - scrollAmount : scrollLeft + scrollAmount,
-      behavior: 'smooth',
-    });
-  };
-
   return (
-    <div className="mt-5 border-t border-stone-200 pt-5 md:mt-7 md:pt-7">
-      <div className="mb-4 flex flex-col items-start justify-between gap-3 md:mb-5 md:flex-row md:items-end md:gap-0">
-        <div className="flex flex-col items-start text-left">
-          <span className="mb-2 block font-sans text-[11px] font-bold uppercase tracking-[0.18em] text-[#c09d2f] md:text-xs md:tracking-[0.2em]">
-            Benzer Tasarımlar
+    <div className="mt-5 border-t border-stone-200 pt-7 md:mt-6 md:pt-8 lg:mt-6 lg:pt-8">
+      <div className="mb-6 md:mb-7">
+        <div className="flex items-center gap-3">
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0A3622] text-white">
+            <Sparkles size={17} />
           </span>
-          <h3 className="home-section-heading text-stone-900">İlginizi Çekebilecek Ürünler</h3>
+          <span className="text-xs font-bold uppercase tracking-[0.22em] text-[#0A3622]">Benzer Tasarımlar</span>
         </div>
-
-        <div className="hidden gap-3 md:flex">
-          <button
-            onClick={() => scrollCarousel('left')}
-            className="w-12 h-12 rounded-full border border-stone-200 bg-white flex items-center justify-center text-stone-600 hover:bg-[#0a261d] hover:text-[#D4AF37] transition-colors shadow-sm"
+        <div className="mt-2 flex flex-row items-center justify-between gap-3 md:mt-3 md:items-end">
+          <h2 className="home-section-heading text-stone-950">İlginizi Çekebilecek Ürünler</h2>
+          <Link
+            to="/urunler"
+            className="group inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-sm font-semibold text-[#D4AF37] transition-colors hover:text-[#b8932a] md:text-base"
           >
-            <ChevronLeft className="w-6 h-6" />
-          </button>
-          <button
-            onClick={() => scrollCarousel('right')}
-            className="w-12 h-12 rounded-full border border-stone-200 bg-white flex items-center justify-center text-stone-600 hover:bg-[#0a261d] hover:text-[#D4AF37] transition-colors shadow-sm"
-          >
-            <ChevronRight className="w-6 h-6" />
-          </button>
+            Tümünü İncele
+            <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1 md:h-5 md:w-5" strokeWidth={2.2} />
+          </Link>
         </div>
       </div>
 
-      <div
-        ref={carouselRef}
-        className="flex snap-x snap-mandatory gap-3 overflow-x-auto px-1 pb-2 pt-1 touch-pan-x md:gap-4 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
-        style={{ WebkitOverflowScrolling: 'touch' }}
-      >
-        {visibleProducts.map((similarProduct, idx) => (
-          <div
-            key={similarProduct.id}
-            className="flex w-40 flex-shrink-0 snap-start flex-col sm:w-52 md:w-64"
-          >
-            <ProductCard
-              product={similarProduct}
-              addToCart={addToCart}
-              isFavorite={favorites.has(similarProduct.id)}
-              toggleFavorite={toggleFavorite}
-              deferImages={idx >= 3}
-            />
-          </div>
-        ))}
-      </div>
+      <ProductCarousel
+        products={visibleProducts}
+        addToCart={addToCart}
+        favorites={favorites}
+        toggleFavorite={toggleFavorite}
+        seeAllLink="/urunler"
+        seeAllLabel="Tüm Ürünleri Gör"
+        keyPrefix="similar"
+      />
     </div>
   );
 }
-

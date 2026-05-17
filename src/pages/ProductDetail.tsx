@@ -341,7 +341,7 @@ const ProductDetail = React.memo(function ProductDetail() {
   };
 
   return (
-    <div className="min-h-screen bg-stone-50 pb-6 pt-[var(--app-header-height,6rem)] transition-colors duration-300 md:pb-8">
+    <div className="min-h-screen bg-stone-50 pb-6 pt-[var(--app-header-height,6rem)] lg:pt-[calc(var(--app-header-height,6rem)+1.5rem)] transition-colors duration-300 md:pb-8 lg:pb-6">
       <Seo
         title={seoTitle}
         description={seoDesc}
@@ -372,7 +372,7 @@ const ProductDetail = React.memo(function ProductDetail() {
         />
       )}
 
-      <div className="mx-auto w-full max-w-7xl px-3 pt-3 sm:px-5 sm:pt-5 lg:px-8 lg:pt-8 xl:px-0">
+      <div className="mx-auto w-full max-w-7xl px-3 pt-3 sm:px-5 sm:pt-5 lg:px-8 lg:pt-0 xl:px-0">
 
         {/* Breadcrumb */}
         <nav className="hide-scrollbar hidden overflow-x-auto text-xs font-medium text-stone-500 md:flex md:text-sm">
@@ -400,10 +400,10 @@ const ProductDetail = React.memo(function ProductDetail() {
             </li>
           </ol>
         </nav>
-        <div className="my-6 hidden h-px w-full bg-gradient-to-r from-[#D4AF37]/60 via-[#D4AF37]/30 to-transparent md:block" aria-hidden="true" />
+        <div className="hidden h-px w-full bg-gradient-to-r from-[#D4AF37]/60 via-[#D4AF37]/30 to-transparent md:my-4 md:block" aria-hidden="true" />
 
         {/* Product Top Section */}
-        <div className="mx-auto mb-8 flex w-full flex-col gap-5 md:mx-0 md:mb-10 md:max-w-none md:flex-row md:gap-7 lg:gap-10">
+        <div className="mx-auto mb-8 flex w-full flex-col gap-5 md:mx-0 md:mb-8 md:max-w-none md:flex-row md:gap-6 lg:mb-8 lg:gap-8">
 
           <ProductDetailMediaGallery
             allMedia={allMedia}
@@ -447,10 +447,10 @@ const ProductDetail = React.memo(function ProductDetail() {
             {activeCardMessage && (() => {
               const CardMessageIcon = getProductCardMessageIcon(activeCardMessage.icon);
               return (
-                <div className="mb-2 mt-1 h-[18px] overflow-hidden md:h-[20px]">
+                <div className="mb-2 mt-1 h-[18px] md:h-[20px]">
                   <div
                     key={`${product.id}-${activeCardMessage.id}-${activeCardMessageIndex}`}
-                    className="product-card-message inline-flex max-w-full items-center gap-1.5 text-[12px] leading-none md:text-[13px]"
+                    className="product-card-message inline-flex max-w-full items-center gap-1.5 text-[12px] leading-tight md:text-[13px]"
                     style={getProductCardMessageStyle(activeCardMessage)}
                     title={activeCardMessage.text}
                   >
@@ -748,7 +748,7 @@ const ProductDetail = React.memo(function ProductDetail() {
 
         {/* Video Section - Tam Genişlik (Container İçi) */}
         {product.youtubeUrl && (!product.youtubePosition || product.youtubePosition === 'description') && extractYoutubeId(product.youtubeUrl) && (
-          <section className="mb-8 w-full md:mb-12">
+          <section className="mb-8 w-full md:mb-8 lg:mb-8">
             <div className="h-[220px] w-full overflow-hidden rounded-2xl border border-stone-100 bg-black shadow-xl md:h-[350px] md:rounded-3xl lg:h-[400px]">
               <LiteYouTube
                 videoId={extractYoutubeId(product.youtubeUrl)!}
@@ -759,7 +759,7 @@ const ProductDetail = React.memo(function ProductDetail() {
         )}
 
         {/* Detailed Info Sections */}
-        <div className="grid grid-cols-1 gap-3 border-t border-stone-200 pt-5 md:grid-cols-2 md:gap-5 md:pt-7">
+        <div className="grid grid-cols-1 gap-3 border-t border-stone-200 pt-5 md:grid-cols-2 md:gap-4 md:pt-6 lg:gap-4 lg:pt-6">
           
           {/* Features */}
           <div

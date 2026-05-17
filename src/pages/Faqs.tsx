@@ -71,7 +71,7 @@ const Faqs = () => {
         structuredData={seoStructuredData}
       />
 
-      <section className="relative w-full overflow-hidden bg-[#0a261d] pt-[calc(var(--app-header-height,6rem)+0.75rem)] sm:pt-[calc(var(--app-header-height,6rem)+1.25rem)] lg:pt-[calc(var(--app-header-height,6rem)+2rem)] pb-2 md:pb-4 lg:pb-6 dark-theme-hero">
+      <section className="relative w-full overflow-hidden bg-[#0a261d] pt-[calc(var(--app-header-height,6rem)+0.75rem)] sm:pt-[calc(var(--app-header-height,6rem)+1.25rem)] lg:pt-[calc(var(--app-header-height,6rem)+1.5rem)] pb-3 sm:pb-5 lg:pb-6 dark-theme-hero">
         <div className="absolute inset-0 w-full">
           <img
             src="/comment_bg.webp"
@@ -91,9 +91,9 @@ const Faqs = () => {
         </div>
       </section>
 
-      <main className="mx-auto max-w-4xl px-3 pb-6 sm:px-5 lg:px-8 md:pb-8">
+      <main className="mx-auto max-w-4xl px-3 pt-3 pb-3 sm:px-5 sm:pt-5 sm:pb-5 lg:px-8 lg:pt-6 lg:pb-6">
         {isLoading ? (
-          <div className="space-y-3">
+          <div className="space-y-3 sm:space-y-5 lg:space-y-6">
             {Array.from({ length: 6 }, (_, index) => (
               <div key={index} className="h-14 rounded-2xl border border-stone-100 bg-white shadow-sm md:h-[68px]" aria-hidden="true" />
             ))}
@@ -103,7 +103,7 @@ const Faqs = () => {
             Sorular yüklenirken bir hata oluştu. Lütfen daha sonra tekrar deneyin.
           </div>
         ) : faqs.length > 0 ? (
-          <div className="faq-list space-y-3 md:space-y-4 lg:space-y-5">
+          <div className="faq-list space-y-3 sm:space-y-5 lg:space-y-6">
             {faqs.map((faq) => {
               const isOpen = openFaqId === faq.id;
 
@@ -145,7 +145,7 @@ const Faqs = () => {
           </div>
         )}
 
-        <section className="faq-contact-cta group relative mt-7 overflow-hidden rounded-3xl bg-[#0a261d] p-6 text-center text-white sm:mt-8 md:mt-[34px] md:p-8 lg:mt-[42px] lg:p-10">
+        <section className="faq-contact-cta group relative mt-3 overflow-hidden rounded-3xl bg-[#0a261d] p-6 text-center text-white sm:mt-5 md:p-8 lg:mt-6 lg:p-10">
           <div className="pointer-events-none absolute -right-20 -top-20 opacity-[0.10] transition-transform duration-500 group-hover:scale-110 group-hover:rotate-12">
             <Star className="h-96 w-96 text-[#6b6b6b]" aria-hidden="true" />
           </div>

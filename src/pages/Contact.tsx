@@ -173,7 +173,7 @@ export default function Contact() {
         ogUrl={canonicalUrl('/iletisim')}
         structuredData={structuredData}
       />
-      <section className="relative w-full overflow-hidden bg-[#0a261d] pt-[calc(var(--app-header-height,6rem)+0.75rem)] sm:pt-[calc(var(--app-header-height,6rem)+1.25rem)] lg:pt-[calc(var(--app-header-height,6rem)+2rem)] pb-2 md:pb-4 lg:pb-6 dark-theme-hero">
+      <section className="relative w-full overflow-hidden bg-[#0a261d] pt-[calc(var(--app-header-height,6rem)+0.75rem)] sm:pt-[calc(var(--app-header-height,6rem)+1.25rem)] lg:pt-[calc(var(--app-header-height,6rem)+1.5rem)] pb-3 sm:pb-5 lg:pb-6 dark-theme-hero">
         <div className="absolute inset-0 w-full">
           <img
             src="/comment_bg.webp"
@@ -193,7 +193,7 @@ export default function Contact() {
         </div>
       </section>
 
-      <section className="pt-3 pb-6 sm:pt-5 lg:pt-8 md:pb-8">
+      <section className="pt-3 pb-3 sm:pt-5 sm:pb-5 lg:pt-6 lg:pb-6">
         <div className="max-w-7xl mx-auto px-3 sm:px-5 lg:px-8 xl:px-0">
 
           <div className="mx-auto max-w-5xl">

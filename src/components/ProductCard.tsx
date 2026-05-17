@@ -646,10 +646,10 @@ const ProductCard = memo(function ProductCard({
           {activeCardMessage && (() => {
             const CardMessageIcon = getProductCardMessageIcon(activeCardMessage.icon);
             return (
-              <div className="mb-1 h-[20px] overflow-hidden md:h-[22px]">
+              <div className="mb-1 h-[20px] md:h-[22px]">
                 <div
                   key={`${product.id}-${activeCardMessage.id}-${activeCardMessageIndex}`}
-                  className="product-card-message inline-flex max-w-full items-center gap-1.5 text-[10px] leading-none md:text-[11px]"
+                  className="product-card-message inline-flex max-w-full items-center gap-1.5 text-[10px] leading-tight md:text-[11px]"
                   style={getProductCardMessageStyle(activeCardMessage)}
                   title={activeCardMessage.text}
                 >

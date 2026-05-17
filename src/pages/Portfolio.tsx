@@ -357,7 +357,7 @@ const Portfolio = React.memo(function Portfolio() {
         canonical={seoCanonicalUrl}
         structuredData={seoStructuredData}
       />
-      <section className="relative w-full overflow-hidden bg-[#0a261d] pt-[calc(var(--app-header-height,6rem)+0.75rem)] sm:pt-[calc(var(--app-header-height,6rem)+1.25rem)] lg:pt-[calc(var(--app-header-height,6rem)+2rem)] pb-2 md:pb-4 lg:pb-6 dark-theme-hero">
+      <section className="relative w-full overflow-hidden bg-[#0a261d] pt-[calc(var(--app-header-height,6rem)+0.75rem)] sm:pt-[calc(var(--app-header-height,6rem)+1.25rem)] lg:pt-[calc(var(--app-header-height,6rem)+1.5rem)] pb-3 sm:pb-5 lg:pb-6 dark-theme-hero">
         <div className="absolute inset-0 w-full">
           <img
             src="/portfolyo_bg.webp"
@@ -377,7 +377,7 @@ const Portfolio = React.memo(function Portfolio() {
         </div>
       </section>
 
-      <section className="relative overflow-hidden pt-3 pb-6 sm:pt-5 lg:pt-8 md:pb-8">
+      <section className="relative overflow-hidden pt-3 pb-3 sm:pt-5 sm:pb-5 lg:pt-6 lg:pb-6">
         <div className="max-w-7xl mx-auto px-3 sm:px-5 lg:px-8 xl:px-0">
            {loading ? (
              <div className="text-center text-stone-400 py-12">Yükleniyor...</div>
@@ -398,7 +398,7 @@ const Portfolio = React.memo(function Portfolio() {
            ) : portfolioImages.length === 0 ? (
              <div className="text-center text-stone-400 py-12">Henüz çalışma görseli eklenmemiş.</div>
            ) : (
-             <div className="grid auto-rows-fr grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+             <div className="grid auto-rows-fr grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 lg:gap-6 xl:grid-cols-4">
                 {portfolioImages.map((img, idx) => (
                   <PortfolioCard
                     key={img.id}
@@ -411,7 +411,7 @@ const Portfolio = React.memo(function Portfolio() {
              </div>
            )}
           
-          <div className="mt-8 border-b border-stone-200/50 pb-3 text-center md:mt-12 md:pb-4">
+          <div className="mt-3 border-b border-stone-200/50 pb-3 text-center sm:mt-5 sm:pb-5 lg:mt-8 lg:pb-8">
              <p className="text-stone-600 mb-6">Daha fazla referans görseli ve güncel projelerimiz için sosyal medya hesabımızı takip edebilirsiniz.</p>
              <a
                href={CONTACT_INSTAGRAM_URL}
