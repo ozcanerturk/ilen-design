@@ -332,7 +332,7 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = fa
     <section className="home-hero-section border-b-0 p-0 transition-colors duration-300">
       <header
         ref={heroSectionRef}
-        className={`px-0 max-w-7xl mx-auto w-full overflow-visible ${headerFallbackHeightClass}`}
+        className={`px-0 w-full overflow-visible ${headerFallbackHeightClass}`}
         style={headerStyle}
       >
       <LazyMotion features={domAnimation}>

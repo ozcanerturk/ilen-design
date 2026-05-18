@@ -576,7 +576,7 @@ const NatureCardBanner = React.memo(({
       
       <div className={`absolute inset-0 z-10 ${theme.overlayClass}`} />
 
-      <div className="absolute inset-0 z-20 flex flex-row items-center justify-between gap-4 px-3 sm:px-6 md:px-8 lg:px-24">
+      <div className="absolute inset-y-0 inset-x-0 z-20 mx-auto flex w-full max-w-7xl flex-row items-center justify-between gap-4 px-3 sm:px-6 md:px-8 lg:px-12">
         {/* Sol İçerik Paneli */}
         <div className="relative w-1/2 max-w-xl md:w-[52%] lg:w-1/2 pt-4 sm:pt-8 md:pt-0">
           <HeroContentBlock
@@ -747,7 +747,7 @@ const CraftsmanshipGridBanner = React.memo(({
     <div className={`relative flex h-full w-full min-h-0 flex-col justify-between gap-2 sm:gap-3 ${theme.rootBgClass} p-2 sm:p-4 md:p-5 lg:p-8`}>
       <div className={`absolute inset-0 z-0 ${theme.overlayClass}`} />
 
-      <div className="relative z-10 mx-auto flex min-h-0 w-full max-w-[1400px] flex-1 flex-row gap-2 sm:gap-3 lg:gap-6">
+      <div className="relative z-10 mx-auto flex min-h-0 w-full max-w-7xl flex-1 flex-row gap-2 sm:gap-3 lg:gap-6">
         <m.div
           key={`craft-content-${sliderAnimationKey ?? banner.id}`}
           variants={sliderContentVariants}
@@ -864,7 +864,7 @@ const CraftsmanshipGridBanner = React.memo(({
         animate={isSliderActive === false ? 'hidden' : 'visible'}
         className="relative z-10 w-full shrink-0 border-t border-white/10 pt-2 lg:pt-3 hidden md:block"
       >
-        <div className="mx-auto grid max-w-[1400px] grid-cols-3 gap-3 text-[#b4c5bc] lg:gap-4">
+        <div className="mx-auto grid max-w-7xl grid-cols-3 gap-3 text-[#b4c5bc] lg:gap-4">
           <div className="flex min-h-[48px] lg:min-h-[54px] items-center justify-center gap-2 lg:gap-3 px-2 text-center lg:px-0">
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#d4af37" strokeWidth="1.5" className="lg:h-8 lg:w-8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
             <div>
@@ -915,7 +915,7 @@ const ElegantCraftsmanshipBanner = React.memo(({
       <div className={`absolute inset-0 z-10 ${theme.overlayClass}`} />
 
       {/* Main Content */}
-      <div className="relative z-20 flex-1 flex flex-col justify-center items-center text-center px-6 sm:px-10 lg:px-12 pt-8 sm:pt-10 lg:pt-12">
+      <div className="relative z-20 mx-auto w-full max-w-7xl flex-1 flex flex-col justify-center items-center text-center px-6 sm:px-10 lg:px-12 pt-8 sm:pt-10 lg:pt-12">
         <m.div
           key={`elegant-content-${sliderAnimationKey ?? banner.id}`}
           variants={sliderContentVariants}

@@ -104,7 +104,7 @@ const DeferredHeroBannersFallback = ({
   return (
     <section className="home-hero-section border-b-0 py-1 transition-colors duration-300 sm:py-2" aria-hidden="true">
       <header
-        className={`px-3 sm:px-5 lg:px-8 xl:px-0 max-w-7xl mx-auto w-full overflow-hidden ${innerClass}`}
+        className={`w-full overflow-hidden ${innerClass}`}
         style={headerStyle}
       />
     </section>
