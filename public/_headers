@@ -13,6 +13,7 @@
 
   # HTTPS zorunluluğu (1 yıl, alt alan adlarını dahil et)
   Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+  Server-Timing: edge;desc="Cloudflare Pages static"
 
   # Content Security Policy
   # Firebase App Check (reCAPTCHA v3) için google.com/gstatic.com gerekli.

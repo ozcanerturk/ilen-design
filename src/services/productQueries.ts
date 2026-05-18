@@ -28,15 +28,20 @@ import {
   fetchFirestoreHomepageSnapshot,
   fetchPublicHomepageSnapshot,
   hasSnapshotHomeProducts,
-  onHomepageSnapshotCached,
   readCachedHomepageSnapshot,
 } from './homepageSnapshot';
+
+const warnInDev = (...args: Parameters<typeof console.warn>) => {
+  if (!import.meta.env.PROD) {
+    console.warn(...args);
+  }
+};
 
 const parseProduct = (docId: string, data: DocumentData | undefined): Product | null => {
   if (!data) return null;
   const p = data as Product;
   if (!p.name || typeof p.price !== 'number' || !p.imageUrl || !p.category) {
-    console.warn(`Product ${docId} is missing required fields. Skipping.`);
+    warnInDev(`Product ${docId} is missing required fields. Skipping.`);
     return null;
   }
   return { ...p, id: docId };
@@ -67,6 +72,22 @@ const isDiscountedProduct = (product: Product) => {
 
   const discountValue = getNumericDiscount(product.discount);
   return !Number.isNaN(discountValue) && discountValue > 0;
+};
+
+const getSnapshotProductPool = () => {
+  const snapshot = readCachedHomepageSnapshot();
+  const productsById = new Map<string, Product>();
+  const addProduct = (product: Product | undefined) => {
+    if (!product?.id || product.isActive === false || productsById.has(product.id)) return;
+    productsById.set(product.id, product);
+  };
+
+  snapshot?.allProducts?.forEach(addProduct);
+  snapshot?.homeProducts?.deals?.forEach(addProduct);
+  snapshot?.homeProducts?.bestSellers?.forEach(addProduct);
+  snapshot?.homeProducts?.newArrivals?.forEach(addProduct);
+
+  return Array.from(productsById.values());
 };
 
 let activeProductsCache: Product[] | null = null;
@@ -152,7 +173,7 @@ const getCachedActiveProductCount = async (
     });
     return count;
   } catch (err) {
-    console.warn('Urun toplam sayisi alinamadi:', err);
+    warnInDev('Urun toplam sayisi alinamadi:', err);
     return null;
   }
 };
@@ -206,7 +227,7 @@ export const fetchActiveProductSearchResults = async (
       .filter((product) => productMatchesSearch(product, normalizedSearchTerm))
       .slice(0, pageSize);
   } catch (err) {
-    console.warn('Urun arama indeksi kullanilamadi:', err);
+    warnInDev('Urun arama indeksi kullanilamadi:', err);
     return [];
   }
 };
@@ -253,6 +274,16 @@ export const fetchSimilarProducts = async (
 ): Promise<Product[]> => {
   // Kategorisi olmayan ürünler için benzer ürün çekme — tüm ürünler getirilebilir
   if (!currentProduct.category) return [];
+
+  const cachedSimilarProducts = getSnapshotProductPool()
+    .filter((product) => (
+      product.id !== currentProduct.id &&
+      (product.category === currentProduct.category || product.categoryName === currentProduct.category)
+    ));
+
+  if (cachedSimilarProducts.length >= pageSize) {
+    return sortByOrder(cachedSimilarProducts).slice(0, pageSize);
+  }
 
   const constraints: QueryConstraint[] = [
     where('isActive', '==', true),

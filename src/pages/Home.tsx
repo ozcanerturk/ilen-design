@@ -249,6 +249,16 @@ const areHomeProductListsEqual = (current: Product[], next: Product[]) =>
 
 type HomeProductLists = Required<NonNullable<HomepageSnapshot['homeProducts']>>;
 
+type HomeProductsState = HomeProductLists & {
+  isLoading: boolean;
+  error: string | null;
+};
+
+type HeroReserveState = {
+  shouldReserve: boolean;
+  height: number;
+};
+
 const HOME_SEO_TITLE = 'ilen Design | Doğal Dokunuş, Özgün Tasarım';
 const HOME_SEO_DESCRIPTION = 'Doğallığın ve tasarımın buluştuğu nokta. Yaşam alanlarınıza estetik, dayanıklılık ve doğallığı bir arada sunuyoruz. %100 el işçiliği saksı ve çit modelleri.';
 const HOME_STRUCTURED_DATA = [
@@ -348,28 +358,35 @@ const filterHomeProductsByActiveDocs = (products: HomeProductLists, activeProduc
   const Home = React.memo(function Home() {
     const { addToCart, toggleFavorite } = useShopInteractionsApi();
     const { favorites } = useShopInteractionsState();
-    const cachedSnapshot = React.useMemo(() => readCachedHomepageSnapshot(), []);
+  const cachedSnapshot = React.useMemo(() => readCachedHomepageSnapshot(), []);
   const cachedHomeProducts = getSnapshotHomeProductLists(cachedSnapshot);
   const canUseCachedHomeProducts = cachedHomeProducts && canUseSnapshotHomeProductsOptimistically(cachedSnapshot);
-  const [dealsProducts, setDealsProducts] = useState<Product[]>(() => canUseCachedHomeProducts ? cachedHomeProducts.deals : []);
-  const [bestSellerProducts, setBestSellerProducts] = useState<Product[]>(() => canUseCachedHomeProducts ? cachedHomeProducts.bestSellers : []);
-  const [newArrivalProducts, setNewArrivalProducts] = useState<Product[]>(() => canUseCachedHomeProducts ? cachedHomeProducts.newArrivals : []);
-  const [isHomeProductsLoading, setIsHomeProductsLoading] = useState(!canUseCachedHomeProducts);
-  const [homeProductsLoadError, setHomeProductsLoadError] = useState<string | null>(() => (
-    canUseCachedHomeProducts && !hasAnyHomeProduct(cachedHomeProducts) ? EMPTY_HOME_PRODUCTS_MESSAGE : null
-  ));
+  const [homeProductsState, setHomeProductsState] = useState<HomeProductsState>(() => ({
+    deals: canUseCachedHomeProducts ? cachedHomeProducts.deals : [],
+    bestSellers: canUseCachedHomeProducts ? cachedHomeProducts.bestSellers : [],
+    newArrivals: canUseCachedHomeProducts ? cachedHomeProducts.newArrivals : [],
+    isLoading: !canUseCachedHomeProducts,
+    error: canUseCachedHomeProducts && !hasAnyHomeProduct(cachedHomeProducts) ? EMPTY_HOME_PRODUCTS_MESSAGE : null,
+  }));
   const [bestSellersGateRef, shouldLoadBestSellers] = useIntersectionLoader<HTMLDivElement>('650px');
   const [newArrivalsGateRef, shouldLoadNewArrivals] = useIntersectionLoader<HTMLDivElement>('650px');
   const [testimonialsGateRef, shouldLoadTestimonials] = useIntersectionLoader<HTMLDivElement>('900px');
   const [faqsGateRef, shouldLoadFaqs] = useIntersectionLoader<HTMLDivElement>('900px');
   const [shouldLoadDeals, setShouldLoadDeals] = useState(!!canUseCachedHomeProducts);
   const [shouldLoadHeroBanners, setShouldLoadHeroBanners] = useState(false);
-  const [shouldReserveHeroSpace, setShouldReserveHeroSpace] = useState(() => snapshotHasVisibleHeroBanner(cachedSnapshot));
-  const [reservedHeroHeight, setReservedHeroHeight] = useState<number>(() => {
-    if (typeof window === 'undefined') return 0;
+  const [heroReserveState, setHeroReserveState] = useState<HeroReserveState>(() => {
+    if (typeof window === 'undefined') {
+      return {
+        shouldReserve: snapshotHasVisibleHeroBanner(cachedSnapshot),
+        height: 0,
+      };
+    }
     const isMobile = window.matchMedia('(max-width: 767px)').matches;
     const isTablet = window.matchMedia('(min-width: 768px) and (max-width: 1023px)').matches;
-    return computeHeroReservedHeight(cachedSnapshot?.heroBanners, isMobile, isTablet);
+    return {
+      shouldReserve: snapshotHasVisibleHeroBanner(cachedSnapshot),
+      height: computeHeroReservedHeight(cachedSnapshot?.heroBanners, isMobile, isTablet),
+    };
   });
 
   // Viewport degisiminde reserved height'i yeniden hesapla; aksi halde mobile/desktop
@@ -379,7 +396,10 @@ const filterHomeProductsByActiveDocs = (products: HomeProductLists, activeProduc
     const mediaQuery = window.matchMedia('(max-width: 767px)');
     const tabletQuery = window.matchMedia('(min-width: 768px) and (max-width: 1023px)');
     const sync = () => {
-      setReservedHeroHeight(computeHeroReservedHeight(cachedSnapshot?.heroBanners, mediaQuery.matches, tabletQuery.matches));
+      const nextHeight = computeHeroReservedHeight(cachedSnapshot?.heroBanners, mediaQuery.matches, tabletQuery.matches);
+      setHeroReserveState((prev) => (
+        prev.height === nextHeight ? prev : { ...prev, height: nextHeight }
+      ));
     };
     mediaQuery.addEventListener('change', sync);
     tabletQuery.addEventListener('change', sync);
@@ -390,6 +410,14 @@ const filterHomeProductsByActiveDocs = (products: HomeProductLists, activeProduc
   }, [cachedSnapshot]);
   const [shouldPrioritizeDealImages, setShouldPrioritizeDealImages] = useState(false);
   const [shouldReleaseDeferredSections, setShouldReleaseDeferredSections] = useState(false);
+  const {
+    deals: dealsProducts,
+    bestSellers: bestSellerProducts,
+    newArrivals: newArrivalProducts,
+    isLoading: isHomeProductsLoading,
+    error: homeProductsLoadError,
+  } = homeProductsState;
+  const { shouldReserve: shouldReserveHeroSpace, height: reservedHeroHeight } = heroReserveState;
   const canLoadBestSellers = shouldReleaseDeferredSections && shouldLoadBestSellers;
   const canLoadNewArrivals = shouldReleaseDeferredSections && shouldLoadNewArrivals;
   const hasVisibleHomeProducts = dealsProducts.length > 0 || bestSellerProducts.length > 0 || newArrivalProducts.length > 0;
@@ -420,13 +448,32 @@ const filterHomeProductsByActiveDocs = (products: HomeProductLists, activeProduc
 
       latestAppliedSnapshotFreshnessRef.current = Math.max(latestAppliedSnapshotFreshnessRef.current, freshness);
 
-      setDealsProducts((prev) => areHomeProductListsEqual(prev, products.deals) ? prev : products.deals);
-      setBestSellerProducts((prev) => areHomeProductListsEqual(prev, products.bestSellers) ? prev : products.bestSellers);
-      setNewArrivalProducts((prev) => areHomeProductListsEqual(prev, products.newArrivals) ? prev : products.newArrivals);
-      setIsHomeProductsLoading(false);
-      if (!options.keepExistingError) {
-        setHomeProductsLoadError(hasAnyHomeProduct(products) ? null : EMPTY_HOME_PRODUCTS_MESSAGE);
-      }
+      setHomeProductsState((prev) => {
+        const nextDeals = areHomeProductListsEqual(prev.deals, products.deals) ? prev.deals : products.deals;
+        const nextBestSellers = areHomeProductListsEqual(prev.bestSellers, products.bestSellers) ? prev.bestSellers : products.bestSellers;
+        const nextNewArrivals = areHomeProductListsEqual(prev.newArrivals, products.newArrivals) ? prev.newArrivals : products.newArrivals;
+        const nextError = options.keepExistingError
+          ? prev.error
+          : hasAnyHomeProduct(products) ? null : EMPTY_HOME_PRODUCTS_MESSAGE;
+
+        if (
+          nextDeals === prev.deals &&
+          nextBestSellers === prev.bestSellers &&
+          nextNewArrivals === prev.newArrivals &&
+          !prev.isLoading &&
+          prev.error === nextError
+        ) {
+          return prev;
+        }
+
+        return {
+          deals: nextDeals,
+          bestSellers: nextBestSellers,
+          newArrivals: nextNewArrivals,
+          isLoading: false,
+          error: nextError,
+        };
+      });
       setShouldLoadDeals(true);
     };
 
@@ -478,10 +525,17 @@ const filterHomeProductsByActiveDocs = (products: HomeProductLists, activeProduc
     };
 
     const unsubscribeSnapshotCache = onHomepageSnapshotCached((snapshot) => {
-      setShouldReserveHeroSpace(snapshotHasVisibleHeroBanner(snapshot));
       const isMobile = typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches;
       const isTablet = typeof window !== 'undefined' && window.matchMedia('(min-width: 768px) and (max-width: 1023px)').matches;
-      setReservedHeroHeight(computeHeroReservedHeight(snapshot.heroBanners, isMobile, isTablet));
+      setHeroReserveState((prev) => {
+        const nextState = {
+          shouldReserve: snapshotHasVisibleHeroBanner(snapshot),
+          height: computeHeroReservedHeight(snapshot.heroBanners, isMobile, isTablet),
+        };
+        return prev.shouldReserve === nextState.shouldReserve && prev.height === nextState.height
+          ? prev
+          : nextState;
+      });
 
       // Cache listener'i public snapshot bos icerikle cache'lenince
       // 'urun yok' state'ini set etmesin diye, sadece icerik VARSA uygula.
@@ -544,8 +598,11 @@ const filterHomeProductsByActiveDocs = (products: HomeProductLists, activeProduc
         .catch((err) => {
           console.warn('Guncel ana sayfa urunleri okunamadi:', err);
           if (isMounted) {
-            setHomeProductsLoadError('Ana sayfa ürünleri şu anda yüklenemedi. Bağlantınızı kontrol edip ürünler sayfasını deneyebilirsiniz.');
-            setIsHomeProductsLoading(false);
+            setHomeProductsState((prev) => ({
+              ...prev,
+              isLoading: false,
+              error: 'Ana sayfa ürünleri şu anda yüklenemedi. Bağlantınızı kontrol edip ürünler sayfasını deneyebilirsiniz.',
+            }));
           }
         });
     };

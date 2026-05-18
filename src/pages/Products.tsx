@@ -277,31 +277,66 @@ const ProductsPage = React.memo(function ProductsPage() {
   const shouldShowInitialProductPlaceholders = !hasLiveProductsStarted && products.length === 0 && isSnapshotHydrating;
   const shouldShowCategoryPlaceholders = isLoadingCategories && categories.length <= 1;
   const shouldSettleProductGrid = isProductTransitionPending;
+  const productsRef = useRef(products);
+  const hasMoreProductsRef = useRef(hasMoreProducts);
 
   const [columns, setColumns] = useState(2);
 
   useEffect(() => {
+    let rafId = 0;
     const updateColumns = () => {
-      if (window.innerWidth >= 1280) setColumns(4);
-      else if (window.innerWidth >= 768) setColumns(3);
-      else setColumns(2);
+      window.cancelAnimationFrame(rafId);
+      rafId = window.requestAnimationFrame(() => {
+        const width = window.innerWidth;
+        const nextColumns = width >= 1280 ? 4 : width >= 768 ? 3 : 2;
+        setColumns((current) => current === nextColumns ? current : nextColumns);
+      });
     };
     updateColumns();
     window.addEventListener('resize', updateColumns);
-    return () => window.removeEventListener('resize', updateColumns);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', updateColumns);
+    };
   }, []);
 
   const rowCount = Math.ceil(products.length / columns);
+  const estimateProductRowSize = React.useCallback(
+    () => (columns === 2 ? 440 : 540),
+    [columns]
+  );
   const rowVirtualizer = useWindowVirtualizer({
     count: shouldShowInitialProductPlaceholders ? Math.ceil(INITIAL_PRODUCT_PLACEHOLDER_COUNT / columns) : rowCount,
-    estimateSize: () => 500,
-    overscan: 3,
+    estimateSize: estimateProductRowSize,
+    overscan: columns === 2 ? 2 : 3,
+    getItemKey: (index) => products[index * columns]?.id ?? `row-${index}`,
   });
   const categoryCounts = React.useMemo(() => {
     const counts = new Map<string, number>();
-    categories.forEach((category) => {
-      counts.set(category, filterSnapshotProducts(snapshotProducts, category, 'default').length);
+    categories.forEach((category) => counts.set(category, 0));
+
+    let allProductsCount = 0;
+    let bestSellersCount = 0;
+    let discountedCount = 0;
+
+    snapshotProducts.forEach((product) => {
+      allProductsCount += 1;
+      if (product.isBestSeller) bestSellersCount += 1;
+      if (isDiscountedProduct(product)) discountedCount += 1;
+
+      const productCategories = new Set(
+        [product.category, product.categoryName].filter((category): category is string => !!category)
+      );
+      productCategories.forEach((category) => {
+        if (counts.has(category)) {
+          counts.set(category, (counts.get(category) || 0) + 1);
+        }
+      });
     });
+
+    counts.set(ALL_PRODUCTS_CATEGORY, allProductsCount);
+    counts.set(BEST_SELLERS_CATEGORY, bestSellersCount);
+    counts.set(DISCOUNTED_CATEGORY, discountedCount);
     return counts;
   }, [categories, snapshotProducts]);
 
@@ -318,6 +353,7 @@ const ProductsPage = React.memo(function ProductsPage() {
   const [activeCategory, setActiveCategory] = useState(() => {
     return resolveCategoryFromUrl(initialSnapshotCategories);
   });
+  const activeCategoryRef = useRef(activeCategory);
   const activeSnapshotCategoryCount = categoryCounts.get(activeCategory);
   const activeProductTotal = hasLiveProductsStarted ? liveProductTotal : activeSnapshotCategoryCount;
   const shouldShowProductTotal = typeof activeProductTotal === 'number' && activeProductTotal !== products.length;
@@ -349,6 +385,14 @@ const ProductsPage = React.memo(function ProductsPage() {
     categoryParam !== 'indirimli' &&
     (isLoadingCategories || activeCategory !== resolvedUrlCategory)
   );
+
+  useEffect(() => {
+    productsRef.current = products;
+  }, [products]);
+
+  useEffect(() => {
+    hasMoreProductsRef.current = hasMoreProducts;
+  }, [hasMoreProducts]);
 
   useEffect(() => {
     let isMounted = true;
@@ -487,14 +531,37 @@ const ProductsPage = React.memo(function ProductsPage() {
   }, [activeCategory, hasLiveProductsStarted, snapshotProducts, sortBy, startProductTransition]);
 
   useEffect(() => {
-    if (!hasLiveProductsStarted) return;
+    if (!hasLiveProductsStarted) {
+      activeCategoryRef.current = activeCategory;
+      return;
+    }
     setLiveProductTotal(null);
     if (shouldWaitForCategoryResolution) return;
 
+    const categoryChanged = activeCategoryRef.current !== activeCategory;
+    const canSortLoadedProductsWithoutFirestore =
+      !categoryChanged &&
+      productsRef.current.length > 0 &&
+      !hasMoreProductsRef.current;
+
+    if (canSortLoadedProductsWithoutFirestore) {
+      const nextProducts = filterSnapshotProducts(productsRef.current, activeCategory, sortBy);
+      startProductTransition(() => {
+        setProducts((prev) => areProductListsShallowEqual(prev, nextProducts) ? prev : nextProducts);
+      });
+      setLastProductDoc(null);
+      setHasMoreProducts(false);
+      setIsLoadingProducts(false);
+      setProductLoadError(null);
+      setLiveProductTotal(nextProducts.length);
+      return;
+    }
+
+    activeCategoryRef.current = activeCategory;
     setLastProductDoc(null);
     setHasMoreProducts(false);
     void loadProductPage(true);
-  }, [activeCategory, hasLiveProductsStarted, loadProductPage, shouldWaitForCategoryResolution, sortBy]);
+  }, [activeCategory, hasLiveProductsStarted, loadProductPage, shouldWaitForCategoryResolution, sortBy, startProductTransition]);
 
   useEffect(() => {
     if (!hasLiveProductsStarted) return;

@@ -134,14 +134,103 @@ const createDeferredImageRegistry = (): DeferredImageRegistry => {
 
 const deferredImageRegistry = createDeferredImageRegistry();
 
+type CardMessageRotationRegistry = {
+  subscribers: Set<() => void>;
+  interval: number | null;
+  isListeningForVisibility: boolean;
+  subscribe: (callback: () => void) => () => void;
+  reset: () => void;
+};
+
+const createCardMessageRotationRegistry = (): CardMessageRotationRegistry => {
+  const subscribers = new Set<() => void>();
+  const registry: CardMessageRotationRegistry = {
+    subscribers,
+    interval: null,
+    isListeningForVisibility: false,
+    subscribe: () => () => undefined,
+    reset: () => undefined,
+  };
+
+  const stopTimer = () => {
+    if (registry.interval === null) return;
+    window.clearInterval(registry.interval);
+    registry.interval = null;
+  };
+
+  const tick = () => {
+    subscribers.forEach((callback) => callback());
+  };
+
+  const startTimer = () => {
+    if (registry.interval !== null || subscribers.size === 0) return;
+    if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+    registry.interval = window.setInterval(tick, 2800);
+  };
+
+  const handleVisibilityChange = () => {
+    if (document.visibilityState === 'hidden') {
+      stopTimer();
+    } else {
+      startTimer();
+    }
+  };
+
+  const removeVisibilityListenerIfIdle = () => {
+    if (!registry.isListeningForVisibility || subscribers.size > 0) return;
+    document.removeEventListener('visibilitychange', handleVisibilityChange);
+    registry.isListeningForVisibility = false;
+  };
+
+  registry.subscribe = (callback) => {
+    if (typeof window === 'undefined' || typeof document === 'undefined') {
+      return () => undefined;
+    }
+
+    subscribers.add(callback);
+
+    if (!registry.isListeningForVisibility) {
+      document.addEventListener('visibilitychange', handleVisibilityChange);
+      registry.isListeningForVisibility = true;
+    }
+
+    startTimer();
+
+    return () => {
+      subscribers.delete(callback);
+      if (subscribers.size === 0) {
+        stopTimer();
+      }
+      removeVisibilityListenerIfIdle();
+    };
+  };
+
+  registry.reset = () => {
+    stopTimer();
+    if (registry.isListeningForVisibility && typeof document !== 'undefined') {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    }
+    registry.isListeningForVisibility = false;
+    subscribers.clear();
+  };
+
+  return registry;
+};
+
+const cardMessageRotationRegistry = createCardMessageRotationRegistry();
+
 if (import.meta.hot) {
   import.meta.hot.dispose(() => {
     deferredImageRegistry.reset();
+    cardMessageRotationRegistry.reset();
   });
 }
 
 const observeDeferredProductImage = (element: Element, onVisible: () => void) =>
   deferredImageRegistry.observe(element, onVisible);
+
+const subscribeToCardMessageRotation = (callback: () => void) =>
+  cardMessageRotationRegistry.subscribe(callback);
 
 const isBadgeAt = (
   placement: ProductCustomBadgeCardPlacement | undefined,
@@ -417,6 +506,28 @@ const ProductCard = memo(function ProductCard({
   const renderedGalleryIndexes = shouldLoadImages
     ? [0, ...hoverImageIndexes.filter((index) => index > 0 && index < gallery.length)]
     : [];
+  const galleryImageObjectPositionStyle = React.useMemo(() => ({
+    ['--obj-pos' as string]: product.imageObjectPosition || '50% 50%',
+    ['--obj-pos-mobile' as string]: product.imageObjectPositionMobile || product.imageObjectPosition || '50% 50%',
+  } as React.CSSProperties), [
+    product.imageObjectPosition,
+    product.imageObjectPositionMobile,
+  ]);
+  const galleryImagePropsByIndex = React.useMemo(() => (
+    gallery.map((imageUrl, galleryIndex) => getResponsiveImageProps(
+      imageUrl,
+      'product',
+      `img-focus-responsive absolute inset-0 h-full w-full object-cover transition-all duration-500 ease-out group-hover:scale-[1.035] ${galleryIndex === activeIndex ? 'opacity-100 z-10' : 'opacity-0 z-0'}`,
+      galleryImageObjectPositionStyle,
+      galleryIndex === 0 ? product.imageVariants : undefined,
+      '(max-width: 768px) 45vw, 250px'
+    ))
+  ), [
+    activeIndex,
+    gallery,
+    galleryImageObjectPositionStyle,
+    product.imageVariants,
+  ]);
 
   const renderSystemBadge = (
     badge: ProductCardSystemBadge,
@@ -506,11 +617,9 @@ const ProductCard = memo(function ProductCard({
     setActiveCardMessageIndex(0);
     if (visibleCardMessages.length <= 1) return undefined;
 
-    const interval = window.setInterval(() => {
+    return subscribeToCardMessageRotation(() => {
       setActiveCardMessageIndex((current) => (current + 1) % visibleCardMessages.length);
-    }, 2800);
-
-    return () => window.clearInterval(interval);
+    });
   }, [product.id, visibleCardMessages.length]);
 
   useEffect(() => () => {
@@ -551,17 +660,7 @@ const ProductCard = memo(function ProductCard({
                 return (
                   <img
                     key={`${galleryIndex}:${gallery[galleryIndex]}`}
-                    {...getResponsiveImageProps(
-                      gallery[galleryIndex],
-                      'product',
-                      `img-focus-responsive absolute inset-0 h-full w-full object-cover transition-all duration-500 ease-out group-hover:scale-[1.035] ${galleryIndex === activeIndex ? 'opacity-100 z-10' : 'opacity-0 z-0'}`,
-                      {
-                        ['--obj-pos' as string]: product.imageObjectPosition || '50% 50%',
-                        ['--obj-pos-mobile' as string]: product.imageObjectPositionMobile || product.imageObjectPosition || '50% 50%',
-                      } as React.CSSProperties,
-                      isPrimaryGalleryImage ? product.imageVariants : undefined,
-                      '(max-width: 768px) 45vw, 250px'
-                    )}
+                    {...galleryImagePropsByIndex[galleryIndex]}
                     alt={isPrimaryGalleryImage ? productImageAlt : `${product.name} - ${galleryIndex + 1}`}
                     width={500}
                     height={625}

@@ -1,7 +1,7 @@
 import type { HeroBanner } from '../components/admin/AdminHeroBanners';
 import type { NavbarTheme, TopBannerMessage, BannerAnimationMode } from '../components/layout/appHeaderTypes';
 import type { Product } from '../types';
-import { buildImageSrcSet, getBannerImageSizes, type ResponsiveImageVariant } from '../utils/imageVariants';
+import { buildImageSrcSet, getBannerImageSizes, type ImageVariantFormat, type ResponsiveImageVariant } from '../utils/imageVariants';
 import { writeJsonLocalStorageIfChanged } from '../utils/localStorage';
 
 export interface HomepageSnapshot {
@@ -154,17 +154,25 @@ const normalizeProductSnapshot = (product: Product): Product => {
   return seoImageAlt === product.seoImageAlt ? product : { ...product, seoImageAlt };
 };
 
+const normalizeImageVariantFormat = (value: unknown): ImageVariantFormat | undefined =>
+  value === 'avif' || value === 'webp' ? value : undefined;
+
 const sanitizeLocalImageVariants = (value: unknown): ResponsiveImageVariant[] | undefined => {
   if (!Array.isArray(value)) return undefined;
 
   const variants = value
-    .filter((variant): variant is ResponsiveImageVariant =>
+    .filter((variant) =>
       isRecord(variant) &&
       typeof variant.width === 'number' &&
       typeof variant.url === 'string' &&
       variant.url.startsWith('/') &&
       !variant.url.startsWith('//')
     )
+    .map((variant) => ({
+      width: (variant as Record<string, unknown>).width as number,
+      url: (variant as Record<string, unknown>).url as string,
+      format: normalizeImageVariantFormat((variant as Record<string, unknown>).format),
+    }))
     .sort((a, b) => a.width - b.width);
 
   return variants.length > 0 ? variants : undefined;
@@ -174,12 +182,17 @@ const sanitizeImageVariants = (value: unknown): ResponsiveImageVariant[] | undef
   if (!Array.isArray(value)) return undefined;
 
   const variants = value
-    .filter((variant): variant is ResponsiveImageVariant =>
+    .filter((variant) =>
       isRecord(variant) &&
       typeof variant.width === 'number' &&
       typeof variant.url === 'string' &&
       variant.url.length > 0
     )
+    .map((variant) => ({
+      width: (variant as Record<string, unknown>).width as number,
+      url: (variant as Record<string, unknown>).url as string,
+      format: normalizeImageVariantFormat((variant as Record<string, unknown>).format),
+    }))
     .sort((a, b) => a.width - b.width);
 
   return variants.length > 0 ? variants : undefined;

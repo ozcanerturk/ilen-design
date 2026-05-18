@@ -2,7 +2,7 @@ import { collection, getDocs, orderBy, query } from 'firebase/firestore/lite';
 import { ensureAppCheck } from './firebaseAppCheck';
 import { dbLite } from './firebaseDbLite';
 import { onHomepageSnapshotCached, readCachedHomepageSnapshot, type HomepageSnapshot } from './homepageSnapshot';
-import type { ResponsiveImageVariant } from '../utils/imageVariants';
+import type { ImageVariantFormat, ResponsiveImageVariant } from '../utils/imageVariants';
 
 export type PublicFaq = {
   id: string;
@@ -206,11 +206,17 @@ const loadTestimonials = async () => {
 
 const readImageVariants = (value: unknown): ResponsiveImageVariant[] =>
   Array.isArray(value)
-    ? value.filter((variant): variant is ResponsiveImageVariant => (
-      typeof variant?.url === 'string' &&
-      typeof variant?.width === 'number' &&
-      variant.width > 0
-    ))
+    ? value
+      .filter((variant) => (
+        typeof variant?.url === 'string' &&
+        typeof variant?.width === 'number' &&
+        variant.width > 0
+      ))
+      .map((variant) => ({
+        width: variant.width as number,
+        url: variant.url as string,
+        format: (variant.format === 'avif' || variant.format === 'webp' ? variant.format : undefined) as ImageVariantFormat | undefined,
+      }))
     : [];
 
 const loadPortfolioItems = async () => {

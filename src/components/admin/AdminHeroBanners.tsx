@@ -416,7 +416,7 @@ const isPermissionError = (err: unknown) => {
 export default function AdminHeroBanners({ openSections, toggleSection }: AdminHeroBannersProps) {
   const [draggedHeroIdx, setDraggedHeroIdx] = useState<number | null>(null);
   const [heroBanners, setHeroBanners] = useState<HeroBanner[]>([]);
-  const [heroLayout, setHeroLayout] = useState<HomepageHeroLayout>(() => readCachedHomepageSnapshot()?.heroLayout || 'flex');
+  const [heroLayout, setHeroLayout] = useState<HomepageHeroLayout>('slider');
   const [heroSliderSettings, setHeroSliderSettings] = useState<HomepageHeroSliderSettings>(() =>
     readCachedHomepageSnapshot()?.heroSliderSettings || DEFAULT_HOMEPAGE_HERO_SLIDER_SETTINGS
   );
@@ -724,10 +724,9 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
       snapshot.forEach(d => items.push({ id: d.id, ...d.data() } as HeroBanner));
       const sortedItems = items.sort((a, b) => (a.order || 0) - (b.order || 0));
       const settingsData = settingsSnapshot.exists() ? settingsSnapshot.data() : {};
-      const nextHeroLayout: HomepageHeroLayout = settingsData.heroLayout === 'slider' ? 'slider' : (readCachedHomepageSnapshot()?.heroLayout || 'flex');
       const cachedHeroSliderSettings = readCachedHomepageSnapshot()?.heroSliderSettings;
       setHeroBanners(sortedItems);
-      setHeroLayout(nextHeroLayout);
+      setHeroLayout('slider');
       setHeroSliderSettings(sanitizeHeroSliderSettings(settingsData.heroSliderSettings || cachedHeroSliderSettings));
       return sortedItems;
     } catch (err) {
@@ -755,33 +754,6 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
       showAdminToast('Sıralama güncellenemedi: ' + getErrorMessage(err));
     }
   }, [heroBanners, saveHeroBannerOrder, visibleAdminHeroBanners]);
-
-  const handleHeroLayoutChange = useCallback(async (nextLayout: HomepageHeroLayout) => {
-    if (nextLayout === heroLayout) return;
-    const previousLayout = heroLayout;
-    setHeroLayout(nextLayout);
-    try {
-      await safeWriteHomepageHeroSnapshot(heroBanners, nextLayout, heroSliderSettings);
-    } catch (err: unknown) {
-      setHeroLayout(previousLayout);
-      showAdminToast('Hero görünümü kaydedilemedi: ' + getErrorMessage(err));
-    }
-  }, [heroBanners, heroLayout, heroSliderSettings, safeWriteHomepageHeroSnapshot]);
-
-  const handleHeroSliderSettingChange = useCallback(async (name: keyof HomepageHeroSliderSettings, value: string | boolean) => {
-    const nextSettings: HomepageHeroSliderSettings = {
-      ...heroSliderSettings,
-      [name]: name === 'autoplayMs' ? Math.max(3000, Math.min(15000, Number(value) || 5000)) : Boolean(value),
-    };
-    const previousSettings = heroSliderSettings;
-    setHeroSliderSettings(nextSettings);
-    try {
-      await safeWriteHomepageHeroSnapshot(heroBanners, heroLayout, nextSettings);
-    } catch (err: unknown) {
-      setHeroSliderSettings(previousSettings);
-      showAdminToast('Slider ayarları kaydedilemedi: ' + getErrorMessage(err));
-    }
-  }, [heroBanners, heroLayout, heroSliderSettings, safeWriteHomepageHeroSnapshot]);
 
   const handleRequestDeleteBanner = useCallback((id: string) => {
     setDeletingBannerId(id);
@@ -1149,15 +1121,11 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
             heroDeviceTab={heroDeviceTab}
             desktopHeroCount={desktopHeroBanners.length}
             mobileHeroCount={mobileHeroBanners.length}
-            heroLayout={heroLayout}
-            heroSliderSettings={heroSliderSettings}
             visibleBanners={visibleAdminHeroBanners}
             draggedHeroIdx={draggedHeroIdx}
             deletingBannerId={deletingBannerId}
             onDeviceTabChange={setHeroDeviceTab}
             onNewBanner={openNewBannerForm}
-            onHeroLayoutChange={handleHeroLayoutChange}
-            onHeroSliderSettingChange={handleHeroSliderSettingChange}
             onDragStart={handleDragStart}
             onDragOver={handleDragOver}
             onDropItem={handleDropItem}

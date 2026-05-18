@@ -94,6 +94,17 @@ const getHeroBanners = (snapshot: HomepageSnapshotJson): HeroBanner[] =>
 const sortImageVariants = (variants: ResponsiveImageVariant[] | undefined) =>
   Array.isArray(variants) ? [...variants].sort((a, b) => a.width - b.width) : [];
 
+const getImageVariantFormat = (variant: ResponsiveImageVariant) => {
+  if (variant.format === 'avif' || variant.format === 'webp') return variant.format;
+  const url = String(variant.url || '').split(/[?#]/, 1)[0]?.toLowerCase() || '';
+  if (url.endsWith('.avif')) return 'avif';
+  if (url.endsWith('.webp')) return 'webp';
+  return undefined;
+};
+
+const sortFallbackImageVariants = (variants: ResponsiveImageVariant[] | undefined) =>
+  sortImageVariants(variants).filter((variant) => getImageVariantFormat(variant) !== 'avif');
+
 const getHeroImageSizes = (hero: HeroBanner | null | undefined) => {
   if (hero?.width === '1/2') {
     return '(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 624px';
@@ -123,7 +134,7 @@ const getHomepageHeroPreloadTag = () => {
     const buildPreload = (hero: HeroBanner | null | undefined, preloadKey: string, attrs = '') => {
       if (!hero?.imageUrl || hero.type === 'video' || hero.type === 'text') return '';
 
-      const variants = sortImageVariants(hero.imageVariants);
+      const variants = sortFallbackImageVariants(hero.imageVariants);
       const srcSet = variants
         .map((variant) => `${escapeHtmlAttribute(variant.url)} ${variant.width}w`)
         .join(', ');
@@ -159,7 +170,7 @@ const getHomepageHeroImageMarkup = (className: string, preferSmallestVariant = f
     const hero = heroBanners.find((item) => !isMobileOnlyHero(item)) || heroBanners[0];
     if (!hero?.imageUrl || hero.type === 'video' || hero.type === 'text') return '';
 
-    const variants = sortImageVariants(hero.imageVariants);
+    const variants = sortFallbackImageVariants(hero.imageVariants);
     const srcSet = !preferSmallestVariant && variants.length > 0
       ? variants
           .map((variant) => `${escapeHtmlAttribute(variant.url)} ${variant.width}w`)
@@ -191,7 +202,7 @@ const getHomepageSecondaryHeroMarkup = () => {
     const hero = heroBanners[1] || null;
     if (!hero?.imageUrl || hero.type === 'video' || hero.type === 'text') return '';
 
-    const variants = sortImageVariants(hero.imageVariants);
+    const variants = sortFallbackImageVariants(hero.imageVariants);
     const srcSet = variants.length > 0
       ? variants
           .map((variant) => `${escapeHtmlAttribute(variant.url)} ${variant.width}w`)
@@ -396,8 +407,11 @@ export default defineConfig(({ mode }) => {
       rollupOptions: {
         output: {
           manualChunks(id) {
-            if (!id.includes('node_modules')) return;
             const normalizedId = id.replace(/\\/g, '/');
+
+            if (normalizedId.includes('/src/services/homepageSnapshot')) return 'homepage-snapshot';
+
+            if (!id.includes('node_modules')) return;
 
             if (
               normalizedId.includes('firebase/firestore/lite') ||
@@ -411,7 +425,6 @@ export default defineConfig(({ mode }) => {
             if (normalizedId.includes('@firebase/app-check') || normalizedId.includes('firebase/app-check')) return 'firebase-app-check';
             if (normalizedId.includes('@firebase') || normalizedId.includes('firebase/app')) return 'firebase-core';
             if (normalizedId.includes('/framer-motion/')) return 'framer-motion';
-            if (normalizedId.includes('/lucide-react/')) return 'lucide-react';
             if (normalizedId.includes('/@emailjs/')) return 'emailjs';
             if (
               normalizedId.includes('/node_modules/react/') ||

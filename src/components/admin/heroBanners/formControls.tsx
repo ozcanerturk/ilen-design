@@ -1,7 +1,7 @@
 import React from 'react';
 import { Image as ImageIcon, Layers, Move, Palette, Settings2, Type } from 'lucide-react';
 
-export const IMAGE_ACCEPT = 'image/jpeg,image/png,image/webp';
+export const IMAGE_ACCEPT = 'image/jpeg,image/png,image/webp,image/avif';
 export const SIMPLE_HERO_EDITOR = true;
 export const isMobileOnlyBannerValue = (value: unknown) => value === true || value === 'true';
 

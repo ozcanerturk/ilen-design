@@ -3,7 +3,7 @@ import { m, type Variants } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import LiteYouTube from '../LiteYouTube';
 import type { HeroBanner } from '../admin/AdminHeroBanners';
-import { getBannerImageSizes, getResponsiveImageProps } from '../../utils/imageVariants';
+import { getBannerImageSizes, getResponsiveImageProps, getResponsiveImageSourceProps } from '../../utils/imageVariants';
 import { runAfterCriticalPaint } from '../../utils/runAfterCriticalPaint';
 import { extractYoutubeId } from '../../utils/youtube';
 import {
@@ -67,6 +67,63 @@ const getHeroImageFitStyle = (objectPosition?: string, objectPositionMobile?: st
   ['--obj-pos' as string]: objectPosition || 'center',
   ['--obj-pos-mobile' as string]: objectPositionMobile || objectPosition || 'center',
 } as React.CSSProperties);
+
+type HeroMotionImageProps = {
+  imageUrl: string;
+  banner: HeroBanner;
+  imageSizes: string;
+  className: string;
+  isPriorityImage: boolean;
+  isVisibleSlide?: boolean;
+  motionKey?: string;
+};
+
+const HeroMotionImage = React.forwardRef<HTMLImageElement, HeroMotionImageProps>(({
+  imageUrl,
+  banner,
+  imageSizes,
+  className,
+  isPriorityImage,
+  isVisibleSlide = true,
+  motionKey,
+}, ref) => {
+  const avifSource = getResponsiveImageSourceProps(banner.imageVariants, imageSizes, 'avif');
+  const image = (
+    <m.img
+      key={motionKey}
+      ref={ref}
+      {...getResponsiveImageProps(
+        imageUrl,
+        'banner',
+        undefined,
+        getHeroImageFitStyle(banner.imageObjectPosition, banner.imageObjectPositionMobile),
+        imageUrl === banner.imageUrl ? banner.imageVariants : undefined,
+        imageSizes
+      )}
+      alt={banner.title}
+      width={1200}
+      height={675}
+      className={className}
+      initial={false}
+      animate={{ scale: 1 }}
+      transition={{ duration: SLIDER_KEN_BURNS_DURATION, ease: 'linear' }}
+      loading={isPriorityImage ? 'eager' : 'lazy'}
+      fetchPriority={isPriorityImage ? 'high' : 'auto'}
+      decoding={isPriorityImage ? 'sync' : 'async'}
+    />
+  );
+
+  if (!avifSource || imageUrl !== banner.imageUrl) return image;
+
+  return (
+    <picture key={motionKey} aria-hidden={!isVisibleSlide}>
+      <source {...avifSource} />
+      {image}
+    </picture>
+  );
+});
+
+HeroMotionImage.displayName = 'HeroMotionImage';
 
 const isUsableYoutubeId = (id: string | null | undefined): id is string =>
   !!id && !/your[_-]?video[_-]?id/i.test(id);
@@ -310,19 +367,13 @@ const BannerImageSlider = React.memo(({
 
   if (images.length <= 1 || !isGalleryReady) {
     return (
-      <m.img
+      <HeroMotionImage
         ref={setSliderElement}
-        {...getResponsiveImageProps(images[0] || '', 'banner', undefined, getHeroImageFitStyle(banner.imageObjectPosition, banner.imageObjectPositionMobile), banner.imageVariants, imageSizes)}
-        alt={banner.title}
-        width={1200}
-        height={675}
+        imageUrl={images[0] || ''}
+        banner={banner}
+        imageSizes={imageSizes}
         className="img-focus-responsive absolute inset-0 h-full w-full object-cover transform transition-transform duration-[10s] ease-out"
-        initial={false}
-        animate={{ scale: 1 }}
-        transition={{ duration: SLIDER_KEN_BURNS_DURATION, ease: 'linear' }}
-        loading={isPriorityImage ? 'eager' : 'lazy'}
-        fetchPriority={isPriorityImage ? 'high' : 'auto'}
-        decoding={isPriorityImage ? 'sync' : 'async'}
+        isPriorityImage={isPriorityImage}
       />
     );
   }
@@ -335,19 +386,15 @@ const BannerImageSlider = React.memo(({
         const imageUrl = images[i];
         if (!imageUrl) return null;
         return (
-          <m.img
+          <HeroMotionImage
             key={`${imageUrl}-${i}-${isSliderActive ? sliderAnimationKey : 'idle'}`}
-            {...getResponsiveImageProps(imageUrl, 'banner', undefined, getHeroImageFitStyle(banner.imageObjectPosition, banner.imageObjectPositionMobile), imageUrl === banner.imageUrl ? banner.imageVariants : undefined, imageSizes)}
-            alt={banner.title}
-            width={1200}
-            height={675}
+            motionKey={`${imageUrl}-${i}-${isSliderActive ? sliderAnimationKey : 'idle'}-image`}
+            imageUrl={imageUrl}
+            banner={banner}
+            imageSizes={imageSizes}
             className={`img-focus-responsive absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ease-out transform ${i === currentIdx ? 'opacity-100 z-0' : 'opacity-0 -z-10'}`}
-            initial={false}
-            animate={{ scale: 1 }}
-            transition={{ duration: SLIDER_KEN_BURNS_DURATION, ease: 'linear' }}
-            loading={isPriorityImage && i === 0 ? 'eager' : 'lazy'}
-            fetchPriority={isPriorityImage && i === 0 ? 'high' : 'auto'}
-            decoding={isPriorityImage && i === 0 ? 'sync' : 'async'}
+            isPriorityImage={isPriorityImage && i === 0}
+            isVisibleSlide={i === currentIdx}
           />
         );
       })}

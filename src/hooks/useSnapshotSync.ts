@@ -5,6 +5,28 @@ import { runAfterCriticalPaint } from '../utils/runAfterCriticalPaint';
 let lastSnapshotVersion: number | null = null;
 let lastSnapshotFreshness: number | null = null;
 
+type ClearProductQueryCaches = typeof import('../services/productQueries')['clearProductQueryCaches'];
+type UpdatePublicContentCacheFromSnapshot = typeof import('../services/publicContentQueries')['updatePublicContentCacheFromSnapshot'];
+
+let clearProductQueryCachesPromise: Promise<ClearProductQueryCaches> | null = null;
+let updatePublicContentCacheFromSnapshotPromise: Promise<UpdatePublicContentCacheFromSnapshot> | null = null;
+
+const loadClearProductQueryCaches = () => {
+  if (!clearProductQueryCachesPromise) {
+    clearProductQueryCachesPromise = import('../services/productQueries')
+      .then(({ clearProductQueryCaches }) => clearProductQueryCaches);
+  }
+  return clearProductQueryCachesPromise;
+};
+
+const loadUpdatePublicContentCacheFromSnapshot = () => {
+  if (!updatePublicContentCacheFromSnapshotPromise) {
+    updatePublicContentCacheFromSnapshotPromise = import('../services/publicContentQueries')
+      .then(({ updatePublicContentCacheFromSnapshot }) => updatePublicContentCacheFromSnapshot);
+  }
+  return updatePublicContentCacheFromSnapshotPromise;
+};
+
 export const useSnapshotSync = () => {
   useEffect(() => {
     const cleanupTasks = new Set<() => void>();
@@ -25,20 +47,20 @@ export const useSnapshotSync = () => {
           lastSnapshotVersion = currentVersion;
           lastSnapshotFreshness = currentFreshness;
           scheduleSyncTask(() => {
-            void import('../services/productQueries')
-              .then(({ clearProductQueryCaches }) => clearProductQueryCaches());
+            void loadClearProductQueryCaches()
+              .then((clearProductQueryCaches) => clearProductQueryCaches());
           });
         }
       } else {
         scheduleSyncTask(() => {
-          void import('../services/productQueries')
-            .then(({ clearProductQueryCaches }) => clearProductQueryCaches());
+          void loadClearProductQueryCaches()
+            .then((clearProductQueryCaches) => clearProductQueryCaches());
         });
       }
 
       scheduleSyncTask(() => {
-        void import('../services/publicContentQueries')
-          .then(({ updatePublicContentCacheFromSnapshot }) => updatePublicContentCacheFromSnapshot(snapshot));
+        void loadUpdatePublicContentCacheFromSnapshot()
+          .then((updatePublicContentCacheFromSnapshot) => updatePublicContentCacheFromSnapshot(snapshot));
       });
     });
 

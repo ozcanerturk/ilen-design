@@ -1,9 +1,8 @@
 import React from 'react';
 import { ChevronDown, ChevronUp, Image as ImageIcon, Pencil, Plus, Smartphone, Trash2 } from 'lucide-react';
 import type { HeroBanner } from '../AdminHeroBanners';
-import type { HomepageHeroLayout, HomepageHeroSliderSettings } from '../../../services/homepageSnapshot';
 import { extractYoutubeId } from '../../../utils/youtube';
-import { SelectRow, ToggleRow, isMobileOnlyBannerValue } from './formControls';
+import { isMobileOnlyBannerValue } from './formControls';
 
 type HeroDeviceTab = 'desktop' | 'mobile';
 
@@ -11,15 +10,11 @@ type AdminHeroBannerListPanelProps = {
   heroDeviceTab: HeroDeviceTab;
   desktopHeroCount: number;
   mobileHeroCount: number;
-  heroLayout: HomepageHeroLayout;
-  heroSliderSettings: HomepageHeroSliderSettings;
   visibleBanners: HeroBanner[];
   draggedHeroIdx: number | null;
   deletingBannerId: string | null;
   onDeviceTabChange: (tab: HeroDeviceTab) => void;
   onNewBanner: (device: HeroDeviceTab) => void;
-  onHeroLayoutChange: (layout: HomepageHeroLayout) => void;
-  onHeroSliderSettingChange: (name: keyof HomepageHeroSliderSettings, value: string | boolean) => void;
   onDragStart: (event: React.DragEvent, index: number) => void;
   onDragOver: (event: React.DragEvent) => void;
   onDropItem: (event: React.DragEvent, index: number) => void;
@@ -43,15 +38,11 @@ function AdminHeroBannerListPanelComponent({
   heroDeviceTab,
   desktopHeroCount,
   mobileHeroCount,
-  heroLayout,
-  heroSliderSettings,
   visibleBanners,
   draggedHeroIdx,
   deletingBannerId,
   onDeviceTabChange,
   onNewBanner,
-  onHeroLayoutChange,
-  onHeroSliderSettingChange,
   onDragStart,
   onDragOver,
   onDropItem,
@@ -92,72 +83,13 @@ function AdminHeroBannerListPanelComponent({
         </button>
       </div>
 
-      <div className="mb-6 grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="mb-6">
         <div className="flex items-center rounded-xl border border-stone-200 bg-stone-50 px-4 py-3">
           <p className="text-sm text-stone-500">
             {heroDeviceTab === 'mobile'
               ? 'Mobil hero kayıtları sadece telefon görünümünde yayınlanır. Aynı taslaklar mobil ölçülere göre düzenlenir.'
               : 'Bu listedeki hero kayıtları tablet ve masaüstü görünümünde yayınlanır.'}
           </p>
-        </div>
-        <div className="rounded-xl border border-stone-200 bg-stone-50 p-3">
-          <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-stone-400">Hero Görünümü</p>
-          <div className="grid grid-cols-2 gap-2">
-            {([
-              { value: 'flex', label: 'Flex', desc: 'Yan yana düzen' },
-              { value: 'slider', label: 'Slider', desc: 'Ok ve nokta geçişi' },
-            ] as const).map((option) => (
-              <button
-                key={option.value}
-                type="button"
-                onClick={() => onHeroLayoutChange(option.value)}
-                className={`rounded-lg border px-3 py-2 text-left transition-all ${heroLayout === option.value ? 'border-[#0a261d] bg-[#0a261d] text-white' : 'border-stone-200 bg-white text-stone-600 hover:border-stone-300'}`}
-              >
-                <span className="block text-sm font-bold">{option.label}</span>
-                <span className={`block text-[10px] ${heroLayout === option.value ? 'text-white/70' : 'text-stone-400'}`}>{option.desc}</span>
-              </button>
-            ))}
-          </div>
-          {heroLayout === 'slider' && (
-            <div className="mt-3 space-y-3 rounded-xl border border-stone-200 bg-white p-3">
-              <SelectRow
-                label="Otomatik Geçiş Süresi"
-                value={String(heroSliderSettings.autoplayMs)}
-                name="autoplayMs"
-                onChange={(name, value) => onHeroSliderSettingChange(name as keyof HomepageHeroSliderSettings, value)}
-                options={[
-                  { value: '3000', label: '3 saniye' },
-                  { value: '5000', label: '5 saniye' },
-                  { value: '7000', label: '7 saniye' },
-                  { value: '10000', label: '10 saniye' },
-                  { value: '15000', label: '15 saniye' },
-                ]}
-              />
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
-                <ToggleRow
-                  label="Otomatik geçişi aktif et"
-                  checked={heroSliderSettings.autoplayEnabled ?? true}
-                  name="autoplayEnabled"
-                  onChange={(name, value) => onHeroSliderSettingChange(name as keyof HomepageHeroSliderSettings, value)}
-                  desc="Slider'ın belirli saniyelerde otomatik olarak ilerlemesini sağlar."
-                />
-                <ToggleRow
-                  label="Yön oklarını göster"
-                  checked={heroSliderSettings.showArrows}
-                  name="showArrows"
-                  onChange={(name, value) => onHeroSliderSettingChange(name as keyof HomepageHeroSliderSettings, value)}
-                  desc="Birden fazla hero kaydı arasındaki ana slider oklarını yönetir."
-                />
-                <ToggleRow
-                  label="Alt noktaları göster"
-                  checked={heroSliderSettings.showDots}
-                  name="showDots"
-                  onChange={(name, value) => onHeroSliderSettingChange(name as keyof HomepageHeroSliderSettings, value)}
-                  desc="Birden fazla hero kaydı arasındaki ana slider noktalarını yönetir."
-                />
-              </div>
-            </div>
-          )}
         </div>
       </div>
 

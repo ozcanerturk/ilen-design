@@ -32,6 +32,7 @@ export const useFavorites = () => {
   const [favorites, setFavorites] = React.useState<Set<string>>(readInitialFavorites);
   const [toastMessage, setToastMessage] = React.useState<string | null>(null);
   const toastTimeoutRef = React.useRef<number | null>(null);
+  const persistTimeoutRef = React.useRef<number | null>(null);
 
   const showFavoriteToast = React.useCallback((message: string) => {
     if (toastTimeoutRef.current !== null) {
@@ -62,7 +63,21 @@ export const useFavorites = () => {
   }, [showFavoriteToast]);
 
   React.useEffect(() => {
-    writeJsonLocalStorageIfChanged(FAVORITES_STORAGE_KEY, Array.from(favorites));
+    if (persistTimeoutRef.current !== null) {
+      window.clearTimeout(persistTimeoutRef.current);
+    }
+
+    persistTimeoutRef.current = window.setTimeout(() => {
+      writeJsonLocalStorageIfChanged(FAVORITES_STORAGE_KEY, Array.from(favorites));
+      persistTimeoutRef.current = null;
+    }, 300);
+
+    return () => {
+      if (persistTimeoutRef.current !== null) {
+        window.clearTimeout(persistTimeoutRef.current);
+        persistTimeoutRef.current = null;
+      }
+    };
   }, [favorites]);
 
   React.useEffect(() => {
@@ -79,6 +94,9 @@ export const useFavorites = () => {
   React.useEffect(() => () => {
     if (toastTimeoutRef.current !== null) {
       window.clearTimeout(toastTimeoutRef.current);
+    }
+    if (persistTimeoutRef.current !== null) {
+      window.clearTimeout(persistTimeoutRef.current);
     }
   }, []);
 

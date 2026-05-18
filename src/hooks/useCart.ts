@@ -170,23 +170,23 @@ export const useCart = () => {
     return () => window.removeEventListener('storage', handleStorage);
   }, []);
 
-  const totalItems = React.useMemo(
-    () => cart.reduce((sum, item) => sum + item.quantity, 0),
-    [cart]
-  );
-  const totalPrice = React.useMemo(
-    () => cart.reduce((sum, item) => sum + item.price * item.quantity, 0),
-    [cart]
-  );
-  const totalSavings = React.useMemo(
-    () => cart.reduce((sum, item) => {
+  const cartTotals = React.useMemo(() => {
+    let totalItems = 0;
+    let totalPrice = 0;
+    let totalSavings = 0;
+
+    cart.forEach((item) => {
+      totalItems += item.quantity;
+      totalPrice += item.price * item.quantity;
       if (item.oldPrice && item.oldPrice > item.price) {
-        return sum + (item.oldPrice - item.price) * item.quantity;
+        totalSavings += (item.oldPrice - item.price) * item.quantity;
       }
-      return sum;
-    }, 0),
-    [cart]
-  );
+    });
+
+    return { totalItems, totalPrice, totalSavings };
+  }, [cart]);
+
+  const { totalItems, totalPrice, totalSavings } = cartTotals;
 
   const handleCheckout = React.useCallback(() => {
     let message = "Merhaba! ilen Design mağazanızdan sipariş vermek istiyorum:\n\n";

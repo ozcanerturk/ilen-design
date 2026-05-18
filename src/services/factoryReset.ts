@@ -1,8 +1,6 @@
 import { collection, getDocs } from 'firebase/firestore/lite';
-import { GoogleAuthProvider, reauthenticateWithPopup } from 'firebase/auth';
 import { getFunctions, httpsCallable } from 'firebase/functions';
 import { app } from './firebaseApp';
-import { auth } from './firebaseAuth';
 import { db } from './firebaseDb';
 import { ensureAppCheck } from './firebaseAppCheck';
 
@@ -45,6 +43,10 @@ const factoryResetCallable = httpsCallable<FactoryResetCallableRequest, FactoryR
 );
 
 export const reauthenticateAdmin = async () => {
+  const [{ GoogleAuthProvider, reauthenticateWithPopup }, { auth }] = await Promise.all([
+    import('firebase/auth'),
+    import('./firebaseAuth'),
+  ]);
   const currentUser = auth.currentUser;
   if (!currentUser) {
     throw new Error('Oturum bulunamadi. Lutfen tekrar giris yapin.');

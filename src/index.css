@@ -10,7 +10,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2-variations");
+  src: url("/fonts/static/inter-latin-wght-normal.woff2") format("woff2-variations");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
@@ -19,7 +19,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("@fontsource-variable/inter/files/inter-latin-ext-wght-normal.woff2") format("woff2-variations");
+  src: url("/fonts/static/inter-latin-ext-wght-normal.woff2") format("woff2-variations");
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
@@ -919,6 +919,10 @@
   color: #D4AF37;
 }
 
+.public-dark-theme .products-category-option[aria-pressed="true"] > span.rounded-full:first-child {
+  background-color: #141414;
+}
+
 .public-dark-theme .products-category-option:not([aria-pressed="true"]) {
   background-color: #202020;
   border-color: rgba(255, 255, 255, 0.08);
@@ -1722,152 +1726,6 @@
   .home-section-container {
     padding-inline: 0;
   }
-}
-
-/*
- * Hero banner shared tokens.
- * Tüm template'lerin mobil/tablet/desktop'ta tutarlı padding ve split davranışı
- * sergilemesi için ortak değişkenler. Tek noktadan ayarlanır.
- */
-.hero-template {
-  --hero-pad-x: clamp(14px, 3.5vw, 56px);
-  --hero-pad-y: clamp(16px, 3.5vw, 52px);
-}
-
-.hero-template-pad {
-  padding-inline: var(--hero-pad-x);
-  padding-block: var(--hero-pad-y);
-}
-
-/*
- * Hero banner dark theme overrides.
- * Each template keeps its identity but the surfaces are shifted to dark-mode-friendly
- * palettes when the site runs under .public-dark-theme. Light text and badge tones
- * are preserved so the design stays readable on top of dark backgrounds.
- */
-.public-dark-theme .hero-template-luxury {
-  background-color: #04080c !important;
-}
-
-.public-dark-theme .hero-template-split {
-  background-color: #0c0c0c !important;
-}
-
-.public-dark-theme .hero-template-video-split {
-  background-color: #06140f !important;
-}
-
-.public-dark-theme .hero-template-spotlight {
-  background-color: #04140d !important;
-}
-
-.public-dark-theme .hero-template-standard {
-  background-color: #04140d !important;
-}
-
-.public-dark-theme .hero-template-nature-split,
-.public-dark-theme .hero-template-nature-split .bg-\[\#0a261d\] {
-  background-color: #06140f !important;
-}
-
-.public-dark-theme .hero-template-nature {
-  background-color: #06140f !important;
-}
-
-.public-dark-theme .hero-template-elegant {
-  background-color: #0a0a0c !important;
-}
-
-.public-dark-theme .hero-template-craftsmanship-grid {
-  background-color: #06140f !important;
-}
-
-/* Brand story card: cream surface becomes a warm dark surface, preserving the
- * gold accent and decorative quarter-circle. Inner content panel is shifted to a
- * neutral dark tone so the serif title and stone text become legible. */
-.public-dark-theme .hero-template-brand-story {
-  background-color: #0c1612 !important;
-}
-
-.public-dark-theme .hero-template-brand-story h2,
-.public-dark-theme .hero-template-brand-story p,
-.public-dark-theme .hero-template-brand-story span {
-  color: #f5efe1;
-}
-
-.public-dark-theme .hero-template-brand-story .text-stone-600 {
-  color: #cfc6b3 !important;
-}
-
-.public-dark-theme .hero-template-brand-story .text-\[\#0a261d\] {
-  color: #f5efe1 !important;
-}
-
-.public-dark-theme .hero-template-brand-story .bg-\[\#F2ECD9\] {
-  background-color: rgba(212, 175, 55, 0.12) !important;
-  border-color: rgba(212, 175, 55, 0.35) !important;
-  color: #f3e6c0 !important;
-}
-
-.public-dark-theme .hero-template-brand-story .bg-stone-300\/60 {
-  background-color: rgba(245, 239, 225, 0.18) !important;
-}
-
-/* Dekoratif çeyrek daireler: dark modda altın yerine siyahın yumuşak bir tonu. */
-.public-dark-theme .hero-brand-story-decor {
-  background-color: rgba(0, 0, 0, 0.144) !important;
-}
-
-/* Sade play butonu dark mode: beyaz daire daha derin gölge alır ki koyu zemin
- * üzerinde belirgin kalsın. İkon rengine dokunulmuyor (default'ta yeşil olarak
- * kontrast yeterli). */
-.public-dark-theme .hero-play-btn__core {
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55) !important;
-}
-
-.hero-banner-arrow {
-  transform: translateY(-50%);
-}
-
-.hero-banner-arrow:hover {
-  transform: translateY(-50%) scale(1.1);
-}
-
-.public-dark-theme .hero-banner-arrow {
-  background-color: rgba(27, 27, 27, 0.45) !important;
-  border-color: rgba(255, 255, 255, 0.18) !important;
-  color: #ffffff !important;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.34);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-}
-
-/* Spotlight + standard: keep titles white, ensure subtitle accent stays gold. */
-.public-dark-theme .hero-template-spotlight .text-\[\#F3E6C0\],
-.public-dark-theme .hero-template-standard .text-stone-200 {
-  color: #e8dcb0 !important;
-}
-
-/* Split-showcase subtitle becomes lighter on near-black background. */
-.public-dark-theme .hero-template-split .text-stone-300 {
-  color: #d7d2c5 !important;
-}
-
-/* Luxury overlay darkens slightly so light text continues to pop on dark
- * backgrounds with bright imagery. */
-.public-dark-theme .hero-template-luxury .bg-gradient-to-r {
-  background-image: linear-gradient(
-    to right,
-    rgba(0, 0, 0, 0.88),
-    rgba(0, 0, 0, 0.55) 45%,
-    rgba(0, 0, 0, 0.2)
-  ) !important;
-}
-
-/* Video frame gets a darker, gold-tinted border in dark mode. */
-.public-dark-theme .hero-video-frame {
-  border-color: rgba(212, 175, 55, 0.55) !important;
-  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.55);
 }
 
 /* FAQ contact CTA card: the global `.public-page-surface section` rule

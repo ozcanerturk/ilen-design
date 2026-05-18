@@ -87,7 +87,7 @@ export const useProductDetailData = (id?: string) => {
               console.error('Benzer urunler cekilirken hata:', err);
               if (isMounted) setSimilarProducts([]);
             });
-        }, 1200);
+        }, 400);
       })
       .catch((err) => {
         console.error('Urun detay urunleri cekilirken hata:', err);

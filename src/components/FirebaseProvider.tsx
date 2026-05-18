@@ -1,14 +1,13 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { User, onAuthStateChanged } from 'firebase/auth';
+import type { User } from 'firebase/auth';
 import { ensureAppCheck } from '../services/firebaseAppCheck';
-import { auth } from '../services/firebaseAuth';
 
 interface AuthContextType {
   user: User | null;
   loading: boolean;
-  // isAdmin: custom claim'den güvenli şekilde okunan admin durumu.
-  // Client-side UI kontrolü için kullanılır.
-  // Gerçek yetkilendirme güvencesi her zaman Firestore Security Rules'da kalır.
+  // isAdmin: custom claim'den guvenli sekilde okunan admin durumu.
+  // Client-side UI kontrolu icin kullanilir.
+  // Gercek yetkilendirme guvencesi her zaman Firestore Security Rules'da kalir.
   isAdmin: boolean;
 }
 
@@ -26,35 +25,54 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
   const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (u) => {
-      setLoading(true);
-      setUser(u);
+    let unsubscribe = () => {};
+    let isCancelled = false;
 
-      if (u) {
-        try {
-          const tokenResult = await u.getIdTokenResult(false);
-          const isAdminUser = tokenResult.claims['admin'] === true;
+    Promise.all([
+      import('firebase/auth'),
+      import('../services/firebaseAuth'),
+    ]).then(([{ onAuthStateChanged }, { auth }]) => {
+      if (isCancelled) return;
 
-          if (isAdminUser) {
-            try {
-              await ensureAppCheck();
-            } catch (err) {
-              console.warn('App Check admin oturumu için başlatılamadı:', err);
+      unsubscribe = onAuthStateChanged(auth, async (u) => {
+        setLoading(true);
+        setUser(u);
+
+        if (u) {
+          try {
+            const tokenResult = await u.getIdTokenResult(false);
+            const isAdminUser = tokenResult.claims['admin'] === true;
+
+            if (isAdminUser) {
+              try {
+                await ensureAppCheck();
+              } catch (err) {
+                console.warn('App Check admin oturumu icin baslatilamadi:', err);
+              }
             }
-          }
 
-          setIsAdmin(isAdminUser);
-        } catch {
-          // Token alınamazsa güvenli taraf: admin değil (false)
+            setIsAdmin(isAdminUser);
+          } catch {
+            // Token alinamazsa guvenli taraf: admin degil (false)
+            setIsAdmin(false);
+          }
+        } else {
           setIsAdmin(false);
         }
-      } else {
-        setIsAdmin(false);
-      }
 
-      setLoading(false);
+        setLoading(false);
+      });
+    }).catch((err) => {
+      if (!isCancelled) {
+        console.error('Firebase auth baslatilamadi:', err);
+        setLoading(false);
+      }
     });
-    return unsubscribe;
+
+    return () => {
+      isCancelled = true;
+      unsubscribe();
+    };
   }, []);
 
   return (

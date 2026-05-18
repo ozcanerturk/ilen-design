@@ -6,9 +6,12 @@ export interface VariantConfig {
   quality?: number;
 }
 
+export type ImageVariantFormat = 'avif' | 'webp';
+
 export interface ResponsiveImageVariant {
   width: number;
   url: string;
+  format?: ImageVariantFormat;
 }
 
 export const getBannerImageSizes = (width?: string) => {
@@ -32,7 +35,6 @@ export const BANNER_VARIANTS: VariantConfig[] = [
   { width: 800, suffix: '800w', quality: 0.82 },
   { width: 1200, suffix: '1200w', quality: 0.85 },
   { width: 1600, suffix: '1600w', quality: 0.84 },
-  { width: 1920, suffix: '1920w', quality: 0.82 },
 ];
 
 export const PRODUCT_VARIANTS: VariantConfig[] = [
@@ -73,21 +75,47 @@ export const getResponsiveImageProps = (
   };
 };
 
+export const getImageVariantFormat = (variant: ResponsiveImageVariant): ImageVariantFormat | undefined => {
+  if (variant.format === 'avif' || variant.format === 'webp') return variant.format;
+  const url = variant.url.split(/[?#]/, 1)[0]?.toLowerCase() || '';
+  if (url.endsWith('.avif')) return 'avif';
+  if (url.endsWith('.webp')) return 'webp';
+  return undefined;
+};
+
 export const getSmallestImageVariantUrl = (variants?: ResponsiveImageVariant[]) => {
   if (!variants?.length) return undefined;
   return variants
-    .filter((variant) => variant.url && variant.width > 0)
+    .filter((variant) => variant.url && variant.width > 0 && getImageVariantFormat(variant) !== 'avif')
     .sort((a, b) => a.width - b.width)[0]?.url;
 };
 
-export const buildImageSrcSet = (variants?: ResponsiveImageVariant[]) => {
+export const buildImageSrcSet = (
+  variants?: ResponsiveImageVariant[],
+  format?: ImageVariantFormat
+) => {
   if (!variants?.length) return undefined;
   const uniqueVariants = variants
-    .filter((variant) => variant.url && variant.width > 0)
+    .filter((variant) => {
+      if (!variant.url || variant.width <= 0) return false;
+      const variantFormat = getImageVariantFormat(variant);
+      return format ? variantFormat === format : variantFormat !== 'avif';
+    })
     .sort((a, b) => a.width - b.width)
-    .filter((variant, index, all) => all.findIndex(item => item.width === variant.width) === index);
+    .filter((variant, index, all) => all.findIndex(item => (
+      item.width === variant.width && getImageVariantFormat(item) === getImageVariantFormat(variant)
+    )) === index);
 
   return uniqueVariants.length > 0
     ? uniqueVariants.map((variant) => `${variant.url} ${variant.width}w`).join(', ')
     : undefined;
+};
+
+export const getResponsiveImageSourceProps = (
+  variants: ResponsiveImageVariant[] | undefined,
+  sizes: string,
+  format: ImageVariantFormat
+) => {
+  const srcSet = buildImageSrcSet(variants, format);
+  return srcSet ? { type: `image/${format}`, srcSet, sizes } : null;
 };

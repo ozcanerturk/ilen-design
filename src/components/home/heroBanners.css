@@ -1,0 +1,131 @@
+/*
+ * Hero banner shared tokens.
+ * Shared padding keeps templates consistent across mobile, tablet, and desktop.
+ */
+.hero-template {
+  --hero-pad-x: clamp(14px, 3.5vw, 56px);
+  --hero-pad-y: clamp(16px, 3.5vw, 52px);
+}
+
+.hero-template-pad {
+  padding-inline: var(--hero-pad-x);
+  padding-block: var(--hero-pad-y);
+}
+
+/*
+ * Hero banner dark theme overrides.
+ * Each template keeps its identity while surfaces shift to dark-mode-friendly
+ * palettes under .public-dark-theme.
+ */
+.public-dark-theme .hero-template-luxury {
+  background-color: #04080c !important;
+}
+
+.public-dark-theme .hero-template-split {
+  background-color: #0c0c0c !important;
+}
+
+.public-dark-theme .hero-template-video-split {
+  background-color: #06140f !important;
+}
+
+.public-dark-theme .hero-template-spotlight {
+  background-color: #04140d !important;
+}
+
+.public-dark-theme .hero-template-standard {
+  background-color: #04140d !important;
+}
+
+.public-dark-theme .hero-template-nature-split,
+.public-dark-theme .hero-template-nature-split .bg-\[\#0a261d\] {
+  background-color: #06140f !important;
+}
+
+.public-dark-theme .hero-template-nature {
+  background-color: #06140f !important;
+}
+
+.public-dark-theme .hero-template-elegant {
+  background-color: #0a0a0c !important;
+}
+
+.public-dark-theme .hero-template-craftsmanship-grid {
+  background-color: #06140f !important;
+}
+
+.public-dark-theme .hero-template-brand-story {
+  background-color: #0c1612 !important;
+}
+
+.public-dark-theme .hero-template-brand-story h2,
+.public-dark-theme .hero-template-brand-story p,
+.public-dark-theme .hero-template-brand-story span {
+  color: #f5efe1;
+}
+
+.public-dark-theme .hero-template-brand-story .text-stone-600 {
+  color: #cfc6b3 !important;
+}
+
+.public-dark-theme .hero-template-brand-story .text-\[\#0a261d\] {
+  color: #f5efe1 !important;
+}
+
+.public-dark-theme .hero-template-brand-story .bg-\[\#F2ECD9\] {
+  background-color: rgba(212, 175, 55, 0.12) !important;
+  border-color: rgba(212, 175, 55, 0.35) !important;
+  color: #f3e6c0 !important;
+}
+
+.public-dark-theme .hero-template-brand-story .bg-stone-300\/60 {
+  background-color: rgba(245, 239, 225, 0.18) !important;
+}
+
+.public-dark-theme .hero-brand-story-decor {
+  background-color: rgba(0, 0, 0, 0.144) !important;
+}
+
+.public-dark-theme .hero-play-btn__core {
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55) !important;
+}
+
+.hero-banner-arrow {
+  transform: translateY(-50%);
+}
+
+.hero-banner-arrow:hover {
+  transform: translateY(-50%) scale(1.1);
+}
+
+.public-dark-theme .hero-banner-arrow {
+  background-color: rgba(27, 27, 27, 0.45) !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+  color: #ffffff !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.34);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.public-dark-theme .hero-template-spotlight .text-\[\#F3E6C0\],
+.public-dark-theme .hero-template-standard .text-stone-200 {
+  color: #e8dcb0 !important;
+}
+
+.public-dark-theme .hero-template-split .text-stone-300 {
+  color: #d7d2c5 !important;
+}
+
+.public-dark-theme .hero-template-luxury .bg-gradient-to-r {
+  background-image: linear-gradient(
+    to right,
+    rgba(0, 0, 0, 0.88),
+    rgba(0, 0, 0, 0.55) 45%,
+    rgba(0, 0, 0, 0.2)
+  ) !important;
+}
+
+.public-dark-theme .hero-video-frame {
+  border-color: rgba(212, 175, 55, 0.55) !important;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.55);
+}

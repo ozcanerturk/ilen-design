@@ -1,12 +1,11 @@
-import { auth } from '../services/firebaseAuth';
-import type { ResponsiveImageVariant, VariantConfig } from './imageVariants';
+import type { ImageVariantFormat, ResponsiveImageVariant, VariantConfig } from './imageVariants';
 
-const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
 const MAX_SOURCE_IMAGE_SIZE_MB = 25;
 const MAX_UPLOAD_IMAGE_SIZE_MB = 5;
 const UPLOAD_TIMEOUT_MS = 30_000;
 const IMAGE_DECODE_ERROR_MESSAGE =
-  'Gorsel dosyasi tarayicida okunamadi. Lutfen JPEG, PNG veya WebP formatinda baska bir dosya deneyin.';
+  'Gorsel dosyasi tarayicida okunamadi. Lutfen JPEG, PNG, WebP veya AVIF formatinda baska bir dosya deneyin.';
 
 type LoadedImage = {
   image: HTMLImageElement | ImageBitmap;
@@ -23,16 +22,19 @@ type PreparedImage = {
   cleanup: () => void;
 };
 
-const canEncodeWebp = () => {
+const canEncodeImageType = (mimeType: string) => {
   const testCanvas = document.createElement('canvas');
   testCanvas.width = 1;
   testCanvas.height = 1;
   try {
-    return testCanvas.toDataURL('image/webp').startsWith('data:image/webp');
+    return testCanvas.toDataURL(mimeType).startsWith(`data:${mimeType}`);
   } finally {
     resetCanvas(testCanvas);
   }
 };
+
+const canEncodeWebp = () => canEncodeImageType('image/webp');
+const canEncodeAvif = () => canEncodeImageType('image/avif');
 
 const getImageBaseName = (file: File) => file.name.replace(/\.[^/.]+$/, '') || 'image';
 
@@ -92,26 +94,37 @@ const loadImage = async (file: File): Promise<LoadedImage | null> => {
   });
 };
 
-const canvasToWebpFile = (canvas: HTMLCanvasElement, fileName: string, quality: number): Promise<File> => {
+const canvasToImageFile = (
+  canvas: HTMLCanvasElement,
+  fileName: string,
+  mimeType: `image/${ImageVariantFormat}`,
+  quality: number
+): Promise<File> => {
   return new Promise((resolve, reject) => {
     try {
       canvas.toBlob(
         (blob) => {
           if (!blob) {
-            reject(new Error('Canvas WebP ciktisi uretilemedi.'));
+            reject(new Error(`Canvas ${mimeType} ciktisi uretilemedi.`));
             return;
           }
 
-          resolve(new File([blob], fileName, { type: 'image/webp' }));
+          resolve(new File([blob], fileName, { type: mimeType }));
         },
-        'image/webp',
+        mimeType,
         quality
       );
     } catch (error) {
-      reject(new Error('Canvas WebP ciktisi uretilemedi.', { cause: error }));
+      reject(new Error(`Canvas ${mimeType} ciktisi uretilemedi.`, { cause: error }));
     }
   });
 };
+
+const canvasToWebpFile = (canvas: HTMLCanvasElement, fileName: string, quality: number): Promise<File> =>
+  canvasToImageFile(canvas, fileName, 'image/webp', quality);
+
+const canvasToAvifFile = (canvas: HTMLCanvasElement, fileName: string, quality: number): Promise<File> =>
+  canvasToImageFile(canvas, fileName, 'image/avif', quality);
 
 const createUploadTimeoutSignal = () => {
   if (typeof AbortSignal.timeout === 'function') {
@@ -234,15 +247,10 @@ export const compressImage = (
   });
 };
 
-const resizePreparedImage = (
+const createVariantCanvas = (
   prepared: PreparedImage,
-  width: number,
-  quality = 0.82
-): Promise<File> => {
-  if (prepared.width <= width || prepared.width === 0) {
-    return Promise.resolve(prepared.file);
-  }
-
+  width: number
+) => {
   const height = Math.round((prepared.height * width) / prepared.width);
   const canvas = document.createElement('canvas');
   canvas.width = width;
@@ -252,10 +260,24 @@ const resizePreparedImage = (
   if (!ctx) {
     resetCanvas(canvas);
     warnImageProcessingFallback(`${width}w varyant icin canvas 2D context olusturulamadi. Ana gorsel kullaniliyor.`);
-    return Promise.resolve(prepared.file);
+    return null;
   }
 
   ctx.drawImage(prepared.source, 0, 0, width, height);
+  return canvas;
+};
+
+const resizePreparedImage = (
+  prepared: PreparedImage,
+  width: number,
+  quality = 0.82
+): Promise<File> => {
+  if (prepared.width <= width || prepared.width === 0) {
+    return Promise.resolve(prepared.file);
+  }
+
+  const canvas = createVariantCanvas(prepared, width);
+  if (!canvas) return Promise.resolve(prepared.file);
 
   return canvasToWebpFile(canvas, `${getImageBaseName(prepared.file)}-${width}w.webp`, quality)
     .catch((error) => {
@@ -267,11 +289,44 @@ const resizePreparedImage = (
     });
 };
 
-const uploadFileToCloudflareR2 = async (file: File, signal?: AbortSignal): Promise<string> => {
-  if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
-    throw new Error('Sadece JPEG, PNG ve WebP gorseller desteklenir.');
+const createResponsiveVariantFiles = async (
+  prepared: PreparedImage,
+  width: number,
+  quality = 0.82
+): Promise<Array<{ width: number; file: File; format: ImageVariantFormat }>> => {
+  const webpFile = await resizePreparedImage(prepared, width, quality);
+  const files: Array<{ width: number; file: File; format: ImageVariantFormat }> = [
+    { width, file: webpFile, format: 'webp' },
+  ];
+
+  if (!canEncodeAvif()) return files;
+
+  const canvasWidth = prepared.width <= width || prepared.width === 0 ? prepared.width : width;
+  if (canvasWidth <= 0) return files;
+
+  const canvas = createVariantCanvas(prepared, canvasWidth);
+  if (!canvas) return files;
+
+  try {
+    const avifFile = await canvasToAvifFile(canvas, `${getImageBaseName(prepared.file)}-${width}w.avif`, Math.min(quality, 0.78));
+    if (avifFile.size > 0) {
+      files.unshift({ width, file: avifFile, format: 'avif' });
+    }
+  } catch (error) {
+    warnImageProcessingFallback(`${width}w AVIF varyant uretilemedi. WebP fallback kullaniliyor.`, error);
+  } finally {
+    resetCanvas(canvas);
   }
 
+  return files;
+};
+
+const uploadFileToCloudflareR2 = async (file: File, signal?: AbortSignal): Promise<string> => {
+  if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+    throw new Error('Sadece JPEG, PNG, WebP ve AVIF gorseller desteklenir.');
+  }
+
+  const { auth } = await import('../services/firebaseAuth');
   const token = await auth.currentUser?.getIdToken(true);
   if (!token) {
     throw new Error('Oturum suresi dolmus. Lutfen tekrar giris yapin.');
@@ -350,13 +405,10 @@ export const uploadResponsiveImageToCloudflareR2 = async (
     throw new Error(`Sikistirilmis gorsel ${MAX_UPLOAD_IMAGE_SIZE_MB} MB sinirini asiyor.`);
   }
 
-  const variantFiles: Array<{ width: number; file: File }> = [];
+  const variantFiles: Array<{ width: number; file: File; format: ImageVariantFormat }> = [];
   try {
     for (const variant of variants) {
-      variantFiles.push({
-        width: variant.width,
-        file: await resizePreparedImage(prepared, variant.width, variant.quality ?? 0.82),
-      });
+      variantFiles.push(...await createResponsiveVariantFiles(prepared, variant.width, variant.quality ?? 0.82));
     }
   } finally {
     prepared.cleanup();
@@ -377,6 +429,7 @@ export const uploadResponsiveImageToCloudflareR2 = async (
     Promise.all(
       variantFiles.map(async (variant) => ({
         width: variant.width,
+        format: variant.format,
         url: await uploadFileOnce(variant.file),
       }))
     ),
