@@ -674,7 +674,7 @@ const ProductsPage = React.memo(function ProductsPage() {
           </aside>
 
           <section className="min-w-0">
-            <div className="mb-3 border-b border-stone-200 pb-3 sm:mb-5 sm:pb-4 lg:mb-6 lg:pb-5">
+            <div className="mb-3 sm:mb-5 lg:mb-6">
               <div className="flex w-full items-center justify-between gap-3 sm:items-end sm:gap-4">
                 <div className="min-w-0">
                   <h1 className="truncate text-xl font-normal leading-tight text-stone-950 md:text-2xl">{activeCategory}</h1>
@@ -685,7 +685,7 @@ const ProductsPage = React.memo(function ProductsPage() {
                     )}
                   </div>
                 </div>
-                <div ref={sortMenuRef} className="relative w-44 shrink-0 sm:w-52">
+                <div ref={sortMenuRef} className="relative w-36 shrink-0 sm:w-52">
                 <button
                   type="button"
                   onClick={() => setIsSortMenuOpen((isOpen) => !isOpen)}

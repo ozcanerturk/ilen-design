@@ -108,11 +108,12 @@ export function ProjectNavLinks({
   return (
     <div
       data-app-header-sub-nav
-      className={`hidden border-t md:flex ${navBarClass}`}
+      className={`hidden border-y md:flex ${navBarClass}`}
       style={{
         height: isScrolled ? 0 : 52,
         overflow: isScrolled ? 'hidden' : 'visible',
         borderTopWidth: isScrolled ? 0 : 1,
+        borderBottomWidth: isScrolled ? 0 : 1,
         transform: isScrolled ? 'translate3d(0, -100%, 0)' : 'translate3d(0, 0, 0)',
         opacity: isScrolled ? 0 : 1,
         transition: 'transform 220ms cubic-bezier(0.4, 0, 0.2, 1), opacity 180ms ease-out',

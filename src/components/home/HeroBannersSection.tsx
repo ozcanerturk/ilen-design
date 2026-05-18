@@ -389,9 +389,9 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = fa
                 setIsAutoplayPaused(true);
                 setCurrentHeroIndex((idx) => (idx - 1 + visibleHeroBanners.length) % visibleHeroBanners.length);
               }}
-              className="hero-banner-arrow absolute left-3 sm:left-4 md:left-5 lg:left-6 top-1/2 z-30 flex h-9 w-9 sm:h-10 sm:w-10 lg:h-12 lg:w-12 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-white/15 text-white shadow-md backdrop-blur-md transition-all hover:scale-105 hover:border-[#D4AF37]/60 hover:bg-[#0a261d]/55 hover:text-[#D4AF37]"
+              className="hero-banner-arrow absolute lg:left-6 top-1/2 z-30 hidden lg:flex h-12 w-12 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-white/15 text-white shadow-md backdrop-blur-md transition-transform"
             >
-              <ChevronLeft className="h-5 w-5 lg:h-6 lg:w-6" />
+              <ChevronLeft className="h-6 w-6" />
             </button>
             <button
               type="button"
@@ -400,9 +400,9 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = fa
                 setIsAutoplayPaused(true);
                 setCurrentHeroIndex((idx) => (idx + 1) % visibleHeroBanners.length);
               }}
-              className="hero-banner-arrow absolute right-3 sm:right-4 md:right-5 lg:right-6 top-1/2 z-30 flex h-9 w-9 sm:h-10 sm:w-10 lg:h-12 lg:w-12 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-white/15 text-white shadow-md backdrop-blur-md transition-all hover:scale-105 hover:border-[#D4AF37]/60 hover:bg-[#0a261d]/55 hover:text-[#D4AF37]"
+              className="hero-banner-arrow absolute lg:right-6 top-1/2 z-30 hidden lg:flex h-12 w-12 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-white/15 text-white shadow-md backdrop-blur-md transition-transform"
             >
-              <ChevronRight className="h-5 w-5 lg:h-6 lg:w-6" />
+              <ChevronRight className="h-6 w-6" />
             </button>
               </>
             )}

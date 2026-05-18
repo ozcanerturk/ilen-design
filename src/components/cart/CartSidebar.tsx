@@ -45,7 +45,7 @@ export function CartSidebar({
           </h2>
           <button
             onClick={onClose}
-            className="cart-sidebar-close p-2 text-stone-400 hover:text-stone-800 rounded-full hover:bg-stone-100 transition-colors"
+            className="cart-sidebar-close cursor-pointer p-2 text-stone-400 hover:text-stone-800 rounded-full hover:bg-stone-100 transition-colors"
             aria-label="Sepeti kapat"
           >
             <X className="w-5 h-5" />
@@ -87,7 +87,7 @@ export function CartSidebar({
                       <button
                         onClick={() => onRemove(item.id)}
                         aria-label={`${item.name} ürününü sepetten çıkar`}
-                        className="cart-sidebar-remove text-stone-400 hover:text-red-500 transition-colors p-1"
+                        className="cart-sidebar-remove cursor-pointer text-stone-400 hover:text-red-500 transition-colors p-1"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -98,7 +98,7 @@ export function CartSidebar({
                         <button
                           onClick={() => onUpdateQuantity(item.id, -1)}
                           aria-label={`${item.name} adetini azalt`}
-                          className="cart-sidebar-quantity-button w-6 h-6 flex items-center justify-center text-stone-500 hover:text-stone-900 bg-white shadow-sm rounded-md transition-colors"
+                          className="cart-sidebar-quantity-button cursor-pointer w-6 h-6 flex items-center justify-center text-stone-500 hover:text-stone-900 bg-white shadow-sm rounded-md transition-colors"
                         >
                           <Minus className="w-3 h-3" />
                         </button>
@@ -108,7 +108,7 @@ export function CartSidebar({
                         <button
                           onClick={() => onUpdateQuantity(item.id, 1)}
                           aria-label={`${item.name} adetini artır`}
-                          className="cart-sidebar-quantity-button w-6 h-6 flex items-center justify-center text-stone-500 hover:text-stone-900 bg-white shadow-sm rounded-md transition-colors"
+                          className="cart-sidebar-quantity-button cursor-pointer w-6 h-6 flex items-center justify-center text-stone-500 hover:text-stone-900 bg-white shadow-sm rounded-md transition-colors"
                         >
                           <Plus className="w-3 h-3" />
                         </button>
@@ -156,7 +156,7 @@ export function CartSidebar({
             </div>
             <button
               onClick={onCheckout}
-              className="cart-sidebar-checkout w-full py-4 bg-[#25D366] hover:bg-[#20b958] text-white rounded-xl font-medium tracking-wide flex items-center justify-center gap-2 transition-all duration-200 shadow-lg shadow-green-500/20"
+              className="cart-sidebar-checkout cursor-pointer w-full py-4 bg-[#25D366] hover:bg-[#20b958] text-white rounded-xl font-medium tracking-wide flex items-center justify-center gap-2 transition-all duration-200 shadow-lg shadow-green-500/20"
             >
               <Phone className="w-5 h-5 fill-current" />
               WhatsApp İle Sipariş Ver

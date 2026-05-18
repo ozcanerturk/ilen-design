@@ -744,7 +744,7 @@ const CraftsmanshipGridBanner = React.memo(({
   const detailPanelImages = [banner.gallery?.[0], banner.gallery?.[1], banner.gallery?.[2]];
 
   return (
-    <div className={`relative flex h-full w-full min-h-0 flex-col justify-between gap-2 sm:gap-3 ${theme.rootBgClass} p-2 sm:p-4 md:p-5 lg:p-8`}>
+    <div className={`hero-template hero-template-craftsmanship-grid relative flex h-full w-full min-h-0 flex-col justify-between gap-2 sm:gap-3 ${theme.rootBgClass} p-2 sm:p-4 md:p-5 lg:p-8`}>
       <div className={`absolute inset-0 z-0 ${theme.overlayClass}`} />
 
       <div className="relative z-10 mx-auto flex min-h-0 w-full max-w-7xl flex-1 flex-row gap-2 sm:gap-3 lg:gap-6">

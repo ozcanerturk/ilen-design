@@ -482,6 +482,15 @@
   color: #b8b0a4;
 }
 
+.public-dark-theme .bg-\[\#0A3622\] {
+  background-color: rgba(212, 175, 55, 0.16) !important;
+  color: #D4AF37 !important;
+}
+
+.public-dark-theme .text-\[\#0A3622\] {
+  color: #D4AF37 !important;
+}
+
 .public-dark-theme .home-section-link {
   background-color: #1b1b1b;
   border-color: rgba(212, 175, 55, 0.28);
@@ -500,6 +509,19 @@
   background-color: #D4AF37;
   color: #0a261d;
   box-shadow: 0 10px 22px rgba(212, 175, 55, 0.16);
+}
+
+.public-dark-theme .home-section .app-cta--primary {
+  background-color: #D4AF37;
+  border-color: #D4AF37;
+  color: #141414;
+  box-shadow: 0 10px 22px rgba(212, 175, 55, 0.18);
+}
+
+.public-dark-theme .home-section .app-cta--primary:hover {
+  background-color: #ffffff;
+  border-color: #ffffff;
+  color: #141414;
 }
 
 .public-dark-theme .home-section-cta:hover {
@@ -1743,6 +1765,23 @@
   background-color: #04140d !important;
 }
 
+.public-dark-theme .hero-template-nature-split,
+.public-dark-theme .hero-template-nature-split .bg-\[\#0a261d\] {
+  background-color: #06140f !important;
+}
+
+.public-dark-theme .hero-template-nature {
+  background-color: #06140f !important;
+}
+
+.public-dark-theme .hero-template-elegant {
+  background-color: #0a0a0c !important;
+}
+
+.public-dark-theme .hero-template-craftsmanship-grid {
+  background-color: #06140f !important;
+}
+
 /* Brand story card: cream surface becomes a warm dark surface, preserving the
  * gold accent and decorative quarter-circle. Inner content panel is shifted to a
  * neutral dark tone so the serif title and stone text become legible. */
@@ -1786,17 +1825,21 @@
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55) !important;
 }
 
-.public-dark-theme .hero-banner-arrow {
-  background-color: #1b1b1b !important;
-  border-color: rgba(255, 255, 255, 0.14) !important;
-  color: #D4AF37 !important;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.34);
+.hero-banner-arrow {
+  transform: translateY(-50%);
 }
 
-.public-dark-theme .hero-banner-arrow:hover {
-  background-color: #D4AF37 !important;
-  border-color: #D4AF37 !important;
-  color: #141414 !important;
+.hero-banner-arrow:hover {
+  transform: translateY(-50%) scale(1.1);
+}
+
+.public-dark-theme .hero-banner-arrow {
+  background-color: rgba(27, 27, 27, 0.45) !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+  color: #ffffff !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.34);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
 /* Spotlight + standard: keep titles white, ensure subtitle accent stays gold. */

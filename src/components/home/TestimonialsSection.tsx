@@ -47,7 +47,7 @@ const TestimonialsSection: React.FC = () => {
   if (testimonials.length === 0) return null;
 
   return (
-    <section className="home-section home-product-section--light">
+    <section className="home-section home-product-section--muted">
       <div className="home-section-container">
         <div className="home-section-intro">
           <span className="home-section-kicker">

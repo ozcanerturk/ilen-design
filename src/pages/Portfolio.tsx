@@ -100,7 +100,7 @@ const PortfolioDetailPanel = React.memo(function PortfolioDetailPanel({
         {selectedImage.description && (
           <div className="pt-6 border-t border-white/10 flex-1 w-full">
             <h3 className="mb-4 text-[11px] font-normal uppercase tracking-[0.1em] text-[#D4AF37]">Proje Detayları</h3>
-            <div className="text-stone-300 leading-7 text-sm whitespace-pre-wrap break-words break-all text-justify font-light w-full max-w-full overflow-hidden">
+            <div className="text-stone-300 leading-7 text-sm whitespace-pre-wrap break-words text-justify font-light w-full max-w-full overflow-hidden">
               {selectedImage.description}
             </div>
           </div>
@@ -457,7 +457,7 @@ const Portfolio = React.memo(function Portfolio() {
                         showPreviousPortfolioImage();
                       }}
                       aria-label="Önceki görsel"
-                      className="absolute left-4 bg-black/50 hover:bg-black/80 text-white p-2 rounded-full backdrop-blur-sm border border-white/10 transition-colors"
+                      className="absolute left-4 cursor-pointer bg-black/50 hover:bg-black/80 text-white p-2 rounded-full backdrop-blur-sm border border-white/10 transition-colors"
                     >
                       <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7"></path></svg>
                     </button>
@@ -468,7 +468,7 @@ const Portfolio = React.memo(function Portfolio() {
                         showNextPortfolioImage();
                       }}
                       aria-label="Sonraki görsel"
-                      className="absolute right-4 bg-black/50 hover:bg-black/80 text-white p-2 rounded-full backdrop-blur-sm border border-white/10 transition-colors"
+                      className="absolute right-4 cursor-pointer bg-black/50 hover:bg-black/80 text-white p-2 rounded-full backdrop-blur-sm border border-white/10 transition-colors"
                     >
                       <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7"></path></svg>
                     </button>
@@ -516,7 +516,7 @@ const Portfolio = React.memo(function Portfolio() {
             <PortfolioDetailPanel selectedImage={selectedImage} />
             
             <button 
-              className="absolute top-4 right-4 text-white/50 hover:text-white transition-colors bg-black/20 backdrop-blur-sm p-2 rounded-full border border-white/10 z-10"
+              className="absolute top-4 right-4 cursor-pointer text-white/50 hover:text-white transition-colors bg-black/20 backdrop-blur-sm p-2 rounded-full border border-white/10 z-10"
               aria-label="Portfolyo modalını kapat"
               onClick={(e) => {
                 e.stopPropagation();

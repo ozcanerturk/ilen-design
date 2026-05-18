@@ -375,8 +375,8 @@ const ProductDetail = React.memo(function ProductDetail() {
       <div className="mx-auto w-full max-w-7xl px-3 pt-3 sm:px-5 sm:pt-5 lg:px-8 lg:pt-0 xl:px-0">
 
         {/* Breadcrumb */}
-        <nav className="hide-scrollbar hidden overflow-x-auto text-xs font-medium text-stone-500 md:flex md:text-sm">
-          <ol className="flex min-w-max items-center gap-y-1 space-x-1.5 md:flex-wrap md:space-x-2">
+        <nav className="hide-scrollbar hidden overflow-x-auto text-xs font-medium text-stone-500 md:mb-4 md:flex md:text-sm">
+          <ol className="flex min-w-max items-center gap-y-1 space-x-1.5 border-b border-[#D4AF37]/60 pb-1.5 md:flex-wrap md:space-x-2">
             <li className="flex items-center">
               <Link to="/" className="hover:text-[#0a261d] transition-colors whitespace-nowrap">Ana Sayfa</Link>
             </li>
@@ -400,7 +400,6 @@ const ProductDetail = React.memo(function ProductDetail() {
             </li>
           </ol>
         </nav>
-        <div className="hidden h-px w-full bg-gradient-to-r from-[#D4AF37]/60 via-[#D4AF37]/30 to-transparent md:my-4 md:block" aria-hidden="true" />
 
         {/* Product Top Section */}
         <div className="mx-auto mb-8 flex w-full flex-col gap-5 md:mx-0 md:mb-8 md:max-w-none md:flex-row md:gap-6 lg:mb-8 lg:gap-8">
@@ -553,7 +552,7 @@ const ProductDetail = React.memo(function ProductDetail() {
               {product.description.length > 200 && (
                 <button
                   onClick={() => setShowFullDescription(!showFullDescription)}
-                  className="mt-1.5 flex items-center gap-1 text-xs font-semibold text-[#0a261d] transition-opacity hover:opacity-80 focus:outline-none"
+                  className="mt-1.5 flex cursor-pointer items-center gap-1 text-xs font-semibold text-[#0a261d] transition-opacity hover:opacity-80 focus:outline-none"
                 >
                   {showFullDescription ? (
                     <>Daha Az Göster <ChevronUp className="w-4 h-4" /></>

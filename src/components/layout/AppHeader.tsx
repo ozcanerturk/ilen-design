@@ -286,7 +286,7 @@ export const AppHeader = React.memo(function AppHeader({
                       role="option"
                       aria-selected={isActive}
                       onClick={() => onSearchQueryChange(suggestion)}
-                      className={`max-w-full rounded-full border px-3 py-2 text-xs font-semibold transition-all ${isActive
+                      className={`max-w-full cursor-pointer rounded-full border px-3 py-2 text-xs font-semibold transition-all ${isActive
                         ? isDropdownDarkSurface
                           ? 'border-[#D4AF37]/70 bg-[#D4AF37]/20 text-[#f4dc72]'
                           : 'border-[#D4AF37]/70 bg-[#D4AF37]/15 text-[#0a261d]'
