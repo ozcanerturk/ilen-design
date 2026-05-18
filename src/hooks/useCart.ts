@@ -1,6 +1,7 @@
 import React from 'react';
 import type { CartItem, Product } from '../types';
 import { readLocalStorage, writeJsonLocalStorageIfChanged } from '../utils/localStorage';
+import { subscribeToLocalStorageKey } from '../utils/storageEvents';
 import { openWhatsAppMessage, showWhatsAppUnavailableMessage, trimWhatsAppMessageToHrefLimit } from '../utils/whatsapp';
 
 const CART_STORAGE_KEY = 'cart';
@@ -166,8 +167,7 @@ export const useCart = () => {
       });
     };
 
-    window.addEventListener('storage', handleStorage);
-    return () => window.removeEventListener('storage', handleStorage);
+    return subscribeToLocalStorageKey(CART_STORAGE_KEY, handleStorage);
   }, []);
 
   const cartTotals = React.useMemo(() => {

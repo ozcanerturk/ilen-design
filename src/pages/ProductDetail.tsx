@@ -4,7 +4,6 @@ import { Check, ShieldCheck, Truck, ShoppingCart, Ruler, ChevronRight, ChevronDo
 import Seo from '../components/Seo';
 import LiteYouTube from '../components/LiteYouTube';
 import type { Product, ProductSystemBadgeKey, ProductSystemBadgeSettings } from '../types';
-import ProductDetailFullscreenModal from '../components/product-detail/ProductDetailFullscreenModal';
 import ProductDetailMediaGallery from '../components/product-detail/ProductDetailMediaGallery';
 import ProductDetailSimilarProducts from '../components/product-detail/ProductDetailSimilarProducts';
 import type { ProductDetailMedia } from '../components/product-detail/types';
@@ -49,6 +48,7 @@ type ProductDetailBadge = {
 };
 
 const BULLET_PATTERN = /^\s*([-•*–]|\d+[.)])\s+(.*)$/;
+const ProductDetailFullscreenModal = React.lazy(() => import('../components/product-detail/ProductDetailFullscreenModal'));
 
 const renderProductDescription = (text: string, className: string) => {
   const lines = text.replace(/\r\n/g, '\n').split('\n');
@@ -361,15 +361,17 @@ const ProductDetail = React.memo(function ProductDetail() {
       />
 
       {isFullscreen && (
-        <ProductDetailFullscreenModal
-          allMedia={allMedia}
-          currentImageIndex={currentImageIndex}
-          productImageAlt={productImageAlt}
-          onClose={() => setIsFullscreen(false)}
-          onNext={nextImage}
-          onPrevious={prevImage}
-          onSelect={setCurrentImageIndex}
-        />
+        <React.Suspense fallback={null}>
+          <ProductDetailFullscreenModal
+            allMedia={allMedia}
+            currentImageIndex={currentImageIndex}
+            productImageAlt={productImageAlt}
+            onClose={() => setIsFullscreen(false)}
+            onNext={nextImage}
+            onPrevious={prevImage}
+            onSelect={setCurrentImageIndex}
+          />
+        </React.Suspense>
       )}
 
       <div className="mx-auto w-full max-w-7xl px-3 pt-3 sm:px-5 sm:pt-5 lg:px-8 lg:pt-0 xl:px-0">

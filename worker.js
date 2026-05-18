@@ -1,11 +1,20 @@
 // GIF çıkarıldı: animasyonlu/ağır dosya riski, ürün görselleri için gerekli değil
-const ALLOWED_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+const ALLOWED_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/avif']);
 const MAX_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
 
 const MIME_TO_EXT = {
   'image/jpeg': '.jpg',
   'image/png': '.png',
   'image/webp': '.webp',
+  'image/avif': '.avif',
+};
+
+const EXT_TO_MIME = {
+  '.avif': 'image/avif',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
 };
 
 // JWKS global cache — her upload'da Google'a istek atmayı önler
@@ -32,8 +41,14 @@ export default {
       const filename = url.pathname.slice(1);
       if (!filename) return new Response('Dosya adi gerekli', { status: 400 });
 
-      // Query parametrelerini cache key'den çıkar, sadece origin+pathname kullan
-      const cacheKey = new Request(`${url.origin}${url.pathname}`, { method: 'GET' });
+      // Query parametrelerini cache key'den cikar, Accept varyantini cache key'e ekle
+      const accept = request.headers.get('Accept') || '';
+      const preferredFormat = accept.includes('image/avif')
+        ? 'avif'
+        : accept.includes('image/webp')
+          ? 'webp'
+          : 'original';
+      const cacheKey = new Request(`${url.origin}${url.pathname}?format=${preferredFormat}`, { method: 'GET' });
       const cache = caches.default;
       let response = await cache.match(cacheKey);
 
@@ -41,13 +56,14 @@ export default {
         return response;
       }
 
-      const object = await env.MY_BUCKET.get(filename);
+      const { object, key } = await getNegotiatedImageObject(env.MY_BUCKET, filename, preferredFormat);
       if (!object) return new Response('Bulunamadi', { status: 404 });
 
       const headers = new Headers();
-      headers.set('Content-Type', object.httpMetadata?.contentType || 'image/jpeg');
+      headers.set('Content-Type', getImageContentType(key, object.httpMetadata?.contentType));
       headers.set('Cache-Control', 'public, max-age=31536000, immutable');
       headers.set('Access-Control-Allow-Origin', '*');
+      headers.set('Vary', 'Accept');
 
       if (object.httpEtag) {
         headers.set('ETag', object.httpEtag);
@@ -97,7 +113,7 @@ export default {
         }
 
         if (!ALLOWED_TYPES.has(file.type)) {
-          return new Response(JSON.stringify({ success: false, error: 'Sadece JPEG, PNG ve WebP desteklenir' }), {
+          return new Response(JSON.stringify({ success: false, error: 'Sadece JPEG, PNG, WebP ve AVIF desteklenir' }), {
             status: 415, headers: { ...corsHeaders, 'content-type': 'application/json' }
           });
         }
@@ -143,6 +159,39 @@ export default {
 // R2 bucket'ı tamamen boşaltır. Sadece email_verified + admin claim'li Firebase token kabul edilir.
 // Çağıran taraf Cloud Function olduğu için confirm text / reauth kontrolü orada yapılır;
 // burada sadece ek bir kimlik kontrolü yapılır.
+function getVariantCandidates(filename, preferredFormat) {
+  const extensionMatch = filename.match(/\.[a-z0-9]+$/i);
+  const extension = extensionMatch ? extensionMatch[0].toLowerCase() : '';
+  const baseName = extension ? filename.slice(0, -extension.length) : filename;
+  const candidates = [];
+
+  if (preferredFormat === 'avif') {
+    candidates.push(`${baseName}.avif`, `${baseName}.webp`);
+  } else if (preferredFormat === 'webp') {
+    candidates.push(`${baseName}.webp`);
+  }
+
+  candidates.push(filename);
+  return [...new Set(candidates)];
+}
+
+async function getNegotiatedImageObject(bucket, filename, preferredFormat) {
+  const candidates = getVariantCandidates(filename, preferredFormat);
+
+  for (const candidate of candidates) {
+    const object = await bucket.get(candidate);
+    if (object) return { object, key: candidate };
+  }
+
+  return { object: null, key: filename };
+}
+
+function getImageContentType(key, fallback = 'image/jpeg') {
+  const cleanKey = key.split(/[?#]/, 1)[0].toLowerCase();
+  const extension = cleanKey.match(/\.[a-z0-9]+$/i)?.[0];
+  return extension && EXT_TO_MIME[extension] ? EXT_TO_MIME[extension] : fallback;
+}
+
 async function handlePurge(request, env, corsHeaders) {
   const jsonHeaders = { ...corsHeaders, 'content-type': 'application/json' };
 

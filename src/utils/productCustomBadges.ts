@@ -280,6 +280,12 @@ const getBadgeStyle = (
   } as CSSProperties;
 };
 
+const getBadgeStyleOptionsKey = (options: { compact?: boolean; floating?: boolean } = {}) =>
+  `${options.compact === true ? 'compact' : 'regular'}:${options.floating === true ? 'floating' : 'inline'}`;
+
+const productSystemBadgeStyleCache = new WeakMap<ProductSystemBadgeSettings, Map<string, CSSProperties>>();
+const defaultProductSystemBadgeStyleCache = new Map<string, CSSProperties>();
+
 export const getCustomProductBadgeStyle = (
   badge: ProductCustomBadge,
   options: { compact?: boolean; floating?: boolean } = {}
@@ -303,16 +309,47 @@ export const getProductSystemBadgeStyle = (
   key: ProductSystemBadgeKey,
   settings?: ProductSystemBadgeSettings,
   options: { compact?: boolean; floating?: boolean } = {}
-): CSSProperties =>
-  getBadgeStyle(
+): CSSProperties => {
+  const optionsKey = getBadgeStyleOptionsKey(options);
+  const cacheKey = `${key}:${optionsKey}`;
+
+  if (settings) {
+    let styleCache = productSystemBadgeStyleCache.get(settings);
+    const cachedStyle = styleCache?.get(cacheKey);
+    if (cachedStyle) return cachedStyle;
+
+    const style = getBadgeStyle(
+      {
+        ...DEFAULT_PRODUCT_SYSTEM_BADGE_SETTINGS[key],
+        ...settings,
+        ...(FIXED_SYSTEM_BADGE_DESIGNS[key] || {}),
+      },
+      DEFAULT_PRODUCT_SYSTEM_BADGE_SETTINGS[key],
+      options
+    );
+
+    if (!styleCache) {
+      styleCache = new Map();
+      productSystemBadgeStyleCache.set(settings, styleCache);
+    }
+    styleCache.set(cacheKey, style);
+    return style;
+  }
+
+  const cachedStyle = defaultProductSystemBadgeStyleCache.get(cacheKey);
+  if (cachedStyle) return cachedStyle;
+
+  const style = getBadgeStyle(
     {
       ...DEFAULT_PRODUCT_SYSTEM_BADGE_SETTINGS[key],
-      ...(settings || {}),
       ...(FIXED_SYSTEM_BADGE_DESIGNS[key] || {}),
     },
     DEFAULT_PRODUCT_SYSTEM_BADGE_SETTINGS[key],
     options
   );
+  defaultProductSystemBadgeStyleCache.set(cacheKey, style);
+  return style;
+};
 
 export const getProductSystemBadgeClassName = (key: ProductSystemBadgeKey) => {
   if (key === 'newArrival') return 'gap-1 shadow-[0_2px_8px_rgba(28,25,23,0.10)]';

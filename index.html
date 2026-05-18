@@ -19,6 +19,8 @@
     <!-- image-uploader-preconnect -->
     <link rel="preconnect" href="https://www.google.com" />
     <link rel="preconnect" href="https://www.gstatic.com" crossorigin />
+    <link rel="dns-prefetch" href="https://img.youtube.com" />
+    <link rel="dns-prefetch" href="https://i.ytimg.com" />
     <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/static/inter-latin-wght-normal.woff2" />
     <link rel="prefetch" as="fetch" href="/homepage-snapshot.json" crossorigin="anonymous" />
     <link rel="icon" type="image/svg+xml" sizes="any" href="/favicons/favicon.svg" />
@@ -113,10 +115,6 @@
             );
           } else if (hasFreshBannerCache) {
             hasCachedBanner = cachedHasBanner;
-            if (!hasCachedBanner && cachedBannerMessages) {
-              var parsedBannerMessages = JSON.parse(cachedBannerMessages);
-              hasCachedBanner = Array.isArray(parsedBannerMessages) && parsedBannerMessages.length > 0;
-            }
             if (hasCachedBanner && cachedBannerMessages) {
               var parsedCachedBannerMessages = JSON.parse(cachedBannerMessages);
               hasCachedAnnouncementBorder = !!(

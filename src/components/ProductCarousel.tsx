@@ -131,12 +131,12 @@ const ProductCarousel = React.memo(function ProductCarousel({
     };
   }, [cancelScrollAnimation]);
 
-  const handleScroll = (dir: 'left' | 'right') => {
+  const handleScroll = useCallback((dir: 'left' | 'right') => {
     const el = scrollRef.current;
     if (!el) return;
     cancelScrollAnimation();
     cancelScrollAnimationRef.current = smoothScrollBy(el, dir === 'right' ? SCROLL_AMOUNT : -SCROLL_AMOUNT);
-  };
+  }, [cancelScrollAnimation]);
 
   if (products.length === 0) {
     return <div className="h-[404px] md:h-[520px] w-full invisible"></div>;

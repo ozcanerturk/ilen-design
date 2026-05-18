@@ -168,13 +168,17 @@ export default function ProductDetailMediaGallery({
             >
               {media.type === 'youtube' ? (
                 <div className="w-full h-full bg-stone-800 flex items-center justify-center relative">
-                  <img src={`https://img.youtube.com/vi/${extractYoutubeId(media.url)}/default.jpg`} className="w-full h-full object-cover opacity-50" alt="" />
+                  <img src={`https://img.youtube.com/vi/${extractYoutubeId(media.url)}/default.jpg`} className="w-full h-full object-cover opacity-50" alt="" loading="lazy" decoding="async" />
                   <div className="absolute inset-0 flex items-center justify-center">
                     <div className="w-8 h-8 bg-red-600 rounded-full flex items-center justify-center shadow-lg">
                       <div className="w-0 h-0 border-t-4 border-t-transparent border-l-[6px] border-l-white border-b-4 border-b-transparent ml-1"></div>
                     </div>
                   </div>
                 </div>
+              ) : index === 0 ? (
+                <span className="flex h-full w-full items-center justify-center bg-stone-100 text-[10px] font-bold uppercase tracking-[0.12em] text-stone-500">
+                  Ana
+                </span>
               ) : (
                 <img {...getResponsiveImageProps(media.url, 'product', 'img-focus-responsive w-full h-full object-cover', { ['--obj-pos' as string]: media.objectPosition || '50% 50%', ['--obj-pos-mobile' as string]: media.objectPositionMobile || media.objectPosition || '50% 50%' } as React.CSSProperties, media.variants)} alt={`${productName} - görsel ${index + 1}`} />
               )}

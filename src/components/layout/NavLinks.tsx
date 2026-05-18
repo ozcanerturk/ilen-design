@@ -104,6 +104,32 @@ export function ProjectNavLinks({
   const actionButtonClass = isNavbarSurfaceDark
     ? 'text-stone-200 hover:bg-white/10 hover:text-[#D4AF37]'
     : 'text-stone-600 hover:bg-stone-100 hover:text-[#c09d2f]';
+  const categoryLinks = React.useMemo(() => (
+    categories.map((category) => (
+      <Link
+        key={category}
+        to={getCategoryPath(category)}
+        className={`group/item flex items-center justify-between rounded-xl px-3.5 py-3 transition-all duration-300 ${dropdownItemClass}`}
+      >
+        <span className={`w-full truncate text-left text-[12px] font-semibold normal-case tracking-normal transition-colors duration-300 ${dropdownItemTextClass}`}>
+          {category}
+        </span>
+        <ChevronRight className="h-3.5 w-3.5 shrink-0 -translate-x-2 text-[#D4AF37] opacity-0 transition-all duration-300 group-hover/item:translate-x-0 group-hover/item:opacity-100" />
+      </Link>
+    ))
+  ), [categories, dropdownItemClass, dropdownItemTextClass]);
+  const mainNavLinks = React.useMemo(() => (
+    MAIN_NAV_ITEMS.map((item) => {
+      const isActive = getMainNavIsActive(location.pathname, item);
+
+      return (
+        <Link key={item.label} to={item.to} className={getMainNavLinkClass(isActive, isNavbarSurfaceDark)}>
+          <span className="whitespace-nowrap">{item.label}</span>
+          <span className={getMainNavUnderlineClass(isActive)}></span>
+        </Link>
+      );
+    })
+  ), [isNavbarSurfaceDark, location.pathname]);
 
   return (
     <div
@@ -153,18 +179,7 @@ export function ProjectNavLinks({
                   </div>
 
                   <div className="flex max-h-[420px] flex-col overflow-y-auto px-2 py-2">
-                    {categories?.map((category) => (
-                      <Link
-                        key={category}
-                        to={getCategoryPath(category)}
-                        className={`group/item flex items-center justify-between rounded-xl px-3.5 py-3 transition-all duration-300 ${dropdownItemClass}`}
-                      >
-                        <span className={`w-full truncate text-left text-[12px] font-semibold normal-case tracking-normal transition-colors duration-300 ${dropdownItemTextClass}`}>
-                          {category}
-                        </span>
-                        <ChevronRight className="h-3.5 w-3.5 shrink-0 -translate-x-2 text-[#D4AF37] opacity-0 transition-all duration-300 group-hover/item:translate-x-0 group-hover/item:opacity-100" />
-                      </Link>
-                    ))}
+                    {categoryLinks}
                   </div>
                 </div>
               </div>
@@ -175,16 +190,7 @@ export function ProjectNavLinks({
         </div>
 
         <div className="flex h-full min-w-0 items-center justify-center gap-5 min-[900px]:gap-6 lg:gap-7 xl:gap-12 2xl:gap-14">
-          {MAIN_NAV_ITEMS.map((item) => {
-            const isActive = getMainNavIsActive(location.pathname, item);
-
-            return (
-              <Link key={item.label} to={item.to} className={getMainNavLinkClass(isActive, isNavbarSurfaceDark)}>
-                <span className="whitespace-nowrap">{item.label}</span>
-                <span className={getMainNavUnderlineClass(isActive)}></span>
-              </Link>
-            );
-          })}
+          {mainNavLinks}
         </div>
 
         <div className="flex h-full shrink-0 items-center justify-end gap-1">
@@ -215,11 +221,23 @@ export function ProjectNavLinks({
   );
 }
 
-export { ProjectNavLinks as NavLinks };
+export const NavLinks = React.memo(ProjectNavLinks);
 
 export function MobileNavLinks({ onClose, categories = [] }: MobileNavLinksProps) {
   const location = useLocation();
   const [isProductsOpen, setIsProductsOpen] = React.useState(false);
+  const categoryLinks = React.useMemo(() => (
+    categories.map((category) => (
+      <Link
+        key={category}
+        to={getCategoryPath(category)}
+        onClick={onClose}
+        className="block py-2.5 px-3 text-[12px] font-semibold normal-case tracking-normal text-stone-600 hover:text-[#c09d2f] transition-colors"
+      >
+        {category}
+      </Link>
+    ))
+  ), [categories, onClose]);
 
   return (
     <>
@@ -258,16 +276,7 @@ export function MobileNavLinks({ onClose, categories = [] }: MobileNavLinksProps
                   >
                     Tümünü Gör
                   </Link>
-                  {categories.map((category) => (
-                    <Link
-                      key={category}
-                      to={getCategoryPath(category)}
-                      onClick={onClose}
-                      className="block py-2.5 px-3 text-[12px] font-semibold normal-case tracking-normal text-stone-600 hover:text-[#c09d2f] transition-colors"
-                    >
-                      {category}
-                    </Link>
-                  ))}
+                  {categoryLinks}
                 </div>
               </div>
             </div>

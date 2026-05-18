@@ -242,6 +242,10 @@ const getHomepageSnapshotInlineJson = () => {
     const snapshotJson = getHomepageSnapshotJson();
     if (!snapshotJson) return '';
     const parsed = parseHomepageSnapshotJson(snapshotJson);
+    const compactImageVariants = (variants?: Product['imageVariants']) =>
+      Array.isArray(variants)
+        ? variants.filter((variant) => typeof variant?.width === 'number' && variant.width <= 800)
+        : undefined;
     const compactProduct = (product: Product) => ({
       id: product?.id,
       name: product?.name,
@@ -249,7 +253,7 @@ const getHomepageSnapshotInlineJson = () => {
       oldPrice: product?.oldPrice,
       discount: product?.discount,
       imageUrl: product?.imageUrl,
-      imageVariants: product?.imageVariants,
+      imageVariants: compactImageVariants(product?.imageVariants),
       gallery: Array.isArray(product?.gallery) ? product.gallery.slice(0, 3) : undefined,
       category: product?.category,
       seoSlug: product?.seoSlug,

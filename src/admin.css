@@ -1,3 +1,10 @@
+@import "tailwindcss" source(none);
+@source "./pages/AdminPanel.tsx";
+@source "./components/admin";
+@source "./components/FirebaseProvider.tsx";
+@source "./components/Seo.tsx";
+@source "./components/ui/AdminToast.tsx";
+
 .admin-panel {
   font-family: "Inter", sans-serif;
   font-synthesis: none;

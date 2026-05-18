@@ -10,6 +10,7 @@ import {
 } from '../services/homepageSnapshot';
 import { removeLocalStorageIfPresent, writeJsonLocalStorageIfChanged, writeLocalStorageIfChanged } from '../utils/localStorage';
 import { runAfterPageSettled } from '../utils/runAfterCriticalPaint';
+import { subscribeToLocalStorageKeys } from '../utils/storageEvents';
 
 const BANNER_COLD_FETCH_DELAY_MS = 2400;
 const MARQUEE_LOOP_GROUP_COUNT = 2;
@@ -342,24 +343,34 @@ export const useAnnouncementBanners = (disableRemoteFetch = false) => {
     });
 
     window.addEventListener('announcementBannersChanged', handleAnnouncementBannersChanged);
-    window.addEventListener('storage', handleBannerStorageChange);
+    const unsubscribeStorage = subscribeToLocalStorageKeys([
+      'cachedBannerMessages',
+      'hasBanner',
+      ANNOUNCEMENT_CACHE_UPDATED_AT_KEY,
+    ], handleBannerStorageChange);
 
     return () => {
       unsubscribeSnapshot();
       window.removeEventListener('announcementBannersChanged', handleAnnouncementBannersChanged);
-      window.removeEventListener('storage', handleBannerStorageChange);
+      unsubscribeStorage();
     };
   }, [applyBannerMessages, applySnapshotAnnouncementMessages]);
 
-  const activeBannerAnimationMode = normalizeAnnouncementMode(bannerMessages[0]?.animationMode);
-  const activeBannerAnimationSpeed = normalizeAnnouncementSpeed(bannerMessages[0]?.animationSpeed);
+  const hasBannerMessages = bannerMessages.length > 0;
+  const activeBannerAnimationMode = hasBannerMessages
+    ? normalizeAnnouncementMode(bannerMessages[0]?.animationMode)
+    : null;
+  const activeBannerAnimationSpeed = hasBannerMessages
+    ? normalizeAnnouncementSpeed(bannerMessages[0]?.animationSpeed)
+    : 5;
   const shouldUseSingleMarqueeBanner = activeBannerAnimationMode === 'marqueeSingle';
-  const shouldUseMarqueeBanner = ['marquee', 'marqueeReverse'].includes(activeBannerAnimationMode);
+  const shouldUseMarqueeBanner = activeBannerAnimationMode === 'marquee' || activeBannerAnimationMode === 'marqueeReverse';
   const shouldUseSliderBanner = activeBannerAnimationMode === 'slider';
   const shouldUseCountdownBanner = activeBannerAnimationMode === 'countdown';
   const marqueeBannerDuration = React.useMemo(() => {
+    if (!shouldUseMarqueeBanner) return 0;
     return Math.max(8, 46 - activeBannerAnimationSpeed * 3.8);
-  }, [activeBannerAnimationSpeed]);
+  }, [activeBannerAnimationSpeed, shouldUseMarqueeBanner]);
   const marqueeBannerAnimationName = React.useMemo(
     () => activeBannerAnimationMode === 'marqueeReverse'
       ? 'announcement-marquee-left'
@@ -373,17 +384,19 @@ export const useAnnouncementBanners = (disableRemoteFetch = false) => {
     setSingleMarqueeCycle((prevCycle) => prevCycle + 1);
   }, [activeBannerAnimationMode, activeBannerAnimationSpeed, bannerMessages.length, shouldUseSingleMarqueeBanner]);
 
-  const activeSingleMarqueeMessage = bannerMessages.length > 0
+  const activeSingleMarqueeMessage = shouldUseSingleMarqueeBanner && bannerMessages.length > 0
     ? bannerMessages[bannerIndex % bannerMessages.length]
     : undefined;
-  const activeSingleMarqueeDuration = Math.max(5, 15 - activeBannerAnimationSpeed);
+  const activeSingleMarqueeDuration = shouldUseSingleMarqueeBanner
+    ? Math.max(5, 15 - activeBannerAnimationSpeed)
+    : 0;
   const handleSingleMarqueeEnd = React.useCallback(() => {
     if (bannerMessages.length === 0) return;
     setBannerIndex((prevIndex) => (prevIndex + 1) % bannerMessages.length);
     setSingleMarqueeCycle((prevCycle) => prevCycle + 1);
   }, [bannerMessages.length]);
   const marqueeLoopItems = React.useMemo(() => {
-    if (bannerMessages.length === 0) return [];
+    if (!shouldUseMarqueeBanner || bannerMessages.length === 0) return [];
     const itemRepeatCount = Math.max(1, Math.ceil(MARQUEE_MIN_ITEMS_PER_GROUP / bannerMessages.length));
     const loopItems = Array.from({ length: itemRepeatCount }, () => bannerMessages).flat();
 
@@ -392,9 +405,11 @@ export const useAnnouncementBanners = (disableRemoteFetch = false) => {
       items: loopItems,
       isDuplicateHalf: repeat > 0,
     }));
-  }, [bannerMessages]);
-  const sliderDurationMs = Math.max(1800, 9000 - activeBannerAnimationSpeed * 650);
-  const activeSliderMessage = bannerMessages.length > 0
+  }, [bannerMessages, shouldUseMarqueeBanner]);
+  const sliderDurationMs = shouldUseSliderBanner
+    ? Math.max(1800, 9000 - activeBannerAnimationSpeed * 650)
+    : 0;
+  const activeSliderMessage = shouldUseSliderBanner && bannerMessages.length > 0
     ? bannerMessages[bannerIndex % bannerMessages.length]
     : undefined;
   const [countdownNow, setCountdownNow] = React.useState(() => Date.now());
@@ -414,20 +429,22 @@ export const useAnnouncementBanners = (disableRemoteFetch = false) => {
     return () => window.clearInterval(timer);
   }, [shouldUseCountdownBanner]);
 
-  const activeCountdownMessage = bannerMessages.find((message) => message.countdownEndsAt) || bannerMessages[0];
+  const activeCountdownMessage = shouldUseCountdownBanner
+    ? bannerMessages.find((message) => message.countdownEndsAt) || bannerMessages[0]
+    : undefined;
   const countdownTargetMs = activeCountdownMessage?.countdownEndsAt
     ? Date.parse(activeCountdownMessage.countdownEndsAt)
     : Number.NaN;
-  const countdownRemainingMs = Number.isNaN(countdownTargetMs)
-    ? 0
-    : Math.max(0, countdownTargetMs - countdownNow);
-  const countdownParts = {
+  const countdownRemainingMs = shouldUseCountdownBanner && !Number.isNaN(countdownTargetMs)
+    ? Math.max(0, countdownTargetMs - countdownNow)
+    : 0;
+  const countdownParts = shouldUseCountdownBanner ? {
     days: Math.floor(countdownRemainingMs / 86400000),
     hours: Math.floor((countdownRemainingMs % 86400000) / 3600000),
     minutes: Math.floor((countdownRemainingMs % 3600000) / 60000),
     seconds: Math.floor((countdownRemainingMs % 60000) / 1000),
-  };
-  const activeCountdownText = activeCountdownMessage
+  } : null;
+  const activeCountdownText = activeCountdownMessage && countdownParts
     ? `${activeCountdownMessage.text} ${countdownParts.days}g ${String(countdownParts.hours).padStart(2, '0')}s ${String(countdownParts.minutes).padStart(2, '0')}dk ${String(countdownParts.seconds).padStart(2, '0')}sn`
     : undefined;
   const activeBannerStyleSource = shouldUseCountdownBanner

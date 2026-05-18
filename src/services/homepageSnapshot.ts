@@ -3,6 +3,7 @@ import type { NavbarTheme, TopBannerMessage, BannerAnimationMode } from '../comp
 import type { Product } from '../types';
 import { buildImageSrcSet, getBannerImageSizes, type ImageVariantFormat, type ResponsiveImageVariant } from '../utils/imageVariants';
 import { writeJsonLocalStorageIfChanged } from '../utils/localStorage';
+import { subscribeToLocalStorageKey } from '../utils/storageEvents';
 
 export interface HomepageSnapshot {
   version: number;
@@ -126,6 +127,7 @@ export interface HomepageTestimonial {
 const SNAPSHOT_CACHE_KEY = 'homepageSnapshot';
 const INLINE_SNAPSHOT_ID = 'homepage-snapshot-inline';
 const PUBLIC_SNAPSHOT_URL = '/homepage-snapshot.json';
+const SNAPSHOT_READ_MEMO_TTL_MS = 100;
 const HERO_MOBILE_MEDIA = '(max-width: 767px)';
 const HERO_DESKTOP_MEDIA = '(min-width: 768px)';
 const HOMEPAGE_LAYOUT_KNOWN_MAX_AGE_MS = 60 * 1000;
@@ -136,6 +138,10 @@ let publicSnapshotPromise: Promise<HomepageSnapshot | null> | null = null;
 let firestoreSnapshotPromise: Promise<HomepageSnapshot | null> | null = null;
 let lastHomepageHeroPreloadSignature = '';
 let hasLoggedHomepageSnapshotCacheWriteError = false;
+let cachedHomepageSnapshotReadResult: {
+  readAt: number;
+  snapshot: HomepageSnapshot | null;
+} | null = null;
 const homepageSnapshotCacheListeners = new Set<(snapshot: HomepageSnapshot) => void>();
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -557,17 +563,40 @@ const readLocalHomepageSnapshot = () => {
   }
 };
 
+const memoizeReadCachedHomepageSnapshot = (snapshot: HomepageSnapshot | null) => {
+  cachedHomepageSnapshotReadResult = {
+    readAt: Date.now(),
+    snapshot,
+  };
+  return snapshot;
+};
+
+const invalidateCachedHomepageSnapshotRead = () => {
+  cachedHomepageSnapshotReadResult = null;
+};
+
 export const readCachedHomepageSnapshot = (): HomepageSnapshot | null => {
+  const now = Date.now();
+  if (
+    cachedHomepageSnapshotReadResult &&
+    now - cachedHomepageSnapshotReadResult.readAt >= 0 &&
+    now - cachedHomepageSnapshotReadResult.readAt <= SNAPSHOT_READ_MEMO_TTL_MS
+  ) {
+    return cachedHomepageSnapshotReadResult.snapshot;
+  }
+
   const inlineSnapshot = readInlineHomepageSnapshot();
   const localSnapshot = readLocalHomepageSnapshot();
 
   if (inlineSnapshot && localSnapshot) {
     const localFreshness = snapshotFreshness(localSnapshot);
     const inlineFreshness = snapshotFreshness(inlineSnapshot);
-    return localFreshness > 0 && localFreshness > inlineFreshness ? localSnapshot : inlineSnapshot;
+    return memoizeReadCachedHomepageSnapshot(
+      localFreshness > 0 && localFreshness > inlineFreshness ? localSnapshot : inlineSnapshot
+    );
   }
 
-  return inlineSnapshot || localSnapshot;
+  return memoizeReadCachedHomepageSnapshot(inlineSnapshot || localSnapshot);
 };
 
 const chooseHomepageSnapshot = (
@@ -600,12 +629,13 @@ const registerHomepageSnapshotStorageListener = () => {
   if (isHomepageSnapshotStorageListenerRegistered || typeof window === 'undefined') return;
 
   isHomepageSnapshotStorageListenerRegistered = true;
-  window.addEventListener('storage', (event) => {
+  subscribeToLocalStorageKey(SNAPSHOT_CACHE_KEY, (event) => {
     if (event.storageArea !== localStorage || event.key !== SNAPSHOT_CACHE_KEY) return;
 
     const snapshot = parseSnapshotJson(event.newValue);
     if (!snapshot) return;
 
+    memoizeReadCachedHomepageSnapshot(snapshot);
     publicSnapshotPromise = null;
     firestoreSnapshotPromise = null;
     preloadHomepageHeroImages(snapshot);
@@ -625,10 +655,12 @@ export const cacheHomepageSnapshot = (snapshot: HomepageSnapshot | null) => {
     }
 
     writeJsonLocalStorageIfChanged(SNAPSHOT_CACHE_KEY, snapshot);
+    memoizeReadCachedHomepageSnapshot(snapshot);
     publicSnapshotPromise = null;
     firestoreSnapshotPromise = null;
     notifyHomepageSnapshotCached(snapshot);
   } catch (err) {
+    invalidateCachedHomepageSnapshotRead();
     if (!hasLoggedHomepageSnapshotCacheWriteError) {
       hasLoggedHomepageSnapshotCacheWriteError = true;
       console.warn('Homepage snapshot cache yazilamadi:', err);

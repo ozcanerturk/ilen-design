@@ -1,5 +1,6 @@
 import React from 'react';
 import { readLocalStorage, writeJsonLocalStorageIfChanged } from '../utils/localStorage';
+import { subscribeToLocalStorageKey } from '../utils/storageEvents';
 
 const FAVORITES_STORAGE_KEY = 'favorites';
 
@@ -87,8 +88,7 @@ export const useFavorites = () => {
       setFavorites(parseFavoritesValue(event.newValue));
     };
 
-    window.addEventListener('storage', handleStorage);
-    return () => window.removeEventListener('storage', handleStorage);
+    return subscribeToLocalStorageKey(FAVORITES_STORAGE_KEY, handleStorage);
   }, []);
 
   React.useEffect(() => () => {
