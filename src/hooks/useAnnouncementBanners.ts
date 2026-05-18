@@ -438,12 +438,12 @@ export const useAnnouncementBanners = (disableRemoteFetch = false) => {
   const backgroundColor = normalizeAnnouncementColor(activeBannerStyleSource?.backgroundColor, '#0a261d');
   const textColor = normalizeAnnouncementColor(activeBannerStyleSource?.textColor, '#D4AF37');
 
-  const activeBannerStyle = {
+  const activeBannerStyle = React.useMemo(() => ({
     backgroundColor,
     color: textColor,
-  };
+  }), [backgroundColor, textColor]);
 
-  return {
+  return React.useMemo(() => ({
     hadBannerLastSession,
     bannerLoaded,
     bannerMessages,
@@ -463,5 +463,24 @@ export const useAnnouncementBanners = (disableRemoteFetch = false) => {
     marqueeBannerAnimationName,
     marqueeBannerDuration,
     marqueeLoopItems,
-  };
+  }), [
+    activeBannerStyle,
+    activeCountdownText,
+    activeSingleMarqueeDuration,
+    activeSingleMarqueeMessage,
+    activeSliderMessage,
+    bannerIndex,
+    bannerLoaded,
+    bannerMessages,
+    handleSingleMarqueeEnd,
+    hadBannerLastSession,
+    marqueeBannerAnimationName,
+    marqueeBannerDuration,
+    marqueeLoopItems,
+    shouldUseCountdownBanner,
+    shouldUseMarqueeBanner,
+    shouldUseSingleMarqueeBanner,
+    shouldUseSliderBanner,
+    singleMarqueeCycle,
+  ]);
 };

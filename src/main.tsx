@@ -62,6 +62,15 @@ mountApp();
 if (!isAdminPath) {
   preloadHomepageHeroImages(readCachedHomepageSnapshot());
   runAfterCriticalPaint(() => {
+    void import('./services/firebaseAppCheck')
+      .then(({ ensureAppCheck }) => ensureAppCheck())
+      .catch((error) => {
+        if (import.meta.env.DEV) {
+          console.warn('Firebase App Check warm-up failed:', error);
+        }
+      });
+  }, 3000);
+  runAfterCriticalPaint(() => {
     void bootstrapHomepageSnapshot().catch((error) => {
       console.warn('Homepage snapshot bootstrap failed:', error);
     });

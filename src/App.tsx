@@ -3,7 +3,6 @@ import { BrowserRouter as Router, Route, Routes, useLocation, useNavigationType 
 import type { AddToCart } from './types';
 import { AppRoutes } from './AppRoutes';
 import { AppHeader } from './components/layout/AppHeader';
-import { Footer } from './components/layout/Footer';
 import { FavoriteToast } from './components/ui/FavoriteToast';
 import { ShopInteractionsProvider } from './contexts/ShopInteractionsContext';
 import { useAnnouncementBanners } from './hooks/useAnnouncementBanners';
@@ -19,6 +18,7 @@ import { writeLocalStorageIfChanged } from './utils/localStorage';
 const CookieConsent = React.lazy(() => import('./components/CookieConsent'));
 const AdminPanel = React.lazy(() => import('./pages/AdminPanel'));
 const CartSidebar = React.lazy(() => import('./components/cart/CartSidebar').then((module) => ({ default: module.CartSidebar })));
+const Footer = React.lazy(() => import('./components/layout/Footer').then((module) => ({ default: module.Footer })));
 const FloatingWhatsAppButton = React.lazy(() => import('./components/layout/FloatingWhatsAppButton').then((module) => ({ default: module.FloatingWhatsAppButton })));
 const MobileDrawer = React.lazy(() => import('./components/layout/MobileDrawer').then((module) => ({ default: module.MobileDrawer })));
 
@@ -94,6 +94,15 @@ function AdminRouteFallback() {
   );
 }
 
+function FooterFallback() {
+  return (
+    <div
+      className="mt-auto min-h-[360px] shrink-0 border-t-[3px] border-[#D4AF37] bg-[#0a261d] sm:min-h-[300px] lg:min-h-[260px]"
+      aria-hidden="true"
+    />
+  );
+}
+
 function AdminAppShell() {
   return (
     <>
@@ -119,6 +128,26 @@ function PublicAppShell() {
     shouldLoadPeripheralUi,
   } = useAppShellUi();
   const announcementState = useAnnouncementBanners(disablePublicShellRemoteFetch);
+  const announcementValue = React.useMemo(() => ({
+    bannerLoaded: announcementState.bannerLoaded,
+    bannerMessages: announcementState.bannerMessages,
+    shouldUseSingleMarqueeBanner: announcementState.shouldUseSingleMarqueeBanner,
+    bannerIndex: announcementState.bannerIndex,
+    singleMarqueeCycle: announcementState.singleMarqueeCycle,
+    activeSingleMarqueeDuration: announcementState.activeSingleMarqueeDuration,
+    activeSingleMarqueeMessage: announcementState.activeSingleMarqueeMessage,
+    onSingleMarqueeEnd: announcementState.handleSingleMarqueeEnd,
+    shouldUseSliderBanner: announcementState.shouldUseSliderBanner,
+    activeSliderMessage: announcementState.activeSliderMessage,
+    shouldUseCountdownBanner: announcementState.shouldUseCountdownBanner,
+    activeCountdownText: announcementState.activeCountdownText,
+    activeBannerStyle: announcementState.activeBannerStyle,
+    shouldReserveAnnouncementSlot: announcementState.shouldReserveAnnouncementSlot,
+    shouldUseMarqueeBanner: announcementState.shouldUseMarqueeBanner,
+    marqueeBannerAnimationName: announcementState.marqueeBannerAnimationName,
+    marqueeBannerDuration: announcementState.marqueeBannerDuration,
+    marqueeLoopItems: announcementState.marqueeLoopItems,
+  }), [announcementState]);
   const {
     searchPanelRef,
     isSearchOpen,
@@ -168,6 +197,11 @@ function PublicAppShell() {
   const shouldUsePublicDarkTheme = isPublicDarkTheme;
   const navbarTheme = shouldUsePublicDarkTheme ? 'dark' : 'light';
 
+  useEffect(() => {
+    if (!shouldUsePublicDarkTheme) return;
+    void import('./darkTheme.css');
+  }, [shouldUsePublicDarkTheme]);
+
   const togglePublicDarkTheme = React.useCallback(() => {
     setIsPublicDarkTheme((currentValue) => {
       const nextValue = !currentValue;
@@ -191,10 +225,7 @@ function PublicAppShell() {
         {toastMessage && <FavoriteToast message={toastMessage} />}
         {cartToastMessage && <FavoriteToast message={cartToastMessage} />}
 
-        <AnnouncementProvider value={{
-          ...announcementState,
-          onSingleMarqueeEnd: announcementState.handleSingleMarqueeEnd,
-        }}>
+        <AnnouncementProvider value={announcementValue}>
           <AppHeader
             headerRef={headerRef}
             navbarTheme={navbarTheme}
@@ -246,7 +277,9 @@ function PublicAppShell() {
           </React.Suspense>
         )}
 
-        <Footer />
+        <React.Suspense fallback={<FooterFallback />}>
+          <Footer />
+        </React.Suspense>
 
         {isCartOpen && (
           <React.Suspense fallback={<PanelLoadingFallback side="right" label="Sepet yükleniyor..." />}>

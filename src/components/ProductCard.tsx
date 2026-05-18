@@ -348,6 +348,12 @@ const ProductCard = memo(function ProductCard({
   const [shouldLoadImages, setShouldLoadImages] = useState(!deferImages);
   const [hoverImageIndexes, setHoverImageIndexes] = useState<number[]>([]);
   const [failedImageIndexes, setFailedImageIndexes] = useState<number[]>([]);
+  const shouldUseGalleryPreviewHandlers = React.useMemo(() => {
+    if (typeof window === 'undefined') return false;
+
+    const hasCoarseOrNoHoverPointer = window.matchMedia?.('(hover: none), (pointer: coarse)').matches ?? false;
+    return !hasCoarseOrNoHoverPointer && !('ontouchstart' in window) && navigator.maxTouchPoints <= 0;
+  }, []);
   const productPath = getProductPath(product);
   const productImageAlt = product.seoImageAlt || `${product.name} - ilen Design`;
   const productCategoryLabel = product.categoryName || product.category;
@@ -628,6 +634,16 @@ const ProductCard = memo(function ProductCard({
     }
   }, []);
 
+  const galleryPreviewHandlers: React.HTMLAttributes<HTMLDivElement> = shouldUseGalleryPreviewHandlers
+    ? {
+      onPointerEnter: handleGalleryPointerEnter,
+      onPointerMove: handleGalleryPointerMove,
+      onPointerLeave: resetGalleryPointerPreview,
+      onKeyDown: handleGalleryKeyDown,
+      onBlur: handleGalleryBlur,
+    }
+    : {};
+
   return (
     <article 
       onMouseEnter={() => import('../pages/ProductDetail').catch(() => {})}
@@ -635,11 +651,7 @@ const ProductCard = memo(function ProductCard({
     >
       <div
         ref={cardRef}
-        onPointerEnter={handleGalleryPointerEnter}
-        onPointerMove={handleGalleryPointerMove}
-        onPointerLeave={resetGalleryPointerPreview}
-        onKeyDown={handleGalleryKeyDown}
-        onBlur={handleGalleryBlur}
+        {...galleryPreviewHandlers}
         className="relative aspect-square overflow-hidden bg-[#f4f1eb] md:aspect-[5/6]"
       >
         <Link

@@ -1,0 +1,902 @@
+/* Loaded only when the public dark theme is active. */
+.public-dark-theme,
+.public-dark-theme .public-page-surface,
+.public-dark-theme .public-page-surface section {
+  background-color: #141414;
+}
+
+.public-dark-theme .product-card {
+  background-color: #1b1b1b;
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.26);
+}
+
+.public-dark-theme .product-badge {
+  --product-badge-bg: var(--product-badge-dark-bg);
+  --product-badge-text: var(--product-badge-dark-text);
+  --product-badge-border: var(--product-badge-dark-border);
+}
+
+.public-dark-theme .product-badge .product-discount-badge-rate,
+.public-dark-theme .product-detail-image-badges > span .product-discount-badge-rate {
+  color: #EAB308 !important;
+}
+
+.public-dark-theme .product-badge .product-discount-badge-label,
+.public-dark-theme .product-detail-image-badges > span .product-discount-badge-label {
+  color: #111111 !important;
+}
+
+.public-dark-theme .product-detail-image-badges > span.product-discount-badge {
+  background-color: #fff !important;
+  border-color: #EAB308 !important;
+  color: #EAB308 !important;
+  backdrop-filter: none !important;
+}
+
+.public-dark-theme .public-page-surface .text-black,
+.public-dark-theme .public-page-surface .text-stone-950,
+.public-dark-theme .public-page-surface .text-stone-900,
+.public-dark-theme .public-page-surface .text-\[\#0A261D\],
+.public-dark-theme .public-page-surface .text-\[\#0a261d\],
+.public-dark-theme .public-page-surface .hover\:text-\[\#0a261d\]:hover,
+.public-dark-theme .public-page-surface .group:hover .group-hover\:text-\[\#0A261D\] {
+  color: #fff;
+}
+
+.public-dark-theme .public-page-surface .text-stone-800,
+.public-dark-theme .public-page-surface .text-stone-700,
+.public-dark-theme .public-page-surface .text-stone-600,
+.public-dark-theme .public-page-surface .text-stone-500 {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.public-dark-theme .public-page-surface .text-stone-400 {
+  color: rgba(255, 255, 255, 0.48);
+}
+
+.public-dark-theme .public-page-surface .\!text-black {
+  color: #111 !important;
+}
+
+.public-dark-theme .public-page-surface .bg-white,
+.public-dark-theme .public-page-surface .bg-stone-50,
+.public-dark-theme .public-page-surface .bg-stone-100,
+.public-dark-theme .public-page-surface .bg-\[\#FFF8E1\] {
+  background-color: #1b1b1b;
+}
+
+.public-dark-theme .public-page-surface > .bg-white,
+.public-dark-theme .public-page-surface > .bg-stone-50,
+.public-dark-theme .public-page-surface > .bg-stone-100 {
+  background-color: #141414;
+}
+
+.public-dark-theme .public-page-surface section.bg-white {
+  background-color: #141414;
+}
+
+.public-dark-theme .public-page-surface section.bg-stone-50 {
+  background-color: #171717;
+}
+
+.public-dark-theme .public-page-surface section.bg-stone-100 {
+  background-color: #1a1a1a;
+}
+
+.public-dark-theme .public-page-surface section.about-story-section {
+  background-color: #0c0a09 !important;
+}
+
+.public-dark-theme .public-page-surface section.about-process-section {
+  background-color: #141414 !important;
+}
+
+.public-dark-theme .about-image-backdrop {
+  display: none;
+}
+
+.public-dark-theme .about-image-frame {
+  background-image: linear-gradient(135deg, rgba(212, 175, 55, 0.95), rgba(255, 255, 255, 0.12), rgba(10, 38, 29, 0.92));
+  box-shadow:
+    0 30px 78px rgba(0, 0, 0, 0.46),
+    -14px -14px 34px rgba(212, 175, 55, 0.09);
+}
+
+.public-dark-theme .about-image-frame-offset {
+  background-color: rgba(212, 175, 55, 0.08);
+  border-color: rgba(212, 175, 55, 0.28);
+}
+
+.public-dark-theme .about-image-inner {
+  background-color: #171717;
+  --tw-ring-color: rgba(12, 10, 9, 0.92);
+}
+
+.public-dark-theme .public-page-surface .border-stone-50,
+.public-dark-theme .public-page-surface .border-stone-100,
+.public-dark-theme .public-page-surface .border-stone-200,
+.public-dark-theme .public-page-surface .border-white\/80,
+.public-dark-theme .public-page-surface .border-white\/85,
+.public-dark-theme .public-page-surface .border-stone-200\/60,
+.public-dark-theme .public-page-surface .border-stone-200\/50,
+.public-dark-theme .home-page-surface .border-stone-200\/60,
+.public-dark-theme .home-page-surface .border-stone-200\/50,
+.public-dark-theme .home-page-surface .border-stone-200,
+.public-dark-theme .home-page-surface .border-stone-100 {
+  border-color: transparent;
+}
+
+.public-dark-theme .home-section-eyebrow {
+  background-color: #1b1b1b;
+  border-color: rgba(212, 175, 55, 0.42);
+  color: #fff;
+  box-shadow: none;
+}
+
+.public-dark-theme .home-section {
+  border-color: transparent;
+}
+
+.public-dark-theme .home-hero-section {
+  background: #141414 !important;
+}
+
+.public-dark-theme .home-product-section--light,
+.public-dark-theme section.home-product-section--light,
+.public-dark-theme section.home-product-section--light.bg-white {
+  background: #141414 !important;
+}
+
+.public-dark-theme .home-product-section--muted,
+.public-dark-theme section.home-product-section--muted,
+.public-dark-theme section.home-product-section--muted.bg-white {
+  background: #1b1b1b !important;
+}
+
+.public-dark-theme .home-page-surface .home-product-section--muted .border-stone-200,
+.public-dark-theme .home-page-surface .home-product-section--muted .border-stone-100 {
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.public-dark-theme .home-page-surface .home-product-section--muted .hover\:border-stone-300:hover {
+  border-color: rgba(212, 175, 55, 0.35) !important;
+}
+
+.public-dark-theme .home-product-section-copy {
+  color: #b8b0a4;
+}
+
+.public-dark-theme .bg-\[\#0A3622\] {
+  background-color: rgba(212, 175, 55, 0.16) !important;
+  color: #D4AF37 !important;
+}
+
+.public-dark-theme .text-\[\#0A3622\] {
+  color: #D4AF37 !important;
+}
+
+.public-dark-theme .home-section-link {
+  background-color: #1b1b1b;
+  border-color: rgba(212, 175, 55, 0.28);
+  color: #D4AF37;
+  box-shadow: none;
+}
+
+.public-dark-theme .home-section-link:hover {
+  background-color: #D4AF37;
+  border-color: #D4AF37;
+  color: #141414;
+}
+
+.public-dark-theme .home-section-cta {
+  border-color: #D4AF37;
+  background-color: #D4AF37;
+  color: #0a261d;
+  box-shadow: 0 10px 22px rgba(212, 175, 55, 0.16);
+}
+
+.public-dark-theme .home-section .app-cta--primary {
+  background-color: #D4AF37;
+  border-color: #D4AF37;
+  color: #141414;
+  box-shadow: 0 10px 22px rgba(212, 175, 55, 0.18);
+}
+
+.public-dark-theme .home-section .app-cta--primary:hover {
+  background-color: #ffffff;
+  border-color: #ffffff;
+  color: #141414;
+}
+
+.public-dark-theme .home-section-cta:hover {
+  border-color: #fff;
+  background-color: #fff;
+  color: #0a261d;
+}
+
+@media (min-width: 768px) {
+  .public-dark-theme .home-section-link {
+    background-color: #1b1b1b;
+    border-color: rgba(212, 175, 55, 0.28);
+    color: #D4AF37;
+  }
+
+  .public-dark-theme .home-section-link:hover {
+    background-color: #D4AF37;
+    color: #141414;
+  }
+
+  .public-dark-theme .home-section-cta {
+    border-color: #D4AF37;
+    background-color: #D4AF37;
+    color: #0a261d;
+  }
+
+  .public-dark-theme .home-section-cta:hover {
+    border-color: #fff;
+    background-color: #fff;
+    color: #0a261d;
+  }
+}
+
+.public-dark-theme .home-page-surface .home-stories-section,
+.public-dark-theme .home-stories-section.bg-white {
+  background-color: #141414 !important;
+  border-bottom-width: 0 !important;
+}
+
+.public-dark-theme .product-card .bg-white\/95 {
+  background-color: rgba(31, 31, 31, 0.95);
+}
+
+.public-dark-theme .product-card .bg-\[\#f4f1eb\] {
+  background-color: #232323;
+}
+
+.public-dark-theme .product-card .border-t {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.public-dark-theme .product-card button.bg-white\/95 {
+  background-color: rgba(31, 31, 31, 0.92);
+  color: #fff;
+}
+
+.public-dark-theme .product-card .product-card-favorite-button {
+  border-color: rgba(255, 255, 255, 0.3) !important;
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.12), rgba(20, 20, 20, 0.92)),
+    #141414 !important;
+  color: rgba(255, 255, 255, 0.86);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 12px 24px rgba(0, 0, 0, 0.34);
+}
+
+.public-dark-theme .product-card .product-card-favorite-button[aria-pressed="true"] {
+  border-color: rgba(212, 175, 55, 0.72) !important;
+  background:
+    linear-gradient(145deg, rgba(212, 175, 55, 0.18), rgba(20, 20, 20, 0.94)),
+    #141414 !important;
+  color: #D4AF37;
+}
+
+.public-dark-theme .product-card .product-card-favorite-button:hover {
+  border-color: #D4AF37 !important;
+  background: #D4AF37 !important;
+  color: #141414;
+}
+
+.public-dark-theme .favorites-page-surface {
+  background-color: #141414;
+}
+
+.public-dark-theme .favorites-state-card {
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  background-color: #1b1b1b !important;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.28);
+}
+
+.public-dark-theme .favorites-heart-orb {
+  border: 1px solid rgba(212, 175, 55, 0.34);
+  background: #141414;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 14px 28px rgba(0, 0, 0, 0.24);
+}
+
+.public-dark-theme .favorites-heart-icon {
+  color: rgba(212, 175, 55, 0.82) !important;
+}
+
+.public-dark-theme .product-card button.bg-\[\#0A261D\] {
+  background-color: #0A261D;
+  color: #fff;
+}
+
+.public-dark-theme .product-carousel > div > button {
+  background-color: #1b1b1b;
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32);
+}
+
+.public-dark-theme .product-carousel > div > button:hover {
+  background-color: #D4AF37;
+  border-color: #D4AF37;
+  color: #141414;
+}
+
+.public-dark-theme .public-page-surface .shadow-stone-900\/5,
+.public-dark-theme .public-page-surface .shadow-stone-900\/\[0\.04\],
+.public-dark-theme .public-page-surface .shadow-sm {
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.18);
+}
+
+.public-dark-theme .contact-form-input {
+  background-color: #141414 !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  color: #fff !important;
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M6.4 1h3.2v1.3H8.55v11.4H9.6V15H6.4v-1.3h1.05V2.3H6.4V1Z' fill='%23ffffff'/%3E%3C/svg%3E") 8 8, text !important;
+}
+
+.public-dark-theme .contact-form-input:focus {
+  border-color: #D4AF37 !important;
+}
+
+.public-dark-theme .contact-form-input::placeholder {
+  color: rgba(255, 255, 255, 0.42) !important;
+}
+
+.public-dark-theme .contact-recaptcha-panel {
+  background-color: #141414;
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 16px 36px rgba(0, 0, 0, 0.22);
+}
+
+.public-dark-theme .contact-recaptcha-icon {
+  background-color: #1b1b1b;
+  color: #D4AF37;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 10px 22px rgba(0, 0, 0, 0.24);
+}
+
+.public-dark-theme .contact-recaptcha-widget-shell {
+  display: flex;
+  width: 100%;
+  justify-content: center;
+  border: 0;
+  background-color: transparent;
+  padding: 0;
+}
+
+.public-dark-theme .cart-sidebar-panel {
+  background-color: #1b1b1b;
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+  color: #fff;
+  box-shadow: -22px 0 52px rgba(0, 0, 0, 0.38);
+}
+
+.public-dark-theme .cart-sidebar-header,
+.public-dark-theme .cart-sidebar-footer {
+  background-color: #1b1b1b;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.public-dark-theme .cart-sidebar-title,
+.public-dark-theme .cart-sidebar-panel h4,
+.public-dark-theme .cart-sidebar-panel .font-bold.text-stone-900 {
+  color: #fff;
+}
+
+.public-dark-theme .cart-sidebar-title span,
+.public-dark-theme .cart-sidebar-panel .text-stone-800,
+.public-dark-theme .cart-sidebar-panel .text-stone-600,
+.public-dark-theme .cart-sidebar-panel .text-stone-500 {
+  color: rgba(255, 255, 255, 0.68);
+}
+
+.public-dark-theme .cart-sidebar-panel .text-stone-400 {
+  color: rgba(255, 255, 255, 0.46);
+}
+
+.public-dark-theme .cart-sidebar-close {
+  color: rgba(255, 255, 255, 0.56);
+}
+
+.public-dark-theme .cart-sidebar-close:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.public-dark-theme .cart-sidebar-image,
+.public-dark-theme .cart-sidebar-quantity {
+  background-color: #141414;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.public-dark-theme .cart-sidebar-quantity-button {
+  background-color: #242424;
+  color: rgba(255, 255, 255, 0.74);
+  box-shadow: none;
+}
+
+.public-dark-theme .cart-sidebar-quantity-button:hover {
+  background-color: #D4AF37;
+  color: #141414;
+}
+
+.public-dark-theme .cart-sidebar-savings {
+  background-color: rgba(34, 197, 94, 0.11);
+  border-color: rgba(34, 197, 94, 0.32);
+}
+
+.public-dark-theme .cart-sidebar-empty svg {
+  color: rgba(255, 255, 255, 0.2);
+}
+
+.public-dark-theme .cart-sidebar-empty button {
+  color: #D4AF37;
+}
+
+.public-dark-theme .cart-sidebar-checkout {
+  box-shadow: 0 16px 30px rgba(37, 211, 102, 0.18);
+}
+
+.public-dark-theme .mobile-drawer-backdrop {
+  background-color: rgba(0, 0, 0, 0.62);
+  backdrop-filter: blur(10px);
+}
+
+.public-dark-theme .mobile-drawer-panel {
+  background-color: #141414;
+  border-color: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  box-shadow: 18px 0 46px rgba(0, 0, 0, 0.42);
+}
+
+.public-dark-theme .mobile-drawer-header {
+  background-color: #141414;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.public-dark-theme .mobile-drawer-body {
+  background-color: #1b1b1b;
+}
+
+.public-dark-theme .mobile-drawer-close {
+  background-color: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.public-dark-theme .mobile-drawer-close:hover {
+  border-color: rgba(212, 175, 55, 0.42);
+  color: #D4AF37;
+}
+
+.public-dark-theme .mobile-drawer-theme-toggle {
+  background-color: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.public-dark-theme .mobile-drawer-theme-toggle:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+  border-color: rgba(212, 175, 55, 0.42);
+}
+
+.public-dark-theme .mobile-drawer-theme-icon {
+  background-color: rgba(10, 38, 29, 0.92);
+}
+
+.public-dark-theme .mobile-drawer-theme-title {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.public-dark-theme .mobile-drawer-theme-subtitle {
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.public-dark-theme .mobile-drawer-kicker > span:first-child {
+  color: rgba(255, 255, 255, 0.42);
+}
+
+.public-dark-theme .mobile-drawer-kicker-line {
+  background: linear-gradient(90deg, rgba(212, 175, 55, 0.55), rgba(255, 255, 255, 0.08));
+}
+
+.public-dark-theme .mobile-drawer-nav {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.public-dark-theme .mobile-nav-item {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.public-dark-theme .mobile-nav-link {
+  border-radius: 0.875rem;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.public-dark-theme .mobile-nav-link:hover {
+  background-color: rgba(255, 255, 255, 0.06);
+  color: #D4AF37;
+}
+
+.public-dark-theme .mobile-nav-item[data-active="true"] .mobile-nav-link {
+  background-color: rgba(212, 175, 55, 0.12);
+  color: #D4AF37;
+}
+
+.public-dark-theme .mobile-nav-link svg {
+  color: rgba(255, 255, 255, 0.28);
+}
+
+.public-dark-theme .mobile-nav-link:hover svg,
+.public-dark-theme .mobile-nav-item[data-active="true"] .mobile-nav-link svg {
+  color: #D4AF37;
+}
+
+.public-dark-theme .public-page-surface .product-carousel-see-all-bg {
+  background: linear-gradient(to bottom right, #0a261d, #0e3328, #1a4a36);
+}
+
+.public-dark-theme .public-page-surface .product-carousel-see-all-gold {
+  background-color: rgba(212, 175, 55, 0.1);
+}
+
+.public-dark-theme .public-page-surface .product-carousel-see-all-light {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+.public-dark-theme .public-page-surface .product-carousel-see-all-icon {
+  border-color: rgba(212, 175, 55, 0.6);
+  background-color: transparent;
+}
+
+.public-dark-theme .public-page-surface .product-carousel-see-all-card:hover .product-carousel-see-all-icon {
+  border-color: #D4AF37;
+  background-color: rgba(212, 175, 55, 0.1);
+}
+
+.public-dark-theme .public-page-surface .product-carousel-see-all-title {
+  color: #fff;
+}
+
+.public-dark-theme .public-page-surface .product-carousel-see-all-count {
+  color: rgba(212, 175, 55, 0.7);
+}
+
+.public-dark-theme .public-page-surface .product-carousel-see-all-button {
+  background-color: #D4AF37;
+  color: #0a261d;
+}
+
+.public-dark-theme .public-page-surface .product-carousel-see-all-card:hover .product-carousel-see-all-button {
+  background-color: #fff;
+  color: #0a261d;
+}
+
+.public-dark-theme .products-category-panel {
+  background-color: #1b1b1b;
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.22);
+}
+
+.public-dark-theme .products-category-header {
+  background: linear-gradient(180deg, #202020 0%, #171717 100%);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.public-dark-theme .products-category-option[aria-pressed="true"] {
+  background-color: #D4AF37;
+  border-color: #D4AF37;
+  color: #141414;
+  box-shadow: 0 10px 24px rgba(212, 175, 55, 0.18);
+}
+
+.public-dark-theme .products-category-option[aria-pressed="true"] .products-category-count {
+  background-color: #141414;
+  color: #D4AF37;
+}
+
+.public-dark-theme .products-category-option[aria-pressed="true"] > span.rounded-full:first-child {
+  background-color: #141414;
+}
+
+.public-dark-theme .products-category-option:not([aria-pressed="true"]) {
+  background-color: #202020;
+  border-color: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.public-dark-theme .products-category-option:not([aria-pressed="true"]):hover {
+  background-color: rgba(212, 175, 55, 0.12);
+  border-color: rgba(212, 175, 55, 0.5);
+  color: #fff;
+}
+
+.public-dark-theme .product-detail-quantity-input {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M6.4 1h3.2v1.3H8.55v11.4H9.6V15H6.4v-1.3h1.05V2.3H6.4V1Z' fill='%23ffffff'/%3E%3C/svg%3E") 8 8, text !important;
+}
+
+.public-dark-theme .product-detail-media-frame {
+  background-color: #1b1b1b;
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.32);
+}
+
+.public-dark-theme .product-detail-image-badges > span {
+  background-color: rgba(20, 20, 20, 0.78) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  color: #fff !important;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.26);
+  backdrop-filter: blur(12px);
+}
+
+.public-dark-theme .product-detail-image-badges > span span:first-child {
+  color: #D4AF37;
+}
+
+.public-dark-theme .product-detail-image-badges > span span:last-child {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.public-dark-theme .product-detail-gallery-control {
+  background-color: rgba(20, 20, 20, 0.72) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #fff !important;
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.28);
+}
+
+.public-dark-theme .product-detail-gallery-control:hover {
+  background-color: #D4AF37 !important;
+  border-color: #D4AF37;
+  color: #141414 !important;
+}
+
+.public-dark-theme .product-detail-gallery-dot {
+  background-color: rgba(255, 255, 255, 0.48);
+}
+
+.public-dark-theme .product-detail-gallery-dot[data-active="true"] {
+  background-color: #D4AF37;
+}
+
+.public-dark-theme .product-detail-thumbnail {
+  border-color: rgba(255, 255, 255, 0.08);
+  background-color: #1b1b1b;
+}
+
+.public-dark-theme .product-detail-thumbnail[data-active="true"] {
+  border-color: #D4AF37;
+}
+
+.public-dark-theme .product-detail-thumbnail:hover {
+  border-color: rgba(212, 175, 55, 0.65);
+}
+
+.public-dark-theme .whatsapp-chat-panel {
+  background-color: #1b1b1b;
+  border-color: rgba(212, 175, 55, 0.24);
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.38);
+}
+
+.public-dark-theme .whatsapp-chat-header {
+  background: linear-gradient(135deg, #062d22 0%, #041f18 100%);
+  border-color: rgba(212, 175, 55, 0.16);
+}
+
+.public-dark-theme .whatsapp-chat-body {
+  background-color: #1b1b1b;
+}
+
+.public-dark-theme .whatsapp-chat-option {
+  background-color: #222;
+  border-color: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.public-dark-theme .whatsapp-chat-option:hover {
+  background-color: rgba(37, 211, 102, 0.12);
+  border-color: rgba(37, 211, 102, 0.38);
+  color: #fff;
+}
+
+.public-dark-theme .whatsapp-chat-option:focus,
+.public-dark-theme .whatsapp-chat-option:focus-visible {
+  border-color: rgba(212, 175, 55, 0.48);
+  box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.18);
+  outline: none;
+}
+
+.public-dark-theme .whatsapp-chat-custom {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.public-dark-theme .whatsapp-chat-custom label {
+  color: rgba(255, 255, 255, 0.68);
+}
+
+.public-dark-theme .whatsapp-chat-textarea {
+  background-color: #141414;
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  caret-color: #fff !important;
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M6.4 1h3.2v1.3H8.55v11.4H9.6V15H6.4v-1.3h1.05V2.3H6.4V1Z' fill='%23ffffff'/%3E%3C/svg%3E") 8 8, text !important;
+}
+
+.public-dark-theme .whatsapp-chat-textarea::placeholder {
+  color: rgba(255, 255, 255, 0.42);
+}
+
+.public-dark-theme .whatsapp-chat-textarea:focus {
+  border-color: rgba(37, 211, 102, 0.56);
+  box-shadow: 0 0 0 2px rgba(37, 211, 102, 0.14);
+}
+
+.public-dark-theme .whatsapp-chat-submit[aria-disabled="true"] {
+  background-color: #2a2a2a;
+  color: rgba(255, 255, 255, 0.46);
+}
+
+/* FAQ contact CTA card: the global `.public-page-surface section` rule
+ * paints every <section> with #141414, which would wash out the card's
+ * background. Force it to the standard dark surface tone. */
+.public-dark-theme .public-page-surface section.faq-contact-cta {
+  background-color: #080808 !important;
+}
+
+.public-dark-theme .faq-page-surface {
+  background: #141414 !important;
+}
+
+.public-dark-theme .faq-card {
+  background: #1b1b1b;
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.28);
+}
+
+.public-dark-theme .faq-card:hover {
+  border-color: rgba(212, 175, 55, 0.42);
+}
+
+.public-dark-theme .faq-card--open {
+  background: #181818;
+  border-color: rgba(212, 175, 55, 0.78);
+  box-shadow: 0 24px 58px rgba(0, 0, 0, 0.34);
+}
+
+.public-dark-theme .faq-card-question {
+  color: #f8f7f3;
+}
+
+.public-dark-theme .faq-card-answer {
+  border-left-color: rgba(212, 175, 55, 0.46);
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.public-dark-theme .faq-card-dot {
+  background: rgba(255, 255, 255, 0.34);
+}
+
+.public-dark-theme .faq-card:hover .faq-card-dot,
+.public-dark-theme .faq-card-trigger:hover .faq-card-dot,
+.public-dark-theme .faq-card-trigger:focus-visible .faq-card-dot {
+  background: #D4AF37;
+}
+
+.public-dark-theme .faq-card-dot-shell--open {
+  background: rgba(212, 175, 55, 0.16);
+}
+
+.public-dark-theme .faq-card--open .faq-card-dot {
+  background: #D4AF37;
+}
+
+.public-dark-theme .faq-card-icon {
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.68);
+}
+
+.public-dark-theme .faq-card--open .faq-card-icon {
+  background: #D4AF37;
+  color: #0a261d;
+}
+
+/* CTA buttons in dark theme: explicit hover states so the global
+ * dark-theme color overrides above don't bleed in and wash out the
+ * hover styles. */
+.public-dark-theme .public-page-surface .faq-contact-cta-primary {
+  color: #0a261d !important;
+}
+
+.public-dark-theme .public-page-surface .faq-contact-cta-primary:hover {
+  background-color: #fff !important;
+  color: #0a261d !important;
+}
+
+.public-dark-theme .public-page-surface .faq-contact-cta-secondary:hover {
+  background-color: #fff !important;
+  border-color: #fff !important;
+  color: #0a261d !important;
+}
+
+.public-dark-theme .public-page-surface .testimonial-cta-write:hover {
+  background-color: #fff !important;
+  color: #0a261d !important;
+}
+
+/* Policy pages (Kullanım Şartları, Çerez Politikası): force the inner
+ * content card to use the standard dark-surface tone in dark theme.
+ * The global `.public-page-surface section { background: #141414 }` rule
+ * would otherwise paint each <section> as a darker box inside the card. */
+.public-dark-theme .public-page-surface .policy-content-card {
+  background-color: #1b1b1b !important;
+}
+
+.public-dark-theme .public-page-surface .policy-content-card section {
+  background-color: transparent !important;
+}
+
+/* Mobile drawer dark theme: the drawer is rendered outside
+ * .public-page-surface, so the global page-surface overrides don't reach
+ * it. Style it explicitly here. */
+.public-dark-theme .mobile-drawer-panel {
+  background-color: #1b1b1b;
+  border-right-color: rgba(255, 255, 255, 0.08);
+}
+
+.public-dark-theme .mobile-drawer-body {
+  background-color: #1b1b1b;
+}
+
+.public-dark-theme .mobile-drawer-theme-toggle {
+  background-color: #232323;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.public-dark-theme .mobile-drawer-theme-title {
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.public-dark-theme .mobile-drawer-theme-subtitle {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.public-dark-theme .mobile-drawer-kicker > span:first-child {
+  color: rgba(255, 255, 255, 0.48);
+}
+
+.public-dark-theme .mobile-drawer-kicker-line {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.public-dark-theme .mobile-drawer-nav .mobile-nav-item {
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+.public-dark-theme .mobile-drawer-nav .mobile-nav-link {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.public-dark-theme .mobile-drawer-nav .mobile-nav-link:hover {
+  background-color: rgba(255, 255, 255, 0.06);
+  color: #D4AF37;
+}
+
+.public-dark-theme .mobile-drawer-nav [data-active="true"] .mobile-nav-link {
+  background-color: rgba(212, 175, 55, 0.12);
+  color: #D4AF37;
+}
+
+/* Mobile drawer products submenu: "Tümünü Gör" + category names share
+ * one consistent color in dark theme. */
+.public-dark-theme .mobile-drawer-nav .mobile-nav-products-submenu a {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.public-dark-theme .mobile-drawer-nav .mobile-nav-products-submenu a:hover {
+  color: #D4AF37;
+}
+
