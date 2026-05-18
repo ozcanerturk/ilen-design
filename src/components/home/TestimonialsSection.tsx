@@ -2,11 +2,31 @@ import React, { useState, useEffect } from 'react';
 import { ArrowRight, Quote, Star } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { fetchPublicTestimonials, type PublicTestimonial } from '../../services/publicContentQueries';
-import { useResponsiveLimit } from '../../utils/useResponsiveLimit';
+
+const resolveTestimonialLimit = () => {
+  if (typeof window === 'undefined') return 8;
+  if (window.matchMedia('(max-width: 767px)').matches) return 3;
+  if (window.matchMedia('(min-width: 768px) and (max-width: 1023px)').matches) return 6;
+  return 8;
+};
 
 const TestimonialsSection: React.FC = () => {
   const [testimonials, setTestimonials] = useState<PublicTestimonial[]>([]);
-  const visibleLimit = useResponsiveLimit(2, 8);
+  const [visibleLimit, setVisibleLimit] = useState<number>(() => resolveTestimonialLimit());
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mobile = window.matchMedia('(max-width: 767px)');
+    const tablet = window.matchMedia('(min-width: 768px) and (max-width: 1023px)');
+    const sync = () => setVisibleLimit(resolveTestimonialLimit());
+    sync();
+    mobile.addEventListener('change', sync);
+    tablet.addEventListener('change', sync);
+    return () => {
+      mobile.removeEventListener('change', sync);
+      tablet.removeEventListener('change', sync);
+    };
+  }, []);
 
   useEffect(() => {
     let isMounted = true;

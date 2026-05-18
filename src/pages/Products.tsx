@@ -566,7 +566,7 @@ const ProductsPage = React.memo(function ProductsPage() {
               aria-label="Product categories"
               className="max-w-full min-w-0 snap-x overflow-x-auto overscroll-x-contain pb-0.5 [scrollbar-width:none] sm:pb-1 [&::-webkit-scrollbar]:hidden"
             >
-              <div className="mx-auto flex w-max items-center gap-1.5 sm:mx-0 sm:gap-2">
+              <div className="flex w-max items-center gap-1.5 sm:gap-2">
               {shouldShowCategoryPlaceholders ? (
                 Array.from({ length: 5 }, (_, idx) => (
                   <span
@@ -675,13 +675,15 @@ const ProductsPage = React.memo(function ProductsPage() {
 
           <section className="min-w-0">
             <div className="mb-3 border-b border-stone-200 pb-3 sm:mb-5 sm:pb-4 lg:mb-6 lg:pb-5">
-              <h1 className="truncate text-xl font-normal leading-tight text-stone-950 md:text-2xl">{activeCategory}</h1>
-              <div className="mt-1 flex w-full items-center justify-between gap-3 sm:items-end sm:gap-4">
-                <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5 text-xs font-medium text-stone-500 md:text-sm">
-                  <span>{products.length} ürün gösteriliyor</span>
-                  {shouldShowProductTotal && (
-                    <span className="text-stone-400">/ {activeProductTotal} toplam</span>
-                  )}
+              <div className="flex w-full items-center justify-between gap-3 sm:items-end sm:gap-4">
+                <div className="min-w-0">
+                  <h1 className="truncate text-xl font-normal leading-tight text-stone-950 md:text-2xl">{activeCategory}</h1>
+                  <div className="mt-1 flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5 text-xs font-medium text-stone-500 md:text-sm">
+                    <span>{products.length} ürün gösteriliyor</span>
+                    {shouldShowProductTotal && (
+                      <span className="text-stone-400">/ {activeProductTotal} toplam</span>
+                    )}
+                  </div>
                 </div>
                 <div ref={sortMenuRef} className="relative w-44 shrink-0 sm:w-52">
                 <button

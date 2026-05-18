@@ -614,7 +614,7 @@ const filterHomeProductsByActiveDocs = (products: HomeProductLists, activeProduc
       />
 
       <div className="home-page-surface transition-colors duration-300">
-        <div className="pt-[var(--app-header-height,6rem)]">
+        <div className="pt-[var(--app-header-height,6rem)] md:pt-[calc(var(--app-header-height,6rem)-1px)]">
           {shouldLoadHeroBanners ? (
             <React.Suspense fallback={<DeferredHeroBannersFallback hasStories reserveSpace={shouldReserveHeroSpace} reservedHeight={reservedHeroHeight} />}>
               <HeroBannersSection hasStories />

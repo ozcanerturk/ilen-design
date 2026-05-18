@@ -1326,9 +1326,7 @@
 }
 
 .home-hero-section {
-  background:
-    radial-gradient(circle at 12% 18%, rgba(212, 175, 55, 0.08), transparent 32%),
-    linear-gradient(180deg, #f8f6f1 0%, #f1eee7 100%);
+  background: transparent;
 }
 
 .home-section-intro {
@@ -1449,6 +1447,12 @@
   transition: background-color 240ms ease;
 }
 
+.faq-card:hover .faq-card-dot,
+.faq-card-trigger:hover .faq-card-dot,
+.faq-card-trigger:focus-visible .faq-card-dot {
+  background: #D4AF37;
+}
+
 .faq-card--open .faq-card-dot {
   background: #D4AF37;
 }
@@ -1477,8 +1481,8 @@
 }
 
 .faq-card--open .faq-card-icon {
-  background: #111111;
-  color: #ffffff;
+  background: #D4AF37;
+  color: #0a261d;
 }
 
 .faq-card-answer {
@@ -1861,6 +1865,12 @@
 
 .public-dark-theme .faq-card-dot {
   background: rgba(255, 255, 255, 0.34);
+}
+
+.public-dark-theme .faq-card:hover .faq-card-dot,
+.public-dark-theme .faq-card-trigger:hover .faq-card-dot,
+.public-dark-theme .faq-card-trigger:focus-visible .faq-card-dot {
+  background: #D4AF37;
 }
 
 .public-dark-theme .faq-card-dot-shell--open {

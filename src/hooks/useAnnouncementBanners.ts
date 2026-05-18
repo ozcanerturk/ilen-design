@@ -437,12 +437,10 @@ export const useAnnouncementBanners = (disableRemoteFetch = false) => {
       : activeSingleMarqueeMessage || bannerMessages[0];
   const backgroundColor = normalizeAnnouncementColor(activeBannerStyleSource?.backgroundColor, '#0a261d');
   const textColor = normalizeAnnouncementColor(activeBannerStyleSource?.textColor, '#D4AF37');
-  const borderBottomColor = textColor;
 
   const activeBannerStyle = {
     backgroundColor,
     color: textColor,
-    borderBottom: activeBannerStyleSource?.borderBottomEnabled === true ? `3px solid ${borderBottomColor}` : '0 solid transparent',
   };
 
   return {

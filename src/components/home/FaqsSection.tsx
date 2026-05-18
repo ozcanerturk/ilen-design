@@ -7,7 +7,7 @@ import { useResponsiveLimit } from '../../utils/useResponsiveLimit';
 const FaqsSection: React.FC = () => {
   const [faqs, setFaqs] = useState<PublicFaq[]>([]);
   const [openFaq, setOpenFaq] = useState<number | null>(null);
-  const visibleLimit = useResponsiveLimit(2, 4);
+  const visibleLimit = useResponsiveLimit(3, 4);
 
   useEffect(() => {
     let isMounted = true;

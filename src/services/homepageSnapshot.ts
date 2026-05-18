@@ -44,7 +44,7 @@ export interface HomepageHeroSliderSettings {
 }
 
 export const DEFAULT_HOMEPAGE_HERO_SLIDER_SETTINGS: HomepageHeroSliderSettings = {
-  autoplayMs: 5000,
+  autoplayMs: 7000,
   showArrows: true,
   showDots: true,
   autoplayEnabled: true,
