@@ -21,6 +21,7 @@ import { writeHomepageCategorySnapshot, writeHomepageProductSnapshot } from '../
 import { requestSeoDeploy } from '../../services/seoDeploy';
 import { invalidateCategoryCache } from '../../services/categoryCache';
 import { writeJsonLocalStorageIfChanged } from '../../utils/localStorage';
+import { useObjectUrls } from '../../hooks/useObjectUrls';
 import {
   getCustomProductBadgeStyle,
   getCustomProductBadgeText,
@@ -413,7 +414,7 @@ export default function AdminProducts({
   const [formTab, setFormTab] = useState<FormTab>('temel');
   const [formData, setFormData] = useState<AdminProductFormData>({
     id: '', name: '', description: '', price: 0, oldPrice: 0, discount: '', imageUrl: '', imageVariants: [],
-    imageObjectPosition: '50% 50%', category: '', gallery: [], galleryObjectPositions: [], isBestSeller: false, isNewArrival: false, isFeaturedDeal: false, youtubeUrl: '',
+    imageObjectPosition: '50% 50%', imageObjectPositionMobile: '', category: '', gallery: [], galleryObjectPositions: [], galleryObjectPositionsMobile: [], isBestSeller: false, isNewArrival: false, isFeaturedDeal: false, youtubeUrl: '',
     seoTitle: '', seoDescription: '', seoSlug: '', seoImageAlt: '', seoKeywords: '', seoNoIndex: false, sku: '', brand: 'ilen Design', isAvailable: true, dimensions: { width: '', depth: '', height: '' },
     isLowStock: false, isActive: true, isPriceDropped: false,
     cardBadgeVisibility: DEFAULT_CARD_BADGE_VISIBILITY,
@@ -426,6 +427,7 @@ export default function AdminProducts({
   const [globalCustomBadges, setGlobalCustomBadges] = useState<ProductCustomBadge[]>([]);
   const [globalProductCardMessages, setGlobalProductCardMessages] = useState<ProductCardMessage[]>([]);
   const uploadAbortControllerRef = React.useRef<AbortController | null>(null);
+  const galleryPreviewUrls = useObjectUrls(galleryFiles);
 
   useEffect(() => {
     return () => {
@@ -654,6 +656,9 @@ export default function AdminProducts({
       const finalGalleryObjectPositions = finalGalleryUrls.map((_, index) =>
         formData.galleryObjectPositions?.[index] || '50% 50%'
       );
+      const finalGalleryObjectPositionsMobile = finalGalleryUrls.map((_, index) =>
+        formData.galleryObjectPositionsMobile?.[index] || ''
+      );
 
       const finalSeoSlug = normalizeProductSlug(formData.seoSlug || formData.name, formData.id);
       const selectedCategory = categories.find((category) => category.name === formData.category);
@@ -668,8 +673,10 @@ export default function AdminProducts({
         imageUrl: finalImageUrl,
         imageVariants: finalImageVariants,
         imageObjectPosition: formData.imageObjectPosition || '50% 50%',
+        imageObjectPositionMobile: formData.imageObjectPositionMobile || '',
         gallery: finalGalleryUrls,
         galleryObjectPositions: finalGalleryObjectPositions,
+        galleryObjectPositionsMobile: finalGalleryObjectPositionsMobile,
         category: categoryName,
         categoryId: selectedCategory?.id || null,
         categoryName,
@@ -735,7 +742,7 @@ export default function AdminProducts({
       if (!isEditing) {
         setFormData({
           id: '', name: '', description: '', price: 0, oldPrice: 0, discount: '', imageUrl: '',
-          imageVariants: [], imageObjectPosition: '50% 50%', category: categories[0]?.name || '', gallery: [], galleryObjectPositions: [], isBestSeller: false, isNewArrival: false, isFeaturedDeal: false,
+          imageVariants: [], imageObjectPosition: '50% 50%', imageObjectPositionMobile: '', category: categories[0]?.name || '', gallery: [], galleryObjectPositions: [], galleryObjectPositionsMobile: [], isBestSeller: false, isNewArrival: false, isFeaturedDeal: false,
           youtubeUrl: '', seoTitle: '', seoDescription: '', seoSlug: '', seoImageAlt: '', seoKeywords: '', seoNoIndex: false, sku: '', brand: 'ilen Design', isAvailable: true,
           dimensions: { width: '', depth: '', height: '' },
           isLowStock: false, isActive: true, isPriceDropped: false,
@@ -751,8 +758,10 @@ export default function AdminProducts({
           imageUrl: finalImageUrl || prev.imageUrl,
           imageVariants: finalImageVariants,
           imageObjectPosition: formData.imageObjectPosition || prev.imageObjectPosition,
+          imageObjectPositionMobile: formData.imageObjectPositionMobile || prev.imageObjectPositionMobile,
           gallery: finalGalleryUrls,
           galleryObjectPositions: finalGalleryObjectPositions,
+          galleryObjectPositionsMobile: finalGalleryObjectPositionsMobile,
         }));
       }
       await syncHomepageProductSnapshot(nextProducts);
@@ -797,8 +806,10 @@ export default function AdminProducts({
       imageUrl: p.imageUrl,
       imageVariants: p.imageVariants || [],
       imageObjectPosition: p.imageObjectPosition || '50% 50%',
+      imageObjectPositionMobile: p.imageObjectPositionMobile || '',
       gallery: p.gallery || [],
       galleryObjectPositions: p.galleryObjectPositions || [],
+      galleryObjectPositionsMobile: p.galleryObjectPositionsMobile || [],
       category: p.categoryName || p.category,
       isBestSeller: p.isBestSeller || false,
       isNewArrival: p.isNewArrival || false,
@@ -856,9 +867,12 @@ export default function AdminProducts({
       const [movedImage] = gallery.splice(fromIndex, 1);
       const galleryObjectPositions = [...(prev.galleryObjectPositions || [])];
       const [movedObjectPosition = '50% 50%'] = galleryObjectPositions.splice(fromIndex, 1);
+      const galleryObjectPositionsMobile = [...(prev.galleryObjectPositionsMobile || [])];
+      const [movedObjectPositionMobile = ''] = galleryObjectPositionsMobile.splice(fromIndex, 1);
       gallery.splice(toIndex, 0, movedImage);
       galleryObjectPositions.splice(toIndex, 0, movedObjectPosition);
-      return { ...prev, gallery, galleryObjectPositions };
+      galleryObjectPositionsMobile.splice(toIndex, 0, movedObjectPositionMobile);
+      return { ...prev, gallery, galleryObjectPositions, galleryObjectPositionsMobile };
     });
   }, []);
 
@@ -910,6 +924,26 @@ export default function AdminProducts({
       return { ...prev, galleryObjectPositionsMobile };
     });
   }, []);
+
+  const removePendingGalleryFile = React.useCallback((idx: number) => {
+    const objectPositionIdx = (formData.gallery || []).length + idx;
+    setGalleryFiles(prev => prev.filter((_, fileIdx) => fileIdx !== idx));
+    setFormData(prev => ({
+      ...prev,
+      galleryObjectPositions: (prev.galleryObjectPositions || []).filter((_, imageIdx) => imageIdx !== objectPositionIdx),
+      galleryObjectPositionsMobile: (prev.galleryObjectPositionsMobile || []).filter((_, imageIdx) => imageIdx !== objectPositionIdx),
+    }));
+  }, [formData.gallery]);
+
+  const clearPendingGalleryFiles = React.useCallback(() => {
+    const existingGalleryLength = (formData.gallery || []).length;
+    setGalleryFiles([]);
+    setFormData(prev => ({
+      ...prev,
+      galleryObjectPositions: (prev.galleryObjectPositions || []).slice(0, existingGalleryLength),
+      galleryObjectPositionsMobile: (prev.galleryObjectPositionsMobile || []).slice(0, existingGalleryLength),
+    }));
+  }, [formData.gallery]);
 
   const [replacingGalleryIdx, setReplacingGalleryIdx] = useState<number | null>(null);
 
@@ -991,7 +1025,7 @@ export default function AdminProducts({
     setFormTab('temel');
     setFormData({
       id: '', name: '', description: '', price: 0, oldPrice: 0, discount: '', imageUrl: '',
-      imageVariants: [], imageObjectPosition: '50% 50%', category: categories[0]?.name || '', gallery: [], galleryObjectPositions: [], isBestSeller: false, isNewArrival: false, isFeaturedDeal: false,
+      imageVariants: [], imageObjectPosition: '50% 50%', imageObjectPositionMobile: '', category: categories[0]?.name || '', gallery: [], galleryObjectPositions: [], galleryObjectPositionsMobile: [], isBestSeller: false, isNewArrival: false, isFeaturedDeal: false,
       youtubeUrl: '', seoTitle: '', seoDescription: '', seoSlug: '', seoImageAlt: '', seoKeywords: '', seoNoIndex: false, sku: '', brand: 'ilen Design', isAvailable: true,
       dimensions: { width: '', depth: '', height: '' },
       isLowStock: false, isActive: true, isPriceDropped: false,
@@ -1641,7 +1675,12 @@ export default function AdminProducts({
                                     className={`group/replace relative h-20 w-20 shrink-0 overflow-hidden rounded-md border border-stone-200 bg-white ${replacingGalleryIdx === idx ? 'cursor-wait' : 'cursor-pointer'}`}
                                     title="Görseli değiştir"
                                   >
-                                    <img src={gUrl} alt={`galeri ${idx + 1}`} className="h-full w-full object-cover" />
+                                    <img
+                                      src={gUrl}
+                                      alt={`galeri ${idx + 1}`}
+                                      className="h-full w-full object-cover"
+                                      style={{ objectPosition: formData.galleryObjectPositions?.[idx] || '50% 50%' }}
+                                    />
                                     <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-black/55 text-white opacity-0 transition-opacity group-hover/replace:opacity-100">
                                       <RefreshCw className="h-4 w-4" />
                                       <span className="text-[10px] font-bold">Değiştir</span>
@@ -1720,6 +1759,52 @@ export default function AdminProducts({
                             }} />
                           </label>
 
+                          {galleryPreviewUrls.length > 0 && (
+                            <div className="mt-3 space-y-2">
+                              {galleryPreviewUrls.map((previewUrl, idx) => {
+                                const objectPositionIdx = (formData.gallery?.length || 0) + idx;
+                                return (
+                                  <div key={`${previewUrl}-${idx}`} className="flex items-stretch gap-3 rounded-lg border border-green-200 bg-green-50/70 p-2">
+                                    <div className="flex w-7 flex-col items-center justify-center gap-1 text-green-600">
+                                      <span className="rounded-full bg-green-600 px-1.5 py-0.5 text-[9px] font-bold text-white">Yeni</span>
+                                      <span className="text-[11px] font-bold">{objectPositionIdx + 1}</span>
+                                    </div>
+                                    <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-md border border-green-300 bg-white">
+                                      <img
+                                        src={previewUrl}
+                                        alt={`yeni galeri ${idx + 1}`}
+                                        className="h-full w-full object-cover"
+                                        style={{ objectPosition: formData.galleryObjectPositions?.[objectPositionIdx] || '50% 50%' }}
+                                      />
+                                    </div>
+                                    <div className="min-w-0 flex-1">
+                                      <ImageFocusPicker
+                                        imageUrl={previewUrl}
+                                        value={formData.galleryObjectPositions?.[objectPositionIdx] || '50% 50%'}
+                                        onChange={(objectPosition) => updateGalleryObjectPosition(objectPositionIdx, objectPosition)}
+                                        valueMobile={formData.galleryObjectPositionsMobile?.[objectPositionIdx]}
+                                        onChangeMobile={(objectPosition) => updateGalleryObjectPositionMobile(objectPositionIdx, objectPosition)}
+                                        aspectRatio="1 / 1"
+                                        label="Yeni galeri odağı"
+                                        compact
+                                      />
+                                    </div>
+                                    <div className="flex flex-col items-center justify-center">
+                                      <button
+                                        type="button"
+                                        onClick={() => removePendingGalleryFile(idx)}
+                                        aria-label={`${idx + 1}. yeni galeri görselini kaldır`}
+                                        className="flex h-7 w-7 items-center justify-center rounded-md border border-red-200 bg-white text-red-500 transition-colors hover:border-red-500 hover:bg-red-50"
+                                      >
+                                        <X className="h-3.5 w-3.5" />
+                                      </button>
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          )}
+
                           <details className="mt-2 rounded-lg bg-stone-50 px-3 py-1.5 text-[11px] text-stone-500 [&_summary::-webkit-details-marker]:hidden">
                             <summary className="cursor-pointer font-bold text-stone-600 hover:text-[#c09d2f]">Önerilen yükleme ölçüleri</summary>
                             <ul className="mt-2 list-disc space-y-0.5 pl-4 leading-relaxed">
@@ -1732,7 +1817,7 @@ export default function AdminProducts({
                           {galleryFiles.length > 0 && (
                             <div className="mt-2 flex items-center justify-between bg-green-50 border border-green-200 rounded-lg px-3 py-2">
                               <span className="text-xs text-green-700 font-medium">{galleryFiles.length} yeni dosya seçildi</span>
-                              <button type="button" onClick={() => setGalleryFiles([])} className="text-xs text-red-500 hover:text-red-700">Temizle</button>
+                              <button type="button" onClick={clearPendingGalleryFiles} className="text-xs text-red-500 hover:text-red-700">Temizle</button>
                             </div>
                           )}
                         </div>

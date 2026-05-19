@@ -211,7 +211,10 @@ const buildAboutPageSchema = (route) => ({
   },
 });
 
-const findClosingHeadIndex = (html) => html.toLowerCase().lastIndexOf('</head>');
+const toAsciiLowerCase = (value) =>
+  String(value).replace(/[A-Z]/g, (char) => char.toLowerCase());
+
+const findClosingHeadIndex = (html) => toAsciiLowerCase(html).lastIndexOf('</head>');
 
 const isTagBoundary = (char) => !char || /\s|\/|>/u.test(char);
 
@@ -273,7 +276,7 @@ const parseTagAttributes = (tag) => {
 };
 
 const findHeadStartTag = (html, tagName, predicate) => {
-  const lowerHtml = html.toLowerCase();
+  const lowerHtml = toAsciiLowerCase(html);
   const headClose = findClosingHeadIndex(html);
   if (headClose === -1) return null;
 
@@ -333,7 +336,7 @@ const upsertCanonical = (html, href) =>
   );
 
 const upsertTitle = (html, title) => {
-  const lowerHtml = html.toLowerCase();
+  const lowerHtml = toAsciiLowerCase(html);
   const headClose = findClosingHeadIndex(html);
   if (headClose === -1) return html;
 
@@ -358,7 +361,7 @@ const removeManagedStructuredData = (html) => {
   );
 
   while (match) {
-    const closeStart = nextHtml.toLowerCase().indexOf('</script>', match.end);
+    const closeStart = toAsciiLowerCase(nextHtml).indexOf('</script>', match.end);
     const removeEnd = closeStart === -1 ? match.end : closeStart + '</script>'.length;
     nextHtml = `${nextHtml.slice(0, match.start)}${nextHtml.slice(removeEnd)}`;
     match = findHeadStartTag(
@@ -408,7 +411,7 @@ const stripInlineHomepageSnapshot = (html) => {
   );
   if (!match) return html;
 
-  const closeStart = html.toLowerCase().indexOf('</script>', match.end);
+  const closeStart = toAsciiLowerCase(html).indexOf('</script>', match.end);
   const removeEnd = closeStart === -1 ? match.end : closeStart + '</script>'.length;
   return `${html.slice(0, match.start)}${html.slice(removeEnd)}`;
 };

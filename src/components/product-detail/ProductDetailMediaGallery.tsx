@@ -78,15 +78,17 @@ export default function ProductDetailMediaGallery({
   };
 
   return (
-    <div className="relative mx-auto w-full flex-shrink-0 md:w-5/12 md:max-w-none lg:w-5/12">
-      {showImageBadges && (
+    <div className="relative mx-auto w-full flex-shrink-0 md:mx-0 md:w-[52%] md:max-w-none lg:w-[54%]">
+      <div className="flex flex-col gap-3 lg:flex-row-reverse lg:items-start lg:gap-4">
+        <div className="relative min-w-0 flex-1">
+          {showImageBadges && (
         <div className="product-detail-image-badges pointer-events-none absolute left-3 top-3 z-10 flex max-w-[calc(100%-4rem)] flex-col items-start gap-1.5 md:left-4 md:top-4 md:max-w-[calc(100%-5rem)] md:gap-2">
           {imageBadges}
         </div>
       )}
 
       <div
-        className="product-detail-media-frame group relative aspect-square touch-pan-y select-none overflow-hidden rounded-lg border border-stone-100 bg-stone-200 shadow-md md:rounded-xl md:shadow-xl"
+        className="product-detail-media-frame group relative aspect-square touch-pan-y select-none overflow-hidden rounded-xl border border-stone-100 bg-stone-200 shadow-md md:rounded-2xl md:shadow-xl"
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
@@ -114,7 +116,7 @@ export default function ProductDetailMediaGallery({
               height={750}
               loading="eager"
               fetchPriority="high"
-              sizes="(max-width: 640px) min(420px, calc(100vw - 24px)), (max-width: 768px) 480px, (max-width: 1280px) 42vw, 520px"
+              sizes="(max-width: 640px) min(440px, calc(100vw - 32px)), (max-width: 768px) 520px, (max-width: 1280px) 46vw, 560px"
               referrerPolicy="no-referrer"
               onClick={handleImageClick}
             />
@@ -156,15 +158,16 @@ export default function ProductDetailMediaGallery({
           </>
         )}
       </div>
+        </div>
 
-      {allMedia.length > 1 && (
-        <div className="hide-scrollbar mt-2.5 flex gap-2 overflow-x-auto pb-1 md:mt-4 md:gap-3 md:pb-2">
+      {allMedia.length > 0 && (
+        <div className={`hide-scrollbar justify-start gap-2 overflow-x-auto pb-1 lg:max-h-[520px] lg:w-[76px] lg:flex-shrink-0 lg:flex-col lg:gap-3 lg:overflow-x-hidden lg:overflow-y-auto lg:pb-0 ${allMedia.length === 1 ? 'hidden lg:flex' : 'flex'}`}>
           {allMedia.map((media, index) => (
             <button
               key={`${media.type}-${media.url}-${index}`}
               onClick={() => onSelect(index)}
               data-active={currentImageIndex === index}
-              className={`product-detail-thumbnail relative h-14 w-14 flex-shrink-0 cursor-pointer overflow-hidden rounded-md border-2 transition-all sm:h-16 sm:w-16 md:h-20 md:w-20 ${currentImageIndex === index ? 'border-[#D4AF37]' : 'border-transparent hover:border-stone-300'}`}
+              className={`product-detail-thumbnail relative h-14 w-14 flex-shrink-0 cursor-pointer overflow-hidden rounded-md border-2 transition-all sm:h-[64px] sm:w-[64px] md:h-[68px] md:w-[68px] lg:h-[76px] lg:w-[76px] lg:rounded-lg ${currentImageIndex === index ? 'border-[#D4AF37]' : 'border-transparent hover:border-stone-300'}`}
             >
               {media.type === 'youtube' ? (
                 <div className="w-full h-full bg-stone-800 flex items-center justify-center relative">
@@ -175,10 +178,6 @@ export default function ProductDetailMediaGallery({
                     </div>
                   </div>
                 </div>
-              ) : index === 0 ? (
-                <span className="flex h-full w-full items-center justify-center bg-stone-100 text-[10px] font-bold uppercase tracking-[0.12em] text-stone-500">
-                  Ana
-                </span>
               ) : (
                 <img {...getResponsiveImageProps(media.url, 'product', 'img-focus-responsive w-full h-full object-cover', { ['--obj-pos' as string]: media.objectPosition || '50% 50%', ['--obj-pos-mobile' as string]: media.objectPositionMobile || media.objectPosition || '50% 50%' } as React.CSSProperties, media.variants)} alt={`${productName} - görsel ${index + 1}`} />
               )}
@@ -186,6 +185,7 @@ export default function ProductDetailMediaGallery({
           ))}
         </div>
       )}
+      </div>
     </div>
   );
 }

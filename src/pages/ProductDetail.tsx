@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { Check, ShieldCheck, Truck, ShoppingCart, Ruler, ChevronRight, ChevronDown, ChevronUp, Heart, Minus, Plus, Percent } from '../components/ui/InlineIcons';
+import { Check, ShieldCheck, Truck, ShoppingCart, Ruler, ChevronRight, Heart, Minus, Plus, Percent, FileText } from '../components/ui/InlineIcons';
 import Seo from '../components/Seo';
 import LiteYouTube from '../components/LiteYouTube';
 import type { Product, ProductSystemBadgeKey, ProductSystemBadgeSettings } from '../types';
@@ -110,7 +110,6 @@ const ProductDetail = React.memo(function ProductDetail() {
   const [quantity, setQuantity] = useState(1);
   const [quantityInput, setQuantityInput] = useState('1');
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [showFullDescription, setShowFullDescription] = useState(false);
   const [activeCardMessageIndex, setActiveCardMessageIndex] = useState(0);
 
   const visibleCardMessages = React.useMemo(
@@ -226,7 +225,7 @@ const ProductDetail = React.memo(function ProductDetail() {
 
   if (isLoadingProduct) {
     return (
-      <div className="pt-[calc(var(--app-header-height,6rem)+0.75rem)] sm:pt-[calc(var(--app-header-height,6rem)+1.25rem)] lg:pt-[calc(var(--app-header-height,6rem)+2rem)] pb-6 md:pb-8 min-h-[60vh] bg-stone-50 transition-colors duration-300 flex flex-col items-center justify-center text-center px-4">
+      <div className="pt-[calc(var(--app-header-height,6rem)+1rem)] sm:pt-[calc(var(--app-header-height,6rem)+1.5rem)] lg:pt-[calc(var(--app-header-height,6rem)+2.5rem)] pb-8 md:pb-10 lg:pb-12 min-h-[60vh] bg-stone-50 transition-colors duration-300 flex flex-col items-center justify-center text-center px-4">
         <div className="w-10 h-10 border-4 border-[#D4AF37] border-t-transparent rounded-full animate-spin mb-4"></div>
         <p className="text-stone-500 font-medium">Ürün bilgileri yükleniyor...</p>
       </div>
@@ -235,7 +234,7 @@ const ProductDetail = React.memo(function ProductDetail() {
 
   if (!product) {
     return (
-      <div className="pt-[calc(var(--app-header-height,6rem)+0.75rem)] sm:pt-[calc(var(--app-header-height,6rem)+1.25rem)] lg:pt-[calc(var(--app-header-height,6rem)+2rem)] pb-6 md:pb-8 min-h-[60vh] bg-stone-50 transition-colors duration-300 flex flex-col items-center justify-center text-center px-4">
+      <div className="pt-[calc(var(--app-header-height,6rem)+1rem)] sm:pt-[calc(var(--app-header-height,6rem)+1.5rem)] lg:pt-[calc(var(--app-header-height,6rem)+2.5rem)] pb-8 md:pb-10 lg:pb-12 min-h-[60vh] bg-stone-50 transition-colors duration-300 flex flex-col items-center justify-center text-center px-4">
         <h2 className="mb-4 font-sans text-2xl font-normal text-stone-950 md:text-3xl">Ürün Bulunamadı</h2>
         <p className="text-stone-500 mb-8">Aradığınız ürün yayından kaldırılmış veya bağlantı hatalı olabilir.</p>
         <button onClick={() => navigate('/urunler')} className="px-6 py-3 bg-[#0a261d] text-white rounded-lg hover:bg-[#D4AF37] transition-colors">
@@ -341,7 +340,7 @@ const ProductDetail = React.memo(function ProductDetail() {
   };
 
   return (
-    <div className="min-h-screen bg-stone-50 pb-6 pt-[var(--app-header-height,6rem)] lg:pt-[calc(var(--app-header-height,6rem)+1.5rem)] transition-colors duration-300 md:pb-8 lg:pb-6">
+    <div className="min-h-screen bg-stone-50 pb-12 pt-[var(--app-header-height,6rem)] transition-colors duration-300 md:pb-16 lg:pb-20">
       <Seo
         title={seoTitle}
         description={seoDesc}
@@ -374,11 +373,11 @@ const ProductDetail = React.memo(function ProductDetail() {
         </React.Suspense>
       )}
 
-      <div className="mx-auto w-full max-w-7xl px-3 pt-3 sm:px-5 sm:pt-5 lg:px-8 lg:pt-0 xl:px-0">
+      <div className="mx-auto w-full max-w-7xl px-3 pt-1.5 sm:px-5 sm:pt-2 md:pt-2 lg:px-8 lg:pt-3 xl:px-0">
 
         {/* Breadcrumb */}
-        <nav className="hide-scrollbar hidden overflow-x-auto text-xs font-medium text-stone-500 md:mb-4 md:flex md:text-sm">
-          <ol className="flex min-w-max items-center gap-y-1 space-x-1.5 border-b border-[#D4AF37]/60 pb-1.5 md:flex-wrap md:space-x-2">
+        <nav className="hide-scrollbar hidden overflow-x-auto text-xs font-medium text-stone-500 md:mb-3 md:flex md:text-sm lg:mb-4">
+          <ol className="flex min-w-max items-center gap-y-1 space-x-1.5 pb-0.5 md:flex-wrap md:space-x-2">
             <li className="flex items-center">
               <Link to="/" className="hover:text-[#0a261d] transition-colors whitespace-nowrap">Ana Sayfa</Link>
             </li>
@@ -404,7 +403,7 @@ const ProductDetail = React.memo(function ProductDetail() {
         </nav>
 
         {/* Product Top Section */}
-        <div className="mx-auto mb-8 flex w-full flex-col gap-5 md:mx-0 md:mb-8 md:max-w-none md:flex-row md:gap-6 lg:mb-8 lg:gap-8">
+        <div className="mx-auto mb-6 flex w-full flex-col gap-6 md:mx-0 md:mb-8 md:max-w-none md:flex-row md:items-start md:gap-8 lg:mb-10 lg:gap-12">
 
           <ProductDetailMediaGallery
             allMedia={allMedia}
@@ -424,22 +423,19 @@ const ProductDetail = React.memo(function ProductDetail() {
 
           {/* Info */}
           <div
-            className="flex w-full flex-col md:w-7/12 md:justify-center lg:w-7/12"
+            className="flex w-full flex-col md:w-[44%] lg:w-[42%]"
           >
-            <span className="mb-2 block font-sans text-xs font-medium tracking-normal text-[#D4AF37] md:text-sm">
-              {product.categoryName || product.category}
-            </span>
             {(detailSystemTitleAboveBadges.length > 0 || detailTitleAboveBadges.length > 0) && (
-              <div className="mb-3 flex flex-wrap gap-2 pointer-events-none">
+              <div className="mb-3 flex flex-wrap gap-2 pointer-events-none md:mb-4">
                 {detailSystemTitleAboveBadges.map((badge) => renderSystemBadge(badge))}
                 {detailTitleAboveBadges.map((badge) => renderCustomBadge(badge))}
               </div>
             )}
-            <h1 className="mb-2 font-serif text-[24px] font-medium leading-[1.2] tracking-tight text-stone-950 [font-variant-numeric:lining-nums] sm:text-[26px] md:text-[40px] md:leading-snug">
+            <h1 className="mb-2.5 font-serif text-[24px] font-medium leading-[1.25] tracking-tight text-stone-950 [font-variant-numeric:lining-nums] sm:text-[28px] sm:leading-[1.2] md:mb-3 md:text-[34px] md:leading-[1.2] lg:text-[40px] lg:leading-[1.15]">
               {product.name}
             </h1>
             {(detailSystemTitleUnderBadges.length > 0 || detailTitleUnderBadges.length > 0) && (
-              <div className="pointer-events-none mb-3.5 flex flex-wrap gap-2 md:mb-5">
+              <div className="pointer-events-none mb-3.5 flex flex-wrap gap-2 md:mb-4 lg:mb-5">
                 {detailSystemTitleUnderBadges.map((badge) => renderSystemBadge(badge))}
                 {detailTitleUnderBadges.map((badge) => renderCustomBadge(badge))}
               </div>
@@ -448,7 +444,7 @@ const ProductDetail = React.memo(function ProductDetail() {
             {activeCardMessage && (() => {
               const CardMessageIcon = getProductCardMessageIcon(activeCardMessage.icon);
               return (
-                <div className="mb-2 mt-1 h-[18px] md:h-[20px]">
+                <div className="mb-2.5 mt-1 h-[18px] md:mb-3 md:h-[20px]">
                   <div
                     key={`${product.id}-${activeCardMessage.id}-${activeCardMessageIndex}`}
                     className="product-card-message inline-flex max-w-full items-center gap-1.5 text-[12px] leading-tight md:text-[13px]"
@@ -468,43 +464,30 @@ const ProductDetail = React.memo(function ProductDetail() {
               );
             })()}
 
-            <div className="relative mb-3.5 flex items-center justify-between gap-3 border-b border-stone-200 pb-3.5 md:mb-5 md:pb-5">
-              <div className="flex min-w-0 flex-col gap-1">
-                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                  <span className="font-sans text-[26px] font-semibold leading-none text-stone-900 md:text-3xl">
+            <div className="relative mb-4 flex items-center justify-between gap-3 md:mb-5">
+              <div className="flex min-w-0 flex-col gap-1.5">
+                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1.5 md:gap-x-4">
+                  <span className="font-sans text-[26px] font-semibold leading-none text-stone-900 sm:text-[28px] md:text-[30px] lg:text-[32px]">
                     {product.price.toLocaleString('tr-TR')} TL
                   </span>
                   {product.oldPrice && (
-                    <div className="flex flex-wrap items-center gap-2 md:gap-3">
+                    <div className="flex flex-wrap items-center gap-2 md:gap-2.5">
                       <span className="font-sans text-base text-stone-400 line-through md:text-lg">
                         {product.oldPrice.toLocaleString('tr-TR')} TL
                       </span>
-                      <span className="whitespace-nowrap rounded-full border border-emerald-100 bg-emerald-50 px-2.5 py-1 text-[11px] font-medium text-emerald-700 md:px-3 md:text-sm">
+                      <span className="whitespace-nowrap rounded-lg border border-emerald-100 bg-emerald-50 px-2.5 py-1 text-[11px] font-medium text-emerald-700 md:px-3 md:py-1.5 md:text-[13px]">
                         {(product.oldPrice - product.price).toLocaleString('tr-TR')} TL kazanç
                       </span>
                     </div>
                   )}
                 </div>
                 {(detailSystemPriceUnderBadges.length > 0 || detailPriceUnderBadges.length > 0) && (
-                  <div className="mt-3 flex flex-wrap gap-2 pointer-events-none">
+                  <div className="mt-2 flex flex-wrap gap-2 pointer-events-none">
                     {detailSystemPriceUnderBadges.map((badge) => renderSystemBadge(badge))}
                     {detailPriceUnderBadges.map((badge) => renderCustomBadge(badge))}
                   </div>
                 )}
               </div>
-              <button
-                type="button"
-                onClick={() => toggleFavorite(product.id)}
-                className={`flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-all duration-300 active:scale-[0.96] sm:hidden ${
-                  isProductFavorite
-                    ? 'border-[#D4AF37] bg-[#D4AF37]/10 text-[#D4AF37]'
-                    : 'border-stone-200 bg-white text-stone-400 hover:border-[#D4AF37]/50 hover:text-[#D4AF37]'
-                }`}
-                title={isProductFavorite ? 'Favorilerden Çıkar' : 'Favorilere Ekle'}
-                aria-label={isProductFavorite ? 'Favorilerden Çıkar' : 'Favorilere Ekle'}
-              >
-                <Heart className={`h-5 w-5 ${isProductFavorite ? 'fill-current' : ''}`} />
-              </button>
             </div>
 
             {product.dimensions && (
@@ -512,124 +495,88 @@ const ProductDetail = React.memo(function ProductDetail() {
               hasProductDimensionValue(product.dimensions.depth) ||
               hasProductDimensionValue(product.dimensions.height)
             ) && (
-              <div className="mb-4 flex flex-wrap gap-2 md:mb-5 md:gap-3">
-                {hasProductDimensionValue(product.dimensions.height) && (
-                  <div className="flex min-w-[88px] flex-1 flex-col items-center rounded-xl border border-stone-200 bg-stone-100 px-3 py-2 md:min-w-[80px] md:flex-none md:px-4">
-                    <span className="mb-0.5 text-[9px] uppercase tracking-[0.14em] text-stone-500 md:text-[10px] md:tracking-widest">Yükseklik</span>
-                    <span className="font-bold text-stone-900 text-sm">{formatProductDimension(product.dimensions.height)}</span>
-                  </div>
-                )}
-                {hasProductDimensionValue(product.dimensions.width) && (
-                  <div className="flex min-w-[88px] flex-1 flex-col items-center rounded-xl border border-stone-200 bg-stone-100 px-3 py-2 md:min-w-[80px] md:flex-none md:px-4">
-                    <span className="mb-0.5 text-[9px] uppercase tracking-[0.14em] text-stone-500 md:text-[10px] md:tracking-widest">En</span>
-                    <span className="font-bold text-stone-900 text-sm">{formatProductDimension(product.dimensions.width)}</span>
-                  </div>
-                )}
-                {hasProductDimensionValue(product.dimensions.depth) && (
-                  <div className="flex min-w-[88px] flex-1 flex-col items-center rounded-xl border border-stone-200 bg-stone-100 px-3 py-2 md:min-w-[80px] md:flex-none md:px-4">
-                    <span className="mb-0.5 text-[9px] uppercase tracking-[0.14em] text-stone-500 md:text-[10px] md:tracking-widest">Uzunluk</span>
-                    <span className="font-bold text-stone-900 text-sm">{formatProductDimension(product.dimensions.depth)}</span>
-                  </div>
-                )}
+              <div className="mb-3 md:mb-4 md:max-w-[420px] lg:max-w-[440px]">
+                <div className="mb-2">
+                  <a
+                    href={productWhatsAppHref ?? undefined}
+                    target={productWhatsAppHref ? '_blank' : undefined}
+                    rel="noopener noreferrer"
+                    aria-disabled={!productWhatsAppHref}
+                    onClick={(event) => {
+                      if (productWhatsAppHref) return;
+                      event.preventDefault();
+                      showWhatsAppUnavailableMessage();
+                    }}
+                    className={`inline-flex shrink-0 items-center gap-1 text-[12px] font-medium text-[#b9892f] transition-colors md:text-[13px] ${
+                      productWhatsAppHref ? 'cursor-pointer hover:text-[#0a261d]' : 'cursor-not-allowed opacity-60'
+                    }`}
+                  >
+                    <Ruler className="h-3.5 w-3.5" strokeWidth={2.2} />
+                    <span>Özel ölçü iste</span>
+                  </a>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {hasProductDimensionValue(product.dimensions.height) && (
+                    <div className="flex w-[88px] flex-col items-center justify-center rounded-lg border border-stone-200 bg-stone-100 px-3 py-2 md:w-[96px] md:px-4">
+                      <span className="mb-0.5 text-[9px] uppercase tracking-[0.14em] text-stone-500 md:text-[10px]">Yükseklik</span>
+                      <span className="font-bold text-stone-900 text-[13px] md:text-sm">{formatProductDimension(product.dimensions.height)}</span>
+                    </div>
+                  )}
+                  {hasProductDimensionValue(product.dimensions.width) && (
+                    <div className="flex w-[88px] flex-col items-center justify-center rounded-lg border border-stone-200 bg-stone-100 px-3 py-2 md:w-[96px] md:px-4">
+                      <span className="mb-0.5 text-[9px] uppercase tracking-[0.14em] text-stone-500 md:text-[10px]">En</span>
+                      <span className="font-bold text-stone-900 text-[13px] md:text-sm">{formatProductDimension(product.dimensions.width)}</span>
+                    </div>
+                  )}
+                  {hasProductDimensionValue(product.dimensions.depth) && (
+                    <div className="flex w-[88px] flex-col items-center justify-center rounded-lg border border-stone-200 bg-stone-100 px-3 py-2 md:w-[96px] md:px-4">
+                      <span className="mb-0.5 text-[9px] uppercase tracking-[0.14em] text-stone-500 md:text-[10px]">Uzunluk</span>
+                      <span className="font-bold text-stone-900 text-[13px] md:text-sm">{formatProductDimension(product.dimensions.depth)}</span>
+                    </div>
+                  )}
+                </div>
               </div>
             )}
 
-            <div className="mb-3.5">
-              {(detailSystemDescriptionAboveBadges.length > 0 || detailDescriptionAboveBadges.length > 0) && (
-                <div className="mb-3 flex flex-wrap gap-2 pointer-events-none">
-                  {detailSystemDescriptionAboveBadges.map((badge) => renderSystemBadge(badge))}
-                  {detailDescriptionAboveBadges.map((badge) => renderCustomBadge(badge))}
+            <div className="flex flex-col">
+              <div className="order-2 mt-4 w-full rounded-xl border border-[#e3d7bf] bg-[#f4eee4] p-3.5 md:order-1 md:mb-4 md:mt-0 md:max-w-[520px] md:p-4 lg:max-w-none">
+                <div className="flex gap-3 md:gap-4">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-[#0a261d] md:h-10 md:w-10">
+                    <Ruler className="h-4 w-4 md:h-[18px] md:w-[18px]" strokeWidth={2.4} />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold leading-5 text-stone-900 md:text-[15px]">Mekana Özel Üretim Mümkün</p>
+                    <p className="mt-1 text-[13px] leading-5 text-stone-600 md:text-sm md:leading-[1.45]">
+                      Farklı ebat ve materyal seçenekleriyle tam projenize uygun üretim yapıyoruz.
+                    </p>
+                    <a
+                      href={productWhatsAppHref ?? undefined}
+                      target={productWhatsAppHref ? '_blank' : undefined}
+                      rel="noopener noreferrer"
+                      aria-disabled={!productWhatsAppHref}
+                      onClick={(event) => {
+                        if (productWhatsAppHref) return;
+                        event.preventDefault();
+                        showWhatsAppUnavailableMessage();
+                      }}
+                      className={`mt-2 inline-flex items-center gap-1 text-[13px] font-bold text-[#0a261d] md:mt-2.5 md:text-sm ${
+                        productWhatsAppHref ? 'cursor-pointer hover:text-[#D4AF37]' : 'cursor-not-allowed opacity-60'
+                      }`}
+                    >
+                      WhatsApp Destek Hattı
+                      <ChevronRight className="h-3.5 w-3.5" />
+                    </a>
+                  </div>
                 </div>
-              )}
-              {(!showFullDescription && product.description.length > 200) ? (
-                <p className="line-clamp-3 whitespace-pre-line text-[13px] leading-6 text-stone-600 md:text-[15px]">
-                  {product.description}
-                </p>
-              ) : (
-                renderProductDescription(
-                  product.description,
-                  'text-[13px] leading-6 text-stone-600 md:text-[15px]'
-                )
-              )}
-              {product.description.length > 200 && (
-                <button
-                  onClick={() => setShowFullDescription(!showFullDescription)}
-                  className="mt-1.5 flex cursor-pointer items-center gap-1 text-xs font-semibold text-[#0a261d] transition-opacity hover:opacity-80 focus:outline-none"
-                >
-                  {showFullDescription ? (
-                    <>Daha Az Göster <ChevronUp className="w-4 h-4" /></>
-                  ) : (
-                    <>Daha Fazla Göster <ChevronDown className="w-4 h-4" /></>
-                  )}
-                </button>
-              )}
-            </div>
-
-            {/* Adet Seçici (sm+: ayrı satır) */}
-            <div className="mb-3 hidden items-center gap-3 sm:mb-5 sm:flex">
-              <span className="text-xs font-bold text-stone-500 uppercase tracking-[0.16em]">Adet</span>
-              <div className="flex h-12 items-center border border-stone-200 rounded-xl overflow-hidden bg-white shadow-sm">
-                <button
-                  type="button"
-                  onClick={decreaseQuantity}
-                  disabled={quantity <= 1}
-                  className="w-12 h-12 flex items-center justify-center text-stone-500 hover:text-stone-900 hover:bg-stone-100 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-                >
-                  <Minus className="w-4 h-4" />
-                </button>
-                <input
-                  type="number"
-                  min={1}
-                  max={99}
-                  value={quantityInput}
-                  onChange={(event) => {
-                    const rawValue = event.target.value;
-                    setQuantityInput(rawValue);
-
-                    if (rawValue.trim() === '') return;
-
-                    const parsedQuantity = Number.parseInt(rawValue, 10);
-                    if (Number.isNaN(parsedQuantity)) return;
-
-                    setQuantityValue(parsedQuantity);
-                  }}
-                  onBlur={() => {
-                    commitQuantityInput();
-                  }}
-                  onKeyDown={(event) => {
-                    if (event.key !== 'Enter') return;
-                    event.preventDefault();
-                    commitQuantityInput();
-                    event.currentTarget.blur();
-                  }}
-                  className="product-detail-quantity-input w-14 text-center text-base font-bold text-stone-900 bg-transparent border-x border-stone-100 focus:outline-none focus:ring-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-                />
-                <button
-                  type="button"
-                  onClick={increaseQuantity}
-                  disabled={quantity >= 99}
-                  className="w-12 h-12 flex items-center justify-center text-stone-500 hover:text-stone-900 hover:bg-stone-100 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-                >
-                  <Plus className="w-4 h-4" />
-                </button>
               </div>
-            </div>
 
-            <div className="mt-auto flex flex-col">
-              {quantity > 1 && (
-                <div className="text-xs text-stone-500 font-medium mb-2 pl-1">
-                  Toplam Tutar: <span className="text-stone-900 font-bold ml-1">{(product.price * quantity).toLocaleString('tr-TR')} TL</span>
-                </div>
-              )}
-
-              {/* Mobile: Adet + Sepete Ekle + Özel Ölçü tek satır */}
-              <div className="flex items-stretch gap-2 sm:hidden">
-                <div className="flex h-12 shrink-0 items-center overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm">
+              <div className="order-1 mt-2 grid grid-cols-[112px_minmax(0,1fr)_48px] items-stretch gap-2.5 sm:grid-cols-[128px_minmax(0,1fr)_52px] sm:gap-3 md:order-2 md:mt-0 md:max-w-[520px] md:grid-cols-[136px_minmax(0,1fr)_56px] lg:max-w-none">
+                <div className="flex h-12 min-w-0 items-center overflow-hidden rounded-lg border border-stone-200 bg-white md:h-[52px]">
                   <button
                     type="button"
                     onClick={decreaseQuantity}
                     disabled={quantity <= 1}
-                    className="flex h-12 w-8 cursor-pointer items-center justify-center text-stone-500 transition-colors hover:bg-stone-100 hover:text-stone-900 disabled:cursor-not-allowed disabled:opacity-30"
+                    className="flex h-full w-9 cursor-pointer items-center justify-center text-stone-500 transition-colors hover:bg-stone-100 hover:text-stone-900 disabled:cursor-not-allowed disabled:opacity-30 sm:w-10 md:w-11"
                   >
                     <Minus className="h-4 w-4" />
                   </button>
@@ -653,13 +600,13 @@ const ProductDetail = React.memo(function ProductDetail() {
                       commitQuantityInput();
                       event.currentTarget.blur();
                     }}
-                    className="product-detail-quantity-input w-8 border-x border-stone-100 bg-transparent text-center text-base font-bold text-stone-900 focus:outline-none focus:ring-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                    className="product-detail-quantity-input h-full min-w-0 flex-1 border-x border-stone-100 bg-transparent text-center text-base font-bold text-stone-900 focus:outline-none focus:ring-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                   />
                   <button
                     type="button"
                     onClick={increaseQuantity}
                     disabled={quantity >= 99}
-                    className="flex h-12 w-8 cursor-pointer items-center justify-center text-stone-500 transition-colors hover:bg-stone-100 hover:text-stone-900 disabled:cursor-not-allowed disabled:opacity-30"
+                    className="flex h-full w-9 cursor-pointer items-center justify-center text-stone-500 transition-colors hover:bg-stone-100 hover:text-stone-900 disabled:cursor-not-allowed disabled:opacity-30 sm:w-10 md:w-11"
                   >
                     <Plus className="h-4 w-4" />
                   </button>
@@ -669,67 +616,15 @@ const ProductDetail = React.memo(function ProductDetail() {
                   onClick={() => {
                     addToCart(product, commitQuantityInput());
                   }}
-                  className="flex h-12 flex-[1.4] min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#0a261d] bg-[#0a261d] px-2 text-[11px] font-bold uppercase tracking-[0.04em] text-white shadow-lg shadow-[#0a261d]/15 transition-all duration-300 hover:border-[#D4AF37] hover:bg-[#D4AF37] hover:text-stone-950 active:scale-[0.98]"
+                  className="flex h-12 min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[#0a261d] bg-[#0a261d] px-3 text-[12px] font-bold uppercase tracking-[0.03em] text-white shadow-lg shadow-[#0a261d]/15 transition-all duration-300 hover:border-[#D4AF37] hover:bg-[#D4AF37] hover:text-stone-950 active:scale-[0.98] sm:gap-2 sm:text-sm md:h-[52px] md:text-[13px] lg:text-sm"
                 >
-                  <ShoppingCart className="h-4 w-4 shrink-0" strokeWidth={2.2} />
+                  <ShoppingCart className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" strokeWidth={2.2} />
                   <span className="truncate">Sepete Ekle</span>
                 </button>
-                <a
-                  href={productWhatsAppHref ?? undefined}
-                  target={productWhatsAppHref ? '_blank' : undefined}
-                  rel="noopener noreferrer"
-                  aria-disabled={!productWhatsAppHref}
-                  onClick={(event) => {
-                    if (productWhatsAppHref) return;
-                    event.preventDefault();
-                    showWhatsAppUnavailableMessage();
-                  }}
-                  className={`flex h-12 flex-1 min-w-0 items-center justify-center gap-1.5 rounded-xl border px-2 text-[11px] font-bold uppercase tracking-[0.04em] transition-all duration-300 active:scale-[0.98] ${
-                    productWhatsAppHref
-                      ? 'cursor-pointer border-[#0a261d] bg-transparent text-[#0a261d] hover:bg-[#D4AF37] hover:border-[#D4AF37] hover:text-[#0a261d]'
-                      : 'cursor-not-allowed border-stone-200 bg-stone-100 text-stone-400'
-                  }`}
-                >
-                  <Ruler className="h-4 w-4 shrink-0" strokeWidth={2.2} />
-                  <span className="truncate">Özel Ölçü</span>
-                </a>
-              </div>
-
-              {/* sm+: Sepete Ekle + Özel Ölçü kompakt, Favori kare */}
-              <div className="hidden grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_auto] gap-3 sm:grid md:max-w-[480px]">
-                <button
-                  type="button"
-                  onClick={() => {
-                    addToCart(product, commitQuantityInput());
-                  }}
-                  className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#0a261d] bg-[#0a261d] px-3 text-sm font-bold uppercase tracking-[0.06em] text-white shadow-lg shadow-[#0a261d]/15 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#D4AF37] hover:bg-[#D4AF37] hover:text-stone-950 hover:shadow-[#D4AF37]/25 active:scale-[0.98]"
-                >
-                  <ShoppingCart className="h-5 w-5 shrink-0" strokeWidth={2.2} />
-                  <span>Sepete Ekle</span>
-                </button>
-                <a
-                  href={productWhatsAppHref ?? undefined}
-                  target={productWhatsAppHref ? '_blank' : undefined}
-                  rel="noopener noreferrer"
-                  aria-disabled={!productWhatsAppHref}
-                  onClick={(event) => {
-                    if (productWhatsAppHref) return;
-                    event.preventDefault();
-                    showWhatsAppUnavailableMessage();
-                  }}
-                  className={`flex h-12 w-full items-center justify-center gap-2 rounded-xl border px-3 text-sm font-bold uppercase tracking-[0.06em] transition-all duration-300 active:scale-[0.98] ${
-                    productWhatsAppHref
-                      ? 'cursor-pointer border-[#0a261d] bg-transparent text-[#0a261d] hover:-translate-y-0.5 hover:border-[#D4AF37] hover:bg-[#D4AF37] hover:text-[#0a261d] hover:shadow-lg hover:shadow-[#D4AF37]/25'
-                      : 'cursor-not-allowed border-stone-200 bg-stone-100 text-stone-500'
-                  }`}
-                >
-                  <Ruler className="h-5 w-5 shrink-0" strokeWidth={2.2} />
-                  <span>Özel Ölçü</span>
-                </a>
                 <button
                   type="button"
                   onClick={() => toggleFavorite(product.id)}
-                  className={`flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-xl border transition-all duration-300 active:scale-[0.96] ${
+                  className={`flex h-12 w-full cursor-pointer items-center justify-center rounded-lg border transition-all duration-300 active:scale-[0.96] md:h-[52px] ${
                     isProductFavorite
                       ? 'border-[#D4AF37] bg-[#D4AF37]/10 text-[#D4AF37]'
                       : 'border-stone-200 bg-white text-stone-400 hover:border-[#D4AF37]/50 hover:text-[#D4AF37]'
@@ -739,18 +634,120 @@ const ProductDetail = React.memo(function ProductDetail() {
                   <Heart className={`h-5 w-5 ${isProductFavorite ? 'fill-current' : ''}`} />
                 </button>
               </div>
-            </div>
 
-            <p className="mt-3 text-center text-[11px] leading-5 text-stone-400 sm:text-left md:mt-4 md:text-xs">
-              Farklı ebat ve ağaç türü talepleriniz için WhatsApp'tan iletişime geçebilirsiniz.
-            </p>
+            </div>
           </div>
         </div>
 
+        {/* Detailed Info - 3 Kolon (açıklama yoksa 2 kolon) */}
+        {(() => {
+          const hasDescription = !!product.description && product.description.trim().length > 0;
+          const gridColsClass = hasDescription ? 'md:grid-cols-3' : 'md:grid-cols-2';
+          return (
+        <div className={`mb-12 grid grid-cols-1 gap-4 md:mb-16 ${gridColsClass} md:gap-5 lg:mb-20 lg:gap-6`}>
+
+          {hasDescription && (
+          /* Ürün Açıklaması */
+          <div className="rounded-2xl border border-stone-100 bg-white p-5 shadow-sm md:p-6 lg:p-7">
+            <div className="mb-4 flex items-center gap-3 md:mb-5">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0a261d]/5 md:h-11 md:w-11">
+                <FileText className="h-5 w-5 text-[#0a261d]" strokeWidth={2.2} />
+              </span>
+              <h3 className="font-sans text-lg font-normal text-stone-950 md:text-xl">Ürün Açıklaması</h3>
+            </div>
+            {(detailSystemDescriptionAboveBadges.length > 0 || detailDescriptionAboveBadges.length > 0) && (
+              <div className="mb-4 flex flex-wrap gap-2 pointer-events-none">
+                {detailSystemDescriptionAboveBadges.map((badge) => renderSystemBadge(badge))}
+                {detailDescriptionAboveBadges.map((badge) => renderCustomBadge(badge))}
+              </div>
+            )}
+            {renderProductDescription(
+              product.description,
+              'text-[13px] leading-[1.75] text-stone-600 md:text-sm md:leading-[1.8]'
+            )}
+          </div>
+          )}
+
+          {/* Kalite ve Dayanıklılık */}
+          <div className="rounded-2xl border border-stone-100 bg-white p-5 shadow-sm md:p-6 lg:p-7">
+            <div className="mb-4 flex items-center gap-3 md:mb-5">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#D4AF37]/10 md:h-11 md:w-11">
+                <ShieldCheck className="h-5 w-5 text-[#D4AF37]" strokeWidth={2.2} />
+              </span>
+              <h3 className="font-sans text-lg font-normal text-stone-950 md:text-xl">Kalite ve Dayanıklılık</h3>
+            </div>
+            <ul className="space-y-3 md:space-y-3.5">
+              <li className="flex items-start gap-2.5">
+                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#D4AF37]/12">
+                  <Check className="h-3 w-3 text-[#D4AF37]" strokeWidth={3} />
+                </span>
+                <span className="text-[13px] leading-[1.7] text-stone-600 md:text-sm"><strong className="font-semibold text-stone-900">2 kat boya</strong> uygulaması ile ahşabın nefes alması kesilmeden renklendirilir.</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#D4AF37]/12">
+                  <Check className="h-3 w-3 text-[#D4AF37]" strokeWidth={3} />
+                </span>
+                <span className="text-[13px] leading-[1.7] text-stone-600 md:text-sm">Dış etkenlere karşı <strong className="font-semibold text-stone-900">1 kat koruyucu vernik</strong> uygulanır.</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#D4AF37]/12">
+                  <Check className="h-3 w-3 text-[#D4AF37]" strokeWidth={3} />
+                </span>
+                <span className="text-[13px] leading-[1.7] text-stone-600 md:text-sm">İç yapısında toprağa ve neme karşı koruyan <strong className="font-semibold text-stone-900">membran destekli yapı</strong> kullanılır.</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#D4AF37]/12">
+                  <Check className="h-3 w-3 text-[#D4AF37]" strokeWidth={3} />
+                </span>
+                <span className="text-[13px] leading-[1.7] text-stone-600 md:text-sm">Dış mekan, <strong className="font-semibold text-stone-900">suya ve hava koşullarına (güneş/yağmur) dayanıklıdır.</strong></span>
+              </li>
+            </ul>
+          </div>
+
+          {/* Teslimat ve Üretim */}
+          <div className="rounded-2xl border border-stone-100 bg-white p-5 shadow-sm md:p-6 lg:p-7">
+            <div className="mb-4 flex items-center gap-3 md:mb-5">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0a261d]/5 md:h-11 md:w-11">
+                <Truck className="h-5 w-5 text-[#0a261d]" strokeWidth={2.2} />
+              </span>
+              <h3 className="font-sans text-lg font-normal text-stone-950 md:text-xl">Teslimat ve Üretim</h3>
+            </div>
+            <ul className="space-y-3 md:space-y-3.5">
+              <li className="flex items-start gap-2.5">
+                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#0a261d]/8">
+                  <Check className="h-3 w-3 text-[#0a261d]" strokeWidth={3} />
+                </span>
+                <span className="text-[13px] leading-[1.7] text-stone-600 md:text-sm"><strong className="font-semibold text-stone-900">Türkiye'nin her yerine kargo</strong> imkanı bulunmaktadır. Güvenli ambalajlama ile sorunsuz teslimat sağlanır.</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#0a261d]/8">
+                  <Check className="h-3 w-3 text-[#0a261d]" strokeWidth={3} />
+                </span>
+                <span className="text-[13px] leading-[1.7] text-stone-600 md:text-sm">Stoklu değil, tamamen size özel <strong className="font-semibold text-stone-900">sipariş üzerine el işçiliğiyle üretim</strong> yapılır.</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#0a261d]/8">
+                  <Check className="h-3 w-3 text-[#0a261d]" strokeWidth={3} />
+                </span>
+                <span className="text-[13px] leading-[1.7] text-stone-600 md:text-sm">Ortalama üretim ve <strong className="font-semibold text-stone-900">teslim süresi 3 ila 7 iş günüdür.</strong></span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#0a261d]/8">
+                  <Check className="h-3 w-3 text-[#0a261d]" strokeWidth={3} />
+                </span>
+                <span className="text-[13px] leading-[1.7] text-stone-600 md:text-sm">Özel ölçü taleplerinde termin süresi değişiklik gösterebileceğinden müşteri ile önceden teyit edilir.</span>
+              </li>
+            </ul>
+          </div>
+
+        </div>
+          );
+        })()}
+
         {/* Video Section - Tam Genişlik (Container İçi) */}
         {product.youtubeUrl && (!product.youtubePosition || product.youtubePosition === 'description') && extractYoutubeId(product.youtubeUrl) && (
-          <section className="mb-8 w-full md:mb-8 lg:mb-8">
-            <div className="h-[220px] w-full overflow-hidden rounded-2xl border border-stone-100 bg-black shadow-xl md:h-[350px] md:rounded-3xl lg:h-[400px]">
+          <section className="mb-12 w-full md:mb-16 lg:mb-20">
+            <div className="h-[220px] w-full overflow-hidden rounded-2xl border border-stone-100 bg-black shadow-xl md:h-[380px] md:rounded-3xl lg:h-[460px]">
               <LiteYouTube
                 videoId={extractYoutubeId(product.youtubeUrl)!}
                 className="w-full h-full"
@@ -759,67 +756,6 @@ const ProductDetail = React.memo(function ProductDetail() {
           </section>
         )}
 
-        {/* Detailed Info Sections */}
-        <div className="grid grid-cols-1 gap-3 border-t border-stone-200 pt-5 md:grid-cols-2 md:gap-4 md:pt-6 lg:gap-4 lg:pt-6">
-          
-          {/* Features */}
-          <div
-            className="rounded-2xl border border-stone-100 bg-white p-4 shadow-sm md:p-5"
-          >
-            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-[#D4AF37]/10">
-              <ShieldCheck className="h-5 w-5 text-[#D4AF37]" />
-            </div>
-            <h3 className="mb-3 font-sans text-lg font-normal text-stone-950 md:text-xl">Kalite ve Dayanıklılık</h3>
-            <ul className="space-y-2.5">
-              <li className="flex items-start gap-3">
-                <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#D4AF37]" />
-                <span className="text-sm leading-6 text-stone-600"><strong>2 kat boya</strong> uygulaması ile ahşabın nefes alması kesilmeden renklendirilir.</span>
-              </li>
-              <li className="flex items-start gap-3">
-                <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#D4AF37]" />
-                <span className="text-sm leading-6 text-stone-600">Dış etkenlere karşı <strong>1 kat koruyucu vernik</strong> uygulanır.</span>
-              </li>
-              <li className="flex items-start gap-3">
-                <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#D4AF37]" />
-                <span className="text-sm leading-6 text-stone-600">İç yapısında toprağa ve neme karşı koruyan <strong>membran destekli yapı</strong> kullanılır.</span>
-              </li>
-              <li className="flex items-start gap-3">
-                <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#D4AF37]" />
-                <span className="text-sm leading-6 text-stone-600">Dış mekan, <strong>suya ve hava koşullarına (güneş/yağmur) dayanıklıdır.</strong></span>
-              </li>
-            </ul>
-          </div>
-
-          {/* Delivery & Process */}
-          <div
-            className="rounded-2xl border border-stone-100 bg-white p-4 shadow-sm md:p-5"
-          >
-            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-[#0a261d]/5">
-              <Truck className="h-5 w-5 text-[#0a261d]" />
-            </div>
-            <h3 className="mb-3 font-sans text-lg font-normal text-stone-950 md:text-xl">Teslimat ve Üretim Süreci</h3>
-            <ul className="space-y-2.5">
-              <li className="flex items-start gap-3">
-                <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#0a261d]" />
-                <span className="text-sm leading-6 text-stone-600"><strong>Türkiye'nin her yerine kargo</strong> imkanı bulunmaktadır. Güvenli ambalajlama ile sorunsuz teslimat sağlanır.</span>
-              </li>
-              <li className="flex items-start gap-3">
-                <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#0a261d]" />
-                <span className="text-sm leading-6 text-stone-600">Stoklu değil, tamamen size özel <strong>sipariş üzerine el işçiliğiyle üretim</strong> yapılır.</span>
-              </li>
-              <li className="flex items-start gap-3">
-                <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#0a261d]" />
-                <span className="text-sm leading-6 text-stone-600">Ortalama üretim ve <strong>teslim süresi 3 ila 7 iş günüdür.</strong></span>
-              </li>
-              <li className="flex items-start gap-3">
-                <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#0a261d]" />
-                <span className="text-sm leading-6 text-stone-600">Özel ölçü taleplerinde termin süresi değişiklik gösterebileceğinden müşteri ile önceden teyit edilir.</span>
-              </li>
-            </ul>
-          </div>
-
-        </div>
-        
         <ProductDetailSimilarProducts
           products={similarProducts}
           currentProductId={product.id}

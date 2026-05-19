@@ -70,7 +70,7 @@ const AppHeaderBanner = React.memo(function AppHeaderBanner() {
       style={{
         ...activeBannerStyle,
       }}
-      className="relative flex min-h-[22px] items-center justify-center overflow-hidden px-3 py-1 text-center text-[11px] font-bold leading-tight tracking-[0.1em] md:min-h-[24px] md:px-4 md:text-[12px] md:tracking-[0.16em] lg:min-h-[26px] lg:px-5 lg:py-1.5 lg:text-[14px]"
+      className="relative flex min-h-[22px] items-center justify-center overflow-hidden px-3 py-1 text-center text-[11px] font-medium leading-tight tracking-[0.1em] md:min-h-[24px] md:px-4 md:text-[12px] md:tracking-[0.16em] lg:min-h-[26px] lg:px-5 lg:py-1.5 lg:text-[14px]"
     >
       {shouldUseSingleMarqueeBanner ? (
         <div

@@ -2,13 +2,11 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { Product, ProductSystemBadgeKey } from '../types';
 import {
-  computeHeroReservedHeight,
   fetchFirestoreHomepageSnapshot,
   fetchPublicHomepageSnapshot,
   getHomepageSnapshotFreshness,
   onHomepageSnapshotCached,
   readCachedHomepageSnapshot,
-  snapshotHeroBannersConfirmedEmpty,
   snapshotHomeProductsKnown,
   type HomepageSnapshot,
 } from '../services/homepageSnapshot';
@@ -17,18 +15,18 @@ import {
   scheduleHomeBackgroundSnapshotRefresh,
   scheduleHomeDealsReveal,
   scheduleHomeDeferredSections,
-  scheduleHomeHeroHydration,
 } from '../utils/homeOrchestration';
 import { useShopInteractionsState, useShopInteractionsApi } from '../contexts/ShopInteractionsContext';
 
 import Seo from '../components/Seo';
+import HeroBannersSection from '../components/home/HeroBannersSection';
+import { ArrowRight, Flame } from '../components/ui/InlineIcons';
 import {
   DEFAULT_OG_IMAGE,
   canonicalUrl,
 } from '../utils/seo';
 
 const BestSellersSection = React.lazy(() => import('../components/home/BestSellersSection'));
-const HeroBannersSection = React.lazy(() => import('../components/home/HeroBannersSection'));
 const loadDealsSection = () => import('../components/home/DealsSection');
 const DealsSection = React.lazy(loadDealsSection);
 const NewArrivalsSection = React.lazy(() => import('../components/home/NewArrivalsSection'));
@@ -40,10 +38,25 @@ const DeferredHomeSectionFallback = ({ heightClass = 'min-h-[520px]' }: { height
 );
 
 const DeferredDealsSectionFallback = () => (
-  <section className="min-h-[438px] overflow-hidden bg-stone-100 pt-1 pb-5 transition-colors duration-300 sm:min-h-[534px] sm:py-5 md:min-h-[638px] md:py-8" aria-hidden="true">
-    <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-8 xl:px-0">
-      <div className="mb-5 min-h-[102px] md:mb-7 md:min-h-[72px]" />
-      <div className="h-[268px] w-full sm:h-[364px] md:h-[486px]" />
+  <section className="home-section home-product-section home-product-section--light" aria-hidden="true">
+    <div className="home-section-container">
+      <div className="mb-6 md:mb-7">
+        <div className="flex items-center gap-3">
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#7A2E1D] text-white">
+            <Flame size={17} />
+          </span>
+          <span className="text-xs font-bold uppercase tracking-[0.22em] text-[#7A2E1D]">Sınırlı süre</span>
+        </div>
+        <div className="mt-2 flex flex-row items-center justify-between gap-3 md:mt-3 md:items-end">
+          <h2 className="home-section-heading text-stone-950">Öne Çıkan Fırsatlar</h2>
+          <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-sm font-semibold text-[#D4AF37] md:text-base">
+            Tümünü İncele
+            <ArrowRight className="h-4 w-4 md:h-5 md:w-5" strokeWidth={2.2} />
+          </span>
+        </div>
+      </div>
+
+      <div className="h-[404px] w-full invisible md:h-[520px]" />
     </div>
   </section>
 );
@@ -67,41 +80,6 @@ const HomeProductsUnavailable = ({ message }: { message: string }) => (
     </div>
   </section>
 );
-
-const DeferredHeroBannersFallback = ({
-  reserveSpace = true,
-  reservedHeight,
-}: {
-  reserveSpace?: boolean;
-  reservedHeight?: number;
-}) => {
-  if (!reserveSpace) return null;
-
-  // Gercek HeroBannersSection ile birebir ayni dis kabugu kullan:
-  // <section pb-2> > <header style={{ paddingTop, minHeight }}>. Boylece
-  // hydration anindaki fallback->gercek gecisinde dis yukseklik degismez.
-  const headerStyle: React.CSSProperties = {
-    paddingTop: 'var(--app-header-height, 6rem)',
-  };
-  if (reservedHeight && reservedHeight > 0) {
-    headerStyle.minHeight = `${reservedHeight}px`;
-  }
-
-  // reservedHeight yoksa Tailwind responsive default ile minHeight olarak ayir
-  // (height degil — gercek section da minHeight kullaniyor).
-  const innerClass = reservedHeight && reservedHeight > 0
-    ? ''
-    : 'min-h-[240px] sm:min-h-[400px] md:min-h-[520px] lg:min-h-[560px]';
-
-  return (
-    <section className="home-hero-section border-b-0 py-1 transition-colors duration-300 sm:py-2" aria-hidden="true">
-      <header
-        className={`w-full overflow-hidden ${innerClass}`}
-        style={headerStyle}
-      />
-    </section>
-  );
-};
 
 const HOME_PRODUCT_PRIMITIVE_FIELDS = [
   'id',
@@ -246,11 +224,6 @@ type HomeProductsState = HomeProductLists & {
   error: string | null;
 };
 
-type HeroReserveState = {
-  shouldReserve: boolean;
-  height: number;
-};
-
 const HOME_SEO_TITLE = 'ilen Design | Doğal Dokunuş, Özgün Tasarım';
 const HOME_SEO_DESCRIPTION = 'Doğallığın ve tasarımın buluştuğu nokta. Yaşam alanlarınıza estetik, dayanıklılık ve doğallığı bir arada sunuyoruz. %100 el işçiliği saksı ve çit modelleri.';
 const HOME_CANONICAL_URL = canonicalUrl('/');
@@ -286,30 +259,6 @@ const shouldRefreshHomepageSnapshotFromFirestore = (snapshot: HomepageSnapshot |
 
   const age = Date.now() - freshness;
   return age < 0 || age > FIRESTORE_HOMEPAGE_SNAPSHOT_REFRESH_MIN_AGE_MS;
-};
-
-const isMobileOnlyHeroBanner = (banner: NonNullable<HomepageSnapshot['heroBanners']>[number]) => {
-  const value = (banner as { showOnlyOnMobile?: unknown }).showOnlyOnMobile;
-  return value === true || value === 'true';
-};
-
-const snapshotHasVisibleHeroBanner = (snapshot: HomepageSnapshot | null | undefined) => {
-  const heroBanners = snapshot?.heroBanners;
-  // Sadece Firestore'dan DOGRULANMIS "hero yok" durumunda yer ayirmayı atla.
-  // Public/inline snapshot bos JSON ile deploy edilmis olabilir (heroBannersKnown=true,
-  // heroBanners=[], layoutVerifiedAt yok) — bu durumda yer ayirmazsak Firestore'dan
-  // gercek banner gelince sayfa ziplar. snapshotHeroBannersConfirmedEmpty layoutVerifiedAt
-  // sart kosup yalnizca Firestore'un onayladigi "kesin yok" durumunu yakaliyor.
-  if (snapshotHeroBannersConfirmedEmpty(snapshot)) {
-    return false;
-  }
-  if (!heroBanners || heroBanners.length === 0) return true;
-  if (typeof window === 'undefined') return true;
-
-  const isMobileViewport = window.matchMedia('(max-width: 767px)').matches;
-  return heroBanners.some((banner) => (
-    isMobileViewport ? isMobileOnlyHeroBanner(banner) : !isMobileOnlyHeroBanner(banner)
-  ));
 };
 
 const getUniqueHomeProductIds = (products: HomeProductLists) => (
@@ -358,42 +307,7 @@ function Home() {
   const [newArrivalsGateRef, shouldLoadNewArrivals] = useIntersectionLoader<HTMLDivElement>('650px');
   const [testimonialsGateRef, shouldLoadTestimonials] = useIntersectionLoader<HTMLDivElement>('900px');
   const [faqsGateRef, shouldLoadFaqs] = useIntersectionLoader<HTMLDivElement>('900px');
-  const [shouldLoadDeals, setShouldLoadDeals] = useState(!!canUseCachedHomeProducts);
-  const [shouldLoadHeroBanners, setShouldLoadHeroBanners] = useState(false);
-  const [heroReserveState, setHeroReserveState] = useState<HeroReserveState>(() => {
-    if (typeof window === 'undefined') {
-      return {
-        shouldReserve: snapshotHasVisibleHeroBanner(cachedSnapshot),
-        height: 0,
-      };
-    }
-    const isMobile = window.matchMedia('(max-width: 767px)').matches;
-    const isTablet = window.matchMedia('(min-width: 768px) and (max-width: 1023px)').matches;
-    return {
-      shouldReserve: snapshotHasVisibleHeroBanner(cachedSnapshot),
-      height: computeHeroReservedHeight(cachedSnapshot?.heroBanners, isMobile, isTablet),
-    };
-  });
 
-  // Viewport degisiminde reserved height'i yeniden hesapla; aksi halde mobile/desktop
-  // gecisinde fallback ile gercek arasi mismatch zıplamaya yol acar.
-  React.useEffect(() => {
-    if (typeof window === 'undefined') return undefined;
-    const mediaQuery = window.matchMedia('(max-width: 767px)');
-    const tabletQuery = window.matchMedia('(min-width: 768px) and (max-width: 1023px)');
-    const sync = () => {
-      const nextHeight = computeHeroReservedHeight(cachedSnapshot?.heroBanners, mediaQuery.matches, tabletQuery.matches);
-      setHeroReserveState((prev) => (
-        prev.height === nextHeight ? prev : { ...prev, height: nextHeight }
-      ));
-    };
-    mediaQuery.addEventListener('change', sync);
-    tabletQuery.addEventListener('change', sync);
-    return () => {
-      mediaQuery.removeEventListener('change', sync);
-      tabletQuery.removeEventListener('change', sync);
-    };
-  }, [cachedSnapshot]);
   const [shouldPrioritizeDealImages, setShouldPrioritizeDealImages] = useState(false);
   const [shouldReleaseDeferredSections, setShouldReleaseDeferredSections] = useState(false);
   const {
@@ -403,7 +317,6 @@ function Home() {
     isLoading: isHomeProductsLoading,
     error: homeProductsLoadError,
   } = homeProductsState;
-  const { shouldReserve: shouldReserveHeroSpace, height: reservedHeroHeight } = heroReserveState;
   const canLoadBestSellers = shouldReleaseDeferredSections && shouldLoadBestSellers;
   const canLoadNewArrivals = shouldReleaseDeferredSections && shouldLoadNewArrivals;
   const hasVisibleHomeProducts = dealsProducts.length > 0 || bestSellerProducts.length > 0 || newArrivalProducts.length > 0;
@@ -459,7 +372,6 @@ function Home() {
           error: nextError,
         };
       });
-      setShouldLoadDeals(true);
     };
 
     const validateHomeProductLists = async (products: HomeProductLists, freshness: number, requestId: number) => {
@@ -510,18 +422,6 @@ function Home() {
     };
 
     const unsubscribeSnapshotCache = onHomepageSnapshotCached((snapshot) => {
-      const isMobile = typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches;
-      const isTablet = typeof window !== 'undefined' && window.matchMedia('(min-width: 768px) and (max-width: 1023px)').matches;
-      setHeroReserveState((prev) => {
-        const nextState = {
-          shouldReserve: snapshotHasVisibleHeroBanner(snapshot),
-          height: computeHeroReservedHeight(snapshot.heroBanners, isMobile, isTablet),
-        };
-        return prev.shouldReserve === nextState.shouldReserve && prev.height === nextState.height
-          ? prev
-          : nextState;
-      });
-
       // Cache listener'i public snapshot bos icerikle cache'lenince
       // 'urun yok' state'ini set etmesin diye, sadece icerik VARSA uygula.
       // Bos icerikli snapshot'lara guvenmek yerine fetchFirestoreNow akisi
@@ -619,11 +519,7 @@ function Home() {
 
     const orchestrationCleanups: Array<() => void> = [];
     orchestrationCleanups.push(scheduleHomeDeferredSections(() => setShouldReleaseDeferredSections(true)));
-    orchestrationCleanups.push(scheduleHomeHeroHydration(() => setShouldLoadHeroBanners(true)));
-    orchestrationCleanups.push(scheduleHomeDealsReveal(() => {
-      setShouldLoadDeals(true);
-      setShouldPrioritizeDealImages(true);
-    }));
+    orchestrationCleanups.push(scheduleHomeDealsReveal(() => setShouldPrioritizeDealImages(true)));
 
     const preloadDealsTimer = window.setTimeout(() => {
       void loadDealsSection();
@@ -655,31 +551,23 @@ function Home() {
       />
 
       <div className="home-page-surface transition-colors duration-300">
-        {shouldLoadHeroBanners ? (
-          <React.Suspense fallback={<DeferredHeroBannersFallback reserveSpace={shouldReserveHeroSpace} reservedHeight={reservedHeroHeight} />}>
-            <HeroBannersSection />
-          </React.Suspense>
-        ) : (
-          <DeferredHeroBannersFallback reserveSpace={shouldReserveHeroSpace} reservedHeight={reservedHeroHeight} />
-        )}
+        <HeroBannersSection />
 
         {shouldShowHomeProductsUnavailable ? (
           <HomeProductsUnavailable
             message={homeProductsLoadError || EMPTY_HOME_PRODUCTS_MESSAGE}
           />
-        ) : shouldLoadDeals ? (
-          <React.Suspense fallback={<DeferredDealsSectionFallback />}>
-              <DealsSection
-                products={dealsProducts}
-                isLoading={isHomeProductsLoading}
-                addToCart={addToCart}
-                favorites={favorites}
-                toggleFavorite={toggleFavorite}
-                eagerImagesCount={shouldPrioritizeDealImages ? 1 : 0}
-              />
-          </React.Suspense>
         ) : (
-          <DeferredDealsSectionFallback />
+          <React.Suspense fallback={<DeferredDealsSectionFallback />}>
+            <DealsSection
+              products={dealsProducts}
+              isLoading={isHomeProductsLoading}
+              addToCart={addToCart}
+              favorites={favorites}
+              toggleFavorite={toggleFavorite}
+              eagerImagesCount={shouldPrioritizeDealImages ? 1 : 0}
+            />
+          </React.Suspense>
         )}
 
         {!shouldShowHomeProductsUnavailable && (

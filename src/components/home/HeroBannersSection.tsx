@@ -22,8 +22,6 @@ import {
 } from '../../utils/motionPreferences';
 import { runAfterCriticalPaint } from '../../utils/runAfterCriticalPaint';
 
-interface HeroBannersSectionProps {}
-
 const isMobileOnlyBanner = (banner: HeroBanner) => {
   const value = (banner as { showOnlyOnMobile?: unknown }).showOnlyOnMobile;
   return value === true || value === 'true';
@@ -84,7 +82,7 @@ const areHeroBannersEqual = (current: HeroBanner[], next: HeroBanner[]) => {
   return true;
 };
 
-const HeroBannersSection: React.FC<HeroBannersSectionProps> = () => {
+const HeroBannersSection: React.FC = () => {
   const initialSnapshot = React.useMemo(() => readCachedHomepageSnapshot(), []);
   const initialHeroBannersRef = React.useRef<HeroBanner[]>(initialSnapshot?.heroBanners || []);
   const [heroBanners, setHeroBanners] = useState<HeroBanner[]>(() => initialSnapshot?.heroBanners || []);
@@ -295,7 +293,7 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = () => {
   };
 
   const headerStyle: React.CSSProperties = {
-    paddingTop: 'var(--app-header-height, 6rem)',
+    paddingTop: 'calc(var(--app-header-height, 6rem) - 1px)',
   };
   if (reservedHeroHeight > 0) {
     headerStyle.minHeight = `${reservedHeroHeight}px`;

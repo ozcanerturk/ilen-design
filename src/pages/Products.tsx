@@ -608,7 +608,7 @@ const ProductsPage = React.memo(function ProductsPage() {
   };
 
   return (
-    <div className="pt-[calc(var(--app-header-height,6rem)+0.75rem)] sm:pt-[calc(var(--app-header-height,6rem)+1.25rem)] lg:pt-[calc(var(--app-header-height,6rem)+1.5rem)] min-h-screen bg-stone-50 transition-colors duration-300 pb-3 sm:pb-5 lg:pb-6">
+    <div className="pt-[calc(var(--app-header-height,6rem)+0.75rem)] sm:pt-[calc(var(--app-header-height,6rem)+1.25rem)] lg:pt-[calc(var(--app-header-height,6rem)+12px)] min-h-screen bg-stone-50 transition-colors duration-300 pb-3 sm:pb-5 lg:pb-6">
       <Seo
         title={seoTitle}
         description={seoDescription}
