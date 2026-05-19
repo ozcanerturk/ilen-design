@@ -1,6 +1,10 @@
+const { triggerCloudflarePagesDeploy } = require('./cloudflareDeploy');
+const { onHomepageSnapshotWritten } = require('./snapshotAutoDeploy');
+
 module.exports = {
   ...require('./setAdminClaim'),
-  ...require('./cloudflareDeploy'),
+  triggerCloudflarePagesDeploy,
+  onHomepageSnapshotWritten,
   ...require('./homepageSnapshotAdmin'),
   ...require('./factoryReset'),
   ...require('./contactFormSubmit'),

@@ -714,7 +714,7 @@ const ProductCard = memo(function ProductCard({
   return (
     <article 
       onMouseEnter={() => import('../pages/ProductDetail').catch(() => {})}
-      className="product-card group flex h-full flex-col overflow-hidden rounded-[10px] border border-stone-100 bg-white shadow-[0_8px_20px_rgba(28,25,23,0.07)] transition-all duration-300 [contain:layout_paint_style] [content-visibility:auto] [contain-intrinsic-size:330px_480px] hover:border-[#D4AF37]/50 focus-within:border-[#D4AF37]/70 md:rounded-lg md:border-stone-200 md:shadow-[0_10px_28px_rgba(28,25,23,0.06)] md:[contain-intrinsic-size:360px_540px] md:hover:-translate-y-0.5 md:hover:border-[#D4AF37]/60 md:hover:shadow-[0_18px_42px_rgba(28,25,23,0.12)]"
+      className="product-card group flex h-full flex-col overflow-hidden rounded-[10px] border border-stone-100 bg-white shadow-[0_8px_20px_rgba(28,25,23,0.07)] transition-all duration-300 [contain:layout_paint_style] hover:border-[#D4AF37]/50 focus-within:border-[#D4AF37]/70 md:rounded-lg md:border-stone-200 md:shadow-[0_10px_28px_rgba(28,25,23,0.06)] md:hover:-translate-y-0.5 md:hover:border-[#D4AF37]/60 md:hover:shadow-[0_18px_42px_rgba(28,25,23,0.12)]"
     >
       <div
         ref={cardRef}
@@ -805,7 +805,7 @@ const ProductCard = memo(function ProductCard({
           <p className="mb-1 line-clamp-1 text-[9px] font-normal leading-none tracking-normal text-[#D4AF37] md:mb-2 md:text-[11px] md:font-medium">
             {productCategoryLabel}
           </p>
-          <h3 className="line-clamp-2 min-h-0 font-serif text-[15px] font-medium leading-[1.25] tracking-normal text-stone-950 transition-colors duration-200 group-hover:text-[#0A261D] [font-variant-numeric:lining-nums] md:mb-1 md:line-clamp-1 md:min-h-[23px] md:text-[18px] md:leading-[1.34]">
+          <h3 className="line-clamp-2 min-h-[38px] font-serif text-[15px] font-medium leading-[1.25] tracking-normal text-stone-950 transition-colors duration-200 group-hover:text-[#0A261D] [font-variant-numeric:lining-nums] md:mb-1 md:line-clamp-1 md:min-h-[23px] md:text-[18px] md:leading-[1.34]">
             {product.name}
           </h3>
         </Link>

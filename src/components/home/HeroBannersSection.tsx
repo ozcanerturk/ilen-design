@@ -295,7 +295,7 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = () => {
   };
 
   const headerStyle: React.CSSProperties = {
-    paddingTop: 'calc(var(--app-header-height, 6rem) + 12px)',
+    paddingTop: 'var(--app-header-height, 6rem)',
   };
   if (reservedHeroHeight > 0) {
     headerStyle.minHeight = `${reservedHeroHeight}px`;

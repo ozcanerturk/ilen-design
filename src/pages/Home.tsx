@@ -81,7 +81,7 @@ const DeferredHeroBannersFallback = ({
   // <section pb-2> > <header style={{ paddingTop, minHeight }}>. Boylece
   // hydration anindaki fallback->gercek gecisinde dis yukseklik degismez.
   const headerStyle: React.CSSProperties = {
-    paddingTop: 'calc(var(--app-header-height, 6rem) + 12px)',
+    paddingTop: 'var(--app-header-height, 6rem)',
   };
   if (reservedHeight && reservedHeight > 0) {
     headerStyle.minHeight = `${reservedHeight}px`;
@@ -655,15 +655,13 @@ function Home() {
       />
 
       <div className="home-page-surface transition-colors duration-300">
-        <div className="pt-[calc(var(--app-header-height,6rem)-1px)]">
-          {shouldLoadHeroBanners ? (
-            <React.Suspense fallback={<DeferredHeroBannersFallback reserveSpace={shouldReserveHeroSpace} reservedHeight={reservedHeroHeight} />}>
-              <HeroBannersSection />
-            </React.Suspense>
-          ) : (
-            <DeferredHeroBannersFallback reserveSpace={shouldReserveHeroSpace} reservedHeight={reservedHeroHeight} />
-          )}
-        </div>
+        {shouldLoadHeroBanners ? (
+          <React.Suspense fallback={<DeferredHeroBannersFallback reserveSpace={shouldReserveHeroSpace} reservedHeight={reservedHeroHeight} />}>
+            <HeroBannersSection />
+          </React.Suspense>
+        ) : (
+          <DeferredHeroBannersFallback reserveSpace={shouldReserveHeroSpace} reservedHeight={reservedHeroHeight} />
+        )}
 
         {shouldShowHomeProductsUnavailable ? (
           <HomeProductsUnavailable

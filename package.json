@@ -23,7 +23,7 @@
     "seo:prerender": "node scripts/prerender-seo.mjs",
     "snapshot:homepage": "npm --prefix functions run export:homepage-snapshot",
     "build:with-snapshot": "npm run snapshot:homepage && npm run build",
-    "build:cloudflare": "npm --prefix functions ci && npm run build:with-snapshot"
+    "build:cloudflare": "npm --prefix functions ci && ALLOW_PUBLIC_FIRESTORE_REST_SNAPSHOT=true npm run build:with-snapshot"
   },
   "dependencies": {
     "@emailjs/browser": "^4.4.1",

@@ -46,6 +46,141 @@ const createDeployTimeoutSignal = () => {
   return AbortSignal.timeout(20_000);
 };
 
+const performCloudflareDeploy = async ({
+  deployHookUrl,
+  source,
+  reason,
+  force,
+  requestedBy,
+  logTag,
+}) => {
+  const db = getFirestore();
+  const stateRef = db.doc(DEPLOY_STATE_REF.join('/'));
+  const nowMs = Date.now();
+
+  const reservation = await db.runTransaction(async (transaction) => {
+    const snapshot = await transaction.get(stateRef);
+    const data = snapshot.exists ? snapshot.data() : {};
+    const lastRequestedAt = data.lastRequestedAt;
+    const lastRequestedMs = typeof lastRequestedAt?.toMillis === 'function' ? lastRequestedAt.toMillis() : 0;
+    const previousStatus = typeof data.status === 'string' ? data.status : '';
+    const minIntervalMs = force ? MIN_FORCE_DEPLOY_INTERVAL_MS : MIN_DEPLOY_INTERVAL_MS;
+    const remainingMs = minIntervalMs - (nowMs - lastRequestedMs);
+
+    if (previousStatus !== 'failed' && remainingMs > 0) {
+      return {
+        shouldTrigger: false,
+        remainingMs,
+        lastRequestedAt: lastRequestedMs ? new Date(lastRequestedMs).toISOString() : null,
+      };
+    }
+
+    transaction.set(stateRef, {
+      status: 'requested',
+      source,
+      reason,
+      force,
+      requestedBy,
+      lastRequestedAt: Timestamp.fromMillis(nowMs),
+      updatedAt: FieldValue.serverTimestamp(),
+    }, { merge: true });
+
+    return { shouldTrigger: true, remainingMs: 0, lastRequestedAt: null };
+  });
+
+  if (!reservation.shouldTrigger) {
+    return {
+      success: true,
+      triggered: false,
+      throttled: true,
+      retryAfterSeconds: Math.ceil(reservation.remainingMs / 1000),
+      message: 'Yakinda bir SEO yayini tetiklenmis; Cloudflare deploy istegi tekrar gonderilmedi.',
+    };
+  }
+
+  await writeDeployLog({
+    status: 'requested',
+    source,
+    reason,
+    force,
+    requestedBy,
+  });
+
+  let response;
+  try {
+    response = await fetch(deployHookUrl, {
+      method: 'POST',
+      signal: createDeployTimeoutSignal(),
+    });
+  } catch (err) {
+    await stateRef.set({
+      status: 'failed',
+      error: err.message,
+      updatedAt: FieldValue.serverTimestamp(),
+    }, { merge: true });
+    await writeDeployLog({
+      status: 'failed',
+      source,
+      reason,
+      force,
+      requestedBy,
+      error: err.message,
+    });
+    const message = `Cloudflare deploy hook cagrilamadi: ${err.message}`;
+    console.error(`[${logTag}] ${message}`);
+    return { success: false, triggered: false, throttled: false, error: message, message };
+  }
+
+  if (!response.ok) {
+    const body = await response.text().catch(() => '');
+    const error = `Cloudflare ${response.status}: ${body.slice(0, 300)}`;
+    await stateRef.set({
+      status: 'failed',
+      responseStatus: response.status,
+      error,
+      updatedAt: FieldValue.serverTimestamp(),
+    }, { merge: true });
+    await writeDeployLog({
+      status: 'failed',
+      source,
+      reason,
+      force,
+      requestedBy,
+      responseStatus: response.status,
+      error,
+    });
+    console.error(`[${logTag}] ${error}`);
+    return { success: false, triggered: false, throttled: false, responseStatus: response.status, error, message: error };
+  }
+
+  await stateRef.set({
+    status: 'triggered',
+    responseStatus: response.status,
+    triggeredAt: FieldValue.serverTimestamp(),
+    updatedAt: FieldValue.serverTimestamp(),
+  }, { merge: true });
+  await writeDeployLog({
+    status: 'triggered',
+    source,
+    reason,
+    force,
+    requestedBy,
+    responseStatus: response.status,
+  });
+
+  return {
+    success: true,
+    triggered: true,
+    throttled: false,
+    responseStatus: response.status,
+    message: 'Cloudflare deploy tetiklendi. Sitemap ve prerender HTML build sonunda yenilenecek.',
+  };
+};
+
+exports.performCloudflareDeploy = performCloudflareDeploy;
+exports.CLOUDFLARE_DEPLOY_HOOK_URL = CLOUDFLARE_DEPLOY_HOOK_URL;
+exports.safeSource = safeSource;
+
 exports.triggerCloudflarePagesDeploy = onCall(
   {
     region: 'europe-west1',
@@ -68,127 +203,19 @@ exports.triggerCloudflarePagesDeploy = onCall(
       );
     }
 
-    const nowMs = Date.now();
-    const source = safeSource(request.data?.source);
-    const reason = typeof request.data?.reason === 'string' ? request.data.reason.slice(0, 160) : '';
-    const force = request.data?.force === true;
-    const callerUid = request.auth.uid;
-    const db = getFirestore();
-    const stateRef = db.doc(DEPLOY_STATE_REF.join('/'));
-
-    const reservation = await db.runTransaction(async (transaction) => {
-      const snapshot = await transaction.get(stateRef);
-      const data = snapshot.exists ? snapshot.data() : {};
-      const lastRequestedAt = data.lastRequestedAt;
-      const lastRequestedMs = typeof lastRequestedAt?.toMillis === 'function' ? lastRequestedAt.toMillis() : 0;
-      const previousStatus = typeof data.status === 'string' ? data.status : '';
-      const minIntervalMs = force ? MIN_FORCE_DEPLOY_INTERVAL_MS : MIN_DEPLOY_INTERVAL_MS;
-      const remainingMs = minIntervalMs - (nowMs - lastRequestedMs);
-
-      if (previousStatus !== 'failed' && remainingMs > 0) {
-        return {
-          shouldTrigger: false,
-          remainingMs,
-          lastRequestedAt: lastRequestedMs ? new Date(lastRequestedMs).toISOString() : null,
-        };
-      }
-
-      transaction.set(stateRef, {
-        status: 'requested',
-        source,
-        reason,
-        force,
-        requestedBy: callerUid,
-        lastRequestedAt: Timestamp.fromMillis(nowMs),
-        updatedAt: FieldValue.serverTimestamp(),
-      }, { merge: true });
-
-      return { shouldTrigger: true, remainingMs: 0, lastRequestedAt: null };
+    const result = await performCloudflareDeploy({
+      deployHookUrl,
+      source: safeSource(request.data?.source),
+      reason: typeof request.data?.reason === 'string' ? request.data.reason.slice(0, 160) : '',
+      force: request.data?.force === true,
+      requestedBy: request.auth.uid,
+      logTag: 'triggerCloudflarePagesDeploy',
     });
 
-    if (!reservation.shouldTrigger) {
-      return {
-        success: true,
-        triggered: false,
-        throttled: true,
-        retryAfterSeconds: Math.ceil(reservation.remainingMs / 1000),
-        message: 'Yakinda bir SEO yayini tetiklenmis; Cloudflare deploy istegi tekrar gonderilmedi.',
-      };
+    if (!result.success) {
+      throw new HttpsError('internal', result.error || result.message);
     }
 
-    await writeDeployLog({
-      status: 'requested',
-      source,
-      reason,
-      force,
-      requestedBy: callerUid,
-    });
-
-    let response;
-    try {
-      response = await fetch(deployHookUrl, {
-        method: 'POST',
-        signal: createDeployTimeoutSignal(),
-      });
-    } catch (err) {
-      await stateRef.set({
-        status: 'failed',
-        error: err.message,
-        updatedAt: FieldValue.serverTimestamp(),
-      }, { merge: true });
-      await writeDeployLog({
-        status: 'failed',
-        source,
-        reason,
-        force,
-        requestedBy: callerUid,
-        error: err.message,
-      });
-      throw new HttpsError('internal', `Cloudflare deploy hook cagrilamadi: ${err.message}`);
-    }
-
-    if (!response.ok) {
-      const body = await response.text().catch(() => '');
-      const error = `Cloudflare ${response.status}: ${body.slice(0, 300)}`;
-      await stateRef.set({
-        status: 'failed',
-        responseStatus: response.status,
-        error,
-        updatedAt: FieldValue.serverTimestamp(),
-      }, { merge: true });
-      await writeDeployLog({
-        status: 'failed',
-        source,
-        reason,
-        force,
-        requestedBy: callerUid,
-        responseStatus: response.status,
-        error,
-      });
-      throw new HttpsError('internal', error);
-    }
-
-    await stateRef.set({
-      status: 'triggered',
-      responseStatus: response.status,
-      triggeredAt: FieldValue.serverTimestamp(),
-      updatedAt: FieldValue.serverTimestamp(),
-    }, { merge: true });
-    await writeDeployLog({
-      status: 'triggered',
-      source,
-      reason,
-      force,
-      requestedBy: callerUid,
-      responseStatus: response.status,
-    });
-
-    return {
-      success: true,
-      triggered: true,
-      throttled: false,
-      responseStatus: response.status,
-      message: 'Cloudflare deploy tetiklendi. Sitemap ve prerender HTML build sonunda yenilenecek.',
-    };
+    return result;
   }
 );
