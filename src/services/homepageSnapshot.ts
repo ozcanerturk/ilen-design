@@ -279,16 +279,6 @@ const normalizeAnnouncementSpeed = (speed?: unknown) =>
     ? Math.min(10, Math.max(1, Math.round(speed)))
     : 5;
 
-const normalizeAnnouncementColor = (value: unknown, fallback: string) =>
-  typeof value === 'string' && /^#[0-9a-f]{6}$/iu.test(value.trim())
-    ? value.trim()
-    : fallback;
-
-const normalizeAnnouncementFontSize = (value: unknown) =>
-  typeof value === 'number' && Number.isFinite(value)
-    ? Math.min(18, Math.max(9, Math.round(value)))
-    : 12;
-
 export const sanitizeAnnouncementMessages = (value: unknown): TopBannerMessage[] => {
   if (!Array.isArray(value)) return [];
 
@@ -306,10 +296,6 @@ export const sanitizeAnnouncementMessages = (value: unknown): TopBannerMessage[]
         position,
         animationMode: normalizeAnnouncementMode(item.animationMode),
         animationSpeed: normalizeAnnouncementSpeed(item.animationSpeed),
-        backgroundColor: normalizeAnnouncementColor(item.backgroundColor, '#0a261d'),
-        textColor: normalizeAnnouncementColor(item.textColor, '#D4AF37'),
-        fontSize: normalizeAnnouncementFontSize(item.fontSize),
-        borderBottomEnabled: item.borderBottomEnabled === true,
         isSticky: item.isSticky === true,
         order: typeof item.order === 'number' && Number.isFinite(item.order) ? item.order : 0,
       };

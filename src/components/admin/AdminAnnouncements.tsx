@@ -6,6 +6,10 @@ import { writeHomepageAnnouncementSnapshot } from '../../services/homepageSnapsh
 import { removeLocalStorageIfPresent, writeJsonLocalStorageIfChanged, writeLocalStorageIfChanged } from '../../utils/localStorage';
 import { showAdminToast } from '../ui/AdminToast';
 import type { TopBannerMessage } from '../layout/appHeaderTypes';
+import {
+  ANNOUNCEMENT_ICON_OPTIONS,
+  renderAnnouncementRichText,
+} from '../announcement/AnnouncementRichText';
 
 interface Banner {
   id: string;
@@ -14,11 +18,7 @@ interface Banner {
   position?: 'left' | 'center' | 'right';
   animationMode?: 'marquee' | 'marqueeReverse' | 'marqueeSingle' | 'slider' | 'countdown';
   animationSpeed?: number;
-  backgroundColor?: string;
-  textColor?: string;
-  fontSize?: number;
   countdownEndsAt?: string;
-  borderBottomEnabled?: boolean;
   isSticky?: boolean;
 }
 
@@ -30,21 +30,15 @@ interface AdminAnnouncementsProps {
 type AnnouncementSettings = {
   animationMode: NonNullable<Banner['animationMode']>;
   animationSpeed: number;
-  backgroundColor: string;
-  textColor: string;
-  fontSize: number;
-  borderBottomEnabled: boolean;
 };
 
-const DEFAULT_ANNOUNCEMENT_BACKGROUND = '#0a261d';
-const DEFAULT_ANNOUNCEMENT_TEXT = '#D4AF37';
+const ANNOUNCEMENT_PREVIEW_BACKGROUND = '#103b2d';
+const ANNOUNCEMENT_PREVIEW_TEXT = '#ffffff';
+const ANNOUNCEMENT_FONT_SIZE = 'clamp(12px, calc(11px + 0.25vw), 14px)';
+const ANNOUNCEMENT_FONT_WEIGHT = 500;
 const DEFAULT_ANNOUNCEMENT_SETTINGS: AnnouncementSettings = {
   animationMode: 'marquee',
   animationSpeed: 5,
-  backgroundColor: DEFAULT_ANNOUNCEMENT_BACKGROUND,
-  textColor: DEFAULT_ANNOUNCEMENT_TEXT,
-  fontSize: 12,
-  borderBottomEnabled: false,
 };
 const ANNOUNCEMENT_SETTINGS_DOC = doc(db, 'settings', 'announcement');
 
@@ -57,6 +51,25 @@ const toDatetimeLocalValue = (value?: string) => {
   if (Number.isNaN(date.getTime())) return '';
   const timezoneOffsetMs = date.getTimezoneOffset() * 60000;
   return new Date(date.getTime() - timezoneOffsetMs).toISOString().slice(0, 16);
+};
+
+const insertTokenAtSelection = (
+  value: string,
+  token: string,
+  input: HTMLInputElement | HTMLTextAreaElement | null,
+) => {
+  const start = input?.selectionStart ?? value.length;
+  const end = input?.selectionEnd ?? value.length;
+  const prefix = value.slice(0, start);
+  const suffix = value.slice(end);
+  const leftPad = prefix && !/\s$/u.test(prefix) ? ' ' : '';
+  const rightPad = suffix && !/^\s/u.test(suffix) ? ' ' : '';
+  const insertion = `${leftPad}${token}${rightPad}`;
+
+  return {
+    nextValue: `${prefix}${insertion}${suffix}`,
+    nextCursor: start + insertion.length,
+  };
 };
 
 export default function AdminAnnouncements({
@@ -82,18 +95,6 @@ export default function AdminAnnouncements({
     return Math.min(10, Math.max(1, Math.round(speed)));
   }, []);
 
-  const normalizeColor = React.useCallback((value: unknown, fallback: string) => {
-    if (typeof value === 'string' && /^#[0-9a-f]{6}$/iu.test(value.trim())) {
-      return value.trim();
-    }
-    return fallback;
-  }, []);
-
-  const normalizeFontSize = React.useCallback((size?: number) => {
-    if (typeof size !== 'number' || Number.isNaN(size)) return 12;
-    return Math.min(18, Math.max(9, Math.round(size)));
-  }, []);
-
   const syncPublicBannerPreview = React.useCallback((nextBanners: Banner[], settings?: AnnouncementSettings) => {
     const previewItems: TopBannerMessage[] = [...nextBanners]
       .sort((a, b) => (a.order || 0) - (b.order || 0))
@@ -103,11 +104,7 @@ export default function AdminAnnouncements({
         position: banner.position || 'center',
         animationMode: settings?.animationMode ?? normalizeAnimationMode(banner.animationMode),
         animationSpeed: settings?.animationSpeed ?? normalizeAnimationSpeed(banner.animationSpeed),
-        backgroundColor: settings?.backgroundColor ?? normalizeColor(banner.backgroundColor, DEFAULT_ANNOUNCEMENT_BACKGROUND),
-        textColor: settings?.textColor ?? normalizeColor(banner.textColor, DEFAULT_ANNOUNCEMENT_TEXT),
-        fontSize: settings?.fontSize ?? normalizeFontSize(banner.fontSize),
         countdownEndsAt: banner.countdownEndsAt,
-        borderBottomEnabled: settings?.borderBottomEnabled ?? (banner.borderBottomEnabled === true),
         isSticky: !!banner.isSticky,
         order: banner.order || 0,
       }));
@@ -130,7 +127,7 @@ export default function AdminAnnouncements({
       console.warn('Public duyuru snapshot güncellenemedi:', error);
     });
     window.dispatchEvent(new CustomEvent('announcementBannersChanged', { detail: previewItems }));
-  }, [normalizeAnimationMode, normalizeAnimationSpeed, normalizeColor, normalizeFontSize]);
+  }, [normalizeAnimationMode, normalizeAnimationSpeed]);
 
   const [draggedAnnouncementIdx, setDraggedAnnouncementIdx] = useState<number | null>(null);
 
@@ -172,6 +169,8 @@ export default function AdminAnnouncements({
   const [newBannerText, setNewBannerText] = useState('');
   const [announcementSettings, setAnnouncementSettings] = useState<AnnouncementSettings>(DEFAULT_ANNOUNCEMENT_SETTINGS);
   const persistedAnnouncementSettingsRef = React.useRef<AnnouncementSettings>(DEFAULT_ANNOUNCEMENT_SETTINGS);
+  const newBannerInputRef = React.useRef<HTMLTextAreaElement | null>(null);
+  const editAnnouncementInputRef = React.useRef<HTMLTextAreaElement | null>(null);
   const [newBannerSticky, setNewBannerSticky] = useState(false);
   const [newBannerCountdownEndsAt, setNewBannerCountdownEndsAt] = useState('');
   const [editingAnnouncementId, setEditingAnnouncementId] = useState<string | null>(null);
@@ -181,11 +180,7 @@ export default function AdminAnnouncements({
     const previousSettings = persistedAnnouncementSettingsRef.current;
     const hasChanged =
       previousSettings.animationMode !== nextSettings.animationMode ||
-      previousSettings.animationSpeed !== nextSettings.animationSpeed ||
-      previousSettings.backgroundColor !== nextSettings.backgroundColor ||
-      previousSettings.textColor !== nextSettings.textColor ||
-      previousSettings.fontSize !== nextSettings.fontSize ||
-      previousSettings.borderBottomEnabled !== nextSettings.borderBottomEnabled;
+      previousSettings.animationSpeed !== nextSettings.animationSpeed;
 
     if (!hasChanged) return false;
 
@@ -210,12 +205,6 @@ export default function AdminAnnouncements({
       const nextSettings = {
         animationMode: normalizeAnimationMode(settingsData.animationMode ?? items[0]?.animationMode),
         animationSpeed: normalizeAnimationSpeed((settingsData.animationSpeed as number | undefined) ?? items[0]?.animationSpeed),
-        backgroundColor: normalizeColor(settingsData.backgroundColor ?? items[0]?.backgroundColor, DEFAULT_ANNOUNCEMENT_BACKGROUND),
-        textColor: normalizeColor(settingsData.textColor ?? items[0]?.textColor, DEFAULT_ANNOUNCEMENT_TEXT),
-        fontSize: normalizeFontSize((settingsData.fontSize as number | undefined) ?? items[0]?.fontSize),
-        borderBottomEnabled: typeof settingsData.borderBottomEnabled === 'boolean'
-          ? settingsData.borderBottomEnabled
-          : items[0]?.borderBottomEnabled === true,
       };
       setBanners(items);
       setAnnouncementSettings(nextSettings);
@@ -224,7 +213,7 @@ export default function AdminAnnouncements({
       return items;
     } catch (err) { console.error("Duyurular yüklenirken hata:", err); }
     return [];
-  }, [normalizeAnimationMode, normalizeAnimationSpeed, normalizeColor, normalizeFontSize, syncPublicBannerPreview]);
+  }, [normalizeAnimationMode, normalizeAnimationSpeed, syncPublicBannerPreview]);
 
   useEffect(() => { loadBanners(); }, [loadBanners]);
 
@@ -275,30 +264,6 @@ export default function AdminAnnouncements({
     }
   };
 
-  const handleStyleSettingChange = async (patch: Partial<Pick<Banner, 'backgroundColor' | 'textColor' | 'fontSize' | 'borderBottomEnabled'>>) => {
-    const normalizedPatch = {
-      ...(patch.backgroundColor ? { backgroundColor: normalizeColor(patch.backgroundColor, DEFAULT_ANNOUNCEMENT_BACKGROUND) } : {}),
-      ...(patch.textColor ? { textColor: normalizeColor(patch.textColor, DEFAULT_ANNOUNCEMENT_TEXT) } : {}),
-      ...(typeof patch.fontSize === 'number' ? { fontSize: normalizeFontSize(patch.fontSize) } : {}),
-      ...(typeof patch.borderBottomEnabled === 'boolean' ? { borderBottomEnabled: patch.borderBottomEnabled } : {}),
-    };
-
-    if (Object.keys(normalizedPatch).length === 0) return;
-
-    const nextSettings = { ...announcementSettings, ...normalizedPatch };
-    setAnnouncementSettings(nextSettings);
-
-    try {
-      await persistAnnouncementSettings(nextSettings);
-      const updatedBanners = banners.map((banner) => ({ ...banner, ...normalizedPatch }));
-      setBanners(updatedBanners);
-      syncPublicBannerPreview(updatedBanners, nextSettings);
-    } catch (err: unknown) {
-      showAdminToast('Duyuru tasarımı güncellenemedi: ' + getErrorMessage(err));
-      loadBanners();
-    }
-  };
-
   const handleSaveEdit = async (id: string) => {
     if (!editAnnouncementText.trim()) return;
     try {
@@ -324,6 +289,41 @@ export default function AdminAnnouncements({
       showAdminToast('Duyuru güncellenemedi: ' + getErrorMessage(err));
     }
   };
+
+  const insertNewBannerIcon = (token: string) => {
+    const { nextValue, nextCursor } = insertTokenAtSelection(newBannerText, token, newBannerInputRef.current);
+    setNewBannerText(nextValue);
+    window.requestAnimationFrame(() => {
+      newBannerInputRef.current?.focus();
+      newBannerInputRef.current?.setSelectionRange(nextCursor, nextCursor);
+    });
+  };
+
+  const insertEditBannerIcon = (token: string) => {
+    const { nextValue, nextCursor } = insertTokenAtSelection(editAnnouncementText, token, editAnnouncementInputRef.current);
+    setEditAnnouncementText(nextValue);
+    window.requestAnimationFrame(() => {
+      editAnnouncementInputRef.current?.focus();
+      editAnnouncementInputRef.current?.setSelectionRange(nextCursor, nextCursor);
+    });
+  };
+
+  const renderAnnouncementIconButtons = (onInsert: (token: string) => void) => (
+    <div className="flex flex-wrap items-center gap-1.5">
+      {ANNOUNCEMENT_ICON_OPTIONS.map((option) => (
+        <button
+          key={option.id}
+          type="button"
+          onClick={() => onInsert(option.token)}
+          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#D4AF37]/30 bg-[#0a261d] text-[15px] text-[#D4AF37] transition-colors hover:border-[#D4AF37] hover:bg-[#102f25]"
+          title={option.title}
+          aria-label={option.title}
+        >
+          <span className="inline-flex items-center">{renderAnnouncementRichText(option.token)}</span>
+        </button>
+      ))}
+    </div>
+  );
 
   return (
     <div className="mb-6 bg-white rounded-xl shadow-sm border border-stone-100 overflow-hidden">
@@ -401,96 +401,20 @@ export default function AdminAnnouncements({
             </div>
           </div>
 
-          {/* Duyuru tasarımı */}
-          <div className="grid gap-4 rounded-xl border border-stone-200 bg-stone-50 p-5 md:grid-cols-3">
-            <div>
-              <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-stone-500">
-                Arka plan rengi
-              </label>
-              <div className="flex items-center gap-3">
-                <input
-                  type="color"
-                  value={normalizeColor(announcementSettings.backgroundColor, DEFAULT_ANNOUNCEMENT_BACKGROUND)}
-                  onChange={(e) => setAnnouncementSettings((prev) => ({ ...prev, backgroundColor: e.target.value }))}
-                  onBlur={(e) => handleStyleSettingChange({ backgroundColor: e.currentTarget.value })}
-                  className="h-11 w-14 cursor-pointer rounded-lg border border-stone-300 bg-white p-1"
-                  aria-label="Duyuru arka plan rengi"
-                />
-                <input
-                  type="text"
-                  value={announcementSettings.backgroundColor}
-                  onChange={(e) => setAnnouncementSettings((prev) => ({ ...prev, backgroundColor: e.target.value }))}
-                  onBlur={(e) => handleStyleSettingChange({ backgroundColor: e.currentTarget.value })}
-                  className="min-w-0 flex-1 rounded-xl border border-stone-300 bg-white p-3 text-sm font-mono outline-none focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/20"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-stone-500">
-                Yazı rengi
-              </label>
-              <div className="flex items-center gap-3">
-                <input
-                  type="color"
-                  value={normalizeColor(announcementSettings.textColor, DEFAULT_ANNOUNCEMENT_TEXT)}
-                  onChange={(e) => setAnnouncementSettings((prev) => ({ ...prev, textColor: e.target.value }))}
-                  onBlur={(e) => handleStyleSettingChange({ textColor: e.currentTarget.value })}
-                  className="h-11 w-14 cursor-pointer rounded-lg border border-stone-300 bg-white p-1"
-                  aria-label="Duyuru yazı rengi"
-                />
-                <input
-                  type="text"
-                  value={announcementSettings.textColor}
-                  onChange={(e) => setAnnouncementSettings((prev) => ({ ...prev, textColor: e.target.value }))}
-                  onBlur={(e) => handleStyleSettingChange({ textColor: e.currentTarget.value })}
-                  className="min-w-0 flex-1 rounded-xl border border-stone-300 bg-white p-3 text-sm font-mono outline-none focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/20"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-stone-500">
-                Alt sarı çizgi
-              </label>
-              <button
-                type="button"
-                onClick={() => {
-                  const nextValue = !announcementSettings.borderBottomEnabled;
-                  setAnnouncementSettings((prev) => ({ ...prev, borderBottomEnabled: nextValue }));
-                  void handleStyleSettingChange({ borderBottomEnabled: nextValue });
-                }}
-                className={`flex h-11 w-full items-center justify-between rounded-xl border px-3 text-sm font-bold transition-colors ${
-                  announcementSettings.borderBottomEnabled
-                    ? 'border-[#D4AF37] bg-[#0a261d] text-[#D4AF37]'
-                    : 'border-stone-300 bg-white text-stone-600 hover:bg-stone-50'
-                }`}
-                aria-pressed={announcementSettings.borderBottomEnabled}
-              >
-                <span>{announcementSettings.borderBottomEnabled ? 'Açık' : 'Kapalı'}</span>
-                <span
-                  className={`relative h-5 w-9 rounded-full transition-colors ${
-                    announcementSettings.borderBottomEnabled ? 'bg-[#D4AF37]' : 'bg-stone-300'
-                  }`}
-                >
-                  <span
-                    className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow-sm transition-transform ${
-                      announcementSettings.borderBottomEnabled ? 'left-4' : 'left-0.5'
-                    }`}
-                  />
-                </span>
-              </button>
-            </div>
-
+          {/* Duyuru önizleme */}
+          <div className="rounded-xl border border-stone-200 bg-stone-50 p-5">
             <div
-              className="rounded-xl px-3 py-2 text-center text-[11px] font-bold uppercase leading-tight tracking-[0.1em] md:col-span-3 md:px-4 md:text-[12px] md:tracking-[0.16em] lg:px-5 lg:py-2.5 lg:text-[14px]"
+              className="rounded-xl px-3 py-2 text-center font-medium uppercase leading-tight md:px-4 lg:px-5 lg:py-2.5"
               style={{
-                backgroundColor: normalizeColor(announcementSettings.backgroundColor, DEFAULT_ANNOUNCEMENT_BACKGROUND),
-                color: normalizeColor(announcementSettings.textColor, DEFAULT_ANNOUNCEMENT_TEXT),
-                borderBottom: announcementSettings.borderBottomEnabled ? '3px solid #D4AF37' : '0 solid transparent',
+                backgroundColor: ANNOUNCEMENT_PREVIEW_BACKGROUND,
+                color: ANNOUNCEMENT_PREVIEW_TEXT,
+                fontFamily: '"Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+                fontSize: ANNOUNCEMENT_FONT_SIZE,
+                fontWeight: ANNOUNCEMENT_FONT_WEIGHT,
+                letterSpacing: '0.035em',
               }}
             >
-              Duyuru önizleme
+              {renderAnnouncementRichText(newBannerText || 'Duyuru önizleme')}
             </div>
           </div>
 
@@ -500,19 +424,21 @@ export default function AdminAnnouncements({
               <Plus className="w-4 h-4 text-[#0a261d]" /> Yeni Duyuru Ekle
             </h3>
             <div className="space-y-3">
-              <input
-                type="text"
-                placeholder="Örn: 6000 TL VE ÜZERİ SİPARİŞLERDE KARGO BEDAVA!"
+              <textarea
+                ref={newBannerInputRef}
+                placeholder="Örn: {{leaf}} 6000 TL VE ÜZERİ SİPARİŞLERDE KARGO BEDAVA!"
                 value={newBannerText}
                 onChange={e => setNewBannerText(e.target.value)}
                 onKeyDown={async e => {
-                  if (e.key === 'Enter' && newBannerText.trim()) {
+                  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && newBannerText.trim()) {
                     e.preventDefault();
                     await handleAddBanner();
                   }
                 }}
-                className="w-full border border-stone-300 focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/20 p-3 rounded-xl text-sm outline-none transition-all"
+                rows={3}
+                className="min-h-[92px] w-full resize-y rounded-xl border border-stone-300 bg-white p-3 text-sm leading-6 outline-none transition-all focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/20"
               />
+              {renderAnnouncementIconButtons(insertNewBannerIcon)}
               {announcementSettings.animationMode === 'countdown' && (
                 <div>
                   <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-stone-500">
@@ -591,34 +517,41 @@ export default function AdminAnnouncements({
                   {/* Content - inline edit or view mode */}
                   <div className="flex-1 min-w-0">
                     {editingAnnouncementId === b.id ? (
-                      <div className="flex items-center gap-2">
-                        <input
-                          type="text"
+                      <div className="space-y-2">
+                        <textarea
+                          ref={editAnnouncementInputRef}
                           value={editAnnouncementText}
                           onChange={e => setEditAnnouncementText(e.target.value)}
                           onKeyDown={async (e) => {
-                            if (e.key === 'Enter' && editAnnouncementText.trim()) {
+                            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && editAnnouncementText.trim()) {
+                              e.preventDefault();
                               await handleSaveEdit(b.id);
                             }
                             if (e.key === 'Escape') setEditingAnnouncementId(null);
                           }}
                           autoFocus
-                          className="flex-1 border border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/20 p-2 rounded-xl text-sm outline-none font-medium bg-amber-50 min-w-0"
+                          rows={2}
+                          className="min-h-[70px] w-full resize-y rounded-xl border border-[#D4AF37] bg-amber-50 p-2 text-sm font-medium leading-6 outline-none focus:ring-2 focus:ring-[#D4AF37]/20"
                         />
-                        <button
-                          onClick={() => handleSaveEdit(b.id)}
-                          className="bg-[#0a261d] text-white p-2 rounded-xl hover:bg-[#D4AF37] hover:text-[#0a261d] transition-colors shrink-0"
-                          title="Kaydet"
-                        >
-                          <CheckCircle className="w-4 h-4" />
-                        </button>
-                        <button
-                          onClick={() => setEditingAnnouncementId(null)}
-                          className="text-stone-400 hover:text-stone-700 p-2 rounded-xl hover:bg-stone-100 transition-colors shrink-0"
-                          title="İptal"
-                        >
-                          <X className="w-4 h-4" />
-                        </button>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          {renderAnnouncementIconButtons(insertEditBannerIcon)}
+                          <div className="flex shrink-0 items-center gap-2">
+                            <button
+                              onClick={() => handleSaveEdit(b.id)}
+                              className="bg-[#0a261d] text-white p-2 rounded-xl hover:bg-[#D4AF37] hover:text-[#0a261d] transition-colors"
+                              title="Kaydet"
+                            >
+                              <CheckCircle className="w-4 h-4" />
+                            </button>
+                            <button
+                              onClick={() => setEditingAnnouncementId(null)}
+                              className="text-stone-400 hover:text-stone-700 p-2 rounded-xl hover:bg-stone-100 transition-colors"
+                              title="İptal"
+                            >
+                              <X className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </div>
                       </div>
                     ) : (
                       <div className="space-y-2">
@@ -627,7 +560,7 @@ export default function AdminAnnouncements({
                           onDoubleClick={() => { setEditingAnnouncementId(b.id); setEditAnnouncementText(b.text); }}
                           title="Düzenlemek için çift tıklayın"
                         >
-                          {b.text}
+                          {renderAnnouncementRichText(b.text)}
                         </span>
                         {announcementSettings.animationMode === 'countdown' && (
                           <label className="flex max-w-sm items-center gap-2 text-[11px] font-semibold text-stone-500">

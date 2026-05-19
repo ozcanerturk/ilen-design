@@ -1,6 +1,7 @@
 @import "tailwindcss" source(none);
 @source "./pages/AdminPanel.tsx";
 @source "./components/admin";
+@source "./components/announcement";
 @source "./components/FirebaseProvider.tsx";
 @source "./components/Seo.tsx";
 @source "./components/ui/AdminToast.tsx";

@@ -431,7 +431,7 @@ const ProductDetail = React.memo(function ProductDetail() {
                 {detailTitleAboveBadges.map((badge) => renderCustomBadge(badge))}
               </div>
             )}
-            <h1 className="mb-2.5 font-sans text-[24px] font-medium leading-[1.25] tracking-tight text-stone-950 [font-variant-numeric:lining-nums] sm:text-[28px] sm:leading-[1.2] md:mb-3 md:text-[34px] md:leading-[1.2] lg:text-[40px] lg:leading-[1.15]">
+            <h1 className="mb-2.5 font-sans text-[22px] font-medium leading-[1.25] tracking-tight text-stone-950 [font-variant-numeric:lining-nums] sm:text-[26px] sm:leading-[1.2] md:mb-3 md:text-[30px] md:leading-[1.2] lg:text-[34px] lg:leading-[1.15]">
               {product.name}
             </h1>
             {(detailSystemTitleUnderBadges.length > 0 || detailTitleUnderBadges.length > 0) && (

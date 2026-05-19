@@ -805,7 +805,7 @@ const ProductCard = memo(function ProductCard({
 
       <div className="flex min-h-[96px] flex-1 flex-col px-2.5 pb-2 pt-1.5 md:min-h-[130px] md:px-4 md:pb-3 md:pt-2.5 lg:min-h-[148px]">
         <Link to={productPath} className="block min-w-0">
-          <p className="mb-1 line-clamp-1 text-[10px] font-normal leading-none tracking-normal text-[#D4AF37] md:mb-2 md:text-[13px] md:font-medium">
+          <p className="mb-1 line-clamp-1 text-[10px] font-normal leading-none tracking-normal text-[#D4AF37] md:mb-2 md:text-[12px] md:font-medium">
             {productCategoryLabel}
           </p>
           <h3 className="mb-1 min-h-[42px] line-clamp-2 font-['Inter'] text-[13px] font-medium leading-[1.35] tracking-[-0.02em] text-stone-950 transition-colors duration-200 group-hover:text-[#0A261D] md:min-h-[48px md:text-[17px] md:leading-[1.35]">
@@ -834,7 +834,7 @@ const ProductCard = memo(function ProductCard({
               <div className="mb-1.5 min-h-[22px] md:mb-2 md:min-h-[26px]">
                 <div
                   key={`${product.id}-${activeCardMessage.id}-${activeCardMessagePhase}`}
-                  className="product-card-message inline-flex max-w-full items-center gap-[3px] text-[10px] font-semibold leading-[1.3] tracking-[0.01em] md:gap-1 md:text-[11px]"
+                  className="product-card-message inline-flex max-w-full items-center gap-[3px] text-[10px] font-semibold leading-[1.3] tracking-[0.01em] md:gap-1 md:text-[12px]"
                   style={getProductCardMessageStyle(activeCardMessage)}
                   title={activeCardMessage.text}
                 >
@@ -844,7 +844,7 @@ const ProductCard = memo(function ProductCard({
                       aria-hidden
                     >
                       <CardMessageIcon
-                        className="h-[9px] w-[9px] md:h-[11px] md:w-[11px]"
+                        className="h-[9px] w-[9px] md:h-[12px] md:w-[12px]"
                         strokeWidth={2.75}
                       />
                     </span>

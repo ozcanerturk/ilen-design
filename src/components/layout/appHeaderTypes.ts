@@ -10,11 +10,7 @@ export type TopBannerMessage = {
   position?: 'left' | 'center' | 'right';
   animationMode?: BannerAnimationMode;
   animationSpeed?: number;
-  backgroundColor?: string;
-  textColor?: string;
-  fontSize?: number;
   countdownEndsAt?: string;
-  borderBottomEnabled?: boolean;
   isSticky?: boolean;
   order?: number;
 };

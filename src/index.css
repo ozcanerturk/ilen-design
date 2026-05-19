@@ -3,6 +3,7 @@
 @source "./AppRoutes.tsx";
 @source "./main.tsx";
 @source "./components/cart";
+@source "./components/announcement";
 @source "./components/home";
 @source "./components/layout";
 @source "./components/product-detail";
@@ -189,8 +190,8 @@
   }
 
   @keyframes announcement-fade-slide {
-    0% { opacity: 0; transform: translateY(6px); }
-    100% { opacity: 1; transform: translateY(0); }
+    0% { opacity: 0; transform: translate3d(0, 100%, 0); }
+    100% { opacity: 1; transform: translate3d(0, 0, 0); }
   }
 
   @keyframes search-typewriter-text {

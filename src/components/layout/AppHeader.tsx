@@ -14,6 +14,7 @@ import { DealButton } from './DealButton';
 import { NavLinks } from './NavLinks';
 import type { NavbarTheme } from './appHeaderTypes';
 import { useAnnouncementContext } from '../../contexts/AnnouncementContext';
+import { renderAnnouncementRichText } from '../announcement/AnnouncementRichText';
 
 type AppHeaderProps = {
   headerRef: React.RefObject<HTMLDivElement | null>;
@@ -41,7 +42,11 @@ type AppHeaderProps = {
   onToggleDarkTheme?: () => void;
 };
 
-const AppHeaderBanner = React.memo(function AppHeaderBanner() {
+const ANNOUNCEMENT_LIGHT_BACKGROUND = '#103b2d';
+const ANNOUNCEMENT_DARK_BACKGROUND = '#1b1b1b';
+const ANNOUNCEMENT_TEXT_COLOR = '#ffffff';
+
+const AppHeaderBanner = React.memo(function AppHeaderBanner({ isDarkTheme }: { isDarkTheme: boolean }) {
   const {
     bannerLoaded,
     bannerMessages,
@@ -65,12 +70,18 @@ const AppHeaderBanner = React.memo(function AppHeaderBanner() {
 
   if (!shouldReserveAnnouncementSlot) return null;
 
+  const themeStyle = {
+    backgroundColor: isDarkTheme ? ANNOUNCEMENT_DARK_BACKGROUND : ANNOUNCEMENT_LIGHT_BACKGROUND,
+    color: ANNOUNCEMENT_TEXT_COLOR,
+  };
+
   return (
     <div
       style={{
         ...activeBannerStyle,
+        ...themeStyle,
       }}
-      className="relative flex min-h-[22px] items-center justify-center overflow-hidden px-3 py-1 text-center text-[11px] font-medium leading-tight tracking-[0.1em] md:min-h-[24px] md:px-4 md:text-[12px] md:tracking-[0.16em] lg:min-h-[26px] lg:px-5 lg:py-1.5 lg:text-[14px]"
+      className="relative flex min-h-[22px] items-center justify-center overflow-hidden px-3 py-1 text-center font-medium leading-tight md:min-h-[24px] md:px-4 lg:min-h-[26px] lg:px-5 lg:py-1.5"
     >
       {shouldUseSingleMarqueeBanner ? (
         <div
@@ -82,22 +93,22 @@ const AppHeaderBanner = React.memo(function AppHeaderBanner() {
             animation: `announcement-marquee-single-right ${activeSingleMarqueeDuration}s linear 1 both`,
           }}
         >
-          {activeSingleMarqueeMessage?.text || '\u00A0'}
+          {renderAnnouncementRichText(activeSingleMarqueeMessage?.text || '\u00A0')}
         </div>
       ) : shouldUseSliderBanner ? (
         <div
           key={`announcement-slider-${bannerIndex}-${activeSliderMessage?.text || ''}`}
-          className="relative mx-auto flex max-w-5xl items-center justify-center whitespace-nowrap px-2 animate-[announcement-fade-slide_420ms_ease-out_both]"
+          className="relative mx-auto flex max-w-5xl items-center justify-center whitespace-nowrap px-2 will-change-transform animate-[announcement-fade-slide_360ms_cubic-bezier(0.22,1,0.36,1)_both]"
           style={{ visibility: (bannerLoaded && bannerMessages.length > 0) ? 'visible' : 'hidden' }}
         >
-          {activeSliderMessage?.text || '\u00A0'}
+          {renderAnnouncementRichText(activeSliderMessage?.text || '\u00A0')}
         </div>
       ) : shouldUseCountdownBanner ? (
         <div
           className="relative mx-auto flex max-w-5xl items-center justify-center text-balance px-2 tabular-nums"
           style={{ visibility: (bannerLoaded && bannerMessages.length > 0) ? 'visible' : 'hidden' }}
         >
-          {activeCountdownText || activeSliderMessage?.text || '\u00A0'}
+          {renderAnnouncementRichText(activeCountdownText || activeSliderMessage?.text || '\u00A0')}
         </div>
       ) : shouldUseMarqueeBanner ? (
         <div
@@ -115,7 +126,7 @@ const AppHeaderBanner = React.memo(function AppHeaderBanner() {
             >
               {loop.items.map((message, idx) => (
                 <span key={`${loop.repeat}-${idx}`} className="inline-flex items-center">
-                  <span>{message.text}</span>
+                  <span className="inline-flex items-center">{renderAnnouncementRichText(message.text)}</span>
                   <span className="mx-7 opacity-45 sm:mx-12">&bull;</span>
                 </span>
               ))}
@@ -388,7 +399,7 @@ export const AppHeader = React.memo(function AppHeader({
       style={{ contain: 'layout style' }}
       data-has-banner-reserve={shouldReserveAnnouncementSlot ? 'true' : 'false'}
     >
-      <AppHeaderBanner />
+      <AppHeaderBanner isDarkTheme={isDarkTheme} />
 
       <div className="relative w-full">
         <nav

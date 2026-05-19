@@ -17,6 +17,8 @@ const MARQUEE_LOOP_GROUP_COUNT = 2;
 const MARQUEE_MIN_ITEMS_PER_GROUP = 8;
 const ANNOUNCEMENT_CACHE_UPDATED_AT_KEY = 'cachedBannerMessagesUpdatedAt';
 const ANNOUNCEMENT_CACHE_MAX_AGE_MS = 60 * 1000;
+const ANNOUNCEMENT_BANNER_FONT_SIZE = 'clamp(12px, calc(11px + 0.25vw), 14px)';
+const ANNOUNCEMENT_BANNER_FONT_WEIGHT = 500;
 let hasWarnedLegacyAnnouncementMode = false;
 
 const readCachedBannerMessages = (): TopBannerMessage[] => {
@@ -67,11 +69,7 @@ const areBannerMessagesEqual = (a: TopBannerMessage[], b: TopBannerMessage[]) =>
     item.position === b[index]?.position &&
     item.animationMode === b[index]?.animationMode &&
     item.animationSpeed === b[index]?.animationSpeed &&
-    item.backgroundColor === b[index]?.backgroundColor &&
-    item.textColor === b[index]?.textColor &&
-    item.fontSize === b[index]?.fontSize &&
     item.countdownEndsAt === b[index]?.countdownEndsAt &&
-    item.borderBottomEnabled === b[index]?.borderBottomEnabled &&
     item.isSticky === b[index]?.isSticky &&
     item.order === b[index]?.order
   );
@@ -200,11 +198,7 @@ export const useAnnouncementBanners = (disableRemoteFetch = false) => {
         position: item.position || 'center',
         animationMode: normalizeAnnouncementMode(item.animationMode),
         animationSpeed: normalizeAnnouncementSpeed(item.animationSpeed),
-        backgroundColor: normalizeAnnouncementColor(item.backgroundColor, '#0a261d'),
-        textColor: normalizeAnnouncementColor(item.textColor, '#D4AF37'),
-        fontSize: normalizeAnnouncementFontSize(item.fontSize),
         countdownEndsAt: typeof item.countdownEndsAt === 'string' ? item.countdownEndsAt : undefined,
-        borderBottomEnabled: item.borderBottomEnabled === true,
         order: item.order ?? 0,
       }))
       .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
@@ -275,13 +269,7 @@ export const useAnnouncementBanners = (disableRemoteFetch = false) => {
               position: (d.data().position as 'left' | 'center' | 'right') || 'center',
               animationMode: normalizeAnnouncementMode(settingsData.animationMode ?? d.data().animationMode),
               animationSpeed: normalizeAnnouncementSpeed((settingsData.animationSpeed as number | undefined) ?? (d.data().animationSpeed as number | undefined)),
-              backgroundColor: normalizeAnnouncementColor(settingsData.backgroundColor ?? d.data().backgroundColor, '#0a261d'),
-              textColor: normalizeAnnouncementColor(settingsData.textColor ?? d.data().textColor, '#D4AF37'),
-              fontSize: normalizeAnnouncementFontSize(settingsData.fontSize ?? d.data().fontSize),
               countdownEndsAt: typeof d.data().countdownEndsAt === 'string' ? d.data().countdownEndsAt as string : undefined,
-              borderBottomEnabled: typeof settingsData.borderBottomEnabled === 'boolean'
-                ? settingsData.borderBottomEnabled
-                : d.data().borderBottomEnabled === true,
               isSticky: !!d.data().isSticky,
               order: d.data().order as number ?? 0,
             }))
@@ -447,18 +435,12 @@ export const useAnnouncementBanners = (disableRemoteFetch = false) => {
   const activeCountdownText = activeCountdownMessage && countdownParts
     ? `${activeCountdownMessage.text} ${countdownParts.days}g ${String(countdownParts.hours).padStart(2, '0')}s ${String(countdownParts.minutes).padStart(2, '0')}dk ${String(countdownParts.seconds).padStart(2, '0')}sn`
     : undefined;
-  const activeBannerStyleSource = shouldUseCountdownBanner
-    ? activeCountdownMessage
-    : shouldUseSliderBanner
-      ? activeSliderMessage
-      : activeSingleMarqueeMessage || bannerMessages[0];
-  const backgroundColor = normalizeAnnouncementColor(activeBannerStyleSource?.backgroundColor, '#0a261d');
-  const textColor = normalizeAnnouncementColor(activeBannerStyleSource?.textColor, '#D4AF37');
-
   const activeBannerStyle = React.useMemo(() => ({
-    backgroundColor,
-    color: textColor,
-  }), [backgroundColor, textColor]);
+    fontFamily: '"Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+    fontSize: ANNOUNCEMENT_BANNER_FONT_SIZE,
+    fontWeight: ANNOUNCEMENT_BANNER_FONT_WEIGHT,
+    letterSpacing: '0.035em',
+  }), []);
 
   return React.useMemo(() => ({
     hadBannerLastSession,
