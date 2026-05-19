@@ -127,27 +127,7 @@ function PublicAppShell() {
     shouldLoadCookieConsent,
     shouldLoadPeripheralUi,
   } = useAppShellUi();
-  const announcementState = useAnnouncementBanners(disablePublicShellRemoteFetch);
-  const announcementValue = React.useMemo(() => ({
-    bannerLoaded: announcementState.bannerLoaded,
-    bannerMessages: announcementState.bannerMessages,
-    shouldUseSingleMarqueeBanner: announcementState.shouldUseSingleMarqueeBanner,
-    bannerIndex: announcementState.bannerIndex,
-    singleMarqueeCycle: announcementState.singleMarqueeCycle,
-    activeSingleMarqueeDuration: announcementState.activeSingleMarqueeDuration,
-    activeSingleMarqueeMessage: announcementState.activeSingleMarqueeMessage,
-    onSingleMarqueeEnd: announcementState.handleSingleMarqueeEnd,
-    shouldUseSliderBanner: announcementState.shouldUseSliderBanner,
-    activeSliderMessage: announcementState.activeSliderMessage,
-    shouldUseCountdownBanner: announcementState.shouldUseCountdownBanner,
-    activeCountdownText: announcementState.activeCountdownText,
-    activeBannerStyle: announcementState.activeBannerStyle,
-    shouldReserveAnnouncementSlot: announcementState.shouldReserveAnnouncementSlot,
-    shouldUseMarqueeBanner: announcementState.shouldUseMarqueeBanner,
-    marqueeBannerAnimationName: announcementState.marqueeBannerAnimationName,
-    marqueeBannerDuration: announcementState.marqueeBannerDuration,
-    marqueeLoopItems: announcementState.marqueeLoopItems,
-  }), [announcementState]);
+  const announcementValue = useAnnouncementBanners(disablePublicShellRemoteFetch);
   const {
     searchPanelRef,
     isSearchOpen,

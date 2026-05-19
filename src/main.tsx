@@ -69,7 +69,7 @@ if (!isAdminPath) {
           console.warn('Firebase App Check warm-up failed:', error);
         }
       });
-  }, 3000);
+  }, 1000);
   runAfterCriticalPaint(() => {
     void bootstrapHomepageSnapshot().catch((error) => {
       console.warn('Homepage snapshot bootstrap failed:', error);

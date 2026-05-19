@@ -240,12 +240,6 @@
   }
 }
 
-.public-dark-theme .home-page-surface .home-stories-section,
-.public-dark-theme .home-stories-section.bg-white {
-  background-color: #141414 !important;
-  border-bottom-width: 0 !important;
-}
-
 .public-dark-theme .product-card .bg-white\/95 {
   background-color: rgba(31, 31, 31, 0.95);
 }

@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, X } from '../ui/InlineIcons';
 import LiteYouTube from '../LiteYouTube';
 import { getResponsiveImageProps } from '../../utils/imageVariants';
 import { extractYoutubeId } from '../../utils/youtube';

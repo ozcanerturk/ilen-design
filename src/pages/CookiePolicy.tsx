@@ -1,16 +1,12 @@
 import React from 'react';
-import { Shield } from 'lucide-react';
+import { Shield } from '../components/ui/InlineIcons';
 import Seo from '../components/Seo';
 import { CONTACT_EMAIL, CONTACT_PHONE_DISPLAY } from '../constants/contact';
-import { buildWebPageSchema, canonicalUrl } from '../utils/seo';
+import { canonicalUrl } from '../utils/seo';
 
 export default function CookiePolicy() {
   const seoDescription = 'ilen Design çerez politikası, site deneyimi, güvenlik doğrulaması, sepet, favoriler, zorunlu depolama ve teknik üçüncü taraf servis kullanımı hakkında bilgilendirme metni.';
   const seoCanonicalUrl = React.useMemo(() => canonicalUrl('/cerez-politikasi'), []);
-  const seoStructuredData = React.useMemo(
-    () => buildWebPageSchema('Çerez Politikası | ilen Design', seoDescription, '/cerez-politikasi'),
-    [seoDescription]
-  );
 
   return (
     <div className="min-h-screen bg-stone-50 pt-[calc(var(--app-header-height,6rem)+0.75rem)] sm:pt-[calc(var(--app-header-height,6rem)+1.25rem)] lg:pt-[calc(var(--app-header-height,6rem)+2rem)] pb-20">
@@ -23,7 +19,6 @@ export default function CookiePolicy() {
         ogLocale="tr_TR"
         ogSiteName="ilen Design"
         ogUrl={seoCanonicalUrl}
-        structuredData={seoStructuredData}
       />
       <div className="max-w-7xl mx-auto px-3 sm:px-5 lg:px-8 xl:px-0">
         <div className="text-center mb-12">

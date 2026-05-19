@@ -1,8 +1,9 @@
 import React, { useRef, useState, useCallback, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, ArrowRight, Sparkles } from 'lucide-react';
+import { ArrowRight, Sparkles, ChevronLeftIcon as ChevronLeft, ChevronRightIcon as ChevronRight } from './ui/InlineIcons';
 import type { AddToCart, Product } from '../types';
 import ProductCard from './ProductCard';
+import { observeResize } from '../utils/sharedResizeObserver';
 
 interface ProductCarouselProps {
   products: Product[];
@@ -90,23 +91,20 @@ const ProductCarousel = React.memo(function ProductCarousel({
     };
     
     el.addEventListener('scroll', handleScroll, { passive: true });
-    
+
     let resizeTicking = false;
-    const handleResize = () => {
-      if (!resizeTicking) {
-        window.requestAnimationFrame(() => {
-          updateArrows();
-          resizeTicking = false;
-        });
-        resizeTicking = true;
-      }
-    };
-    const ro = new ResizeObserver(handleResize);
-    ro.observe(el);
-    
-    return () => { 
-      el.removeEventListener('scroll', handleScroll); 
-      ro.disconnect(); 
+    const unobserveResize = observeResize(el, () => {
+      if (resizeTicking) return;
+      resizeTicking = true;
+      window.requestAnimationFrame(() => {
+        updateArrows();
+        resizeTicking = false;
+      });
+    });
+
+    return () => {
+      el.removeEventListener('scroll', handleScroll);
+      unobserveResize();
     };
   }, [updateArrows, products.length]);
 

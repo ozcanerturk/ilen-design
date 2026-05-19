@@ -469,7 +469,7 @@ export const useAnnouncementBanners = (disableRemoteFetch = false) => {
     singleMarqueeCycle,
     activeSingleMarqueeDuration,
     activeSingleMarqueeMessage,
-    handleSingleMarqueeEnd,
+    onSingleMarqueeEnd: handleSingleMarqueeEnd,
     shouldUseSliderBanner,
     activeSliderMessage,
     shouldUseCountdownBanner,

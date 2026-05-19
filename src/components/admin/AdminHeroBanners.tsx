@@ -1475,12 +1475,8 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
                                 <p className="text-xs text-stone-400 mb-2 mt-2">Banner çerçevesinde hangi bölge görünsün?</p>
                                 <ImageFocusPicker
                                   imageUrl={bannerPreviewImageUrl}
-                                  value={(false ? bannerFormData.splitMediaObjectPosition : bannerFormData.imageObjectPosition) || 'center'}
-                                  onChange={(imageObjectPosition) => set(
-                                    false
-                                      ? { imageObjectPosition, splitMediaObjectPosition: imageObjectPosition }
-                                      : { imageObjectPosition }
-                                  )}
+                                  value={bannerFormData.imageObjectPosition || 'center'}
+                                  onChange={(imageObjectPosition) => set({ imageObjectPosition })}
                                   valueMobile={bannerFormData.imageObjectPositionMobile || undefined}
                                   onChangeMobile={(imageObjectPositionMobile) => set({ imageObjectPositionMobile })}
                                   aspectRatio="16 / 9"
@@ -1533,11 +1529,6 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
 
                             <div>
                               <SectionDivider title="Galeri Görselleri (Opsiyonel)" />
-                              {false && (
-                                <div className="mb-3 p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-800">
-                                  Bu taslakta metin alanı arka planı Tasarım sekmesinden ayrı seçilir.
-                                </div>
-                              )}
                               <label className="flex items-center justify-center gap-2 cursor-pointer w-full border-2 border-dashed border-stone-300 hover:border-[#D4AF37] p-3 rounded-xl text-sm text-stone-500 hover:text-[#D4AF37] transition-all bg-stone-50 mt-3 mb-3">
                                 <Plus className="w-4 h-4" />
                                 <span className="font-bold">Ek Görsel Ekle</span>

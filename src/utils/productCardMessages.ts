@@ -12,7 +12,7 @@ import {
   TrendingUp,
   Zap,
   type LucideIcon,
-} from 'lucide-react';
+} from '../components/ui/InlineIcons';
 import type { ProductCardMessage } from '../types';
 
 export const MAX_PRODUCT_CARD_MESSAGES = 10;

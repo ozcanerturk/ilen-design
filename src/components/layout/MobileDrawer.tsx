@@ -1,4 +1,4 @@
-import { Moon, Sun, X } from 'lucide-react';
+import { Moon, Sun, X } from '../ui/InlineIcons';
 import { useModalAccessibility } from '../../hooks/useModalAccessibility';
 import { BrandLogo } from './BrandLogo';
 import { MobileNavLinks } from './NavLinks';

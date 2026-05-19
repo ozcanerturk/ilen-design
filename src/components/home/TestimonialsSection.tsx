@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowRight, Quote, Star } from 'lucide-react';
+import { ArrowRight, Quote, Star } from '../ui/InlineIcons';
 import { Link } from 'react-router-dom';
 import { fetchPublicTestimonials, type PublicTestimonial } from '../../services/publicContentQueries';
 

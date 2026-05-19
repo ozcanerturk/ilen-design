@@ -1,6 +1,12 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Heart, Menu, Search, ShoppingBag, X } from 'lucide-react';
+import {
+  HeartIcon as Heart,
+  MenuIcon as Menu,
+  SearchIcon as Search,
+  ShoppingBagIcon as ShoppingBag,
+  XIcon as X,
+} from '../ui/InlineIcons';
 import type { Product } from '../../types';
 import { CONTACT_INSTAGRAM_URL } from '../../constants/contact';
 import { BrandLogo, InstagramIcon } from './BrandLogo';

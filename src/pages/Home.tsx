@@ -21,14 +21,9 @@ import {
 } from '../utils/homeOrchestration';
 import { useShopInteractionsState, useShopInteractionsApi } from '../contexts/ShopInteractionsContext';
 
-import StoriesSection from '../components/home/StoriesSection';
 import Seo from '../components/Seo';
 import {
   DEFAULT_OG_IMAGE,
-  buildLocalBusinessSchema,
-  buildOrganizationSchema,
-  buildWebPageSchema,
-  buildWebSiteSchema,
   canonicalUrl,
 } from '../utils/seo';
 
@@ -74,11 +69,9 @@ const HomeProductsUnavailable = ({ message }: { message: string }) => (
 );
 
 const DeferredHeroBannersFallback = ({
-  hasStories = false,
   reserveSpace = true,
   reservedHeight,
 }: {
-  hasStories?: boolean;
   reserveSpace?: boolean;
   reservedHeight?: number;
 }) => {
@@ -87,10 +80,9 @@ const DeferredHeroBannersFallback = ({
   // Gercek HeroBannersSection ile birebir ayni dis kabugu kullan:
   // <section pb-2> > <header style={{ paddingTop, minHeight }}>. Boylece
   // hydration anindaki fallback->gercek gecisinde dis yukseklik degismez.
-  const headerStyle: React.CSSProperties = {};
-  if (!hasStories) {
-    headerStyle.paddingTop = 'calc(var(--app-header-height, 6rem) + 12px)';
-  }
+  const headerStyle: React.CSSProperties = {
+    paddingTop: 'calc(var(--app-header-height, 6rem) + 12px)',
+  };
   if (reservedHeight && reservedHeight > 0) {
     headerStyle.minHeight = `${reservedHeight}px`;
   }
@@ -261,12 +253,6 @@ type HeroReserveState = {
 
 const HOME_SEO_TITLE = 'ilen Design | Doğal Dokunuş, Özgün Tasarım';
 const HOME_SEO_DESCRIPTION = 'Doğallığın ve tasarımın buluştuğu nokta. Yaşam alanlarınıza estetik, dayanıklılık ve doğallığı bir arada sunuyoruz. %100 el işçiliği saksı ve çit modelleri.';
-const HOME_STRUCTURED_DATA = [
-  buildOrganizationSchema(),
-  buildLocalBusinessSchema(),
-  buildWebSiteSchema(),
-  buildWebPageSchema(HOME_SEO_TITLE, HOME_SEO_DESCRIPTION, '/'),
-];
 const HOME_CANONICAL_URL = canonicalUrl('/');
 
 const OPTIMISTIC_HOME_PRODUCTS_MAX_AGE_MS = 5 * 60 * 1000;
@@ -355,9 +341,9 @@ const filterHomeProductsByActiveDocs = (products: HomeProductLists, activeProduc
   };
 };
 
-  const Home = React.memo(function Home() {
-    const { addToCart, toggleFavorite } = useShopInteractionsApi();
-    const { favorites } = useShopInteractionsState();
+function Home() {
+  const { addToCart, toggleFavorite } = useShopInteractionsApi();
+  const { favorites } = useShopInteractionsState();
   const cachedSnapshot = React.useMemo(() => readCachedHomepageSnapshot(), []);
   const cachedHomeProducts = getSnapshotHomeProductLists(cachedSnapshot);
   const canUseCachedHomeProducts = cachedHomeProducts && canUseSnapshotHomeProductsOptimistically(cachedSnapshot);
@@ -422,7 +408,6 @@ const filterHomeProductsByActiveDocs = (products: HomeProductLists, activeProduc
   const canLoadNewArrivals = shouldReleaseDeferredSections && shouldLoadNewArrivals;
   const hasVisibleHomeProducts = dealsProducts.length > 0 || bestSellerProducts.length > 0 || newArrivalProducts.length > 0;
   const shouldShowHomeProductsUnavailable = !isHomeProductsLoading && !hasVisibleHomeProducts && !!homeProductsLoadError;
-  const ignoreStoriesLoaded = React.useCallback(() => undefined, []);
   const latestAppliedSnapshotFreshnessRef = React.useRef(getHomepageSnapshotFreshness(cachedSnapshot));
   const homeProductValidationRequestRef = React.useRef(0);
 
@@ -667,20 +652,17 @@ const filterHomeProductsByActiveDocs = (products: HomeProductLists, activeProduc
         ogSiteName="ilen Design"
         ogUrl={HOME_CANONICAL_URL}
         twitterCard="summary_large_image"
-        structuredData={HOME_STRUCTURED_DATA}
       />
 
       <div className="home-page-surface transition-colors duration-300">
         <div className="pt-[calc(var(--app-header-height,6rem)-1px)]">
           {shouldLoadHeroBanners ? (
-            <React.Suspense fallback={<DeferredHeroBannersFallback hasStories reserveSpace={shouldReserveHeroSpace} reservedHeight={reservedHeroHeight} />}>
-              <HeroBannersSection hasStories />
+            <React.Suspense fallback={<DeferredHeroBannersFallback reserveSpace={shouldReserveHeroSpace} reservedHeight={reservedHeroHeight} />}>
+              <HeroBannersSection />
             </React.Suspense>
           ) : (
-            <DeferredHeroBannersFallback hasStories reserveSpace={shouldReserveHeroSpace} reservedHeight={reservedHeroHeight} />
+            <DeferredHeroBannersFallback reserveSpace={shouldReserveHeroSpace} reservedHeight={reservedHeroHeight} />
           )}
-
-          <StoriesSection reserveHeaderSpace={false} onStoriesLoaded={ignoreStoriesLoaded} />
         </div>
 
         {shouldShowHomeProductsUnavailable ? (
@@ -756,6 +738,6 @@ const filterHomeProductsByActiveDocs = (products: HomeProductLists, activeProduc
       </div>
     </>
   );
-});
+}
 
 export default Home;

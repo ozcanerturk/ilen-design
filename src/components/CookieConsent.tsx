@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Info } from 'lucide-react';
+import { Info } from './ui/InlineIcons';
 import { COOKIE_CONSENT_KEY } from '../constants/storage';
 import { readLocalStorage, writeLocalStorageIfChanged } from '../utils/localStorage';
 

@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite --port=3000",
     "build": "npm run validate:encoding && npm run validate:homepage-snapshot && npm run seo:generate && vite build && node scripts/prerender-seo.mjs && node scripts/harden-csp.mjs",
+    "analyze": "node scripts/run-with-analyze.mjs",
     "preview": "vite preview",
     "clean": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\"",
     "test": "node tests/validate-homepage-snapshot.test.mjs && node --experimental-strip-types --import ./tests/register-ts-loader.mjs tests/pure-utilities.test.mjs",
@@ -31,7 +32,6 @@
     "@tanstack/react-virtual": "^3.13.24",
     "@vitejs/plugin-react": "^5.0.4",
     "firebase": "^12.12.1",
-    "framer-motion": "^12.38.0",
     "lucide-react": "^0.546.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
@@ -48,6 +48,7 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.2",
     "globals": "^17.5.0",
+    "rollup-plugin-visualizer": "^7.0.1",
     "tailwindcss": "^4.1.14",
     "typescript": "~5.8.2",
     "typescript-eslint": "^8.59.1",

@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { Images, Instagram, X } from 'lucide-react';
+import { Images, Instagram, X } from '../components/ui/InlineIcons';
 import LiteYouTube from '../components/LiteYouTube';
 import Seo from '../components/Seo';
 import { fetchPublicPortfolioItems, readCachedPublicPortfolioItems, type PublicPortfolioItem } from '../services/publicContentQueries';
 import { useModalAccessibility } from '../hooks/useModalAccessibility';
 import { CONTACT_INSTAGRAM_URL } from '../constants/contact';
-import { buildWebPageSchema, canonicalUrl } from '../utils/seo';
+import { canonicalUrl } from '../utils/seo';
 import { runAfterPageSettled } from '../utils/runAfterCriticalPaint';
 import { extractYoutubeId } from '../utils/youtube';
 import {
@@ -249,10 +249,6 @@ const Portfolio = React.memo(function Portfolio() {
   const [currentGalleryIndex, setCurrentGalleryIndex] = useState(0);
   const seoDescription = 'Müşterilerimizin alanlarına özel olarak ürettiğimiz ahşap saksı, bahçe çiti ve dekorasyon projelerimizden seçilmiş portfolyo örnekleri.';
   const seoCanonicalUrl = React.useMemo(() => canonicalUrl('/calismalarimiz'), []);
-  const seoStructuredData = React.useMemo(
-    () => buildWebPageSchema('Portfolyo | ilen Design', seoDescription, '/calismalarimiz', 'CollectionPage'),
-    [seoDescription]
-  );
 
   useEffect(() => {
     let isMounted = true;
@@ -355,15 +351,19 @@ const Portfolio = React.memo(function Portfolio() {
         ogSiteName="ilen Design"
         ogUrl={seoCanonicalUrl}
         canonical={seoCanonicalUrl}
-        structuredData={seoStructuredData}
       />
       <section className="relative w-full overflow-hidden bg-[#0a261d] pt-[calc(var(--app-header-height,6rem)+0.75rem)] sm:pt-[calc(var(--app-header-height,6rem)+1.25rem)] lg:pt-[calc(var(--app-header-height,6rem)+1.5rem)] pb-3 sm:pb-5 lg:pb-6 dark-theme-hero">
         <div className="absolute inset-0 w-full">
-          <img
-            src="/portfolyo_bg.webp"
-            alt="Hero Background"
-            className="block h-full w-full min-w-full object-cover opacity-60"
-          />
+          <picture>
+            <source type="image/avif" srcSet="/portfolyo_bg.avif" />
+            <img
+              src="/portfolyo_bg.webp"
+              alt=""
+              className="block h-full w-full min-w-full object-cover opacity-60"
+              loading="eager"
+              decoding="async"
+            />
+          </picture>
           <div className="absolute inset-0 bg-gradient-to-t from-[#0a261d] via-[#0a261d]/40 to-transparent"></div>
         </div>
         <div className="relative z-10 mx-auto max-w-4xl px-3 text-center sm:px-5 lg:px-8">

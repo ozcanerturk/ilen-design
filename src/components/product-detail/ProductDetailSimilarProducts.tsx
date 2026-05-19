@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Sparkles } from 'lucide-react';
+import { ArrowRight, Sparkles } from '../ui/InlineIcons';
 import type { AddToCart, Product } from '../../types';
 import ProductCarousel from '../ProductCarousel';
 

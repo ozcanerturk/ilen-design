@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Play } from 'lucide-react';
+import { Play } from './ui/InlineIcons';
 
 interface LiteYouTubeProps {
   videoId: string;

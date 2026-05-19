@@ -1,5 +1,5 @@
 import { useRef, type ReactNode } from 'react';
-import { ChevronLeft, ChevronRight, Maximize2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Maximize2 } from '../ui/InlineIcons';
 import LiteYouTube from '../LiteYouTube';
 import { getResponsiveImageProps } from '../../utils/imageVariants';
 import { extractYoutubeId } from '../../utils/youtube';

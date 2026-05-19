@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { Check, ShieldCheck, Truck, ShoppingCart, Ruler, ChevronRight, ChevronDown, ChevronUp, Heart, Minus, Plus, Percent } from 'lucide-react';
+import { Check, ShieldCheck, Truck, ShoppingCart, Ruler, ChevronRight, ChevronDown, ChevronUp, Heart, Minus, Plus, Percent } from '../components/ui/InlineIcons';
 import Seo from '../components/Seo';
 import LiteYouTube from '../components/LiteYouTube';
 import type { Product, ProductSystemBadgeKey, ProductSystemBadgeSettings } from '../types';

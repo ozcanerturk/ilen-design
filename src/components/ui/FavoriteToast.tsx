@@ -1,4 +1,4 @@
-import { Heart } from 'lucide-react';
+import { HeartIcon as Heart } from './InlineIcons';
 
 export function FavoriteToast({ message }: { message: string }) {
   return (

@@ -1,4 +1,4 @@
-import { Minus, Phone, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
+import { Minus, Phone, Plus, ShoppingBag, Trash2, X } from '../ui/InlineIcons';
 import { useModalAccessibility } from '../../hooks/useModalAccessibility';
 import type { CartItem } from '../../types';
 

@@ -11,7 +11,6 @@ const BACKUP_COLLECTIONS = [
   'categories',
   'banners',
   'heroBanners',
-  'stories',
   'faqs',
   'testimonials',
   'portfolio',

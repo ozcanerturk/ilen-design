@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Mail, Phone } from 'lucide-react';
+import { Mail, Phone } from '../ui/InlineIcons';
 import {
   CONTACT_EMAIL,
   CONTACT_EMAIL_HREF,

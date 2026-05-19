@@ -195,7 +195,7 @@ const AdminDangerZone = ({ onCollapse }: AdminDangerZoneProps) => {
         <div className="rounded-lg border border-red-100 bg-red-50/40 p-4">
           <h3 className="text-base font-bold text-red-900">Fabrika Ayarlarina Don</h3>
           <p className="mt-1 text-sm leading-6 text-stone-700">
-            Tum icerik koleksiyonlarini (urunler, kategoriler, bannerlar, hikayeler, SSS, yorumlar, portfolyo) ve
+            Tum icerik koleksiyonlarini (urunler, kategoriler, bannerlar, SSS, yorumlar, portfolyo) ve
             Cloudflare R2'deki tum yuklenmis gorselleri kalici olarak siler. Settings (tema, duyuru bandi, badge tasarimlari)
             ve admin audit log korunur.
           </p>
@@ -238,7 +238,7 @@ const AdminDangerZone = ({ onCollapse }: AdminDangerZoneProps) => {
                     <p className="font-bold">Bu islem geri alinamaz.</p>
                     <ul className="mt-2 list-disc space-y-1 pl-5 text-red-800">
                       <li>Tum urunler, kategoriler, bannerlar silinir</li>
-                      <li>Hikayeler, SSS, yorumlar, portfolyo icerigi silinir</li>
+                      <li>SSS, yorumlar, portfolyo icerigi silinir</li>
                       <li>Cloudflare R2'deki tum yuklenmis gorseller silinir</li>
                       <li>Yedek olarak JSON dosyasi tarayiciya indirilecektir</li>
                     </ul>

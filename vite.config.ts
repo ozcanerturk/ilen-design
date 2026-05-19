@@ -2,11 +2,11 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
-import {defineConfig, loadEnv} from 'vite';
+import {defineConfig, loadEnv, type PluginOption} from 'vite';
+import { visualizer } from 'rollup-plugin-visualizer';
 import type { HeroBanner } from './src/components/admin/AdminHeroBanners';
 import type {
   HomepageSnapshot,
-  HomepageStory,
   PromoPoster,
 } from './src/services/homepageSnapshot';
 import type { Product } from './src/types';
@@ -17,15 +17,25 @@ const escapeHtmlAttribute = (value: string) =>
 
 const IMAGE_UPLOADER_PRECONNECT_MARKER = '<!-- image-uploader-preconnect -->';
 
-const getImageUploaderPreconnectTag = (uploaderUrl: string | undefined) => {
-  if (!uploaderUrl) return '';
+const getPreconnectTag = (originLike: string | undefined) => {
+  if (!originLike) return '';
 
   try {
-    const origin = new URL(uploaderUrl).origin;
+    const origin = new URL(originLike).origin;
     return `<link rel="preconnect" href="${escapeHtmlAttribute(origin)}" crossorigin>`;
   } catch {
     return '';
   }
+};
+
+const getImageUploaderPreconnectTag = (uploaderUrl: string | undefined) =>
+  getPreconnectTag(uploaderUrl);
+
+const getFirebaseStoragePreconnectTag = (storageBucket: string | undefined) => {
+  if (!storageBucket) return '';
+  const bucket = storageBucket.trim();
+  if (!bucket) return '';
+  return `<link rel="preconnect" href="https://firebasestorage.googleapis.com" crossorigin>`;
 };
 
 const escapeInlineScriptString = (value: string) =>
@@ -105,6 +115,12 @@ const getImageVariantFormat = (variant: ResponsiveImageVariant) => {
 const sortFallbackImageVariants = (variants: ResponsiveImageVariant[] | undefined) =>
   sortImageVariants(variants).filter((variant) => getImageVariantFormat(variant) !== 'avif');
 
+const sortAvifImageVariants = (variants: ResponsiveImageVariant[] | undefined) =>
+  sortImageVariants(variants).filter((variant) => getImageVariantFormat(variant) === 'avif');
+
+const buildSrcSetAttribute = (variants: ResponsiveImageVariant[]) =>
+  variants.map((variant) => `${escapeHtmlAttribute(variant.url)} ${variant.width}w`).join(', ');
+
 const getHeroImageSizes = (hero: HeroBanner | null | undefined) => {
   if (hero?.width === '1/2') {
     return '(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 624px';
@@ -134,14 +150,28 @@ const getHomepageHeroPreloadTag = () => {
     const buildPreload = (hero: HeroBanner | null | undefined, preloadKey: string, attrs = '') => {
       if (!hero?.imageUrl || hero.type === 'video' || hero.type === 'text') return '';
 
-      const variants = sortFallbackImageVariants(hero.imageVariants);
-      const srcSet = variants
-        .map((variant) => `${escapeHtmlAttribute(variant.url)} ${variant.width}w`)
-        .join(', ');
-      const href = variants[0]?.url ? String(variants[0].url) : hero.imageUrl;
+      const avifVariants = sortAvifImageVariants(hero.imageVariants);
+      const fallbackVariants = sortFallbackImageVariants(hero.imageVariants);
+      const sizes = getHeroImageSizes(hero);
 
-      const srcSetAttr = srcSet ? ` imagesrcset="${srcSet}" imagesizes="${getHeroImageSizes(hero)}"` : '';
-      return `<link rel="preload" as="image" href="${escapeHtmlAttribute(href)}"${srcSetAttr}${attrs} data-hero-preload="${escapeHtmlAttribute(preloadKey)}">`;
+      const tags: string[] = [];
+
+      if (avifVariants.length > 0) {
+        const avifSrcSet = buildSrcSetAttribute(avifVariants);
+        const avifHref = String(avifVariants[0].url);
+        tags.push(
+          `<link rel="preload" as="image" type="image/avif" href="${escapeHtmlAttribute(avifHref)}" imagesrcset="${avifSrcSet}" imagesizes="${sizes}"${attrs} data-hero-preload="${escapeHtmlAttribute(preloadKey)}-avif">`
+        );
+      }
+
+      const srcSet = buildSrcSetAttribute(fallbackVariants);
+      const href = fallbackVariants[0]?.url ? String(fallbackVariants[0].url) : hero.imageUrl;
+      const srcSetAttr = srcSet ? ` imagesrcset="${srcSet}" imagesizes="${sizes}"` : '';
+      tags.push(
+        `<link rel="preload" as="image" href="${escapeHtmlAttribute(href)}"${srcSetAttr}${attrs} data-hero-preload="${escapeHtmlAttribute(preloadKey)}">`
+      );
+
+      return tags.join('\n    ');
     };
 
     const firstMobileHero = heroBanners.find((hero) => isMobileOnlyHero(hero)) || heroBanners.find((hero) => !isMobileOnlyHero(hero));
@@ -170,20 +200,28 @@ const getHomepageHeroImageMarkup = (className: string, preferSmallestVariant = f
     const hero = heroBanners.find((item) => !isMobileOnlyHero(item)) || heroBanners[0];
     if (!hero?.imageUrl || hero.type === 'video' || hero.type === 'text') return '';
 
-    const variants = sortFallbackImageVariants(hero.imageVariants);
-    const srcSet = !preferSmallestVariant && variants.length > 0
-      ? variants
-          .map((variant) => `${escapeHtmlAttribute(variant.url)} ${variant.width}w`)
-          .join(', ')
+    const fallbackVariants = sortFallbackImageVariants(hero.imageVariants);
+    const avifVariants = sortAvifImageVariants(hero.imageVariants);
+    const sizes = getHeroImageSizes(hero);
+
+    const srcSet = !preferSmallestVariant && fallbackVariants.length > 0
+      ? buildSrcSetAttribute(fallbackVariants)
       : '';
-    const src = variants[0]?.url
-      ? String(variants[0].url)
+    const src = fallbackVariants[0]?.url
+      ? String(fallbackVariants[0].url)
       : hero.imageUrl;
 
-    const srcSetAttr = srcSet ? ` srcset="${srcSet}" sizes="${getHeroImageSizes(hero)}"` : '';
+    const srcSetAttr = srcSet ? ` srcset="${srcSet}" sizes="${sizes}"` : '';
     const alt = typeof hero.title === 'string' ? hero.title : 'ilen Design';
 
-    return `<img class="${className}" src="${escapeHtmlAttribute(src)}"${srcSetAttr} alt="${escapeHtmlAttribute(alt)}" width="1200" height="675" loading="eager" decoding="sync" fetchpriority="high" referrerpolicy="no-referrer">`;
+    const imgTag = `<img class="${className}" src="${escapeHtmlAttribute(src)}"${srcSetAttr} alt="${escapeHtmlAttribute(alt)}" width="1200" height="675" loading="eager" decoding="sync" fetchpriority="high" referrerpolicy="no-referrer">`;
+
+    if (preferSmallestVariant || avifVariants.length === 0) {
+      return imgTag;
+    }
+
+    const avifSrcSet = buildSrcSetAttribute(avifVariants);
+    return `<picture><source type="image/avif" srcset="${avifSrcSet}" sizes="${sizes}">${imgTag}</picture>`;
   } catch {
     return '';
   }
@@ -202,36 +240,20 @@ const getHomepageSecondaryHeroMarkup = () => {
     const hero = heroBanners[1] || null;
     if (!hero?.imageUrl || hero.type === 'video' || hero.type === 'text') return '';
 
-    const variants = sortFallbackImageVariants(hero.imageVariants);
-    const srcSet = variants.length > 0
-      ? variants
-          .map((variant) => `${escapeHtmlAttribute(variant.url)} ${variant.width}w`)
-          .join(', ')
-      : '';
+    const fallbackVariants = sortFallbackImageVariants(hero.imageVariants);
+    const avifVariants = sortAvifImageVariants(hero.imageVariants);
+    const srcSet = fallbackVariants.length > 0 ? buildSrcSetAttribute(fallbackVariants) : '';
+    const sizes = '(max-width: 767px) 0px, (max-width: 1280px) 33vw, 416px';
     const alt = typeof hero.title === 'string' ? hero.title : 'ilen Design';
     const transparentPixel = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==';
     const sourceAttr = srcSet
-      ? `srcset="${srcSet}" sizes="(max-width: 767px) 0px, (max-width: 1280px) 33vw, 416px"`
+      ? `srcset="${srcSet}" sizes="${sizes}"`
       : `srcset="${escapeHtmlAttribute(hero.imageUrl)}"`;
+    const avifSourceTag = avifVariants.length > 0
+      ? `<source type="image/avif" media="(min-width: 768px)" srcset="${buildSrcSetAttribute(avifVariants)}" sizes="${sizes}">`
+      : '';
 
-    return `<picture class="initial-shell__side-picture"><source media="(min-width: 768px)" ${sourceAttr}><img class="initial-shell__hero-img" src="${transparentPixel}" alt="${escapeHtmlAttribute(alt)}" width="1200" height="675" loading="lazy" decoding="async" fetchpriority="auto" referrerpolicy="no-referrer"></picture>`;
-  } catch {
-    return '';
-  }
-};
-
-const getHomepageInitialStoryMarkup = () => {
-  try {
-    const snapshotJson = getHomepageSnapshotJson();
-    if (!snapshotJson) return '';
-
-    const snapshot = parseHomepageSnapshotJson(snapshotJson);
-    const story = Array.isArray(snapshot.stories) ? snapshot.stories[0] : null;
-    const src = story?.thumbnailUrl || story?.imageUrl || story?.items?.find((item: { type?: string; url?: string }) => item?.type === 'image' && item.url)?.url;
-    if (typeof src !== 'string' || !src) return '';
-
-    const alt = typeof story.title === 'string' && story.title ? story.title : 'Hikaye';
-    return `<img class="initial-shell__story-img" src="${escapeHtmlAttribute(src)}" alt="${escapeHtmlAttribute(alt)}" width="72" height="72" loading="eager" decoding="sync" fetchpriority="high" referrerpolicy="no-referrer">`;
+    return `<picture class="initial-shell__side-picture">${avifSourceTag}<source media="(min-width: 768px)" ${sourceAttr}><img class="initial-shell__hero-img" src="${transparentPixel}" alt="${escapeHtmlAttribute(alt)}" width="1200" height="675" loading="lazy" decoding="async" fetchpriority="auto" referrerpolicy="no-referrer"></picture>`;
   } catch {
     return '';
   }
@@ -242,9 +264,13 @@ const getHomepageSnapshotInlineJson = () => {
     const snapshotJson = getHomepageSnapshotJson();
     if (!snapshotJson) return '';
     const parsed = parseHomepageSnapshotJson(snapshotJson);
+    // Inline snapshot mobil ilk paint icin. Desktop hero zaten ayri <link rel="preload">
+    // ile geliyor; product kartlari 250w+500w variant'lariyla yetiyor — inline JSON'da
+    // 500w'dan buyuk variant tasimak HTML'i sisirir, hover/desktop preview icin
+    // homeProducts.json'dan tazelenmis snapshot'a guveniyoruz.
     const compactImageVariants = (variants?: Product['imageVariants']) =>
       Array.isArray(variants)
-        ? variants.filter((variant) => typeof variant?.width === 'number' && variant.width <= 800)
+        ? variants.filter((variant) => typeof variant?.width === 'number' && variant.width <= 500)
         : undefined;
     const compactProduct = (product: Product) => ({
       id: product?.id,
@@ -254,7 +280,7 @@ const getHomepageSnapshotInlineJson = () => {
       discount: product?.discount,
       imageUrl: product?.imageUrl,
       imageVariants: compactImageVariants(product?.imageVariants),
-      gallery: Array.isArray(product?.gallery) ? product.gallery.slice(0, 3) : undefined,
+      gallery: Array.isArray(product?.gallery) ? product.gallery.slice(0, 1) : undefined,
       category: product?.category,
       seoSlug: product?.seoSlug,
       seoImageAlt: product?.seoImageAlt,
@@ -266,21 +292,6 @@ const getHomepageSnapshotInlineJson = () => {
       systemBadgeSettings: product?.systemBadgeSettings,
       customBadges: product?.customBadges,
       order: product?.order,
-    });
-    const compactStory = (story: HomepageStory) => ({
-      id: story?.id,
-      title: story?.title,
-      imageUrl: story?.imageUrl,
-      thumbnailUrl: story?.thumbnailUrl,
-      order: story?.order,
-      items: Array.isArray(story?.items)
-        ? story.items
-            .filter((item) => typeof item?.url === 'string' && item.url)
-            .map((item) => ({
-              type: typeof item.type === 'string' ? item.type : 'image',
-              url: item.url,
-            }))
-        : undefined,
     });
     const compactPoster = (poster: PromoPoster) => ({
       id: poster?.id,
@@ -323,17 +334,14 @@ const getHomepageSnapshotInlineJson = () => {
       announcementMessages: Array.isArray(parsed.announcementMessages) ? parsed.announcementMessages.slice(0, 8) : [],
       heroLayout: parsed.heroLayout,
       heroSliderSettings: parsed.heroSliderSettings,
-      storySettings: parsed.storySettings,
       heroBanners: Array.isArray(parsed.heroBanners) ? parsed.heroBanners.slice(0, 4) : [],
       heroBannersKnown: parsed.heroBannersKnown === true || Array.isArray(parsed.heroBanners),
       promoPosters: Array.isArray(parsed.promoPosters) ? parsed.promoPosters.slice(0, 6).map(compactPoster) : [],
       promoPostersKnown: parsed.promoPostersKnown === true || Array.isArray(parsed.promoPosters),
-      stories: Array.isArray(parsed.stories) ? parsed.stories.slice(0, 8).map(compactStory) : [],
-      storiesKnown: parsed.storiesKnown === true || Array.isArray(parsed.stories),
       homeProducts: {
-        deals: Array.isArray(parsed.homeProducts?.deals) ? parsed.homeProducts.deals.slice(0, 8).map(compactProduct) : [],
-        bestSellers: Array.isArray(parsed.homeProducts?.bestSellers) ? parsed.homeProducts.bestSellers.slice(0, 8).map(compactProduct) : [],
-        newArrivals: Array.isArray(parsed.homeProducts?.newArrivals) ? parsed.homeProducts.newArrivals.slice(0, 8).map(compactProduct) : [],
+        deals: Array.isArray(parsed.homeProducts?.deals) ? parsed.homeProducts.deals.slice(0, 6).map(compactProduct) : [],
+        bestSellers: Array.isArray(parsed.homeProducts?.bestSellers) ? parsed.homeProducts.bestSellers.slice(0, 6).map(compactProduct) : [],
+        newArrivals: Array.isArray(parsed.homeProducts?.newArrivals) ? parsed.homeProducts.newArrivals.slice(0, 6).map(compactProduct) : [],
       },
     };
 
@@ -346,21 +354,22 @@ const getHomepageSnapshotInlineJson = () => {
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   const imageUploaderPreconnectTag = getImageUploaderPreconnectTag(env.VITE_IMAGE_UPLOADER_URL);
+  const firebaseStoragePreconnectTag = getFirebaseStoragePreconnectTag(env.VITE_FIREBASE_STORAGE_BUCKET);
 
   return {
     plugins: [
       {
         name: 'homepage-hero-preload',
         enforce: 'pre',
-        transformIndexHtml(html) {
+        transformIndexHtml(html: string) {
           const preloadTag = getHomepageHeroPreloadTag();
           const initialHeroMarkup = writeHomepageOnlyMarkup(getHomepageInitialHeroMarkup());
           const heroPrimerMarkup = writeHomepageOnlyMarkup(getHomepageHeroPrimerMarkup());
           const secondaryHeroMarkup = writeHomepageOnlyMarkup(getHomepageSecondaryHeroMarkup());
-          const initialStoryMarkup = writeHomepageOnlyMarkup(getHomepageInitialStoryMarkup());
           const inlineSnapshot = getHomepageSnapshotInlineJson();
           const headResourceHints = [
             imageUploaderPreconnectTag,
+            firebaseStoragePreconnectTag,
             preloadTag ? writeHomepageOnlyMarkup(preloadTag) : '',
           ].filter(Boolean).join('\n    ');
           const withPreload = html.replace(IMAGE_UPLOADER_PRECONNECT_MARKER, headResourceHints);
@@ -373,12 +382,16 @@ export default defineConfig(({ mode }) => {
           const withSecondaryHero = secondaryHeroMarkup
             ? withHeroPrimer.replace('<div class="initial-shell__hero-side"></div>', `<div class="initial-shell__hero-side">${secondaryHeroMarkup}</div>`)
             : withHeroPrimer;
-          const withInitialStory = initialStoryMarkup
-            ? withSecondaryHero.replace('<span class="initial-shell__story-dot"></span>', initialStoryMarkup)
+          // Inline snapshot HTML'e gömüldüğünde aynı veriyi prefetch etmek gereksiz network isteği.
+          const withoutDuplicatePrefetch = inlineSnapshot
+            ? withSecondaryHero.replace(
+                /\s*<link rel="prefetch" as="fetch" href="\/homepage-snapshot\.json"[^>]*>/,
+                ''
+              )
             : withSecondaryHero;
           return inlineSnapshot
             ? {
-                html: withInitialStory,
+                html: withoutDuplicatePrefetch,
                 tags: [
                   {
                     tag: 'script',
@@ -391,12 +404,19 @@ export default defineConfig(({ mode }) => {
                   },
                 ],
               }
-            : withInitialStory;
+            : withoutDuplicatePrefetch;
         },
       },
       react(),
       tailwindcss(),
-    ],
+      process.env.ANALYZE === 'true' && visualizer({
+        filename: 'dist/stats.html',
+        template: 'treemap',
+        gzipSize: true,
+        brotliSize: true,
+        open: false,
+      }),
+    ].filter(Boolean) as PluginOption[],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),
@@ -407,13 +427,36 @@ export default defineConfig(({ mode }) => {
       // Do not modify - file watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== 'true',
     },
+    esbuild: {
+      // console.warn ve console.error production'da kalsin (hata izleme icin), debug/log/info drop edilsin
+      pure: mode === 'production' ? ['console.log', 'console.debug', 'console.info', 'console.trace'] : [],
+      legalComments: 'none',
+    },
     build: {
+      cssCodeSplit: true,
+      cssMinify: 'lightningcss',
+      reportCompressedSize: false,
       rollupOptions: {
         output: {
           manualChunks(id) {
             const normalizedId = id.replace(/\\/g, '/');
 
             if (normalizedId.includes('/src/services/homepageSnapshot')) return 'homepage-snapshot';
+            if (normalizedId.includes('/src/components/home/HeroBannerItem')) return 'hero-banner-item';
+            if (normalizedId.includes('/src/components/home/heroBannerThemes')) return 'hero-banner-item';
+            if (normalizedId.includes('/src/components/LiteYouTube')) return 'lite-youtube';
+
+            // Header arama + sepet + favoriler hook'lari uygulamaya ozel ama
+            // ayri chunk'a alinca parser cost'u kritik renderdan ayrilir, paralel indirilir.
+            if (
+              normalizedId.includes('/src/hooks/useHeaderSearch') ||
+              normalizedId.includes('/src/hooks/useCart') ||
+              normalizedId.includes('/src/hooks/useFavorites') ||
+              normalizedId.includes('/src/hooks/useHeaderCategories') ||
+              normalizedId.includes('/src/hooks/useSnapshotSync') ||
+              normalizedId.includes('/src/utils/whatsapp') ||
+              normalizedId.includes('/src/utils/productSearch')
+            ) return 'app-shell-hooks';
 
             if (!id.includes('node_modules')) return;
 
@@ -428,12 +471,11 @@ export default defineConfig(({ mode }) => {
             if (normalizedId.includes('@firebase/auth') || normalizedId.includes('firebase/auth')) return 'firebase-auth';
             if (normalizedId.includes('@firebase/app-check') || normalizedId.includes('firebase/app-check')) return 'firebase-app-check';
             if (normalizedId.includes('@firebase') || normalizedId.includes('firebase/app')) return 'firebase-core';
-            if (normalizedId.includes('/framer-motion/')) return 'framer-motion';
             if (normalizedId.includes('/@emailjs/')) return 'emailjs';
+            if (normalizedId.includes('/node_modules/react-router')) return 'router-vendor';
             if (
               normalizedId.includes('/node_modules/react/') ||
-              normalizedId.includes('/node_modules/react-dom/') ||
-              normalizedId.includes('/node_modules/react-router')
+              normalizedId.includes('/node_modules/react-dom/')
             ) return 'react-vendor';
           }
         }

@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { 
+import {
   Leaf, Ruler, ShieldCheck, Award, Heart, Truck
-} from 'lucide-react';
+} from '../components/ui/InlineIcons';
 import Seo from '../components/Seo';
-import { canonicalUrl, buildAboutPageSchema } from '../utils/seo';
+import { canonicalUrl } from '../utils/seo';
 import { fetchPublicAboutImages, readCachedPublicAboutImages, type PublicAboutImage } from '../services/publicContentQueries';
 import { buildImageSrcSet, getSmallestImageVariantUrl, type ResponsiveImageVariant } from '../utils/imageVariants';
 
@@ -55,11 +55,6 @@ export default function About() {
 
   const seoDescription = 'ilen Design, el işçiliği ahşap saksı, bahçe çiti ve dış mekan tasarımlarında doğal malzeme, dayanıklılık ve özel ölçü üretimi bir araya getirir.';
   const seoCanonicalUrl = React.useMemo(() => canonicalUrl('/hakkimizda'), []);
-  const primaryImageUrl = aboutImages.length > 0 ? (getSmallestImageVariantUrl(aboutImages[0].imageVariants) || aboutImages[0].imageUrl) : 'https://images.unsplash.com/photo-1622383563227-04401ab4e5ea?auto=format&fit=crop&w=2000&q=80';
-  const seoStructuredData = React.useMemo(
-    () => buildAboutPageSchema('Hakkımızda | ilen Design', seoDescription, '/hakkimizda', primaryImageUrl),
-    [primaryImageUrl, seoDescription]
-  );
 
   return (
     <div className="min-h-screen public-page-surface bg-stone-50 text-stone-900 transition-colors duration-300">
@@ -72,17 +67,21 @@ export default function About() {
         ogLocale="tr_TR"
         ogSiteName="ilen Design"
         ogUrl={seoCanonicalUrl}
-        structuredData={seoStructuredData}
       />
 
       {/* Hero Section */}
        <section className="relative w-full overflow-hidden bg-[#0a261d] pt-[calc(var(--app-header-height,6rem)+0.75rem)] sm:pt-[calc(var(--app-header-height,6rem)+1.25rem)] lg:pt-[calc(var(--app-header-height,6rem)+1.5rem)] pb-3 sm:pb-5 lg:pb-6 dark-theme-hero">
         <div className="absolute inset-0 w-full">
-          <img
-            src="/about_bg.webp"
-            alt="Hero Background"
-            className="block h-full w-full min-w-full object-cover opacity-60"
-          />
+          <picture>
+            <source type="image/avif" srcSet="/about_bg.avif" />
+            <img
+              src="/about_bg.webp"
+              alt=""
+              className="block h-full w-full min-w-full object-cover opacity-60"
+              loading="eager"
+              decoding="async"
+            />
+          </picture>
           <div className="absolute inset-0 bg-gradient-to-t from-[#0a261d] via-[#0a261d]/40 to-transparent"></div>
         </div>
         <div className="relative z-10 mx-auto max-w-4xl px-3 text-center sm:px-5 lg:px-8">

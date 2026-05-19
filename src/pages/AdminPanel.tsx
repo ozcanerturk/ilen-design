@@ -12,11 +12,10 @@ import {
   buildHomepageFaqSnapshot,
   buildHomepageHeroSnapshot,
   buildHomepageProductSnapshot,
-  buildHomepageStorySnapshot,
   buildHomepageTestimonialSnapshot,
   writeHomepageSnapshotPatch,
 } from '../services/homepageSnapshotAdmin';
-import type { HomepageFaq, HomepageSnapshot, HomepageStory, HomepageTestimonial } from '../services/homepageSnapshot';
+import type { HomepageFaq, HomepageSnapshot, HomepageTestimonial } from '../services/homepageSnapshot';
 import { requestSeoDeploy } from '../services/seoDeploy';
 import Seo from '../components/Seo';
 import { AdminToastViewport } from '../components/ui/AdminToast';
@@ -30,8 +29,7 @@ type AdminSectionKey =
   | 'hero'
   | 'portfolio'
   | 'faq'
-  | 'testimonials'
-  | 'stories';
+  | 'testimonials';
 
 type AdminSectionProps = {
   openSections: Record<string, boolean>;
@@ -51,7 +49,6 @@ const getSettledErrorMessage = (reason: unknown) =>
 
 const HOMEPAGE_SNAPSHOT_PRODUCT_READ_LIMIT = 80;
 const HOMEPAGE_SNAPSHOT_HERO_READ_LIMIT = 8;
-const HOMEPAGE_SNAPSHOT_STORY_READ_LIMIT = 12;
 const HOMEPAGE_SNAPSHOT_PUBLIC_CONTENT_READ_LIMIT = 20;
 
 const readHomepageSnapshotProducts = async () => {
@@ -87,7 +84,6 @@ const AdminHeroBanners = React.lazy(() => import('../components/admin/AdminHeroB
 const AdminPortfolio = React.lazy(() => import('../components/admin/AdminPortfolio'));
 const AdminFaq = React.lazy(() => import('../components/admin/AdminFaq'));
 const AdminTestimonials = React.lazy(() => import('../components/admin/AdminTestimonials'));
-const AdminStories = React.lazy(() => import('../components/admin/AdminStories'));
 const AdminDangerZone = React.lazy(() => import('../components/admin/AdminDangerZone'));
 
 const ADMIN_SECTIONS: AdminSectionConfig[] = [
@@ -146,13 +142,6 @@ const ADMIN_SECTIONS: AdminSectionConfig[] = [
     description: 'Referans yorumlarını yönetin',
     accentClassName: 'bg-emerald-100 text-emerald-700',
     component: AdminTestimonials,
-  },
-  {
-    key: 'stories',
-    title: 'Hikaye Yönetimi',
-    description: 'Anasayfa hikayelerini yönetin',
-    accentClassName: 'bg-rose-100 text-rose-700',
-    component: AdminStories,
   },
 ];
 
@@ -255,10 +244,9 @@ function AdminPanelContent() {
     setSnapshotMessage('');
 
     try {
-      const [heroResult, productsResult, storiesResult, faqResult, testimonialResult] = await Promise.allSettled([
+      const [heroResult, productsResult, faqResult, testimonialResult] = await Promise.allSettled([
         readOrderedSnapshotCollection('heroBanners', HOMEPAGE_SNAPSHOT_HERO_READ_LIMIT),
         readHomepageSnapshotProducts(),
-        readOrderedSnapshotCollection('stories', HOMEPAGE_SNAPSHOT_STORY_READ_LIMIT),
         readOrderedSnapshotCollection('faqs', HOMEPAGE_SNAPSHOT_PUBLIC_CONTENT_READ_LIMIT),
         readOrderedSnapshotCollection('testimonials', HOMEPAGE_SNAPSHOT_PUBLIC_CONTENT_READ_LIMIT),
       ]);
@@ -282,16 +270,6 @@ function AdminPanelContent() {
         updatedSections.push('Ürünler');
       } else {
         readErrors.push(`Ürünler: ${getSettledErrorMessage(productsResult.reason)}`);
-      }
-
-      if (storiesResult.status === 'fulfilled') {
-        const stories = storiesResult.value.docs
-          .map((docSnap) => ({ id: docSnap.id, ...docSnap.data() } as HomepageStory))
-          .sort((a, b) => (a.order || 0) - (b.order || 0));
-        Object.assign(snapshotPatch, buildHomepageStorySnapshot(stories));
-        updatedSections.push('Hikayeler');
-      } else {
-        readErrors.push(`Hikayeler: ${getSettledErrorMessage(storiesResult.reason)}`);
       }
 
       if (faqResult.status === 'fulfilled') {

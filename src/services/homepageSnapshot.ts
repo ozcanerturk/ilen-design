@@ -15,16 +15,13 @@ export interface HomepageSnapshot {
   announcementMessages?: TopBannerMessage[];
   heroLayout?: HomepageHeroLayout;
   heroSliderSettings?: HomepageHeroSliderSettings;
-  storySettings?: HomepageStorySettings;
   heroBannersKnown?: boolean;
   promoPostersKnown?: boolean;
-  storiesKnown?: boolean;
   faqsKnown?: boolean;
   testimonialsKnown?: boolean;
   productCategories?: string[];
   heroBanners?: HeroBanner[];
   promoPosters?: PromoPoster[];
-  stories?: HomepageStory[];
   faqs?: HomepageFaq[];
   testimonials?: HomepageTestimonial[];
   allProducts?: Product[];
@@ -49,14 +46,6 @@ export const DEFAULT_HOMEPAGE_HERO_SLIDER_SETTINGS: HomepageHeroSliderSettings =
   showArrows: true,
   showDots: true,
   autoplayEnabled: true,
-};
-
-export interface HomepageStorySettings {
-  showTitles: boolean;
-}
-
-export const DEFAULT_HOMEPAGE_STORY_SETTINGS: HomepageStorySettings = {
-  showTitles: true,
 };
 
 export interface PromoPoster {
@@ -89,21 +78,6 @@ export interface PromoPoster {
   textAlign?: 'left' | 'center' | 'right';
   badgePosition?: 'top-edge' | 'top-right' | 'text-top' | 'hidden';
   isActive?: boolean;
-  order?: number;
-}
-
-export interface HomepageStory {
-  id: string;
-  title?: string;
-  imageUrl?: string;
-  thumbnailUrl?: string;
-  thumbnailVariants?: ResponsiveImageVariant[];
-  thumbnailObjectPosition?: string;
-  thumbnailObjectPositionMobile?: string;
-  items?: Array<{
-    type?: string;
-    url?: string;
-  }>;
   order?: number;
 }
 
@@ -224,23 +198,6 @@ const sanitizeProducts = (value: unknown): Product[] => {
     typeof product.price === 'number' &&
     typeof product.imageUrl === 'string'
   ).map(normalizeProductSnapshot);
-};
-
-const sanitizeStories = (value: unknown): HomepageStory[] => {
-  if (!Array.isArray(value)) return [];
-
-  return value.filter((story): story is HomepageStory =>
-    isRecord(story) &&
-    typeof story.id === 'string' &&
-    (
-      typeof story.imageUrl === 'string' ||
-      typeof story.thumbnailUrl === 'string' ||
-      Array.isArray(story.items)
-    )
-  ).map((story) => ({
-    ...story,
-    thumbnailVariants: sanitizeImageVariants(story.thumbnailVariants),
-  }));
 };
 
 const sanitizeFaqs = (value: unknown): HomepageFaq[] => {
@@ -388,14 +345,6 @@ export const sanitizeHeroSliderSettings = (value: unknown): HomepageHeroSliderSe
   };
 };
 
-export const sanitizeStorySettings = (value: unknown): HomepageStorySettings => {
-  if (!isRecord(value)) return DEFAULT_HOMEPAGE_STORY_SETTINGS;
-
-  return {
-    showTitles: typeof value.showTitles === 'boolean' ? value.showTitles : true,
-  };
-};
-
 export const normalizeHomepageSnapshot = (value: unknown): HomepageSnapshot | null => {
   if (!isRecord(value)) return null;
 
@@ -412,8 +361,6 @@ export const normalizeHomepageSnapshot = (value: unknown): HomepageSnapshot | nu
     ? value.promoPostersKnown
     : hasOwn(value, 'promoPosters') && Array.isArray(value.promoPosters);
   const promoPosters = sanitizePromoPosters(value.promoPosters);
-  const storiesKnown = hasOwn(value, 'stories') && Array.isArray(value.stories);
-  const stories = sanitizeStories(value.stories);
   const faqsKnown = hasOwn(value, 'faqs') && Array.isArray(value.faqs);
   const faqs = sanitizeFaqs(value.faqs);
   const testimonialsKnown = hasOwn(value, 'testimonials') && Array.isArray(value.testimonials);
@@ -435,8 +382,6 @@ export const normalizeHomepageSnapshot = (value: unknown): HomepageSnapshot | nu
     announcementMessages.length === 0 &&
     promoPosters.length === 0 &&
     !promoPostersKnown &&
-    stories.length === 0 &&
-    !storiesKnown &&
     faqs.length === 0 &&
     !faqsKnown &&
     testimonials.length === 0 &&
@@ -460,16 +405,13 @@ export const normalizeHomepageSnapshot = (value: unknown): HomepageSnapshot | nu
     announcementMessages,
     heroLayout: sanitizeHeroLayout(value.heroLayout),
     heroSliderSettings: sanitizeHeroSliderSettings(value.heroSliderSettings),
-    storySettings: sanitizeStorySettings(value.storySettings),
     heroBannersKnown,
     promoPostersKnown,
-    storiesKnown,
     faqsKnown,
     testimonialsKnown,
     productCategories,
     heroBanners,
     promoPosters,
-    stories,
     faqs,
     testimonials,
     allProducts,
@@ -682,12 +624,6 @@ export const onHomepageSnapshotCached = (listener: (snapshot: HomepageSnapshot) 
 // Firestore gerçek değeri ile birlikte sayfa zıplamasi (CLS) yaşanıyor. Snapshot
 // içeriği (banner sayısı/url) zaten fetchFirestoreHomepageSnapshot() ile arka planda
 // tazeleniyor — bayat cache'in layout boyutlarını da yıktırması gereksiz.
-export const snapshotStoriesKnown = (snapshot: HomepageSnapshot | null | undefined) =>
-  snapshot?.storiesKnown === true;
-
-export const snapshotHasStories = (snapshot: HomepageSnapshot | null | undefined, fallback = true) =>
-  snapshotStoriesKnown(snapshot) ? (snapshot?.stories?.length || 0) > 0 : fallback;
-
 export const snapshotHeroBannersKnown = (snapshot: HomepageSnapshot | null | undefined) =>
   snapshot?.heroBannersKnown === true;
 
@@ -711,12 +647,6 @@ export const snapshotPromoPostersConfirmedEmpty = (snapshot: HomepageSnapshot | 
   snapshotPromoPostersKnown(snapshot) &&
   timestampToMillis(snapshot?.layoutVerifiedAt) > 0 &&
   (snapshot?.promoPosters?.length || 0) === 0
-);
-
-export const snapshotStoriesConfirmedEmpty = (snapshot: HomepageSnapshot | null | undefined) => (
-  snapshotStoriesKnown(snapshot) &&
-  timestampToMillis(snapshot?.layoutVerifiedAt) > 0 &&
-  (snapshot?.stories?.length || 0) === 0
 );
 
 export const snapshotNavbarTheme = (snapshot: HomepageSnapshot | null | undefined): NavbarTheme =>

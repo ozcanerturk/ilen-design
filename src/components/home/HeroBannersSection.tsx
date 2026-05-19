@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { LazyMotion, domAnimation } from 'framer-motion';
+import { ChevronLeftIcon as ChevronLeft, ChevronRightIcon as ChevronRight } from '../ui/InlineIcons';
 import './heroBanners.css';
 import type { HeroBanner } from '../admin/AdminHeroBanners';
 import HeroBannerItem from './HeroBannerItem';
@@ -23,9 +22,7 @@ import {
 } from '../../utils/motionPreferences';
 import { runAfterCriticalPaint } from '../../utils/runAfterCriticalPaint';
 
-interface HeroBannersSectionProps {
-  hasStories?: boolean;
-}
+interface HeroBannersSectionProps {}
 
 const isMobileOnlyBanner = (banner: HeroBanner) => {
   const value = (banner as { showOnlyOnMobile?: unknown }).showOnlyOnMobile;
@@ -87,7 +84,7 @@ const areHeroBannersEqual = (current: HeroBanner[], next: HeroBanner[]) => {
   return true;
 };
 
-const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = false }) => {
+const HeroBannersSection: React.FC<HeroBannersSectionProps> = () => {
   const initialSnapshot = React.useMemo(() => readCachedHomepageSnapshot(), []);
   const initialHeroBannersRef = React.useRef<HeroBanner[]>(initialSnapshot?.heroBanners || []);
   const [heroBanners, setHeroBanners] = useState<HeroBanner[]>(() => initialSnapshot?.heroBanners || []);
@@ -297,10 +294,9 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = fa
     return 'w-full md:w-[calc(50%-6px)] lg:flex-1 lg:min-w-[300px]';
   };
 
-  const headerStyle: React.CSSProperties = {};
-  if (!hasStories) {
-    headerStyle.paddingTop = 'calc(var(--app-header-height, 6rem) + 12px)';
-  }
+  const headerStyle: React.CSSProperties = {
+    paddingTop: 'calc(var(--app-header-height, 6rem) + 12px)',
+  };
   if (reservedHeroHeight > 0) {
     headerStyle.minHeight = `${reservedHeroHeight}px`;
   }
@@ -336,7 +332,6 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = fa
         className={`px-0 w-full overflow-visible ${headerFallbackHeightClass}`}
         style={headerStyle}
       >
-      <LazyMotion features={domAnimation}>
       <div className="flex flex-wrap gap-3">
         {showSkeleton ? (
           [{ id: 'skeleton-1', width: 'full' }].map((banner, idx) => {
@@ -434,7 +429,6 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({ hasStories = fa
           />
         ))}
       </div>
-      </LazyMotion>
     </header>
     </section>
   );

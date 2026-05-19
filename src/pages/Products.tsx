@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { type DocumentData, type QueryDocumentSnapshot } from 'firebase/firestore/lite';
-import { ArrowUpDown, ChevronDown, Menu } from 'lucide-react';
+import { ArrowUpDown, ChevronDown, Menu } from '../components/ui/InlineIcons';
 import ProductCard from '../components/ProductCard';
 import Seo from '../components/Seo';
 import {

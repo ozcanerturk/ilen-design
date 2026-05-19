@@ -1,5 +1,9 @@
 import React, { memo, useEffect, useRef, useState } from 'react';
-import { Heart, Percent, ShoppingBag } from 'lucide-react';
+import {
+  HeartIcon as Heart,
+  PercentIcon as Percent,
+  ShoppingBagIcon as ShoppingBag,
+} from './ui/InlineIcons';
 import { Link } from 'react-router-dom';
 import type {
   AddToCart,
@@ -19,7 +23,6 @@ import {
   getProductSystemBadgeSettings,
   getProductSystemBadgeStyle,
   getProductSystemBadgeText,
-  getVisibleCustomProductBadges,
 } from '../utils/productCustomBadges';
 import {
   getProductCardMessageIcon,
@@ -325,6 +328,64 @@ const getProductBadges = (product: Product): ProductBadgesCache => {
   return cached;
 };
 
+const PRODUCT_CARD_PRIMITIVE_FIELDS: ReadonlyArray<keyof Product> = [
+  'id',
+  'name',
+  'price',
+  'oldPrice',
+  'discount',
+  'imageUrl',
+  'category',
+  'categoryName',
+  'isBestSeller',
+  'isNewArrival',
+  'isFeaturedDeal',
+  'isLowStock',
+  'isPriceDropped',
+  'seoSlug',
+  'seoImageAlt',
+  'imageObjectPosition',
+  'imageObjectPositionMobile',
+];
+
+const arrayShallowEqual = <T,>(a: T[] | undefined, b: T[] | undefined): boolean => {
+  if (a === b) return true;
+  const aLen = a?.length || 0;
+  const bLen = b?.length || 0;
+  if (aLen !== bLen) return false;
+  if (aLen === 0) return true;
+  for (let i = 0; i < aLen; i += 1) {
+    if (a![i] !== b![i]) return false;
+  }
+  return true;
+};
+
+const productEqual = (a: Product, b: Product): boolean => {
+  if (a === b) return true;
+  for (const field of PRODUCT_CARD_PRIMITIVE_FIELDS) {
+    if (a[field] !== b[field]) return false;
+  }
+  if (!arrayShallowEqual(a.gallery, b.gallery)) return false;
+  const aVar = a.imageVariants;
+  const bVar = b.imageVariants;
+  if ((aVar?.length || 0) !== (bVar?.length || 0)) return false;
+  if (aVar && bVar) {
+    for (let i = 0; i < aVar.length; i += 1) {
+      if (aVar[i].url !== bVar[i].url || aVar[i].width !== bVar[i].width) return false;
+    }
+  }
+  return true;
+};
+
+const arePropsEqual = (prev: ProductCardProps, next: ProductCardProps): boolean => (
+  prev.isFavorite === next.isFavorite &&
+  prev.deferImages === next.deferImages &&
+  prev.prioritizeImage === next.prioritizeImage &&
+  prev.addToCart === next.addToCart &&
+  prev.toggleFavorite === next.toggleFavorite &&
+  productEqual(prev.product, next.product)
+);
+
 const ProductCard = memo(function ProductCard({
   product,
   addToCart,
@@ -519,17 +580,23 @@ const ProductCard = memo(function ProductCard({
     product.imageObjectPosition,
     product.imageObjectPositionMobile,
   ]);
+  // activeIndex'i dependency'den cikardik: className'i runtime'da uygulayip
+  // image props memo'sunun hover sirasinda her frame yeniden hesaplanmasini onluyoruz.
+  // Defer'lenmis kartlarda (liste sayfasinda viewport dis) gorsel henuz render
+  // edilmiyor — bu durumda srcSet string concat'lerini de hesaplama, bos array don.
   const galleryImagePropsByIndex = React.useMemo(() => (
-    gallery.map((imageUrl, galleryIndex) => getResponsiveImageProps(
-      imageUrl,
-      'product',
-      `img-focus-responsive absolute inset-0 h-full w-full object-cover transition-all duration-500 ease-out group-hover:scale-[1.035] ${galleryIndex === activeIndex ? 'opacity-100 z-10' : 'opacity-0 z-0'}`,
-      galleryImageObjectPositionStyle,
-      galleryIndex === 0 ? product.imageVariants : undefined,
-      '(max-width: 768px) 45vw, 250px'
-    ))
+    shouldLoadImages
+      ? gallery.map((imageUrl, galleryIndex) => getResponsiveImageProps(
+          imageUrl,
+          'product',
+          'img-focus-responsive absolute inset-0 h-full w-full object-cover transition-all duration-500 ease-out group-hover:scale-[1.035]',
+          galleryImageObjectPositionStyle,
+          galleryIndex === 0 ? product.imageVariants : undefined,
+          '(max-width: 768px) 45vw, 250px'
+        ))
+      : []
   ), [
-    activeIndex,
+    shouldLoadImages,
     gallery,
     galleryImageObjectPositionStyle,
     product.imageVariants,
@@ -668,11 +735,15 @@ const ProductCard = memo(function ProductCard({
               )}
               {renderedGalleryIndexes.map((galleryIndex) => {
                 const isPrimaryGalleryImage = galleryIndex === 0;
+                const baseProps = galleryImagePropsByIndex[galleryIndex] as { className?: string } & Record<string, unknown>;
+                const isActive = galleryIndex === activeIndex;
+                const visibilityClass = isActive ? ' opacity-100 z-10' : ' opacity-0 z-0';
 
                 return (
                   <img
                     key={`${galleryIndex}:${gallery[galleryIndex]}`}
-                    {...galleryImagePropsByIndex[galleryIndex]}
+                    {...baseProps}
+                    className={`${baseProps.className || ''}${visibilityClass}`}
                     alt={isPrimaryGalleryImage ? productImageAlt : `${product.name} - ${galleryIndex + 1}`}
                     width={500}
                     height={625}
@@ -804,6 +875,6 @@ const ProductCard = memo(function ProductCard({
       </div>
     </article>
   );
-});
+}, arePropsEqual);
 
 export default ProductCard;

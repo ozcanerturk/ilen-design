@@ -15,15 +15,12 @@ import {
   type HomepageSnapshot,
   type HomepageHeroLayout,
   type HomepageHeroSliderSettings,
-  type HomepageStorySettings,
-  type HomepageStory,
   type HomepageFaq,
   type HomepageTestimonial,
 } from './homepageSnapshot';
 
 const SNAPSHOT_PRODUCT_LIMIT = 8;
 const SNAPSHOT_HERO_LIMIT = 8;
-const SNAPSHOT_STORY_LIMIT = 12;
 const SNAPSHOT_PUBLIC_CONTENT_LIMIT = 20;
 const SNAPSHOT_ANNOUNCEMENT_LIMIT = 8;
 
@@ -173,23 +170,6 @@ const compactHeroBanner = (banner: HeroBanner): HeroBanner => {
   delete (compact as Record<string, unknown>).updatedAt;
   return stripUndefined(compact);
 };
-
-const compactStory = (story: HomepageStory): HomepageStory => stripUndefined({
-  id: story.id,
-  title: story.title || '',
-  imageUrl: story.imageUrl || '',
-  thumbnailUrl: story.thumbnailUrl || '',
-  thumbnailVariants: story.thumbnailVariants || [],
-  thumbnailObjectPosition: story.thumbnailObjectPosition,
-  thumbnailObjectPositionMobile: story.thumbnailObjectPositionMobile,
-  items: Array.isArray(story.items)
-    ? story.items.map((item) => ({
-        type: item.type || 'image',
-        url: item.url || '',
-      })).filter((item) => item.url)
-    : [],
-  order: typeof story.order === 'number' ? story.order : 9999,
-});
 
 const compactFaq = (faq: HomepageFaq): HomepageFaq => stripUndefined({
   id: faq.id,
@@ -341,22 +321,6 @@ export const writeHomepageHeroSnapshot = async (
   heroSliderSettings?: HomepageHeroSliderSettings
 ) => {
   await writeHomepageSnapshotPatch(buildHomepageHeroSnapshot(heroBanners, heroLayout, heroSliderSettings));
-};
-
-export const buildHomepageStorySnapshot = (stories: HomepageStory[]): Partial<HomepageSnapshot> => {
-  const sortedStories = sortByOrder(stories)
-    .slice(0, SNAPSHOT_STORY_LIMIT)
-    .map(compactStory);
-
-  return { stories: sortedStories, storiesKnown: true };
-};
-
-export const writeHomepageStorySnapshot = async (stories: HomepageStory[]) => {
-  await writeHomepageSnapshotPatch(buildHomepageStorySnapshot(stories));
-};
-
-export const writeHomepageStorySettingsSnapshot = async (storySettings: HomepageStorySettings) => {
-  await writeHomepageSnapshotPatch({ storySettings });
 };
 
 export const buildHomepageFaqSnapshot = (faqs: HomepageFaq[]): Partial<HomepageSnapshot> => {

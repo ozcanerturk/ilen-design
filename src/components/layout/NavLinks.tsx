@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ChevronDown, ChevronRight, Menu, Moon, Sun } from 'lucide-react';
+import { ChevronDown, ChevronRight, Menu, Moon, Sun } from '../ui/InlineIcons';
 import { CONTACT_INSTAGRAM_URL } from '../../constants/contact';
 import { getCategoryPath } from '../../utils/seo';
 import { InstagramIcon } from './BrandLogo';

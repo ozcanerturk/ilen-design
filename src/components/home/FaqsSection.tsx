@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowRight, ChevronDown, ChevronUp } from 'lucide-react';
+import { ArrowRight, ChevronDown, ChevronUp } from '../ui/InlineIcons';
 import { Link } from 'react-router-dom';
 import { fetchPublicFaqs, type PublicFaq } from '../../services/publicContentQueries';
 import { useResponsiveLimit } from '../../utils/useResponsiveLimit';

@@ -1,16 +1,12 @@
 import React from 'react';
-import { FileText } from 'lucide-react';
+import { FileText } from '../components/ui/InlineIcons';
 import Seo from '../components/Seo';
 import { CONTACT_EMAIL, CONTACT_PHONE_DISPLAY } from '../constants/contact';
-import { buildWebPageSchema, canonicalUrl } from '../utils/seo';
+import { canonicalUrl } from '../utils/seo';
 
 export default function TermsOfUse() {
   const seoDescription = 'ilen Design kullanım şartları; site kullanımı, ürün bilgileri, sipariş süreci, fiyatlandırma ve iletişim kanalları hakkında bilgilendirme metni.';
   const seoCanonicalUrl = React.useMemo(() => canonicalUrl('/kullanim-sartlari'), []);
-  const seoStructuredData = React.useMemo(
-    () => buildWebPageSchema('Kullanım Şartları | ilen Design', seoDescription, '/kullanim-sartlari'),
-    [seoDescription]
-  );
 
   return (
     <div className="min-h-screen bg-stone-50 pt-[calc(var(--app-header-height,6rem)+0.75rem)] sm:pt-[calc(var(--app-header-height,6rem)+1.25rem)] lg:pt-[calc(var(--app-header-height,6rem)+2rem)] pb-20">
@@ -23,7 +19,6 @@ export default function TermsOfUse() {
         ogLocale="tr_TR"
         ogSiteName="ilen Design"
         ogUrl={seoCanonicalUrl}
-        structuredData={seoStructuredData}
       />
       <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-8 xl:px-0">
         <div className="mb-12 text-center">

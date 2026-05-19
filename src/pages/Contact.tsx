@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { Phone, Mail, MapPin, CheckCircle, AlertCircle, Loader2 } from 'lucide-react';
+import { Phone, Mail, MapPin, CheckCircle, AlertCircle, Loader2 } from '../components/ui/InlineIcons';
 import Seo from '../components/Seo';
 import {
   CONTACT_EMAIL,
@@ -9,7 +9,7 @@ import {
   CONTACT_PHONE_DISPLAY,
   CONTACT_PHONE_HREF,
 } from '../constants/contact';
-import { buildLocalBusinessSchema, buildWebPageSchema, canonicalUrl } from '../utils/seo';
+import { canonicalUrl } from '../utils/seo';
 import { getWhatsAppHref, showWhatsAppUnavailableMessage } from '../utils/whatsapp';
 
 function InstagramIcon({ className }: { className?: string }) {
@@ -98,10 +98,6 @@ export default function Contact() {
   const [kvkkError, setKvkkError] = useState(false);
 
   const seoDescription = 'ilen Design ile ahşap saksı, bahçe çiti, özel ölçü dış mekan tasarımları ve sipariş süreçleri için telefon, WhatsApp, e-posta veya iletişim formu üzerinden bağlantı kurun.';
-  const structuredData = React.useMemo(() => [
-    buildLocalBusinessSchema(),
-    buildWebPageSchema('İletişim | ilen Design', seoDescription, '/iletisim', 'ContactPage'),
-  ], [seoDescription]);
   const contactWhatsAppHref = React.useMemo(
     () => getWhatsAppHref('Merhaba, ilen Design\'den ürünleriniz hakkında bilgi almak istiyorum. Fiyat ve sipariş detayları için yardımcı olabilir misiniz?'),
     []
@@ -171,15 +167,19 @@ export default function Contact() {
         ogLocale="tr_TR"
         ogSiteName="ilen Design"
         ogUrl={canonicalUrl('/iletisim')}
-        structuredData={structuredData}
       />
       <section className="relative w-full overflow-hidden bg-[#0a261d] pt-[calc(var(--app-header-height,6rem)+0.75rem)] sm:pt-[calc(var(--app-header-height,6rem)+1.25rem)] lg:pt-[calc(var(--app-header-height,6rem)+1.5rem)] pb-3 sm:pb-5 lg:pb-6 dark-theme-hero">
         <div className="absolute inset-0 w-full">
-          <img
-            src="/comment_bg.webp"
-            alt="Hero Background"
-            className="block h-full w-full min-w-full object-cover opacity-60"
-          />
+          <picture>
+            <source type="image/avif" srcSet="/comment_bg.avif" />
+            <img
+              src="/comment_bg.webp"
+              alt=""
+              className="block h-full w-full min-w-full object-cover opacity-60"
+              loading="eager"
+              decoding="async"
+            />
+          </picture>
           <div className="absolute inset-0 bg-gradient-to-t from-[#0a261d] via-[#0a261d]/40 to-transparent"></div>
         </div>
         <div className="relative z-10 mx-auto max-w-4xl px-3 text-center sm:px-5 lg:px-8">

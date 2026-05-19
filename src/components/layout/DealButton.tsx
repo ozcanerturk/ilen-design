@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { Tag } from 'lucide-react';
+import { Tag } from '../ui/InlineIcons';
 
 interface DealButtonProps {
   to: string;
