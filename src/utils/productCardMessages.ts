@@ -1,5 +1,4 @@
 import type { CSSProperties } from 'react';
-import React from 'react';
 import {
   AlarmClock,
   Award,
@@ -22,28 +21,6 @@ import {
   Zap,
   type LucideIcon,
 } from '../components/ui/InlineIcons';
-import { IconifyIcon, type IconifyIconName } from '../components/ui/iconifyIcons';
-
-type CardMessageIconComponent = LucideIcon | React.ComponentType<React.SVGAttributes<SVGSVGElement> & { className?: string; strokeWidth?: number | string }>;
-
-const createIconifyCardIcon = (name: IconifyIconName): CardMessageIconComponent => {
-  const Component: React.FC<React.SVGAttributes<SVGSVGElement> & { className?: string; strokeWidth?: number | string }> = ({
-    className,
-    style,
-    'aria-hidden': ariaHidden,
-    'aria-label': ariaLabel,
-  }) => React.createElement(IconifyIcon, {
-    name,
-    className,
-    style,
-    'aria-hidden': ariaHidden as boolean | 'true' | 'false' | undefined,
-    'aria-label': ariaLabel,
-  });
-  Component.displayName = `IconifyCardIcon(${name})`;
-  return Component;
-};
-
-const ClockDiscount = createIconifyCardIcon('solar:alarm-bold-duotone' as const);
 import type { ProductCardMessage } from '../types';
 
 export const MAX_PRODUCT_CARD_MESSAGES = 20;
@@ -51,7 +28,7 @@ export const MAX_PRODUCT_CARD_MESSAGES = 20;
 export interface ProductCardMessageIconOption {
   id: string;
   label: string;
-  icon: CardMessageIconComponent;
+  icon: LucideIcon;
   suggestedColor: string;
 }
 
@@ -59,7 +36,6 @@ export const PRODUCT_CARD_MESSAGE_ICONS: ProductCardMessageIconOption[] = [
   { id: 'flame', label: 'Çok Satan / Sıcak', icon: Flame, suggestedColor: '#EA580C' },
   { id: 'zap', label: 'Flaş Fırsat', icon: Zap, suggestedColor: '#CA8A04' },
   { id: 'clock', label: 'Süre Azalıyor', icon: Clock, suggestedColor: '#DC2626' },
-  { id: 'clock-discount', label: 'İndirim Süresi', icon: ClockDiscount, suggestedColor: '#DC2626' },
   { id: 'hourglass', label: 'Son Saatler', icon: Hourglass, suggestedColor: '#D97706' },
   { id: 'alarm', label: 'Acele Et', icon: AlarmClock, suggestedColor: '#B91C1C' },
   { id: 'timer', label: 'Geri Sayım', icon: TimerReset, suggestedColor: '#C2410C' },
@@ -79,14 +55,27 @@ export const PRODUCT_CARD_MESSAGE_ICONS: ProductCardMessageIconOption[] = [
 ];
 
 const ICON_BY_ID = new Map(PRODUCT_CARD_MESSAGE_ICONS.map((option) => [option.id, option]));
+const ICON_ORDER_BY_ID = new Map(PRODUCT_CARD_MESSAGE_ICONS.map((option, index) => [option.id, index]));
 
-export const getProductCardMessageIcon = (iconId?: string): CardMessageIconComponent | null => {
+export const getProductCardMessageIcon = (iconId?: string): LucideIcon | null => {
   if (!iconId) return null;
   return ICON_BY_ID.get(iconId)?.icon || null;
 };
 
 export const getProductCardMessageIconOption = (iconId?: string) =>
   iconId ? ICON_BY_ID.get(iconId) || null : null;
+
+export const orderProductCardMessagesByIconSequence = (messages: ProductCardMessage[]) =>
+  messages
+    .map((message, index) => ({ message, index }))
+    .sort((a, b) => {
+      const aOrder = a.message.icon ? ICON_ORDER_BY_ID.get(a.message.icon) : undefined;
+      const bOrder = b.message.icon ? ICON_ORDER_BY_ID.get(b.message.icon) : undefined;
+      const orderDiff = (aOrder ?? Number.MAX_SAFE_INTEGER) - (bOrder ?? Number.MAX_SAFE_INTEGER);
+
+      return orderDiff || a.index - b.index;
+    })
+    .map(({ message }) => message);
 
 export interface ProductCardMessageColorPreset {
   id: string;
@@ -118,7 +107,7 @@ export const DEFAULT_PRODUCT_CARD_MESSAGES: ProductCardMessage[] = [
     text: 'İndirim Süresi Bitiyor',
     enabled: true,
     textColor: '#DC2626',
-    icon: 'clock-discount',
+    icon: 'alarm',
   },
   {
     id: 'default-last-hours',

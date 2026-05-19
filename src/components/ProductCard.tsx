@@ -28,6 +28,7 @@ import {
   getProductCardMessageIcon,
   getProductCardMessageStyle,
   getVisibleProductCardMessages,
+  orderProductCardMessagesByIconSequence,
 } from '../utils/productCardMessages';
 import { getProductPath } from '../utils/seo';
 
@@ -138,19 +139,21 @@ const createDeferredImageRegistry = (): DeferredImageRegistry => {
 const deferredImageRegistry = createDeferredImageRegistry();
 
 type CardMessageRotationRegistry = {
-  subscribers: Set<() => void>;
+  subscribers: Set<(phase: number) => void>;
   interval: number | null;
   isListeningForVisibility: boolean;
-  subscribe: (callback: () => void) => () => void;
+  phase: number;
+  subscribe: (callback: (phase: number) => void) => () => void;
   reset: () => void;
 };
 
 const createCardMessageRotationRegistry = (): CardMessageRotationRegistry => {
-  const subscribers = new Set<() => void>();
+  const subscribers = new Set<(phase: number) => void>();
   const registry: CardMessageRotationRegistry = {
     subscribers,
     interval: null,
     isListeningForVisibility: false,
+    phase: 0,
     subscribe: () => () => undefined,
     reset: () => undefined,
   };
@@ -162,7 +165,8 @@ const createCardMessageRotationRegistry = (): CardMessageRotationRegistry => {
   };
 
   const tick = () => {
-    subscribers.forEach((callback) => callback());
+    registry.phase += 1;
+    subscribers.forEach((callback) => callback(registry.phase));
   };
 
   const startTimer = () => {
@@ -191,6 +195,7 @@ const createCardMessageRotationRegistry = (): CardMessageRotationRegistry => {
     }
 
     subscribers.add(callback);
+    callback(registry.phase);
 
     if (!registry.isListeningForVisibility) {
       document.addEventListener('visibilitychange', handleVisibilityChange);
@@ -214,6 +219,7 @@ const createCardMessageRotationRegistry = (): CardMessageRotationRegistry => {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     }
     registry.isListeningForVisibility = false;
+    registry.phase = 0;
     subscribers.clear();
   };
 
@@ -232,7 +238,7 @@ if (import.meta.hot) {
 const observeDeferredProductImage = (element: Element, onVisible: () => void) =>
   deferredImageRegistry.observe(element, onVisible);
 
-const subscribeToCardMessageRotation = (callback: () => void) =>
+const subscribeToCardMessageRotation = (callback: (phase: number) => void) =>
   cardMessageRotationRegistry.subscribe(callback);
 
 const isBadgeAt = (
@@ -395,7 +401,7 @@ const ProductCard = memo(function ProductCard({
   prioritizeImage = false,
 }: ProductCardProps) {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [activeCardMessageIndex, setActiveCardMessageIndex] = useState(0);
+  const [activeCardMessagePhase, setActiveCardMessagePhase] = useState(0);
   const gallery = React.useMemo(
     () => [product.imageUrl, ...(product.gallery || [])].filter(Boolean),
     [product.gallery, product.imageUrl]
@@ -419,11 +425,11 @@ const ProductCard = memo(function ProductCard({
   const productImageAlt = product.seoImageAlt || `${product.name} - ilen Design`;
   const productCategoryLabel = product.categoryName || product.category;
   const visibleCardMessages = React.useMemo(
-    () => getVisibleProductCardMessages(product.cardMessages),
+    () => orderProductCardMessagesByIconSequence(getVisibleProductCardMessages(product.cardMessages)),
     [product.cardMessages]
   );
   const activeCardMessage = visibleCardMessages.length > 0
-    ? visibleCardMessages[activeCardMessageIndex % visibleCardMessages.length]
+    ? visibleCardMessages[activeCardMessagePhase % visibleCardMessages.length]
     : null;
   const hasPriceDrop = Boolean(product.oldPrice && product.oldPrice > product.price);
   const {
@@ -687,12 +693,9 @@ const ProductCard = memo(function ProductCard({
   }, [product.id]);
 
   useEffect(() => {
-    setActiveCardMessageIndex(0);
     if (visibleCardMessages.length <= 1) return undefined;
 
-    return subscribeToCardMessageRotation(() => {
-      setActiveCardMessageIndex((current) => (current + 1) % visibleCardMessages.length);
-    });
+    return subscribeToCardMessageRotation(setActiveCardMessagePhase);
   }, [product.id, visibleCardMessages.length]);
 
   useEffect(() => () => {
@@ -802,7 +805,7 @@ const ProductCard = memo(function ProductCard({
 
       <div className="flex min-h-[96px] flex-1 flex-col px-2.5 pb-2 pt-1.5 md:min-h-[130px] md:px-4 md:pb-3 md:pt-2.5 lg:min-h-[148px]">
         <Link to={productPath} className="block min-w-0">
-          <p className="mb-1 line-clamp-1 text-[10px] font-normal leading-none tracking-normal text-[#D4AF37] md:mb-2 md:text-[12px] md:font-normal">
+          <p className="mb-1 line-clamp-1 text-[10px] font-normal leading-none tracking-normal text-[#D4AF37] md:mb-2 md:text-[13px] md:font-medium">
             {productCategoryLabel}
           </p>
           <h3 className="mb-1 min-h-[42px] line-clamp-2 font-['Inter'] text-[13px] font-medium leading-[1.35] tracking-[-0.02em] text-stone-950 transition-colors duration-200 group-hover:text-[#0A261D] md:min-h-[48px md:text-[17px] md:leading-[1.35]">
@@ -830,7 +833,7 @@ const ProductCard = memo(function ProductCard({
             return (
               <div className="mb-1.5 min-h-[22px] md:mb-2 md:min-h-[26px]">
                 <div
-                  key={`${product.id}-${activeCardMessage.id}-${activeCardMessageIndex}`}
+                  key={`${product.id}-${activeCardMessage.id}-${activeCardMessagePhase}`}
                   className="product-card-message inline-flex max-w-full items-center gap-[3px] text-[10px] font-semibold leading-[1.3] tracking-[0.01em] md:gap-1 md:text-[11px]"
                   style={getProductCardMessageStyle(activeCardMessage)}
                   title={activeCardMessage.text}
