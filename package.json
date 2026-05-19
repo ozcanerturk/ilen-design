@@ -28,6 +28,7 @@
   "dependencies": {
     "@emailjs/browser": "^4.4.1",
     "@fontsource-variable/inter": "^5.2.8",
+    "@iconify/react": "^6.0.2",
     "@tailwindcss/vite": "^4.1.14",
     "@tanstack/react-virtual": "^3.13.24",
     "@vitejs/plugin-react": "^5.0.4",

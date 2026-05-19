@@ -802,11 +802,11 @@ const ProductCard = memo(function ProductCard({
 
       <div className="flex min-h-[96px] flex-1 flex-col px-2.5 pb-2 pt-1.5 md:min-h-[130px] md:px-4 md:pb-3 md:pt-2.5 lg:min-h-[148px]">
         <Link to={productPath} className="block min-w-0">
-          <p className="mb-1 line-clamp-1 text-[9px] font-normal leading-none tracking-normal text-[#D4AF37] md:mb-2 md:text-[11px] md:font-medium">
+          <p className="mb-1 line-clamp-1 text-[10px] font-normal leading-none tracking-normal text-[#D4AF37] md:mb-2 md:text-[12px] md:font-normal">
             {productCategoryLabel}
           </p>
-          <h3 className="min-h-[38px] whitespace-normal break-words font-serif text-[15px] font-medium leading-[1.25] tracking-normal text-stone-950 transition-colors duration-200 group-hover:text-[#0A261D] [font-variant-numeric:lining-nums] md:mb-1 md:min-h-[48px] md:text-[18px] md:leading-[1.34]">
-            {product.name}
+          <h3 className="mb-1 min-h-[42px] line-clamp-2 font-['Inter'] text-[13px] font-medium leading-[1.35] tracking-[-0.02em] text-stone-950 transition-colors duration-200 group-hover:text-[#0A261D] md:min-h-[48px md:text-[17px] md:leading-[1.35]">
+          {product.name}
           </h3>
         </Link>
 
@@ -828,21 +828,25 @@ const ProductCard = memo(function ProductCard({
           {activeCardMessage && (() => {
             const CardMessageIcon = getProductCardMessageIcon(activeCardMessage.icon);
             return (
-              <div className="mb-1 h-[20px] md:h-[22px]">
+              <div className="mb-1.5 min-h-[22px] md:mb-2 md:min-h-[26px]">
                 <div
                   key={`${product.id}-${activeCardMessage.id}-${activeCardMessageIndex}`}
-                  className="product-card-message inline-flex max-w-full items-center gap-1.5 text-[10px] leading-tight md:text-[11px]"
+                  className="product-card-message inline-flex max-w-full items-center gap-[3px] text-[10px] font-semibold leading-[1.3] tracking-[0.01em] md:gap-1 md:text-[11px]"
                   style={getProductCardMessageStyle(activeCardMessage)}
                   title={activeCardMessage.text}
                 >
                   {CardMessageIcon && (
-                    <CardMessageIcon
-                      className="h-3.5 w-3.5 shrink-0 md:h-4 md:w-4"
-                      strokeWidth={2.75}
+                    <span
+                      className="product-card-message__icon inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full md:h-[18px] md:w-[18px]"
                       aria-hidden
-                    />
+                    >
+                      <CardMessageIcon
+                        className="h-[9px] w-[9px] md:h-[11px] md:w-[11px]"
+                        strokeWidth={2.75}
+                      />
+                    </span>
                   )}
-                  <span className="truncate">{activeCardMessage.text}</span>
+                  <span className="min-w-0 truncate">{activeCardMessage.text}</span>
                 </div>
               </div>
             );

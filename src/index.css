@@ -299,17 +299,46 @@
 }
 
 .product-card-message {
-  animation: product-card-message-rise 360ms ease-out both;
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-feature-settings: 'cv11', 'ss01', 'ss03';
+  animation: product-card-message-rise 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.product-card-message__icon {
+  background: var(--pcm-color, #dc2626);
+  color: #ffffff;
+  animation: product-card-message-icon-pulse 2.4s ease-in-out infinite;
 }
 
 @keyframes product-card-message-rise {
   0% {
     opacity: 0;
-    transform: translateY(9px);
+    transform: translateY(8px) scale(0.96);
+    filter: blur(2px);
+  }
+  60% {
+    filter: blur(0);
   }
   100% {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes product-card-message-icon-pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-card-message,
+  .product-card-message__icon {
+    animation: none;
   }
 }
 

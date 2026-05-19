@@ -2075,14 +2075,19 @@ export default function AdminProducts({
                                   const previewMessage = productCardMessages[0];
                                   const PreviewIcon = getProductCardMessageIcon(previewMessage.icon);
                                   return (
-                                    <div className="h-7 overflow-hidden">
+                                    <div className="h-8 overflow-hidden">
                                       <span
-                                        className="product-card-message inline-flex max-w-full items-center gap-1.5 text-xs font-semibold leading-none"
+                                        className="product-card-message inline-flex max-w-full items-center gap-[3px] text-[11px] font-semibold leading-[1.3] tracking-[0.01em]"
                                         style={getProductCardMessageStyle(previewMessage)}
                                         title={previewMessage.text}
                                       >
                                         {PreviewIcon && (
-                                          <PreviewIcon className="h-3.5 w-3.5 shrink-0" strokeWidth={2.5} aria-hidden />
+                                          <span
+                                            className="product-card-message__icon inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full"
+                                            aria-hidden
+                                          >
+                                            <PreviewIcon className="h-[10px] w-[10px]" strokeWidth={2.5} />
+                                          </span>
                                         )}
                                         <span className="truncate">{previewMessage.text}</span>
                                       </span>

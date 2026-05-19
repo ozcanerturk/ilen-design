@@ -431,7 +431,7 @@ const ProductDetail = React.memo(function ProductDetail() {
                 {detailTitleAboveBadges.map((badge) => renderCustomBadge(badge))}
               </div>
             )}
-            <h1 className="mb-2.5 font-serif text-[24px] font-medium leading-[1.25] tracking-tight text-stone-950 [font-variant-numeric:lining-nums] sm:text-[28px] sm:leading-[1.2] md:mb-3 md:text-[34px] md:leading-[1.2] lg:text-[40px] lg:leading-[1.15]">
+            <h1 className="mb-2.5 font-sans text-[24px] font-medium leading-[1.25] tracking-tight text-stone-950 [font-variant-numeric:lining-nums] sm:text-[28px] sm:leading-[1.2] md:mb-3 md:text-[34px] md:leading-[1.2] lg:text-[40px] lg:leading-[1.15]">
               {product.name}
             </h1>
             {(detailSystemTitleUnderBadges.length > 0 || detailTitleUnderBadges.length > 0) && (
@@ -444,19 +444,23 @@ const ProductDetail = React.memo(function ProductDetail() {
             {activeCardMessage && (() => {
               const CardMessageIcon = getProductCardMessageIcon(activeCardMessage.icon);
               return (
-                <div className="mb-2.5 mt-1 h-[18px] md:mb-3 md:h-[20px]">
+                <div className="mb-2.5 mt-1 md:mb-3">
                   <div
                     key={`${product.id}-${activeCardMessage.id}-${activeCardMessageIndex}`}
-                    className="product-card-message inline-flex max-w-full items-center gap-1.5 text-[12px] leading-tight md:text-[13px]"
+                    className="product-card-message inline-flex max-w-full items-center gap-1 text-[12px] font-semibold leading-[1.3] tracking-[0.01em] md:gap-1.5 md:text-[13px]"
                     style={getProductCardMessageStyle(activeCardMessage)}
                     title={activeCardMessage.text}
                   >
                     {CardMessageIcon && (
-                      <CardMessageIcon
-                        className="h-3.5 w-3.5 shrink-0 md:h-4 md:w-4"
-                        strokeWidth={2.75}
+                      <span
+                        className="product-card-message__icon inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full md:h-[20px] md:w-[20px]"
                         aria-hidden
-                      />
+                      >
+                        <CardMessageIcon
+                          className="h-[11px] w-[11px] md:h-[12px] md:w-[12px]"
+                          strokeWidth={2.75}
+                        />
+                      </span>
                     )}
                     <span className="truncate">{activeCardMessage.text}</span>
                   </div>

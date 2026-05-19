@@ -1,26 +1,57 @@
 import type { CSSProperties } from 'react';
+import React from 'react';
 import {
   AlarmClock,
+  Award,
+  BadgeCheck,
   Bell,
   Clock,
+  Crown,
   Flame,
+  Gem,
   Gift,
+  Heart,
   Hourglass,
+  Leaf,
+  ShieldCheck,
   Sparkles,
   Star,
   TimerReset,
   TrendingUp,
+  Users,
   Zap,
   type LucideIcon,
 } from '../components/ui/InlineIcons';
+import { IconifyIcon, type IconifyIconName } from '../components/ui/iconifyIcons';
+
+type CardMessageIconComponent = LucideIcon | React.ComponentType<React.SVGAttributes<SVGSVGElement> & { className?: string; strokeWidth?: number | string }>;
+
+const createIconifyCardIcon = (name: IconifyIconName): CardMessageIconComponent => {
+  const Component: React.FC<React.SVGAttributes<SVGSVGElement> & { className?: string; strokeWidth?: number | string }> = ({
+    className,
+    style,
+    'aria-hidden': ariaHidden,
+    'aria-label': ariaLabel,
+  }) => React.createElement(IconifyIcon, {
+    name,
+    className,
+    style,
+    'aria-hidden': ariaHidden as boolean | 'true' | 'false' | undefined,
+    'aria-label': ariaLabel,
+  });
+  Component.displayName = `IconifyCardIcon(${name})`;
+  return Component;
+};
+
+const ClockDiscount = createIconifyCardIcon('solar:alarm-bold-duotone' as const);
 import type { ProductCardMessage } from '../types';
 
-export const MAX_PRODUCT_CARD_MESSAGES = 10;
+export const MAX_PRODUCT_CARD_MESSAGES = 20;
 
 export interface ProductCardMessageIconOption {
   id: string;
   label: string;
-  icon: LucideIcon;
+  icon: CardMessageIconComponent;
   suggestedColor: string;
 }
 
@@ -28,6 +59,7 @@ export const PRODUCT_CARD_MESSAGE_ICONS: ProductCardMessageIconOption[] = [
   { id: 'flame', label: 'Çok Satan / Sıcak', icon: Flame, suggestedColor: '#EA580C' },
   { id: 'zap', label: 'Flaş Fırsat', icon: Zap, suggestedColor: '#CA8A04' },
   { id: 'clock', label: 'Süre Azalıyor', icon: Clock, suggestedColor: '#DC2626' },
+  { id: 'clock-discount', label: 'İndirim Süresi', icon: ClockDiscount, suggestedColor: '#DC2626' },
   { id: 'hourglass', label: 'Son Saatler', icon: Hourglass, suggestedColor: '#D97706' },
   { id: 'alarm', label: 'Acele Et', icon: AlarmClock, suggestedColor: '#B91C1C' },
   { id: 'timer', label: 'Geri Sayım', icon: TimerReset, suggestedColor: '#C2410C' },
@@ -36,11 +68,19 @@ export const PRODUCT_CARD_MESSAGE_ICONS: ProductCardMessageIconOption[] = [
   { id: 'star', label: 'Öne Çıkan', icon: Star, suggestedColor: '#0EA5E9' },
   { id: 'trending', label: 'Yükselen', icon: TrendingUp, suggestedColor: '#2563EB' },
   { id: 'gift', label: 'Hediye / Kampanya', icon: Gift, suggestedColor: '#DB2777' },
+  { id: 'crown', label: 'Premium / Lüks', icon: Crown, suggestedColor: '#A16207' },
+  { id: 'gem', label: 'Değerli / Mücevher', icon: Gem, suggestedColor: '#0D9488' },
+  { id: 'award', label: 'Ödüllü / Kalite', icon: Award, suggestedColor: '#B45309' },
+  { id: 'badge-check', label: 'Sertifikalı / Onaylı', icon: BadgeCheck, suggestedColor: '#15803D' },
+  { id: 'shield-check', label: 'Garantili', icon: ShieldCheck, suggestedColor: '#047857' },
+  { id: 'leaf', label: 'Doğal / Organik', icon: Leaf, suggestedColor: '#16A34A' },
+  { id: 'heart', label: 'Müşteri Favorisi', icon: Heart, suggestedColor: '#E11D48' },
+  { id: 'users', label: 'Topluluk / Popüler', icon: Users, suggestedColor: '#7C3AED' },
 ];
 
 const ICON_BY_ID = new Map(PRODUCT_CARD_MESSAGE_ICONS.map((option) => [option.id, option]));
 
-export const getProductCardMessageIcon = (iconId?: string): LucideIcon | null => {
+export const getProductCardMessageIcon = (iconId?: string): CardMessageIconComponent | null => {
   if (!iconId) return null;
   return ICON_BY_ID.get(iconId)?.icon || null;
 };
@@ -60,6 +100,11 @@ export const PRODUCT_CARD_MESSAGE_COLOR_PRESETS: ProductCardMessageColorPreset[]
   { id: 'hot', label: 'Sıcak', value: '#EA580C' },
   { id: 'warm', label: 'Uyarı', value: '#D97706' },
   { id: 'amber', label: 'Amber', value: '#CA8A04' },
+  { id: 'gold', label: 'Altın / Lüks', value: '#A16207' },
+  { id: 'bronze', label: 'Bronz', value: '#B45309' },
+  { id: 'emerald', label: 'Zümrüt', value: '#047857' },
+  { id: 'natural', label: 'Doğal', value: '#16A34A' },
+  { id: 'jade', label: 'Yeşim', value: '#0D9488' },
   { id: 'fresh', label: 'Taze', value: '#0F766E' },
   { id: 'info', label: 'Bilgi', value: '#0EA5E9' },
   { id: 'royal', label: 'Premium', value: '#2563EB' },
@@ -73,7 +118,7 @@ export const DEFAULT_PRODUCT_CARD_MESSAGES: ProductCardMessage[] = [
     text: 'İndirim Süresi Bitiyor',
     enabled: true,
     textColor: '#DC2626',
-    icon: 'clock',
+    icon: 'clock-discount',
   },
   {
     id: 'default-last-hours',
@@ -137,6 +182,76 @@ export const DEFAULT_PRODUCT_CARD_MESSAGES: ProductCardMessage[] = [
     enabled: true,
     textColor: '#E11D48',
     icon: 'alarm',
+  },
+  {
+    id: 'default-premium-collection',
+    text: 'Premium Koleksiyon',
+    enabled: true,
+    textColor: '#A16207',
+    icon: 'crown',
+  },
+  {
+    id: 'default-atelier-made',
+    text: 'Atölye Üretimi',
+    enabled: true,
+    textColor: '#B45309',
+    icon: 'award',
+  },
+  {
+    id: 'default-carefully-designed',
+    text: 'Özenle Tasarlandı',
+    enabled: true,
+    textColor: '#0D9488',
+    icon: 'gem',
+  },
+  {
+    id: 'default-certified-production',
+    text: 'Sertifikalı Üretim',
+    enabled: true,
+    textColor: '#15803D',
+    icon: 'badge-check',
+  },
+  {
+    id: 'default-quality-guaranteed',
+    text: 'Kalite Garantili',
+    enabled: true,
+    textColor: '#047857',
+    icon: 'shield-check',
+  },
+  {
+    id: 'default-natural-material',
+    text: 'Doğal Malzeme',
+    enabled: true,
+    textColor: '#16A34A',
+    icon: 'leaf',
+  },
+  {
+    id: 'default-customer-favorite',
+    text: 'Müşteri Favorisi',
+    enabled: true,
+    textColor: '#E11D48',
+    icon: 'heart',
+  },
+  {
+    id: 'default-editors-choice',
+    text: 'Editörün Seçimi',
+    enabled: true,
+    textColor: '#2563EB',
+    icon: 'star',
+  },
+  {
+    id: 'default-highly-rated',
+    text: 'Çok Beğenildi',
+    enabled: true,
+    textColor: '#7C3AED',
+    icon: 'users',
+  },
+  {
+    id: 'default-luxury-touch',
+    text: 'Lüks Dokunuş',
+    enabled: true,
+    textColor: '#854D0E',
+    icon: 'sparkles',
   },
 ];
 
@@ -219,13 +334,40 @@ export const getVisibleProductCardMessages = (messages?: ProductCardMessage[]) =
 
 export const getProductCardMessageKey = (message: ProductCardMessage) => message.id;
 
+const hexToRgb = (hex: string): { r: number; g: number; b: number } | null => {
+  const sanitized = hex.replace('#', '').trim();
+  if (sanitized.length !== 3 && sanitized.length !== 6) return null;
+
+  const fullHex = sanitized.length === 3
+    ? sanitized.split('').map((char) => char + char).join('')
+    : sanitized;
+
+  const intVal = Number.parseInt(fullHex, 16);
+  if (Number.isNaN(intVal)) return null;
+
+  return {
+    r: (intVal >> 16) & 255,
+    g: (intVal >> 8) & 255,
+    b: intVal & 255,
+  };
+};
+
+const toRgba = (hex: string, alpha: number): string => {
+  const rgb = hexToRgb(hex);
+  if (!rgb) return hex;
+  return `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${alpha})`;
+};
+
 export const getProductCardMessageStyle = (message: ProductCardMessage): CSSProperties => {
   const color = message.textColor || '#DC2626';
 
   return {
+    ['--pcm-color' as string]: color,
+    ['--pcm-tint' as string]: toRgba(color, 0.08),
+    ['--pcm-tint-strong' as string]: toRgba(color, 0.14),
+    ['--pcm-border' as string]: toRgba(color, 0.22),
+    ['--pcm-shadow' as string]: toRgba(color, 0.18),
+    ['--pcm-glow' as string]: toRgba(color, 0.32),
     color,
-    fontWeight: 800,
-    letterSpacing: '0.01em',
-    textShadow: `0 0 14px ${color}26`,
-  };
+  } as CSSProperties;
 };
