@@ -808,7 +808,7 @@ const ProductCard = memo(function ProductCard({
           <p className="mb-1 line-clamp-1 text-[10px] font-normal leading-none tracking-normal text-[#D4AF37] md:mb-2 md:text-[12px] md:font-medium">
             {productCategoryLabel}
           </p>
-          <h3 className="mb-1 min-h-[42px] line-clamp-2 font-['Inter'] text-[13px] font-medium leading-[1.35] tracking-[-0.02em] text-stone-950 transition-colors duration-200 group-hover:text-[#0A261D] md:min-h-[48px md:text-[17px] md:leading-[1.35]">
+          <h3 className="mb-0 line-clamp-2 font-['Inter'] text-[13px] font-medium leading-[1.35] tracking-[-0.02em] text-stone-950 transition-colors duration-200 group-hover:text-[#0A261D] md:text-[17px] md:leading-[1.35] lg:min-h-[48px]">
           {product.name}
           </h3>
         </Link>
@@ -820,7 +820,7 @@ const ProductCard = memo(function ProductCard({
           </div>
         )}
 
-        <div className="mt-auto pt-1 md:pt-1.5">
+        <div className="mt-auto pt-0.5 md:pt-1">
           {shouldShowPriceBadges && (
             <div className="mb-1 hidden flex-wrap items-center gap-1 overflow-hidden md:mb-1 md:flex md:gap-1.5">
               {priceSystemBadges.slice(0, 2).map((badge) => renderSystemBadge(badge, { compact: true }))}
@@ -831,7 +831,7 @@ const ProductCard = memo(function ProductCard({
           {activeCardMessage && (() => {
             const CardMessageIcon = getProductCardMessageIcon(activeCardMessage.icon);
             return (
-              <div className="mb-1.5 min-h-[22px] md:mb-2 md:min-h-[26px]">
+              <div className="mb-0 flex min-h-[22px] items-center md:mb-0.5 md:min-h-[26px]">
                 <div
                   key={`${product.id}-${activeCardMessage.id}-${activeCardMessagePhase}`}
                   className="product-card-message inline-flex max-w-full items-center gap-[3px] text-[10px] font-semibold leading-[1.3] tracking-[0.01em] md:gap-1 md:text-[12px]"
@@ -855,10 +855,10 @@ const ProductCard = memo(function ProductCard({
             );
           })()}
 
-          <div className="flex min-w-0 items-end justify-between gap-1.5 border-t border-stone-100 pt-1.5 md:gap-2 md:pt-2">
+          <div className="flex min-w-0 items-end justify-between gap-1.5 border-t border-stone-100 pt-1 md:gap-2 md:pt-1">
             <div className="min-w-0">
               <div
-                className={`mb-0.5 min-h-[10px] whitespace-nowrap text-[10px] font-medium leading-none tabular-nums text-stone-400 line-through md:mb-1 md:min-h-[12px] md:text-[12px] ${hasPriceDrop ? '' : 'hidden md:block md:invisible'}`}
+                className={`mb-0 min-h-[10px] whitespace-nowrap text-[10px] font-medium leading-none tabular-nums text-stone-400 line-through md:mb-0.5 md:min-h-[12px] md:text-[12px] ${hasPriceDrop ? '' : 'hidden md:block md:invisible'}`}
                 aria-hidden={!hasPriceDrop}
               >
                 {hasPriceDrop ? product.oldPrice?.toLocaleString('tr-TR') : product.price.toLocaleString('tr-TR')} ₺
