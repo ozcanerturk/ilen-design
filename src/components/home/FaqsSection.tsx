@@ -80,7 +80,7 @@ const FaqsSection: React.FC = () => {
             <div className="home-section-action-row">
               <Link
                 to="/sikca-sorulan-sorular"
-                className="app-cta app-cta--primary app-cta--icon-end"
+                className="faq-see-all-cta app-cta app-cta--primary app-cta--icon-end"
               >
                 Tüm Soruları Gör
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />

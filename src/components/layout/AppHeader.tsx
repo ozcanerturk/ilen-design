@@ -70,6 +70,7 @@ const AppHeaderBanner = React.memo(function AppHeaderBanner({ isDarkTheme }: { i
 
   if (!shouldReserveAnnouncementSlot) return null;
 
+  // Bg ve text rengi tema-bilincli sabit; admin override edemez.
   const themeStyle = {
     backgroundColor: isDarkTheme ? ANNOUNCEMENT_DARK_BACKGROUND : ANNOUNCEMENT_LIGHT_BACKGROUND,
     color: ANNOUNCEMENT_TEXT_COLOR,
@@ -452,7 +453,8 @@ export const AppHeader = React.memo(function AppHeader({
               </div>
 
               <div className="app-header-search-col relative hidden min-w-0 flex-1 min-[767px]:flex min-[767px]:justify-center">
-                <div className={`app-header-search-shell relative flex h-12 w-full max-w-[540px] items-center gap-3 overflow-hidden rounded-full border px-5 transition-colors duration-300 min-[1025px]:max-w-none ${searchShellClass}`}>
+                <div className="relative w-full max-w-[540px] min-[1025px]:max-w-none" data-header-search-root="true">
+                <div className={`app-header-search-shell relative flex h-12 w-full items-center gap-3 overflow-hidden rounded-full border px-5 transition-colors duration-300 ${searchShellClass}`}>
                   <span
                     className={`pointer-events-none absolute inset-y-0 left-5 right-14 z-0 flex items-center truncate text-sm font-normal transition-opacity duration-150 ${typewriterPlaceholderClass} ${searchQuery ? 'opacity-0' : 'opacity-100'}`}
                     aria-hidden="true"
@@ -494,6 +496,7 @@ export const AppHeader = React.memo(function AppHeader({
                 </div>
 
                 {isSearchOpen && renderSearchDropdown()}
+                </div>
               </div>
 
               <div className="app-header-actions-col flex shrink-0 items-center justify-end gap-1 sm:gap-2 min-[767px]:w-[220px] lg:w-[300px]">
@@ -544,7 +547,7 @@ export const AppHeader = React.memo(function AppHeader({
 
             <div className="app-header-mobile-search pb-4 min-[767px]:hidden">
               <div className="flex items-center gap-2">
-                <div className={`relative flex h-10 min-w-0 flex-1 items-center gap-3 overflow-visible rounded-full border px-4 transition-colors duration-300 ${searchShellClass}`}>
+                <div className={`relative flex h-10 min-w-0 flex-1 items-center gap-3 overflow-visible rounded-full border px-4 transition-colors duration-300 ${searchShellClass}`} data-header-search-root="true">
                   <span
                     className={`pointer-events-none absolute inset-y-0 left-4 right-11 z-0 flex items-center truncate text-sm font-normal transition-opacity duration-150 ${typewriterPlaceholderClass} ${searchQuery ? 'opacity-0' : 'opacity-100'}`}
                     aria-hidden="true"

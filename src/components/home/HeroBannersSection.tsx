@@ -20,6 +20,9 @@ import {
   subscribeToMotionPreferenceChange,
 } from '../../utils/motionPreferences';
 
+const HERO_AUTOPLAY_MS = 7000;
+const HERO_AUTOPLAY_RESUME_DELAY_MS = 20000;
+
 const isMobileOnlyBanner = (banner: HeroBanner) => {
   const value = (banner as { showOnlyOnMobile?: unknown }).showOnlyOnMobile;
   return value === true || value === 'true';
@@ -96,6 +99,7 @@ const HeroBannersSection: React.FC = () => {
   );
   const [currentHeroIndex, setCurrentHeroIndex] = useState(0);
   const [isAutoplayPaused, setIsAutoplayPaused] = useState(false);
+  const [heroAutoplayPauseNonce, setHeroAutoplayPauseNonce] = useState(0);
   const [isLoadingBanners, setIsLoadingBanners] = useState(() => !snapshotHeroBannersKnown(initialSnapshot));
   const [isMobileViewport, setIsMobileViewport] = useState(() =>
     typeof window !== 'undefined' ? window.matchMedia('(max-width: 767px)').matches : false
@@ -237,7 +241,7 @@ const HeroBannersSection: React.FC = () => {
   const shouldUseSlider = heroLayout === 'slider' && visibleHeroBanners.length > 1;
   const activeHeroIndex = visibleHeroBanners.length > 0 ? Math.min(currentHeroIndex, visibleHeroBanners.length - 1) : 0;
   const shouldAnimateHero = isHeroInViewport && isPageVisible && allowAmbientMotion;
-  const shouldRunSliderAutoplay = isHeroInViewport && isPageVisible;
+  const shouldRunSliderAutoplay = isPageVisible;
   const reservedHeroHeight = React.useMemo(() => {
     const computed = computeHeroReservedHeight(heroBanners, isMobileViewport, isTabletViewport);
     // computed > 0: snapshot'taki gerçek bannerHeight/mobileHeight değeri.
@@ -257,26 +261,31 @@ const HeroBannersSection: React.FC = () => {
   }, [heroLayout, visibleHeroBanners.length, isMobileViewport]);
 
   useEffect(() => {
-    if (!shouldUseSlider || !shouldRunSliderAutoplay || heroSliderSettings.autoplayEnabled === false || isAutoplayPaused) return;
+    if (!shouldUseSlider || !shouldRunSliderAutoplay || isAutoplayPaused) return;
     const timer = window.setInterval(() => {
       if (document.visibilityState !== 'visible') return;
       setCurrentHeroIndex((idx) => (idx + 1) % visibleHeroBanners.length);
-    }, heroSliderSettings.autoplayMs);
+    }, HERO_AUTOPLAY_MS);
 
     return () => window.clearInterval(timer);
-  }, [heroSliderSettings.autoplayEnabled, heroSliderSettings.autoplayMs, shouldRunSliderAutoplay, shouldUseSlider, visibleHeroBanners.length, isAutoplayPaused]);
+  }, [shouldRunSliderAutoplay, shouldUseSlider, visibleHeroBanners.length, isAutoplayPaused]);
 
   useEffect(() => {
     if (!isAutoplayPaused) return;
-    const resumeTimer = window.setTimeout(() => setIsAutoplayPaused(false), 20000);
+    const resumeTimer = window.setTimeout(() => setIsAutoplayPaused(false), HERO_AUTOPLAY_RESUME_DELAY_MS);
     return () => window.clearTimeout(resumeTimer);
-  }, [isAutoplayPaused, currentHeroIndex]);
+  }, [isAutoplayPaused, heroAutoplayPauseNonce]);
 
   // Sadece Firestore DOGRULANMIS "hero yok" durumunda hic render etme. Inline/public
   // snapshot'tan gelen "known empty" yetersizdir — public JSON bos deploy edilmis
   // olabilir, Firestore'da banner var olabilir; null donersek Firestore yaniti gelince
   // hero birden eklenir ve sayfa ziplar.
   if (heroBannersConfirmedEmpty && visibleHeroBanners.length === 0) return null;
+
+  const pauseHeroAutoplayAfterInteraction = () => {
+    setIsAutoplayPaused(true);
+    setHeroAutoplayPauseNonce((nonce) => nonce + 1);
+  };
 
   const getBannerShellWidthClass = (banner: Partial<HeroBanner>) => {
     if (banner.width && banner.width !== 'auto') {
@@ -308,7 +317,7 @@ const HeroBannersSection: React.FC = () => {
     const deltaX = endX - startX;
     if (Math.abs(deltaX) < 48) return;
 
-    setIsAutoplayPaused(true);
+    pauseHeroAutoplayAfterInteraction();
     setCurrentHeroIndex((idx) =>
       deltaX < 0
         ? (idx + 1) % visibleHeroBanners.length
@@ -378,7 +387,7 @@ const HeroBannersSection: React.FC = () => {
               type="button"
               aria-label="Önceki hero"
               onClick={() => {
-                setIsAutoplayPaused(true);
+                pauseHeroAutoplayAfterInteraction();
                 setCurrentHeroIndex((idx) => (idx - 1 + visibleHeroBanners.length) % visibleHeroBanners.length);
               }}
               className="hero-banner-arrow absolute lg:left-6 top-1/2 z-30 hidden lg:flex h-12 w-12 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-white/15 text-white shadow-md backdrop-blur-md transition-transform"
@@ -389,7 +398,7 @@ const HeroBannersSection: React.FC = () => {
               type="button"
               aria-label="Sonraki hero"
               onClick={() => {
-                setIsAutoplayPaused(true);
+                pauseHeroAutoplayAfterInteraction();
                 setCurrentHeroIndex((idx) => (idx + 1) % visibleHeroBanners.length);
               }}
               className="hero-banner-arrow absolute lg:right-6 top-1/2 z-30 hidden lg:flex h-12 w-12 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-white/15 text-white shadow-md backdrop-blur-md transition-transform"
@@ -413,7 +422,7 @@ const HeroBannersSection: React.FC = () => {
                       type="button"
                       aria-label={`${idx + 1}. hero`}
                       onClick={() => {
-                        setIsAutoplayPaused(true);
+                        pauseHeroAutoplayAfterInteraction();
                         setCurrentHeroIndex(idx);
                       }}
                       className={`h-1.5 cursor-pointer rounded-full transition-all hover:opacity-80 ${idx === activeHeroIndex ? 'w-9 bg-white' : 'w-2 bg-white/50 hover:bg-white/75'}`}

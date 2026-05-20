@@ -65,7 +65,7 @@ const TestimonialsSection: React.FC = () => {
               key={item.id}
               className="group relative flex min-w-0 flex-col rounded-2xl border border-stone-100 bg-white p-3 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#D4AF37]/50 hover:shadow-xl hover:shadow-stone-900/10 sm:p-3.5 md:rounded-3xl md:p-5 lg:p-6"
             >
-              <Quote className="absolute right-3.5 top-3.5 h-7 w-7 text-stone-100 transition-colors duration-300 group-hover:text-[#D4AF37]/20 md:right-5 md:top-5 md:h-10 md:w-10" aria-hidden="true" />
+              <Quote className="absolute right-3.5 top-2 h-7 w-7 text-stone-100 transition-colors duration-300 group-hover:text-[#D4AF37]/20 md:right-5 md:top-5 md:h-10 md:w-10" aria-hidden="true" />
               <div className="mb-2 flex gap-0.5 md:mb-4 md:gap-1">
                 {Array.from({ length: Math.max(0, Math.min(5, item.rating || 5)) }, (_, index) => (
                   <Star key={index} className="h-3.5 w-3.5 fill-[#D4AF37] text-[#D4AF37] md:h-4 md:w-4" aria-hidden="true" />

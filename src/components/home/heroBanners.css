@@ -98,6 +98,10 @@
     height: 0.875rem;
     margin-left: 0;
   }
+
+  .hero-nature-proof-copy {
+    -webkit-line-clamp: 4;
+  }
 }
 
 .hero-template-craftsmanship-grid {

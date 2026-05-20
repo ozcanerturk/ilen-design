@@ -435,6 +435,9 @@ export const useAnnouncementBanners = (disableRemoteFetch = false) => {
   const activeCountdownText = activeCountdownMessage && countdownParts
     ? `${activeCountdownMessage.text} ${countdownParts.days}g ${String(countdownParts.hours).padStart(2, '0')}s ${String(countdownParts.minutes).padStart(2, '0')}dk ${String(countdownParts.seconds).padStart(2, '0')}sn`
     : undefined;
+  // Duyuru bandi gorunumu sabit — admin paneli metin/mod degistirebilir ama
+  // bg/yazi/font degerleri burada constants. Border yok. initial-shell (index.html)
+  // ayni constants'i hardcode ederek hidratasyon flash'ini onler.
   const activeBannerStyle = React.useMemo(() => ({
     fontFamily: '"Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
     fontSize: ANNOUNCEMENT_BANNER_FONT_SIZE,

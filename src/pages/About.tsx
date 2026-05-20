@@ -20,9 +20,19 @@ const getAboutImageAttrs = (
   };
 };
 
+const ABOUT_IMAGE_AUTOPLAY_MS = 7000;
+const ABOUT_IMAGE_AUTOPLAY_RESUME_DELAY_MS = 20000;
+
 export default function About() {
   const [aboutImages, setAboutImages] = useState<PublicAboutImage[]>([]);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [isAutoplayPaused, setIsAutoplayPaused] = useState(false);
+  const [autoplayPauseNonce, setAutoplayPauseNonce] = useState(0);
+
+  const pauseAutoplayAfterInteraction = () => {
+    setIsAutoplayPaused(true);
+    setAutoplayPauseNonce((nonce) => nonce + 1);
+  };
 
   useEffect(() => {
     let isMounted = true;
@@ -45,15 +55,19 @@ export default function About() {
     return () => { isMounted = false; };
   }, []);
 
-  const [isAutoplayPaused, setIsAutoplayPaused] = useState(false);
-
   useEffect(() => {
     if (aboutImages.length <= 1 || isAutoplayPaused) return;
     const interval = setInterval(() => {
       setCurrentImageIndex((prev) => (prev + 1) % aboutImages.length);
-    }, 4000);
+    }, ABOUT_IMAGE_AUTOPLAY_MS);
     return () => clearInterval(interval);
   }, [aboutImages.length, isAutoplayPaused]);
+
+  useEffect(() => {
+    if (!isAutoplayPaused) return;
+    const resumeTimer = window.setTimeout(() => setIsAutoplayPaused(false), ABOUT_IMAGE_AUTOPLAY_RESUME_DELAY_MS);
+    return () => window.clearTimeout(resumeTimer);
+  }, [isAutoplayPaused, autoplayPauseNonce]);
 
   useEffect(() => {
     if (currentImageIndex >= aboutImages.length) {
@@ -141,7 +155,7 @@ export default function About() {
                       key={img.id}
                       type="button"
                       onClick={() => {
-                        setIsAutoplayPaused(true);
+                        pauseAutoplayAfterInteraction();
                         setCurrentImageIndex(index);
                       }}
                       className={`h-14 w-20 shrink-0 cursor-pointer overflow-hidden rounded-xl border bg-white shadow-sm transition-all duration-300 sm:h-16 sm:w-20 ${

@@ -39,7 +39,6 @@
         var viewportKey = isDesktopHeader ? 'desktop' : 'mobile';
         var initialHeaderHeight = isDesktopHeader ? '114px' : '88px';
         var hasCachedBanner = false;
-        var hasCachedAnnouncementBorder = false;
         var cachedNavbarTheme = 'dark';
 
         try {
@@ -105,26 +104,16 @@
             cachedHomepageSnapshot &&
             cachedHomepageSnapshot.announcementKnown === true &&
             (!hasFreshBannerCache || (snapshotFreshness > 0 && snapshotFreshness >= cachedBannerUpdatedAt));
+          // Duyuru bandi gorunumu (bg/yazi/border) React tarafinda sabit constants
+          // ile uygulanir. initial-shell sadece slot'u rezerve etmek + dogru bg rengini
+          // ayarlamak icin cache okur; mesaj seviyesi stil verileri okunmaz.
           if (shouldUseSnapshotBanner) {
             hasCachedBanner = !!(
               Array.isArray(cachedHomepageSnapshot.announcementMessages) &&
               cachedHomepageSnapshot.announcementMessages.length > 0
             );
-            hasCachedAnnouncementBorder = !!(
-              hasCachedBanner &&
-              cachedHomepageSnapshot.announcementMessages[0] &&
-              cachedHomepageSnapshot.announcementMessages[0].borderBottomEnabled === true
-            );
           } else if (hasFreshBannerCache) {
             hasCachedBanner = cachedHasBanner;
-            if (hasCachedBanner && cachedBannerMessages) {
-              var parsedCachedBannerMessages = JSON.parse(cachedBannerMessages);
-              hasCachedAnnouncementBorder = !!(
-                Array.isArray(parsedCachedBannerMessages) &&
-                parsedCachedBannerMessages[0] &&
-                parsedCachedBannerMessages[0].borderBottomEnabled === true
-              );
-            }
           }
           if (hasCachedBanner) {
             initialHeaderHeight = isDesktopHeader ? '150px' : '124px';
@@ -142,7 +131,6 @@
         }
 
         document.documentElement.classList.add(hasCachedBanner === true ? 'initial-has-banner' : 'initial-no-banner');
-        document.documentElement.classList.add(hasCachedAnnouncementBorder === true ? 'initial-announcement-border' : 'initial-announcement-no-border');
         document.documentElement.classList.add('initial-navbar-' + cachedNavbarTheme);
         document.documentElement.style.setProperty('--app-header-height', initialHeaderHeight);
         document.documentElement.classList.add(path === '/' ? 'initial-route-home' : 'initial-route-subpage');
@@ -154,8 +142,7 @@
       html,body,#root{margin:0;min-height:100%;background:#fafaf9}
       *{box-sizing:border-box}
       .initial-shell{min-height:100vh;background:#fafaf9}
-      .initial-shell__topbar{display:none;position:fixed;top:0;left:0;right:0;z-index:40;height:36px;background:#0a261d}
-      .initial-announcement-border .initial-shell__topbar{border-bottom:3px solid #D4AF37}
+      .initial-shell__topbar{display:none;position:fixed;top:0;left:0;right:0;z-index:40;height:36px;background:#103b2d}
       .initial-has-banner .initial-shell__topbar{display:block}
       .initial-shell__nav{position:fixed;top:0;left:0;right:0;z-index:40;height:88px;background:#0c0a09;border-bottom:1px solid #1c1917}
       .initial-has-banner .initial-shell__nav{top:36px}

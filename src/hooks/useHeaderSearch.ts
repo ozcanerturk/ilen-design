@@ -7,6 +7,7 @@ const TYPEWRITER_TYPE_MS = 140;
 const TYPEWRITER_DELETE_MS = 80;
 const TYPEWRITER_HOLD_MS = 1400;
 const TYPEWRITER_RESTART_MS = 280;
+const HEADER_SEARCH_ROOT_SELECTOR = '[data-header-search-root="true"]';
 
 export const useHeaderSearch = (_navCategories: string[]) => {
   const [searchProducts, setSearchProducts] = React.useState<Product[]>([]);
@@ -60,7 +61,10 @@ export const useHeaderSearch = (_navCategories: string[]) => {
     if (!isSearchOpen) return;
 
     const handlePointerDown = (event: PointerEvent) => {
-      if (!searchPanelRef.current?.contains(event.target as Node)) {
+      const target = event.target;
+      const targetElement = target instanceof Element ? target : target instanceof Node ? target.parentElement : null;
+
+      if (!targetElement?.closest(HEADER_SEARCH_ROOT_SELECTOR)) {
         setIsSearchOpen(false);
       }
     };
