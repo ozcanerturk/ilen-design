@@ -44,7 +44,8 @@ type HeroBannerButtonStyle = 'filled' | 'outline' | 'ghost';
 type HeroBannerAnimationType = 'none' | 'fade' | 'slide-left' | 'slide-up' | 'zoom';
 type HeroBannerTextTransform = 'none' | 'uppercase' | 'lowercase' | 'capitalize';
 type HeroBannerButtonPosition = 'after-subtitle' | 'after-title' | 'bottom-fixed';
-type HeroBannerDesignTemplate = 'video-split' | 'brand-story-card' | 'nature-card' | 'nature-split' | 'elegant-craftsmanship' | 'craftsmanship-grid';
+type HeroBannerDesignTemplate = 'video-split' | 'brand-story-card' | 'nature-card' | 'nature-split' | 'elegant-craftsmanship' | 'craftsmanship-grid' | 'editorial-magazine' | 'mosaic-showcase' | 'mobile-fullscreen' | 'mobile-polaroid';
+export type HeroBannerTitleHighlightMode = 'template' | 'none' | 'first-line' | 'last-line' | 'custom';
 type HeroBannerSplitMediaSide = 'right' | 'left';
 type HeroBannerSplitMediaWidth = '45' | '50' | '55' | '60';
 type HeroBannerEditTab = typeof BANNER_EDIT_TABS[number]['key'];
@@ -117,6 +118,8 @@ interface HeroBannerTypographyFields {
   textStrokeWidth?: string;
   titleTransform?: HeroBannerTextTransform;
   subtitleTransform?: HeroBannerTextTransform;
+  titleHighlightMode?: HeroBannerTitleHighlightMode;
+  titleHighlightText?: string;
 }
 
 interface HeroBannerButtonFields {
@@ -226,6 +229,13 @@ export interface HeroBanner
 
 const HERO_SUBTITLE_FONT_FAMILY = '"Inter", sans-serif';
 const HERO_BANNER_MAX_HEIGHT = 560;
+const TITLE_HIGHLIGHT_OPTIONS: Array<{ value: HeroBannerTitleHighlightMode; label: string }> = [
+  { value: 'template', label: 'Taslağa göre' },
+  { value: 'none', label: 'Sarı vurgu yok' },
+  { value: 'first-line', label: 'İlk satır sarı' },
+  { value: 'last-line', label: 'Son satır sarı' },
+  { value: 'custom', label: 'Belirli metin sarı' },
+];
 
 const clampHeroBannerHeightValue = (value: unknown) => {
   if (value === 'auto' || value === '' || value == null) return value;
@@ -269,6 +279,8 @@ const defaultFormData = {
   animationType: 'none' as 'none' | 'fade' | 'slide-left' | 'slide-up' | 'zoom',
   titleTransform: 'none' as 'none' | 'uppercase' | 'lowercase' | 'capitalize',
   subtitleTransform: 'none' as 'none' | 'uppercase' | 'lowercase' | 'capitalize',
+  titleHighlightMode: 'template' as HeroBannerTitleHighlightMode,
+  titleHighlightText: '',
   videoAutoplay: true, videoMuted: true, videoLoop: true,
   buttonAlign: 'center' as 'left' | 'center' | 'right',
   buttonPosition: 'after-subtitle' as 'after-subtitle' | 'after-title' | 'bottom-fixed',
@@ -394,6 +406,18 @@ const hexToRgba = (hex: string | undefined, opacity: string | number | undefined
   return `rgba(${r},${g},${b},${alpha})`;
 };
 
+const isYellowHeroButtonBackground = (hex: string | undefined) => {
+  const raw = (hex || '').trim();
+  if (!/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(raw)) return false;
+  const full = raw.length === 4
+    ? `#${raw[1]}${raw[1]}${raw[2]}${raw[2]}${raw[3]}${raw[3]}`
+    : raw;
+  const r = parseInt(full.slice(1, 3), 16);
+  const g = parseInt(full.slice(3, 5), 16);
+  const b = parseInt(full.slice(5, 7), 16);
+  return r >= 180 && g >= 130 && b <= 95;
+};
+
 const V_POS_MAP: Record<string, string> = { 'top': '0%', 'top-mid': '25%', 'center': '50%', 'bottom-mid': '75%', 'bottom': '100%' };
 const H_POS_MAP: Record<string, string> = { 'left': '0%', 'left-mid': '25%', 'center': '50%', 'right-mid': '75%', 'right': '100%' };
 const V_TRANS: Record<string, string> = { 'top': '0%', 'top-mid': '-25%', 'center': '-50%', 'bottom-mid': '-75%', 'bottom': '-100%' };
@@ -467,6 +491,8 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
       videoTitle: bannerFormData.videoTitle || 'Atölyeden Bir Kesit',
       secondButtonText: bannerFormData.secondButtonText || 'Çalışmalarımız →',
       secondButtonLink: bannerFormData.secondButtonLink || '/calismalarimiz',
+      titleHighlightMode: 'template',
+      titleHighlightText: '',
     });
   }, [bannerFormData.secondButtonLink, bannerFormData.secondButtonText, bannerFormData.splitMediaSide, bannerFormData.textAlign, bannerFormData.textPosition, bannerFormData.videoTitle, set]);
 
@@ -490,6 +516,8 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
       buttonText: bannerFormData.buttonText || 'Tümünü Keşfet',
       secondButtonText: bannerFormData.secondButtonText || 'Çalışmalarımız →',
       secondButtonLink: bannerFormData.secondButtonLink || '/calismalarimiz',
+      titleHighlightMode: 'template',
+      titleHighlightText: '',
     });
   }, [
     bannerFormData.badge,
@@ -525,6 +553,8 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
       showSecondButton: true,
       secondButtonText: bannerFormData.secondButtonText || 'Çalışmalarımız →',
       secondButtonLink: bannerFormData.secondButtonLink || '/calismalarimiz',
+      titleHighlightMode: 'template',
+      titleHighlightText: '',
     });
   }, [
     bannerFormData.badge,
@@ -560,6 +590,8 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
       secondButtonLink: bannerFormData.secondButtonLink || '/calismalarimiz',
       youtubeUrl: bannerFormData.youtubeUrl || '',
       videoTitle: bannerFormData.videoTitle || '',
+      titleHighlightMode: 'template',
+      titleHighlightText: '',
     });
   }, [
     bannerFormData.badge,
@@ -594,6 +626,8 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
       showSecondButton: true,
       secondButtonText: bannerFormData.secondButtonText || 'Çalışmalarımız →',
       secondButtonLink: bannerFormData.secondButtonLink || '/calismalarimiz',
+      titleHighlightMode: 'template',
+      titleHighlightText: '',
     });
   }, [
     bannerFormData.badge,
@@ -625,12 +659,140 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
       showSecondButton: true,
       secondButtonText: bannerFormData.secondButtonText || 'Çalışmalarımız →',
       secondButtonLink: bannerFormData.secondButtonLink || '/calismalarimiz',
+      titleHighlightMode: 'template',
+      titleHighlightText: '',
     });
   }, [
     bannerFormData.badge,
     bannerFormData.buttonText,
     bannerFormData.secondButtonLink,
     bannerFormData.secondButtonText,
+    bannerFormData.subtitle,
+    bannerFormData.textAlign,
+    bannerFormData.textPosition,
+    bannerFormData.title,
+    set,
+  ]);
+
+  const applyEditorialMagazineTemplate = useCallback(() => {
+    setBannerMediaType('image');
+    setPreviewMode(false);
+    setBannerEditTab('design');
+    set({
+      designTemplate: 'editorial-magazine',
+      width: 'full',
+      textAlign: bannerFormData.textAlign || 'left',
+      textPosition: bannerFormData.textPosition || 'center',
+      badge: bannerFormData.badge || 'KOLEKSİYON',
+      title: bannerFormData.title || 'Doğal ahşabın\nedebiyatı.',
+      subtitle:
+        bannerFormData.subtitle ||
+        'İlen atölyesinin yeni sayısında, el işçiliğiyle dokunmuş zamansız parçalar ve yaşam alanlarında doğal hikâyeler.',
+      buttonText: bannerFormData.buttonText || 'Koleksiyonu Oku',
+      showSecondButton: true,
+      secondButtonText: bannerFormData.secondButtonText || 'Atölye Notları',
+      secondButtonLink: bannerFormData.secondButtonLink || '/calismalarimiz',
+      titleHighlightMode: 'template',
+      titleHighlightText: '',
+    });
+  }, [
+    bannerFormData.badge,
+    bannerFormData.buttonText,
+    bannerFormData.secondButtonLink,
+    bannerFormData.secondButtonText,
+    bannerFormData.subtitle,
+    bannerFormData.textAlign,
+    bannerFormData.textPosition,
+    bannerFormData.title,
+    set,
+  ]);
+
+  const applyMosaicShowcaseTemplate = useCallback(() => {
+    setBannerMediaType('image');
+    setPreviewMode(false);
+    setBannerEditTab('design');
+    set({
+      designTemplate: 'mosaic-showcase',
+      width: 'full',
+      textAlign: bannerFormData.textAlign || 'left',
+      textPosition: bannerFormData.textPosition || 'center',
+      badge: bannerFormData.badge || 'ATÖLYE VİTRİNİ',
+      title: bannerFormData.title || 'Her parça,\nbir hikâye taşır.',
+      subtitle:
+        bannerFormData.subtitle ||
+        'Iroko ahşabıyla şekillenen tasarımlarımız; doğanın dokusunu ve usta ellerin izini yaşam alanlarınıza taşır.',
+      buttonText: bannerFormData.buttonText || 'Vitrini Keşfet',
+      showSecondButton: true,
+      secondButtonText: bannerFormData.secondButtonText || 'Tüm Koleksiyon',
+      secondButtonLink: bannerFormData.secondButtonLink || '/urunler',
+      titleHighlightMode: 'template',
+      titleHighlightText: '',
+    });
+  }, [
+    bannerFormData.badge,
+    bannerFormData.buttonText,
+    bannerFormData.secondButtonLink,
+    bannerFormData.secondButtonText,
+    bannerFormData.subtitle,
+    bannerFormData.textAlign,
+    bannerFormData.textPosition,
+    bannerFormData.title,
+    set,
+  ]);
+
+  const applyMobileFullscreenTemplate = useCallback(() => {
+    setBannerMediaType('image');
+    setPreviewMode(false);
+    setBannerEditTab('design');
+    set({
+      designTemplate: 'mobile-fullscreen',
+      width: 'full',
+      showOnlyOnMobile: true,
+      textAlign: bannerFormData.textAlign || 'left',
+      textPosition: bannerFormData.textPosition || 'bottom',
+      badge: bannerFormData.badge || 'YENİ KOLEKSİYON',
+      title: bannerFormData.title || 'Doğanın\nSıcaklığı.',
+      subtitle:
+        bannerFormData.subtitle ||
+        'Atölyemizden el işçiliğiyle çıkan zamansız tasarımlar; yaşam alanlarınıza karakter katmak için.',
+      buttonText: bannerFormData.buttonText || 'Koleksiyonu Keşfet',
+      showSecondButton: false,
+      titleHighlightMode: 'template',
+      titleHighlightText: '',
+    });
+  }, [
+    bannerFormData.badge,
+    bannerFormData.buttonText,
+    bannerFormData.subtitle,
+    bannerFormData.textAlign,
+    bannerFormData.textPosition,
+    bannerFormData.title,
+    set,
+  ]);
+
+  const applyMobilePolaroidTemplate = useCallback(() => {
+    setBannerMediaType('image');
+    setPreviewMode(false);
+    setBannerEditTab('design');
+    set({
+      designTemplate: 'mobile-polaroid',
+      width: 'full',
+      showOnlyOnMobile: true,
+      textAlign: bannerFormData.textAlign || 'center',
+      textPosition: bannerFormData.textPosition || 'center',
+      badge: bannerFormData.badge || 'ATÖLYE NOTLARI',
+      title: bannerFormData.title || 'Her ayrıntıda\nel emeği.',
+      subtitle:
+        bannerFormData.subtitle ||
+        'İlen atölyesinden bir kare; ahşabın doğal dokusu ve usta dokunuşları bir arada.',
+      buttonText: bannerFormData.buttonText || 'Hikâyeyi Oku',
+      showSecondButton: false,
+      titleHighlightMode: 'template',
+      titleHighlightText: '',
+    });
+  }, [
+    bannerFormData.badge,
+    bannerFormData.buttonText,
     bannerFormData.subtitle,
     bannerFormData.textAlign,
     bannerFormData.textPosition,
@@ -784,7 +946,11 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
       banner.designTemplate === 'nature-card' ||
       banner.designTemplate === 'nature-split' ||
       banner.designTemplate === 'elegant-craftsmanship' ||
-      banner.designTemplate === 'craftsmanship-grid'
+      banner.designTemplate === 'craftsmanship-grid' ||
+      banner.designTemplate === 'editorial-magazine' ||
+      banner.designTemplate === 'mosaic-showcase' ||
+      banner.designTemplate === 'mobile-fullscreen' ||
+      banner.designTemplate === 'mobile-polaroid'
         ? banner.designTemplate
         : 'brand-story-card';
     setHeroDeviceTab(mobileBanner ? 'mobile' : 'desktop');
@@ -1010,7 +1176,12 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
     
     if (style === 'outline') return { ...base, backgroundColor: 'transparent', color: borderColor || '#D4AF37' };
     if (style === 'ghost') return { ...base, backgroundColor: 'transparent', border: 'none', color: textColor || '#FFFFFF' };
-    return { ...base, backgroundColor: bgColor || '#D4AF37', color: textColor || '#0a261d' };
+    const resolvedBgColor = bgColor || '#D4AF37';
+    return {
+      ...base,
+      backgroundColor: resolvedBgColor,
+      color: isYellowHeroButtonBackground(resolvedBgColor) ? '#111111' : textColor || '#0a261d',
+    };
   }, [bannerFormData]);
 
   const splitPreviewStyles = useMemo(() => {
@@ -1091,6 +1262,15 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
     isEditingMobileHero,
     splitContentBgUrl,
   ]);
+  const previewBannerSourceList = isEditingMobileHero ? mobileHeroBanners : desktopHeroBanners;
+  const existingPreviewBannerIndex = previewBannerSourceList.findIndex((banner) => banner.id === editingBannerId);
+  const previewBannerIndex = existingPreviewBannerIndex >= 0
+    ? existingPreviewBannerIndex
+    : previewBannerSourceList.length;
+  const previewBannerCount = Math.max(
+    1,
+    existingPreviewBannerIndex >= 0 ? previewBannerSourceList.length : previewBannerSourceList.length + 1,
+  );
 
   return (
     <div className="mb-6 bg-white rounded-xl shadow-sm border border-stone-100 overflow-hidden">
@@ -1223,6 +1403,10 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
                             applyNatureSplitTemplate={applyNatureSplitTemplate}
                             applyElegantCraftsmanshipTemplate={applyElegantCraftsmanshipTemplate}
                             applyCraftsmanshipGridTemplate={applyCraftsmanshipGridTemplate}
+                            applyEditorialMagazineTemplate={applyEditorialMagazineTemplate}
+                            applyMosaicShowcaseTemplate={applyMosaicShowcaseTemplate}
+                            applyMobileFullscreenTemplate={applyMobileFullscreenTemplate}
+                            applyMobilePolaroidTemplate={applyMobilePolaroidTemplate}
                           />
 
                           <SimpleHeroContentFields
@@ -1242,8 +1426,11 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
 
                         <SimpleHeroPreviewPanel
                           editingBannerId={editingBannerId}
+                          heroLayout={heroLayout}
                           isEditingMobileHero={isEditingMobileHero}
                           livePreviewBanner={livePreviewBanner}
+                          previewBannerCount={previewBannerCount}
+                          previewBannerIndex={previewBannerIndex}
                           simplePreviewShellClass={simplePreviewShellClass}
                         />
                       </div>
@@ -1701,6 +1888,27 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
                           <textarea value={bannerFormData.title || ''} onChange={(e) => set({ title: e.target.value })}
                             className="w-full border border-stone-300 focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/20 p-3 rounded-xl text-sm outline-none transition-all resize-none"
                             rows={3} placeholder={'Özel Üretim\nAhşap Tasarımlar'} />
+                        </div>
+                        <div className="grid grid-cols-1 gap-3 rounded-xl border border-stone-200 bg-stone-50 p-3 md:grid-cols-2">
+                          <SelectRow
+                            label="Sarı Başlık Vurgusu"
+                            value={bannerFormData.titleHighlightMode || 'template'}
+                            name="titleHighlightMode"
+                            onChange={(name, value) => handleChange(name, value as HeroBannerTitleHighlightMode)}
+                            options={TITLE_HIGHLIGHT_OPTIONS}
+                          />
+                          {(bannerFormData.titleHighlightMode || 'template') === 'custom' && (
+                            <div>
+                              <label className="block text-[10px] font-bold uppercase text-stone-500 mb-1">Sarı Olacak Metin</label>
+                              <input
+                                type="text"
+                                value={bannerFormData.titleHighlightText || ''}
+                                onChange={(e) => set({ titleHighlightText: e.target.value })}
+                                className="w-full text-xs border border-stone-300 p-2 rounded-lg outline-none focus:border-[#D4AF37] bg-white"
+                                placeholder="Örn: el işçiliği"
+                              />
+                            </div>
+                          )}
                         </div>
                         <div>
                           <label className="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1">

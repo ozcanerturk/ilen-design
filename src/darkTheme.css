@@ -894,3 +894,67 @@
   color: #D4AF37;
 }
 
+/* Product detail dark theme: description card, dimension chips, custom-measure CTA */
+.public-dark-theme .product-detail-description-card {
+  background-color: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.public-dark-theme .product-detail-description-icon {
+  color: rgba(212, 175, 55, 0.85);
+}
+
+.public-dark-theme .product-detail-description-title {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.public-dark-theme .product-detail-description-body,
+.public-dark-theme .product-detail-description-body * {
+  color: rgba(255, 255, 255, 0.78) !important;
+}
+
+.public-dark-theme .product-detail-dimension-card {
+  background-color: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.public-dark-theme .product-detail-dimension-label {
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.public-dark-theme .product-detail-dimension-value {
+  color: #fff;
+}
+
+.public-dark-theme .product-detail-custom-measure-btn {
+  background-color: rgba(212, 175, 55, 0.08) !important;
+  border-color: rgba(212, 175, 55, 0.35) !important;
+  color: #fff !important;
+}
+
+.public-dark-theme .product-detail-custom-measure-btn:hover {
+  background-color: rgba(212, 175, 55, 0.14) !important;
+  border-color: rgba(212, 175, 55, 0.55) !important;
+}
+
+.public-dark-theme .product-detail-custom-measure-btn > span:first-child {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+  color: #D4AF37 !important;
+}
+
+.public-dark-theme .product-detail-custom-measure-btn:hover > span:first-child {
+  background-color: rgba(212, 175, 55, 0.18) !important;
+}
+
+.public-dark-theme .product-detail-custom-measure-title {
+  color: #fff;
+}
+
+.public-dark-theme .product-detail-custom-measure-subtitle {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.public-dark-theme .product-detail-custom-measure-btn > span:last-child {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+  color: rgba(255, 255, 255, 0.7) !important;
+}

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import LiteYouTube from '../LiteYouTube';
+import './heroBanners.css';
 import type { HeroBanner } from '../admin/AdminHeroBanners';
 import { getBannerImageSizes, getResponsiveImageProps, getResponsiveImageSourceProps } from '../../utils/imageVariants';
 import { runAfterCriticalPaint } from '../../utils/runAfterCriticalPaint';
@@ -17,6 +18,85 @@ const TITLE_STYLE: React.CSSProperties = { fontFamily: HERO_TITLE_FONT_FAMILY };
 
 const heroContentClass = (isSliderActive?: boolean) =>
   isSliderActive === false ? 'hero-content-hidden' : 'hero-content-fade';
+
+type ResolvedTitleHighlightMode = Exclude<NonNullable<HeroBanner['titleHighlightMode']>, 'template'>;
+
+const escapeHighlightPattern = (value: string) =>
+  value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+const resolveManualTitleBaseClass = (banner: HeroBanner): string | undefined => {
+  const template = resolveBannerTemplate(banner);
+  if (template === 'brand-story-card') return 'text-[#0a261d]';
+  if (
+    template === 'standard' ||
+    template === 'video-split' ||
+    template === 'nature-card' ||
+    template === 'nature-split' ||
+    template === 'elegant-craftsmanship' ||
+    template === 'craftsmanship-grid'
+  ) {
+    return 'text-white';
+  }
+  return undefined;
+};
+
+const renderPlainTitleLine = (line: string, key: string, baseTextClass?: string) =>
+  baseTextClass ? <span key={key} className={baseTextClass}>{line}</span> : line;
+
+const renderCustomHighlightedLine = (
+  line: string,
+  lineIndex: number,
+  customText: string,
+  accentClass: string,
+  baseTextClass?: string,
+) => {
+  const parts = line.split(new RegExp(`(${escapeHighlightPattern(customText)})`, 'gi'));
+  const normalizedCustomText = customText.toLocaleLowerCase('tr-TR');
+
+  return parts.map((part, partIndex) => {
+    if (!part) return null;
+    const key = `${lineIndex}-${partIndex}`;
+    if (part.toLocaleLowerCase('tr-TR') === normalizedCustomText) {
+      return <span key={key} className={accentClass}>{part}</span>;
+    }
+    return renderPlainTitleLine(part, key, baseTextClass);
+  });
+};
+
+const renderHighlightedTitle = (
+  title: string,
+  banner: HeroBanner,
+  accentClass: string,
+  fallbackMode: ResolvedTitleHighlightMode = 'none',
+  fallbackText = '',
+  fallbackBaseTextClass?: string,
+): React.ReactNode => {
+  const requestedMode = banner.titleHighlightMode || 'template';
+  const mode: ResolvedTitleHighlightMode = requestedMode === 'template' ? fallbackMode : requestedMode;
+  const customText = (requestedMode === 'template' ? fallbackText : banner.titleHighlightText || '').trim();
+  const baseTextClass = requestedMode === 'template' ? fallbackBaseTextClass : resolveManualTitleBaseClass(banner);
+  const lines = title.split('\n');
+
+  return lines.map((line, lineIndex) => {
+    const shouldHighlightLine =
+      (mode === 'first-line' && lineIndex === 0) ||
+      (mode === 'last-line' && lineIndex === lines.length - 1);
+    let content: React.ReactNode = renderPlainTitleLine(line, `${lineIndex}-line`, baseTextClass);
+
+    if (shouldHighlightLine) {
+      content = <span className={accentClass}>{line}</span>;
+    } else if (mode === 'custom' && customText) {
+      content = renderCustomHighlightedLine(line, lineIndex, customText, accentClass, baseTextClass);
+    }
+
+    return (
+      <React.Fragment key={lineIndex}>
+        {content}
+        {lineIndex < lines.length - 1 && <br />}
+      </React.Fragment>
+    );
+  });
+};
 
 interface SliderAnimationProps {
   isSliderActive?: boolean;
@@ -166,7 +246,7 @@ const HeroContentBlock: React.FC<ContentBlockProps> = ({
   return (
     <div
       key={`${contentKey}-${sliderAnimationKey ?? banner.id}`}
-      className={`${heroContentClass(isSliderActive)} relative z-10 flex h-full w-full flex-col gap-2.5 sm:gap-3 md:gap-4 lg:gap-5 ${justifyClass[vertical]} ${textAlignClass[align]}`}
+      className={`${heroContentClass(isSliderActive)} relative z-10 flex h-full w-full flex-col gap-2 sm:gap-3 md:gap-4 lg:gap-5 ${justifyClass[vertical]} ${textAlignClass[align]}`}
     >
       {!hideBadge && banner.badge && (
         <span className={`hero-content-item hidden sm:inline-flex w-fit ${theme.badgeClass}`}>
@@ -176,7 +256,7 @@ const HeroContentBlock: React.FC<ContentBlockProps> = ({
 
       {banner.title && (
         <h2 className={`hero-content-item ${theme.titleClass}`} style={TITLE_STYLE}>
-          {banner.title}
+          {renderHighlightedTitle(banner.title, banner, theme.accentTextClass)}
         </h2>
       )}
 
@@ -193,16 +273,8 @@ const HeroContentBlock: React.FC<ContentBlockProps> = ({
         />
       )}
 
-      {showFeatureRow && (
-        <div className="hero-content-item hidden md:grid w-full grid-cols-3 gap-3 lg:gap-8">
-          <FeatureCell icon="leaf" label="DOĞAL YAPI" value="100% Ahşap" accentClass={theme.accentTextClass} />
-          <FeatureCell icon="shield" label="DAYANIKLI" value="Membran Koruma" accentClass={theme.accentTextClass} />
-          <FeatureCell icon="award" label="KALİTE" value="El İşçiliği" accentClass={theme.accentTextClass} />
-        </div>
-      )}
-
       {(banner.buttonText || banner.link || (banner.showSecondButton && banner.secondButtonText)) && (
-        <div className="hero-content-item flex flex-wrap items-center gap-2 sm:gap-3">
+        <div className="hero-content-item flex flex-wrap items-center gap-1.5 sm:gap-3">
           {(banner.buttonText || banner.link) && (
             <Link
               to={banner.link || '/urunler'}
@@ -221,6 +293,14 @@ const HeroContentBlock: React.FC<ContentBlockProps> = ({
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="ml-1 h-3 w-3 sm:h-[18px] sm:w-[18px]"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
             </Link>
           )}
+        </div>
+      )}
+
+      {showFeatureRow && (
+        <div className="hero-content-item grid w-full grid-cols-3 gap-1.5 sm:gap-3 lg:gap-8 mt-auto pt-3 sm:pt-4">
+          <FeatureCell icon="leaf" label="DOĞAL YAPI" value="100% Ahşap" accentClass={theme.accentTextClass} />
+          <FeatureCell icon="shield" label="DAYANIKLI" value="Membran Koruma" accentClass={theme.accentTextClass} />
+          <FeatureCell icon="award" label="KALİTE" value="El İşçiliği" accentClass={theme.accentTextClass} />
         </div>
       )}
     </div>
@@ -359,10 +439,10 @@ const NatureSplitBanner = React.memo(({
   const videoFirst = banner.splitMediaSide === 'left';
   const videoId = extractYoutubeId(banner.youtubeUrl);
   const hasVideo = isUsableYoutubeId(videoId) && banner.type !== 'text';
-  const [isVideoPlaying, setIsVideoPlaying] = useState(false);
+  const [, setIsVideoPlaying] = useState(false);
 
-  const mediaSizing = 'w-[44%] sm:w-1/2 h-full';
-  const contentSizing = 'w-[56%] sm:w-1/2 h-full';
+  const mediaSizing = 'w-1/2 h-full';
+  const contentSizing = 'w-1/2 h-full';
   const align = resolveAlign(banner);
   const contentBoxAlignClass =
     align === 'center' ? 'mx-auto' : align === 'right' ? 'ml-auto' : 'mr-auto';
@@ -384,7 +464,7 @@ const NatureSplitBanner = React.memo(({
         <div className={`relative z-10 w-full max-w-lg ${contentBoxAlignClass}`}>
           <div
             key={`nature-split-content-${sliderAnimationKey ?? banner.id}`}
-            className={`${heroContentClass(isSliderActive)} flex h-full w-full flex-col gap-3 md:gap-4 ${textAlignClass[align]}`}
+            className={`${heroContentClass(isSliderActive)} flex h-full w-full flex-col gap-2 sm:gap-3 md:gap-4 ${textAlignClass[align]}`}
           >
             {banner.badge && (
               <div className={`hero-content-item hidden sm:flex w-full items-center gap-3 ${rowJustifyClass}`}>
@@ -397,12 +477,14 @@ const NatureSplitBanner = React.memo(({
 
             {banner.title && (
               <h2 className={`hero-content-item ${theme.titleClass}`} style={TITLE_STYLE}>
-                {banner.title.split('\n').map((line, idx, arr) => (
-                  <React.Fragment key={idx}>
-                    <span className={idx === arr.length - 1 ? 'text-[#D4AF37]' : 'text-[#D4AF37] md:text-white'}>{line}</span>
-                    {idx < arr.length - 1 && <br />}
-                  </React.Fragment>
-                ))}
+                {renderHighlightedTitle(
+                  banner.title,
+                  banner,
+                  theme.accentTextClass,
+                  'last-line',
+                  '',
+                  'text-[#D4AF37] md:text-white',
+                )}
               </h2>
             )}
 
@@ -413,7 +495,7 @@ const NatureSplitBanner = React.memo(({
             )}
 
             {(banner.buttonText || banner.link || (banner.showSecondButton && banner.secondButtonText)) && (
-              <div className={`hero-content-item mt-2 sm:mt-3 flex w-full flex-wrap items-center gap-2 sm:gap-3 md:gap-4 ${rowJustifyClass}`}>
+              <div className={`hero-content-item mt-1 sm:mt-3 flex w-full flex-wrap items-center gap-1.5 sm:gap-3 md:gap-4 ${rowJustifyClass}`}>
                 {(banner.buttonText || banner.link) && (
                   <Link
                     to={banner.link || '/urunler'}
@@ -503,7 +585,7 @@ const VideoSplitBanner = React.memo(({
         style={{ order: videoFirst ? 1 : 2 }}
       >
         {banner.videoTitle && (
-          <div className="mb-3 text-center text-[11px] font-bold uppercase tracking-[0.22em] text-[#D4AF37]">
+          <div className="mb-1 text-center text-[9px] font-bold uppercase tracking-[0.16em] text-[#D4AF37] sm:mb-3 sm:text-[11px] sm:tracking-[0.22em]">
             {banner.videoTitle}
           </div>
         )}
@@ -541,8 +623,6 @@ const NatureCardBanner = React.memo(({
   shouldAnimateMedia,
   theme,
 }: { banner: HeroBanner; idx: number; theme: HeroBannerThemeTokens } & SliderAnimationProps) => {
-  const isPriority = idx === 0;
-
   return (
     <div className={`hero-template hero-template-nature relative h-full w-full overflow-hidden ${theme.rootBgClass}`}>
       <BannerImageSlider
@@ -557,9 +637,9 @@ const NatureCardBanner = React.memo(({
       
       <div className={`absolute inset-0 z-10 ${theme.overlayClass}`} />
 
-      <div className="absolute inset-y-0 inset-x-0 z-20 mx-auto flex w-full max-w-7xl flex-row items-center justify-between gap-4 px-3 sm:px-6 md:px-8 lg:px-12">
+      <div className="absolute inset-y-0 inset-x-0 z-20 mx-auto flex w-full max-w-7xl flex-row items-center justify-between gap-3 px-3 sm:gap-4 sm:px-6 md:px-8 lg:px-12">
         {/* Sol İçerik Paneli */}
-        <div className="relative w-1/2 max-w-xl md:w-[52%] lg:w-1/2 pt-4 sm:pt-8 md:pt-0">
+        <div className="relative w-[72%] max-w-xl pt-2 sm:w-[62%] sm:pt-8 md:w-[52%] md:pt-0 lg:w-1/2">
           <HeroContentBlock
             banner={banner}
             theme={theme}
@@ -573,7 +653,7 @@ const NatureCardBanner = React.memo(({
         {/* Sağ Kart Paneli */}
         <div className="relative hidden md:block w-full max-w-none md:w-[220px] lg:w-[380px] xl:w-[420px] mt-8 md:mt-0 pb-12 md:pb-0">
           <div
-            className={`${heroContentClass(isSliderActive)} rounded-3xl border border-white/10 bg-[#1e2e26]/60 backdrop-blur-md p-3 lg:p-6 shadow-2xl`}
+            className={`${heroContentClass(isSliderActive)} rounded-3xl border border-white/10 bg-stone-900/55 backdrop-blur-xl p-3 lg:p-6 shadow-2xl`}
           >
             <div className="flex items-center justify-between mb-3 lg:mb-6">
               <div className="flex h-9 w-9 lg:h-12 lg:w-12 items-center justify-center rounded-2xl bg-[#D4AF37]/20 text-[#D4AF37]">
@@ -679,7 +759,7 @@ const BrandStoryCardBanner = React.memo(({
         )}
       </div>
 
-      <div className={`relative flex items-center justify-center overflow-hidden px-4 sm:px-5 md:px-6 lg:px-14 py-4 sm:py-6 md:py-6 lg:py-12 ${contentSizing}`}>
+      <div className={`relative flex items-center justify-center overflow-hidden px-3 sm:px-5 md:px-6 lg:px-14 py-3 sm:py-6 md:py-6 lg:py-12 ${contentSizing}`}>
         <span
           aria-hidden
           className="hero-brand-story-decor hero-brand-story-decor--top-right pointer-events-none absolute -top-8 -right-8 h-28 w-28 rounded-full bg-[#D4AF37]/12 sm:-top-10 sm:-right-10 sm:h-40 sm:w-40 md:-top-12 md:-right-12 md:h-60 md:w-60"
@@ -709,7 +789,6 @@ const BrandStoryCardBanner = React.memo(({
 const CraftsmanshipGridBanner = React.memo(({
   banner,
   theme,
-  isMobileOnly,
   isSliderActive,
   sliderAnimationKey,
 }: { banner: HeroBanner; theme: HeroBannerThemeTokens; isMobileOnly?: boolean } & SliderAnimationProps) => {
@@ -722,7 +801,7 @@ const CraftsmanshipGridBanner = React.memo(({
   const detailPanelImages = [banner.gallery?.[0], banner.gallery?.[1], banner.gallery?.[2]];
 
   return (
-    <div className={`hero-template hero-template-craftsmanship-grid relative flex h-full w-full min-h-0 flex-col justify-between gap-2 sm:gap-3 ${theme.rootBgClass} p-2 sm:p-4 md:p-5 lg:p-8`}>
+    <div className={`hero-template hero-template-craftsmanship-grid relative flex h-full w-full min-h-0 flex-col justify-between gap-2 sm:gap-3 ${theme.rootBgClass} p-3 sm:p-4 md:p-5 lg:p-8`}>
       <div className={`absolute inset-0 z-0 ${theme.overlayClass}`} />
 
       <div className="relative z-10 mx-auto flex min-h-0 w-full max-w-7xl flex-1 flex-row gap-2 sm:gap-3 lg:gap-6">
@@ -739,25 +818,7 @@ const CraftsmanshipGridBanner = React.memo(({
 
           {banner.title && (
             <h2 className={`hero-content-item ${theme.titleClass} mb-2 sm:mb-4`} style={TITLE_STYLE}>
-              {banner.title.split('\n').map((line, idx, arr) => {
-                if (line.toLowerCase().includes('el işçiliği')) {
-                  const parts = line.split(/(el işçiliği)/i);
-                  return (
-                    <React.Fragment key={idx}>
-                      {parts.map((p, i) =>
-                        p.toLowerCase() === 'el işçiliği' ? <span key={i} className="text-[#d4af37]">{p}</span> : p
-                      )}
-                      {idx < arr.length - 1 && <br />}
-                    </React.Fragment>
-                  );
-                }
-                return (
-                  <React.Fragment key={idx}>
-                    {line}
-                    {idx < arr.length - 1 && <br />}
-                  </React.Fragment>
-                );
-              })}
+              {renderHighlightedTitle(banner.title, banner, theme.accentTextClass, 'custom', 'el işçiliği')}
             </h2>
           )}
 
@@ -767,7 +828,7 @@ const CraftsmanshipGridBanner = React.memo(({
             </p>
           )}
 
-          <div className={`hero-content-item flex w-full flex-wrap items-center gap-2 sm:gap-3 mb-0 sm:mb-6 ${rowJustifyClass}`}>
+          <div className={`hero-content-item flex w-full flex-wrap items-center gap-1.5 sm:gap-3 mb-0 sm:mb-6 ${rowJustifyClass}`}>
             {(banner.buttonText || banner.link) && (
               <Link to={banner.link || '/urunler'} className={theme.buttonClass}>
                 {banner.buttonText || 'YENİ KOLEKSİYON'}
@@ -775,7 +836,7 @@ const CraftsmanshipGridBanner = React.memo(({
               </Link>
             )}
             {banner.showSecondButton && banner.secondButtonText && (
-              <Link to={banner.secondButtonLink || '/iletisim'} className={theme.secondaryButtonClass}>
+              <Link to={banner.secondButtonLink || '/iletisim'} className={`hidden sm:inline-flex ${theme.secondaryButtonClass}`}>
                 {banner.secondButtonText}
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="ml-1 h-3 w-3 sm:h-[18px] sm:w-[18px]"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
               </Link>
@@ -831,28 +892,28 @@ const CraftsmanshipGridBanner = React.memo(({
       </div>
 
       <div
-        className={`${heroContentClass(isSliderActive)} relative z-10 w-full shrink-0 border-t border-white/10 pt-2 lg:pt-3 hidden md:block`}
+        className={`${heroContentClass(isSliderActive)} relative z-10 w-full shrink-0 border-t border-white/10 pt-1.5 sm:pt-2 lg:pt-3`}
       >
-        <div className="mx-auto grid max-w-7xl grid-cols-3 gap-3 text-[#b4c5bc] lg:gap-4">
-          <div className="flex min-h-[48px] lg:min-h-[54px] items-center justify-center gap-2 lg:gap-3 px-2 text-center lg:px-0">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#d4af37" strokeWidth="1.5" className="lg:h-8 lg:w-8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+        <div className="mx-auto grid max-w-7xl grid-cols-3 gap-1 sm:gap-3 text-[#b4c5bc] lg:gap-4">
+          <div className="flex min-h-[40px] sm:min-h-[48px] lg:min-h-[54px] flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 lg:gap-3 px-1 sm:px-2 text-center lg:px-0">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d4af37" strokeWidth="1.5" className="sm:h-7 sm:w-7 lg:h-8 lg:w-8 shrink-0"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
             <div>
-              <div className="text-white font-serif text-base lg:text-lg">Özel Ölçü</div>
-              <div className="text-xs lg:text-sm">İsteğinize göre</div>
+              <div className="text-white font-serif text-[10px] sm:text-base lg:text-lg leading-tight">Özel Ölçü</div>
+              <div className="hidden sm:block text-xs lg:text-sm">İsteğinize göre</div>
             </div>
           </div>
-          <div className="flex min-h-[48px] lg:min-h-[54px] items-center justify-center gap-2 lg:gap-3 border-l border-white/10 px-2 pl-4 text-center lg:px-0 lg:pl-5">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#d4af37" strokeWidth="1.5" className="lg:h-8 lg:w-8"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 1.5 8.3A11 11 0 0 1 11 20zM2 22s2-7 9-10"/></svg>
+          <div className="flex min-h-[40px] sm:min-h-[48px] lg:min-h-[54px] flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 lg:gap-3 border-l border-white/10 px-1 sm:px-2 sm:pl-4 text-center lg:px-0 lg:pl-5">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d4af37" strokeWidth="1.5" className="sm:h-7 sm:w-7 lg:h-8 lg:w-8 shrink-0"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 1.5 8.3A11 11 0 0 1 11 20zM2 22s2-7 9-10"/></svg>
             <div>
-              <div className="text-white font-serif text-base lg:text-lg">Doğal Malzeme</div>
-              <div className="text-xs lg:text-sm">Sürdürülebilir</div>
+              <div className="text-white font-serif text-[10px] sm:text-base lg:text-lg leading-tight">Doğal Malzeme</div>
+              <div className="hidden sm:block text-xs lg:text-sm">Sürdürülebilir</div>
             </div>
           </div>
-          <div className="flex min-h-[48px] lg:min-h-[54px] items-center justify-center gap-2 lg:gap-3 border-l border-white/10 px-2 pl-4 text-center lg:px-0 lg:pl-5">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#d4af37" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="lg:h-8 lg:w-8"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
+          <div className="flex min-h-[40px] sm:min-h-[48px] lg:min-h-[54px] flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 lg:gap-3 border-l border-white/10 px-1 sm:px-2 sm:pl-4 text-center lg:px-0 lg:pl-5">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d4af37" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="sm:h-7 sm:w-7 lg:h-8 lg:w-8 shrink-0"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
             <div>
-              <div className="text-white font-serif text-base lg:text-lg">El İşçiliği</div>
-              <div className="text-xs lg:text-sm">Atölyemizde</div>
+              <div className="text-white font-serif text-[10px] sm:text-base lg:text-lg leading-tight">El İşçiliği</div>
+              <div className="hidden sm:block text-xs lg:text-sm">Atölyemizde</div>
             </div>
           </div>
         </div>
@@ -884,10 +945,10 @@ const ElegantCraftsmanshipBanner = React.memo(({
       <div className={`absolute inset-0 z-10 ${theme.overlayClass}`} />
 
       {/* Main Content */}
-      <div className="relative z-20 mx-auto w-full max-w-7xl flex-1 flex flex-col justify-center items-center text-center px-6 sm:px-10 lg:px-12 pt-8 sm:pt-10 lg:pt-12">
+      <div className="relative z-20 mx-auto w-full max-w-7xl flex-1 flex flex-col justify-center items-center text-center px-4 sm:px-10 lg:px-12 pt-5 sm:pt-10 lg:pt-12">
         <div
           key={`elegant-content-${sliderAnimationKey ?? banner.id}`}
-          className={`${heroContentClass(isSliderActive)} w-full max-w-4xl flex flex-col items-center gap-3 lg:gap-4`}
+          className={`${heroContentClass(isSliderActive)} w-full max-w-4xl flex flex-col items-center gap-2.5 sm:gap-3 lg:gap-4`}
         >
           {banner.badge && (
             <div className="hero-content-item flex items-center justify-center gap-4 w-full">
@@ -899,12 +960,7 @@ const ElegantCraftsmanshipBanner = React.memo(({
 
           {banner.title && (
             <h2 className={`hero-content-item ${theme.titleClass}`} style={TITLE_STYLE}>
-              {banner.title.split('\n').map((line, idx, arr) => (
-                <React.Fragment key={idx}>
-                  <span className={idx === arr.length - 1 ? 'text-[#eab308]' : 'text-white'}>{line}</span>
-                  {idx < arr.length - 1 && <br />}
-                </React.Fragment>
-              ))}
+              {renderHighlightedTitle(banner.title, banner, theme.accentTextClass, 'last-line', '', 'text-white')}
             </h2>
           )}
 
@@ -914,7 +970,7 @@ const ElegantCraftsmanshipBanner = React.memo(({
             </p>
           )}
 
-          <div className="hero-content-item mt-2 flex flex-wrap justify-center items-center gap-3">
+          <div className="hero-content-item mt-1.5 flex flex-wrap justify-center items-center gap-2 sm:mt-2 sm:gap-3">
             {(banner.buttonText || banner.link) && (
               <Link
                 to={banner.link || '/urunler'}
@@ -927,7 +983,7 @@ const ElegantCraftsmanshipBanner = React.memo(({
             {banner.showSecondButton && banner.secondButtonText && (
               <Link
                 to={banner.secondButtonLink || '/iletisim'}
-                className={theme.secondaryButtonClass}
+                className={`hidden sm:inline-flex ${theme.secondaryButtonClass}`}
               >
                 <svg viewBox="0 0 24 24" fill="currentColor" className="mr-1 h-2.5 w-2.5 sm:h-4 sm:w-4"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
                 {banner.secondButtonText}
@@ -939,32 +995,32 @@ const ElegantCraftsmanshipBanner = React.memo(({
 
       {/* Feature Bar at bottom */}
       <div
-        className={`${heroContentClass(isSliderActive)} relative z-20 w-full bg-black/60 backdrop-blur-md border-t border-white/10 hidden md:block`}
+        className={`${heroContentClass(isSliderActive)} relative z-20 w-full bg-black/60 backdrop-blur-md border-t border-white/10`}
       >
-        <div className="grid grid-cols-2 md:grid-cols-4 max-w-7xl mx-auto">
+        <div className="grid grid-cols-4 max-w-7xl mx-auto">
           {/* Item 1 */}
-          <div className="flex flex-col items-center justify-center p-3 lg:p-4 border-r border-b md:border-b-0 border-white/5 text-center group">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#eab308" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="mb-2 lg:mb-3 lg:h-6 lg:w-6 group-hover:scale-110 transition-transform"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-            <span className="text-[10px] lg:text-[11px] font-bold text-white uppercase tracking-wider mb-1">UZUN YILLAR DAYANIM</span>
-            <span className="text-[10px] text-stone-400">Dış mekan koşullarına dirençli</span>
+          <div className="flex flex-col items-center justify-center px-1 py-1.5 sm:p-3 lg:p-4 border-r border-white/5 text-center group">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#eab308" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="mb-1 sm:mb-2 lg:mb-3 sm:h-[22px] sm:w-[22px] lg:h-6 lg:w-6 group-hover:scale-110 transition-transform"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+            <span className="text-[8px] sm:text-[10px] lg:text-[11px] font-bold text-white uppercase tracking-wider mb-0.5 sm:mb-1 leading-tight line-clamp-2">UZUN YILLAR DAYANIM</span>
+            <span className="hidden sm:block text-[10px] text-stone-400">Dış mekan koşullarına dirençli</span>
           </div>
           {/* Item 2 */}
-          <div className="flex flex-col items-center justify-center p-3 lg:p-4 md:border-r border-b md:border-b-0 border-white/5 text-center group">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#eab308" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="mb-2 lg:mb-3 lg:h-6 lg:w-6 group-hover:scale-110 transition-transform"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 1.5 8.3A11 11 0 0 1 11 20zM2 22s2-7 9-10"></path></svg>
-            <span className="text-[10px] lg:text-[11px] font-bold text-white uppercase tracking-wider mb-1">%100 DOĞAL AHŞAP</span>
-            <span className="text-[10px] text-stone-400">Sertifikalı birinci malzeme</span>
+          <div className="flex flex-col items-center justify-center px-1 py-1.5 sm:p-3 lg:p-4 border-r border-white/5 text-center group">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#eab308" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="mb-1 sm:mb-2 lg:mb-3 sm:h-[22px] sm:w-[22px] lg:h-6 lg:w-6 group-hover:scale-110 transition-transform"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 1.5 8.3A11 11 0 0 1 11 20zM2 22s2-7 9-10"></path></svg>
+            <span className="text-[8px] sm:text-[10px] lg:text-[11px] font-bold text-white uppercase tracking-wider mb-0.5 sm:mb-1 leading-tight line-clamp-2">%100 DOĞAL AHŞAP</span>
+            <span className="hidden sm:block text-[10px] text-stone-400">Sertifikalı birinci malzeme</span>
           </div>
           {/* Item 3 */}
-          <div className="flex flex-col items-center justify-center p-3 lg:p-4 border-r border-white/5 text-center group">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#eab308" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="mb-2 lg:mb-3 lg:h-6 lg:w-6 group-hover:scale-110 transition-transform"><path d="M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"></path><path d="M8.21 13.89L7 23l5-3 5 3-1.21-9.12"></path></svg>
-            <span className="text-[10px] lg:text-[11px] font-bold text-white uppercase tracking-wider mb-1">EL İŞÇİLİĞİ</span>
-            <span className="text-[10px] text-stone-400">Her parça usta ellerden çıkar</span>
+          <div className="flex flex-col items-center justify-center px-1 py-1.5 sm:p-3 lg:p-4 border-r border-white/5 text-center group">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#eab308" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="mb-1 sm:mb-2 lg:mb-3 sm:h-[22px] sm:w-[22px] lg:h-6 lg:w-6 group-hover:scale-110 transition-transform"><path d="M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"></path><path d="M8.21 13.89L7 23l5-3 5 3-1.21-9.12"></path></svg>
+            <span className="text-[8px] sm:text-[10px] lg:text-[11px] font-bold text-white uppercase tracking-wider mb-0.5 sm:mb-1 leading-tight line-clamp-2">EL İŞÇİLİĞİ</span>
+            <span className="hidden sm:block text-[10px] text-stone-400">Her parça usta ellerden çıkar</span>
           </div>
           {/* Item 4 */}
-          <div className="flex flex-col items-center justify-center p-3 lg:p-4 text-center group">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#eab308" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="mb-2 lg:mb-3 lg:h-6 lg:w-6 group-hover:scale-110 transition-transform"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-            <span className="text-[10px] lg:text-[11px] font-bold text-white uppercase tracking-wider mb-1">ÖZEL ÖLÇÜ</span>
-            <span className="text-[10px] text-stone-400">Projelere mimari Üretim</span>
+          <div className="flex flex-col items-center justify-center px-1 py-1.5 sm:p-3 lg:p-4 text-center group">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#eab308" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="mb-1 sm:mb-2 lg:mb-3 sm:h-[22px] sm:w-[22px] lg:h-6 lg:w-6 group-hover:scale-110 transition-transform"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+            <span className="text-[8px] sm:text-[10px] lg:text-[11px] font-bold text-white uppercase tracking-wider mb-0.5 sm:mb-1 leading-tight line-clamp-2">ÖZEL ÖLÇÜ</span>
+            <span className="hidden sm:block text-[10px] text-stone-400">Projelere mimari Üretim</span>
           </div>
         </div>
       </div>
@@ -972,6 +1028,557 @@ const ElegantCraftsmanshipBanner = React.memo(({
     </div>
   );
 });
+
+const EditorialMagazineBanner = React.memo(({
+  banner,
+  isSliderActive,
+  sliderAnimationKey,
+  theme,
+  idx,
+}: { banner: HeroBanner; theme: HeroBannerThemeTokens; idx: number } & SliderAnimationProps) => {
+  const issueNumber = String((idx % 24) + 1).padStart(2, '0');
+  const align = resolveAlign(banner);
+  const vertical = resolveVertical(banner);
+  const galleryImages = React.useMemo(
+    () => [banner.imageUrl, ...(banner.gallery || [])].filter(Boolean) as string[],
+    [banner.imageUrl, banner.gallery]
+  );
+  const heroImage = galleryImages[0];
+  const accentImage = galleryImages[1];
+  const rowJustifyClass =
+    align === 'center' ? 'justify-center' : align === 'right' ? 'justify-end' : 'justify-start';
+
+  return (
+    <div className={`hero-template hero-template-editorial-magazine relative h-full w-full overflow-hidden ${theme.rootBgClass}`}>
+      {/* Ambient gradients */}
+      <div className="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(circle_at_10%_10%,rgba(212,175,55,0.10),transparent_55%),radial-gradient(circle_at_90%_90%,rgba(10,38,29,0.10),transparent_55%)]" />
+
+      {/* Background issue number, Times serif, anchored right */}
+      <div
+        aria-hidden
+        style={{ fontFamily: '"Times New Roman", Times, serif' }}
+        className="editorial-bg-number pointer-events-none absolute right-0 top-1/2 z-0 hidden -translate-y-1/2 select-none whitespace-nowrap text-[#0a261d]/[0.06] md:flex flex-col items-center max-w-[45%] pr-2 lg:pr-6 pt-[0.35em]"
+      >
+        <span className="block font-bold tracking-[0.02em] text-[clamp(180px,22vw,360px)] leading-[1]">{issueNumber}</span>
+        <span className="editorial-bg-issue block font-normal uppercase tracking-[0.5em] text-[clamp(22px,2.4vw,40px)] leading-none mt-2 lg:mt-4 self-center pl-[0.5em]">ISSUE</span>
+      </div>
+
+      {/* Decorative corner ornaments */}
+      <span aria-hidden className="editorial-corner pointer-events-none absolute left-4 top-4 hidden h-10 w-10 border-l border-t border-[#D4AF37]/55 md:block lg:left-8 lg:top-8 lg:h-14 lg:w-14" />
+      <span aria-hidden className="editorial-corner pointer-events-none absolute right-4 bottom-4 hidden h-10 w-10 border-r border-b border-[#D4AF37]/55 md:block lg:right-8 lg:bottom-8 lg:h-14 lg:w-14" />
+
+      <div className="relative z-10 mx-auto flex h-full w-full max-w-7xl flex-col md:flex-row md:items-stretch gap-2 px-3 py-3 sm:gap-3 sm:px-6 sm:py-5 md:gap-6 md:py-8 lg:px-12">
+        {/* Content */}
+        <div
+          key={`editorial-content-${sliderAnimationKey ?? banner.id}`}
+          className={`${heroContentClass(isSliderActive)} relative flex w-full flex-col gap-2 sm:gap-3 md:w-[55%] md:gap-5 order-2 md:order-1 ${justifyClass[vertical]} ${textAlignClass[align]}`}
+        >
+          {/* Top meta row */}
+          <div className={`hero-content-item hidden md:flex items-center gap-3 ${rowJustifyClass}`}>
+            <span className="h-[1px] w-10 bg-[#D4AF37]" aria-hidden />
+            <span className="editorial-meta text-[10px] font-bold uppercase tracking-[0.32em] text-[#D4AF37]">İlen Editorial</span>
+          </div>
+
+          {/* Issue line */}
+          <div className={`hero-content-item flex flex-wrap items-baseline gap-x-3 gap-y-1 ${rowJustifyClass}`}>
+            <span className="editorial-no font-serif text-xl sm:text-3xl text-[#D4AF37] leading-none" style={{ fontFamily: '"Times New Roman", Times, serif' }}>№</span>
+            <span className="editorial-number font-serif text-xl sm:text-3xl text-[#0a261d] leading-none" style={{ fontFamily: '"Times New Roman", Times, serif' }}>{issueNumber}</span>
+            <span className="editorial-divider ml-1 hidden sm:inline-block h-[1px] w-10 sm:w-14 bg-[#0a261d]/30" aria-hidden />
+            {banner.badge && (
+              <span className={theme.badgeClass}>{banner.badge}</span>
+            )}
+          </div>
+
+          {banner.title && (
+            <h2 className={`hero-content-item ${theme.titleClass}`} style={TITLE_STYLE}>
+              {renderHighlightedTitle(banner.title, banner, theme.accentTextClass, 'last-line', '', 'text-[#0a261d]')}
+            </h2>
+          )}
+
+          {/* Drop-cap subtitle - first letter styled like magazine */}
+          {banner.subtitle && (
+            <p className={`hero-content-item block max-w-xl ${theme.subtitleClass}`}>
+              {banner.subtitle}
+            </p>
+          )}
+
+          {/* Chapter label */}
+          <div className={`hero-content-item flex items-center gap-3 pt-1 ${rowJustifyClass}`}>
+            <span className="editorial-chapter font-serif text-[10px] sm:text-[11px] uppercase tracking-[0.32em] text-[#0a261d]/60" style={{ fontFamily: '"Times New Roman", Times, serif' }}>
+              Atölye Hikâyesi
+            </span>
+            <span className="editorial-divider h-[1px] flex-1 max-w-[60px] bg-[#0a261d]/30" aria-hidden />
+          </div>
+
+          {(banner.buttonText || banner.link || (banner.showSecondButton && banner.secondButtonText)) && (
+            <div className={`hero-content-item flex flex-wrap items-center gap-1.5 sm:gap-3 ${rowJustifyClass}`}>
+              {(banner.buttonText || banner.link) && (
+                <Link
+                  to={banner.link || '/urunler'}
+                  className={`pointer-events-auto ${theme.buttonClass}`}
+                >
+                  {banner.buttonText || 'Koleksiyonu Oku'}
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="ml-1 h-3 w-3 sm:h-[18px] sm:w-[18px]"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
+                </Link>
+              )}
+              {banner.showSecondButton && banner.secondButtonText && (
+                <Link
+                  to={banner.secondButtonLink || '/iletisim'}
+                  className={`pointer-events-auto hidden sm:inline-flex ${theme.secondaryButtonClass}`}
+                >
+                  {banner.secondButtonText}
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="ml-1 h-3 w-3 sm:h-[18px] sm:w-[18px]"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
+                </Link>
+              )}
+            </div>
+          )}
+
+          {/* Bottom credits strip */}
+          <div className={`hero-content-item hidden md:grid grid-cols-3 gap-4 pt-3 max-w-md ${align === 'center' ? 'mx-auto' : align === 'right' ? 'ml-auto' : ''}`}>
+            <div className="editorial-stat border-l border-[#D4AF37]/40 pl-3">
+              <div className="editorial-stat-num font-serif text-lg text-[#0a261d]" style={{ fontFamily: '"Times New Roman", Times, serif' }}>Özel</div>
+              <div className="editorial-stat-label text-[10px] uppercase tracking-[0.22em] text-[#0a261d]/55 mt-0.5">Ölçü</div>
+            </div>
+            <div className="editorial-stat border-l border-[#D4AF37]/40 pl-3">
+              <div className="editorial-stat-num font-serif text-lg text-[#0a261d]" style={{ fontFamily: '"Times New Roman", Times, serif' }}>İroko</div>
+              <div className="editorial-stat-label text-[10px] uppercase tracking-[0.22em] text-[#0a261d]/55 mt-0.5">Malzeme</div>
+            </div>
+            <div className="editorial-stat border-l border-[#D4AF37]/40 pl-3">
+              <div className="editorial-stat-num font-serif text-lg text-[#0a261d]" style={{ fontFamily: '"Times New Roman", Times, serif' }}>El</div>
+              <div className="editorial-stat-label text-[10px] uppercase tracking-[0.22em] text-[#0a261d]/55 mt-0.5">İşçiliği</div>
+            </div>
+          </div>
+        </div>
+
+        {/* Image side */}
+        <div className="relative w-full md:flex-1 md:w-[45%] h-[140px] sm:h-[180px] md:h-auto md:min-h-0 order-1 md:order-2 shrink-0">
+          <div className="group relative h-full w-full overflow-hidden rounded-sm bg-[#0a261d]/10 shadow-[0_24px_60px_rgba(10,38,29,0.25)]">
+            {heroImage && (
+              <img
+                src={heroImage}
+                alt={banner.title || 'Editorial'}
+                className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-[1.06]"
+                loading="lazy"
+                decoding="async"
+              />
+            )}
+            <span aria-hidden className="editorial-image-ring pointer-events-none absolute inset-0 rounded-sm ring-1 ring-inset ring-[#0a261d]/10" />
+
+            {/* Top-left number tag inside image */}
+            <div className="absolute left-3 top-3 sm:left-4 sm:top-4 flex items-center gap-2">
+              <span className="font-serif text-2xl sm:text-3xl text-white leading-none drop-shadow" style={{ fontFamily: '"Times New Roman", Times, serif' }}>01</span>
+              <span className="h-[1px] w-8 bg-[#D4AF37]" aria-hidden />
+            </div>
+
+            {/* Image caption strip */}
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-black/65 via-black/20 to-transparent" />
+            <div className="absolute bottom-3 left-3 right-3 sm:bottom-4 sm:left-4 sm:right-4">
+              <span className="block text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.28em] text-[#D4AF37]">Koleksiyon</span>
+              <span className="mt-1 block font-serif text-base sm:text-lg text-white leading-tight" style={{ fontFamily: '"Times New Roman", Times, serif' }}>Doğanın İzi</span>
+            </div>
+          </div>
+
+          {/* Accent thumbnail */}
+          {accentImage && (
+            <div className="editorial-accent-thumb absolute -bottom-3 -left-3 hidden h-20 w-20 overflow-hidden rounded-sm border-4 border-[#f7f3ea] shadow-2xl md:block lg:-bottom-5 lg:-left-5 lg:h-28 lg:w-28">
+              <img
+                src={accentImage}
+                alt=""
+                className="h-full w-full object-cover"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+          )}
+
+          {/* Vol stamp */}
+          <div className="editorial-vol pointer-events-none absolute -top-2 right-2 hidden flex-col items-end gap-1 md:flex lg:-top-3 lg:right-4">
+            <span className="font-serif text-[10px] uppercase tracking-[0.32em] text-[#0a261d]/65" style={{ fontFamily: '"Times New Roman", Times, serif' }}>Vol. 01</span>
+            <span className="h-[2px] w-10 bg-[#D4AF37]" aria-hidden />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+});
+
+EditorialMagazineBanner.displayName = 'EditorialMagazineBanner';
+
+const MosaicShowcaseBanner = React.memo(({
+  banner,
+  isSliderActive,
+  sliderAnimationKey,
+  theme,
+}: { banner: HeroBanner; theme: HeroBannerThemeTokens } & SliderAnimationProps) => {
+  const align = resolveAlign(banner);
+  const vertical = resolveVertical(banner);
+  const rowJustifyClass =
+    align === 'center' ? 'justify-center' : align === 'right' ? 'justify-end' : 'justify-start';
+  const galleryImages = React.useMemo(
+    () => [banner.imageUrl, ...(banner.gallery || [])].filter(Boolean) as string[],
+    [banner.imageUrl, banner.gallery]
+  );
+  const heroImage = galleryImages[0];
+  const tileA = galleryImages[1] || galleryImages[0];
+  const tileB = galleryImages[2] || galleryImages[0];
+
+  return (
+    <div className={`hero-template hero-template-mosaic-showcase relative h-full w-full overflow-hidden ${theme.rootBgClass}`}>
+      {/* Ambient gradients */}
+      <div className="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(circle_at_12%_88%,rgba(212,175,55,0.18),transparent_55%),radial-gradient(circle_at_88%_8%,rgba(255,255,255,0.05),transparent_45%),linear-gradient(180deg,rgba(0,0,0,0)_0%,rgba(0,0,0,0.35)_100%)]" />
+
+      {/* Background wordmark: large Times serif, uppercase, anchored left */}
+      <div
+        aria-hidden
+        style={{ fontFamily: '"Times New Roman", Times, serif' }}
+        className="pointer-events-none absolute left-0 top-1/2 z-0 hidden -translate-y-1/2 select-none whitespace-nowrap text-white/[0.05] md:block max-w-[55%] pl-2 lg:pl-6 pt-[0.35em]"
+      >
+        <span className="block font-bold uppercase tracking-[0.08em] text-[clamp(150px,18vw,300px)] leading-[1] overflow-visible">İLEN</span>
+        <span className="block font-normal uppercase tracking-[0.42em] text-[clamp(20px,2.6vw,42px)] leading-none mt-1 lg:mt-3 pl-1">DESIGN</span>
+      </div>
+
+      {/* Decorative corner ornaments */}
+      <span aria-hidden className="pointer-events-none absolute left-4 top-4 hidden h-10 w-10 border-l border-t border-[#D4AF37]/40 md:block lg:left-8 lg:top-8 lg:h-14 lg:w-14" />
+      <span aria-hidden className="pointer-events-none absolute right-4 bottom-4 hidden h-10 w-10 border-r border-b border-[#D4AF37]/40 md:block lg:right-8 lg:bottom-8 lg:h-14 lg:w-14" />
+
+      <div className="relative z-10 mx-auto flex h-full w-full max-w-7xl flex-col md:flex-row md:items-stretch gap-2 px-3 py-3 sm:gap-3 sm:px-6 sm:py-5 md:gap-6 md:py-8 lg:px-12">
+        <div
+          key={`mosaic-content-${sliderAnimationKey ?? banner.id}`}
+          className={`${heroContentClass(isSliderActive)} relative flex w-full flex-col gap-2 sm:gap-3 md:w-[48%] md:gap-4 lg:gap-5 order-2 md:order-1 ${justifyClass[vertical]} ${textAlignClass[align]}`}
+        >
+          {/* Top eyebrow line */}
+          <div className={`hero-content-item hidden md:flex items-center gap-3 ${rowJustifyClass}`}>
+            <span className="h-[1px] w-10 bg-[#D4AF37]" aria-hidden />
+            <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#D4AF37]/80">İlen Atölyesi</span>
+          </div>
+
+          {banner.badge && (
+            <span className={`hero-content-item ${theme.badgeClass} w-fit`}>
+              {banner.badge}
+            </span>
+          )}
+
+          {banner.title && (
+            <h2 className={`hero-content-item ${theme.titleClass}`} style={TITLE_STYLE}>
+              {renderHighlightedTitle(banner.title, banner, theme.accentTextClass, 'last-line', '', 'text-[#D4AF37] md:text-white')}
+            </h2>
+          )}
+
+          {banner.subtitle && (
+            <p className={`hero-content-item block max-w-xl ${theme.subtitleClass}`}>
+              {banner.subtitle}
+            </p>
+          )}
+
+          {/* Stat strip */}
+          <div className={`hero-content-item hidden md:grid grid-cols-3 gap-4 pt-2 max-w-md ${align === 'center' ? 'mx-auto' : align === 'right' ? 'ml-auto' : ''}`}>
+            <div className="border-l border-[#D4AF37]/30 pl-3">
+              <div className="font-serif text-xl text-white">100%</div>
+              <div className="text-[10px] uppercase tracking-[0.22em] text-white/55 mt-0.5">Doğal Ahşap</div>
+            </div>
+            <div className="border-l border-[#D4AF37]/30 pl-3">
+              <div className="font-serif text-xl text-white">Özel</div>
+              <div className="text-[10px] uppercase tracking-[0.22em] text-white/55 mt-0.5">Ölçü</div>
+            </div>
+            <div className="border-l border-[#D4AF37]/30 pl-3">
+              <div className="font-serif text-xl text-white">∞</div>
+              <div className="text-[10px] uppercase tracking-[0.22em] text-white/55 mt-0.5">El İşçiliği</div>
+            </div>
+          </div>
+
+          {(banner.buttonText || banner.link || (banner.showSecondButton && banner.secondButtonText)) && (
+            <div className={`hero-content-item flex flex-wrap items-center gap-1.5 sm:gap-3 pt-1 ${rowJustifyClass}`}>
+              {(banner.buttonText || banner.link) && (
+                <Link
+                  to={banner.link || '/urunler'}
+                  className={`pointer-events-auto ${theme.buttonClass}`}
+                >
+                  {banner.buttonText || 'Vitrini Keşfet'}
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="ml-1 h-3 w-3 sm:h-[18px] sm:w-[18px]"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
+                </Link>
+              )}
+              {banner.showSecondButton && banner.secondButtonText && (
+                <Link
+                  to={banner.secondButtonLink || '/iletisim'}
+                  className={`pointer-events-auto hidden sm:inline-flex ${theme.secondaryButtonClass}`}
+                >
+                  {banner.secondButtonText}
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="ml-1 h-3 w-3 sm:h-[18px] sm:w-[18px]"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
+                </Link>
+              )}
+            </div>
+          )}
+        </div>
+
+        <div className="relative w-full md:flex-1 md:w-[52%] h-[150px] sm:h-[200px] md:h-auto md:min-h-0 grid grid-cols-5 grid-rows-2 gap-2 sm:gap-2.5 md:gap-3 order-1 md:order-2 shrink-0">
+          <div className="group relative col-span-3 row-span-2 overflow-hidden rounded-2xl border border-white/10 bg-stone-900 shadow-[0_20px_60px_rgba(0,0,0,0.45)]">
+            {heroImage && (
+              <img
+                src={heroImage}
+                alt={banner.title || 'Mozaik ana görsel'}
+                className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-[1.06]"
+                loading="lazy"
+                decoding="async"
+              />
+            )}
+            {/* Inner border highlight */}
+            <span aria-hidden className="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/8" />
+            {/* Number tag */}
+            <div className="absolute left-3 top-3 sm:left-4 sm:top-4 flex items-center gap-2">
+              <span className="font-serif text-2xl sm:text-3xl text-white/85 leading-none">01</span>
+              <span className="h-[1px] w-8 bg-[#D4AF37]" aria-hidden />
+            </div>
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-black/75 via-black/30 to-transparent" />
+            <div className="absolute bottom-2 left-2 sm:bottom-3 sm:left-3 md:bottom-4 md:left-4 right-4">
+              <span className="block text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.28em] text-[#D4AF37]">Atölyemiz</span>
+              <span className="mt-1 block font-serif text-base sm:text-lg md:text-xl text-white leading-tight">El Emeği</span>
+            </div>
+          </div>
+
+          <div className="group relative col-span-2 row-span-1 overflow-hidden rounded-2xl border border-white/10 bg-stone-900 shadow-[0_12px_40px_rgba(0,0,0,0.4)]">
+            {tileA && (
+              <img
+                src={tileA}
+                alt=""
+                className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-[1.08]"
+                loading="lazy"
+                decoding="async"
+              />
+            )}
+            <span aria-hidden className="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/8" />
+            <div className="absolute left-2 top-2 sm:left-3 sm:top-3 flex items-center gap-1.5">
+              <span className="font-serif text-base sm:text-lg text-white/85 leading-none">02</span>
+              <span className="h-[1px] w-5 bg-[#D4AF37]" aria-hidden />
+            </div>
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-transparent via-transparent to-black/40" />
+          </div>
+
+          <div className="group relative col-span-2 row-span-1 overflow-hidden rounded-2xl border border-white/10 bg-stone-900 shadow-[0_12px_40px_rgba(0,0,0,0.4)]">
+            {tileB && (
+              <img
+                src={tileB}
+                alt=""
+                className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-[1.08]"
+                loading="lazy"
+                decoding="async"
+              />
+            )}
+            <span aria-hidden className="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/8" />
+            <div className="absolute left-2 top-2 sm:left-3 sm:top-3 flex items-center gap-1.5">
+              <span className="font-serif text-base sm:text-lg text-white/85 leading-none">03</span>
+              <span className="h-[1px] w-5 bg-[#D4AF37]" aria-hidden />
+            </div>
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-tl from-[#D4AF37]/20 via-transparent to-black/35" />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+});
+
+MosaicShowcaseBanner.displayName = 'MosaicShowcaseBanner';
+
+const FullscreenImageMobileBanner = React.memo(({
+  banner,
+  isSliderActive,
+  sliderAnimationKey,
+  theme,
+}: { banner: HeroBanner; theme: HeroBannerThemeTokens } & SliderAnimationProps) => {
+  const align = resolveAlign(banner);
+  const vertical = resolveVertical(banner);
+  const rowJustifyClass =
+    align === 'center' ? 'justify-center' : align === 'right' ? 'justify-end' : 'justify-start';
+  const overlayClass =
+    vertical === 'center'
+      ? 'bg-gradient-to-b from-black/55 via-black/35 to-black/55'
+      : vertical === 'top'
+        ? 'bg-gradient-to-b from-black/85 via-black/45 to-black/15'
+        : theme.overlayClass;
+  const imageUrl = banner.imageUrl;
+
+  return (
+    <div className={`hero-template hero-template-mobile-fullscreen relative h-full w-full overflow-hidden ${theme.rootBgClass}`}>
+      {imageUrl && (
+        <img
+          src={imageUrl}
+          alt={banner.title || 'Mobil'}
+          className="absolute inset-0 h-full w-full object-cover"
+          loading="eager"
+          decoding="async"
+          fetchPriority="high"
+        />
+      )}
+
+      {/* Overlay gradient */}
+      <div className={`absolute inset-0 z-10 ${overlayClass}`} />
+
+      {/* Top decorative gold line */}
+      <span aria-hidden className="pointer-events-none absolute left-4 right-4 top-4 z-20 h-[1px] bg-gradient-to-r from-transparent via-[#D4AF37]/70 to-transparent" />
+
+      {/* Content stacked vertically based on textPosition */}
+      <div
+        key={`mfs-content-${sliderAnimationKey ?? banner.id}`}
+        className={`${heroContentClass(isSliderActive)} absolute inset-0 z-20 flex flex-col gap-2 px-4 py-7 sm:gap-3 sm:px-6 sm:py-9 ${justifyClass[vertical]} ${textAlignClass[align]}`}
+      >
+        {banner.badge && (
+          <span className={`hero-content-item ${theme.badgeClass} w-fit`}>{banner.badge}</span>
+        )}
+
+        {banner.title && (
+          <h2 className={`hero-content-item ${theme.titleClass}`} style={TITLE_STYLE}>
+            {renderHighlightedTitle(banner.title, banner, theme.accentTextClass, 'last-line', '', 'text-white')}
+          </h2>
+        )}
+
+        {banner.subtitle && (
+          <p className={`hero-content-item block max-w-xl ${theme.subtitleClass}`}>
+            {banner.subtitle}
+          </p>
+        )}
+
+        {(banner.buttonText || banner.link || (banner.showSecondButton && banner.secondButtonText)) && (
+          <div className={`hero-content-item flex flex-wrap items-center gap-2 pt-1 ${rowJustifyClass}`}>
+            {(banner.buttonText || banner.link) && (
+              <Link to={banner.link || '/urunler'} className={`pointer-events-auto ${theme.buttonClass}`}>
+                {banner.buttonText || 'Keşfet'}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="ml-1 h-3 w-3 sm:h-[18px] sm:w-[18px]"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
+              </Link>
+            )}
+            {banner.showSecondButton && banner.secondButtonText && (
+              <Link
+                to={banner.secondButtonLink || '/iletisim'}
+                className={`pointer-events-auto ${theme.secondaryButtonClass}`}
+              >
+                {banner.secondButtonText}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="ml-1 h-3 w-3 sm:h-[18px] sm:w-[18px]"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
+              </Link>
+            )}
+          </div>
+        )}
+
+        {/* Brand mark */}
+        <div className={`hero-content-item mt-2 flex items-center gap-2 ${rowJustifyClass}`}>
+          <span className="h-[1px] w-8 bg-[#D4AF37]" aria-hidden />
+          <span className="text-[9px] font-bold uppercase tracking-[0.32em] text-white/70">İlen Design</span>
+        </div>
+      </div>
+    </div>
+  );
+});
+
+FullscreenImageMobileBanner.displayName = 'FullscreenImageMobileBanner';
+
+const PolaroidStickerMobileBanner = React.memo(({
+  banner,
+  isSliderActive,
+  sliderAnimationKey,
+  theme,
+  idx,
+}: { banner: HeroBanner; theme: HeroBannerThemeTokens; idx: number } & SliderAnimationProps) => {
+  const align = resolveAlign(banner);
+  const rowJustifyClass =
+    align === 'center' ? 'justify-center' : align === 'right' ? 'justify-end' : 'justify-start';
+  const imageUrl = banner.imageUrl;
+  // Light deterministic rotation based on idx (-2deg / +2deg)
+  const rotation = idx % 2 === 0 ? '-2.2deg' : '2.2deg';
+
+  return (
+    <div className={`hero-template hero-template-mobile-polaroid relative h-full w-full overflow-hidden ${theme.rootBgClass}`}>
+      {/* Subtle paper texture via radial gradients */}
+      <div className="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(circle_at_20%_15%,rgba(212,175,55,0.08),transparent_45%),radial-gradient(circle_at_85%_85%,rgba(10,38,29,0.06),transparent_45%)]" />
+
+      {/* Decorative dashes */}
+      <span aria-hidden className="pointer-events-none absolute top-3 left-3 right-3 h-[1px] bg-[repeating-linear-gradient(to_right,rgba(10,38,29,0.18)_0_8px,transparent_8px_14px)]" />
+      <span aria-hidden className="pointer-events-none absolute bottom-3 left-3 right-3 h-[1px] bg-[repeating-linear-gradient(to_right,rgba(10,38,29,0.18)_0_8px,transparent_8px_14px)]" />
+
+      <div
+        key={`mpl-content-${sliderAnimationKey ?? banner.id}`}
+        className={`${heroContentClass(isSliderActive)} relative z-10 flex h-full w-full flex-col items-center justify-between gap-3 px-4 py-5 sm:py-7 ${textAlignClass[align]}`}
+      >
+        {/* Top label */}
+        {banner.badge && (
+          <div className={`hero-content-item flex items-center gap-2 ${rowJustifyClass}`}>
+            <span className="h-[1px] w-6 bg-[#D4AF37]" aria-hidden />
+            <span className={theme.badgeClass}>{banner.badge}</span>
+            <span className="h-[1px] w-6 bg-[#D4AF37]" aria-hidden />
+          </div>
+        )}
+
+        {/* Polaroid frame */}
+        <div
+          className="hero-content-item relative w-[78%] max-w-[260px] bg-white p-2 pb-8 shadow-[0_18px_40px_rgba(10,38,29,0.25)]"
+          style={{ transform: `rotate(${rotation})` }}
+        >
+          <div className="relative aspect-[4/5] w-full overflow-hidden bg-stone-100">
+            {imageUrl && (
+              <img
+                src={imageUrl}
+                alt={banner.title || 'Polaroid'}
+                className="absolute inset-0 h-full w-full object-cover"
+                loading="eager"
+                decoding="async"
+                fetchPriority="high"
+              />
+            )}
+            <span aria-hidden className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-black/5" />
+          </div>
+          <span
+            className="absolute bottom-1.5 left-1/2 -translate-x-1/2 font-serif text-[11px] tracking-[0.32em] uppercase text-[#0a261d]/65"
+            style={{ fontFamily: '"Times New Roman", Times, serif' }}
+          >
+            İlen · Atölye
+          </span>
+          {/* Tape accents */}
+          <span
+            aria-hidden
+            className="absolute -top-2 left-3 h-3 w-10 rotate-[-8deg] bg-[#D4AF37]/40 shadow-sm"
+          />
+          <span
+            aria-hidden
+            className="absolute -top-2 right-3 h-3 w-10 rotate-[8deg] bg-[#D4AF37]/40 shadow-sm"
+          />
+        </div>
+
+        {/* Bottom content */}
+        <div className={`hero-content-item flex w-full flex-col gap-2 ${textAlignClass[align]}`}>
+          {banner.title && (
+            <h2 className={`hero-content-item ${theme.titleClass}`} style={TITLE_STYLE}>
+              {renderHighlightedTitle(banner.title, banner, theme.accentTextClass, 'last-line', '', 'text-[#0a261d]')}
+            </h2>
+          )}
+
+          {banner.subtitle && (
+            <p className={`hero-content-item block max-w-xl ${theme.subtitleClass}`}>
+              {banner.subtitle}
+            </p>
+          )}
+
+          {(banner.buttonText || banner.link || (banner.showSecondButton && banner.secondButtonText)) && (
+            <div className={`hero-content-item flex flex-wrap items-center gap-2 pt-1 ${rowJustifyClass}`}>
+              {(banner.buttonText || banner.link) && (
+                <Link to={banner.link || '/urunler'} className={`pointer-events-auto ${theme.buttonClass}`}>
+                  {banner.buttonText || 'Keşfet'}
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="ml-1 h-3 w-3 sm:h-[18px] sm:w-[18px]"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
+                </Link>
+              )}
+              {banner.showSecondButton && banner.secondButtonText && (
+                <Link
+                  to={banner.secondButtonLink || '/iletisim'}
+                  className={`pointer-events-auto ${theme.secondaryButtonClass}`}
+                >
+                  {banner.secondButtonText}
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="ml-1 h-3 w-3 sm:h-[18px] sm:w-[18px]"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
+                </Link>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+});
+
+PolaroidStickerMobileBanner.displayName = 'PolaroidStickerMobileBanner';
 
 export const HeroBannerItem = React.memo(({
   banner,
@@ -992,6 +1599,10 @@ export const HeroBannerItem = React.memo(({
   const isBrandStoryTemplate = template === 'brand-story-card';
   const isElegantCraftsmanshipTemplate = template === 'elegant-craftsmanship';
   const isCraftsmanshipGridTemplate = template === 'craftsmanship-grid';
+  const isEditorialMagazineTemplate = template === 'editorial-magazine';
+  const isMosaicShowcaseTemplate = template === 'mosaic-showcase';
+  const isMobileFullscreenTemplate = template === 'mobile-fullscreen';
+  const isMobilePolaroidTemplate = template === 'mobile-polaroid';
   const isMobileOnly = banner.showOnlyOnMobile === true || banner.showOnlyOnMobile === 'true';
   const effectiveShowSliderDots = showSliderDots ?? banner.galleryShowDots ?? true;
 
@@ -1008,16 +1619,30 @@ export const HeroBannerItem = React.memo(({
   }
 
   const heightClass = isMobileOnly
-    ? isBrandStoryTemplate || isElegantCraftsmanshipTemplate || isCraftsmanshipGridTemplate
-      ? 'h-[260px] sm:h-[360px] max-h-[560px]'
-      : 'h-[260px] sm:h-[360px]'
+    ? isElegantCraftsmanshipTemplate || isCraftsmanshipGridTemplate
+      ? 'h-[420px] sm:h-[560px] max-h-[680px]'
+      : isBrandStoryTemplate
+        ? 'h-[340px] sm:h-[440px] max-h-[560px]'
+        : isEditorialMagazineTemplate || isMosaicShowcaseTemplate
+          ? 'h-[380px] sm:h-[480px] max-h-[600px]'
+          : isMobileFullscreenTemplate
+            ? 'h-[480px] sm:h-[560px] max-h-[640px]'
+            : isMobilePolaroidTemplate
+              ? 'h-[560px] sm:h-[620px] max-h-[700px]'
+              : 'h-[320px] sm:h-[440px]'
     : isBrandStoryTemplate
-      ? 'h-[220px] sm:h-[320px] md:h-[520px] lg:h-[var(--hero-desktop-height)]'
+      ? 'h-[340px] sm:h-[440px] md:h-[520px] lg:h-[var(--hero-desktop-height)]'
       : isElegantCraftsmanshipTemplate || isCraftsmanshipGridTemplate
-        ? 'h-[260px] sm:h-[360px] md:h-[520px] lg:h-[var(--hero-desktop-height)]'
-        : isSplitLikeTemplate
-            ? 'h-[220px] sm:h-[320px] md:h-[520px] lg:h-[var(--hero-desktop-height)]'
-            : `${idx === 0 ? 'h-[260px]' : 'h-[220px]'} sm:h-[360px] md:h-[520px] lg:h-[var(--hero-desktop-height)]`;
+        ? 'h-[420px] sm:h-[560px] md:h-[520px] lg:h-[var(--hero-desktop-height)]'
+        : isEditorialMagazineTemplate || isMosaicShowcaseTemplate
+          ? 'h-[380px] sm:h-[480px] md:h-[520px] lg:h-[var(--hero-desktop-height)]'
+          : isMobileFullscreenTemplate
+            ? 'h-[480px] sm:h-[560px] md:h-[520px] lg:h-[var(--hero-desktop-height)]'
+            : isMobilePolaroidTemplate
+              ? 'h-[560px] sm:h-[620px] md:h-[520px] lg:h-[var(--hero-desktop-height)]'
+              : isSplitLikeTemplate
+                  ? 'h-[320px] sm:h-[420px] md:h-[520px] lg:h-[var(--hero-desktop-height)]'
+                  : `${idx === 0 ? 'h-[340px]' : 'h-[320px]'} sm:h-[440px] md:h-[520px] lg:h-[var(--hero-desktop-height)]`;
   const desktopHeightValue = resolveBannerHeightValue(banner.bannerHeight, 560) || '560px';
   const heightStyle = isMobileOnly
     ? resolveBannerHeightStyle(banner.mobileHeight, 320)
@@ -1078,6 +1703,40 @@ export const HeroBannerItem = React.memo(({
             isMobileOnly={isMobileOnly}
             isSliderActive={isSliderActive}
             sliderAnimationKey={sliderAnimationKey}
+          />
+        )}
+        {template === 'editorial-magazine' && (
+          <EditorialMagazineBanner
+            banner={banner}
+            idx={idx}
+            isSliderActive={isSliderActive}
+            sliderAnimationKey={sliderAnimationKey}
+            theme={theme}
+          />
+        )}
+        {template === 'mosaic-showcase' && (
+          <MosaicShowcaseBanner
+            banner={banner}
+            isSliderActive={isSliderActive}
+            sliderAnimationKey={sliderAnimationKey}
+            theme={theme}
+          />
+        )}
+        {template === 'mobile-fullscreen' && (
+          <FullscreenImageMobileBanner
+            banner={banner}
+            isSliderActive={isSliderActive}
+            sliderAnimationKey={sliderAnimationKey}
+            theme={theme}
+          />
+        )}
+        {template === 'mobile-polaroid' && (
+          <PolaroidStickerMobileBanner
+            banner={banner}
+            idx={idx}
+            isSliderActive={isSliderActive}
+            sliderAnimationKey={sliderAnimationKey}
+            theme={theme}
           />
         )}
         {template === 'standard' && (

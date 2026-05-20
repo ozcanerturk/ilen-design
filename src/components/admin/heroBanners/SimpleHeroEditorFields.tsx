@@ -1,13 +1,15 @@
 import React from 'react';
+import { createPortal } from 'react-dom';
 import { Image as ImageIcon, Plus, Smartphone, X } from 'lucide-react';
 import HeroBannerItem from '../../home/HeroBannerItem';
 import { HERO_BANNER_TEMPLATES } from '../../home/heroBannerThemes';
 import type { HomepageHeroLayout } from '../../../services/homepageSnapshot';
-import type { HeroBanner, HeroBannerFormData } from '../AdminHeroBanners';
+import type { HeroBanner, HeroBannerFormData, HeroBannerTitleHighlightMode } from '../AdminHeroBanners';
 import { extractYoutubeId } from '../../../utils/youtube';
 import {
   IMAGE_ACCEPT,
   SectionDivider,
+  SelectRow,
 } from './formControls';
 
 type PatchHeroBannerForm = (patch: Partial<HeroBannerFormData>) => void;
@@ -34,6 +36,10 @@ interface SimpleHeroMediaFieldsProps {
   applyNatureSplitTemplate: () => void;
   applyElegantCraftsmanshipTemplate: () => void;
   applyCraftsmanshipGridTemplate: () => void;
+  applyEditorialMagazineTemplate: () => void;
+  applyMosaicShowcaseTemplate: () => void;
+  applyMobileFullscreenTemplate: () => void;
+  applyMobilePolaroidTemplate: () => void;
 }
 
 const APPLY_FNS_BY_TEMPLATE: Array<{
@@ -46,6 +52,10 @@ const APPLY_FNS_BY_TEMPLATE: Array<{
     | 'applyNatureSplitTemplate'
     | 'applyElegantCraftsmanshipTemplate'
     | 'applyCraftsmanshipGridTemplate'
+    | 'applyEditorialMagazineTemplate'
+    | 'applyMosaicShowcaseTemplate'
+    | 'applyMobileFullscreenTemplate'
+    | 'applyMobilePolaroidTemplate'
   >;
 }> = [
   { value: 'video-split', fnKey: 'applyVideoSplitTemplate' },
@@ -54,7 +64,59 @@ const APPLY_FNS_BY_TEMPLATE: Array<{
   { value: 'nature-split', fnKey: 'applyNatureSplitTemplate' },
   { value: 'elegant-craftsmanship', fnKey: 'applyElegantCraftsmanshipTemplate' },
   { value: 'craftsmanship-grid', fnKey: 'applyCraftsmanshipGridTemplate' },
+  { value: 'editorial-magazine', fnKey: 'applyEditorialMagazineTemplate' },
+  { value: 'mosaic-showcase', fnKey: 'applyMosaicShowcaseTemplate' },
+  { value: 'mobile-fullscreen', fnKey: 'applyMobileFullscreenTemplate' },
+  { value: 'mobile-polaroid', fnKey: 'applyMobilePolaroidTemplate' },
 ];
+
+const TITLE_HIGHLIGHT_OPTIONS: Array<{ value: HeroBannerTitleHighlightMode; label: string }> = [
+  { value: 'template', label: 'Taslağa göre' },
+  { value: 'none', label: 'Sarı vurgu yok' },
+  { value: 'first-line', label: 'İlk satır sarı' },
+  { value: 'last-line', label: 'Son satır sarı' },
+  { value: 'custom', label: 'Belirli metin sarı' },
+];
+
+const resolvePreviewHeight = (value: unknown, maxHeight: number, fallbackHeight: number) => {
+  if (value === 'auto' || value === '' || value == null) return fallbackHeight;
+  const numeric = Number(value);
+  if (!Number.isFinite(numeric) || numeric <= 0) return fallbackHeight;
+  return Math.min(maxHeight, Math.round(numeric));
+};
+
+const copyParentStylesToFrame = (frameDocument: Document) => {
+  frameDocument.head.replaceChildren();
+
+  const viewportMeta = frameDocument.createElement('meta');
+  viewportMeta.name = 'viewport';
+  viewportMeta.content = 'width=device-width, initial-scale=1';
+  frameDocument.head.appendChild(viewportMeta);
+
+  document.querySelectorAll('link[rel="stylesheet"], style').forEach((node) => {
+    frameDocument.head.appendChild(node.cloneNode(true));
+  });
+
+  const baseStyle = frameDocument.createElement('style');
+  baseStyle.textContent = `
+    html,
+    body,
+    #hero-preview-root {
+      margin: 0;
+      overflow: hidden;
+      width: 100%;
+    }
+
+    body {
+      background: transparent;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+  `;
+  frameDocument.head.appendChild(baseStyle);
+};
 
 export const SimpleHeroMediaFields = React.memo(function SimpleHeroMediaFields(props: SimpleHeroMediaFieldsProps) {
   const {
@@ -358,6 +420,27 @@ export const SimpleHeroContentFields = React.memo(function SimpleHeroContentFiel
             placeholder={'Doğanın\nŞekli'}
           />
         </div>
+        <div className="md:col-span-2 grid grid-cols-1 gap-3 rounded-xl border border-stone-200 bg-white p-3 md:grid-cols-2">
+          <SelectRow
+            label="Sarı Başlık Vurgusu"
+            value={bannerFormData.titleHighlightMode || 'template'}
+            name="titleHighlightMode"
+            onChange={(_, value) => set({ titleHighlightMode: value as HeroBannerTitleHighlightMode })}
+            options={TITLE_HIGHLIGHT_OPTIONS}
+          />
+          {(bannerFormData.titleHighlightMode || 'template') === 'custom' && (
+            <div>
+              <label className="block text-[10px] font-bold uppercase text-stone-500 mb-1">Sarı Olacak Metin</label>
+              <input
+                type="text"
+                value={bannerFormData.titleHighlightText || ''}
+                onChange={(e) => set({ titleHighlightText: e.target.value })}
+                className="w-full text-xs border border-stone-300 p-2 rounded-lg outline-none focus:border-[#D4AF37]"
+                placeholder="Örn: el işçiliği"
+              />
+            </div>
+          )}
+        </div>
         <div className="md:col-span-2">
           <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-stone-500">Alt Yazı</label>
           <textarea
@@ -515,32 +598,127 @@ export const SimpleHeroDesignFields = React.memo(function SimpleHeroDesignFields
 
 export const SimpleHeroPreviewPanel = React.memo(function SimpleHeroPreviewPanel({
   editingBannerId,
+  heroLayout,
   isEditingMobileHero,
   livePreviewBanner,
+  previewBannerCount,
+  previewBannerIndex,
   simplePreviewShellClass,
 }: {
   editingBannerId: string | null;
+  heroLayout: HomepageHeroLayout;
   isEditingMobileHero: boolean;
   livePreviewBanner: HeroBanner;
+  previewBannerCount: number;
+  previewBannerIndex: number;
   simplePreviewShellClass: string;
 }) {
+  const frameRef = React.useRef<HTMLIFrameElement | null>(null);
+  const [frameRoot, setFrameRoot] = React.useState<HTMLElement | null>(null);
+  const [frameHeight, setFrameHeight] = React.useState(560);
+  const tpl = livePreviewBanner.designTemplate;
+  const mobilePreviewFallback =
+    tpl === 'mobile-polaroid'
+      ? 620
+      : tpl === 'mobile-fullscreen'
+        ? 560
+        : tpl === 'elegant-craftsmanship' || tpl === 'craftsmanship-grid'
+          ? 560
+          : tpl === 'editorial-magazine' || tpl === 'mosaic-showcase'
+            ? 480
+            : tpl === 'brand-story-card'
+              ? 440
+              : 320;
+  const previewHeight = isEditingMobileHero
+    ? resolvePreviewHeight(livePreviewBanner.mobileHeight, 720, mobilePreviewFallback)
+    : resolvePreviewHeight(livePreviewBanner.bannerHeight, 560, 560);
+  const isSliderPreview = heroLayout === 'slider' && !isEditingMobileHero;
+  const bannerForPreview = isSliderPreview || isEditingMobileHero
+    ? { ...livePreviewBanner, width: 'full' }
+    : livePreviewBanner;
+  const itemIndex = isSliderPreview ? 0 : previewBannerIndex;
+  const itemIsFirst = !isSliderPreview && previewBannerIndex === 0 && previewBannerCount > 1;
+
+  const prepareFrame = React.useCallback(() => {
+    const frameDocument = frameRef.current?.contentDocument;
+    if (!frameDocument?.body) return;
+
+    copyParentStylesToFrame(frameDocument);
+
+    let root = frameDocument.getElementById('hero-preview-root');
+    if (!root) {
+      root = frameDocument.createElement('div');
+      root.id = 'hero-preview-root';
+      frameDocument.body.replaceChildren(root);
+    }
+
+    setFrameRoot(root);
+  }, []);
+
+  React.useEffect(() => {
+    prepareFrame();
+    const frame = window.requestAnimationFrame(prepareFrame);
+    return () => window.cancelAnimationFrame(frame);
+  }, [prepareFrame]);
+
+  React.useEffect(() => {
+    setFrameHeight(previewHeight);
+  }, [previewHeight]);
+
+  React.useEffect(() => {
+    if (!frameRoot) return undefined;
+
+    const updateHeight = () => {
+      const measuredHeight = Math.ceil(frameRoot.getBoundingClientRect().height);
+      setFrameHeight(measuredHeight > 0 ? measuredHeight : previewHeight);
+    };
+
+    const frame = window.requestAnimationFrame(updateHeight);
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updateHeight) : null;
+    observer?.observe(frameRoot);
+
+    return () => {
+      window.cancelAnimationFrame(frame);
+      observer?.disconnect();
+    };
+  }, [frameRoot, previewHeight]);
+
+  const previewContent = (
+    <section className="home-hero-section border-b-0 p-0 transition-colors duration-300">
+      <header className="px-0 w-full overflow-visible">
+        <div className="flex flex-wrap gap-3">
+          <HeroBannerItem
+            key={`${bannerForPreview.id}-${bannerForPreview.imageUrl || 'no-image'}-${bannerForPreview.designTemplate || 'tpl'}`}
+            banner={bannerForPreview}
+            isFirst={itemIsFirst}
+            idx={itemIndex}
+            isSliderActive
+            sliderAnimationKey={`admin-preview-${editingBannerId || 'new'}`}
+            shouldAnimateMedia
+          />
+        </div>
+      </header>
+    </section>
+  );
+
   return (
     <div className="w-full min-w-0">
       <div className="mb-2 flex items-center justify-between gap-3">
         <p className="text-[10px] font-bold uppercase tracking-wider text-stone-400">Canlı Önizleme</p>
         <span className="rounded-full bg-stone-100 px-2.5 py-1 text-[10px] font-bold text-stone-400">
-          {isEditingMobileHero ? 'Mobil oran' : 'Gerçek hero oranına yakın'}
+          {isEditingMobileHero ? 'Mobil anasayfa görünümü' : 'Anasayfa görünümü'}
         </span>
       </div>
-      <div className={`${simplePreviewShellClass} pointer-events-none [&>*]:!w-full`}>
-        <HeroBannerItem
-          key={`${livePreviewBanner.id}-${livePreviewBanner.imageUrl || 'no-image'}-${livePreviewBanner.designTemplate || 'tpl'}`}
-          banner={livePreviewBanner}
-          isFirst
-          idx={0}
-          isSliderActive
-          sliderAnimationKey={`admin-preview-${editingBannerId || 'new'}`}
+      <div className={`${simplePreviewShellClass} overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm`}>
+        <iframe
+          ref={frameRef}
+          title="Hero banner canlı önizleme"
+          className="block w-full border-0 bg-transparent pointer-events-none"
+          style={{ height: `${frameHeight}px` }}
+          scrolling="no"
+          onLoad={prepareFrame}
         />
+        {frameRoot && createPortal(previewContent, frameRoot)}
       </div>
     </div>
   );

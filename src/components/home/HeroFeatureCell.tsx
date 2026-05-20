@@ -21,7 +21,7 @@ export const FeatureCell: React.FC<{
   value: string;
   accentClass: string;
 }> = ({ icon, label, value, accentClass }) => (
-  <div className="flex flex-col items-center gap-1.5 sm:gap-2 text-center">
+  <div className="flex flex-col items-center gap-0.5 sm:gap-1.5 md:gap-2 text-center">
     <svg
       viewBox="0 0 24 24"
       fill="none"
@@ -29,14 +29,14 @@ export const FeatureCell: React.FC<{
       strokeWidth="1.6"
       strokeLinecap="round"
       strokeLinejoin="round"
-      className={`h-5 w-5 sm:h-6 sm:w-6 ${accentClass}`}
+      className={`h-3.5 w-3.5 sm:h-5 sm:w-5 md:h-6 md:w-6 ${accentClass}`}
       aria-hidden
     >
       {FEATURE_ICON_PATHS[icon]}
     </svg>
-    <span className="text-[8px] sm:text-[9px] font-bold uppercase tracking-[0.16em] sm:tracking-[0.18em] opacity-60 leading-tight">
+    <span className="text-[7px] sm:text-[8px] md:text-[9px] font-bold uppercase tracking-[0.12em] sm:tracking-[0.16em] md:tracking-[0.18em] opacity-60 leading-tight line-clamp-2">
       {label}
     </span>
-    <span className="text-[11px] sm:text-xs font-bold leading-tight">{value}</span>
+    <span className="text-[9px] sm:text-[11px] md:text-xs font-bold leading-tight line-clamp-2">{value}</span>
   </div>
 );

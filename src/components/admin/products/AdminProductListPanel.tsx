@@ -154,7 +154,9 @@ function AdminProductListPanelComponent({
                             )}
                           </div>
                           <div className="min-w-0">
-                            <p className="font-semibold text-stone-900 text-sm truncate max-w-[160px]">{product.name}</p>
+                            <p className="max-w-[180px] whitespace-normal break-words text-sm font-semibold leading-snug text-stone-900 sm:max-w-[240px]">
+                              {product.name}
+                            </p>
                           </div>
                         </div>
                       </td>

@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { ChevronLeftIcon as ChevronLeft, ChevronRightIcon as ChevronRight } from '../ui/InlineIcons';
-import './heroBanners.css';
 import type { HeroBanner } from '../admin/AdminHeroBanners';
 import HeroBannerItem from './HeroBannerItem';
 import {
@@ -401,7 +400,7 @@ const HeroBannersSection: React.FC = () => {
               </>
             )}
             {heroSliderSettings.showDots && (
-            <div className="absolute bottom-5 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2">
+            <div className="absolute bottom-[68px] sm:bottom-[80px] md:bottom-5 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2">
               {visibleHeroBanners.map((banner, idx) => (
                 <button
                   key={`dot-${banner.id}`}

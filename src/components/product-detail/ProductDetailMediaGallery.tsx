@@ -79,7 +79,7 @@ export default function ProductDetailMediaGallery({
 
   return (
     <div className="relative mx-auto w-full flex-shrink-0 md:mx-0 md:w-[52%] md:max-w-none lg:w-[54%]">
-      <div className="flex flex-col gap-3 lg:flex-row-reverse lg:items-start lg:gap-4">
+      <div className="flex flex-col gap-1.5 md:gap-3 lg:flex-row-reverse lg:items-start lg:gap-4">
         <div className="relative min-w-0 flex-1">
           {showImageBadges && (
         <div className="product-detail-image-badges pointer-events-none absolute left-3 top-3 z-10 flex max-w-[calc(100%-4rem)] flex-col items-start gap-1.5 md:left-4 md:top-4 md:max-w-[calc(100%-5rem)] md:gap-2">
@@ -161,7 +161,7 @@ export default function ProductDetailMediaGallery({
         </div>
 
       {allMedia.length > 0 && (
-        <div className={`hide-scrollbar justify-start gap-2 overflow-x-auto pb-1 lg:max-h-[520px] lg:w-[76px] lg:flex-shrink-0 lg:flex-col lg:gap-3 lg:overflow-x-hidden lg:overflow-y-auto lg:pb-0 ${allMedia.length === 1 ? 'hidden lg:flex' : 'flex'}`}>
+        <div className={`hide-scrollbar justify-start gap-1.5 overflow-x-auto pb-0 lg:max-h-[520px] lg:w-[76px] lg:flex-shrink-0 lg:flex-col lg:gap-3 lg:overflow-x-hidden lg:overflow-y-auto ${allMedia.length === 1 ? 'hidden lg:flex' : 'flex'}`}>
           {allMedia.map((media, index) => (
             <button
               key={`${media.type}-${media.url}-${index}`}

@@ -6,7 +6,11 @@ export type HeroBannerDesignTemplateKey =
   | 'nature-card'
   | 'nature-split'
   | 'elegant-craftsmanship'
-  | 'craftsmanship-grid';
+  | 'craftsmanship-grid'
+  | 'editorial-magazine'
+  | 'mosaic-showcase'
+  | 'mobile-fullscreen'
+  | 'mobile-polaroid';
 
 export interface HeroBannerThemeTokens {
   rootBgClass: string;
@@ -24,9 +28,9 @@ export interface HeroBannerThemeTokens {
 export const HERO_TITLE_FONT_FAMILY = 'Georgia, "Times New Roman", serif';
 
 const baseTitle = 'whitespace-pre-line break-words';
-const baseSubtitle = 'whitespace-pre-line break-words font-light text-[12px] sm:text-sm md:text-base lg:text-xl leading-[1.45] sm:leading-[1.5] lg:leading-relaxed';
+const baseSubtitle = 'whitespace-pre-line break-words font-light text-[13px] sm:text-sm md:text-base lg:text-xl leading-[1.45] sm:leading-[1.48] lg:leading-relaxed';
 const baseBadge =
-  'inline-flex items-center gap-1.5 sm:gap-2 rounded-full px-2.5 py-1 sm:px-3 sm:py-1 sm:text-[10px] lg:px-4 lg:py-1.5 text-[9px] lg:text-[11px] font-bold uppercase tracking-[0.12em] sm:tracking-[0.14em] lg:tracking-[0.18em] leading-none';
+  'inline-flex items-center gap-1 sm:gap-2 rounded-full px-2 py-0.5 sm:px-3 sm:py-1 sm:text-[10px] lg:px-4 lg:py-1.5 text-[8px] lg:text-[11px] font-bold uppercase tracking-[0.1em] sm:tracking-[0.14em] lg:tracking-[0.18em] leading-none';
 const baseButton =
   'hero-banner-button app-cta hover:scale-[1.03] hover:shadow-xl';
 const baseSecondary =
@@ -35,7 +39,7 @@ const baseSecondary =
 const VIDEO_SPLIT: HeroBannerThemeTokens = {
   rootBgClass: 'bg-[#0a261d]',
   contentBgClass: 'bg-[#0a261d]',
-  titleClass: `${baseTitle} text-[#D4AF37] md:text-white text-[21px] sm:text-[clamp(22px,3vw,46px)] font-semibold leading-[1.16] sm:leading-[1.12] md:leading-[1.06]`,
+  titleClass: `${baseTitle} text-[#D4AF37] md:text-white text-[22px] sm:text-[clamp(22px,3vw,46px)] lg:!text-[56px] font-normal sm:font-semibold leading-[1.15] sm:leading-[1.12] md:leading-[1.06]`,
   subtitleClass: `${baseSubtitle} text-stone-200`,
   badgeClass: `${baseBadge} bg-[#D4AF37] text-[#0a261d]`,
   buttonClass: `${baseButton} app-cta--gold`,
@@ -48,7 +52,7 @@ const VIDEO_SPLIT: HeroBannerThemeTokens = {
 const BRAND_STORY: HeroBannerThemeTokens = {
   rootBgClass: 'bg-[#FDFBF7]',
   contentBgClass: 'bg-[#FDFBF7]',
-  titleClass: `${baseTitle} text-[#D4AF37] md:text-[#0a261d] text-[21px] sm:text-[clamp(23px,3.2vw,50px)] font-normal leading-[1.16] sm:leading-[1.12] md:leading-[1.08]`,
+  titleClass: `${baseTitle} text-[#D4AF37] md:text-[#0a261d] text-[22px] sm:text-[clamp(23px,3.2vw,50px)] lg:!text-[56px] font-normal leading-[1.15] sm:leading-[1.12] md:leading-[1.08]`,
   subtitleClass: `${baseSubtitle} text-gray-500`,
   badgeClass: `${baseBadge} bg-[#F2ECD9] text-[#0a261d] border border-[#E6DCB8]`,
   buttonClass: `${baseButton} app-cta--gold`,
@@ -61,7 +65,7 @@ const BRAND_STORY: HeroBannerThemeTokens = {
 const STANDARD: HeroBannerThemeTokens = {
   rootBgClass: 'bg-[#0a261d]',
   contentBgClass: '',
-  titleClass: `${baseTitle} text-[#D4AF37] md:text-white text-[22px] sm:text-[clamp(24px,3.5vw,50px)] font-semibold leading-[1.15] sm:leading-tight`,
+  titleClass: `${baseTitle} text-[#D4AF37] md:text-white text-[22px] sm:text-[clamp(24px,3.5vw,50px)] lg:!text-[56px] font-normal sm:font-semibold leading-[1.15] sm:leading-tight`,
   subtitleClass: `${baseSubtitle} text-stone-200`,
   badgeClass: `${baseBadge} bg-[#D4AF37] text-[#0a261d]`,
   buttonClass: `${baseButton} app-cta--gold`,
@@ -74,12 +78,12 @@ const STANDARD: HeroBannerThemeTokens = {
 const NATURE_CARD: HeroBannerThemeTokens = {
   rootBgClass: 'bg-[#0b1f13]',
   contentBgClass: '',
-  titleClass: `${baseTitle} text-[#D4AF37] md:text-white text-[21px] sm:text-[clamp(23px,3.2vw,54px)] font-serif leading-[1.16] sm:leading-[1.12] md:leading-[1.05] drop-shadow-md`,
+  titleClass: `${baseTitle} text-[#D4AF37] md:text-white text-[22px] sm:text-[clamp(23px,3.2vw,54px)] lg:!text-[56px] font-normal sm:font-serif leading-[1.15] sm:leading-[1.12] md:leading-[1.05] drop-shadow-md`,
   subtitleClass: `${baseSubtitle} text-[#d9dfd6]`,
-  badgeClass: `${baseBadge} bg-[#193224] text-[#D4AF37] border border-[#D4AF37]/30`,
+  badgeClass: 'hero-nature-badge inline-flex items-center gap-2 sm:gap-3 px-3 py-1.5 sm:px-4 sm:py-2 text-[9px] sm:text-[11px] lg:text-[12px] font-bold uppercase tracking-[0.22em] sm:tracking-[0.28em] leading-none text-[#D4AF37] bg-[#D4AF37]/[0.08] backdrop-blur-sm border border-[#D4AF37]/40 rounded-full shadow-[0_0_0_4px_rgba(212,175,55,0.06)] before:content-[\'\'] before:inline-block before:w-1.5 before:h-1.5 before:rounded-full before:bg-[#D4AF37] before:shadow-[0_0_8px_rgba(212,175,55,0.8)]',
   buttonClass: `${baseButton} app-cta--gold`,
   secondaryButtonClass: `${baseSecondary} app-cta--outline-gold`,
-  overlayClass: 'bg-gradient-to-r from-[#07130c]/90 via-[#07130c]/60 to-transparent',
+  overlayClass: 'bg-black/35',
   accentDotClass: 'bg-[#D4AF37]',
   accentTextClass: 'text-[#D4AF37]',
 };
@@ -87,7 +91,7 @@ const NATURE_CARD: HeroBannerThemeTokens = {
 const NATURE_SPLIT: HeroBannerThemeTokens = {
   rootBgClass: 'bg-[#0a261d]',
   contentBgClass: 'bg-[#0a261d]',
-  titleClass: `${baseTitle} text-[#D4AF37] md:text-white text-[21px] sm:text-[clamp(23px,3.4vw,54px)] font-normal leading-[1.16] sm:leading-[1.12] md:leading-[1.06]`,
+  titleClass: `${baseTitle} text-[#D4AF37] md:text-white text-[22px] sm:text-[clamp(23px,3.4vw,54px)] lg:!text-[56px] font-normal leading-[1.15] sm:leading-[1.12] md:leading-[1.06]`,
   subtitleClass: `${baseSubtitle} text-stone-200`,
   badgeClass: `${baseBadge} bg-[#D4AF37]/10 text-[#D4AF37] border border-[#D4AF37]/30`,
   buttonClass: `${baseButton} app-cta--gold`,
@@ -100,7 +104,7 @@ const NATURE_SPLIT: HeroBannerThemeTokens = {
 const ELEGANT_CRAFTSMANSHIP: HeroBannerThemeTokens = {
   rootBgClass: 'bg-[#18181b]',
   contentBgClass: '',
-  titleClass: `${baseTitle} text-[#D4AF37] md:text-white text-[24px] sm:text-[clamp(27px,4.5vw,64px)] font-serif leading-[1.12] sm:leading-[1.08]`,
+  titleClass: `${baseTitle} text-[#D4AF37] md:text-white text-[22px] sm:text-[clamp(27px,4.5vw,64px)] lg:!text-[56px] font-normal sm:font-serif leading-[1.15] sm:leading-[1.08]`,
   subtitleClass: `${baseSubtitle} text-stone-200`,
   badgeClass: `${baseBadge} text-[#eab308] tracking-[0.18em] sm:tracking-[0.2em]`,
   buttonClass: `${baseButton} app-cta--gold bg-[#eab308] border-[#eab308] text-black`,
@@ -113,7 +117,7 @@ const ELEGANT_CRAFTSMANSHIP: HeroBannerThemeTokens = {
 const CRAFTSMANSHIP_GRID: HeroBannerThemeTokens = {
   rootBgClass: 'bg-[#0a1c12]',
   contentBgClass: '',
-  titleClass: `${baseTitle} text-[#d4af37] md:text-white text-[23px] sm:text-[clamp(25px,4.2vw,56px)] font-serif leading-[1.12] sm:leading-[1.08] tracking-tight`,
+  titleClass: `${baseTitle} text-[#d4af37] md:text-white text-[22px] sm:text-[clamp(25px,4.2vw,56px)] lg:!text-[56px] font-normal sm:font-serif leading-[1.15] sm:leading-[1.08] tracking-tight`,
   subtitleClass: `${baseSubtitle} text-[#b4c5bc]`,
   badgeClass: `${baseBadge} text-[#d4af37] tracking-[0.18em] sm:tracking-[0.2em]`,
   buttonClass: `${baseButton} app-cta--gold`,
@@ -123,6 +127,58 @@ const CRAFTSMANSHIP_GRID: HeroBannerThemeTokens = {
   accentTextClass: 'text-[#d4af37]',
 };
 
+const EDITORIAL_MAGAZINE: HeroBannerThemeTokens = {
+  rootBgClass: 'bg-[#f7f3ea]',
+  contentBgClass: 'bg-[#f7f3ea]',
+  titleClass: `${baseTitle} text-[#0a261d] text-[22px] sm:text-[clamp(28px,4.6vw,60px)] lg:!text-[56px] font-normal sm:font-serif leading-[1.1] sm:leading-[1.04] tracking-tight`,
+  subtitleClass: `${baseSubtitle} text-[#3a4a40]`,
+  badgeClass: 'inline-flex items-center gap-2 text-[10px] sm:text-[11px] lg:text-[12px] font-bold uppercase tracking-[0.32em] text-[#0a261d] bg-transparent leading-none',
+  buttonClass: `${baseButton} app-cta--gold`,
+  secondaryButtonClass: `${baseSecondary} app-cta--outline-gold`,
+  overlayClass: '',
+  accentDotClass: 'bg-[#0a261d]',
+  accentTextClass: 'text-[#D4AF37]',
+};
+
+const MOSAIC_SHOWCASE: HeroBannerThemeTokens = {
+  rootBgClass: 'bg-[#0c1610]',
+  contentBgClass: 'bg-[#0c1610]',
+  titleClass: `${baseTitle} text-[#D4AF37] md:text-white text-[22px] sm:text-[clamp(26px,4.2vw,58px)] lg:!text-[56px] font-normal sm:font-serif leading-[1.12] sm:leading-[1.06]`,
+  subtitleClass: `${baseSubtitle} text-[#cfd6cf]`,
+  badgeClass: `${baseBadge} bg-[#D4AF37]/15 text-[#D4AF37] border border-[#D4AF37]/40`,
+  buttonClass: `${baseButton} app-cta--gold`,
+  secondaryButtonClass: `${baseSecondary} app-cta--ghost-light border-white/40 text-white hover:bg-white/10`,
+  overlayClass: '',
+  accentDotClass: 'bg-[#D4AF37]',
+  accentTextClass: 'text-[#D4AF37]',
+};
+
+const MOBILE_FULLSCREEN: HeroBannerThemeTokens = {
+  rootBgClass: 'bg-[#0a261d]',
+  contentBgClass: 'bg-[#0a261d]',
+  titleClass: `${baseTitle} text-white text-[26px] sm:text-[clamp(28px,4.8vw,52px)] lg:!text-[56px] font-normal sm:font-serif leading-[1.12] sm:leading-[1.08] drop-shadow-[0_2px_8px_rgba(0,0,0,0.55)]`,
+  subtitleClass: `${baseSubtitle} text-white/85 drop-shadow-[0_1px_4px_rgba(0,0,0,0.5)]`,
+  badgeClass: 'inline-flex items-center gap-2 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-[0.28em] leading-none text-[#0a261d] bg-[#D4AF37] shadow-[0_4px_14px_rgba(212,175,55,0.45)]',
+  buttonClass: `${baseButton} app-cta--gold`,
+  secondaryButtonClass: `${baseSecondary} app-cta--ghost-light border-white/60 text-white hover:bg-white hover:text-[#0a261d] backdrop-blur-md`,
+  overlayClass: 'bg-gradient-to-t from-black/85 via-black/45 to-black/15',
+  accentDotClass: 'bg-[#D4AF37]',
+  accentTextClass: 'text-[#D4AF37]',
+};
+
+const MOBILE_POLAROID: HeroBannerThemeTokens = {
+  rootBgClass: 'bg-[#f3ede0]',
+  contentBgClass: 'bg-[#f3ede0]',
+  titleClass: `${baseTitle} text-[#0a261d] text-[24px] sm:text-[clamp(26px,4.4vw,50px)] lg:!text-[56px] font-normal sm:font-serif leading-[1.12] sm:leading-[1.08] tracking-tight`,
+  subtitleClass: `${baseSubtitle} text-[#3a4a40]`,
+  badgeClass: 'inline-flex items-center gap-2 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-[0.28em] leading-none text-[#0a261d] bg-white/80 border border-[#0a261d]/15 shadow-sm',
+  buttonClass: `${baseButton} app-cta--gold`,
+  secondaryButtonClass: `${baseSecondary} app-cta--outline-gold`,
+  overlayClass: '',
+  accentDotClass: 'bg-[#0a261d]',
+  accentTextClass: 'text-[#D4AF37]',
+};
+
 const THEME_REGISTRY: Record<HeroBannerDesignTemplateKey, HeroBannerThemeTokens> = {
   'video-split': VIDEO_SPLIT,
   'brand-story-card': BRAND_STORY,
@@ -130,6 +186,10 @@ const THEME_REGISTRY: Record<HeroBannerDesignTemplateKey, HeroBannerThemeTokens>
   'nature-split': NATURE_SPLIT,
   'elegant-craftsmanship': ELEGANT_CRAFTSMANSHIP,
   'craftsmanship-grid': CRAFTSMANSHIP_GRID,
+  'editorial-magazine': EDITORIAL_MAGAZINE,
+  'mosaic-showcase': MOSAIC_SHOWCASE,
+  'mobile-fullscreen': MOBILE_FULLSCREEN,
+  'mobile-polaroid': MOBILE_POLAROID,
 };
 
 export const HERO_BANNER_TEMPLATES: Array<{
@@ -143,6 +203,10 @@ export const HERO_BANNER_TEMPLATES: Array<{
   { value: 'nature-split', label: 'Doğa Bölünmüş', description: 'Sol büyük görsel, sağ metin paneli, koyu yeşil zemin.' },
   { value: 'elegant-craftsmanship', label: 'Zarif İşçilik', description: 'Büyük görsel, serif başlık, alt bilgi barı, lüks hissi.' },
   { value: 'craftsmanship-grid', label: 'Izgara İşçilik', description: 'Koyu yeşil zemin, sol metin paneli, sağ 4 parçalı görsel ızgarası.' },
+  { value: 'editorial-magazine', label: 'Dergi Editorial', description: 'Krem zemin, numaralı bölüm etiketi, büyük serif başlık ve sağda asimetrik görsel.' },
+  { value: 'mosaic-showcase', label: 'Mozaik Vitrin', description: 'Koyu zemin üzerinde 3 parçalı görsel mozaiği ile sol/yan başlık paneli.' },
+  { value: 'mobile-fullscreen', label: 'Mobil · Tam Ekran', description: 'Mobil için kenardan kenara görsel, alt overlay yazı ve CTA.' },
+  { value: 'mobile-polaroid', label: 'Mobil · Polaroid', description: 'Mobil için krem zemin üzerinde beyaz çerçeveli, hafif eğik polaroid görsel.' },
 ];
 
 export const getHeroBannerTheme = (
@@ -164,7 +228,11 @@ export const resolveBannerTemplate = (
     t === 'nature-card' ||
     t === 'nature-split' ||
     t === 'elegant-craftsmanship' ||
-    t === 'craftsmanship-grid'
+    t === 'craftsmanship-grid' ||
+    t === 'editorial-magazine' ||
+    t === 'mosaic-showcase' ||
+    t === 'mobile-fullscreen' ||
+    t === 'mobile-polaroid'
   ) {
     return t;
   }

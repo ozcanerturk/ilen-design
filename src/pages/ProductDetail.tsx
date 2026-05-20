@@ -18,7 +18,6 @@ import {
   getProductSystemBadgeSettings,
   getProductSystemBadgeStyle,
   getProductSystemBadgeText,
-  getVisibleCustomProductBadges,
 } from '../utils/productCustomBadges';
 import {
   getProductCardMessageIcon,
@@ -249,7 +248,10 @@ const ProductDetail = React.memo(function ProductDetail() {
   const productCanonicalPath = getProductPath(product);
   const productCanonicalUrl = canonicalUrl(productCanonicalPath);
   const productImageAlt = product.seoImageAlt || `${product.name} - ilen Design`;
-  const productWhatsAppHref = getWhatsAppHref(`Merhaba, "${product.name}" ürünü hakkında bilgi almak istiyorum.`);
+  const customMeasureWhatsAppHref = getWhatsAppHref(`Merhaba, "${product.name}" ürünü için özel ölçü talebi oluşturmak istiyorum. Ölçülerimi ve proje detaylarımı paylaşacağım.`);
+  const descriptionVideoId = product.youtubeUrl && (!product.youtubePosition || product.youtubePosition === 'description')
+    ? extractYoutubeId(product.youtubeUrl)
+    : null;
   const discountValue = product.discount?.replace(/[^0-9]/g, '') ||
     (product.oldPrice && product.oldPrice > product.price
       ? String(Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100))
@@ -403,7 +405,7 @@ const ProductDetail = React.memo(function ProductDetail() {
         </nav>
 
         {/* Product Top Section */}
-        <div className="mx-auto mb-6 flex w-full flex-col gap-6 md:mx-0 md:mb-8 md:max-w-none md:flex-row md:items-start md:gap-8 lg:mb-10 lg:gap-12">
+        <div className="mx-auto mb-3 flex w-full flex-col gap-2 md:mx-0 md:mb-5 md:max-w-none md:flex-row md:items-start md:gap-8 lg:mb-10 lg:gap-12">
 
           <ProductDetailMediaGallery
             allMedia={allMedia}
@@ -426,16 +428,16 @@ const ProductDetail = React.memo(function ProductDetail() {
             className="flex w-full flex-col md:w-[44%] lg:w-[42%]"
           >
             {(detailSystemTitleAboveBadges.length > 0 || detailTitleAboveBadges.length > 0) && (
-              <div className="mb-3 flex flex-wrap gap-2 pointer-events-none md:mb-4">
+              <div className="mb-1.5 flex flex-wrap gap-2 pointer-events-none md:mb-4">
                 {detailSystemTitleAboveBadges.map((badge) => renderSystemBadge(badge))}
                 {detailTitleAboveBadges.map((badge) => renderCustomBadge(badge))}
               </div>
             )}
-            <h1 className="mb-2.5 font-sans text-[22px] font-medium leading-[1.25] tracking-tight text-stone-950 [font-variant-numeric:lining-nums] sm:text-[26px] sm:leading-[1.2] md:mb-3 md:text-[30px] md:leading-[1.2] lg:text-[34px] lg:leading-[1.15]">
+            <h1 className="mb-1.5 font-sans text-[22px] font-medium leading-[1.25] tracking-tight text-stone-950 [font-variant-numeric:lining-nums] sm:text-[26px] sm:leading-[1.2] md:mb-3 md:text-[30px] md:leading-[1.2] lg:text-[34px] lg:leading-[1.15]">
               {product.name}
             </h1>
             {(detailSystemTitleUnderBadges.length > 0 || detailTitleUnderBadges.length > 0) && (
-              <div className="pointer-events-none mb-3.5 flex flex-wrap gap-2 md:mb-4 lg:mb-5">
+              <div className="pointer-events-none mb-2 flex flex-wrap gap-2 md:mb-4 lg:mb-5">
                 {detailSystemTitleUnderBadges.map((badge) => renderSystemBadge(badge))}
                 {detailTitleUnderBadges.map((badge) => renderCustomBadge(badge))}
               </div>
@@ -444,7 +446,7 @@ const ProductDetail = React.memo(function ProductDetail() {
             {activeCardMessage && (() => {
               const CardMessageIcon = getProductCardMessageIcon(activeCardMessage.icon);
               return (
-                <div className="mb-2.5 mt-1 md:mb-3">
+                <div className="mb-1 mt-0 md:mb-3">
                   <div
                     key={`${product.id}-${activeCardMessage.id}-${activeCardMessageIndex}`}
                     className="product-card-message inline-flex max-w-full items-center gap-1 text-[12px] font-semibold leading-[1.3] tracking-[0.01em] md:gap-1.5 md:text-[13px]"
@@ -468,7 +470,7 @@ const ProductDetail = React.memo(function ProductDetail() {
               );
             })()}
 
-            <div className="relative mb-4 flex items-center justify-between gap-3 md:mb-5">
+            <div className="relative mb-3 flex items-center justify-between gap-3 md:mb-5">
               <div className="flex min-w-0 flex-col gap-1.5">
                 <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1.5 md:gap-x-4">
                   <span className="font-sans text-[26px] font-semibold leading-none text-stone-900 sm:text-[28px] md:text-[30px] lg:text-[32px]">
@@ -494,87 +496,92 @@ const ProductDetail = React.memo(function ProductDetail() {
               </div>
             </div>
 
+            {product.description?.trim() && (
+              <div className="product-detail-description-card mb-2 rounded-lg border border-stone-100 bg-white/70 p-2.5 md:mb-4 md:max-w-[520px] md:p-3.5 lg:max-w-none">
+                <div className="mb-1.5 flex items-center gap-2">
+                  <FileText className="product-detail-description-icon h-3.5 w-3.5 text-stone-400" strokeWidth={2.2} />
+                  <h2 className="product-detail-description-title text-[11px] font-bold uppercase tracking-[0.12em] text-stone-500">Ürün Açıklaması</h2>
+                </div>
+                {(detailSystemDescriptionAboveBadges.length > 0 || detailDescriptionAboveBadges.length > 0) && (
+                  <div className="mb-2 flex flex-wrap gap-1.5 pointer-events-none">
+                    {detailSystemDescriptionAboveBadges.map((badge) => renderSystemBadge(badge, { compact: true }))}
+                    {detailDescriptionAboveBadges.map((badge) => renderCustomBadge(badge, { compact: true }))}
+                  </div>
+                )}
+                <div className="product-detail-description-body max-h-[128px] overflow-y-auto pr-1">
+                  {renderProductDescription(
+                    product.description,
+                    'text-[12px] leading-[1.65] text-stone-600 md:text-[13px] md:leading-[1.7]'
+                  )}
+                </div>
+              </div>
+            )}
+
             {product.dimensions && (
               hasProductDimensionValue(product.dimensions.width) ||
               hasProductDimensionValue(product.dimensions.depth) ||
               hasProductDimensionValue(product.dimensions.height)
             ) && (
-              <div className="mb-3 md:mb-4 md:max-w-[420px] lg:max-w-[440px]">
-                <div className="mb-2">
-                  <a
-                    href={productWhatsAppHref ?? undefined}
-                    target={productWhatsAppHref ? '_blank' : undefined}
-                    rel="noopener noreferrer"
-                    aria-disabled={!productWhatsAppHref}
-                    onClick={(event) => {
-                      if (productWhatsAppHref) return;
-                      event.preventDefault();
-                      showWhatsAppUnavailableMessage();
-                    }}
-                    className={`inline-flex shrink-0 items-center gap-1 text-[12px] font-medium text-[#b9892f] transition-colors md:text-[13px] ${
-                      productWhatsAppHref ? 'cursor-pointer hover:text-[#0a261d]' : 'cursor-not-allowed opacity-60'
-                    }`}
-                  >
-                    <Ruler className="h-3.5 w-3.5" strokeWidth={2.2} />
-                    <span>Özel ölçü iste</span>
-                  </a>
-                </div>
+              <div className="mb-2 md:mb-4 md:max-w-[420px] lg:max-w-[440px]">
                 <div className="flex flex-wrap gap-2">
                   {hasProductDimensionValue(product.dimensions.height) && (
-                    <div className="flex w-[88px] flex-col items-center justify-center rounded-lg border border-stone-200 bg-stone-100 px-3 py-2 md:w-[96px] md:px-4">
-                      <span className="mb-0.5 text-[9px] uppercase tracking-[0.14em] text-stone-500 md:text-[10px]">Yükseklik</span>
-                      <span className="font-bold text-stone-900 text-[13px] md:text-sm">{formatProductDimension(product.dimensions.height)}</span>
+                    <div className="product-detail-dimension-card flex w-[88px] flex-col items-center justify-center rounded-lg border border-stone-200 bg-stone-100 px-3 py-2 md:w-[96px] md:px-4">
+                      <span className="product-detail-dimension-label mb-0.5 text-[9px] uppercase tracking-[0.14em] text-stone-500 md:text-[10px]">Yükseklik</span>
+                      <span className="product-detail-dimension-value font-bold text-stone-900 text-[13px] md:text-sm">{formatProductDimension(product.dimensions.height)}</span>
                     </div>
                   )}
                   {hasProductDimensionValue(product.dimensions.width) && (
-                    <div className="flex w-[88px] flex-col items-center justify-center rounded-lg border border-stone-200 bg-stone-100 px-3 py-2 md:w-[96px] md:px-4">
-                      <span className="mb-0.5 text-[9px] uppercase tracking-[0.14em] text-stone-500 md:text-[10px]">En</span>
-                      <span className="font-bold text-stone-900 text-[13px] md:text-sm">{formatProductDimension(product.dimensions.width)}</span>
+                    <div className="product-detail-dimension-card flex w-[88px] flex-col items-center justify-center rounded-lg border border-stone-200 bg-stone-100 px-3 py-2 md:w-[96px] md:px-4">
+                      <span className="product-detail-dimension-label mb-0.5 text-[9px] uppercase tracking-[0.14em] text-stone-500 md:text-[10px]">En</span>
+                      <span className="product-detail-dimension-value font-bold text-stone-900 text-[13px] md:text-sm">{formatProductDimension(product.dimensions.width)}</span>
                     </div>
                   )}
                   {hasProductDimensionValue(product.dimensions.depth) && (
-                    <div className="flex w-[88px] flex-col items-center justify-center rounded-lg border border-stone-200 bg-stone-100 px-3 py-2 md:w-[96px] md:px-4">
-                      <span className="mb-0.5 text-[9px] uppercase tracking-[0.14em] text-stone-500 md:text-[10px]">Uzunluk</span>
-                      <span className="font-bold text-stone-900 text-[13px] md:text-sm">{formatProductDimension(product.dimensions.depth)}</span>
+                    <div className="product-detail-dimension-card flex w-[88px] flex-col items-center justify-center rounded-lg border border-stone-200 bg-stone-100 px-3 py-2 md:w-[96px] md:px-4">
+                      <span className="product-detail-dimension-label mb-0.5 text-[9px] uppercase tracking-[0.14em] text-stone-500 md:text-[10px]">Uzunluk</span>
+                      <span className="product-detail-dimension-value font-bold text-stone-900 text-[13px] md:text-sm">{formatProductDimension(product.dimensions.depth)}</span>
                     </div>
                   )}
                 </div>
               </div>
             )}
 
-            <div className="flex flex-col">
-              <div className="order-2 mt-4 w-full rounded-xl border border-[#e3d7bf] bg-[#f4eee4] p-3.5 md:order-1 md:mb-4 md:mt-0 md:max-w-[520px] md:p-4 lg:max-w-none">
-                <div className="flex gap-3 md:gap-4">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-[#0a261d] md:h-10 md:w-10">
-                    <Ruler className="h-4 w-4 md:h-[18px] md:w-[18px]" strokeWidth={2.4} />
+            <div className="flex flex-col gap-2 md:max-w-[520px] lg:max-w-none">
+              <a
+                href={customMeasureWhatsAppHref ?? undefined}
+                target={customMeasureWhatsAppHref ? '_blank' : undefined}
+                rel="noopener noreferrer"
+                aria-disabled={!customMeasureWhatsAppHref}
+                onClick={(event) => {
+                  if (customMeasureWhatsAppHref) return;
+                  event.preventDefault();
+                  showWhatsAppUnavailableMessage();
+                }}
+                className={`product-detail-custom-measure-btn group flex min-h-[48px] w-full items-center gap-2.5 rounded-lg border px-3 py-2 text-left transition-colors duration-300 md:min-h-[50px] md:px-3.5 ${
+                  customMeasureWhatsAppHref
+                    ? 'cursor-pointer border-[#d8caa8] bg-[#faf7f0] text-[#0a261d] hover:border-[#D4AF37] hover:bg-[#f4eee4]'
+                    : 'cursor-not-allowed border-stone-200 bg-stone-100 text-stone-500 opacity-70 shadow-none'
+                }`}
+              >
+                <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md transition-colors ${
+                  customMeasureWhatsAppHref ? 'bg-white text-[#b9892f] group-hover:bg-[#D4AF37]/12' : 'bg-white text-stone-400'
+                }`}>
+                  <Ruler className="h-4 w-4" strokeWidth={2.4} />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="product-detail-custom-measure-title block text-[13px] font-bold leading-4 md:text-sm">Özel Ölçü Talebi Oluştur</span>
+                  <span className="product-detail-custom-measure-subtitle mt-0.5 block text-[12px] font-medium leading-4 text-stone-500 md:text-[13px]">
+                    Ölçünü ve proje detayını WhatsApp'tan paylaş
                   </span>
-                  <div className="min-w-0">
-                    <p className="text-sm font-bold leading-5 text-stone-900 md:text-[15px]">Mekana Özel Üretim Mümkün</p>
-                    <p className="mt-1 text-[13px] leading-5 text-stone-600 md:text-sm md:leading-[1.45]">
-                      Farklı ebat ve materyal seçenekleriyle tam projenize uygun üretim yapıyoruz.
-                    </p>
-                    <a
-                      href={productWhatsAppHref ?? undefined}
-                      target={productWhatsAppHref ? '_blank' : undefined}
-                      rel="noopener noreferrer"
-                      aria-disabled={!productWhatsAppHref}
-                      onClick={(event) => {
-                        if (productWhatsAppHref) return;
-                        event.preventDefault();
-                        showWhatsAppUnavailableMessage();
-                      }}
-                      className={`mt-2 inline-flex items-center gap-1 text-[13px] font-bold text-[#0a261d] md:mt-2.5 md:text-sm ${
-                        productWhatsAppHref ? 'cursor-pointer hover:text-[#D4AF37]' : 'cursor-not-allowed opacity-60'
-                      }`}
-                    >
-                      WhatsApp Destek Hattı
-                      <ChevronRight className="h-3.5 w-3.5" />
-                    </a>
-                  </div>
-                </div>
-              </div>
+                </span>
+                <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-colors ${
+                  customMeasureWhatsAppHref ? 'bg-white text-stone-500 group-hover:text-[#0a261d]' : 'bg-white text-stone-400'
+                }`}>
+                  <ChevronRight className="h-3.5 w-3.5" />
+                </span>
+              </a>
 
-              <div className="order-1 mt-2 grid grid-cols-[112px_minmax(0,1fr)_48px] items-stretch gap-2.5 sm:grid-cols-[128px_minmax(0,1fr)_52px] sm:gap-3 md:order-2 md:mt-0 md:max-w-[520px] md:grid-cols-[136px_minmax(0,1fr)_56px] lg:max-w-none">
+              <div className="grid grid-cols-[112px_minmax(0,1fr)_48px] items-stretch gap-2.5 sm:grid-cols-[128px_minmax(0,1fr)_52px] sm:gap-3 md:grid-cols-[136px_minmax(0,1fr)_56px]">
                 <div className="flex h-12 min-w-0 items-center overflow-hidden rounded-lg border border-stone-200 bg-white md:h-[52px]">
                   <button
                     type="button"
@@ -643,39 +650,23 @@ const ProductDetail = React.memo(function ProductDetail() {
           </div>
         </div>
 
-        {/* Detailed Info - 3 Kolon (açıklama yoksa 2 kolon) */}
-        {(() => {
-          const hasDescription = !!product.description && product.description.trim().length > 0;
-          const gridColsClass = hasDescription ? 'md:grid-cols-3' : 'md:grid-cols-2';
-          return (
-        <div className={`mb-12 grid grid-cols-1 gap-4 md:mb-16 ${gridColsClass} md:gap-5 lg:mb-20 lg:gap-6`}>
-
-          {hasDescription && (
-          /* Ürün Açıklaması */
-          <div className="rounded-2xl border border-stone-100 bg-white p-5 shadow-sm md:p-6 lg:p-7">
-            <div className="mb-4 flex items-center gap-3 md:mb-5">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0a261d]/5 md:h-11 md:w-11">
-                <FileText className="h-5 w-5 text-[#0a261d]" strokeWidth={2.2} />
-              </span>
-              <h3 className="font-sans text-lg font-normal text-stone-950 md:text-xl">Ürün Açıklaması</h3>
+        {descriptionVideoId && (
+          <section className="mb-4 w-full md:mb-5 lg:mb-6">
+            <div className="h-[220px] w-full overflow-hidden rounded-2xl border border-stone-100 bg-black shadow-xl md:h-[380px] lg:h-[460px]">
+              <LiteYouTube
+                videoId={descriptionVideoId}
+                className="w-full h-full"
+              />
             </div>
-            {(detailSystemDescriptionAboveBadges.length > 0 || detailDescriptionAboveBadges.length > 0) && (
-              <div className="mb-4 flex flex-wrap gap-2 pointer-events-none">
-                {detailSystemDescriptionAboveBadges.map((badge) => renderSystemBadge(badge))}
-                {detailDescriptionAboveBadges.map((badge) => renderCustomBadge(badge))}
-              </div>
-            )}
-            {renderProductDescription(
-              product.description,
-              'text-[13px] leading-[1.75] text-stone-600 md:text-sm md:leading-[1.8]'
-            )}
-          </div>
-          )}
+          </section>
+        )}
 
+        {/* Detailed Info */}
+        <div className="mb-6 grid grid-cols-1 gap-4 md:mb-8 md:grid-cols-2 md:gap-5 lg:mb-10 lg:gap-6">
           {/* Kalite ve Dayanıklılık */}
-          <div className="rounded-2xl border border-stone-100 bg-white p-5 shadow-sm md:p-6 lg:p-7">
+          <div className="rounded-xl border border-stone-100 bg-white p-5 shadow-sm md:p-6 lg:p-7">
             <div className="mb-4 flex items-center gap-3 md:mb-5">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#D4AF37]/10 md:h-11 md:w-11">
+              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#D4AF37]/10 md:h-11 md:w-11">
                 <ShieldCheck className="h-5 w-5 text-[#D4AF37]" strokeWidth={2.2} />
               </span>
               <h3 className="font-sans text-lg font-normal text-stone-950 md:text-xl">Kalite ve Dayanıklılık</h3>
@@ -709,9 +700,9 @@ const ProductDetail = React.memo(function ProductDetail() {
           </div>
 
           {/* Teslimat ve Üretim */}
-          <div className="rounded-2xl border border-stone-100 bg-white p-5 shadow-sm md:p-6 lg:p-7">
+          <div className="rounded-xl border border-stone-100 bg-white p-5 shadow-sm md:p-6 lg:p-7">
             <div className="mb-4 flex items-center gap-3 md:mb-5">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0a261d]/5 md:h-11 md:w-11">
+              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#0a261d]/5 md:h-11 md:w-11">
                 <Truck className="h-5 w-5 text-[#0a261d]" strokeWidth={2.2} />
               </span>
               <h3 className="font-sans text-lg font-normal text-stone-950 md:text-xl">Teslimat ve Üretim</h3>
@@ -745,20 +736,6 @@ const ProductDetail = React.memo(function ProductDetail() {
           </div>
 
         </div>
-          );
-        })()}
-
-        {/* Video Section - Tam Genişlik (Container İçi) */}
-        {product.youtubeUrl && (!product.youtubePosition || product.youtubePosition === 'description') && extractYoutubeId(product.youtubeUrl) && (
-          <section className="mb-12 w-full md:mb-16 lg:mb-20">
-            <div className="h-[220px] w-full overflow-hidden rounded-2xl border border-stone-100 bg-black shadow-xl md:h-[380px] md:rounded-3xl lg:h-[460px]">
-              <LiteYouTube
-                videoId={extractYoutubeId(product.youtubeUrl)!}
-                className="w-full h-full"
-              />
-            </div>
-          </section>
-        )}
 
         <ProductDetailSimilarProducts
           products={similarProducts}
@@ -774,4 +751,3 @@ const ProductDetail = React.memo(function ProductDetail() {
 });
 
 export default ProductDetail;
-
