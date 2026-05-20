@@ -378,7 +378,7 @@ const ProductDetail = React.memo(function ProductDetail() {
         </React.Suspense>
       )}
 
-      <div className="mx-auto w-full max-w-7xl px-3 pt-1.5 sm:px-5 sm:pt-2 md:pt-2 lg:px-8 lg:pt-3 xl:px-0">
+      <div className="mx-auto w-full max-w-7xl px-3 pt-3 sm:px-5 sm:pt-2 md:pt-2 lg:px-8 lg:pt-3 xl:px-0">
 
         {/* Breadcrumb */}
         <nav className="hide-scrollbar hidden overflow-x-auto text-xs font-medium text-stone-500 md:mb-3 md:flex md:text-sm lg:mb-4">

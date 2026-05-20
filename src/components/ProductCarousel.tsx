@@ -209,7 +209,7 @@ const ProductCarousel = React.memo(function ProductCarousel({
               </div>
 
               <div className="flex flex-col gap-1">
-                <span className="product-carousel-see-all-title text-base font-semibold leading-tight text-white md:text-lg">
+                <span className="product-carousel-see-all-title max-w-[7.5rem] text-[15px] font-normal leading-[1.25] tracking-[0.01em] text-white [text-wrap:balance] sm:max-w-[8.25rem] sm:text-base md:max-w-[9.25rem] md:text-[18px] lg:text-[20px]">
                   {seeAllLabel}
                 </span>
                 <span className="product-carousel-see-all-count text-[11px] font-medium uppercase tracking-wider text-[#D4AF37]/70 md:text-xs">

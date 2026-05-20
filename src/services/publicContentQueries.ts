@@ -105,6 +105,9 @@ const readSnapshotTestimonials = (snapshot: HomepageSnapshot | null): PublicTest
   })));
 };
 
+const testimonialsNeedLiveDateRefresh = (items: PublicTestimonial[] | null | undefined) =>
+  Boolean(items?.length && items.every((testimonial) => !testimonial.date));
+
 const readCachedOrSnapshotItems = <T,>(
   cache: CacheEntry<T> | null,
   readSnapshotItems: (snapshot: HomepageSnapshot | null) => T[] | null,
@@ -379,18 +382,27 @@ export const readCachedPublicTestimonials = () =>
 
 export const fetchPublicTestimonials = () => {
   const cachedItems = readFreshCachedItems(testimonialsCache);
-  if (cachedItems) return Promise.resolve(cachedItems);
+  if (cachedItems && !testimonialsNeedLiveDateRefresh(cachedItems)) return Promise.resolve(cachedItems);
+
+  const readLiveTestimonials = () => readCachedCollection(
+    null,
+    testimonialsRequest,
+    testimonialsFailure,
+    loadTestimonials,
+    (entry) => { testimonialsCache = entry; },
+    (nextRequest) => { testimonialsRequest = nextRequest; },
+    (nextFailure) => { testimonialsFailure = nextFailure; }
+  );
 
   return readPublicSnapshotItems(readSnapshotTestimonials, (entry) => { testimonialsCache = entry; })
-    .then((snapshotItems) => snapshotItems ?? readCachedCollection(
-      testimonialsCache,
-      testimonialsRequest,
-      testimonialsFailure,
-      loadTestimonials,
-      (entry) => { testimonialsCache = entry; },
-      (nextRequest) => { testimonialsRequest = nextRequest; },
-      (nextFailure) => { testimonialsFailure = nextFailure; }
-    ));
+    .then((snapshotItems) => {
+      if (snapshotItems && !testimonialsNeedLiveDateRefresh(snapshotItems)) return snapshotItems;
+
+      return readLiveTestimonials().catch((error) => {
+        if (snapshotItems) return snapshotItems;
+        throw error;
+      });
+    });
 };
 
 export const readCachedPublicPortfolioItems = () =>

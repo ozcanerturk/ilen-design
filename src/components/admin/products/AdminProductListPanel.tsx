@@ -180,7 +180,7 @@ function AdminProductListPanelComponent({
                           <div className="flex items-center gap-1.5">
                             <span className="font-bold text-stone-900 whitespace-nowrap">{product.price.toLocaleString('tr-TR')} TL</span>
                             {hasDiscount && (
-                              <span className="inline-flex items-center rounded-md bg-red-50 px-1.5 text-[10px] font-bold leading-[18px] text-red-600">
+                              <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-md bg-red-50 px-1.5 py-0.5 text-[10px] font-bold leading-none text-red-600">
                                 -%{discountPercent}
                               </span>
                             )}

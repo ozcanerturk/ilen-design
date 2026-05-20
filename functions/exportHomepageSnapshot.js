@@ -596,6 +596,7 @@ const compactTestimonial = (testimonial) => stripUndefined({
   comment: testimonial.comment || '',
   rating: typeof testimonial.rating === 'number' ? testimonial.rating : 5,
   order: typeof testimonial.order === 'number' ? testimonial.order : 9999,
+  date: testimonial.date || '',
 });
 
 const buildProductSnapshot = (products) => {

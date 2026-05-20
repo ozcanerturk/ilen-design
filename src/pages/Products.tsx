@@ -743,7 +743,7 @@ const ProductsPage = React.memo(function ProductsPage() {
             <div className="mb-3 sm:mb-5 lg:mb-6">
               <div className="flex w-full items-center justify-between gap-3 sm:items-end sm:gap-4">
                 <div className="min-w-0">
-                  <h1 className="truncate text-xl font-normal leading-tight text-stone-950 md:text-2xl">{activeCategory}</h1>
+                  <h1 className="truncate text-xl font-medium leading-tight text-stone-950 md:text-2xl">{activeCategory}</h1>
                   <div className="mt-1 flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5 text-xs font-medium text-stone-500 md:text-sm">
                     <span>{products.length} ürün gösteriliyor</span>
                     {shouldShowProductTotal && (
@@ -751,17 +751,17 @@ const ProductsPage = React.memo(function ProductsPage() {
                     )}
                   </div>
                 </div>
-                <div ref={sortMenuRef} className="relative w-36 shrink-0 sm:w-52">
+                <div ref={sortMenuRef} className="products-sort-menu relative w-36 shrink-0 sm:w-52">
                 <button
                   type="button"
                   onClick={() => setIsSortMenuOpen((isOpen) => !isOpen)}
-                  className="flex w-full items-center justify-between gap-2 rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-left transition-colors hover:border-stone-300 hover:bg-stone-50 focus:outline-none"
+                  className="products-sort-button flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-left transition-colors hover:border-stone-300 hover:bg-stone-50 focus:outline-none"
                   aria-haspopup="listbox"
                   aria-expanded={isSortMenuOpen}
                 >
                   <span className="flex min-w-0 items-center gap-2">
                     <ArrowUpDown className="h-4 w-4 shrink-0 text-[#D4AF37]" />
-                    <span className="min-w-0 truncate text-sm font-normal text-stone-800">
+                    <span className="products-sort-label min-w-0 truncate text-sm font-normal text-stone-800">
                       {selectedSortLabel}
                     </span>
                   </span>
@@ -771,7 +771,7 @@ const ProductsPage = React.memo(function ProductsPage() {
                 {isSortMenuOpen && (
                   <div
                     role="listbox"
-                    className="absolute right-0 z-30 mt-2 w-full min-w-52 overflow-hidden rounded-2xl border border-stone-200 bg-white p-1.5 shadow-xl shadow-stone-900/10"
+                    className="products-sort-dropdown absolute right-0 z-30 mt-2 w-full min-w-52 overflow-hidden rounded-2xl border border-stone-200 bg-white p-1.5 shadow-xl shadow-stone-900/10"
                   >
                     {SORT_OPTIONS.map((option) => {
                       const isSelected = sortBy === option.value;
@@ -788,14 +788,14 @@ const ProductsPage = React.memo(function ProductsPage() {
                             });
                             setIsSortMenuOpen(false);
                           }}
-                          className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-sm font-medium transition-colors ${
+                          className={`products-sort-option flex w-full cursor-pointer items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-sm font-medium transition-colors ${
                             isSelected
                               ? 'bg-[#D4AF37]/12 text-[#0a261d]'
                               : 'text-stone-600 hover:bg-stone-100'
                           }`}
                         >
                           <span>{option.label}</span>
-                          {isSelected && <span className="h-1.5 w-1.5 rounded-full bg-[#D4AF37]" />}
+                          {isSelected && <span className="products-sort-dot h-1.5 w-1.5 rounded-full bg-[#D4AF37]" />}
                         </button>
                       );
                     })}

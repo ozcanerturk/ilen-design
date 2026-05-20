@@ -792,7 +792,7 @@ const ProductCard = memo(function ProductCard({
               aria-label={isFavorite ? `${product.name} favorilerden çıkar` : `${product.name} favorilere ekle`}
               aria-pressed={isFavorite}
               title={isFavorite ? 'Favorilerden Çıkar' : 'Favorilere Ekle'}
-              className={`product-card-favorite-button inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/85 bg-white/95 text-stone-950 shadow-lg shadow-stone-950/12 transition-all duration-200 hover:scale-105 hover:bg-white hover:text-[#D4AF37] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/90 md:h-9 md:w-9 md:translate-y-1 md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100 md:group-focus-within:translate-y-0 md:group-focus-within:opacity-100 ${isFavorite ? 'text-[#D4AF37]' : ''}`}
+              className={`product-card-favorite-button inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/50 bg-white/25 text-stone-950/90 shadow-lg shadow-stone-950/10 backdrop-blur-[3px] transition-all duration-200 hover:scale-105 hover:bg-white/45 hover:text-[#D4AF37] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/90 md:h-9 md:w-9 md:translate-y-1 md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100 md:group-focus-within:translate-y-0 md:group-focus-within:opacity-100 ${isFavorite ? 'text-[#D4AF37]' : ''}`}
             >
               <Heart className={`h-[15px] w-[15px] transition-colors duration-200 md:h-[17px] md:w-[17px] ${isFavorite ? 'fill-[#D4AF37] text-[#D4AF37]' : 'fill-transparent text-current'}`} aria-hidden="true" />
             </button>

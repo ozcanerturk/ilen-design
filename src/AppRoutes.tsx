@@ -66,8 +66,8 @@ function FaqsFallbackContent() {
                 <span className="faq-card-dot" />
               </span>
               <span className="faq-card-question">{faq.question}</span>
+              <span className="faq-card-icon" aria-hidden="true" />
             </div>
-            <div className="faq-card-answer">{faq.answer}</div>
           </article>
         ))}
       </div>

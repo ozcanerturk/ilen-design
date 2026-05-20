@@ -108,7 +108,7 @@ export default function About() {
         <div className="max-w-7xl mx-auto px-3 sm:px-5 lg:px-8 xl:px-0">
           <div className="grid grid-cols-1 gap-3 sm:gap-5 lg:grid-cols-12 lg:gap-8 lg:items-start">
             <div className="relative lg:col-span-5">
-              <div className="about-image-frame relative z-10 mx-auto w-full rounded-[1.5rem] border border-stone-200/80 bg-white p-2 shadow-[0_18px_48px_rgba(10,38,29,0.14)] ring-1 ring-white/80 sm:max-w-[500px] sm:rounded-[2rem] sm:p-3 md:shadow-[0_28px_72px_rgba(10,38,29,0.16)]">
+              <div className="about-image-frame relative z-10 mx-auto w-full rounded-[1.5rem] p-2 sm:max-w-[500px] sm:rounded-[2rem] sm:p-3">
               <div className="about-image-inner relative aspect-[3/4] overflow-hidden rounded-[1.1rem] bg-stone-100 ring-1 ring-stone-950/5 sm:aspect-[4/5] sm:rounded-[1.6rem] md:aspect-[3/4]">
                 {aboutImages.length > 0 ? (
                 aboutImages.map((img, index) => (
