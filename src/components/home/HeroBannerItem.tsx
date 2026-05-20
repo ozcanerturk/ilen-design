@@ -1276,10 +1276,10 @@ const MosaicShowcaseBanner = React.memo(({
       <div
         aria-hidden
         style={{ fontFamily: '"Times New Roman", Times, serif' }}
-        className="pointer-events-none absolute left-0 top-1/2 z-0 hidden -translate-y-1/2 select-none whitespace-nowrap text-white/[0.05] md:block max-w-[55%] pl-2 lg:pl-6 pt-[0.35em]"
+        className="pointer-events-none absolute left-0 top-1/2 z-0 hidden -translate-y-1/2 select-none whitespace-nowrap text-white/[0.055] md:flex max-w-[60%] flex-col items-start pl-2 lg:pl-6"
       >
         <span className="block font-bold uppercase tracking-[0.08em] text-[clamp(150px,18vw,300px)] leading-[1] overflow-visible">İLEN</span>
-        <span className="block font-normal uppercase tracking-[0.42em] text-[clamp(20px,2.6vw,42px)] leading-none mt-1 lg:mt-3 pl-1">DESIGN</span>
+        <span className="block font-normal uppercase tracking-[0.22em] text-[clamp(40px,5vw,86px)] leading-none -mt-2 pl-1 lg:-mt-4 lg:pl-2">DESIGN</span>
       </div>
 
       {/* Decorative corner ornaments */}

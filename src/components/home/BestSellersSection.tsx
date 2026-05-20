@@ -21,11 +21,11 @@ const BestSellersSection: React.FC<BestSellersSectionProps> = ({ products, isLoa
     <section className="home-section home-product-section home-product-section--muted home-product-section-reserve">
       <div className="home-section-container">
         <div className="mb-6 md:mb-7">
-          <div className="flex items-center gap-3">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0A3622] text-white">
-              <Star size={17} />
+          <div className="flex items-center gap-2 md:gap-3">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0A3622] text-white md:h-9 md:w-9">
+              <Star className="h-3.5 w-3.5 md:h-[17px] md:w-[17px]" />
             </span>
-            <span className="text-xs font-bold uppercase tracking-[0.22em] text-[#0A3622]">Popüler</span>
+            <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#0A3622] md:text-xs md:tracking-[0.22em]">Popüler</span>
           </div>
           <div className="mt-2 flex flex-row items-center justify-between gap-3 md:mt-3 md:items-end">
             <h2 className="home-section-heading text-stone-950">En Çok Satanlar</h2>

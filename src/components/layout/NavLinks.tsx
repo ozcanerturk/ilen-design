@@ -226,6 +226,9 @@ export const NavLinks = React.memo(ProjectNavLinks);
 export function MobileNavLinks({ onClose, categories = [] }: MobileNavLinksProps) {
   const location = useLocation();
   const [isProductsOpen, setIsProductsOpen] = React.useState(false);
+  const toggleProductsMenu = React.useCallback(() => {
+    setIsProductsOpen((current) => !current);
+  }, []);
   const categoryLinks = React.useMemo(() => (
     categories.map((category) => (
       <Link
@@ -253,7 +256,8 @@ export function MobileNavLinks({ onClose, categories = [] }: MobileNavLinksProps
             >
               <button
                 type="button"
-                onClick={() => setIsProductsOpen(!isProductsOpen)}
+                onClick={toggleProductsMenu}
+                aria-expanded={isProductsOpen}
                 className={`mobile-nav-link group w-full flex items-center justify-between rounded-xl px-3 py-3.5 transition-colors duration-200 ${isActive
                     ? 'bg-[#D4AF37]/10 text-[#c09d2f]'
                     : 'text-stone-700 hover:bg-stone-50 hover:text-[#c09d2f]'
@@ -264,8 +268,8 @@ export function MobileNavLinks({ onClose, categories = [] }: MobileNavLinksProps
               </button>
               
               <div
-                className={`mobile-nav-products-submenu flex flex-col overflow-hidden transition-[max-height,opacity] duration-300 ease-in-out ${
-                  isProductsOpen ? 'max-h-[2000px] opacity-100 mt-1' : 'max-h-0 opacity-0'
+                className={`mobile-nav-products-submenu flex flex-col overflow-hidden transition-opacity duration-150 ease-out ${
+                  isProductsOpen ? 'mt-1 opacity-100' : 'hidden opacity-0'
                 }`}
               >
                 <div className="flex flex-col pl-4 pr-2 pb-2">

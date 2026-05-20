@@ -28,10 +28,14 @@ type AdminHeroBannerListPanelProps = {
 const TEMPLATE_BADGES: Record<string, { label: string; className: string }> = {
   'video-split': { label: 'Video', className: 'bg-red-100 text-red-700' },
   'brand-story-card': { label: 'Marka', className: 'bg-[#0a261d] text-white' },
-  'nature-card': { label: 'Doğa', className: 'bg-emerald-100 text-emerald-800' },
-  'nature-split': { label: 'Doğa', className: 'bg-emerald-100 text-emerald-800' },
-  'elegant-craftsmanship': { label: 'Zarif', className: 'bg-[#0a261d] text-white' },
-  'craftsmanship-grid': { label: 'Izgara', className: 'bg-[#0a261d] text-white' },
+  'nature-card': { label: 'Doğa Kartı', className: 'bg-emerald-100 text-emerald-800' },
+  'nature-split': { label: 'Doğa Split', className: 'bg-emerald-100 text-emerald-800' },
+  'elegant-craftsmanship': { label: 'Zarif İşçilik', className: 'bg-[#0a261d] text-white' },
+  'craftsmanship-grid': { label: 'Izgara İşçilik', className: 'bg-[#0a261d] text-white' },
+  'editorial-magazine': { label: 'Dergi Editorial', className: 'bg-amber-100 text-amber-800' },
+  'mosaic-showcase': { label: 'Mozaik Vitrin', className: 'bg-stone-900 text-[#D4AF37]' },
+  'mobile-fullscreen': { label: 'Mobil Tam', className: 'bg-sky-100 text-sky-800' },
+  'mobile-polaroid': { label: 'Mobil Polaroid', className: 'bg-rose-100 text-rose-800' },
 };
 
 function AdminHeroBannerListPanelComponent({
