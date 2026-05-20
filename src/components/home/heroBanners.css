@@ -433,11 +433,39 @@
 }
 
 .public-dark-theme .hero-template-craftsmanship-grid {
-  background-color: #06140f !important;
+  background:
+    radial-gradient(ellipse 60% 50% at 12% 16%, rgba(212, 175, 55, 0.18), transparent 70%),
+    radial-gradient(ellipse 50% 45% at 86% 84%, rgba(212, 175, 55, 0.08), transparent 70%),
+    radial-gradient(ellipse 70% 60% at 50% 50%, rgba(8, 22, 16, 0.45), transparent 80%),
+    linear-gradient(142deg, #02080a 0%, #051410 45%, #08231a 100%) !important;
+}
+
+.public-dark-theme .hero-template-craftsmanship-grid::before {
+  opacity: 0.78 !important;
+}
+
+.public-dark-theme .hero-template-craftsmanship-grid::after {
+  opacity: 0.82 !important;
+  background-image:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'><circle cx='100' cy='100' r='14' fill='none' stroke='%23d4af37' stroke-width='0.8' opacity='0.65'/><circle cx='100' cy='100' r='28' fill='none' stroke='%23d4af37' stroke-width='0.6' opacity='0.55'/><circle cx='100' cy='100' r='44' fill='none' stroke='%23d4af37' stroke-width='0.5' opacity='0.45'/><circle cx='100' cy='100' r='62' fill='none' stroke='%23d4af37' stroke-width='0.45' opacity='0.36'/><circle cx='100' cy='100' r='82' fill='none' stroke='%23d4af37' stroke-width='0.4' opacity='0.26'/></svg>"),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 160'><path d='M10 140 Q60 110 100 90 T220 20' stroke='%23d4af37' stroke-width='0.9' fill='none' opacity='0.55'/><ellipse cx='52' cy='118' rx='10' ry='4' fill='%23d4af37' opacity='0.45' transform='rotate(-30 52 118)'/><ellipse cx='98' cy='90' rx='11' ry='4.5' fill='%23d4af37' opacity='0.5' transform='rotate(-35 98 90)'/><ellipse cx='150' cy='60' rx='10' ry='4' fill='%23d4af37' opacity='0.5' transform='rotate(-40 150 60)'/><ellipse cx='196' cy='35' rx='8' ry='3.5' fill='%23d4af37' opacity='0.45' transform='rotate(-42 196 35)'/></svg>"),
+    radial-gradient(circle at 22% 78%, rgba(212, 175, 55, 0.6) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 68% 32%, rgba(212, 175, 55, 0.5) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 92% 50%, rgba(245, 239, 225, 0.28) 0 1px, transparent 2px),
+    radial-gradient(circle at 8% 42%, rgba(245, 239, 225, 0.25) 0 1px, transparent 2px),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0%, transparent 22%, transparent 78%, rgba(0, 0, 0, 0.65) 100%) !important;
 }
 
 .public-dark-theme .hero-template-mosaic-showcase {
-  background-color: #050505 !important;
+  background:
+    radial-gradient(ellipse 55% 50% at 14% 86%, rgba(212, 175, 55, 0.22), transparent 60%),
+    radial-gradient(ellipse 50% 45% at 86% 10%, rgba(212, 175, 55, 0.1), transparent 55%),
+    radial-gradient(ellipse 60% 55% at 50% 50%, rgba(10, 10, 10, 0.4), transparent 80%),
+    linear-gradient(180deg, #050505 0%, #0a0a0a 100%) !important;
+}
+
+.public-dark-theme .hero-template-mosaic-showcase .hero-mosaic-wordmark {
+  color: rgba(245, 239, 225, 0.085) !important;
 }
 
 .public-dark-theme .hero-template-editorial-magazine {

@@ -1268,21 +1268,67 @@ const MosaicShowcaseBanner = React.memo(({
   return (
     <div className={`hero-template hero-template-mosaic-showcase relative h-full w-full overflow-hidden ${theme.rootBgClass}`}>
       {/* Ambient gradients */}
-      <div className="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(circle_at_12%_88%,rgba(212,175,55,0.18),transparent_55%),radial-gradient(circle_at_88%_8%,rgba(255,255,255,0.05),transparent_45%),linear-gradient(180deg,rgba(0,0,0,0)_0%,rgba(0,0,0,0.35)_100%)]" />
+      <div className="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(circle_at_12%_88%,rgba(212,175,55,0.2),transparent_55%),radial-gradient(circle_at_88%_8%,rgba(212,175,55,0.08),transparent_50%),radial-gradient(circle_at_50%_50%,rgba(255,255,255,0.04),transparent_70%),linear-gradient(180deg,rgba(0,0,0,0)_0%,rgba(0,0,0,0.4)_100%)]" />
 
-      {/* Background wordmark: large Times serif, uppercase, anchored left */}
+      {/* Subtle diagonal texture lines */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 z-0 opacity-[0.07] bg-[repeating-linear-gradient(45deg,rgba(212,175,55,0.6)_0_1px,transparent_1px_22px)]"
+      />
+
+      {/* Background wordmark: large Times serif, uppercase — DESIGN centered under İLEN like the logo */}
       <div
         aria-hidden
         style={{ fontFamily: '"Times New Roman", Times, serif' }}
-        className="pointer-events-none absolute left-0 top-1/2 z-0 hidden -translate-y-1/2 select-none whitespace-nowrap text-white/[0.055] md:flex max-w-[60%] flex-col items-start pl-2 lg:pl-6"
+        className="hero-mosaic-wordmark pointer-events-none absolute left-0 top-1/2 z-0 hidden -translate-y-1/2 select-none whitespace-nowrap text-white/[0.07] md:flex flex-col items-center pl-4 lg:pl-10"
       >
-        <span className="block font-bold uppercase tracking-[0.08em] text-[clamp(150px,18vw,300px)] leading-[1] overflow-visible">İLEN</span>
-        <span className="block font-normal uppercase tracking-[0.22em] text-[clamp(40px,5vw,86px)] leading-none -mt-2 pl-1 lg:-mt-4 lg:pl-2">DESIGN</span>
+        <span className="block font-bold uppercase tracking-[0.08em] text-[clamp(150px,18vw,300px)] leading-[0.95] overflow-visible">İLEN</span>
+        <span className="mt-1 h-[1px] w-[55%] bg-current opacity-60" aria-hidden />
+        <span className="mt-1 block font-normal uppercase tracking-[0.32em] text-[clamp(34px,4.6vw,78px)] leading-none">DESIGN</span>
       </div>
 
-      {/* Decorative corner ornaments */}
-      <span aria-hidden className="pointer-events-none absolute left-4 top-4 hidden h-10 w-10 border-l border-t border-[#D4AF37]/40 md:block lg:left-8 lg:top-8 lg:h-14 lg:w-14" />
-      <span aria-hidden className="pointer-events-none absolute right-4 bottom-4 hidden h-10 w-10 border-r border-b border-[#D4AF37]/40 md:block lg:right-8 lg:bottom-8 lg:h-14 lg:w-14" />
+      {/* Decorative corner ornaments — top-left & bottom-right */}
+      <span aria-hidden className="pointer-events-none absolute left-4 top-4 hidden h-10 w-10 border-l border-t border-[#D4AF37]/45 md:block lg:left-8 lg:top-8 lg:h-14 lg:w-14" />
+      <span aria-hidden className="pointer-events-none absolute right-4 bottom-4 hidden h-10 w-10 border-r border-b border-[#D4AF37]/45 md:block lg:right-8 lg:bottom-8 lg:h-14 lg:w-14" />
+      {/* Inner thin gold strokes */}
+      <span aria-hidden className="pointer-events-none absolute left-6 top-6 hidden h-4 w-4 border-l border-t border-[#D4AF37]/25 md:block lg:left-12 lg:top-12 lg:h-6 lg:w-6" />
+      <span aria-hidden className="pointer-events-none absolute right-6 bottom-6 hidden h-4 w-4 border-r border-b border-[#D4AF37]/25 md:block lg:right-12 lg:bottom-12 lg:h-6 lg:w-6" />
+
+      {/* Floating accent dots */}
+      <span aria-hidden className="pointer-events-none absolute top-1/3 right-10 hidden h-1.5 w-1.5 rounded-full bg-[#D4AF37]/55 shadow-[0_0_10px_rgba(212,175,55,0.5)] md:block" />
+      <span aria-hidden className="pointer-events-none absolute bottom-12 left-12 hidden h-1 w-1 rounded-full bg-[#D4AF37]/45 md:block" />
+      <span aria-hidden className="pointer-events-none absolute top-10 right-1/3 hidden h-1 w-1 rounded-full bg-white/40 md:block" />
+
+      {/* Diagonal gold accent strokes — top-right & bottom-left */}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute top-7 right-7 hidden h-px w-16 origin-right -rotate-45 bg-gradient-to-l from-[#D4AF37]/60 to-transparent md:block lg:right-12 lg:top-12 lg:w-24"
+      />
+      <span
+        aria-hidden
+        className="pointer-events-none absolute bottom-7 left-7 hidden h-px w-16 origin-left -rotate-45 bg-gradient-to-r from-[#D4AF37]/60 to-transparent md:block lg:left-12 lg:bottom-12 lg:w-24"
+      />
+
+      {/* Botanical ornament SVG — bottom-right corner */}
+      <svg
+        aria-hidden
+        viewBox="0 0 200 120"
+        className="pointer-events-none absolute -right-2 bottom-2 hidden h-16 w-28 text-[#D4AF37]/35 md:block lg:right-4 lg:bottom-6 lg:h-20 lg:w-36"
+      >
+        <path d="M10 110 Q50 80 90 60 T190 10" fill="none" stroke="currentColor" strokeWidth="0.9" />
+        <ellipse cx="48" cy="88" rx="7" ry="2.8" fill="currentColor" opacity="0.6" transform="rotate(-30 48 88)" />
+        <ellipse cx="92" cy="60" rx="8" ry="3" fill="currentColor" opacity="0.7" transform="rotate(-38 92 60)" />
+        <ellipse cx="140" cy="32" rx="7" ry="2.8" fill="currentColor" opacity="0.6" transform="rotate(-44 140 32)" />
+      </svg>
+
+      {/* Vertical text — left edge mark */}
+      <span
+        aria-hidden
+        style={{ writingMode: 'vertical-rl', fontFamily: '"Times New Roman", Times, serif' }}
+        className="pointer-events-none absolute left-3 top-1/2 hidden -translate-y-1/2 select-none text-[9px] uppercase tracking-[0.5em] text-[#D4AF37]/45 md:block lg:left-4 lg:text-[10px]"
+      >
+        Atölye · Vitrin
+      </span>
 
       <div className="hero-mosaic-layout relative z-10 mx-auto flex h-full w-full max-w-7xl flex-col md:flex-row md:items-stretch gap-2 px-3 py-3 sm:gap-3 sm:px-6 sm:py-5 md:gap-6 md:py-8 lg:px-12">
         <div
