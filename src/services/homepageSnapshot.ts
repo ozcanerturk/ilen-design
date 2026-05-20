@@ -18,11 +18,13 @@ export interface HomepageSnapshot {
   heroSliderSettings?: HomepageHeroSliderSettings;
   heroBannersKnown?: boolean;
   promoPostersKnown?: boolean;
+  storiesKnown?: boolean;
   faqsKnown?: boolean;
   testimonialsKnown?: boolean;
   productCategories?: string[];
   heroBanners?: HeroBanner[];
   promoPosters?: PromoPoster[];
+  stories?: PromoPoster[];
   faqs?: HomepageFaq[];
   testimonials?: HomepageTestimonial[];
   allProducts?: Product[];
@@ -357,6 +359,10 @@ export const normalizeHomepageSnapshot = (value: unknown): HomepageSnapshot | nu
     ? value.promoPostersKnown
     : hasOwn(value, 'promoPosters') && Array.isArray(value.promoPosters);
   const promoPosters = sanitizePromoPosters(value.promoPosters);
+  const storiesKnown = typeof value.storiesKnown === 'boolean'
+    ? value.storiesKnown
+    : hasOwn(value, 'stories') && Array.isArray(value.stories);
+  const stories = sanitizePromoPosters(value.stories);
   const faqsKnown = hasOwn(value, 'faqs') && Array.isArray(value.faqs);
   const faqs = sanitizeFaqs(value.faqs);
   const testimonialsKnown = hasOwn(value, 'testimonials') && Array.isArray(value.testimonials);
@@ -378,6 +384,8 @@ export const normalizeHomepageSnapshot = (value: unknown): HomepageSnapshot | nu
     announcementMessages.length === 0 &&
     promoPosters.length === 0 &&
     !promoPostersKnown &&
+    stories.length === 0 &&
+    !storiesKnown &&
     faqs.length === 0 &&
     !faqsKnown &&
     testimonials.length === 0 &&
@@ -408,6 +416,8 @@ export const normalizeHomepageSnapshot = (value: unknown): HomepageSnapshot | nu
     productCategories,
     heroBanners,
     promoPosters,
+    storiesKnown,
+    stories,
     faqs,
     testimonials,
     allProducts,

@@ -70,7 +70,7 @@ if (!isAdminPath) {
           console.warn('Firebase App Check warm-up failed:', error);
         }
       });
-  }, 1000);
+  }, 4500);
   // bootstrapHomepageSnapshot() (18s sonra Firestore refresh) kaldirildi:
   // settings/homepageSnapshot doc'una yazilinca onHomepageSnapshotWritten Cloud Function'i
   // Cloudflare Pages re-deploy tetikliyor (functions/snapshotAutoDeploy.js).

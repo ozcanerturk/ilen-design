@@ -106,6 +106,10 @@ interface SliderAnimationProps {
   shouldAnimateMedia?: boolean;
 }
 
+const SPLIT_HERO_MEDIA_IMAGE_SIZES = '(max-width: 768px) 50vw, (max-width: 1280px) 50vw, 800px';
+const FULL_HERO_IMAGE_SIZES = '(max-width: 768px) 100vw, (max-width: 1280px) 100vw, 1600px';
+const POLAROID_HERO_IMAGE_SIZES = '(max-width: 768px) 80vw, 320px';
+
 const textAlignClass: Record<string, string> = {
   left: 'text-left items-start',
   center: 'text-center items-center',
@@ -540,13 +544,22 @@ const NatureSplitBanner = React.memo(({
           />
         ) : banner.imageUrl ? (
           <img
-            src={banner.imageUrl}
+            {...getResponsiveImageProps(
+              banner.imageUrl,
+              'banner',
+              undefined,
+              {
+                ['--obj-pos' as string]: banner.imageObjectPosition || 'center',
+                ['--obj-pos-mobile' as string]: banner.imageObjectPositionMobile || banner.imageObjectPosition || 'center',
+              } as React.CSSProperties,
+              banner.imageVariants,
+              SPLIT_HERO_MEDIA_IMAGE_SIZES
+            )}
             alt={banner.title || 'Nature Split'}
             className="img-focus-responsive absolute inset-0 w-full h-full object-cover"
-            style={{
-              ['--obj-pos' as string]: banner.imageObjectPosition || 'center',
-              ['--obj-pos-mobile' as string]: banner.imageObjectPositionMobile || banner.imageObjectPosition || 'center',
-            } as React.CSSProperties}
+            loading={isSliderActive ? 'eager' : 'lazy'}
+            decoding={isSliderActive ? 'sync' : 'async'}
+            fetchPriority={isSliderActive ? 'high' : 'auto'}
           />
         ) : (
           <div className="absolute inset-0 bg-stone-800" />
@@ -723,13 +736,22 @@ const BrandStoryCardBanner = React.memo(({
           />
         ) : banner.imageUrl ? (
           <img
-            src={banner.imageUrl}
+            {...getResponsiveImageProps(
+              banner.imageUrl,
+              'banner',
+              undefined,
+              {
+                ['--obj-pos' as string]: banner.imageObjectPosition || 'center',
+                ['--obj-pos-mobile' as string]: banner.imageObjectPositionMobile || banner.imageObjectPosition || 'center',
+              } as React.CSSProperties,
+              banner.imageVariants,
+              SPLIT_HERO_MEDIA_IMAGE_SIZES
+            )}
             alt={banner.title || 'Brand Story'}
             className="img-focus-responsive absolute inset-0 w-full h-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.05]"
-            style={{
-              ['--obj-pos' as string]: banner.imageObjectPosition || 'center',
-              ['--obj-pos-mobile' as string]: banner.imageObjectPositionMobile || banner.imageObjectPosition || 'center',
-            } as React.CSSProperties}
+            loading={isSliderActive ? 'eager' : 'lazy'}
+            decoding={isSliderActive ? 'sync' : 'async'}
+            fetchPriority={isSliderActive ? 'high' : 'auto'}
           />
         ) : null}
 
@@ -1489,7 +1511,14 @@ const FullscreenImageMobileBanner = React.memo(({
     <div className={`hero-template hero-template-mobile-fullscreen relative h-full w-full overflow-hidden ${theme.rootBgClass}`}>
       {imageUrl && (
         <img
-          src={imageUrl}
+          {...getResponsiveImageProps(
+            imageUrl,
+            'banner',
+            undefined,
+            getHeroImageFitStyle(banner.imageObjectPosition, banner.imageObjectPositionMobile),
+            banner.imageVariants,
+            FULL_HERO_IMAGE_SIZES
+          )}
           alt={banner.title || 'Mobil'}
           className="absolute inset-0 h-full w-full object-cover"
           loading="eager"
@@ -1601,7 +1630,14 @@ const PolaroidStickerMobileBanner = React.memo(({
           <div className="relative aspect-[4/5] w-full overflow-hidden bg-stone-100">
             {imageUrl && (
               <img
-                src={imageUrl}
+                {...getResponsiveImageProps(
+                  imageUrl,
+                  'banner',
+                  undefined,
+                  getHeroImageFitStyle(banner.imageObjectPosition, banner.imageObjectPositionMobile),
+                  banner.imageVariants,
+                  POLAROID_HERO_IMAGE_SIZES
+                )}
                 alt={banner.title || 'Polaroid'}
                 className="absolute inset-0 h-full w-full object-cover"
                 loading="eager"

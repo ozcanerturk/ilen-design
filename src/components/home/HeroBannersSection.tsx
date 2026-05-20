@@ -371,8 +371,8 @@ const HeroBannersSection: React.FC = () => {
                   <div key={banner.id} className="w-full shrink-0">
                     <HeroBannerItem
                       banner={{ ...banner, width: 'full' }}
-                      isFirst
-                      idx={0}
+                      isFirst={idx === activeHeroIndex}
+                      idx={idx}
                       isSliderActive={idx === activeHeroIndex}
                       sliderAnimationKey={`${banner.id}-${activeHeroIndex}`}
                       shouldAnimateMedia={shouldAnimateHero}

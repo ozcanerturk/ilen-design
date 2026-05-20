@@ -118,6 +118,12 @@ const copyParentStylesToFrame = (frameDocument: Document) => {
   frameDocument.head.appendChild(baseStyle);
 };
 
+const syncPreviewFrameStyles = (frame: HTMLIFrameElement | null) => {
+  const frameDocument = frame?.contentDocument;
+  if (!frameDocument?.head) return;
+  copyParentStylesToFrame(frameDocument);
+};
+
 export const SimpleHeroMediaFields = React.memo(function SimpleHeroMediaFields(props: SimpleHeroMediaFieldsProps) {
   const {
     bannerFormData,
@@ -660,6 +666,25 @@ export const SimpleHeroPreviewPanel = React.memo(function SimpleHeroPreviewPanel
     const frame = window.requestAnimationFrame(prepareFrame);
     return () => window.cancelAnimationFrame(frame);
   }, [prepareFrame]);
+
+  React.useEffect(() => {
+    let frame = 0;
+    const syncStyles = () => {
+      window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(() => syncPreviewFrameStyles(frameRef.current));
+    };
+
+    syncStyles();
+    const retryTimers = [80, 240, 700].map((delay) => window.setTimeout(syncStyles, delay));
+    const observer = new MutationObserver(syncStyles);
+    observer.observe(document.head, { childList: true });
+
+    return () => {
+      window.cancelAnimationFrame(frame);
+      retryTimers.forEach((timer) => window.clearTimeout(timer));
+      observer.disconnect();
+    };
+  }, []);
 
   React.useEffect(() => {
     setFrameHeight(previewHeight);

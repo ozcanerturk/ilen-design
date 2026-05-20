@@ -72,6 +72,29 @@ const insertTokenAtSelection = (
   };
 };
 
+function AnnouncementIconButtons({
+  onInsert,
+}: {
+  onInsert: (token: string) => void;
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-1.5">
+      {ANNOUNCEMENT_ICON_OPTIONS.map((option) => (
+        <button
+          key={option.id}
+          type="button"
+          onClick={() => onInsert(option.token)}
+          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#D4AF37]/30 bg-[#0a261d] text-[15px] text-[#D4AF37] transition-colors hover:border-[#D4AF37] hover:bg-[#102f25]"
+          title={option.title}
+          aria-label={option.title}
+        >
+          <span className="inline-flex items-center">{renderAnnouncementRichText(option.token)}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export default function AdminAnnouncements({
   openSections,
   toggleSection,
@@ -308,23 +331,6 @@ export default function AdminAnnouncements({
     });
   };
 
-  const renderAnnouncementIconButtons = (onInsert: (token: string) => void) => (
-    <div className="flex flex-wrap items-center gap-1.5">
-      {ANNOUNCEMENT_ICON_OPTIONS.map((option) => (
-        <button
-          key={option.id}
-          type="button"
-          onClick={() => onInsert(option.token)}
-          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#D4AF37]/30 bg-[#0a261d] text-[15px] text-[#D4AF37] transition-colors hover:border-[#D4AF37] hover:bg-[#102f25]"
-          title={option.title}
-          aria-label={option.title}
-        >
-          <span className="inline-flex items-center">{renderAnnouncementRichText(option.token)}</span>
-        </button>
-      ))}
-    </div>
-  );
-
   return (
     <div className="mb-6 bg-white rounded-xl shadow-sm border border-stone-100 overflow-hidden">
       <button
@@ -438,7 +444,7 @@ export default function AdminAnnouncements({
                 rows={3}
                 className="min-h-[92px] w-full resize-y rounded-xl border border-stone-300 bg-white p-3 text-sm leading-6 outline-none transition-all focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/20"
               />
-              {renderAnnouncementIconButtons(insertNewBannerIcon)}
+              <AnnouncementIconButtons onInsert={insertNewBannerIcon} />
               {announcementSettings.animationMode === 'countdown' && (
                 <div>
                   <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-stone-500">
@@ -534,7 +540,7 @@ export default function AdminAnnouncements({
                           className="min-h-[70px] w-full resize-y rounded-xl border border-[#D4AF37] bg-amber-50 p-2 text-sm font-medium leading-6 outline-none focus:ring-2 focus:ring-[#D4AF37]/20"
                         />
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          {renderAnnouncementIconButtons(insertEditBannerIcon)}
+                          <AnnouncementIconButtons onInsert={insertEditBannerIcon} />
                           <div className="flex shrink-0 items-center gap-2">
                             <button
                               onClick={() => handleSaveEdit(b.id)}
