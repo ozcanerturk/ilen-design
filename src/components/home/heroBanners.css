@@ -1,8 +1,19 @@
 /*
  * Hero banner shared tokens.
- * Shared padding keeps templates consistent across mobile, tablet, and desktop.
+ * One source of truth across all hero templates. Each device gets its own
+ * values; every template inherits the same value per breakpoint.
  */
 .hero-template {
+  /* Desktop (lg+) defaults */
+  --hero-title-size: 56px;
+  --hero-title-weight: 400;
+  --hero-title-line-height: 1.06;
+  --hero-subtitle-size: 18px;
+  --hero-subtitle-weight: 300;
+  --hero-subtitle-line-height: 1.55;
+  --hero-button-size: 16px;
+  --hero-button-weight: 600;
+  --hero-button-radius: 9999px;
   --hero-pad-x: clamp(14px, 3.5vw, 56px);
   --hero-pad-y: clamp(16px, 3.5vw, 52px);
 }
@@ -12,17 +23,59 @@
   padding-block: var(--hero-pad-y);
 }
 
+.hero-template .hero-banner-title {
+  font-size: var(--hero-title-size);
+  font-weight: var(--hero-title-weight);
+  line-height: var(--hero-title-line-height);
+}
+
+.hero-template .hero-banner-subtitle {
+  font-size: var(--hero-subtitle-size);
+  font-weight: var(--hero-subtitle-weight);
+  line-height: var(--hero-subtitle-line-height);
+}
+
+.hero-template .hero-banner-button {
+  font-size: var(--hero-button-size);
+  font-weight: var(--hero-button-weight);
+  border-radius: var(--hero-button-radius);
+}
+
+/* Tablet landscape (md) */
+@media (max-width: 1023px) {
+  .hero-template {
+    --hero-title-size: 44px;
+    --hero-title-line-height: 1.08;
+    --hero-subtitle-size: 16px;
+    --hero-button-size: 15px;
+  }
+}
+
+/* Tablet portrait (sm) */
 @media (max-width: 767px) {
   .hero-template {
-    --hero-pad-x: clamp(10px, 3vw, 14px);
-    --hero-pad-y: clamp(10px, 3.2vw, 16px);
+    --hero-title-size: 32px;
+    --hero-title-line-height: 1.12;
+    --hero-subtitle-size: 15px;
+    --hero-button-size: 14px;
+    --hero-pad-x: 26px;
+    --hero-pad-y: 26px;
+  }
+}
+
+/* Mobile (< sm) */
+@media (max-width: 639px) {
+  .hero-template {
+    --hero-title-size: 26px;
+    --hero-title-line-height: 1.15;
+    --hero-subtitle-size: 14px;
+    --hero-button-size: 13px;
   }
 
   .hero-template .hero-banner-button {
     min-height: 34px;
     padding: 0.45rem 0.78rem;
     gap: 0.35rem;
-    font-size: 0.6875rem;
     line-height: 1;
   }
 
@@ -34,15 +87,9 @@
 }
 
 @media (max-width: 380px) {
-  .hero-template {
-    --hero-pad-x: 10px;
-    --hero-pad-y: 10px;
-  }
-
   .hero-template .hero-banner-button {
     min-height: 32px;
     padding: 0.4rem 0.64rem;
-    font-size: 0.65625rem;
   }
 }
 

@@ -400,20 +400,28 @@ const HeroBannersSection: React.FC = () => {
               </>
             )}
             {heroSliderSettings.showDots && (
-            <div className="absolute bottom-[68px] sm:bottom-[80px] md:bottom-5 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2">
-              {visibleHeroBanners.map((banner, idx) => (
-                <button
-                  key={`dot-${banner.id}`}
-                  type="button"
-                  aria-label={`${idx + 1}. hero`}
-                  onClick={() => {
-                    setIsAutoplayPaused(true);
-                    setCurrentHeroIndex(idx);
-                  }}
-                  className={`h-1.5 cursor-pointer rounded-full transition-all hover:opacity-80 ${idx === activeHeroIndex ? 'w-9 bg-white' : 'w-2 bg-white/50 hover:bg-white/75'}`}
-                />
-              ))}
-            </div>
+              <>
+                <div
+                  className="absolute right-3 top-3 z-30 rounded-full bg-black/25 px-2.5 py-1 text-xs font-semibold tabular-nums text-white backdrop-blur-md md:hidden"
+                  aria-hidden="true"
+                >
+                  {activeHeroIndex + 1}/{visibleHeroBanners.length}
+                </div>
+                <div className="absolute bottom-5 left-1/2 z-30 hidden -translate-x-1/2 items-center gap-2 md:flex">
+                  {visibleHeroBanners.map((banner, idx) => (
+                    <button
+                      key={`dot-${banner.id}`}
+                      type="button"
+                      aria-label={`${idx + 1}. hero`}
+                      onClick={() => {
+                        setIsAutoplayPaused(true);
+                        setCurrentHeroIndex(idx);
+                      }}
+                      className={`h-1.5 cursor-pointer rounded-full transition-all hover:opacity-80 ${idx === activeHeroIndex ? 'w-9 bg-white' : 'w-2 bg-white/50 hover:bg-white/75'}`}
+                    />
+                  ))}
+                </div>
+              </>
             )}
           </div>
         ) : visibleHeroBanners.map((banner, idx) => (

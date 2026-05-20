@@ -96,12 +96,36 @@ const AppHeaderBanner = React.memo(function AppHeaderBanner({ isDarkTheme }: { i
           {renderAnnouncementRichText(activeSingleMarqueeMessage?.text || '\u00A0')}
         </div>
       ) : shouldUseSliderBanner ? (
-        <div
-          key={`announcement-slider-${bannerIndex}-${activeSliderMessage?.text || ''}`}
-          className="relative mx-auto flex max-w-5xl items-center justify-center whitespace-nowrap px-2 will-change-transform animate-[announcement-fade-slide_360ms_cubic-bezier(0.22,1,0.36,1)_both]"
-          style={{ visibility: (bannerLoaded && bannerMessages.length > 0) ? 'visible' : 'hidden' }}
-        >
-          {renderAnnouncementRichText(activeSliderMessage?.text || '\u00A0')}
+        <div className="relative mx-auto w-full max-w-5xl px-2">
+          {/* Phantom stack: all messages overlapped via grid; container grows
+              to the tallest one so height stays stable when active changes. */}
+          <div
+            aria-hidden
+            className="grid w-full"
+            style={{ visibility: 'hidden' }}
+          >
+            {(bannerMessages.length > 0 ? bannerMessages : [{ text: '\u00A0' }]).map((msg, idx) => (
+              <div
+                key={`announcement-phantom-${idx}`}
+                style={{ gridArea: '1 / 1' }}
+                className="flex w-full items-center justify-center text-center"
+              >
+                {renderAnnouncementRichText(msg.text || '\u00A0')}
+              </div>
+            ))}
+          </div>
+          {/* Active visible message overlaid, vertically centered in the reserved box */}
+          <div
+            className="absolute inset-0 flex items-center justify-center px-2 text-center"
+            style={{ visibility: (bannerLoaded && bannerMessages.length > 0) ? 'visible' : 'hidden' }}
+          >
+            <span
+              key={`announcement-slider-${bannerIndex}-${activeSliderMessage?.text || ''}`}
+              className="will-change-transform animate-[announcement-fade-slide_360ms_cubic-bezier(0.22,1,0.36,1)_both]"
+            >
+              {renderAnnouncementRichText(activeSliderMessage?.text || '\u00A0')}
+            </span>
+          </div>
         </div>
       ) : shouldUseCountdownBanner ? (
         <div

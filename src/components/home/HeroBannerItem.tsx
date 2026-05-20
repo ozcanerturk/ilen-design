@@ -759,27 +759,66 @@ const BrandStoryCardBanner = React.memo(({
         )}
       </div>
 
-      <div className={`relative flex items-center justify-center overflow-hidden px-3 sm:px-5 md:px-6 lg:px-14 py-3 sm:py-6 md:py-6 lg:py-12 ${contentSizing}`}>
-        <span
-          aria-hidden
-          className="hero-brand-story-decor hero-brand-story-decor--top-right pointer-events-none absolute -top-8 -right-8 h-28 w-28 rounded-full bg-[#D4AF37]/12 sm:-top-10 sm:-right-10 sm:h-40 sm:w-40 md:-top-12 md:-right-12 md:h-60 md:w-60"
-        />
-        <span
-          aria-hidden
-          className="hero-brand-story-decor hero-brand-story-decor--bottom-left pointer-events-none absolute -bottom-8 -left-8 h-24 w-24 rounded-full bg-[#D4AF37]/10 sm:-bottom-10 sm:-left-10 sm:h-36 sm:w-36 md:h-52 md:w-52"
-        />
-        <div className="relative z-10 w-full max-w-lg">
-          <HeroContentBlock
-            banner={banner}
-            theme={theme}
-            sliderAnimationKey={sliderAnimationKey}
-            isSliderActive={isSliderActive}
-            contentKey="brand-story-content"
-            primaryButtonFallback="Tümünü Keşfet"
-            showFeatureRow
-            showSubtitleDivider
-            hideBadge
+      <div className={`relative flex flex-col overflow-hidden ${contentSizing}`}>
+        <div className="relative flex flex-1 min-h-0 items-center justify-center px-3 sm:px-5 md:px-6 lg:px-14 py-3 sm:py-6 md:py-6 lg:py-12">
+          <span
+            aria-hidden
+            className="hero-brand-story-decor hero-brand-story-decor--top-right pointer-events-none absolute -top-8 -right-8 h-28 w-28 rounded-full bg-[#D4AF37]/12 sm:-top-10 sm:-right-10 sm:h-40 sm:w-40 md:-top-12 md:-right-12 md:h-60 md:w-60"
           />
+          <span
+            aria-hidden
+            className="hero-brand-story-decor hero-brand-story-decor--bottom-left pointer-events-none absolute -bottom-8 -left-8 h-24 w-24 rounded-full bg-[#D4AF37]/10 sm:-bottom-10 sm:-left-10 sm:h-36 sm:w-36 md:h-52 md:w-52"
+          />
+          <span
+            aria-hidden
+            className="pointer-events-none absolute top-6 left-4 h-10 w-10 rounded-full border border-[#D4AF37]/30 sm:top-10 sm:left-6 sm:h-16 sm:w-16 md:top-14 md:left-8 md:h-20 md:w-20"
+          />
+          <span
+            aria-hidden
+            className="pointer-events-none absolute bottom-10 right-6 h-1.5 w-1.5 rounded-full bg-[#D4AF37]/45 sm:bottom-14 sm:right-10 sm:h-2 sm:w-2 md:bottom-16 md:right-14 md:h-2.5 md:w-2.5"
+          />
+          <span
+            aria-hidden
+            className="pointer-events-none absolute top-1/2 right-3 h-1 w-1 -translate-y-1/2 rounded-full bg-[#D4AF37]/50 sm:right-5 sm:h-1.5 sm:w-1.5 md:right-7"
+          />
+          <span
+            aria-hidden
+            className="pointer-events-none absolute top-3 right-1/3 h-1 w-1 rounded-full bg-[#D4AF37]/40 sm:top-6 sm:h-1.5 sm:w-1.5"
+          />
+          <span
+            aria-hidden
+            className="pointer-events-none absolute bottom-6 left-1/3 hidden h-px w-8 -rotate-12 bg-gradient-to-r from-transparent via-[#D4AF37]/50 to-transparent sm:block sm:w-12 md:w-16"
+          />
+          <svg
+            aria-hidden
+            viewBox="0 0 80 80"
+            className="pointer-events-none absolute -bottom-2 -right-2 h-16 w-16 text-[#D4AF37]/15 sm:-bottom-3 sm:-right-3 sm:h-24 sm:w-24 md:h-32 md:w-32"
+          >
+            <path d="M0 80 Q 40 40 80 0" fill="none" stroke="currentColor" strokeWidth="1.2" />
+            <path d="M10 80 Q 50 40 80 10" fill="none" stroke="currentColor" strokeWidth="1" />
+          </svg>
+          <div className="relative z-10 w-full max-w-lg">
+            <HeroContentBlock
+              banner={banner}
+              theme={theme}
+              sliderAnimationKey={sliderAnimationKey}
+              isSliderActive={isSliderActive}
+              contentKey="brand-story-content"
+              primaryButtonFallback="Tümünü Keşfet"
+              showSubtitleDivider
+              hideBadge
+            />
+          </div>
+        </div>
+
+        <div
+          className={`${heroContentClass(isSliderActive)} relative z-20 w-full`}
+        >
+          <div className="grid grid-cols-3 px-3 py-2 sm:px-4 sm:py-3 md:px-5 md:py-3.5 lg:px-6 lg:py-4 gap-1.5 sm:gap-2 lg:gap-4">
+            <FeatureCell icon="leaf" label="DOĞAL YAPI" value="100% Ahşap" accentClass={theme.accentTextClass} />
+            <FeatureCell icon="shield" label="DAYANIKLI" value="Membran Koruma" accentClass={theme.accentTextClass} />
+            <FeatureCell icon="award" label="KALİTE" value="El İşçiliği" accentClass={theme.accentTextClass} />
+          </div>
         </div>
       </div>
     </div>
@@ -892,28 +931,28 @@ const CraftsmanshipGridBanner = React.memo(({
       </div>
 
       <div
-        className={`${heroContentClass(isSliderActive)} relative z-10 w-full shrink-0 border-t border-white/10 pt-1.5 sm:pt-2 lg:pt-3`}
+        className={`${heroContentClass(isSliderActive)} relative z-10 w-full shrink-0 border-t border-white/10 pt-1.5 md:pt-2 lg:pt-3`}
       >
-        <div className="mx-auto grid max-w-7xl grid-cols-3 gap-1 sm:gap-3 text-[#b4c5bc] lg:gap-4">
-          <div className="flex min-h-[40px] sm:min-h-[48px] lg:min-h-[54px] flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 lg:gap-3 px-1 sm:px-2 text-center lg:px-0">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d4af37" strokeWidth="1.5" className="sm:h-7 sm:w-7 lg:h-8 lg:w-8 shrink-0"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+        <div className="mx-auto grid max-w-7xl grid-cols-3 gap-1 md:gap-3 text-[#b4c5bc] lg:gap-4">
+          <div className="flex min-h-[40px] md:min-h-[48px] lg:min-h-[54px] flex-col md:flex-row items-center justify-center gap-0.5 md:gap-2 lg:gap-3 px-1 md:px-2 text-center lg:px-0">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d4af37" strokeWidth="1.5" className="md:h-7 md:w-7 lg:h-8 lg:w-8 shrink-0"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
             <div>
-              <div className="text-white font-serif text-[10px] sm:text-base lg:text-lg leading-tight">Özel Ölçü</div>
-              <div className="hidden sm:block text-xs lg:text-sm">İsteğinize göre</div>
+              <div className="text-white font-serif text-[10px] md:text-base lg:text-lg leading-tight">Özel Ölçü</div>
+              <div className="hidden md:block text-xs lg:text-sm">İsteğinize göre</div>
             </div>
           </div>
-          <div className="flex min-h-[40px] sm:min-h-[48px] lg:min-h-[54px] flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 lg:gap-3 border-l border-white/10 px-1 sm:px-2 sm:pl-4 text-center lg:px-0 lg:pl-5">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d4af37" strokeWidth="1.5" className="sm:h-7 sm:w-7 lg:h-8 lg:w-8 shrink-0"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 1.5 8.3A11 11 0 0 1 11 20zM2 22s2-7 9-10"/></svg>
+          <div className="flex min-h-[40px] md:min-h-[48px] lg:min-h-[54px] flex-col md:flex-row items-center justify-center gap-0.5 md:gap-2 lg:gap-3 border-l border-white/10 px-1 md:px-2 md:pl-4 text-center lg:px-0 lg:pl-5">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d4af37" strokeWidth="1.5" className="md:h-7 md:w-7 lg:h-8 lg:w-8 shrink-0"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 1.5 8.3A11 11 0 0 1 11 20zM2 22s2-7 9-10"/></svg>
             <div>
-              <div className="text-white font-serif text-[10px] sm:text-base lg:text-lg leading-tight">Doğal Malzeme</div>
-              <div className="hidden sm:block text-xs lg:text-sm">Sürdürülebilir</div>
+              <div className="text-white font-serif text-[10px] md:text-base lg:text-lg leading-tight">Doğal Malzeme</div>
+              <div className="hidden md:block text-xs lg:text-sm">Sürdürülebilir</div>
             </div>
           </div>
-          <div className="flex min-h-[40px] sm:min-h-[48px] lg:min-h-[54px] flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 lg:gap-3 border-l border-white/10 px-1 sm:px-2 sm:pl-4 text-center lg:px-0 lg:pl-5">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d4af37" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="sm:h-7 sm:w-7 lg:h-8 lg:w-8 shrink-0"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
+          <div className="flex min-h-[40px] md:min-h-[48px] lg:min-h-[54px] flex-col md:flex-row items-center justify-center gap-0.5 md:gap-2 lg:gap-3 border-l border-white/10 px-1 md:px-2 md:pl-4 text-center lg:px-0 lg:pl-5">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d4af37" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="md:h-7 md:w-7 lg:h-8 lg:w-8 shrink-0"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
             <div>
-              <div className="text-white font-serif text-[10px] sm:text-base lg:text-lg leading-tight">El İşçiliği</div>
-              <div className="hidden sm:block text-xs lg:text-sm">Atölyemizde</div>
+              <div className="text-white font-serif text-[10px] md:text-base lg:text-lg leading-tight">El İşçiliği</div>
+              <div className="hidden md:block text-xs lg:text-sm">Atölyemizde</div>
             </div>
           </div>
         </div>
@@ -999,28 +1038,28 @@ const ElegantCraftsmanshipBanner = React.memo(({
       >
         <div className="grid grid-cols-4 max-w-7xl mx-auto">
           {/* Item 1 */}
-          <div className="flex flex-col items-center justify-center px-1 py-1.5 sm:p-3 lg:p-4 border-r border-white/5 text-center group">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#eab308" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="mb-1 sm:mb-2 lg:mb-3 sm:h-[22px] sm:w-[22px] lg:h-6 lg:w-6 group-hover:scale-110 transition-transform"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-            <span className="text-[8px] sm:text-[10px] lg:text-[11px] font-bold text-white uppercase tracking-wider mb-0.5 sm:mb-1 leading-tight line-clamp-2">UZUN YILLAR DAYANIM</span>
-            <span className="hidden sm:block text-[10px] text-stone-400">Dış mekan koşullarına dirençli</span>
+          <div className="flex flex-col items-center justify-center px-1 py-1.5 md:p-3 lg:p-4 border-r border-white/5 text-center group">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#eab308" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="mb-1 md:mb-2 lg:mb-3 md:h-[22px] md:w-[22px] lg:h-6 lg:w-6 group-hover:scale-110 transition-transform"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+            <span className="text-[8px] md:text-[10px] lg:text-[11px] font-bold text-white uppercase tracking-wider mb-0.5 md:mb-1 leading-tight line-clamp-2">UZUN YILLAR DAYANIM</span>
+            <span className="hidden md:block text-[10px] text-stone-400">Dış mekan koşullarına dirençli</span>
           </div>
           {/* Item 2 */}
-          <div className="flex flex-col items-center justify-center px-1 py-1.5 sm:p-3 lg:p-4 border-r border-white/5 text-center group">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#eab308" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="mb-1 sm:mb-2 lg:mb-3 sm:h-[22px] sm:w-[22px] lg:h-6 lg:w-6 group-hover:scale-110 transition-transform"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 1.5 8.3A11 11 0 0 1 11 20zM2 22s2-7 9-10"></path></svg>
-            <span className="text-[8px] sm:text-[10px] lg:text-[11px] font-bold text-white uppercase tracking-wider mb-0.5 sm:mb-1 leading-tight line-clamp-2">%100 DOĞAL AHŞAP</span>
-            <span className="hidden sm:block text-[10px] text-stone-400">Sertifikalı birinci malzeme</span>
+          <div className="flex flex-col items-center justify-center px-1 py-1.5 md:p-3 lg:p-4 border-r border-white/5 text-center group">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#eab308" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="mb-1 md:mb-2 lg:mb-3 md:h-[22px] md:w-[22px] lg:h-6 lg:w-6 group-hover:scale-110 transition-transform"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 1.5 8.3A11 11 0 0 1 11 20zM2 22s2-7 9-10"></path></svg>
+            <span className="text-[8px] md:text-[10px] lg:text-[11px] font-bold text-white uppercase tracking-wider mb-0.5 md:mb-1 leading-tight line-clamp-2">%100 DOĞAL AHŞAP</span>
+            <span className="hidden md:block text-[10px] text-stone-400">Sertifikalı birinci malzeme</span>
           </div>
           {/* Item 3 */}
-          <div className="flex flex-col items-center justify-center px-1 py-1.5 sm:p-3 lg:p-4 border-r border-white/5 text-center group">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#eab308" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="mb-1 sm:mb-2 lg:mb-3 sm:h-[22px] sm:w-[22px] lg:h-6 lg:w-6 group-hover:scale-110 transition-transform"><path d="M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"></path><path d="M8.21 13.89L7 23l5-3 5 3-1.21-9.12"></path></svg>
-            <span className="text-[8px] sm:text-[10px] lg:text-[11px] font-bold text-white uppercase tracking-wider mb-0.5 sm:mb-1 leading-tight line-clamp-2">EL İŞÇİLİĞİ</span>
-            <span className="hidden sm:block text-[10px] text-stone-400">Her parça usta ellerden çıkar</span>
+          <div className="flex flex-col items-center justify-center px-1 py-1.5 md:p-3 lg:p-4 border-r border-white/5 text-center group">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#eab308" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="mb-1 md:mb-2 lg:mb-3 md:h-[22px] md:w-[22px] lg:h-6 lg:w-6 group-hover:scale-110 transition-transform"><path d="M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"></path><path d="M8.21 13.89L7 23l5-3 5 3-1.21-9.12"></path></svg>
+            <span className="text-[8px] md:text-[10px] lg:text-[11px] font-bold text-white uppercase tracking-wider mb-0.5 md:mb-1 leading-tight line-clamp-2">EL İŞÇİLİĞİ</span>
+            <span className="hidden md:block text-[10px] text-stone-400">Her parça usta ellerden çıkar</span>
           </div>
           {/* Item 4 */}
-          <div className="flex flex-col items-center justify-center px-1 py-1.5 sm:p-3 lg:p-4 text-center group">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#eab308" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="mb-1 sm:mb-2 lg:mb-3 sm:h-[22px] sm:w-[22px] lg:h-6 lg:w-6 group-hover:scale-110 transition-transform"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-            <span className="text-[8px] sm:text-[10px] lg:text-[11px] font-bold text-white uppercase tracking-wider mb-0.5 sm:mb-1 leading-tight line-clamp-2">ÖZEL ÖLÇÜ</span>
-            <span className="hidden sm:block text-[10px] text-stone-400">Projelere mimari Üretim</span>
+          <div className="flex flex-col items-center justify-center px-1 py-1.5 md:p-3 lg:p-4 text-center group">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#eab308" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="mb-1 md:mb-2 lg:mb-3 md:h-[22px] md:w-[22px] lg:h-6 lg:w-6 group-hover:scale-110 transition-transform"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+            <span className="text-[8px] md:text-[10px] lg:text-[11px] font-bold text-white uppercase tracking-wider mb-0.5 md:mb-1 leading-tight line-clamp-2">ÖZEL ÖLÇÜ</span>
+            <span className="hidden md:block text-[10px] text-stone-400">Projelere mimari Üretim</span>
           </div>
         </div>
       </div>
