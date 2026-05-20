@@ -28,7 +28,7 @@ const FaqsSection: React.FC = () => {
   if (faqs.length === 0) return null;
 
   return (
-    <section className="home-section home-product-section home-product-section--light">
+    <section className="home-section home-product-section home-product-section--light home-light-section--muted">
       <div className="home-section-container">
         <div className="home-section-intro home-info-section-header">
           <span className="home-section-kicker">
@@ -77,7 +77,7 @@ const FaqsSection: React.FC = () => {
           </div>
 
           {faqs.length > visibleLimit && (
-            <div className="mt-8 text-center md:mt-10">
+            <div className="home-section-action-row">
               <Link
                 to="/sikca-sorulan-sorular"
                 className="app-cta app-cta--primary app-cta--icon-end"

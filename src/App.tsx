@@ -168,11 +168,6 @@ function PublicAppShell() {
   const shouldUsePublicDarkTheme = isPublicDarkTheme;
   const navbarTheme = shouldUsePublicDarkTheme ? 'dark' : 'light';
 
-  useEffect(() => {
-    if (!shouldUsePublicDarkTheme) return;
-    void import('./darkTheme.css');
-  }, [shouldUsePublicDarkTheme]);
-
   const togglePublicDarkTheme = React.useCallback(() => {
     setIsPublicDarkTheme((currentValue) => {
       const nextValue = !currentValue;

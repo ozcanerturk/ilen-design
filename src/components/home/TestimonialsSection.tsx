@@ -47,7 +47,7 @@ const TestimonialsSection: React.FC = () => {
   if (testimonials.length === 0) return null;
 
   return (
-    <section className="home-section home-product-section--muted">
+    <section className="home-section home-product-section--muted home-light-section--light">
       <div className="home-section-container">
         <div className="home-section-intro home-info-section-header">
           <span className="home-section-kicker">
@@ -90,7 +90,7 @@ const TestimonialsSection: React.FC = () => {
         </div>
 
         {testimonials.length > visibleLimit && (
-          <div className="mt-8 text-center md:mt-10">
+          <div className="home-section-action-row">
             <Link
               to="/musteri-yorumlari"
               className="app-cta app-cta--primary app-cta--icon-end"

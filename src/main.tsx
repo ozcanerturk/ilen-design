@@ -3,6 +3,7 @@ import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import './index.css';
+import './darkTheme.css';
 import { preloadHomepageHeroImages, readCachedHomepageSnapshot } from './services/homepageSnapshot';
 import { runAfterCriticalPaint } from './utils/runAfterCriticalPaint';
 

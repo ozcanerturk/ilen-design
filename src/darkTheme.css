@@ -429,6 +429,12 @@
   box-shadow: 18px 0 46px rgba(0, 0, 0, 0.42);
 }
 
+.mobile-drawer-panel--theme-syncing,
+.mobile-drawer-panel--theme-syncing * {
+  transition-delay: 0ms !important;
+  transition-duration: 0ms !important;
+}
+
 .public-dark-theme .mobile-drawer-header {
   background-color: #141414;
   border-color: rgba(255, 255, 255, 0.1);

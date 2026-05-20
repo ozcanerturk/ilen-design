@@ -1,3 +1,4 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Moon, Sun, X } from '../ui/InlineIcons';
 import { useModalAccessibility } from '../../hooks/useModalAccessibility';
 import { BrandLogo } from './BrandLogo';
@@ -19,6 +20,28 @@ export function MobileDrawer({
   onToggleDarkTheme,
 }: MobileDrawerProps) {
   const drawerRef = useModalAccessibility<HTMLDivElement>({ onClose });
+  const [isThemeSyncing, setIsThemeSyncing] = useState(false);
+  const themeSyncTimeoutRef = useRef<number | null>(null);
+
+  useEffect(() => () => {
+    if (themeSyncTimeoutRef.current !== null) {
+      window.clearTimeout(themeSyncTimeoutRef.current);
+    }
+  }, []);
+
+  const handleThemeToggle = useCallback(() => {
+    setIsThemeSyncing(true);
+    onToggleDarkTheme?.();
+
+    if (themeSyncTimeoutRef.current !== null) {
+      window.clearTimeout(themeSyncTimeoutRef.current);
+    }
+
+    themeSyncTimeoutRef.current = window.setTimeout(() => {
+      setIsThemeSyncing(false);
+      themeSyncTimeoutRef.current = null;
+    }, 120);
+  }, [onToggleDarkTheme]);
 
   return (
     <>
@@ -29,7 +52,7 @@ export function MobileDrawer({
       />
       <div
         ref={drawerRef}
-        className="mobile-drawer-panel fixed inset-y-0 left-0 z-50 flex w-[min(88vw,360px)] flex-col overflow-hidden bg-white shadow-2xl shadow-stone-950/15 transition-colors duration-300 lg:hidden"
+        className={`mobile-drawer-panel fixed inset-y-0 left-0 z-50 flex w-[min(88vw,360px)] flex-col overflow-hidden bg-white shadow-2xl shadow-stone-950/15 transition-colors duration-300 lg:hidden ${isThemeSyncing ? 'mobile-drawer-panel--theme-syncing' : ''}`}
         role="dialog"
         aria-modal="true"
         aria-label="Mobil menü"
@@ -52,7 +75,7 @@ export function MobileDrawer({
           {showThemeToggle && (
             <button
               type="button"
-              onClick={onToggleDarkTheme}
+              onClick={handleThemeToggle}
               className="mobile-drawer-theme-toggle mb-4 flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border border-stone-200 bg-stone-50 px-4 py-3 text-left shadow-sm transition-all duration-200 hover:border-[#D4AF37]/45 hover:bg-white hover:opacity-80 active:scale-[0.99]"
               aria-label={isDarkTheme ? 'Açık temaya geç' : 'Koyu temaya geç'}
               aria-pressed={isDarkTheme}

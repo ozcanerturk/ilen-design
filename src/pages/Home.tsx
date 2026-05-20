@@ -38,7 +38,7 @@ const DeferredHomeSectionFallback = () => (
 );
 
 const DeferredDealsSectionFallback = () => (
-  <section className="home-section home-product-section home-product-section--light home-product-section-reserve" aria-hidden="true">
+  <section className="home-section home-product-section home-product-section--light home-light-section--muted home-product-section-reserve" aria-hidden="true">
     <div className="home-section-container">
       <div className="home-product-section-header">
         <div className="flex items-center gap-2 md:gap-3">

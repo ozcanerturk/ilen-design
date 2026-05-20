@@ -46,9 +46,9 @@ export function BrandLogo({
       label: 'text-[8.5px] min-[380px]:text-[9px] gap-[0.62em]',
     },
     drawer: {
-      word: 'text-[42px] gap-[0.24em]',
-      rule: 'w-[7.9rem]',
-      label: 'text-[12px] gap-[0.76em]',
+      word: 'text-[38px] gap-[0.24em]',
+      rule: 'w-[7.2rem]',
+      label: 'text-[11px] gap-[0.74em]',
     },
     footer: {
       word: 'text-[40px] gap-[0.24em]',

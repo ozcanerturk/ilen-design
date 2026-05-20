@@ -18,7 +18,7 @@ const BestSellersSection: React.FC<BestSellersSectionProps> = ({ products, isLoa
   if (!isLoading && bestSellers.length === 0) return null;
 
   return (
-    <section className="home-section home-product-section home-product-section--muted">
+    <section className="home-section home-product-section home-product-section--muted home-light-section--light">
       <div className="home-section-container">
         <div className="home-product-section-header">
           <div className="flex items-center gap-2 md:gap-3">

@@ -18,7 +18,7 @@ const NewArrivalsSection: React.FC<NewArrivalsSectionProps> = ({ products, isLoa
   if (!isLoading && newArrivals.length === 0) return null;
 
   return (
-    <section className="home-section home-product-section home-product-section--light">
+    <section className="home-section home-product-section home-product-section--light home-light-section--muted">
       <div className="home-section-container">
         <div className="home-product-section-header">
           <div className="flex items-center gap-2 md:gap-3">

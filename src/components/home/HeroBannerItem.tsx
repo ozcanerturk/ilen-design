@@ -643,9 +643,9 @@ const NatureCardBanner = React.memo(({
       
       <div className={`absolute inset-0 z-10 ${theme.overlayClass}`} />
 
-      <div className="absolute inset-y-0 inset-x-0 z-20 mx-auto flex w-full max-w-7xl flex-row items-center justify-between gap-3 px-3 sm:gap-4 sm:px-6 md:px-8 lg:px-12">
+      <div className="absolute inset-y-0 inset-x-0 z-20 mx-auto flex w-full max-w-7xl flex-row items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6 md:px-8 lg:px-12">
         {/* Sol İçerik Paneli */}
-        <div className="relative w-[72%] max-w-xl pt-2 sm:w-[62%] sm:pt-8 md:w-[52%] md:pt-0 lg:w-1/2">
+        <div className="relative w-[58%] max-w-xl pt-2 sm:w-[62%] sm:pt-8 md:w-[52%] md:pt-0 lg:w-1/2">
           <HeroContentBlock
             banner={banner}
             theme={theme}
@@ -657,30 +657,30 @@ const NatureCardBanner = React.memo(({
         </div>
 
         {/* Sağ Kart Paneli */}
-        <div className="relative hidden md:block w-full max-w-none md:w-[220px] lg:w-[380px] xl:w-[420px] mt-8 md:mt-0 pb-12 md:pb-0">
+        <div className="relative block w-[38%] max-w-[132px] shrink-0 md:w-[220px] md:max-w-none lg:w-[380px] xl:w-[420px] mt-0 pb-0">
           <div
-            className={`${heroContentClass(isSliderActive)} rounded-3xl border border-white/10 bg-stone-900/55 backdrop-blur-xl p-3 lg:p-6 shadow-2xl`}
+            className={`${heroContentClass(isSliderActive)} rounded-2xl border border-white/10 bg-stone-900/60 backdrop-blur-xl p-2 shadow-2xl md:rounded-3xl md:p-3 lg:p-6`}
           >
-            <div className="flex items-center justify-between mb-3 lg:mb-6">
-              <div className="flex h-9 w-9 lg:h-12 lg:w-12 items-center justify-center rounded-2xl bg-[#D4AF37]/20 text-[#D4AF37]">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="lg:h-5 lg:w-5">
+            <div className="flex items-center justify-between mb-2 lg:mb-6">
+              <div className="flex h-7 w-7 md:h-9 md:w-9 lg:h-12 lg:w-12 items-center justify-center rounded-xl md:rounded-2xl bg-[#D4AF37]/20 text-[#D4AF37]">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="lg:h-5 lg:w-5">
                   <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 1.5 8.3A11 11 0 0 1 11 20z" />
                   <path d="M2 22s2-7 9-10" />
                 </svg>
               </div>
               <div className="grid grid-cols-3 gap-1.5" aria-hidden>
                 {['UV', 'SU', 'VİDA'].map((item) => (
-                  <span key={item} className="flex h-7 w-7 lg:h-8 lg:w-8 items-center justify-center rounded-xl border border-white/10 bg-black/20 text-[7px] lg:text-[8px] font-bold text-[#D4AF37]">
+                  <span key={item} className="flex h-5 w-5 md:h-7 md:w-7 lg:h-8 lg:w-8 items-center justify-center rounded-lg md:rounded-xl border border-white/10 bg-black/20 text-[6px] md:text-[7px] lg:text-[8px] font-bold text-[#D4AF37]">
                     {item}
                   </span>
                 ))}
               </div>
             </div>
             
-            <h3 className="text-base lg:text-xl font-bold text-white mb-2 lg:mb-3" style={TITLE_STYLE}>Tescilli Tasarımlar</h3>
-            <p className="text-xs lg:text-sm text-stone-300 mb-3 lg:mb-6 leading-snug lg:leading-relaxed">Her bir ürünümüz, koruyucu membran uygulaması ve vida bağlantı sistemi ile dış mekan koşullarına tam dayanıklı olarak üretilir.</p>
+            <h3 className="text-[11px] leading-tight md:text-base lg:text-xl font-bold text-white mb-1 md:mb-2 lg:mb-3" style={TITLE_STYLE}>Tescilli Tasarımlar</h3>
+            <p className="hero-nature-proof-copy text-[9px] md:text-xs lg:text-sm text-stone-300 mb-0 md:mb-3 lg:mb-6 leading-snug lg:leading-relaxed">Her bir ürünümüz, koruyucu membran uygulaması ve vida bağlantı sistemi ile dış mekan koşullarına tam dayanıklı olarak üretilir.</p>
             
-            <div className="border-t border-white/10 pt-3 lg:pt-4 flex items-center justify-between gap-2">
+            <div className="hidden border-t border-white/10 pt-3 lg:pt-4 sm:flex items-center justify-between gap-2">
               <div>
                 <p className="text-[10px] font-bold uppercase tracking-widest text-[#D4AF37] mb-1">Atölye Standardı</p>
                 <p className="text-xs lg:text-sm font-bold text-white">Iroko • Membran • Vida</p>
