@@ -1,10 +1,10 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Leaf, Ruler, ShieldCheck, Award, Heart, Truck
 } from '../components/ui/InlineIcons';
 import Seo from '../components/Seo';
 import { canonicalUrl } from '../utils/seo';
-import { fetchPublicAboutImages, readCachedPublicAboutImages, type PublicAboutImage } from '../services/publicContentQueries';
+import type { PublicAboutImage } from '../services/publicContentQueries';
 import { buildImageSrcSet, getSmallestImageVariantUrl, type ResponsiveImageVariant } from '../utils/imageVariants';
 
 const getAboutImageAttrs = (
@@ -21,19 +21,27 @@ const getAboutImageAttrs = (
 };
 
 export default function About() {
-  const initialAboutImages = useMemo(() => readCachedPublicAboutImages(), []);
-  const [aboutImages, setAboutImages] = useState<PublicAboutImage[]>(() => 
-    (initialAboutImages ?? []).filter(img => img.isActive)
-  );
+  const [aboutImages, setAboutImages] = useState<PublicAboutImage[]>([]);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
   useEffect(() => {
     let isMounted = true;
-    fetchPublicAboutImages().then(images => {
-      if (isMounted) {
-        setAboutImages(images.filter(img => img.isActive));
-      }
-    }).catch(err => console.error("Hakkımızda görselleri yüklenemedi:", err));
+
+    import('../services/publicContentQueries')
+      .then(({ fetchPublicAboutImages, readCachedPublicAboutImages }) => {
+        const cachedImages = readCachedPublicAboutImages();
+        if (isMounted && cachedImages) {
+          setAboutImages(cachedImages.filter(img => img.isActive));
+        }
+
+        return fetchPublicAboutImages().then(images => {
+          if (isMounted) {
+            setAboutImages(images.filter(img => img.isActive));
+          }
+        });
+      })
+      .catch(err => console.error("Hakkımızda görselleri yüklenemedi:", err));
+
     return () => { isMounted = false; };
   }, []);
 

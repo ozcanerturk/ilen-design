@@ -110,6 +110,8 @@ export interface Product {
   category: string;
   categoryId?: string;
   categoryName?: string;
+  categoryIds?: string[];
+  categoryNames?: string[];
   searchTerms?: string[];
   isBestSeller?: boolean;
   isNewArrival?: boolean;

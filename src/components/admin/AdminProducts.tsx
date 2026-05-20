@@ -13,8 +13,14 @@ import type {
 } from '../../types';
 import { Plus, Image as ImageIcon, X, CheckCircle, ChevronDown, ChevronUp, Percent, GripVertical, RefreshCw, Loader2 } from 'lucide-react';
 import { uploadResponsiveImageToCloudflareR2, uploadToCloudflareR2 } from '../../utils/imageUpload';
-import { RESERVED_PRODUCT_FILTER_CATEGORIES } from '../../constants/productCategories';
+import { DISCOUNTED_CATEGORY, RESERVED_PRODUCT_FILTER_CATEGORIES } from '../../constants/productCategories';
 import { PRODUCT_VARIANTS } from '../../utils/imageVariants';
+import {
+  getProductCategoryIds,
+  getProductCategoryNames,
+  getProductPrimaryCategoryName,
+  productBelongsToCategory,
+} from '../../utils/productCategoryFields';
 import { buildProductSearchTerms } from '../../utils/productSearch';
 import { slugifySeo } from '../../utils/seo';
 import { writeHomepageCategorySnapshot, writeHomepageProductSnapshot } from '../../services/homepageSnapshotAdmin';
@@ -71,6 +77,8 @@ type ProductDimensions = NonNullable<Product['dimensions']>;
 
 type ProductWritePayload = Omit<Product, 'categoryId' | 'createdAt' | 'oldPrice' | 'discount'> & {
   categoryId: string | null;
+  categoryIds: string[];
+  categoryNames: string[];
   oldPrice: number | null;
   discount: string | null;
   imageVariants: NonNullable<Product['imageVariants']>;
@@ -285,6 +293,71 @@ const RESERVED_PRODUCT_FILTER_CATEGORY_NAMES = new Set(
   [...RESERVED_PRODUCT_FILTER_CATEGORIES].map(normalizeCategoryNameForCompare)
 );
 
+const getSelectableProductCategories = (items: ProductCategory[]) =>
+  items.filter((category) => category.name !== DISCOUNTED_CATEGORY);
+
+const uniqueAdminStrings = (values: Array<string | null | undefined>) => {
+  const seen = new Set<string>();
+  const items: string[] = [];
+
+  values.forEach((value) => {
+    const item = (value || '').trim();
+    if (!item) return;
+
+    const key = normalizeCategoryNameForCompare(item);
+    if (seen.has(key)) return;
+
+    seen.add(key);
+    items.push(item);
+  });
+
+  return items;
+};
+
+const resolveProductCategorySelection = (
+  categories: ProductCategory[],
+  categoryIds: string[],
+  categoryNames: string[],
+  primaryCategoryName: string
+) => {
+  const categoryById = new Map(categories.map((category) => [category.id, category]));
+  const categoryByName = new Map(
+    categories.map((category) => [normalizeCategoryNameForCompare(category.name), category])
+  );
+  const nextCategoryIds = uniqueAdminStrings(categoryIds);
+  const namesFromIds = nextCategoryIds
+    .map((id) => categoryById.get(id)?.name)
+    .filter((name): name is string => Boolean(name));
+  const nextCategoryNames = uniqueAdminStrings([...namesFromIds, ...categoryNames, primaryCategoryName]);
+  let nextPrimaryCategoryName = primaryCategoryName.trim();
+
+  if (
+    nextPrimaryCategoryName &&
+    !nextCategoryNames.some((name) => normalizeCategoryNameForCompare(name) === normalizeCategoryNameForCompare(nextPrimaryCategoryName))
+  ) {
+    nextPrimaryCategoryName = '';
+  }
+
+  if (!nextPrimaryCategoryName) {
+    nextPrimaryCategoryName = nextCategoryNames[0] || '';
+  }
+
+  const primaryCategory = nextPrimaryCategoryName
+    ? categoryByName.get(normalizeCategoryNameForCompare(nextPrimaryCategoryName))
+    : undefined;
+
+  if (primaryCategory && !nextCategoryIds.includes(primaryCategory.id)) {
+    nextCategoryIds.push(primaryCategory.id);
+  }
+
+  return {
+    category: nextPrimaryCategoryName,
+    categoryId: primaryCategory?.id || null,
+    categoryIds: nextCategoryIds,
+    categoryNames: nextCategoryNames,
+  };
+};
+
 const getNextCategoryOrder = (items: ProductCategory[]) =>
   items.reduce((maxOrder, category) => (
     typeof category.order === 'number' && Number.isFinite(category.order)
@@ -414,7 +487,7 @@ export default function AdminProducts({
   const [formTab, setFormTab] = useState<FormTab>('temel');
   const [formData, setFormData] = useState<AdminProductFormData>({
     id: '', name: '', description: '', price: 0, oldPrice: 0, discount: '', imageUrl: '', imageVariants: [],
-    imageObjectPosition: '50% 50%', imageObjectPositionMobile: '', category: '', gallery: [], galleryObjectPositions: [], galleryObjectPositionsMobile: [], isBestSeller: false, isNewArrival: false, isFeaturedDeal: false, youtubeUrl: '',
+    imageObjectPosition: '50% 50%', imageObjectPositionMobile: '', category: '', categoryIds: [], categoryNames: [], gallery: [], galleryObjectPositions: [], galleryObjectPositionsMobile: [], isBestSeller: false, isNewArrival: false, isFeaturedDeal: false, youtubeUrl: '',
     seoTitle: '', seoDescription: '', seoSlug: '', seoImageAlt: '', seoKeywords: '', seoNoIndex: false, sku: '', brand: 'ilen Design', isAvailable: true, dimensions: { width: '', depth: '', height: '' },
     isLowStock: false, isActive: true, isPriceDropped: false,
     cardBadgeVisibility: DEFAULT_CARD_BADGE_VISIBILITY,
@@ -628,6 +701,16 @@ export default function AdminProducts({
       showAdminToast("Lütfen bir görsel yükleyin veya URL girin.");
       return;
     }
+    const categorySelection = resolveProductCategorySelection(
+      categories,
+      formData.categoryIds,
+      formData.categoryNames,
+      formData.category
+    );
+    if (categorySelection.categoryNames.length === 0) {
+      showAdminToast('Lutfen en az bir kategori secin.');
+      return;
+    }
     setUploading(true);
     try {
       const docRef = doc(db, 'products', formData.id);
@@ -661,8 +744,7 @@ export default function AdminProducts({
       );
 
       const finalSeoSlug = normalizeProductSlug(formData.seoSlug || formData.name, formData.id);
-      const selectedCategory = categories.find((category) => category.name === formData.category);
-      const categoryName = selectedCategory?.name || formData.category;
+      const categoryName = categorySelection.category;
       const docData: ProductWritePayload = {
         id: formData.id,
         name: formData.name,
@@ -678,11 +760,15 @@ export default function AdminProducts({
         galleryObjectPositions: finalGalleryObjectPositions,
         galleryObjectPositionsMobile: finalGalleryObjectPositionsMobile,
         category: categoryName,
-        categoryId: selectedCategory?.id || null,
+        categoryId: categorySelection.categoryId,
         categoryName,
+        categoryIds: categorySelection.categoryIds,
+        categoryNames: categorySelection.categoryNames,
         searchTerms: buildProductSearchTerms({
           name: formData.name,
           category: categoryName,
+          categoryName,
+          categoryNames: categorySelection.categoryNames,
           description: formData.description,
           seoKeywords: formData.seoKeywords,
         }),
@@ -742,7 +828,7 @@ export default function AdminProducts({
       if (!isEditing) {
         setFormData({
           id: '', name: '', description: '', price: 0, oldPrice: 0, discount: '', imageUrl: '',
-          imageVariants: [], imageObjectPosition: '50% 50%', imageObjectPositionMobile: '', category: categories[0]?.name || '', gallery: [], galleryObjectPositions: [], galleryObjectPositionsMobile: [], isBestSeller: false, isNewArrival: false, isFeaturedDeal: false,
+          imageVariants: [], imageObjectPosition: '50% 50%', imageObjectPositionMobile: '', category: '', categoryIds: [], categoryNames: [], gallery: [], galleryObjectPositions: [], galleryObjectPositionsMobile: [], isBestSeller: false, isNewArrival: false, isFeaturedDeal: false,
           youtubeUrl: '', seoTitle: '', seoDescription: '', seoSlug: '', seoImageAlt: '', seoKeywords: '', seoNoIndex: false, sku: '', brand: 'ilen Design', isAvailable: true,
           dimensions: { width: '', depth: '', height: '' },
           isLowStock: false, isActive: true, isPriceDropped: false,
@@ -796,6 +882,19 @@ export default function AdminProducts({
   }, [products, syncHomepageProductSnapshot, triggerSeoDeployAfterProductChange]);
 
   const editProduct = React.useCallback((p: Product) => {
+    const productCategoryNames = getProductCategoryNames(p);
+    const productCategoryIds = uniqueAdminStrings([
+      ...getProductCategoryIds(p),
+      ...productCategoryNames.map((categoryName) =>
+        categories.find((category) => normalizeCategoryNameForCompare(category.name) === normalizeCategoryNameForCompare(categoryName))?.id
+      ),
+    ]);
+    const categorySelection = resolveProductCategorySelection(
+      categories,
+      productCategoryIds,
+      productCategoryNames,
+      getProductPrimaryCategoryName(p)
+    );
     setFormData({
       id: p.id,
       name: p.name,
@@ -810,7 +909,9 @@ export default function AdminProducts({
       gallery: p.gallery || [],
       galleryObjectPositions: p.galleryObjectPositions || [],
       galleryObjectPositionsMobile: p.galleryObjectPositionsMobile || [],
-      category: p.categoryName || p.category,
+      category: categorySelection.category,
+      categoryIds: categorySelection.categoryIds,
+      categoryNames: categorySelection.categoryNames,
       isBestSeller: p.isBestSeller || false,
       isNewArrival: p.isNewArrival || false,
       isFeaturedDeal: typeof p.isFeaturedDeal === 'boolean'
@@ -844,7 +945,7 @@ export default function AdminProducts({
     setImageFile(null);
     setGalleryFiles([]);
     setFormTab('temel');
-  }, [globalSystemBadgeSettings]);
+  }, [categories, globalSystemBadgeSettings]);
 
   const handleEditProductFromList = React.useCallback((product: Product) => {
     editProduct(product);
@@ -970,6 +1071,8 @@ export default function AdminProducts({
     const copyableProduct = { ...p } as Product & { updatedAt?: unknown };
     delete copyableProduct.createdAt;
     delete copyableProduct.updatedAt;
+    const copiedCategoryNames = getProductCategoryNames(p);
+    const copiedPrimaryCategoryName = getProductPrimaryCategoryName(p);
 
       const newData = {
         ...copyableProduct,
@@ -977,10 +1080,15 @@ export default function AdminProducts({
         name: copiedName,
         isActive: false,
         categoryId: p.categoryId || null,
-        categoryName: p.categoryName || p.category,
+        category: copiedPrimaryCategoryName,
+        categoryName: copiedPrimaryCategoryName,
+        categoryIds: getProductCategoryIds(p),
+        categoryNames: copiedCategoryNames,
         searchTerms: buildProductSearchTerms({
           name: copiedName,
-          category: p.categoryName || p.category,
+          category: copiedPrimaryCategoryName,
+          categoryName: copiedPrimaryCategoryName,
+          categoryNames: copiedCategoryNames,
           description: p.description,
           seoKeywords: p.seoKeywords,
         }),
@@ -1025,7 +1133,7 @@ export default function AdminProducts({
     setFormTab('temel');
     setFormData({
       id: '', name: '', description: '', price: 0, oldPrice: 0, discount: '', imageUrl: '',
-      imageVariants: [], imageObjectPosition: '50% 50%', imageObjectPositionMobile: '', category: categories[0]?.name || '', gallery: [], galleryObjectPositions: [], galleryObjectPositionsMobile: [], isBestSeller: false, isNewArrival: false, isFeaturedDeal: false,
+      imageVariants: [], imageObjectPosition: '50% 50%', imageObjectPositionMobile: '', category: '', categoryIds: [], categoryNames: [], gallery: [], galleryObjectPositions: [], galleryObjectPositionsMobile: [], isBestSeller: false, isNewArrival: false, isFeaturedDeal: false,
       youtubeUrl: '', seoTitle: '', seoDescription: '', seoSlug: '', seoImageAlt: '', seoKeywords: '', seoNoIndex: false, sku: '', brand: 'ilen Design', isAvailable: true,
       dimensions: { width: '', depth: '', height: '' },
       isLowStock: false, isActive: true, isPriceDropped: false,
@@ -1036,6 +1144,64 @@ export default function AdminProducts({
       youtubePosition: 'description', order: 9999
     });
   };
+
+  const selectableProductCategories = React.useMemo(
+    () => getSelectableProductCategories(categories),
+    [categories]
+  );
+
+  const setProductCategoryChecked = React.useCallback((category: ProductCategory, checked: boolean) => {
+    setFormData((prev) => {
+      const categoryIds = new Set(prev.categoryIds || []);
+      const categoryNames = new Set(prev.categoryNames || []);
+
+      if (checked) {
+        categoryIds.add(category.id);
+        categoryNames.add(category.name);
+      } else {
+        categoryIds.delete(category.id);
+        categoryNames.delete(category.name);
+      }
+
+      const nextCategoryNames = checked
+        ? Array.from(categoryNames)
+        : Array.from(categoryNames).filter(
+          (name) => normalizeCategoryNameForCompare(name) !== normalizeCategoryNameForCompare(category.name)
+        );
+      const removedPrimary = !checked && normalizeCategoryNameForCompare(prev.category) === normalizeCategoryNameForCompare(category.name);
+      const selection = resolveProductCategorySelection(
+        categories,
+        Array.from(categoryIds),
+        nextCategoryNames,
+        removedPrimary ? '' : prev.category
+      );
+
+      return {
+        ...prev,
+        category: selection.category,
+        categoryIds: selection.categoryIds,
+        categoryNames: selection.categoryNames,
+      };
+    });
+  }, [categories]);
+
+  const setPrimaryProductCategory = React.useCallback((category: ProductCategory) => {
+    setFormData((prev) => {
+      const selection = resolveProductCategorySelection(
+        categories,
+        [...(prev.categoryIds || []), category.id],
+        [...(prev.categoryNames || []), category.name],
+        category.name
+      );
+
+      return {
+        ...prev,
+        category: selection.category,
+        categoryIds: selection.categoryIds,
+        categoryNames: selection.categoryNames,
+      };
+    });
+  }, [categories]);
 
   const getEnabledSystemBadgePlacement = (badgeKey: ProductSystemBadgeKey, target: BadgeVisibilityTarget) => {
     const placementKey = target === 'card' ? 'cardPlacement' : 'detailPlacement';
@@ -1231,24 +1397,43 @@ export default function AdminProducts({
       try {
         const batch = writeBatch(db);
         const categoryNameLower = normalizeCategoryNameForCompare(category.name);
+        const remainingCategories = categories.filter((item) => item.id !== category.id);
         
         const productsToUpdate = products.filter(p => 
-          p.categoryId === category.id || 
-          normalizeCategoryNameForCompare(p.categoryName || '') === categoryNameLower || 
-          normalizeCategoryNameForCompare(p.category || '') === categoryNameLower
+          getProductCategoryIds(p).includes(category.id) ||
+          productBelongsToCategory(p, category.name)
         );
         
         productsToUpdate.forEach(p => {
+          const primaryCategoryName = getProductPrimaryCategoryName(p);
+          const nextCategoryNames = getProductCategoryNames(p).filter(
+            (name) => normalizeCategoryNameForCompare(name) !== categoryNameLower
+          );
+          const nextCategoryIds = getProductCategoryIds(p).filter((id) => id !== category.id);
+          const nextPrimaryCategoryName =
+            normalizeCategoryNameForCompare(primaryCategoryName) === categoryNameLower
+              ? nextCategoryNames[0] || ''
+              : primaryCategoryName;
+          const categorySelection = resolveProductCategorySelection(
+            remainingCategories,
+            nextCategoryIds,
+            nextCategoryNames,
+            nextPrimaryCategoryName
+          );
           const updatedProduct = {
             ...p,
-            categoryId: undefined,
-            category: '',
-            categoryName: '',
+            categoryId: categorySelection.categoryId || undefined,
+            category: categorySelection.category,
+            categoryName: categorySelection.category,
+            categoryIds: categorySelection.categoryIds,
+            categoryNames: categorySelection.categoryNames,
           };
           batch.update(doc(db, 'products', p.id), {
-            categoryId: null,
-            category: '',
-            categoryName: '',
+            categoryId: categorySelection.categoryId,
+            category: categorySelection.category,
+            categoryName: categorySelection.category,
+            categoryIds: categorySelection.categoryIds,
+            categoryNames: categorySelection.categoryNames,
             searchTerms: buildProductSearchTerms({
               ...updatedProduct,
               seoKeywords: p.seoKeywords,
@@ -1271,15 +1456,33 @@ export default function AdminProducts({
         if (productsToUpdate.length > 0) {
           const nextProducts = products.map(p => {
             if (productsToUpdate.some(up => up.id === p.id)) {
+              const primaryCategoryName = getProductPrimaryCategoryName(p);
+              const nextCategoryNames = getProductCategoryNames(p).filter(
+                (name) => normalizeCategoryNameForCompare(name) !== categoryNameLower
+              );
+              const nextCategoryIds = getProductCategoryIds(p).filter((id) => id !== category.id);
+              const nextPrimaryCategoryName =
+                normalizeCategoryNameForCompare(primaryCategoryName) === categoryNameLower
+                  ? nextCategoryNames[0] || ''
+                  : primaryCategoryName;
+              const categorySelection = resolveProductCategorySelection(
+                remainingCategories,
+                nextCategoryIds,
+                nextCategoryNames,
+                nextPrimaryCategoryName
+              );
               return {
                 ...p,
-                categoryId: undefined,
-                category: '',
-                categoryName: '',
+                categoryId: categorySelection.categoryId || undefined,
+                category: categorySelection.category,
+                categoryName: categorySelection.category,
+                categoryIds: categorySelection.categoryIds,
+                categoryNames: categorySelection.categoryNames,
                 searchTerms: buildProductSearchTerms({
                   ...p,
-                  category: '',
-                  categoryName: '',
+                  category: categorySelection.category,
+                  categoryName: categorySelection.category,
+                  categoryNames: categorySelection.categoryNames,
                   seoKeywords: p.seoKeywords,
                   description: p.description
                 })
@@ -1466,20 +1669,55 @@ export default function AdminProducts({
                             />
                           </div>
                         </div>
-                        <div className="grid grid-cols-2 gap-3">
+                        <div className="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1fr)_12rem]">
                           <div>
-                            <label className="block text-xs font-semibold text-stone-600 uppercase tracking-wider mb-1.5">Kategori <span className="text-red-500">*</span></label>
-                            <select
-                              required
-                              value={formData.category}
-                              onChange={e => setFormData({ ...formData, category: e.target.value })}
-                              className="w-full border border-stone-200 px-3 py-2.5 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#0a261d]/20 focus:border-[#0a261d] transition"
-                            >
-                              <option value="">Seçiniz...</option>
-                              {categories.filter(c => c.name !== 'İndirimli Ürünler').map(c => (
-                                <option key={c.id} value={c.name}>{c.name}</option>
-                              ))}
-                            </select>
+                            <label className="block text-xs font-semibold text-stone-600 uppercase tracking-wider mb-1.5">Kategoriler <span className="text-red-500">*</span></label>
+                            <div className="max-h-48 overflow-y-auto rounded-xl border border-stone-200 bg-white p-2">
+                              {selectableProductCategories.map((category) => {
+                                const isSelected =
+                                  (formData.categoryIds || []).includes(category.id) ||
+                                  (formData.categoryNames || []).some((name) => normalizeCategoryNameForCompare(name) === normalizeCategoryNameForCompare(category.name)) ||
+                                  normalizeCategoryNameForCompare(formData.category) === normalizeCategoryNameForCompare(category.name);
+                                const isPrimary = normalizeCategoryNameForCompare(formData.category) === normalizeCategoryNameForCompare(category.name);
+
+                                return (
+                                  <div key={category.id} className="flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-stone-50">
+                                    <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2">
+                                      <input
+                                        type="checkbox"
+                                        checked={isSelected}
+                                        onChange={(event) => setProductCategoryChecked(category, event.target.checked)}
+                                        className="h-4 w-4 shrink-0 rounded accent-[#0a261d]"
+                                      />
+                                      <span className="min-w-0 truncate text-sm font-medium text-stone-700">{category.name}</span>
+                                    </label>
+                                    <label className={`flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-2 py-1 text-[10px] font-bold uppercase tracking-[0.08em] transition-colors ${
+                                      isPrimary
+                                        ? 'border-[#D4AF37]/70 bg-[#D4AF37]/15 text-[#0a261d]'
+                                        : isSelected
+                                          ? 'border-stone-200 text-stone-500 hover:border-[#D4AF37]/50 hover:text-[#0a261d]'
+                                          : 'cursor-not-allowed border-stone-100 text-stone-300'
+                                    }`}>
+                                      <input
+                                        type="radio"
+                                        name="primary-product-category"
+                                        checked={isPrimary}
+                                        disabled={!isSelected}
+                                        onChange={() => setPrimaryProductCategory(category)}
+                                        className="h-3.5 w-3.5 accent-[#D4AF37]"
+                                      />
+                                      Kart
+                                    </label>
+                                  </div>
+                                );
+                              })}
+                              {selectableProductCategories.length === 0 && (
+                                <p className="px-2 py-3 text-center text-xs font-semibold text-stone-400">Önce kategori ekleyin.</p>
+                              )}
+                            </div>
+                            <p className="mt-1.5 text-[11px] leading-relaxed text-stone-400">
+                              Birden fazla kategori seçilebilir. Kart işaretli olan kategori ürün kartında görünür.
+                            </p>
                           </div>
                           <div>
                             <label className="block text-xs font-semibold text-stone-600 uppercase tracking-wider mb-1.5">Sıra No</label>

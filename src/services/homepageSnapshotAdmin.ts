@@ -4,6 +4,7 @@ import type { HeroBanner } from '../components/admin/AdminHeroBanners';
 import type { NavbarTheme, TopBannerMessage } from '../components/layout/appHeaderTypes';
 import type { Product, ProductCategory } from '../types';
 import { RESERVED_PRODUCT_FILTER_CATEGORIES } from '../constants/productCategories';
+import { getProductCategoryIds, getProductCategoryNames, getProductPrimaryCategoryName } from '../utils/productCategoryFields';
 import { normalizeProductCardMessages } from '../utils/productCardMessages';
 import { app } from './firebaseApp';
 import { ensureAppCheck } from './firebaseAppCheck';
@@ -125,7 +126,9 @@ const compactProductCustomBadges = (badges: Product['customBadges']): Product['c
       showIcon: (badge as { showIcon?: unknown }).showIcon,
     }));
 
-const compactProduct = (product: Product): Product => stripUndefined({
+const compactProduct = (product: Product): Product => {
+  const categoryName = getProductPrimaryCategoryName(product);
+  return stripUndefined({
   id: product.id,
   name: product.name,
   description: product.description || '',
@@ -139,9 +142,11 @@ const compactProduct = (product: Product): Product => stripUndefined({
   gallery: product.gallery || [],
   galleryObjectPositions: product.galleryObjectPositions || [],
   galleryObjectPositionsMobile: product.galleryObjectPositionsMobile || [],
-  category: product.category,
+  category: categoryName,
   categoryId: product.categoryId,
-  categoryName: product.categoryName || product.category,
+  categoryName,
+  categoryIds: getProductCategoryIds(product),
+  categoryNames: getProductCategoryNames(product),
   isBestSeller: product.isBestSeller || false,
   isNewArrival: product.isNewArrival || false,
   isFeaturedDeal: typeof product.isFeaturedDeal === 'boolean' ? product.isFeaturedDeal : undefined,
@@ -162,7 +167,8 @@ const compactProduct = (product: Product): Product => stripUndefined({
   brand: product.brand,
   isAvailable: product.isAvailable !== false,
   order: typeof product.order === 'number' ? product.order : 9999,
-});
+  });
+};
 
 const compactHeroBanner = (banner: HeroBanner): HeroBanner => {
   const compact = { ...banner };

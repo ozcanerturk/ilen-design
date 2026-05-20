@@ -1,6 +1,7 @@
 import type { HeroBanner } from '../components/admin/AdminHeroBanners';
 import type { NavbarTheme, TopBannerMessage, BannerAnimationMode } from '../components/layout/appHeaderTypes';
 import type { Product } from '../types';
+import { getProductCategoryNames, getProductPrimaryCategoryName } from '../utils/productCategoryFields';
 import { buildImageSrcSet, getBannerImageSizes, type ImageVariantFormat, type ResponsiveImageVariant } from '../utils/imageVariants';
 import { writeJsonLocalStorageIfChanged } from '../utils/localStorage';
 import { subscribeToLocalStorageKey } from '../utils/storageEvents';
@@ -131,7 +132,16 @@ const normalizeProductSeoImageAlt = (product: Product) => {
 
 const normalizeProductSnapshot = (product: Product): Product => {
   const seoImageAlt = normalizeProductSeoImageAlt(product);
-  return seoImageAlt === product.seoImageAlt ? product : { ...product, seoImageAlt };
+  const categoryName = getProductPrimaryCategoryName(product);
+  const categoryNames = getProductCategoryNames(product);
+  const normalizedProduct = {
+    ...product,
+    ...(categoryName ? { category: product.category || categoryName, categoryName: product.categoryName || categoryName } : {}),
+    ...(categoryNames.length > 0 ? { categoryNames } : {}),
+    seoImageAlt,
+  };
+
+  return normalizedProduct;
 };
 
 const normalizeImageVariantFormat = (value: unknown): ImageVariantFormat | undefined =>

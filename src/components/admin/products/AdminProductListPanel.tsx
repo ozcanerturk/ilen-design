@@ -2,6 +2,11 @@ import React from 'react';
 import type { Product, ProductCategory } from '../../../types';
 import { CheckCircle, Edit2, Plus, Trash2, X } from 'lucide-react';
 import { DISCOUNTED_CATEGORY } from '../../../constants/productCategories';
+import {
+  getProductCategoryNames,
+  getProductPrimaryCategoryName,
+  productBelongsToCategory,
+} from '../../../utils/productCategoryFields';
 
 type AdminProductListPanelProps = {
   products: Product[];
@@ -33,7 +38,7 @@ const getFilteredProducts = (products: Product[], adminFilter: string) =>
         product.description.toLocaleLowerCase('tr-TR').includes(search)
       );
     }
-    return product.category === adminFilter || product.categoryName === adminFilter;
+    return productBelongsToCategory(product, adminFilter);
   });
 
 function AdminProductListPanelComponent({
@@ -141,6 +146,8 @@ function AdminProductListPanelComponent({
                   const discountPercent = hasDiscount
                     ? Math.round(((product.oldPrice! - product.price) / product.oldPrice!) * 100)
                     : 0;
+                  const productCategoryLabel = getProductPrimaryCategoryName(product);
+                  const productCategoryCount = getProductCategoryNames(product).length;
                   return (
                     <tr key={product.id} className={`hover:bg-stone-50/60 transition-colors group ${product.isActive === false ? 'opacity-60' : ''}`}>
                       <td className="px-3 py-3">
@@ -161,7 +168,12 @@ function AdminProductListPanelComponent({
                         </div>
                       </td>
                       <td className="px-3 py-3">
-                        <span className="bg-stone-100 text-stone-600 text-xs font-medium px-2 py-1 rounded-lg whitespace-nowrap">{product.categoryName || product.category}</span>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="bg-stone-100 text-stone-600 text-xs font-medium px-2 py-1 rounded-lg whitespace-nowrap">{productCategoryLabel}</span>
+                          {productCategoryCount > 1 && (
+                            <span className="rounded-lg bg-[#D4AF37]/15 px-2 py-1 text-[10px] font-bold text-[#6B4E00]">+{productCategoryCount - 1}</span>
+                          )}
+                        </div>
                       </td>
                       <td className="px-3 py-3">
                         <div className="flex flex-col gap-0.5">

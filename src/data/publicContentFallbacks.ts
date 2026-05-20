@@ -1,0 +1,113 @@
+export const FALLBACK_PUBLIC_FAQS = [
+  {
+    id: 'fallback-faq-outdoor',
+    question: 'Ürünler dış mekana uygun mu?',
+    answer: 'Evet. Tüm ürünlerimiz dış mekan kullanımına uygun malzemeler ve koruyucu uygulamalar ile hazırlanmaktadır. Bahçe, teras, balkon ve kafe gibi alanlarda güvenle kullanılabilir.',
+    order: 0,
+  },
+  {
+    id: 'fallback-faq-thickness',
+    question: 'Ürünlerinizde kullanılan ahşabın et kalınlığı nedir? Dayanıklı mıdır?',
+    answer: 'Tüm tasarımlarımızda 2 cm kalınlığında birinci sınıf ahşap kullanıyoruz. Bu kalınlık, saksılarımızın hem formunu uzun süre korumasını hem de dış darbelere karşı ekstra dayanıklı olmasını sağlar.',
+    order: 1,
+  },
+  {
+    id: 'fallback-faq-water',
+    question: 'Ahşap su alır mı?',
+    answer: 'Ürünlerimiz koruyucu boya ve vernik işlemlerinden geçirilmektedir. Doğrudan yoğun su birikimine uzun süre maruz bırakılmadığı sürece dış hava koşullarına dayanıklıdır.',
+    order: 2,
+  },
+  {
+    id: 'fallback-faq-custom-size',
+    question: 'Ölçüler özel yapılabiliyor mu?',
+    answer: 'Evet. İhtiyacınıza uygun özel ölçü ve tasarımlarda üretim yapabiliyoruz. Sipariş öncesi bizimle iletişime geçebilirsiniz.',
+    order: 3,
+  },
+  {
+    id: 'fallback-faq-delivery-time',
+    question: 'Teslim süresi kaç gün?',
+    answer: 'Teslim süresi ürün modeline ve yoğunluğa göre değişmektedir. Ortalama üretim süremiz 3-7 iş günü arasındadır.',
+    order: 4,
+  },
+  {
+    id: 'fallback-faq-cargo',
+    question: 'Kargo Türkiye geneli var mı?',
+    answer: 'Evet. Türkiye’nin tüm illerine gönderim sağlamaktayız.',
+    order: 5,
+  },
+  {
+    id: 'fallback-faq-installation',
+    question: 'Kurulum gerekiyor mu?',
+    answer: 'Ürünlerin çoğu kullanıma hazır şekilde gönderilmektedir. Büyük modellerde ise kolay kurulum için gerekli bilgiler tarafınıza iletilir.',
+    order: 6,
+  },
+  {
+    id: 'fallback-faq-varnish',
+    question: 'Boya/vernik kaç kat uygulanıyor?',
+    answer: 'Ürünlerimizde dayanıklılığı artırmak için 2 kat boya ve koruyucu vernik uygulaması yapılmaktadır.',
+    order: 7,
+  },
+  {
+    id: 'fallback-faq-inside',
+    question: 'Saksıların iç kısmında ne var?',
+    answer: 'Saksılarımızın iç kısmında ahşabı nemden korumaya yardımcı olan membran uygulaması bulunmaktadır.',
+    order: 8,
+  },
+  {
+    id: 'fallback-faq-bulk',
+    question: 'Toplu sipariş alıyor musunuz?',
+    answer: 'Evet. Kafe, restoran, bahçe projeleri ve toplu alımlar için özel üretim ve fiyatlandırma desteği sunuyoruz.',
+    order: 9,
+  },
+];
+
+export const FALLBACK_PUBLIC_TESTIMONIALS = [
+  {
+    id: 'fallback-testimonial-burak',
+    name: 'Burak Yıldırım',
+    role: '',
+    comment: 'Kafemizin dış alanı için sipariş verdik. Hem şık duruyor hem de sağlamlık konusunda çok başarılı.',
+    rating: 5,
+    order: 1,
+  },
+  {
+    id: 'fallback-testimonial-elif',
+    name: 'Elif Karaca',
+    role: '',
+    comment: 'Bahçemiz için özel ölçü saksı yaptırdık, tam istediğimiz gibi oldu. İletişimleri de çok ilgiliydi.',
+    rating: 5,
+    order: 2,
+  },
+  {
+    id: 'fallback-testimonial-deniz',
+    name: 'Deniz Yalçın',
+    role: '',
+    comment: 'Fotoğraflardan güzel görünüyordu ama gerçekte daha kaliteli duruyor. Paketleme de oldukça özenliydi.',
+    rating: 5,
+    order: 3,
+  },
+  {
+    id: 'fallback-testimonial-can',
+    name: 'Can Özdemir',
+    role: '',
+    comment: 'Terasta kullanıyoruz, yağmur ve güneşe rağmen ilk günkü gibi duruyor. Gerçekten kaliteli işçilik.',
+    rating: 5,
+    order: 4,
+  },
+  {
+    id: 'fallback-testimonial-kerem',
+    name: 'Kerem Şahin',
+    role: '',
+    comment: 'Ahşabın rengi ve vernik kalitesi çok hoşuma gitti. Bahçeye inanılmaz sıcak bir hava kattı.',
+    rating: 5,
+    order: 5,
+  },
+  {
+    id: 'fallback-testimonial-derya',
+    name: 'Derya Koç',
+    role: '',
+    comment: 'İnternetten sipariş verirken tereddüt etmiştim ama ürün elime ulaşınca bütün fikrim değişti.',
+    rating: 5,
+    order: 6,
+  },
+];

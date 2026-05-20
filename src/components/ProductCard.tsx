@@ -30,6 +30,7 @@ import {
   getVisibleProductCardMessages,
   orderProductCardMessagesByIconSequence,
 } from '../utils/productCardMessages';
+import { getProductPrimaryCategoryName } from '../utils/productCategoryFields';
 import { getProductPath } from '../utils/seo';
 
 interface ProductCardProps {
@@ -343,6 +344,7 @@ const PRODUCT_CARD_PRIMITIVE_FIELDS: ReadonlyArray<keyof Product> = [
   'imageUrl',
   'category',
   'categoryName',
+  'categoryNames',
   'isBestSeller',
   'isNewArrival',
   'isFeaturedDeal',
@@ -423,7 +425,7 @@ const ProductCard = memo(function ProductCard({
   }, []);
   const productPath = getProductPath(product);
   const productImageAlt = product.seoImageAlt || `${product.name} - ilen Design`;
-  const productCategoryLabel = product.categoryName || product.category;
+  const productCategoryLabel = getProductPrimaryCategoryName(product);
   const visibleCardMessages = React.useMemo(
     () => orderProductCardMessagesByIconSequence(getVisibleProductCardMessages(product.cardMessages)),
     [product.cardMessages]

@@ -2,10 +2,11 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Heart, ArrowRight } from '../components/ui/InlineIcons';
 import type { Product } from '../types';
-import ProductCard from '../components/ProductCard';
-import { fetchActiveProductsByIds } from '../services/productQueries';
 import Seo from '../components/Seo';
+import { PublicPageHero } from '../components/layout/PublicPageHero';
 import { useShopInteractionsState, useShopInteractionsApi } from '../contexts/ShopInteractionsContext';
+
+const ProductCard = React.lazy(() => import('../components/ProductCard'));
 
 const getUniqueFavoriteIds = (favorites: Set<string>) =>
   Array.from(favorites);
@@ -62,7 +63,8 @@ export default function FavoritesPage() {
     let isMounted = true;
     setIsLoading(true);
 
-    fetchActiveProductsByIds(missingIds)
+    import('../services/productQueries')
+      .then(({ fetchActiveProductsByIds }) => fetchActiveProductsByIds(missingIds))
       .then((items) => {
         if (!isMounted || fetchRequestRef.current !== requestId) return;
 
@@ -98,30 +100,7 @@ export default function FavoritesPage() {
     <div className="favorites-page-surface min-h-screen bg-stone-50 transition-colors duration-300">
       <Seo title="Favorilerim | ilen Design" robots="noindex,nofollow,noarchive" />
 
-      <section className="relative w-full overflow-hidden bg-[#0a261d] pt-[calc(var(--app-header-height,6rem)+0.75rem)] sm:pt-[calc(var(--app-header-height,6rem)+1.25rem)] lg:pt-[calc(var(--app-header-height,6rem)+1.5rem)] pb-3 sm:pb-5 lg:pb-6 dark-theme-hero">
-        <div className="absolute inset-0 w-full">
-          <picture>
-            <source type="image/avif" srcSet="/comment_bg.avif" />
-            <img
-              src="/comment_bg.webp"
-              alt=""
-              className="block h-full w-full min-w-full object-cover opacity-60"
-              loading="eager"
-              decoding="async"
-            />
-          </picture>
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0a261d] via-[#0a261d]/40 to-transparent"></div>
-        </div>
-        <div className="relative z-10 mx-auto max-w-4xl px-3 text-center sm:px-5 lg:px-8">
-          <span className="mb-3 block text-[10px] font-bold uppercase tracking-[0.24em] text-white md:mb-4 md:text-xs">
-            BEĞENDİĞİNİZ TASARIMLAR
-          </span>
-          <h1 className="font-serif text-3xl font-normal text-[#D4AF37] md:text-4xl lg:text-5xl">
-            Favorilerim
-          </h1>
-          <div className="mx-auto mt-6 mb-0 h-[1px] w-12 bg-[#D4AF37] md:mt-7 md:mb-0 md:w-16" />
-        </div>
-      </section>
+      <PublicPageHero eyebrow="BEĞENDİĞİNİZ TASARIMLAR" title="Favorilerim" imageBase="/comment_bg" />
 
       <main className="max-w-7xl mx-auto px-3 pt-3 pb-3 sm:px-5 sm:pt-5 sm:pb-5 lg:px-8 lg:pt-6 lg:pb-6 xl:px-0">
         {isLoading && products.length === 0 ? (
@@ -134,18 +113,28 @@ export default function FavoritesPage() {
             <h2 className="mb-4 font-sans text-2xl font-normal text-stone-950">Favoriler yükleniyor</h2>
           </div>
         ) : products.length > 0 ? (
-          <div className="grid grid-cols-2 items-stretch gap-3 sm:gap-4 md:grid-cols-3 md:gap-5 xl:grid-cols-4 xl:gap-6">
-            {products.map((product) => (
-              <div key={product.id} className="h-full">
-                <ProductCard
-                  product={product}
-                  addToCart={addToCart}
-                  isFavorite={favorites.has(product.id)}
-                  toggleFavorite={toggleFavorite}
-                />
+          <React.Suspense
+            fallback={(
+              <div className="grid grid-cols-2 items-stretch gap-3 sm:gap-4 md:grid-cols-3 md:gap-5 xl:grid-cols-4 xl:gap-6" aria-hidden="true">
+                {products.map((product) => (
+                  <div key={product.id} className="aspect-[3/4] rounded-[10px] border border-stone-100 bg-white shadow-sm" />
+                ))}
               </div>
-            ))}
-          </div>
+            )}
+          >
+            <div className="grid grid-cols-2 items-stretch gap-3 sm:gap-4 md:grid-cols-3 md:gap-5 xl:grid-cols-4 xl:gap-6">
+              {products.map((product) => (
+                <div key={product.id} className="h-full">
+                  <ProductCard
+                    product={product}
+                    addToCart={addToCart}
+                    isFavorite={favorites.has(product.id)}
+                    toggleFavorite={toggleFavorite}
+                  />
+                </div>
+              ))}
+            </div>
+          </React.Suspense>
         ) : (
           <div
             className="favorites-state-card flex flex-col items-center justify-center py-20 bg-white rounded-[3rem] border border-stone-100 shadow-sm px-6 text-center"

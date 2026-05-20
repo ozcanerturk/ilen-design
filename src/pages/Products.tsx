@@ -15,6 +15,7 @@ import {
   type HomepageSnapshot,
 } from '../services/homepageSnapshot';
 import type { Product } from '../types';
+import { getProductCategoryNames, productBelongsToCategory } from '../utils/productCategoryFields';
 import { runAfterPageSettled } from '../utils/runAfterCriticalPaint';
 import { buildWebPageSchema, canonicalUrl, getCategoryPath, getCategorySlug } from '../utils/seo';
 import { useShopInteractionsState, useShopInteractionsApi } from '../contexts/ShopInteractionsContext';
@@ -163,7 +164,7 @@ const filterSnapshotProducts = (items: Product[], category: string, sortBy: stri
   } else if (category === BEST_SELLERS_CATEGORY) {
     filtered = items.filter((product) => product.isBestSeller);
   } else if (category && category !== ALL_PRODUCTS_CATEGORY) {
-    filtered = items.filter((product) => product.category === category || product.categoryName === category);
+    filtered = items.filter((product) => productBelongsToCategory(product, category));
   }
 
   return sortSnapshotProducts(filtered, sortBy);
@@ -214,7 +215,7 @@ const getSnapshotCategories = (
   if (items.some((product) => product.isBestSeller)) baseCategories.push(BEST_SELLERS_CATEGORY);
   if (items.some(isDiscountedProduct)) baseCategories.push(DISCOUNTED_CATEGORY);
 
-  const productCategories = items.map((product) => product.categoryName || product.category);
+  const productCategories = items.flatMap((product) => getProductCategoryNames(product));
   return mergeCategoryLists(baseCategories, snapshot?.productCategories || [], productCategories);
 };
 
@@ -324,9 +325,7 @@ const ProductsPage = React.memo(function ProductsPage() {
       if (product.isBestSeller) bestSellersCount += 1;
       if (isDiscountedProduct(product)) discountedCount += 1;
 
-      const productCategories = new Set(
-        [product.category, product.categoryName].filter((category): category is string => !!category)
-      );
+      const productCategories = new Set(getProductCategoryNames(product));
       productCategories.forEach((category) => {
         if (counts.has(category)) {
           counts.set(category, (counts.get(category) || 0) + 1);

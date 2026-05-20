@@ -1,7 +1,4 @@
-import { collection, getDocs, orderBy, query } from 'firebase/firestore/lite';
-import { ensureAppCheck } from './firebaseAppCheck';
-import { dbLite } from './firebaseDbLite';
-import { onHomepageSnapshotCached, readCachedHomepageSnapshot, type HomepageSnapshot } from './homepageSnapshot';
+import { fetchPublicHomepageSnapshotFile, readCachedHomepageSnapshot, type HomepageSnapshot } from './homepageSnapshot';
 import type { ImageVariantFormat, ResponsiveImageVariant } from '../utils/imageVariants';
 
 export type PublicFaq = {
@@ -52,6 +49,8 @@ type CacheEntry<T> = {
 
 const PUBLIC_CONTENT_CACHE_TTL_MS = 5 * 60 * 1000;
 const PUBLIC_CONTENT_RETRY_COOLDOWN_MS = 30_000;
+const PUBLIC_CONTENT_PUBLIC_SNAPSHOT_TIMEOUT_MS = 1800;
+const PUBLIC_CONTENT_FIRESTORE_TIMEOUT_MS = 7000;
 
 let faqsCache: CacheEntry<PublicFaq> | null = null;
 let faqsRequest: Promise<PublicFaq[]> | null = null;
@@ -122,6 +121,44 @@ const readCachedOrSnapshotItems = <T,>(
   return entry.items;
 };
 
+const withTimeout = <T,>(promise: Promise<T>, timeoutMs: number, message: string) =>
+  new Promise<T>((resolve, reject) => {
+    const timeoutId = globalThis.setTimeout(() => {
+      reject(new Error(message));
+    }, timeoutMs);
+
+    promise
+      .then(resolve, reject)
+      .finally(() => globalThis.clearTimeout(timeoutId));
+  });
+
+const readPublicSnapshotItems = <T,>(
+  readSnapshotItems: (snapshot: HomepageSnapshot | null) => T[] | null,
+  updateCache: (entry: CacheEntry<T>) => void
+) => {
+  const cachedSnapshotItems = readSnapshotItems(readCachedHomepageSnapshot());
+  if (cachedSnapshotItems) {
+    const entry = { items: cachedSnapshotItems, cachedAt: Date.now() };
+    updateCache(entry);
+    return Promise.resolve(entry.items);
+  }
+
+  return withTimeout(
+    fetchPublicHomepageSnapshotFile(),
+    PUBLIC_CONTENT_PUBLIC_SNAPSHOT_TIMEOUT_MS,
+    'Public homepage snapshot timed out'
+  )
+    .then((snapshot) => {
+      const snapshotItems = readSnapshotItems(snapshot);
+      if (!snapshotItems) return null;
+
+      const entry = { items: snapshotItems, cachedAt: Date.now() };
+      updateCache(entry);
+      return entry.items;
+    })
+    .catch(() => null);
+};
+
 export const updatePublicContentCacheFromSnapshot = (snapshot: HomepageSnapshot | null) => {
   const snapshotFaqs = readSnapshotFaqs(snapshot);
   if (snapshotFaqs) {
@@ -147,7 +184,11 @@ const readCachedCollection = <T,>(
   if (request) return request;
   if (shouldThrottleRetry(failure)) return Promise.reject(failure!.error);
 
-  const nextRequest = loadItems()
+  const nextRequest = withTimeout(
+    loadItems(),
+    PUBLIC_CONTENT_FIRESTORE_TIMEOUT_MS,
+    'Public content request timed out'
+  )
     .then((items) => {
       updateCache({ items, cachedAt: Date.now() });
       updateFailure(null);
@@ -166,6 +207,12 @@ const readCachedCollection = <T,>(
 };
 
 const loadFaqs = async () => {
+  const [{ collection, getDocs }, { dbLite }, { ensureAppCheck }] = await Promise.all([
+    import('firebase/firestore/lite'),
+    import('./firebaseDbLite'),
+    import('./firebaseAppCheck'),
+  ]);
+
   await ensureAppCheck();
   const snapshot = await getDocs(collection(dbLite, 'faqs'));
   const items: PublicFaq[] = [];
@@ -184,6 +231,12 @@ const loadFaqs = async () => {
 };
 
 const loadTestimonials = async () => {
+  const [{ collection, getDocs }, { dbLite }, { ensureAppCheck }] = await Promise.all([
+    import('firebase/firestore/lite'),
+    import('./firebaseDbLite'),
+    import('./firebaseAppCheck'),
+  ]);
+
   await ensureAppCheck();
   const snapshot = await getDocs(collection(dbLite, 'testimonials'));
   const items: PublicTestimonial[] = [];
@@ -220,6 +273,12 @@ const readImageVariants = (value: unknown): ResponsiveImageVariant[] =>
     : [];
 
 const loadPortfolioItems = async () => {
+  const [{ collection, getDocs, orderBy, query }, { dbLite }, { ensureAppCheck }] = await Promise.all([
+    import('firebase/firestore/lite'),
+    import('./firebaseDbLite'),
+    import('./firebaseAppCheck'),
+  ]);
+
   await ensureAppCheck();
   const snapshot = await getDocs(query(collection(dbLite, 'portfolio'), orderBy('order', 'asc')));
   const items: PublicPortfolioItem[] = [];
@@ -263,6 +322,12 @@ const loadPortfolioItems = async () => {
 };
 
 const loadAboutImages = async () => {
+  const [{ collection, getDocs, orderBy, query }, { dbLite }, { ensureAppCheck }] = await Promise.all([
+    import('firebase/firestore/lite'),
+    import('./firebaseDbLite'),
+    import('./firebaseAppCheck'),
+  ]);
+
   await ensureAppCheck();
   const snapshot = await getDocs(query(collection(dbLite, 'aboutImages'), orderBy('order', 'asc')));
   const items: PublicAboutImage[] = [];
@@ -293,30 +358,40 @@ const loadAboutImages = async () => {
 export const readCachedPublicFaqs = () =>
   readCachedOrSnapshotItems(faqsCache, readSnapshotFaqs, (entry) => { faqsCache = entry; });
 
-export const fetchPublicFaqs = () =>
-  readCachedCollection(
-    faqsCache,
-    faqsRequest,
-    faqsFailure,
-    loadFaqs,
-    (entry) => { faqsCache = entry; },
-    (nextRequest) => { faqsRequest = nextRequest; },
-    (nextFailure) => { faqsFailure = nextFailure; }
-  );
+export const fetchPublicFaqs = () => {
+  const cachedItems = readFreshCachedItems(faqsCache);
+  if (cachedItems) return Promise.resolve(cachedItems);
+
+  return readPublicSnapshotItems(readSnapshotFaqs, (entry) => { faqsCache = entry; })
+    .then((snapshotItems) => snapshotItems ?? readCachedCollection(
+      faqsCache,
+      faqsRequest,
+      faqsFailure,
+      loadFaqs,
+      (entry) => { faqsCache = entry; },
+      (nextRequest) => { faqsRequest = nextRequest; },
+      (nextFailure) => { faqsFailure = nextFailure; }
+    ));
+};
 
 export const readCachedPublicTestimonials = () =>
   readCachedOrSnapshotItems(testimonialsCache, readSnapshotTestimonials, (entry) => { testimonialsCache = entry; });
 
-export const fetchPublicTestimonials = () =>
-  readCachedCollection(
-    testimonialsCache,
-    testimonialsRequest,
-    testimonialsFailure,
-    loadTestimonials,
-    (entry) => { testimonialsCache = entry; },
-    (nextRequest) => { testimonialsRequest = nextRequest; },
-    (nextFailure) => { testimonialsFailure = nextFailure; }
-  );
+export const fetchPublicTestimonials = () => {
+  const cachedItems = readFreshCachedItems(testimonialsCache);
+  if (cachedItems) return Promise.resolve(cachedItems);
+
+  return readPublicSnapshotItems(readSnapshotTestimonials, (entry) => { testimonialsCache = entry; })
+    .then((snapshotItems) => snapshotItems ?? readCachedCollection(
+      testimonialsCache,
+      testimonialsRequest,
+      testimonialsFailure,
+      loadTestimonials,
+      (entry) => { testimonialsCache = entry; },
+      (nextRequest) => { testimonialsRequest = nextRequest; },
+      (nextFailure) => { testimonialsFailure = nextFailure; }
+    ));
+};
 
 export const readCachedPublicPortfolioItems = () =>
   readFreshCachedItems(portfolioCache);

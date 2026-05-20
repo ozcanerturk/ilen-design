@@ -23,6 +23,11 @@ import {
   normalizeProductSearchQuery,
   productMatchesSearch,
 } from '../utils/productSearch';
+import {
+  getProductCategoryNames,
+  getProductPrimaryCategoryName,
+  productBelongsToCategory,
+} from '../utils/productCategoryFields';
 import { getFilteredPageWindow } from '../utils/paginationWindow';
 import {
   fetchFirestoreHomepageSnapshot,
@@ -40,11 +45,18 @@ const warnInDev = (...args: Parameters<typeof console.warn>) => {
 const parseProduct = (docId: string, data: DocumentData | undefined): Product | null => {
   if (!data) return null;
   const p = data as Product;
-  if (!p.name || typeof p.price !== 'number' || !p.imageUrl || !p.category) {
+  const categoryName = getProductPrimaryCategoryName(p);
+  if (!p.name || typeof p.price !== 'number' || !p.imageUrl || !categoryName) {
     warnInDev(`Product ${docId} is missing required fields. Skipping.`);
     return null;
   }
-  return { ...p, id: docId };
+  return {
+    ...p,
+    id: docId,
+    category: p.category || categoryName,
+    categoryName: p.categoryName || categoryName,
+    categoryNames: getProductCategoryNames(p),
+  };
 };
 
 const sortByOrder = (products: Product[]) => {
@@ -72,6 +84,20 @@ const isDiscountedProduct = (product: Product) => {
 
   const discountValue = getNumericDiscount(product.discount);
   return !Number.isNaN(discountValue) && discountValue > 0;
+};
+
+const appendProductSortConstraints = (constraints: QueryConstraint[], sortBy: string) => {
+  if (sortBy === 'price-asc') {
+    constraints.push(orderBy('price', 'asc'));
+  } else if (sortBy === 'price-desc') {
+    constraints.push(orderBy('price', 'desc'));
+  } else if (sortBy === 'newest') {
+    constraints.push(orderBy('createdAt', 'desc'));
+  } else {
+    constraints.push(orderBy('order', 'asc'));
+  }
+
+  constraints.push(orderBy('__name__', 'asc'));
 };
 
 const getSnapshotProductPool = () => {
@@ -273,12 +299,13 @@ export const fetchSimilarProducts = async (
   pageSize = 6
 ): Promise<Product[]> => {
   // Kategorisi olmayan ürünler için benzer ürün çekme — tüm ürünler getirilebilir
-  if (!currentProduct.category) return [];
+  const currentCategoryNames = getProductCategoryNames(currentProduct);
+  if (currentCategoryNames.length === 0) return [];
 
   const cachedSimilarProducts = getSnapshotProductPool()
     .filter((product) => (
       product.id !== currentProduct.id &&
-      (product.category === currentProduct.category || product.categoryName === currentProduct.category)
+      currentCategoryNames.some((categoryName) => productBelongsToCategory(product, categoryName))
     ));
 
   if (cachedSimilarProducts.length >= pageSize) {
@@ -287,13 +314,18 @@ export const fetchSimilarProducts = async (
 
   const constraints: QueryConstraint[] = [
     where('isActive', '==', true),
-    where('category', '==', currentProduct.category),
+    orderBy('order', 'asc'),
+    orderBy('__name__', 'asc'),
+    limit(Math.max(pageSize * 4, 24)),
   ];
 
-  constraints.push(orderBy('order', 'asc'), orderBy('__name__', 'asc'), limit(pageSize + 1));
-
   const products = await readProducts(constraints);
-  return products.filter((product) => product.id !== currentProduct.id).slice(0, pageSize);
+  return products
+    .filter((product) => (
+      product.id !== currentProduct.id &&
+      currentCategoryNames.some((categoryName) => productBelongsToCategory(product, categoryName))
+    ))
+    .slice(0, pageSize);
 };
 
 export const fetchHomeProducts = async (forceRefresh = false): Promise<HomeProducts> => {
@@ -393,17 +425,7 @@ export const fetchActiveProductPage = async ({
   const shouldFilterDiscounted = isDiscountedCategory(category);
 
   if (shouldFilterDiscounted) {
-    if (sortBy === 'price-asc') {
-      constraints.push(orderBy('price', 'asc'));
-    } else if (sortBy === 'price-desc') {
-      constraints.push(orderBy('price', 'desc'));
-    } else if (sortBy === 'newest') {
-      constraints.push(orderBy('createdAt', 'desc'));
-    } else {
-      constraints.push(orderBy('order', 'asc'));
-    }
-
-    constraints.push(orderBy('__name__', 'asc'));
+    appendProductSortConstraints(constraints, sortBy);
 
     if (after) {
       constraints.push(startAfter(after));
@@ -430,28 +452,44 @@ export const fetchActiveProductPage = async ({
     };
   }
 
+  if (category && category !== ALL_PRODUCTS_CATEGORY && category !== BEST_SELLERS_CATEGORY) {
+    appendProductSortConstraints(constraints, sortBy);
+
+    if (after) {
+      constraints.push(startAfter(after));
+    }
+
+    const queryLimit = pageSize * 4;
+    constraints.push(limit(queryLimit));
+
+    await ensureAppCheck();
+    const snapshot = await getDocs(query(collection(dbLite, 'products'), ...constraints));
+    const categoryPageWindow = getFilteredPageWindow(snapshot.docs, pageSize, (item, docSnapshot) => {
+      const p = parseProduct(docSnapshot.id, item as DocumentData);
+      return p ? productBelongsToCategory(p, category) : false;
+    });
+    const products = categoryPageWindow.pageDocs
+      .map((docSnapshot) => parseProduct(docSnapshot.id, docSnapshot.data()))
+      .filter((p): p is Product => p !== null);
+
+    return {
+      products,
+      lastDoc: categoryPageWindow.lastDoc,
+      hasMore: categoryPageWindow.hasMoreFiltered || snapshot.docs.length === queryLimit,
+      totalCount: null,
+    };
+  }
+
   if (category && category !== ALL_PRODUCTS_CATEGORY) {
     if (category === BEST_SELLERS_CATEGORY) {
       constraints.push(where('isBestSeller', '==', true));
-    } else {
-      constraints.push(where('category', '==', category));
     }
   }
 
   const countConstraints = [...constraints];
   const countCacheKey = `active:${category || 'all'}`;
 
-  if (sortBy === 'price-asc') {
-    constraints.push(orderBy('price', 'asc'));
-  } else if (sortBy === 'price-desc') {
-    constraints.push(orderBy('price', 'desc'));
-  } else if (sortBy === 'newest') {
-    constraints.push(orderBy('createdAt', 'desc'));
-  } else {
-    constraints.push(orderBy('order', 'asc'));
-  }
-
-  constraints.push(orderBy('__name__', 'asc'));
+  appendProductSortConstraints(constraints, sortBy);
 
   if (after) {
     constraints.push(startAfter(after));

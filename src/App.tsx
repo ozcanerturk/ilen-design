@@ -94,15 +94,6 @@ function AdminRouteFallback() {
   );
 }
 
-function FooterFallback() {
-  return (
-    <div
-      className="mt-auto min-h-[360px] shrink-0 border-t-[3px] border-[#D4AF37] bg-[#0a261d] sm:min-h-[300px] lg:min-h-[260px]"
-      aria-hidden="true"
-    />
-  );
-}
-
 function AdminAppShell() {
   return (
     <>
@@ -257,9 +248,11 @@ function PublicAppShell() {
           </React.Suspense>
         )}
 
-        <React.Suspense fallback={<FooterFallback />}>
-          <Footer />
-        </React.Suspense>
+        {shouldRenderPublicPeripheralUi && (
+          <React.Suspense fallback={null}>
+            <Footer />
+          </React.Suspense>
+        )}
 
         {isCartOpen && (
           <React.Suspense fallback={<PanelLoadingFallback side="right" label="Sepet yükleniyor..." />}>

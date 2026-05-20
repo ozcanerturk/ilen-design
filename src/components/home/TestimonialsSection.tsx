@@ -5,7 +5,7 @@ import { fetchPublicTestimonials, type PublicTestimonial } from '../../services/
 
 const resolveTestimonialLimit = () => {
   if (typeof window === 'undefined') return 8;
-  if (window.matchMedia('(max-width: 767px)').matches) return 3;
+  if (window.matchMedia('(max-width: 767px)').matches) return 4;
   if (window.matchMedia('(min-width: 768px) and (max-width: 1023px)').matches) return 6;
   return 8;
 };
@@ -59,11 +59,11 @@ const TestimonialsSection: React.FC = () => {
           <div className="home-section-intro-divider"></div>
         </div>
 
-        <div className="flex flex-wrap items-stretch justify-center gap-3 md:gap-6">
+        <div className="grid grid-cols-2 items-stretch gap-3 md:grid-cols-2 md:gap-6 lg:grid-cols-4">
           {testimonials.slice(0, visibleLimit).map((item) => (
             <article
               key={item.id}
-              className="group relative flex w-full flex-col rounded-2xl border border-stone-100 bg-white p-3.5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#D4AF37]/50 hover:shadow-xl hover:shadow-stone-900/10 md:w-[calc(50%-0.75rem)] md:rounded-3xl md:p-5 lg:w-[calc(25%-1.125rem)] lg:p-6"
+              className="group relative flex min-w-0 flex-col rounded-2xl border border-stone-100 bg-white p-3 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#D4AF37]/50 hover:shadow-xl hover:shadow-stone-900/10 sm:p-3.5 md:rounded-3xl md:p-5 lg:p-6"
             >
               <Quote className="absolute right-3.5 top-3.5 h-7 w-7 text-stone-100 transition-colors duration-300 group-hover:text-[#D4AF37]/20 md:right-5 md:top-5 md:h-10 md:w-10" aria-hidden="true" />
               <div className="mb-2 flex gap-0.5 md:mb-4 md:gap-1">

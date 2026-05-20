@@ -1,15 +1,16 @@
 import React, { useEffect, useState } from 'react';
 import { Quote, Star, MessageCircle } from '../components/ui/InlineIcons';
 import Seo from '../components/Seo';
+import { PublicPageHero } from '../components/layout/PublicPageHero';
+import { FALLBACK_PUBLIC_TESTIMONIALS } from '../data/publicContentFallbacks';
 import { getWhatsAppHref } from '../utils/whatsapp';
-import { fetchPublicTestimonials, readCachedPublicTestimonials, type PublicTestimonial } from '../services/publicContentQueries';
+import type { PublicTestimonial } from '../services/publicContentQueries';
 import { runAfterPageSettled } from '../utils/runAfterCriticalPaint';
 import { buildTestimonialsCollectionSchema, canonicalUrl } from '../utils/seo';
 
 const Testimonials = () => {
-  const initialTestimonials = React.useMemo(() => readCachedPublicTestimonials(), []);
-  const [testimonials, setTestimonials] = useState<PublicTestimonial[]>(() => initialTestimonials ?? []);
-  const [isLoading, setIsLoading] = useState(() => !initialTestimonials);
+  const [testimonials, setTestimonials] = useState<PublicTestimonial[]>(() => FALLBACK_PUBLIC_TESTIMONIALS);
+  const [isLoading, setIsLoading] = useState(false);
   const [hasError, setHasError] = useState(false);
   const seoDescription = 'ilen Design müşterilerinin ahşap saksı, bahçe çiti ve özel dış mekan tasarımları hakkındaki yorumlarını inceleyin.';
   const seoCanonicalUrl = React.useMemo(() => canonicalUrl('/musteri-yorumlari'), []);
@@ -21,40 +22,54 @@ const Testimonials = () => {
   useEffect(() => {
     let isMounted = true;
 
-    const loadTestimonials = (updateLoading: boolean) => {
+    const loadTestimonials = (fetchPublicTestimonials: () => Promise<PublicTestimonial[]>, updateLoading: boolean) => {
       if (updateLoading) setIsLoading(true);
 
       fetchPublicTestimonials()
         .then((items) => {
-          if (isMounted) setTestimonials(items);
+          if (isMounted) {
+            setTestimonials(items);
+            setHasError(false);
+          }
         })
         .catch((err) => {
           console.error('Yorumlar yuklenirken hata:', err);
-          if (isMounted) setHasError(true);
+          if (isMounted && updateLoading) setHasError(true);
         })
         .finally(() => {
           if (isMounted && updateLoading) setIsLoading(false);
         });
     };
 
-    if (initialTestimonials) {
-      setIsLoading(false);
-      const cancelRefresh = runAfterPageSettled(() => {
-        loadTestimonials(false);
-      }, 600);
+    let cancelRefresh: (() => void) | undefined;
 
-      return () => {
-        isMounted = false;
-        cancelRefresh();
-      };
-    }
+    import('../services/publicContentQueries')
+      .then(({ fetchPublicTestimonials, readCachedPublicTestimonials }) => {
+        const cachedTestimonials = readCachedPublicTestimonials();
+        if (isMounted && cachedTestimonials) {
+          setTestimonials(cachedTestimonials);
+          setIsLoading(false);
+          cancelRefresh = runAfterPageSettled(() => {
+            loadTestimonials(fetchPublicTestimonials, false);
+          }, 600);
+          return;
+        }
 
-    loadTestimonials(true);
+        loadTestimonials(fetchPublicTestimonials, testimonials.length === 0);
+      })
+      .catch((err) => {
+        console.error('Yorumlar servisi yuklenirken hata:', err);
+        if (isMounted) {
+          setHasError(true);
+          setIsLoading(false);
+        }
+      });
 
     return () => {
       isMounted = false;
+      cancelRefresh?.();
     };
-  }, [initialTestimonials]);
+  }, []);
 
   return (
     <div className="min-h-screen bg-stone-50">
@@ -70,48 +85,25 @@ const Testimonials = () => {
         structuredData={seoStructuredData}
       />
 
-      <section className="relative w-full overflow-hidden bg-[#0a261d] pt-[calc(var(--app-header-height,6rem)+0.75rem)] sm:pt-[calc(var(--app-header-height,6rem)+1.25rem)] lg:pt-[calc(var(--app-header-height,6rem)+1.5rem)] pb-3 sm:pb-5 lg:pb-6 dark-theme-hero">
-        <div className="absolute inset-0 w-full">
-          <picture>
-            <source type="image/avif" srcSet="/comment_bg.avif" />
-            <img
-              src="/comment_bg.webp"
-              alt=""
-              className="block h-full w-full min-w-full object-cover opacity-60"
-              loading="eager"
-              decoding="async"
-            />
-          </picture>
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0a261d] via-[#0a261d]/40 to-transparent"></div>
-        </div>
-        <div className="relative z-10 mx-auto max-w-4xl px-3 text-center sm:px-5 lg:px-8">
-          <span className="mb-3 block text-[10px] font-bold uppercase tracking-[0.24em] text-white md:mb-4 md:text-xs">
-            SİZDEN GELENLER
-          </span>
-          <h1 className="font-serif text-3xl font-normal text-[#D4AF37] md:text-4xl lg:text-5xl">
-            Müşteri Yorumları
-          </h1>
-          <div className="mx-auto mt-6 mb-0 h-[1px] w-12 bg-[#D4AF37] md:mt-7 md:mb-0 md:w-16" />
-        </div>
-      </section>
+      <PublicPageHero eyebrow="SİZDEN GELENLER" title="Müşteri Yorumları" imageBase="/comment_bg" />
 
       <main className="mx-auto max-w-7xl px-3 pt-3 pb-3 sm:px-5 sm:pt-5 sm:pb-5 lg:px-8 lg:pt-6 lg:pb-6 xl:px-0">
         {isLoading ? (
-          <div className="flex flex-wrap items-stretch justify-center gap-3 sm:gap-5 lg:gap-6">
+          <div className="grid grid-cols-2 items-stretch gap-3 sm:gap-5 md:grid-cols-2 lg:grid-cols-4 lg:gap-6">
             {Array.from({ length: 8 }, (_, index) => (
-              <div key={index} className="min-h-40 w-full rounded-2xl border border-stone-100 bg-white shadow-sm md:min-h-56 md:w-[calc(50%-0.625rem)] md:rounded-3xl lg:w-[calc(25%-1.125rem)]" aria-hidden="true" />
+              <div key={index} className="min-h-40 rounded-2xl border border-stone-100 bg-white shadow-sm md:min-h-56 md:rounded-3xl" aria-hidden="true" />
             ))}
           </div>
-        ) : hasError ? (
+        ) : hasError && testimonials.length === 0 ? (
           <div className="rounded-3xl border border-stone-200 bg-white p-8 text-center text-red-500 font-semibold">
             Yorumlar yüklenirken bir hata oluştu. Lütfen daha sonra tekrar deneyin.
           </div>
         ) : testimonials.length > 0 ? (
-          <div className="flex flex-wrap items-stretch justify-center gap-3 sm:gap-5 lg:gap-6">
+          <div className="grid grid-cols-2 items-stretch gap-3 sm:gap-5 md:grid-cols-2 lg:grid-cols-4 lg:gap-6">
             {testimonials.map((item) => (
               <article
                 key={item.id}
-                className="group relative flex w-full flex-col rounded-2xl border border-stone-100 bg-white p-3.5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#D4AF37]/50 hover:shadow-xl hover:shadow-stone-900/10 md:w-[calc(50%-0.625rem)] md:rounded-3xl md:p-5 lg:w-[calc(25%-1.125rem)] lg:p-6"
+                className="group relative flex min-w-0 flex-col rounded-2xl border border-stone-100 bg-white p-3 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#D4AF37]/50 hover:shadow-xl hover:shadow-stone-900/10 sm:p-3.5 md:rounded-3xl md:p-5 lg:p-6"
               >
                 <Quote className="absolute right-3.5 top-3.5 h-7 w-7 text-stone-100 transition-colors duration-300 group-hover:text-[#D4AF37]/20 md:right-5 md:top-5 md:h-10 md:w-10" aria-hidden="true" />
                 <div className="mb-2 flex gap-0.5 md:mb-4 md:gap-1">

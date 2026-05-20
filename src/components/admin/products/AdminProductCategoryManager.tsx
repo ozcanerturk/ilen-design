@@ -2,6 +2,7 @@ import React from 'react';
 import type { Product, ProductCategory } from '../../../types';
 import { ArrowDown, ArrowUp, X } from 'lucide-react';
 import { DISCOUNTED_CATEGORY } from '../../../constants/productCategories';
+import { getProductCategoryIds, getProductCategoryNames } from '../../../utils/productCategoryFields';
 
 type AdminProductCategoryManagerProps = {
   categories: ProductCategory[];
@@ -37,7 +38,7 @@ function AdminProductCategoryManagerComponent({
   const productCountsByCategory = React.useMemo(() => {
     const counts = new Map<string, number>();
     products.forEach((product) => {
-      [product.categoryId, product.categoryName, product.category].forEach((key) => {
+      [...getProductCategoryIds(product), ...getProductCategoryNames(product)].forEach((key) => {
         if (key) counts.set(key, (counts.get(key) || 0) + 1);
       });
     });

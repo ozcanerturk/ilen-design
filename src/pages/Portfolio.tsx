@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { Images, Instagram, X } from '../components/ui/InlineIcons';
 import LiteYouTube from '../components/LiteYouTube';
 import Seo from '../components/Seo';
-import { fetchPublicPortfolioItems, readCachedPublicPortfolioItems, type PublicPortfolioItem } from '../services/publicContentQueries';
+import { PublicPageHero } from '../components/layout/PublicPageHero';
+import type { PublicPortfolioItem } from '../services/publicContentQueries';
 import { useModalAccessibility } from '../hooks/useModalAccessibility';
 import { CONTACT_INSTAGRAM_URL } from '../constants/contact';
 import { canonicalUrl } from '../utils/seo';
@@ -16,6 +17,13 @@ import {
 
 type PortfolioItem = PublicPortfolioItem;
 
+const PORTFOLIO_INITIAL_IMAGE_COUNT = 4;
+const PORTFOLIO_DEFERRED_IMAGE_VERTICAL_MARGIN = 900;
+const PORTFOLIO_DEFERRED_IMAGE_HORIZONTAL_MARGIN = 480;
+const PORTFOLIO_DEFERRED_IMAGE_OBSERVER_OPTIONS: IntersectionObserverInit = {
+  rootMargin: `${PORTFOLIO_DEFERRED_IMAGE_VERTICAL_MARGIN}px ${PORTFOLIO_DEFERRED_IMAGE_HORIZONTAL_MARGIN}px`,
+};
+
 type SelectedPortfolioImage = Pick<
   PortfolioItem,
   'imageUrl' | 'imageVariants' | 'gallery' | 'projectName' | 'description' | 'caption' | 'category' | 'location' | 'year'
@@ -28,10 +36,25 @@ interface PortfolioCardProps {
   setSelectedImage: React.Dispatch<React.SetStateAction<SelectedPortfolioImage | null>>;
 }
 
-const toSelectedPortfolioImage = (item: PortfolioItem): SelectedPortfolioImage => ({
-  imageUrl: item.imageUrl,
-  imageVariants: item.imageVariants,
-  gallery: item.gallery || [],
+const isUsablePortfolioImageUrl = (url: unknown): url is string =>
+  typeof url === 'string' && url.trim().length > 0;
+
+const getPortfolioImageUrls = (item: PortfolioItem) => {
+  const seen = new Set<string>();
+  return [item.imageUrl, ...(item.gallery || [])].filter((url): url is string => {
+    if (!isUsablePortfolioImageUrl(url) || seen.has(url)) return false;
+    seen.add(url);
+    return true;
+  });
+};
+
+const toSelectedPortfolioImage = (
+  item: PortfolioItem,
+  imageUrls = getPortfolioImageUrls(item)
+): SelectedPortfolioImage => ({
+  imageUrl: imageUrls[0] || '',
+  imageVariants: imageUrls[0] === item.imageUrl && isUsablePortfolioImageUrl(item.imageUrl) ? item.imageVariants : undefined,
+  gallery: imageUrls.slice(1),
   projectName: item.projectName,
   description: item.description,
   caption: item.caption,
@@ -58,6 +81,116 @@ const getPortfolioImageAttrs = (
 const getPortfolioCardImageSizes = (index: number) => {
   if (index < 4) return '(max-width: 639px) 100vw, (max-width: 1023px) 50vw, (max-width: 1279px) 33vw, 25vw';
   return '(max-width: 639px) 100vw, (max-width: 1023px) 50vw, (max-width: 1279px) 33vw, 320px';
+};
+
+type DeferredPortfolioImageRegistry = {
+  callbacks: Map<Element, () => void>;
+  observer: IntersectionObserver | null;
+  observe: (element: Element, onVisible: () => void) => () => void;
+  reset: () => void;
+};
+
+const createDeferredPortfolioImageRegistry = (): DeferredPortfolioImageRegistry => {
+  const callbacks = new Map<Element, () => void>();
+  const registry: DeferredPortfolioImageRegistry = {
+    callbacks,
+    observer: null,
+    observe: () => () => undefined,
+    reset: () => undefined,
+  };
+
+  const isElementNearViewport = (element: Element) => {
+    const rect = element.getBoundingClientRect();
+    const viewportWidth = window.innerWidth || document.documentElement.clientWidth;
+    const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
+
+    return (
+      rect.bottom >= -PORTFOLIO_DEFERRED_IMAGE_VERTICAL_MARGIN &&
+      rect.top <= viewportHeight + PORTFOLIO_DEFERRED_IMAGE_VERTICAL_MARGIN &&
+      rect.right >= -PORTFOLIO_DEFERRED_IMAGE_HORIZONTAL_MARGIN &&
+      rect.left <= viewportWidth + PORTFOLIO_DEFERRED_IMAGE_HORIZONTAL_MARGIN
+    );
+  };
+
+  const disconnectIfIdle = () => {
+    if (callbacks.size > 0) return;
+    registry.observer?.disconnect();
+    registry.observer = null;
+  };
+
+  registry.observe = (element, onVisible) => {
+    if (typeof IntersectionObserver === 'undefined') {
+      onVisible();
+      return () => undefined;
+    }
+
+    if (isElementNearViewport(element)) {
+      onVisible();
+      return () => undefined;
+    }
+
+    if (!registry.observer) {
+      registry.observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+
+          const callback = callbacks.get(entry.target);
+          if (!callback) return;
+
+          callbacks.delete(entry.target);
+          registry.observer?.unobserve(entry.target);
+          callback();
+        });
+        disconnectIfIdle();
+      }, PORTFOLIO_DEFERRED_IMAGE_OBSERVER_OPTIONS);
+    }
+
+    callbacks.set(element, onVisible);
+    registry.observer.observe(element);
+
+    return () => {
+      callbacks.delete(element);
+      registry.observer?.unobserve(element);
+      disconnectIfIdle();
+    };
+  };
+
+  registry.reset = () => {
+    registry.observer?.disconnect();
+    registry.observer = null;
+    callbacks.clear();
+  };
+
+  return registry;
+};
+
+const deferredPortfolioImageRegistry = createDeferredPortfolioImageRegistry();
+
+if (import.meta.hot) {
+  import.meta.hot.dispose(() => {
+    deferredPortfolioImageRegistry.reset();
+  });
+}
+
+const useDeferredPortfolioImage = (loadImmediately: boolean) => {
+  const [shouldLoad, setShouldLoad] = React.useState(loadImmediately);
+  const elementRef = React.useRef<HTMLDivElement | null>(null);
+
+  React.useEffect(() => {
+    if (loadImmediately) {
+      setShouldLoad(true);
+    }
+  }, [loadImmediately]);
+
+  React.useEffect(() => {
+    if (shouldLoad) return undefined;
+    const element = elementRef.current;
+    if (!element) return undefined;
+
+    return deferredPortfolioImageRegistry.observe(element, () => setShouldLoad(true));
+  }, [shouldLoad]);
+
+  return [elementRef, shouldLoad] as const;
 };
 
 const isEditableKeyboardTarget = (target: EventTarget | null) => {
@@ -117,19 +250,44 @@ const PortfolioCard = React.memo(function PortfolioCard({
   setSelectedImage,
 }: PortfolioCardProps) {
   const [currentHoverIndex, setCurrentHoverIndex] = useState(0);
-  const allImages = React.useMemo(() => [item.imageUrl, ...(item.gallery || [])], [item.gallery, item.imageUrl]);
-  const currentImageUrl = allImages[currentHoverIndex] || item.imageUrl;
+  const [failedImageUrls, setFailedImageUrls] = useState<string[]>([]);
+  const allImages = React.useMemo(() => getPortfolioImageUrls(item), [item.gallery, item.imageUrl]);
+  const visibleImages = React.useMemo(
+    () => allImages.filter((imageUrl) => !failedImageUrls.includes(imageUrl)),
+    [allImages, failedImageUrls]
+  );
+  const currentImageUrl = visibleImages[Math.min(currentHoverIndex, Math.max(visibleImages.length - 1, 0))] || '';
   const youtubeId = extractYoutubeId(item.youtubeUrl);
   const imageSizes = getPortfolioCardImageSizes(index);
+  const [imageFrameRef, shouldLoadImage] = useDeferredPortfolioImage(Boolean(youtubeId) || index < PORTFOLIO_INITIAL_IMAGE_COUNT);
 
   const openImage = React.useCallback(
     (galleryIndex: number) => {
-      const maxGalleryIndex = Math.max(0, allImages.length - 1);
+      const maxGalleryIndex = Math.max(0, visibleImages.length - 1);
       setCurrentGalleryIndex(Math.min(Math.max(galleryIndex, 0), maxGalleryIndex));
-      setSelectedImage(toSelectedPortfolioImage(item));
+      setSelectedImage(toSelectedPortfolioImage(item, visibleImages));
     },
-    [allImages.length, item, setCurrentGalleryIndex, setSelectedImage],
+    [item, setCurrentGalleryIndex, setSelectedImage, visibleImages],
   );
+
+  useEffect(() => {
+    setFailedImageUrls([]);
+    setCurrentHoverIndex(0);
+  }, [item.id]);
+
+  useEffect(() => {
+    if (currentHoverIndex < visibleImages.length) return;
+    setCurrentHoverIndex(Math.max(visibleImages.length - 1, 0));
+  }, [currentHoverIndex, visibleImages.length]);
+
+  const markCurrentImageAsFailed = React.useCallback(() => {
+    if (!currentImageUrl) return;
+    setFailedImageUrls((currentFailedUrls) => (
+      currentFailedUrls.includes(currentImageUrl)
+        ? currentFailedUrls
+        : [...currentFailedUrls, currentImageUrl]
+    ));
+  }, [currentImageUrl]);
 
   return (
     <div
@@ -138,7 +296,7 @@ const PortfolioCard = React.memo(function PortfolioCard({
       }}
       className="group relative flex h-full min-h-[420px] flex-col overflow-hidden rounded-[1.35rem] border border-stone-200/50 bg-white shadow-sm shadow-stone-900/5 transition-all duration-300 hover:-translate-y-1 hover:border-[#D4AF37]/60 hover:shadow-xl hover:shadow-stone-900/10"
     >
-      <div className="relative aspect-[4/5] flex-none overflow-hidden bg-stone-100">
+      <div ref={imageFrameRef} className="relative aspect-[4/5] flex-none overflow-hidden bg-stone-100">
         {(item.category || item.caption) && (
           <div className="absolute left-3 top-3 z-20 rounded-full border border-[#D4AF37]/25 bg-black/65 px-3 py-1 text-[10px] font-normal uppercase tracking-[0.14em] text-[#D4AF37] shadow-sm backdrop-blur-md">
             {item.category || item.caption}
@@ -154,22 +312,29 @@ const PortfolioCard = React.memo(function PortfolioCard({
           </div>
         ) : (
           <>
-            <img
-              key={currentHoverIndex}
-              {...getPortfolioImageAttrs(
-                currentImageUrl,
-                currentImageUrl === item.imageUrl ? item.imageVariants : undefined,
-                imageSizes
-              )}
-              alt={item.projectName || `Çalışma ${index + 1}`}
-              className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-in-out group-hover:scale-105"
-              loading={index === 0 ? "eager" : "lazy"}
-              fetchPriority={index === 0 ? "high" : "auto"}
-            />
+            {shouldLoadImage && currentImageUrl ? (
+              <img
+                key={currentHoverIndex}
+                {...getPortfolioImageAttrs(
+                  currentImageUrl,
+                  currentImageUrl === item.imageUrl && isUsablePortfolioImageUrl(item.imageUrl) ? item.imageVariants : undefined,
+                  imageSizes
+                )}
+                alt={item.projectName || `Çalışma ${index + 1}`}
+                width={400}
+                height={500}
+                className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-in-out group-hover:scale-105"
+                loading="eager"
+                fetchPriority={index === 0 ? "high" : index < PORTFOLIO_INITIAL_IMAGE_COUNT ? "auto" : "low"}
+                onError={markCurrentImageAsFailed}
+              />
+            ) : (
+              <div className="absolute inset-0 bg-stone-100" aria-hidden="true" />
+            )}
 
-            {item.gallery && item.gallery.length > 0 && (
+            {visibleImages.length > 1 && (
               <div className="pointer-events-none absolute inset-0 z-10 flex cursor-pointer opacity-0 transition-opacity duration-200 group-hover:pointer-events-auto group-hover:opacity-100">
-                {allImages.map((_, imageIndex) => (
+                {visibleImages.map((_, imageIndex) => (
                   <div
                     key={imageIndex}
                     className="flex-1 h-full"
@@ -183,9 +348,9 @@ const PortfolioCard = React.memo(function PortfolioCard({
               </div>
             )}
 
-            {item.gallery && item.gallery.length > 0 && (
+            {visibleImages.length > 1 && (
               <div className="pointer-events-none absolute bottom-0 left-0 right-0 z-20 flex gap-1 p-2 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-                {allImages.map((_, imageIndex) => (
+                {visibleImages.map((_, imageIndex) => (
                   <div
                     key={imageIndex}
                     className={`h-1 flex-1 rounded-full transition-colors duration-300 ${imageIndex === currentHoverIndex ? 'bg-[#D4AF37]' : 'bg-white/30 backdrop-blur-sm'}`}
@@ -194,14 +359,15 @@ const PortfolioCard = React.memo(function PortfolioCard({
               </div>
             )}
 
-            {item.gallery && item.gallery.length > 0 && (
+            {visibleImages.length > 1 && (
               <div className="absolute right-3 top-3 z-20 flex items-center gap-1 rounded-full bg-black/55 px-2 py-1 text-[10px] font-medium tracking-wider text-white shadow-sm backdrop-blur-md transition-opacity duration-300 group-hover:opacity-0">
                 <Images className="h-3 w-3" />
-                {allImages.length}
+                {visibleImages.length}
               </div>
             )}
 
             <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 z-10 pointer-events-none" />
+            <div className="pointer-events-none absolute inset-x-0 -bottom-px z-10 h-4 bg-gradient-to-t from-black/85 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
 
             <div className="absolute inset-0 z-20 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-500 pointer-events-none">
               <button
@@ -218,7 +384,7 @@ const PortfolioCard = React.memo(function PortfolioCard({
         )}
       </div>
 
-      <div className="relative z-10 flex min-h-[88px] flex-col justify-center p-4">
+      <div className="relative z-10 -mt-px flex min-h-[88px] flex-col justify-center bg-white p-4">
         {item.projectName && (
         <div>
           <h3 className="mb-1 line-clamp-1 font-sans text-sm font-normal text-stone-900 transition-colors duration-300 group-hover:text-[#D4AF37]">
@@ -240,9 +406,8 @@ const PortfolioCard = React.memo(function PortfolioCard({
 });
 
 const Portfolio = React.memo(function Portfolio() {
-  const initialPortfolioImages = React.useMemo(() => readCachedPublicPortfolioItems(), []);
-  const [portfolioImages, setPortfolioImages] = useState<PortfolioItem[]>(() => initialPortfolioImages ?? []);
-  const [loading, setLoading] = useState(() => !initialPortfolioImages);
+  const [portfolioImages, setPortfolioImages] = useState<PortfolioItem[]>([]);
+  const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [selectedImage, setSelectedImage] = useState<SelectedPortfolioImage | null>(null);
@@ -253,7 +418,7 @@ const Portfolio = React.memo(function Portfolio() {
   useEffect(() => {
     let isMounted = true;
 
-    const loadPortfolioImages = (updateLoading: boolean) => {
+    const loadPortfolioImages = (fetchPublicPortfolioItems: () => Promise<PortfolioItem[]>, updateLoading: boolean) => {
       if (updateLoading) setLoading(true);
       setLoadError(false);
 
@@ -270,27 +435,35 @@ const Portfolio = React.memo(function Portfolio() {
         });
     };
 
-    if (initialPortfolioImages && loadAttempt === 0) {
-      setLoading(false);
-      const cancelRefresh = runAfterPageSettled(() => {
-        loadPortfolioImages(false);
-      }, 600);
+    let cancelRefresh: (() => void) | undefined;
 
-      return () => {
-        isMounted = false;
-        cancelRefresh();
-      };
-    }
+    import('../services/publicContentQueries')
+      .then(({ fetchPublicPortfolioItems, readCachedPublicPortfolioItems }) => {
+        const cachedPortfolioImages = readCachedPublicPortfolioItems();
+        if (isMounted && cachedPortfolioImages && loadAttempt === 0) {
+          setPortfolioImages(cachedPortfolioImages);
+          setLoading(false);
+          cancelRefresh = runAfterPageSettled(() => {
+            loadPortfolioImages(fetchPublicPortfolioItems, false);
+          }, 600);
+          return;
+        }
 
-    const cancelFetch = runAfterPageSettled(() => {
-      loadPortfolioImages(true);
-    });
+        loadPortfolioImages(fetchPublicPortfolioItems, true);
+      })
+      .catch((err) => {
+        console.error('Portfolyo servisi yuklenemedi', err);
+        if (isMounted) {
+          setLoadError(true);
+          setLoading(false);
+        }
+      });
 
     return () => {
       isMounted = false;
-      cancelFetch();
+      cancelRefresh?.();
     };
-  }, [initialPortfolioImages, loadAttempt]);
+  }, [loadAttempt]);
 
   const selectedGalleryLength = selectedImage?.gallery?.length || 0;
   const maxGalleryIndex = selectedGalleryLength;
@@ -352,30 +525,7 @@ const Portfolio = React.memo(function Portfolio() {
         ogUrl={seoCanonicalUrl}
         canonical={seoCanonicalUrl}
       />
-      <section className="relative w-full overflow-hidden bg-[#0a261d] pt-[calc(var(--app-header-height,6rem)+0.75rem)] sm:pt-[calc(var(--app-header-height,6rem)+1.25rem)] lg:pt-[calc(var(--app-header-height,6rem)+1.5rem)] pb-3 sm:pb-5 lg:pb-6 dark-theme-hero">
-        <div className="absolute inset-0 w-full">
-          <picture>
-            <source type="image/avif" srcSet="/portfolyo_bg.avif" />
-            <img
-              src="/portfolyo_bg.webp"
-              alt=""
-              className="block h-full w-full min-w-full object-cover opacity-60"
-              loading="eager"
-              decoding="async"
-            />
-          </picture>
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0a261d] via-[#0a261d]/40 to-transparent"></div>
-        </div>
-        <div className="relative z-10 mx-auto max-w-4xl px-3 text-center sm:px-5 lg:px-8">
-          <span className="mb-3 block text-[10px] font-bold uppercase tracking-[0.24em] text-white md:mb-4 md:text-xs">
-            PORTFOLYO
-          </span>
-          <h1 className="font-serif text-3xl font-normal text-[#D4AF37] md:text-4xl lg:text-5xl">
-            Öne Çıkan Projeler
-          </h1>
-          <div className="mx-auto mt-6 mb-0 h-[1px] w-12 bg-[#D4AF37] md:mt-7 md:mb-0 md:w-16" />
-        </div>
-      </section>
+      <PublicPageHero eyebrow="PORTFOLYO" title="Öne Çıkan Projeler" imageBase="/portfolyo_bg" />
 
       <section className="relative overflow-hidden pt-3 pb-3 sm:pt-5 sm:pb-5 lg:pt-6 lg:pb-6">
         <div className="max-w-7xl mx-auto px-3 sm:px-5 lg:px-8 xl:px-0">

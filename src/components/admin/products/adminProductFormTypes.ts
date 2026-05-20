@@ -21,6 +21,8 @@ export type AdminProductFormData = {
   imageObjectPosition?: string;
   imageObjectPositionMobile?: string;
   category: string;
+  categoryIds: string[];
+  categoryNames: string[];
   gallery: string[];
   galleryObjectPositions?: string[];
   galleryObjectPositionsMobile?: string[];

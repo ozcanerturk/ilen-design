@@ -1,16 +1,17 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowRight, ChevronDown, ChevronUp, MessageCircle, PhoneCall, Star } from '../components/ui/InlineIcons';
 import Seo from '../components/Seo';
+import { PublicPageHero } from '../components/layout/PublicPageHero';
 import { CONTACT_PHONE_DISPLAY, CONTACT_PHONE_HREF } from '../constants/contact';
-import { fetchPublicFaqs, readCachedPublicFaqs, type PublicFaq } from '../services/publicContentQueries';
+import { FALLBACK_PUBLIC_FAQS } from '../data/publicContentFallbacks';
+import type { PublicFaq } from '../services/publicContentQueries';
 import { runAfterPageSettled } from '../utils/runAfterCriticalPaint';
 import { buildFaqPageSchema, canonicalUrl } from '../utils/seo';
 
 const Faqs = () => {
-  const initialFaqs = React.useMemo(() => readCachedPublicFaqs(), []);
-  const [faqs, setFaqs] = useState<PublicFaq[]>(() => initialFaqs ?? []);
+  const [faqs, setFaqs] = useState<PublicFaq[]>(() => FALLBACK_PUBLIC_FAQS);
   const [openFaqId, setOpenFaqId] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(() => !initialFaqs);
+  const [isLoading, setIsLoading] = useState(false);
   const [hasError, setHasError] = useState(false);
   const seoDescription = 'ilen Design ürünleri, özel ölçü üretim, teslimat ve bakım süreci hakkında sıkça sorulan soruların yanıtlarını inceleyin.';
   const seoCanonicalUrl = React.useMemo(() => canonicalUrl('/sikca-sorulan-sorular'), []);
@@ -22,40 +23,54 @@ const Faqs = () => {
   useEffect(() => {
     let isMounted = true;
 
-    const loadFaqs = (updateLoading: boolean) => {
+    const loadFaqs = (fetchPublicFaqs: () => Promise<PublicFaq[]>, updateLoading: boolean) => {
       if (updateLoading) setIsLoading(true);
 
       fetchPublicFaqs()
         .then((items) => {
-          if (isMounted) setFaqs(items);
+          if (isMounted) {
+            setFaqs(items);
+            setHasError(false);
+          }
         })
         .catch((err) => {
           console.error('SSS yuklenirken hata:', err);
-          if (isMounted) setHasError(true);
+          if (isMounted && updateLoading) setHasError(true);
         })
         .finally(() => {
           if (isMounted && updateLoading) setIsLoading(false);
         });
     };
 
-    if (initialFaqs) {
-      setIsLoading(false);
-      const cancelRefresh = runAfterPageSettled(() => {
-        loadFaqs(false);
-      }, 600);
+    let cancelRefresh: (() => void) | undefined;
 
-      return () => {
-        isMounted = false;
-        cancelRefresh();
-      };
-    }
+    import('../services/publicContentQueries')
+      .then(({ fetchPublicFaqs, readCachedPublicFaqs }) => {
+        const cachedFaqs = readCachedPublicFaqs();
+        if (isMounted && cachedFaqs) {
+          setFaqs(cachedFaqs);
+          setIsLoading(false);
+          cancelRefresh = runAfterPageSettled(() => {
+            loadFaqs(fetchPublicFaqs, false);
+          }, 600);
+          return;
+        }
 
-    loadFaqs(true);
+        loadFaqs(fetchPublicFaqs, faqs.length === 0);
+      })
+      .catch((err) => {
+        console.error('SSS servisi yuklenirken hata:', err);
+        if (isMounted) {
+          setHasError(true);
+          setIsLoading(false);
+        }
+      });
 
     return () => {
       isMounted = false;
+      cancelRefresh?.();
     };
-  }, [initialFaqs]);
+  }, []);
 
   return (
     <div className="faq-page-surface min-h-screen bg-[#fafaf9] text-stone-900 transition-colors duration-300">
@@ -71,30 +86,7 @@ const Faqs = () => {
         structuredData={seoStructuredData}
       />
 
-      <section className="relative w-full overflow-hidden bg-[#0a261d] pt-[calc(var(--app-header-height,6rem)+0.75rem)] sm:pt-[calc(var(--app-header-height,6rem)+1.25rem)] lg:pt-[calc(var(--app-header-height,6rem)+1.5rem)] pb-3 sm:pb-5 lg:pb-6 dark-theme-hero">
-        <div className="absolute inset-0 w-full">
-          <picture>
-            <source type="image/avif" srcSet="/comment_bg.avif" />
-            <img
-              src="/comment_bg.webp"
-              alt=""
-              className="block h-full w-full min-w-full object-cover opacity-60"
-              loading="eager"
-              decoding="async"
-            />
-          </picture>
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0a261d] via-[#0a261d]/40 to-transparent"></div>
-        </div>
-        <div className="relative z-10 mx-auto max-w-4xl px-3 text-center sm:px-5 lg:px-8">
-          <span className="mb-3 block text-[10px] font-bold uppercase tracking-[0.24em] text-white md:mb-4 md:text-xs">
-            MERAK EDİLENLER
-          </span>
-          <h1 className="font-serif text-3xl font-normal text-[#D4AF37] md:text-4xl lg:text-5xl">
-            Sıkça Sorulan Sorular
-          </h1>
-          <div className="mx-auto mt-6 mb-0 h-[1px] w-12 bg-[#D4AF37] md:mt-7 md:mb-0 md:w-16" />
-        </div>
-      </section>
+      <PublicPageHero eyebrow="MERAK EDİLENLER" title="Sıkça Sorulan Sorular" imageBase="/comment_bg" />
 
       <main className="mx-auto max-w-4xl px-3 pt-3 pb-3 sm:px-5 sm:pt-5 sm:pb-5 lg:px-8 lg:pt-6 lg:pb-6">
         {isLoading ? (
@@ -103,7 +95,7 @@ const Faqs = () => {
               <div key={index} className="h-14 rounded-2xl border border-stone-100 bg-white shadow-sm md:h-[68px]" aria-hidden="true" />
             ))}
           </div>
-        ) : hasError ? (
+        ) : hasError && faqs.length === 0 ? (
           <div className="rounded-3xl border border-stone-200 bg-white p-8 text-center text-red-500 font-semibold">
             Sorular yüklenirken bir hata oluştu. Lütfen daha sonra tekrar deneyin.
           </div>

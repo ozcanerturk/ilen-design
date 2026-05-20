@@ -24,6 +24,7 @@ import {
   getProductCardMessageStyle,
   getVisibleProductCardMessages,
 } from '../utils/productCardMessages';
+import { getProductPrimaryCategoryName } from '../utils/productCategoryFields';
 import {
   absoluteUrl,
   buildBreadcrumbSchema,
@@ -187,6 +188,7 @@ const ProductDetail = React.memo(function ProductDetail() {
 
     const productCanonicalPath = getProductPath(product);
     const productDescription = product.seoDescription || truncateSeoDescription(product.description);
+    const productCategoryName = getProductPrimaryCategoryName(product);
     return [
       buildProductStructuredData(product),
       buildWebPageSchema(
@@ -203,7 +205,7 @@ const ProductDetail = React.memo(function ProductDetail() {
       buildBreadcrumbSchema([
         { name: 'Ana Sayfa', path: '/' },
         { name: 'Ürünler', path: '/urunler' },
-        ...(product.category ? [{ name: product.category, path: getCategoryPath(product.category) }] : []),
+        ...(productCategoryName ? [{ name: productCategoryName, path: getCategoryPath(productCategoryName) }] : []),
         { name: product.name, path: productCanonicalPath },
       ]),
     ];
@@ -248,6 +250,7 @@ const ProductDetail = React.memo(function ProductDetail() {
   const productCanonicalPath = getProductPath(product);
   const productCanonicalUrl = canonicalUrl(productCanonicalPath);
   const productImageAlt = product.seoImageAlt || `${product.name} - ilen Design`;
+  const productCategoryName = getProductPrimaryCategoryName(product);
   const customMeasureWhatsAppHref = getWhatsAppHref(`Merhaba, "${product.name}" ürünü için özel ölçü talebi oluşturmak istiyorum. Ölçülerimi ve proje detaylarımı paylaşacağım.`);
   const descriptionVideoId = product.youtubeUrl && (!product.youtubePosition || product.youtubePosition === 'description')
     ? extractYoutubeId(product.youtubeUrl)
@@ -387,11 +390,11 @@ const ProductDetail = React.memo(function ProductDetail() {
               <ChevronRight className="w-4 h-4 text-stone-400 mx-1" />
               <Link to="/urunler" className="hover:text-[#0a261d] transition-colors whitespace-nowrap">Ürünler</Link>
             </li>
-            {(product.categoryName || product.category) && (
+            {productCategoryName && (
               <li className="flex items-center">
                 <ChevronRight className="w-4 h-4 text-stone-400 mx-1" />
-                <Link to={getCategoryPath(product.category)} className="hover:text-[#0a261d] transition-colors whitespace-nowrap">
-                  {product.categoryName || product.category}
+                <Link to={getCategoryPath(productCategoryName)} className="hover:text-[#0a261d] transition-colors whitespace-nowrap">
+                  {productCategoryName}
                 </Link>
               </li>
             )}
