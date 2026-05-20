@@ -30,7 +30,7 @@ const FaqsSection: React.FC = () => {
   return (
     <section className="home-section home-product-section home-product-section--light">
       <div className="home-section-container">
-        <div className="home-section-intro">
+        <div className="home-section-intro home-info-section-header">
           <span className="home-section-kicker">
             Yardım
           </span>

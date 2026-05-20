@@ -49,7 +49,7 @@ const TestimonialsSection: React.FC = () => {
   return (
     <section className="home-section home-product-section--muted">
       <div className="home-section-container">
-        <div className="home-section-intro">
+        <div className="home-section-intro home-info-section-header">
           <span className="home-section-kicker">
             Deneyimler
           </span>

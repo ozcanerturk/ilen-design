@@ -40,18 +40,21 @@ const DeferredHomeSectionFallback = () => (
 const DeferredDealsSectionFallback = () => (
   <section className="home-section home-product-section home-product-section--light home-product-section-reserve" aria-hidden="true">
     <div className="home-section-container">
-      <div className="mb-6 md:mb-7">
+      <div className="home-product-section-header">
         <div className="flex items-center gap-2 md:gap-3">
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#7A2E1D] text-white md:h-9 md:w-9">
-            <Flame className="h-3.5 w-3.5 md:h-[17px] md:w-[17px]" />
+          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#7A2E1D] text-white md:h-9 md:w-9">
+            <Flame className="h-3 w-3 md:h-[17px] md:w-[17px]" />
           </span>
           <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#7A2E1D] md:text-xs md:tracking-[0.22em]">Sınırlı süre</span>
         </div>
-        <div className="mt-2 flex flex-row items-center justify-between gap-3 md:mt-3 md:items-end">
-          <h2 className="home-section-heading text-stone-950">Öne Çıkan Fırsatlar</h2>
-          <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-sm font-semibold text-[#D4AF37] md:text-base">
+        <div className="home-product-section-title-row">
+          <h2 className="home-section-heading home-product-section-heading text-stone-950">
+            <span className="md:hidden">Kampanyalar</span>
+            <span className="hidden md:inline">Öne Çıkan Fırsatlar</span>
+          </h2>
+          <span className="home-product-section-see-all">
             Tümünü İncele
-            <ArrowRight className="h-4 w-4 md:h-5 md:w-5" strokeWidth={2.2} />
+            <ArrowRight strokeWidth={2.2} />
           </span>
         </div>
       </div>
