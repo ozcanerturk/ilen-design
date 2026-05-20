@@ -17,21 +17,106 @@
   --product-badge-border: var(--product-badge-dark-border);
 }
 
+/* --- Discount badge (dark) ---------------------------------------------
+ * Dark theme: matte black pill with bright gold accents — premium feel
+ * that pops on dark product cards and detail pages without burning eyes
+ * the way the bright-white light-mode badge does.
+ */
+.public-dark-theme .product-badge.product-discount-badge,
+.public-dark-theme .product-detail-image-badges > span.product-discount-badge {
+  background:
+    linear-gradient(140deg, rgba(212, 175, 55, 0.18) 0%, rgba(20, 20, 20, 0) 55%),
+    linear-gradient(180deg, #1a1a1a 0%, #0c0c0c 100%) !important;
+  border-color: rgba(212, 175, 55, 0.7) !important;
+  color: #F6D65B !important;
+  box-shadow:
+    0 6px 16px rgba(0, 0, 0, 0.38),
+    0 0 0 1px rgba(212, 175, 55, 0.18),
+    inset 0 1px 0 rgba(255, 235, 160, 0.08) !important;
+  backdrop-filter: blur(4px) !important;
+}
+
 .public-dark-theme .product-badge .product-discount-badge-rate,
 .public-dark-theme .product-detail-image-badges > span .product-discount-badge-rate {
-  color: #EAB308 !important;
+  background: linear-gradient(180deg, #F8DE7A 0%, #D4AF37 60%, #B8902A 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent !important;
+  text-shadow: 0 0 12px rgba(212, 175, 55, 0.25);
+  font-weight: 700;
+  letter-spacing: 0.01em;
 }
 
 .public-dark-theme .product-badge .product-discount-badge-label,
 .public-dark-theme .product-detail-image-badges > span .product-discount-badge-label {
-  color: #111111 !important;
+  color: rgba(255, 255, 255, 0.78) !important;
 }
 
-.public-dark-theme .product-detail-image-badges > span.product-discount-badge {
-  background-color: #fff !important;
-  border-color: #EAB308 !important;
-  color: #EAB308 !important;
-  backdrop-filter: none !important;
+/* --- Deal (Fırsatlar) button (dark) ------------------------------------
+ * Inverts the light pill: deep onyx body with gold rim, gold text gradient
+ * and a richer outer halo so it remains the page's loudest CTA on dark
+ * surfaces. Conic shimmer keeps spinning as-is.
+ */
+.public-dark-theme .deal-button-ring {
+  box-shadow:
+    0 10px 28px rgba(212, 175, 55, 0.22),
+    0 2px 6px rgba(0, 0, 0, 0.55) !important;
+}
+
+.public-dark-theme .deal-button-pill {
+  background:
+    linear-gradient(180deg, #1d1d1d 0%, #0c0c0c 100%) !important;
+  border-color: rgba(212, 175, 55, 0.65) !important;
+  box-shadow:
+    0 8px 20px rgba(0, 0, 0, 0.55),
+    0 1px 3px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 235, 160, 0.12),
+    inset 0 0 0 1px rgba(212, 175, 55, 0.08) !important;
+}
+
+.public-dark-theme .group:hover .deal-button-pill,
+.public-dark-theme .group:focus-visible .deal-button-pill {
+  border-color: rgba(244, 211, 94, 0.95) !important;
+  box-shadow:
+    0 10px 24px rgba(212, 175, 55, 0.32),
+    0 2px 6px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 235, 160, 0.18),
+    inset 0 0 0 1px rgba(212, 175, 55, 0.16) !important;
+}
+
+.public-dark-theme .deal-button-pill-fill {
+  background: linear-gradient(
+    180deg,
+    rgba(35, 35, 35, 0.92) 0%,
+    rgba(15, 15, 15, 0.96) 55%,
+    rgba(8, 8, 8, 1) 100%
+  ) !important;
+}
+
+.public-dark-theme .deal-button-pill-underline {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(244, 211, 94, 0.75) 50%,
+    transparent 100%
+  ) !important;
+}
+
+.public-dark-theme .deal-button-shine {
+  background: linear-gradient(
+    100deg,
+    transparent 0%,
+    rgba(212, 175, 55, 0.08) 18%,
+    rgba(244, 211, 94, 0.55) 50%,
+    rgba(212, 175, 55, 0.1) 80%,
+    transparent 100%
+  ) !important;
+  border-left-color: rgba(244, 211, 94, 0.32) !important;
+  border-right-color: rgba(255, 245, 200, 0.45) !important;
+  box-shadow:
+    0 0 12px rgba(244, 211, 94, 0.35),
+    0 0 4px rgba(255, 245, 200, 0.45) !important;
 }
 
 .public-dark-theme .public-page-surface .text-black,

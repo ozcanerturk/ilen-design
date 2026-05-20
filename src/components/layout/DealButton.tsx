@@ -19,16 +19,16 @@ export function DealButton({ to, label, mobileLabel, icon, className = '' }: Dea
     >
       <span className="absolute inset-x-2 -inset-y-1 rounded-full bg-[#D4AF37]/10 blur-md transition-all duration-500 group-hover:bg-[#D4AF37]/16" />
 
-      <span className="relative inline-flex overflow-hidden rounded-full p-[1.5px] shadow-[0_7px_18px_rgba(212,175,55,0.14)]">
+      <span className="deal-button-ring relative inline-flex overflow-hidden rounded-full p-[1.5px] shadow-[0_7px_18px_rgba(212,175,55,0.14)]">
         <span
           aria-hidden="true"
           className="deal-button-conic pointer-events-none absolute -inset-[90%] bg-[conic-gradient(from_0deg,transparent_0deg,transparent_60deg,rgba(255,255,255,0.95)_88deg,#F4D35E_112deg,#D4AF37_136deg,transparent_176deg,transparent_245deg,rgba(255,255,255,0.82)_282deg,#D4AF37_306deg,transparent_342deg)] opacity-95"
           style={{ animation: 'deal-button-conic-spin 3s linear infinite' }}
         />
 
-        <span className="relative inline-flex h-10 min-w-[90px] items-center justify-center overflow-hidden rounded-full border border-[#E6C75C]/70 bg-white px-2 shadow-[0_6px_16px_rgba(212,175,55,0.14),0_1px_4px_rgba(212,175,55,0.10),inset_0_1px_0_rgba(255,255,255,0.95)] transition-all duration-300 group-hover:border-[#D4AF37]/80 group-hover:shadow-[0_8px_18px_rgba(212,175,55,0.18),0_1px_5px_rgba(212,175,55,0.12),inset_0_1px_0_rgba(255,255,255,0.98)] md:h-9 md:min-w-[138px] md:px-3">
-          <span className="pointer-events-none absolute inset-x-8 bottom-0 h-px bg-gradient-to-r from-transparent via-[#D4AF37]/65 to-transparent" />
-          <span className="pointer-events-none absolute inset-0 rounded-full bg-gradient-to-b from-white via-white to-[#fffaf0]" />
+        <span className="deal-button-pill relative inline-flex h-10 min-w-[90px] items-center justify-center overflow-hidden rounded-full border border-[#E6C75C]/70 bg-white px-2 shadow-[0_6px_16px_rgba(212,175,55,0.14),0_1px_4px_rgba(212,175,55,0.10),inset_0_1px_0_rgba(255,255,255,0.95)] transition-all duration-300 group-hover:border-[#D4AF37]/80 group-hover:shadow-[0_8px_18px_rgba(212,175,55,0.18),0_1px_5px_rgba(212,175,55,0.12),inset_0_1px_0_rgba(255,255,255,0.98)] md:h-9 md:min-w-[138px] md:px-3">
+          <span className="deal-button-pill-underline pointer-events-none absolute inset-x-8 bottom-0 h-px bg-gradient-to-r from-transparent via-[#D4AF37]/65 to-transparent" />
+          <span className="deal-button-pill-fill pointer-events-none absolute inset-0 rounded-full bg-gradient-to-b from-white via-white to-[#fffaf0]" />
           <span className="deal-button-shine pointer-events-none absolute inset-y-0 left-0 z-20 w-12 opacity-0" />
 
           <span className="relative z-10 flex items-center gap-1.5 md:gap-2">
