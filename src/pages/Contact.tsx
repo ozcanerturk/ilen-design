@@ -349,7 +349,7 @@ export default function Contact() {
                   </div>
 
                   {/* KVKK Onay Kutusu */}
-                  <div className={`flex items-start gap-3 p-4 rounded-xl border transition-colors ${kvkkError ? 'border-red-300 bg-red-50' : 'border-stone-200 bg-stone-50'}`}>
+                  <div className={`contact-kvkk-consent flex items-start gap-3 rounded-xl border p-4 transition-colors ${kvkkError ? 'contact-kvkk-consent--error border-red-300 bg-red-50' : 'border-stone-200 bg-stone-50'}`}>
                     <div className="flex-shrink-0 mt-0.5">
                       <input
                         type="checkbox"

@@ -792,7 +792,7 @@ const ProductCard = memo(function ProductCard({
               aria-label={isFavorite ? `${product.name} favorilerden çıkar` : `${product.name} favorilere ekle`}
               aria-pressed={isFavorite}
               title={isFavorite ? 'Favorilerden Çıkar' : 'Favorilere Ekle'}
-              className={`product-card-favorite-button inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/50 bg-white/25 text-stone-950/90 shadow-lg shadow-stone-950/10 backdrop-blur-[3px] transition-all duration-200 hover:scale-105 hover:bg-white/45 hover:text-[#D4AF37] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/90 md:h-9 md:w-9 md:translate-y-1 md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100 md:group-focus-within:translate-y-0 md:group-focus-within:opacity-100 ${isFavorite ? 'text-[#D4AF37]' : ''}`}
+              className={`product-card-favorite-button inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/50 bg-white/25 text-white shadow-lg shadow-stone-950/10 backdrop-blur-[3px] transition-colors duration-200 hover:bg-[#D4AF37] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/90 md:h-9 md:w-9 md:translate-y-1 md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100 md:group-focus-within:translate-y-0 md:group-focus-within:opacity-100 ${isFavorite ? 'text-[#D4AF37]' : ''}`}
             >
               <Heart className={`h-[15px] w-[15px] transition-colors duration-200 md:h-[17px] md:w-[17px] ${isFavorite ? 'fill-[#D4AF37] text-[#D4AF37]' : 'fill-transparent text-current'}`} aria-hidden="true" />
             </button>
@@ -842,11 +842,11 @@ const ProductCard = memo(function ProductCard({
                 >
                   {CardMessageIcon && (
                     <span
-                      className="product-card-message__icon inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full md:h-[18px] md:w-[18px]"
+                      className="product-card-message__icon inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full md:h-[18px] md:w-[18px]"
                       aria-hidden
                     >
                       <CardMessageIcon
-                        className="h-[9px] w-[9px] md:h-[12px] md:w-[12px]"
+                        className="h-[11px] w-[11px] md:h-[12px] md:w-[12px]"
                         strokeWidth={2.75}
                       />
                     </span>

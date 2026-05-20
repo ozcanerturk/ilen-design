@@ -114,14 +114,19 @@ const Testimonials = () => {
                 <p className="relative z-10 text-xs italic leading-5 text-stone-600 md:text-base md:leading-7">
                   "{item.comment}"
                 </p>
-                <div className="mt-auto border-t border-stone-100 pt-2.5 md:mt-auto md:pt-4 flex items-start justify-between gap-3">
-                  <div>
-                    <h2 className="text-sm font-normal text-stone-950 md:text-base">{item.name}</h2>
+                <div className="mt-auto flex items-start justify-between gap-2 border-t border-stone-100 pt-2.5 md:mt-auto md:gap-3 md:pt-4">
+                  <div className="min-w-0">
+                    <h2 className="text-[13px] font-normal leading-tight text-stone-950 md:text-base">{item.name}</h2>
                     <p className="mt-0.5 text-[10px] uppercase tracking-[0.14em] text-stone-400 md:mt-1 md:text-[11px] md:tracking-[0.18em]">{item.role}</p>
                   </div>
                   {item.date && (
-                    <span className="shrink-0 text-[10px] text-stone-400 md:text-xs">
-                      {new Date(item.date).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })}
+                    <span className="shrink-0 whitespace-nowrap text-right text-[10px] leading-none text-stone-400 md:text-xs">
+                      <span className="sm:hidden">
+                        {new Date(item.date).toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' })}
+                      </span>
+                      <span className="hidden sm:inline">
+                        {new Date(item.date).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })}
+                      </span>
                     </span>
                   )}
                 </div>

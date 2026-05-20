@@ -371,7 +371,7 @@ export const SimpleHeroContentFields = React.memo(function SimpleHeroContentFiel
                 if (e.target.checked) {
                   set({
                     showSecondButton: true,
-                    secondButtonText: bannerFormData.secondButtonText || 'Çalışmalarımız →',
+                    secondButtonText: bannerFormData.secondButtonText || 'Çalışmalarımız',
                     secondButtonLink: bannerFormData.secondButtonLink || '/calismalarimiz',
                   });
                 } else {
@@ -394,7 +394,7 @@ export const SimpleHeroContentFields = React.memo(function SimpleHeroContentFiel
                   value={bannerFormData.secondButtonText || ''}
                   onChange={(e) => set({ secondButtonText: e.target.value })}
                   className="w-full rounded-xl border border-stone-300 p-3 text-sm outline-none transition-all focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/20"
-                  placeholder="Çalışmalarımız →"
+                  placeholder="Çalışmalarımız"
                 />
               </div>
               <div>

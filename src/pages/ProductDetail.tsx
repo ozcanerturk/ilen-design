@@ -484,7 +484,7 @@ const ProductDetail = React.memo(function ProductDetail() {
                       <span className="font-sans text-base text-stone-400 line-through md:text-lg">
                         {product.oldPrice.toLocaleString('tr-TR')} TL
                       </span>
-                      <span className="whitespace-nowrap rounded-lg border border-emerald-100 bg-emerald-50 px-2.5 py-1 text-[11px] font-medium text-emerald-700 md:px-3 md:py-1.5 md:text-[13px]">
+                      <span className="product-detail-savings-badge inline-flex items-center whitespace-nowrap rounded-md border border-[#d8caa8] bg-[#faf7f0] px-2.5 py-1 text-[11px] font-semibold text-[#7a5a18] shadow-sm shadow-stone-900/5 md:px-3 md:py-1.5 md:text-[13px]">
                         {(product.oldPrice - product.price).toLocaleString('tr-TR')} TL kazanç
                       </span>
                     </div>
@@ -590,7 +590,7 @@ const ProductDetail = React.memo(function ProductDetail() {
                     type="button"
                     onClick={decreaseQuantity}
                     disabled={quantity <= 1}
-                    className="flex h-full w-9 cursor-pointer items-center justify-center text-stone-500 transition-colors hover:bg-stone-100 hover:text-stone-900 disabled:cursor-not-allowed disabled:opacity-30 sm:w-10 md:w-11"
+                    className="product-detail-quantity-button flex h-full w-9 cursor-pointer items-center justify-center text-stone-500 transition-colors hover:bg-stone-100 hover:text-stone-900 disabled:cursor-not-allowed disabled:opacity-30 sm:w-10 md:w-11"
                   >
                     <Minus className="h-4 w-4" />
                   </button>
@@ -620,7 +620,7 @@ const ProductDetail = React.memo(function ProductDetail() {
                     type="button"
                     onClick={increaseQuantity}
                     disabled={quantity >= 99}
-                    className="flex h-full w-9 cursor-pointer items-center justify-center text-stone-500 transition-colors hover:bg-stone-100 hover:text-stone-900 disabled:cursor-not-allowed disabled:opacity-30 sm:w-10 md:w-11"
+                    className="product-detail-quantity-button flex h-full w-9 cursor-pointer items-center justify-center text-stone-500 transition-colors hover:bg-stone-100 hover:text-stone-900 disabled:cursor-not-allowed disabled:opacity-30 sm:w-10 md:w-11"
                   >
                     <Plus className="h-4 w-4" />
                   </button>

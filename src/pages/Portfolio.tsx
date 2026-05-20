@@ -233,7 +233,7 @@ const PortfolioDetailPanel = React.memo(function PortfolioDetailPanel({
         {selectedImage.description && (
           <div className="pt-6 border-t border-white/10 flex-1 w-full">
             <h3 className="mb-4 text-[11px] font-normal uppercase tracking-[0.1em] text-[#D4AF37]">Proje Detayları</h3>
-            <div className="text-stone-300 leading-7 text-sm whitespace-pre-wrap break-words text-justify font-light w-full max-w-full overflow-hidden">
+            <div className="w-full max-w-full overflow-hidden whitespace-pre-wrap break-words text-left text-sm font-light leading-7 tracking-normal text-stone-300">
               {selectedImage.description}
             </div>
           </div>
