@@ -817,6 +817,13 @@
     }
   ],
   "heroBannersKnown": true,
+  "heroLayout": "slider",
+  "heroSliderSettings": {
+    "autoplayMs": 7000,
+    "showArrows": true,
+    "showDots": true,
+    "autoplayEnabled": true
+  },
   "promoPosters": [],
   "promoPostersKnown": true,
   "stories": [],

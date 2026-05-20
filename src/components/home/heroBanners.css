@@ -104,9 +104,9 @@
   isolation: isolate;
   overflow: hidden;
   background:
-    radial-gradient(circle at 16% 24%, rgba(212, 175, 55, 0.2), transparent 28%),
-    radial-gradient(circle at 88% 12%, rgba(245, 239, 225, 0.13), transparent 24%),
-    linear-gradient(135deg, #06140f 0%, #0d2619 48%, #172515 100%);
+    radial-gradient(ellipse 55% 45% at 14% 18%, rgba(212, 175, 55, 0.16), transparent 70%),
+    radial-gradient(ellipse 60% 50% at 88% 88%, rgba(4, 16, 11, 0.55), transparent 70%),
+    linear-gradient(142deg, #07180f 0%, #0a261d 50%, #0d2a1c 100%);
 }
 
 .hero-template-craftsmanship-grid::before,
@@ -117,44 +117,78 @@
   pointer-events: none;
 }
 
+/* Layer 1: ahşap doku (ince dikey damar çizgileri) + büyük yaprak silüeti */
 .hero-template-craftsmanship-grid::before {
-  inset: -26% -12%;
-  opacity: 0.54;
-  background:
-    repeating-linear-gradient(116deg, rgba(212, 175, 55, 0.16) 0 1px, transparent 1px 28px),
-    repeating-linear-gradient(26deg, rgba(255, 255, 255, 0.06) 0 1px, transparent 1px 22px),
-    linear-gradient(90deg, transparent 0 24%, rgba(212, 175, 55, 0.12) 44%, transparent 72%);
-  mask-image: radial-gradient(circle at 58% 42%, #000 0 48%, transparent 74%);
-  transform: rotate(-4deg);
+  inset: 0;
+  opacity: 0.92;
+  background-image:
+    /* Yaprak silüeti — sağ üst */
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'><path d='M100 10 C50 40 30 100 100 190 C170 100 150 40 100 10 Z' fill='none' stroke='%23d4af37' stroke-width='0.6' opacity='0.5'/><path d='M100 18 L100 188' stroke='%23d4af37' stroke-width='0.5' opacity='0.5'/><path d='M100 50 L72 62 M100 70 L62 84 M100 90 L58 104 M100 110 L62 122 M100 130 L72 142 M100 155 L84 168' stroke='%23d4af37' stroke-width='0.4' opacity='0.45' fill='none'/><path d='M100 50 L128 62 M100 70 L138 84 M100 90 L142 104 M100 110 L138 122 M100 130 L128 142 M100 155 L116 168' stroke='%23d4af37' stroke-width='0.4' opacity='0.45' fill='none'/></svg>"),
+    /* Yaprak silüeti — sol alt (daha küçük, ters) */
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'><path d='M100 10 C50 40 30 100 100 190 C170 100 150 40 100 10 Z' fill='none' stroke='%23d4af37' stroke-width='0.6' opacity='0.4'/><path d='M100 18 L100 188' stroke='%23d4af37' stroke-width='0.5' opacity='0.4'/><path d='M100 60 L72 72 M100 90 L62 104 M100 120 L70 132' stroke='%23d4af37' stroke-width='0.4' opacity='0.35' fill='none'/><path d='M100 60 L128 72 M100 90 L138 104 M100 120 L130 132' stroke='%23d4af37' stroke-width='0.4' opacity='0.35' fill='none'/></svg>"),
+    /* Ahşap damarı — ince dikey çizgiler */
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 3px,
+      rgba(212, 175, 55, 0.025) 3px 4px,
+      transparent 4px 9px,
+      rgba(245, 239, 225, 0.018) 9px 10px,
+      transparent 10px 17px
+    );
+  background-position:
+    calc(100% + 60px) -40px,
+    -50px calc(100% + 40px),
+    0 0;
+  background-size:
+    340px 340px,
+    240px 240px,
+    auto;
+  background-repeat: no-repeat, no-repeat, repeat;
+  mask-image: radial-gradient(ellipse 100% 90% at 50% 50%, #000 45%, rgba(0, 0, 0, 0.5) 88%, transparent 100%);
 }
 
+/* Layer 2: ağaç halkaları, botanik dal, vinyet ve gold akcent noktalar */
 .hero-template-craftsmanship-grid::after {
-  top: clamp(12px, 4vw, 54px);
-  right: clamp(14px, 4.5vw, 70px);
-  width: clamp(108px, 17vw, 232px);
-  height: clamp(108px, 17vw, 232px);
-  border: 1px solid rgba(212, 175, 55, 0.38);
-  border-radius: 999px;
-  opacity: 0.58;
-  background:
-    conic-gradient(from 22deg, transparent 0 22%, rgba(212, 175, 55, 0.24) 22% 27%, transparent 27% 52%, rgba(245, 239, 225, 0.16) 52% 56%, transparent 56% 100%),
-    radial-gradient(circle, transparent 0 54%, rgba(212, 175, 55, 0.12) 55% 56%, transparent 57%);
-  box-shadow:
-    inset 0 0 0 14px rgba(212, 175, 55, 0.035),
-    0 24px 70px rgba(0, 0, 0, 0.24);
+  inset: 0;
+  opacity: 0.78;
+  background-image:
+    /* Ağaç halkaları — sol üst */
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'><circle cx='100' cy='100' r='14' fill='none' stroke='%23d4af37' stroke-width='0.7' opacity='0.55'/><circle cx='100' cy='100' r='28' fill='none' stroke='%23d4af37' stroke-width='0.5' opacity='0.45'/><circle cx='100' cy='100' r='44' fill='none' stroke='%23d4af37' stroke-width='0.45' opacity='0.38'/><circle cx='100' cy='100' r='62' fill='none' stroke='%23d4af37' stroke-width='0.4' opacity='0.3'/><circle cx='100' cy='100' r='82' fill='none' stroke='%23d4af37' stroke-width='0.4' opacity='0.22'/></svg>"),
+    /* Botanik kıvrım — sağ alt: ince dal + küçük yapraklar */
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 160'><path d='M10 140 Q60 110 100 90 T220 20' stroke='%23d4af37' stroke-width='0.8' fill='none' opacity='0.45'/><ellipse cx='52' cy='118' rx='10' ry='4' fill='%23d4af37' opacity='0.35' transform='rotate(-30 52 118)'/><ellipse cx='98' cy='90' rx='11' ry='4.5' fill='%23d4af37' opacity='0.4' transform='rotate(-35 98 90)'/><ellipse cx='150' cy='60' rx='10' ry='4' fill='%23d4af37' opacity='0.4' transform='rotate(-40 150 60)'/><ellipse cx='196' cy='35' rx='8' ry='3.5' fill='%23d4af37' opacity='0.35' transform='rotate(-42 196 35)'/></svg>"),
+    /* Gold akcent noktalar */
+    radial-gradient(circle at 22% 78%, rgba(212, 175, 55, 0.5) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 68% 32%, rgba(212, 175, 55, 0.4) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 92% 50%, rgba(245, 239, 225, 0.22) 0 1px, transparent 2px),
+    radial-gradient(circle at 8% 42%, rgba(245, 239, 225, 0.2) 0 1px, transparent 2px),
+    /* Üst & alt vinyet */
+    linear-gradient(180deg, rgba(4, 14, 9, 0.45) 0%, transparent 22%, transparent 78%, rgba(4, 14, 9, 0.55) 100%);
+  background-position:
+    -110px -110px,
+    calc(100% + 30px) calc(100% + 10px),
+    0 0, 0 0, 0 0, 0 0,
+    0 0;
+  background-size:
+    280px 280px,
+    320px 220px,
+    auto, auto, auto, auto,
+    auto;
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
 }
 
 @media (max-width: 639px) {
   .hero-template-craftsmanship-grid::before {
-    opacity: 0.44;
+    opacity: 0.7;
+    background-size: 200px 200px, 150px 150px, auto;
+    background-position:
+      calc(100% + 40px) -30px,
+      -35px calc(100% + 30px),
+      0 0;
   }
 
   .hero-template-craftsmanship-grid::after {
-    top: 18px;
-    right: -26px;
-    width: 126px;
-    height: 126px;
-    opacity: 0.42;
+    opacity: 0.6;
+    background-size: 180px 180px, 200px 140px, auto, auto, auto, auto, auto;
   }
 }
 
@@ -164,22 +198,70 @@
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background:
-    linear-gradient(135deg, transparent 0 52%, rgba(212, 175, 55, 0.09) 52.2%, transparent 52.7%),
-    linear-gradient(45deg, transparent 0 62%, rgba(245, 239, 225, 0.06) 62.2%, transparent 62.7%),
-    repeating-linear-gradient(90deg, transparent 0 21px, rgba(212, 175, 55, 0.04) 21px 22px, transparent 22px 42px);
+  background-image:
+    /* Soft gold sıcak yıkama — sol üst */
+    radial-gradient(ellipse 60% 50% at 12% 14%, rgba(212, 175, 55, 0.14), transparent 70%),
+    /* Derinlik için koyu havuz — sağ alt */
+    radial-gradient(ellipse 65% 55% at 92% 92%, rgba(4, 14, 9, 0.5), transparent 70%),
+    /* Botanik dal & yapraklar — sağ üst */
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 200'><path d='M230 10 Q190 50 150 80 T40 180' stroke='%23d4af37' stroke-width='0.9' fill='none' opacity='0.32'/><ellipse cx='190' cy='42' rx='12' ry='5' fill='%23d4af37' opacity='0.22' transform='rotate(35 190 42)'/><ellipse cx='150' cy='80' rx='14' ry='5.5' fill='%23d4af37' opacity='0.26' transform='rotate(40 150 80)'/><ellipse cx='110' cy='118' rx='12' ry='5' fill='%23d4af37' opacity='0.24' transform='rotate(45 110 118)'/><ellipse cx='72' cy='150' rx='10' ry='4' fill='%23d4af37' opacity='0.2' transform='rotate(50 72 150)'/></svg>"),
+    /* Saksı yaprağı / monstera — sol alt */
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 220'><path d='M100 20 C50 50 28 110 100 210 C172 110 150 50 100 20 Z' fill='none' stroke='%23d4af37' stroke-width='0.7' opacity='0.32'/><path d='M100 28 L100 205' stroke='%23d4af37' stroke-width='0.6' opacity='0.3'/><path d='M100 60 L70 74 M100 82 L60 96 M100 104 L55 118 M100 126 L60 140 M100 148 L70 162 M100 175 L82 188' stroke='%23d4af37' stroke-width='0.45' opacity='0.28' fill='none'/><path d='M100 60 L130 74 M100 82 L140 96 M100 104 L145 118 M100 126 L140 140 M100 148 L130 162 M100 175 L118 188' stroke='%23d4af37' stroke-width='0.45' opacity='0.28' fill='none'/></svg>"),
+    /* Ağaç halkaları — küçük, sağ alt orta */
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 160'><circle cx='80' cy='80' r='12' fill='none' stroke='%23d4af37' stroke-width='0.6' opacity='0.35'/><circle cx='80' cy='80' r='24' fill='none' stroke='%23d4af37' stroke-width='0.45' opacity='0.28'/><circle cx='80' cy='80' r='38' fill='none' stroke='%23d4af37' stroke-width='0.4' opacity='0.22'/><circle cx='80' cy='80' r='54' fill='none' stroke='%23d4af37' stroke-width='0.4' opacity='0.16'/></svg>"),
+    /* Ahşap doku — ince dikey damarlar */
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 4px,
+      rgba(212, 175, 55, 0.022) 4px 5px,
+      transparent 5px 11px,
+      rgba(245, 239, 225, 0.014) 11px 12px,
+      transparent 12px 20px
+    );
+  background-position:
+    0 0,
+    0 0,
+    calc(100% + 50px) -40px,
+    -60px calc(100% + 50px),
+    78% 60%,
+    0 0;
+  background-size:
+    auto,
+    auto,
+    300px 250px,
+    260px 280px,
+    180px 180px,
+    auto;
+  background-repeat:
+    no-repeat,
+    no-repeat,
+    no-repeat,
+    no-repeat,
+    no-repeat,
+    repeat;
+}
+
+@media (max-width: 639px) {
+  .hero-nature-split-copy-panel::before {
+    background-size:
+      auto,
+      auto,
+      180px 150px,
+      160px 175px,
+      120px 120px,
+      auto;
+    background-position:
+      0 0,
+      0 0,
+      calc(100% + 30px) -20px,
+      -40px calc(100% + 30px),
+      82% 64%,
+      0 0;
+  }
 }
 
 .hero-nature-split-ornament {
-  position: absolute;
-  display: block;
-  width: 172px;
-  height: 52px;
-  opacity: 0.62;
-  background:
-    repeating-linear-gradient(90deg, rgba(212, 175, 55, 0.42) 0 18px, transparent 18px 28px),
-    linear-gradient(90deg, transparent, rgba(245, 239, 225, 0.16), transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 24%, #000 76%, transparent);
+  display: none;
 }
 
 .hero-nature-split-ornament::before,

@@ -68,6 +68,35 @@ const stripUndefined = (value) => JSON.parse(JSON.stringify(value));
 const isNavbarTheme = (value) =>
   value === 'light' || value === 'dark' || value === 'footer';
 
+// Mirror of src/services/homepageSnapshot.ts:DEFAULT_HOMEPAGE_HERO_SLIDER_SETTINGS.
+// Public JSON her zaman bu iki alani icermeli; eksikse istemci 'flex'e dusup
+// admin'in 'slider' tercihini gormezden geliyor (CLS + yanlis ilk banner).
+const DEFAULT_HOMEPAGE_HERO_SLIDER_SETTINGS = {
+  autoplayMs: 7000,
+  showArrows: true,
+  showDots: true,
+  autoplayEnabled: true,
+};
+
+const sanitizeHeroLayout = (value) => (value === 'slider' ? 'slider' : 'flex');
+
+const sanitizeHeroSliderSettings = (value) => {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    return { ...DEFAULT_HOMEPAGE_HERO_SLIDER_SETTINGS };
+  }
+
+  const autoplayMs = typeof value.autoplayMs === 'number' && Number.isFinite(value.autoplayMs)
+    ? Math.max(3000, Math.min(15000, value.autoplayMs))
+    : DEFAULT_HOMEPAGE_HERO_SLIDER_SETTINGS.autoplayMs;
+
+  return {
+    autoplayMs,
+    showArrows: typeof value.showArrows === 'boolean' ? value.showArrows : DEFAULT_HOMEPAGE_HERO_SLIDER_SETTINGS.showArrows,
+    showDots: typeof value.showDots === 'boolean' ? value.showDots : DEFAULT_HOMEPAGE_HERO_SLIDER_SETTINGS.showDots,
+    autoplayEnabled: typeof value.autoplayEnabled === 'boolean' ? value.autoplayEnabled : DEFAULT_HOMEPAGE_HERO_SLIDER_SETTINGS.autoplayEnabled,
+  };
+};
+
 const normalizeAnnouncementMode = (mode) => {
   if (mode === 'marqueeFast' || mode === 'marqueeSlow') return 'marquee';
   if (
@@ -784,6 +813,7 @@ const readSnapshotWithAdmin = async () => {
     bannersSnapshot,
     generalSettingsSnapshot,
     announcementSettingsSnapshot,
+    homepageSnapshotDoc,
   ] = await Promise.all([
     db.collection('heroBanners').get(),
     db.collection('products').get(),
@@ -795,6 +825,7 @@ const readSnapshotWithAdmin = async () => {
     db.collection('banners').get(),
     db.collection('settings').doc('general').get(),
     db.collection('settings').doc('announcement').get(),
+    db.collection('settings').doc('homepageSnapshot').get(),
   ]);
 
   return {
@@ -808,6 +839,7 @@ const readSnapshotWithAdmin = async () => {
     banners: bannersSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() })),
     generalSettings: generalSettingsSnapshot.exists ? generalSettingsSnapshot.data() : {},
     announcementSettings: announcementSettingsSnapshot.exists ? announcementSettingsSnapshot.data() : {},
+    homepageSnapshotSettings: homepageSnapshotDoc.exists ? homepageSnapshotDoc.data() : {},
     canWriteFirestoreSnapshot: true,
   };
 };
@@ -823,6 +855,7 @@ const readSnapshotWithRest = async () => ({
   banners: await readCollectionWithRest('banners'),
   generalSettings: await readDocumentWithRest('settings/general') || {},
   announcementSettings: await readDocumentWithRest('settings/announcement') || {},
+  homepageSnapshotSettings: await readDocumentWithRest('settings/homepageSnapshot') || {},
   canWriteFirestoreSnapshot: false,
 });
 
@@ -871,6 +904,8 @@ async function main() {
     ? source.generalSettings.navbarTheme
     : DEFAULT_NAVBAR_THEME;
   const announcementMessages = buildAnnouncementMessages(source.banners, source.announcementSettings);
+  const heroLayout = sanitizeHeroLayout(source.homepageSnapshotSettings?.heroLayout);
+  const heroSliderSettings = sanitizeHeroSliderSettings(source.homepageSnapshotSettings?.heroSliderSettings);
   const snapshot = {
     version: 1,
     generatedAt: new Date().toISOString(),
@@ -879,6 +914,8 @@ async function main() {
     announcementMessages,
     heroBanners,
     heroBannersKnown: true,
+    heroLayout,
+    heroSliderSettings,
     promoPosters,
     promoPostersKnown: true,
     stories,
@@ -903,6 +940,8 @@ async function main() {
       announcementMessages: snapshot.announcementMessages,
       heroBanners: snapshot.heroBanners,
       heroBannersKnown: snapshot.heroBannersKnown,
+      heroLayout: snapshot.heroLayout,
+      heroSliderSettings: snapshot.heroSliderSettings,
       promoPosters: snapshot.promoPosters,
       promoPostersKnown: snapshot.promoPostersKnown,
       stories: snapshot.stories,

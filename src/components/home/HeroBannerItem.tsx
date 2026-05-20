@@ -457,8 +457,6 @@ const NatureSplitBanner = React.memo(({
         style={{ order: videoFirst ? 2 : 1 }}
       >
         <div className="hero-nature-split-ornaments pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden>
-          <span className="hero-nature-split-ornament hero-nature-split-ornament--top" />
-          <span className="hero-nature-split-ornament hero-nature-split-ornament--bottom" />
           <span className="hero-nature-split-corner hero-nature-split-corner--top" />
           <span className="hero-nature-split-corner hero-nature-split-corner--bottom" />
         </div>
