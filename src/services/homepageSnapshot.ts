@@ -863,12 +863,23 @@ export const fetchPublicHomepageSnapshot = () => {
   if (!publicSnapshotPromise) {
     const cachedSnapshot = readCachedHomepageSnapshot();
     const inlineSnapshot = readInlineHomepageSnapshot();
-    if (inlineSnapshot) {
+    // Inline snapshot artik homeProducts tasimiyor (~52kB HTML tasarrufu).
+    // Sadece hero/posters/announcement varsa fast path'i atla, /homepage-snapshot.json
+    // dosyasini fetch et — products icin gerekli. Inline above-fold verisi initial
+    // render icin zaten readCachedHomepageSnapshot uzerinden tuketiliyor.
+    if (inlineSnapshot && snapshotHomeProductsKnown(inlineSnapshot)) {
+      // Legacy: inline tam snapshot tasiyor — fast path.
       const snapshot = chooseHomepageSnapshot(inlineSnapshot, cachedSnapshot);
       cacheHomepageSnapshot(snapshot);
       preloadHomepageHeroImages(snapshot);
       publicSnapshotPromise = Promise.resolve(snapshot);
       return publicSnapshotPromise;
+    }
+
+    if (inlineSnapshot) {
+      // Inline'i ilk paint icin cache'e seed et — hero/posters hemen kullanilsin.
+      cacheHomepageSnapshot(inlineSnapshot);
+      preloadHomepageHeroImages(inlineSnapshot);
     }
 
     publicSnapshotPromise = fetch(PUBLIC_SNAPSHOT_URL)

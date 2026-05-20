@@ -735,6 +735,29 @@
   background: linear-gradient(180deg, #f5f3ef 0%, #ece8df 100%);
 }
 
+/*
+ * Unified reservation for all home product sections (Deals/BestSellers/NewArrivals)
+ * and their loading/empty fallbacks. Eliminates CLS between
+ * loading skeleton -> loaded carousel -> empty/unavailable state.
+ * Height covers: section padding-block + header + ProductCarousel card height
+ * (mobile aspect-square 164px, md/lg aspect-[5/6] 256x307px).
+ */
+.home-product-section-reserve {
+  min-height: 460px;
+}
+
+@media (min-width: 768px) {
+  .home-product-section-reserve {
+    min-height: 680px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .home-product-section-reserve {
+    min-height: 720px;
+  }
+}
+
 .faq-page-surface {
   background: #fafaf9;
 }

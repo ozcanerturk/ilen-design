@@ -9,7 +9,6 @@ import type {
   HomepageSnapshot,
   PromoPoster,
 } from './src/services/homepageSnapshot';
-import type { Product } from './src/types';
 import type { ResponsiveImageVariant } from './src/utils/imageVariants';
 
 const escapeHtmlAttribute = (value: string) =>
@@ -264,35 +263,9 @@ const getHomepageSnapshotInlineJson = () => {
     const snapshotJson = getHomepageSnapshotJson();
     if (!snapshotJson) return '';
     const parsed = parseHomepageSnapshotJson(snapshotJson);
-    // Inline snapshot mobil ilk paint icin. Desktop hero zaten ayri <link rel="preload">
-    // ile geliyor; product kartlari 250w+500w variant'lariyla yetiyor — inline JSON'da
-    // 500w'dan buyuk variant tasimak HTML'i sisirir, hover/desktop preview icin
-    // homeProducts.json'dan tazelenmis snapshot'a guveniyoruz.
-    const compactImageVariants = (variants?: Product['imageVariants']) =>
-      Array.isArray(variants)
-        ? variants.filter((variant) => typeof variant?.width === 'number' && variant.width <= 500)
-        : undefined;
-    const compactProduct = (product: Product) => ({
-      id: product?.id,
-      name: product?.name,
-      price: product?.price,
-      oldPrice: product?.oldPrice,
-      discount: product?.discount,
-      imageUrl: product?.imageUrl,
-      imageVariants: compactImageVariants(product?.imageVariants),
-      gallery: Array.isArray(product?.gallery) ? product.gallery.slice(0, 1) : undefined,
-      category: product?.category,
-      seoSlug: product?.seoSlug,
-      seoImageAlt: product?.seoImageAlt,
-      isBestSeller: product?.isBestSeller,
-      isNewArrival: product?.isNewArrival,
-      isLowStock: product?.isLowStock,
-      isPriceDropped: product?.isPriceDropped,
-      cardBadgeVisibility: product?.cardBadgeVisibility,
-      systemBadgeSettings: product?.systemBadgeSettings,
-      customBadges: product?.customBadges,
-      order: product?.order,
-    });
+    // Inline snapshot sadece above-the-fold icin: hero, posters, announcement, navbar theme.
+    // homeProducts (~52kB / 60% HTML payload) below-the-fold oldugu icin inline'dan cikarildi;
+    // /homepage-snapshot.json prefetch ile paralel inip cards gec olsa da LCP'yi etkilemez.
     const compactPoster = (poster: PromoPoster) => ({
       id: poster?.id,
       title: poster?.title,
@@ -338,11 +311,7 @@ const getHomepageSnapshotInlineJson = () => {
       heroBannersKnown: parsed.heroBannersKnown === true || Array.isArray(parsed.heroBanners),
       promoPosters: Array.isArray(parsed.promoPosters) ? parsed.promoPosters.slice(0, 6).map(compactPoster) : [],
       promoPostersKnown: parsed.promoPostersKnown === true || Array.isArray(parsed.promoPosters),
-      homeProducts: {
-        deals: Array.isArray(parsed.homeProducts?.deals) ? parsed.homeProducts.deals.slice(0, 6).map(compactProduct) : [],
-        bestSellers: Array.isArray(parsed.homeProducts?.bestSellers) ? parsed.homeProducts.bestSellers.slice(0, 6).map(compactProduct) : [],
-        newArrivals: Array.isArray(parsed.homeProducts?.newArrivals) ? parsed.homeProducts.newArrivals.slice(0, 6).map(compactProduct) : [],
-      },
+      // homeProducts intentionally omitted from inline — fetched from /homepage-snapshot.json
     };
 
     return JSON.stringify(compactSnapshot).replace(/</g, '\\u003c');
@@ -382,16 +351,11 @@ export default defineConfig(({ mode }) => {
           const withSecondaryHero = secondaryHeroMarkup
             ? withHeroPrimer.replace('<div class="initial-shell__hero-side"></div>', `<div class="initial-shell__hero-side">${secondaryHeroMarkup}</div>`)
             : withHeroPrimer;
-          // Inline snapshot HTML'e gömüldüğünde aynı veriyi prefetch etmek gereksiz network isteği.
-          const withoutDuplicatePrefetch = inlineSnapshot
-            ? withSecondaryHero.replace(
-                /\s*<link rel="prefetch" as="fetch" href="\/homepage-snapshot\.json"[^>]*>/,
-                ''
-              )
-            : withSecondaryHero;
+          // Inline snapshot artik homeProducts icermiyor — /homepage-snapshot.json prefetch
+          // edilmeli ki Home.tsx cards icin warm cache bulsun. Prefetch link'i strip etmiyoruz.
           return inlineSnapshot
             ? {
-                html: withoutDuplicatePrefetch,
+                html: withSecondaryHero,
                 tags: [
                   {
                     tag: 'script',
@@ -404,7 +368,7 @@ export default defineConfig(({ mode }) => {
                   },
                 ],
               }
-            : withoutDuplicatePrefetch;
+            : withSecondaryHero;
         },
       },
       react(),

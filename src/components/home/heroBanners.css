@@ -271,9 +271,9 @@
 }
 
 /*
- * Hero icerik fade-in: framer-motion'un sliderContentVariants/itemVariants'i
- * yerine CSS keyframes. Parent container 580ms ease-out fade, alt elemanlar
- * 520ms ile stagger eder. stagger araligi 80ms (variant config'i ile birebir).
+ * Hero icerik fade-in. Onceki 580/520ms LCP candidate text'i geciktiriyordu;
+ * 240/200ms LCP icin negligible (~180ms ilk item) ama gozle hala smooth.
+ * Stagger 80ms -> 50ms ile son item ~450ms civari tamamlanir.
  */
 @keyframes hero-content-fade {
   from { opacity: 0; }
@@ -281,22 +281,22 @@
 }
 
 .hero-content-fade {
-  animation: hero-content-fade 580ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: hero-content-fade 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .hero-content-fade > .hero-content-item {
   opacity: 0;
-  animation: hero-content-fade 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: hero-content-fade 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .hero-content-fade > .hero-content-item:nth-child(1) { animation-delay: 0ms; }
-.hero-content-fade > .hero-content-item:nth-child(2) { animation-delay: 80ms; }
-.hero-content-fade > .hero-content-item:nth-child(3) { animation-delay: 160ms; }
-.hero-content-fade > .hero-content-item:nth-child(4) { animation-delay: 240ms; }
-.hero-content-fade > .hero-content-item:nth-child(5) { animation-delay: 320ms; }
-.hero-content-fade > .hero-content-item:nth-child(6) { animation-delay: 400ms; }
-.hero-content-fade > .hero-content-item:nth-child(7) { animation-delay: 480ms; }
-.hero-content-fade > .hero-content-item:nth-child(8) { animation-delay: 560ms; }
+.hero-content-fade > .hero-content-item:nth-child(2) { animation-delay: 50ms; }
+.hero-content-fade > .hero-content-item:nth-child(3) { animation-delay: 100ms; }
+.hero-content-fade > .hero-content-item:nth-child(4) { animation-delay: 150ms; }
+.hero-content-fade > .hero-content-item:nth-child(5) { animation-delay: 200ms; }
+.hero-content-fade > .hero-content-item:nth-child(6) { animation-delay: 250ms; }
+.hero-content-fade > .hero-content-item:nth-child(7) { animation-delay: 300ms; }
+.hero-content-fade > .hero-content-item:nth-child(8) { animation-delay: 350ms; }
 
 .hero-content-hidden {
   opacity: 0 !important;

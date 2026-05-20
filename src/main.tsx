@@ -3,7 +3,7 @@ import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import './index.css';
-import { bootstrapHomepageSnapshot, preloadHomepageHeroImages, readCachedHomepageSnapshot } from './services/homepageSnapshot';
+import { preloadHomepageHeroImages, readCachedHomepageSnapshot } from './services/homepageSnapshot';
 import { runAfterCriticalPaint } from './utils/runAfterCriticalPaint';
 
 const CHUNK_RECOVERY_KEY = 'ilen:chunk-recovery';
@@ -70,9 +70,8 @@ if (!isAdminPath) {
         }
       });
   }, 1000);
-  runAfterCriticalPaint(() => {
-    void bootstrapHomepageSnapshot().catch((error) => {
-      console.warn('Homepage snapshot bootstrap failed:', error);
-    });
-  }, 18000);
+  // bootstrapHomepageSnapshot() (18s sonra Firestore refresh) kaldirildi:
+  // settings/homepageSnapshot doc'una yazilinca onHomepageSnapshotWritten Cloud Function'i
+  // Cloudflare Pages re-deploy tetikliyor (functions/snapshotAutoDeploy.js).
+  // Inline + /homepage-snapshot.json otomatik taze; client tarafinda visible swap olmuyor.
 }

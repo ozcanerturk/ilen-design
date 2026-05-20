@@ -1657,34 +1657,30 @@ export const HeroBannerItem = React.memo(({
     widthClass = 'w-full md:w-[calc(50%-6px)] lg:flex-1 lg:min-w-[300px]';
   }
 
+  // Mobil hero TUM templatelar icin 320px (HERO_BANNER_HEIGHT_MAX_MOBILE)
+  // ile sabit — initial-shell, computeHeroReservedHeight ve gercek render
+  // birebir 320px goruyor, gectikleri arada zero CLS. Tablet/desktop'ta md+
+  // breakpoint'te template-bazli yukseklikler devreye giriyor.
   const heightClass = isMobileOnly
-    ? isElegantCraftsmanshipTemplate || isCraftsmanshipGridTemplate
-      ? 'h-[420px] sm:h-[560px] max-h-[680px]'
-      : isBrandStoryTemplate
-        ? 'h-[340px] sm:h-[440px] max-h-[560px]'
-        : isEditorialMagazineTemplate || isMosaicShowcaseTemplate
-          ? 'h-[380px] sm:h-[480px] max-h-[600px]'
-          : isMobileFullscreenTemplate
-            ? 'h-[480px] sm:h-[560px] max-h-[640px]'
-            : isMobilePolaroidTemplate
-              ? 'h-[560px] sm:h-[620px] max-h-[700px]'
-              : 'h-[320px] sm:h-[440px]'
+    ? 'h-[320px]'
     : isBrandStoryTemplate
-      ? 'h-[340px] sm:h-[440px] md:h-[520px] lg:h-[var(--hero-desktop-height)]'
+      ? 'h-[320px] md:h-[520px] lg:h-[var(--hero-desktop-height)]'
       : isElegantCraftsmanshipTemplate || isCraftsmanshipGridTemplate
-        ? 'h-[420px] sm:h-[560px] md:h-[520px] lg:h-[var(--hero-desktop-height)]'
+        ? 'h-[320px] md:h-[520px] lg:h-[var(--hero-desktop-height)]'
         : isEditorialMagazineTemplate || isMosaicShowcaseTemplate
-          ? 'h-[380px] sm:h-[480px] md:h-[520px] lg:h-[var(--hero-desktop-height)]'
+          ? 'h-[320px] md:h-[520px] lg:h-[var(--hero-desktop-height)]'
           : isMobileFullscreenTemplate
-            ? 'h-[480px] sm:h-[560px] md:h-[520px] lg:h-[var(--hero-desktop-height)]'
+            ? 'h-[320px] md:h-[520px] lg:h-[var(--hero-desktop-height)]'
             : isMobilePolaroidTemplate
-              ? 'h-[560px] sm:h-[620px] md:h-[520px] lg:h-[var(--hero-desktop-height)]'
+              ? 'h-[320px] md:h-[520px] lg:h-[var(--hero-desktop-height)]'
               : isSplitLikeTemplate
-                  ? 'h-[320px] sm:h-[420px] md:h-[520px] lg:h-[var(--hero-desktop-height)]'
-                  : `${idx === 0 ? 'h-[340px]' : 'h-[320px]'} sm:h-[440px] md:h-[520px] lg:h-[var(--hero-desktop-height)]`;
+                  ? 'h-[320px] md:h-[520px] lg:h-[var(--hero-desktop-height)]'
+                  : 'h-[320px] md:h-[520px] lg:h-[var(--hero-desktop-height)]';
   const desktopHeightValue = resolveBannerHeightValue(banner.bannerHeight, 560) || '560px';
+  // Mobile: inline style YOK (Tailwind 'h-[320px]' authoritative). mobileHeight admin'den
+  // farkli set edilse bile mobil tum templatelar 320px goruyor.
   const heightStyle = isMobileOnly
-    ? resolveBannerHeightStyle(banner.mobileHeight, 320)
+    ? undefined
     : ({ '--hero-desktop-height': desktopHeightValue } as React.CSSProperties);
 
   return (

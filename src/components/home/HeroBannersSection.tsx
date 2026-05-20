@@ -19,7 +19,6 @@ import {
   shouldRunAmbientMotion,
   subscribeToMotionPreferenceChange,
 } from '../../utils/motionPreferences';
-import { runAfterCriticalPaint } from '../../utils/runAfterCriticalPaint';
 
 const isMobileOnlyBanner = (banner: HeroBanner) => {
   const value = (banner as { showOnlyOnMobile?: unknown }).showOnlyOnMobile;
@@ -118,7 +117,6 @@ const HeroBannersSection: React.FC = () => {
     preloadHomepageHeroImages({ version: 1, heroBanners: initialHeroBannersRef.current });
 
     let isMounted = true;
-    let cancelFirestoreRefresh: (() => void) | undefined;
     const applySnapshotBanners = (snapshot: Awaited<ReturnType<typeof fetchPublicHomepageSnapshot>>) => {
       if (!isMounted || !snapshot) return false;
       setHeroLayout(snapshot.heroLayout || 'flex');
@@ -148,17 +146,16 @@ const HeroBannersSection: React.FC = () => {
         if (!didApplyPublicSnapshot && isMounted) {
           setIsLoadingBanners(false);
         }
+        // Public snapshot tamamen bossa Firestore fallback'ine git (cold-deploy / permission edge case).
+        // Aksi halde Firestore'a otomatik refresh atmiyoruz — onHomepageSnapshotWritten
+        // Cloud Function'i admin save'inden 1-3 dk sonra Cloudflare re-deploy tetikleyerek
+        // inline/JSON'i taze tutuyor. Eski "18s sonra Firestore'dan tazele" akisi
+        // visible stale->fresh swap'e neden oluyordu, kaldirildi.
         if (!didApplyPublicSnapshot || (snapshot?.heroBanners?.length || 0) === 0) {
           return fetchFirestoreHomepageSnapshot(true).then((firestoreSnapshot) => {
             applySnapshotBanners(firestoreSnapshot);
           });
         }
-
-        cancelFirestoreRefresh = runAfterCriticalPaint(() => {
-          void fetchFirestoreHomepageSnapshot(true).then((firestoreSnapshot) => {
-            applySnapshotBanners(firestoreSnapshot);
-          });
-        }, 18000);
         return undefined;
       })
       .catch((err) => {
@@ -168,7 +165,6 @@ const HeroBannersSection: React.FC = () => {
 
     return () => {
       isMounted = false;
-      cancelFirestoreRefresh?.();
       unsubscribeSnapshotCache();
     };
   }, []);
@@ -316,11 +312,11 @@ const HeroBannersSection: React.FC = () => {
         : (idx - 1 + visibleHeroBanners.length) % visibleHeroBanners.length
     );
   };
-  // Snapshot bilinmiyor ve henuz banner yoksa, Tailwind responsive min-height
-  // ile yer ayir. HeroBannerItem default heightClass'i ile birebir ayni:
-  // h-[240px] sm:h-[360px] md:h-[520px] lg:h-[560px] → min-h ile dis kabuk koru.
+  // Snapshot bilinmiyor ve henuz banner yoksa, initial-shell ile birebir ayni
+  // yer ayir. Boylelikle initial-shell (320/520/560) -> Tailwind fallback ->
+  // hesaplanan reservedHeroHeight gecisleri zero-shift.
   const headerFallbackHeightClass = useTailwindFallbackHeight
-    ? 'min-h-[240px] sm:min-h-[400px] md:min-h-[520px] lg:min-h-[560px]'
+    ? 'min-h-[320px] md:min-h-[520px] lg:min-h-[560px]'
     : '';
   return (
     <section className="home-hero-section border-b-0 p-0 transition-colors duration-300">

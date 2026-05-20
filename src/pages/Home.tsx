@@ -33,12 +33,12 @@ const NewArrivalsSection = React.lazy(() => import('../components/home/NewArriva
 const TestimonialsSection = React.lazy(() => import('../components/home/TestimonialsSection'));
 const FaqsSection = React.lazy(() => import('../components/home/FaqsSection'));
 
-const DeferredHomeSectionFallback = ({ heightClass = 'min-h-[520px]' }: { heightClass?: string }) => (
-  <div className={heightClass} aria-hidden="true" />
+const DeferredHomeSectionFallback = () => (
+  <div className="home-product-section-reserve" aria-hidden="true" />
 );
 
 const DeferredDealsSectionFallback = () => (
-  <section className="home-section home-product-section home-product-section--light" aria-hidden="true">
+  <section className="home-section home-product-section home-product-section--light home-product-section-reserve" aria-hidden="true">
     <div className="home-section-container">
       <div className="mb-6 md:mb-7">
         <div className="flex items-center gap-3">
@@ -56,14 +56,14 @@ const DeferredDealsSectionFallback = () => (
         </div>
       </div>
 
-      <div className="h-[404px] w-full invisible md:h-[520px]" />
+      <div className="h-[280px] w-full invisible md:h-[460px] lg:h-[480px]" />
     </div>
   </section>
 );
 
 const HomeProductsUnavailable = ({ message }: { message: string }) => (
-  <section className="min-h-[438px] bg-stone-100 py-8 transition-colors duration-300 sm:min-h-[534px] md:min-h-[638px] md:py-10">
-    <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-8 xl:px-0">
+  <section className="home-product-section-reserve flex items-center bg-stone-100 px-3 py-8 transition-colors duration-300 sm:px-5 md:py-10 lg:px-8">
+    <div className="mx-auto w-full max-w-7xl xl:px-0">
       <div className="rounded-2xl border border-amber-200 bg-white px-5 py-5 shadow-sm shadow-stone-900/[0.04] md:flex md:items-center md:justify-between md:gap-6 md:px-7">
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#c09d2f]">Ürün vitrini</p>
@@ -229,7 +229,6 @@ const HOME_SEO_DESCRIPTION = 'Doğallığın ve tasarımın buluştuğu nokta. Y
 const HOME_CANONICAL_URL = canonicalUrl('/');
 
 const OPTIMISTIC_HOME_PRODUCTS_MAX_AGE_MS = 5 * 60 * 1000;
-const FIRESTORE_HOMEPAGE_SNAPSHOT_REFRESH_MIN_AGE_MS = 5 * 60 * 1000;
 const EMPTY_HOME_PRODUCTS_MESSAGE = 'Ana sayfada gösterilecek aktif vitrin ürünü bulunamadı. Ürün ekleyip aktif/fırsat/yeni/popüler alanlarını işaretlediğinizde bu bölüm otomatik güncellenir.';
 
 const getSnapshotHomeProductLists = (snapshot: HomepageSnapshot | null | undefined): HomeProductLists | null => {
@@ -250,15 +249,6 @@ const canUseSnapshotHomeProductsOptimistically = (snapshot: HomepageSnapshot | n
   const age = Date.now() - freshness;
 
   return freshness > 0 && age >= 0 && age <= OPTIMISTIC_HOME_PRODUCTS_MAX_AGE_MS;
-};
-
-const shouldRefreshHomepageSnapshotFromFirestore = (snapshot: HomepageSnapshot | null | undefined) => {
-  if (!snapshot) return true;
-  const freshness = getHomepageSnapshotFreshness(snapshot);
-  if (freshness <= 0) return true;
-
-  const age = Date.now() - freshness;
-  return age < 0 || age > FIRESTORE_HOMEPAGE_SNAPSHOT_REFRESH_MIN_AGE_MS;
 };
 
 const getUniqueHomeProductIds = (products: HomeProductLists) => (
@@ -432,22 +422,12 @@ function Home() {
       }
     });
 
-    const refreshFirestoreSnapshot = () => {
-      fetchFirestoreHomepageSnapshot()
-        .then((snapshot) => {
-          if (snapshot) {
-            applySnapshotProducts(snapshot, { validateStaleProducts: false });
-          }
-        })
-        .catch((err) => {
-          console.warn('Guncel ana sayfa snapshot verisi okunamadi:', err);
-        });
-    };
-
-    const scheduleFirestoreSnapshotRefresh = () => {
-      scheduleBackgroundTask(refreshFirestoreSnapshot);
-    };
-
+    // NOTE: Otomatik refresh ile Firestore'dan veri cekip uygulanan akis kaldirildi.
+    // settings/homepageSnapshot Firestore'a yazildiginda onHomepageSnapshotWritten
+    // Cloud Function'i Cloudflare Pages re-deploy'unu tetikliyor (functions/snapshotAutoDeploy.js).
+    // Yani inline + /homepage-snapshot.json her admin save'inden 1-3 dk sonra otomatik taze.
+    // Sayfada visible "stale -> fresh" swap olmasin diye sadece Firestore'a fallback
+    // ediliyoruz; o da YALNIZCA public snapshot tamamen bossa (fetchFirestoreNow asagida).
     // Cold cache durumunda Firestore'dan dogrudan (gecikmesiz) cekmek gerekiyor;
     // aksi halde public snapshot bos donerse kullanici 2sn+ "urun yok" mesaji gorur.
     // Snapshot da bos/null donerse productQueries uzerinden urunleri direkt cekiyoruz —
@@ -498,11 +478,9 @@ function Home() {
         const publicHasProducts = !!homeProducts && hasAnyHomeProduct(homeProducts);
 
         if (publicHasProducts) {
-          // Public snapshot'ta urun var → normal akis.
+          // Public snapshot'ta urun var → normal akis. Otomatik Firestore refresh'i
+          // calistirmiyoruz (visible swap onlemek icin); auto-deploy taze tutuyor.
           applySnapshotProducts(snapshot);
-          if (shouldRefreshHomepageSnapshotFromFirestore(snapshot)) {
-            scheduleFirestoreSnapshotRefresh();
-          }
           return;
         }
 

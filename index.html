@@ -163,7 +163,8 @@
       .initial-navbar-footer .initial-shell__nav{background:#0a261d;border-bottom-color:rgba(212,175,55,.2)}
       .initial-navbar-dark .initial-shell__nav{background:#0c0a09;border-bottom-color:#1c1917}
       .initial-shell__content-reserve{min-height:948px;padding-top:calc(var(--app-header-height,88px) - 1px)}
-      .initial-shell__hero{height:260px;overflow:hidden;background:#0a261d}
+      /* hero height = HERO_BANNER_HEIGHT_MAX_MOBILE (320) / DEFAULT_TABLET (520) / MAX (560) — matches computeHeroReservedHeight upper bound so React mount causes zero CLS regardless of bannerHeight/mobileHeight */
+      .initial-shell__hero{height:320px;overflow:hidden;background:#0a261d}
       .initial-shell__hero picture,.initial-shell__hero-img{display:block;width:100%;height:100%}
       .initial-shell__hero-img{object-fit:cover;object-position:center}
       @media (min-width:768px){.initial-shell__hero{height:520px}}
