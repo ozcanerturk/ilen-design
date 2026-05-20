@@ -79,6 +79,7 @@ const renderHighlightedTitle = (
 
   return lines.map((line, lineIndex) => {
     const shouldHighlightLine =
+      mode === 'all' ||
       (mode === 'first-line' && lineIndex === 0) ||
       (mode === 'last-line' && lineIndex === lines.length - 1);
     let content: React.ReactNode = renderPlainTitleLine(line, `${lineIndex}-line`, baseTextClass);
@@ -1066,25 +1067,31 @@ const ElegantCraftsmanshipBanner = React.memo(({
           {/* Item 1 */}
           <div className="flex flex-col items-center justify-center px-1 py-1.5 md:p-3 lg:p-4 border-r border-white/5 text-center group">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#eab308" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="mb-1 md:mb-2 lg:mb-3 md:h-[22px] md:w-[22px] lg:h-6 lg:w-6 group-hover:scale-110 transition-transform"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-            <span className="text-[8px] md:text-[10px] lg:text-[11px] font-bold text-white uppercase tracking-wider mb-0.5 md:mb-1 leading-tight line-clamp-2">UZUN YILLAR DAYANIM</span>
+            <span className="flex min-h-[2.2em] items-center justify-center text-[8px] md:min-h-0 md:text-[10px] lg:text-[11px] font-bold text-white uppercase tracking-wider mb-0.5 md:mb-1 leading-tight line-clamp-2">UZUN YILLAR DAYANIM</span>
             <span className="hidden md:block text-[10px] text-stone-400">Dış mekan koşullarına dirençli</span>
           </div>
           {/* Item 2 */}
           <div className="flex flex-col items-center justify-center px-1 py-1.5 md:p-3 lg:p-4 border-r border-white/5 text-center group">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#eab308" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="mb-1 md:mb-2 lg:mb-3 md:h-[22px] md:w-[22px] lg:h-6 lg:w-6 group-hover:scale-110 transition-transform"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 1.5 8.3A11 11 0 0 1 11 20zM2 22s2-7 9-10"></path></svg>
-            <span className="text-[8px] md:text-[10px] lg:text-[11px] font-bold text-white uppercase tracking-wider mb-0.5 md:mb-1 leading-tight line-clamp-2">%100 DOĞAL AHŞAP</span>
+            <span className="flex min-h-[2.2em] items-center justify-center text-[8px] md:min-h-0 md:text-[10px] lg:text-[11px] font-bold text-white uppercase tracking-wider mb-0.5 md:mb-1 leading-tight line-clamp-2">%100 DOĞAL AHŞAP</span>
             <span className="hidden md:block text-[10px] text-stone-400">Sertifikalı birinci malzeme</span>
           </div>
           {/* Item 3 */}
           <div className="flex flex-col items-center justify-center px-1 py-1.5 md:p-3 lg:p-4 border-r border-white/5 text-center group">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#eab308" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="mb-1 md:mb-2 lg:mb-3 md:h-[22px] md:w-[22px] lg:h-6 lg:w-6 group-hover:scale-110 transition-transform"><path d="M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"></path><path d="M8.21 13.89L7 23l5-3 5 3-1.21-9.12"></path></svg>
-            <span className="text-[8px] md:text-[10px] lg:text-[11px] font-bold text-white uppercase tracking-wider mb-0.5 md:mb-1 leading-tight line-clamp-2">EL İŞÇİLİĞİ</span>
+            <span className="flex min-h-[2.2em] items-center justify-center text-[8px] md:min-h-0 md:text-[10px] lg:text-[11px] font-bold text-white uppercase tracking-wider mb-0.5 md:mb-1 leading-tight line-clamp-2">
+              <span className="md:hidden">EL<br />İŞÇİLİĞİ</span>
+              <span className="hidden md:inline">EL İŞÇİLİĞİ</span>
+            </span>
             <span className="hidden md:block text-[10px] text-stone-400">Her parça usta ellerden çıkar</span>
           </div>
           {/* Item 4 */}
           <div className="flex flex-col items-center justify-center px-1 py-1.5 md:p-3 lg:p-4 text-center group">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#eab308" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="mb-1 md:mb-2 lg:mb-3 md:h-[22px] md:w-[22px] lg:h-6 lg:w-6 group-hover:scale-110 transition-transform"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-            <span className="text-[8px] md:text-[10px] lg:text-[11px] font-bold text-white uppercase tracking-wider mb-0.5 md:mb-1 leading-tight line-clamp-2">ÖZEL ÖLÇÜ</span>
+            <span className="flex min-h-[2.2em] items-center justify-center text-[8px] md:min-h-0 md:text-[10px] lg:text-[11px] font-bold text-white uppercase tracking-wider mb-0.5 md:mb-1 leading-tight line-clamp-2">
+              <span className="md:hidden">ÖZEL<br />ÖLÇÜ</span>
+              <span className="hidden md:inline">ÖZEL ÖLÇÜ</span>
+            </span>
             <span className="hidden md:block text-[10px] text-stone-400">Projelere mimari Üretim</span>
           </div>
         </div>

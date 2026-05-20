@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { Check, ShieldCheck, Truck, ShoppingCart, Ruler, ChevronRight, Heart, Minus, Plus, Percent, FileText } from '../components/ui/InlineIcons';
+import { Check, ShieldCheck, Truck, ShoppingCart, Ruler, ChevronRight, ChevronDown, Heart, Minus, Plus, Percent, FileText } from '../components/ui/InlineIcons';
 import Seo from '../components/Seo';
 import LiteYouTube from '../components/LiteYouTube';
 import type { Product, ProductSystemBadgeKey, ProductSystemBadgeSettings } from '../types';
@@ -100,6 +100,52 @@ const renderProductDescription = (text: string, className: string) => {
   return <div className={`${className} space-y-2`}>{blocks}</div>;
 };
 
+type ProductDetailInfoPanelProps = {
+  title: string;
+  icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
+  iconClassName: string;
+  iconWrapClassName: string;
+  isOpen: boolean;
+  onToggle: () => void;
+  children: React.ReactNode;
+};
+
+const ProductDetailInfoPanel = React.memo(function ProductDetailInfoPanel({
+  title,
+  icon: Icon,
+  iconClassName,
+  iconWrapClassName,
+  isOpen,
+  onToggle,
+  children,
+}: ProductDetailInfoPanelProps) {
+  return (
+    <section className="product-detail-info-panel overflow-hidden rounded-xl border border-stone-100 bg-white shadow-sm md:p-6 lg:p-7">
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={isOpen}
+        className="flex w-full items-center gap-2.5 px-3.5 py-3 text-left transition-colors active:bg-stone-50 md:pointer-events-none md:cursor-default md:gap-3 md:px-0 md:py-0"
+      >
+        <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg md:h-11 md:w-11 ${iconWrapClassName}`}>
+          <Icon className={`h-4 w-4 md:h-5 md:w-5 ${iconClassName}`} strokeWidth={2.2} />
+        </span>
+        <h3 className="min-w-0 flex-1 font-sans text-[15px] font-normal leading-snug text-stone-950 md:text-xl">{title}</h3>
+        <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-stone-50 text-stone-500 transition-transform duration-300 md:hidden ${isOpen ? 'rotate-180' : ''}`}>
+          <ChevronDown className="h-3.5 w-3.5" strokeWidth={2.4} />
+        </span>
+      </button>
+      <div className={`grid transition-all duration-300 ease-out md:grid-rows-[1fr] md:opacity-100 ${isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}>
+        <div className="overflow-hidden">
+          <div className="px-3.5 pb-3.5 pt-0 md:px-0 md:pb-0 md:pt-5">
+            {children}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+});
+
 const ProductDetail = React.memo(function ProductDetail() {
   const { addToCart, toggleFavorite } = useShopInteractionsApi();
   const { favorites } = useShopInteractionsState();
@@ -111,6 +157,8 @@ const ProductDetail = React.memo(function ProductDetail() {
   const [quantityInput, setQuantityInput] = useState('1');
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [activeCardMessageIndex, setActiveCardMessageIndex] = useState(0);
+  const [isQualityPanelOpen, setIsQualityPanelOpen] = useState(false);
+  const [isDeliveryPanelOpen, setIsDeliveryPanelOpen] = useState(false);
 
   const visibleCardMessages = React.useMemo(
     () => getVisibleProductCardMessages(product?.cardMessages),
@@ -144,6 +192,8 @@ const ProductDetail = React.memo(function ProductDetail() {
   React.useEffect(() => {
     setCurrentImageIndex(0);
     setQuantityValue(1);
+    setIsQualityPanelOpen(false);
+    setIsDeliveryPanelOpen(false);
   }, [product?.id, setQuantityValue]);
 
   const decreaseQuantity = React.useCallback(() => {
@@ -585,7 +635,7 @@ const ProductDetail = React.memo(function ProductDetail() {
               </a>
 
               <div className="grid grid-cols-[112px_minmax(0,1fr)_48px] items-stretch gap-2.5 sm:grid-cols-[128px_minmax(0,1fr)_52px] sm:gap-3 md:grid-cols-[136px_minmax(0,1fr)_56px]">
-                <div className="flex h-12 min-w-0 items-center overflow-hidden rounded-lg border border-stone-200 bg-white md:h-[52px]">
+                <div className="product-detail-quantity-control flex h-12 min-w-0 items-center overflow-hidden rounded-lg border border-stone-200 bg-white md:h-[52px]">
                   <button
                     type="button"
                     onClick={decreaseQuantity}
@@ -638,7 +688,7 @@ const ProductDetail = React.memo(function ProductDetail() {
                 <button
                   type="button"
                   onClick={() => toggleFavorite(product.id)}
-                  className={`flex h-12 w-full cursor-pointer items-center justify-center rounded-lg border transition-all duration-300 active:scale-[0.96] md:h-[52px] ${
+                  className={`product-detail-favorite-button flex h-12 w-full cursor-pointer items-center justify-center rounded-lg border transition-all duration-300 active:scale-[0.96] md:h-[52px] ${
                     isProductFavorite
                       ? 'border-[#D4AF37] bg-[#D4AF37]/10 text-[#D4AF37]'
                       : 'border-stone-200 bg-white text-stone-400 hover:border-[#D4AF37]/50 hover:text-[#D4AF37]'
@@ -665,16 +715,17 @@ const ProductDetail = React.memo(function ProductDetail() {
         )}
 
         {/* Detailed Info */}
-        <div className="mb-6 grid grid-cols-1 gap-4 md:mb-8 md:grid-cols-2 md:gap-5 lg:mb-10 lg:gap-6">
+        <div className="mb-5 grid grid-cols-1 gap-3 md:mb-8 md:grid-cols-2 md:gap-5 lg:mb-10 lg:gap-6">
           {/* Kalite ve Dayanıklılık */}
-          <div className="rounded-xl border border-stone-100 bg-white p-5 shadow-sm md:p-6 lg:p-7">
-            <div className="mb-4 flex items-center gap-3 md:mb-5">
-              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#D4AF37]/10 md:h-11 md:w-11">
-                <ShieldCheck className="h-5 w-5 text-[#D4AF37]" strokeWidth={2.2} />
-              </span>
-              <h3 className="font-sans text-lg font-normal text-stone-950 md:text-xl">Kalite ve Dayanıklılık</h3>
-            </div>
-            <ul className="space-y-3 md:space-y-3.5">
+          <ProductDetailInfoPanel
+            title="Kalite ve Dayanıklılık"
+            icon={ShieldCheck}
+            iconClassName="text-[#D4AF37]"
+            iconWrapClassName="bg-[#D4AF37]/10"
+            isOpen={isQualityPanelOpen}
+            onToggle={() => setIsQualityPanelOpen((current) => !current)}
+          >
+            <ul className="space-y-2.5 md:space-y-3.5">
               <li className="flex items-start gap-2.5">
                 <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#D4AF37]/12">
                   <Check className="h-3 w-3 text-[#D4AF37]" strokeWidth={3} />
@@ -700,43 +751,44 @@ const ProductDetail = React.memo(function ProductDetail() {
                 <span className="text-[13px] leading-[1.7] text-stone-600 md:text-sm">Dış mekan, <strong className="font-semibold text-stone-900">suya ve hava koşullarına (güneş/yağmur) dayanıklıdır.</strong></span>
               </li>
             </ul>
-          </div>
+          </ProductDetailInfoPanel>
 
           {/* Teslimat ve Üretim */}
-          <div className="rounded-xl border border-stone-100 bg-white p-5 shadow-sm md:p-6 lg:p-7">
-            <div className="mb-4 flex items-center gap-3 md:mb-5">
-              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#0a261d]/5 md:h-11 md:w-11">
-                <Truck className="h-5 w-5 text-[#0a261d]" strokeWidth={2.2} />
-              </span>
-              <h3 className="font-sans text-lg font-normal text-stone-950 md:text-xl">Teslimat ve Üretim</h3>
-            </div>
-            <ul className="space-y-3 md:space-y-3.5">
+          <ProductDetailInfoPanel
+            title="Teslimat ve Üretim"
+            icon={Truck}
+            iconClassName="text-[#0a261d]"
+            iconWrapClassName="product-detail-delivery-icon-box bg-[#0a261d]/5"
+            isOpen={isDeliveryPanelOpen}
+            onToggle={() => setIsDeliveryPanelOpen((current) => !current)}
+          >
+            <ul className="space-y-2.5 md:space-y-3.5">
               <li className="flex items-start gap-2.5">
-                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#0a261d]/8">
+                <span className="product-detail-delivery-icon-box mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#0a261d]/8">
                   <Check className="h-3 w-3 text-[#0a261d]" strokeWidth={3} />
                 </span>
                 <span className="text-[13px] leading-[1.7] text-stone-600 md:text-sm"><strong className="font-semibold text-stone-900">Türkiye'nin her yerine kargo</strong> imkanı bulunmaktadır. Güvenli ambalajlama ile sorunsuz teslimat sağlanır.</span>
               </li>
               <li className="flex items-start gap-2.5">
-                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#0a261d]/8">
+                <span className="product-detail-delivery-icon-box mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#0a261d]/8">
                   <Check className="h-3 w-3 text-[#0a261d]" strokeWidth={3} />
                 </span>
                 <span className="text-[13px] leading-[1.7] text-stone-600 md:text-sm">Stoklu değil, tamamen size özel <strong className="font-semibold text-stone-900">sipariş üzerine el işçiliğiyle üretim</strong> yapılır.</span>
               </li>
               <li className="flex items-start gap-2.5">
-                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#0a261d]/8">
+                <span className="product-detail-delivery-icon-box mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#0a261d]/8">
                   <Check className="h-3 w-3 text-[#0a261d]" strokeWidth={3} />
                 </span>
                 <span className="text-[13px] leading-[1.7] text-stone-600 md:text-sm">Ortalama üretim ve <strong className="font-semibold text-stone-900">teslim süresi 3 ila 7 iş günüdür.</strong></span>
               </li>
               <li className="flex items-start gap-2.5">
-                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#0a261d]/8">
+                <span className="product-detail-delivery-icon-box mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#0a261d]/8">
                   <Check className="h-3 w-3 text-[#0a261d]" strokeWidth={3} />
                 </span>
                 <span className="text-[13px] leading-[1.7] text-stone-600 md:text-sm">Özel ölçü taleplerinde termin süresi değişiklik gösterebileceğinden müşteri ile önceden teyit edilir.</span>
               </li>
             </ul>
-          </div>
+          </ProductDetailInfoPanel>
 
         </div>
 

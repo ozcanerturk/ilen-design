@@ -75,7 +75,7 @@ const TITLE_HIGHLIGHT_OPTIONS: Array<{ value: HeroBannerTitleHighlightMode; labe
   { value: 'none', label: 'Sarı vurgu yok' },
   { value: 'first-line', label: 'İlk satır sarı' },
   { value: 'last-line', label: 'Son satır sarı' },
-  { value: 'custom', label: 'Belirli metin sarı' },
+  { value: 'all', label: 'Tamamı sarı' },
 ];
 
 const resolvePreviewHeight = (value: unknown, maxHeight: number, fallbackHeight: number) => {
@@ -426,26 +426,14 @@ export const SimpleHeroContentFields = React.memo(function SimpleHeroContentFiel
             placeholder={'Doğanın\nŞekli'}
           />
         </div>
-        <div className="md:col-span-2 grid grid-cols-1 gap-3 rounded-xl border border-stone-200 bg-white p-3 md:grid-cols-2">
+        <div className="md:col-span-2 grid grid-cols-1 gap-3 rounded-xl border border-stone-200 bg-white p-3">
           <SelectRow
             label="Sarı Başlık Vurgusu"
-            value={bannerFormData.titleHighlightMode || 'template'}
+            value={bannerFormData.titleHighlightMode === 'custom' ? 'all' : bannerFormData.titleHighlightMode || 'template'}
             name="titleHighlightMode"
-            onChange={(_, value) => set({ titleHighlightMode: value as HeroBannerTitleHighlightMode })}
+            onChange={(_, value) => set({ titleHighlightMode: value as HeroBannerTitleHighlightMode, titleHighlightText: '' })}
             options={TITLE_HIGHLIGHT_OPTIONS}
           />
-          {(bannerFormData.titleHighlightMode || 'template') === 'custom' && (
-            <div>
-              <label className="block text-[10px] font-bold uppercase text-stone-500 mb-1">Sarı Olacak Metin</label>
-              <input
-                type="text"
-                value={bannerFormData.titleHighlightText || ''}
-                onChange={(e) => set({ titleHighlightText: e.target.value })}
-                className="w-full text-xs border border-stone-300 p-2 rounded-lg outline-none focus:border-[#D4AF37]"
-                placeholder="Örn: el işçiliği"
-              />
-            </div>
-          )}
         </div>
         <div className="md:col-span-2">
           <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-stone-500">Alt Yazı</label>

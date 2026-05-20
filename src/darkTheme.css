@@ -725,11 +725,31 @@
 
 .public-dark-theme .product-detail-quantity-input {
   cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M6.4 1h3.2v1.3H8.55v11.4H9.6V15H6.4v-1.3h1.05V2.3H6.4V1Z' fill='%23ffffff'/%3E%3C/svg%3E") 8 8, text !important;
+  border-left-color: rgba(255, 255, 255, 0.12) !important;
+  border-right-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+.public-dark-theme .product-detail-quantity-control {
+  border-color: rgba(255, 255, 255, 0.12) !important;
 }
 
 .public-dark-theme .product-detail-quantity-button:hover:not(:disabled) {
   background-color: #D4AF37 !important;
   color: #141414 !important;
+}
+
+.public-dark-theme .product-detail-favorite-button {
+  background-color: #1b1b1b !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+.public-dark-theme .product-detail-favorite-button:hover {
+  background-color: #232323 !important;
+  border-color: rgba(212, 175, 55, 0.42) !important;
+  color: #D4AF37 !important;
+  box-shadow:
+    0 8px 18px rgba(0, 0, 0, 0.24),
+    0 0 0 1px rgba(212, 175, 55, 0.08) !important;
 }
 
 .public-dark-theme .product-detail-savings-badge {
@@ -1020,6 +1040,14 @@
 }
 
 /* Product detail dark theme: description card, dimension chips, custom-measure CTA */
+.public-dark-theme .product-detail-info-panel {
+  background-color: #1d1d1d !important;
+}
+
+.public-dark-theme .product-detail-delivery-icon-box {
+  background-color: #141414 !important;
+}
+
 .public-dark-theme .product-detail-description-card {
   background-color: rgba(255, 255, 255, 0.04);
   border-color: rgba(255, 255, 255, 0.08);
