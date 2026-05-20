@@ -11,8 +11,9 @@ interface LiteYouTubeProps {
    * Render variant for the play affordance:
    * - 'default' (red-on-black pill, used everywhere else)
    * - 'glass' (translucent glassmorphism circle that turns opaque white on hover)
+   * - 'youtube' (red YouTube-style play badge)
    */
-  playButtonVariant?: 'default' | 'glass';
+  playButtonVariant?: 'default' | 'glass' | 'youtube';
   /** Fires when the user clicks the thumbnail to load the iframe. */
   onPlay?: () => void;
 }
@@ -85,7 +86,7 @@ export default function LiteYouTube({
             src={activeThumbnail}
             alt={title}
             className={`absolute inset-0 w-full h-full object-cover transition-transform duration-[1200ms] ease-out ${
-              playButtonVariant === 'glass' ? 'group-hover:scale-[1.04]' : ''
+              playButtonVariant === 'glass' || playButtonVariant === 'youtube' ? 'group-hover:scale-[1.04]' : ''
             }`}
             loading="lazy"
             onError={showNextThumbnail}
@@ -116,6 +117,25 @@ export default function LiteYouTube({
                   "
                 >
                   <Play className="hero-play-btn__icon h-5 w-5 translate-x-[2px] text-[#0a261d] fill-[#0a261d]" />
+                </span>
+              </div>
+            </>
+          ) : playButtonVariant === 'youtube' ? (
+            <>
+              <div className="pointer-events-none absolute inset-0 bg-black/25 transition-colors duration-300 group-hover:bg-black/35" />
+              <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                <span
+                  aria-hidden
+                  className="
+                    flex h-11 w-16 items-center justify-center rounded-[12px]
+                    bg-[#ff0033]
+                    shadow-[0_12px_30px_rgba(0,0,0,0.38)]
+                    transition-all duration-300 ease-out
+                    group-hover:scale-105 group-hover:bg-[#ff0000]
+                    sm:h-12 sm:w-[70px]
+                  "
+                >
+                  <Play className="h-5 w-5 translate-x-[2px] text-white fill-white sm:h-6 sm:w-6" />
                 </span>
               </div>
             </>

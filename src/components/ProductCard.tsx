@@ -810,7 +810,7 @@ const ProductCard = memo(function ProductCard({
           <p className="mb-1 line-clamp-1 text-[10px] font-normal leading-none tracking-normal text-[#D4AF37] md:mb-2 md:text-[12px] md:font-medium">
             {productCategoryLabel}
           </p>
-          <h3 className="mb-0 line-clamp-2 font-['Inter'] text-[13px] font-medium leading-[1.35] tracking-[-0.02em] text-stone-950 transition-colors duration-200 group-hover:text-[#0A261D] md:text-[17px] md:leading-[1.35] lg:min-h-[48px]">
+          <h3 className="mb-0 line-clamp-2 font-['Inter'] text-[13px] font-medium leading-[1.35] tracking-[-0.02em] text-stone-950 transition-colors duration-200 md:text-[17px] md:leading-[1.35] lg:min-h-[48px]">
           {product.name}
           </h3>
         </Link>

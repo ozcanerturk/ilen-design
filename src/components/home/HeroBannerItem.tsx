@@ -453,9 +453,15 @@ const NatureSplitBanner = React.memo(({
     <div className={`hero-template hero-template-nature-split relative w-full h-full overflow-hidden flex flex-row ${theme.rootBgClass}`}>
 
       <div
-        className={`hero-template-pad relative flex min-w-0 items-center justify-center overflow-hidden ${theme.contentBgClass} ${contentSizing}`}
+        className={`hero-template-pad hero-nature-split-copy-panel relative flex min-w-0 items-center justify-center overflow-hidden ${theme.contentBgClass} ${contentSizing}`}
         style={{ order: videoFirst ? 2 : 1 }}
       >
+        <div className="hero-nature-split-ornaments pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden>
+          <span className="hero-nature-split-ornament hero-nature-split-ornament--top" />
+          <span className="hero-nature-split-ornament hero-nature-split-ornament--bottom" />
+          <span className="hero-nature-split-corner hero-nature-split-corner--top" />
+          <span className="hero-nature-split-corner hero-nature-split-corner--bottom" />
+        </div>
         {/* Decorative brand initial background */}
         <div className="absolute left-0 top-[60%] -translate-y-1/2 text-[230px] sm:text-[340px] md:left-10 md:text-[520px] font-serif font-black text-white/[0.055] select-none pointer-events-none z-0 leading-none">
           İ
@@ -531,7 +537,7 @@ const NatureSplitBanner = React.memo(({
             className="absolute inset-0 w-full h-full object-cover pointer-events-auto"
             thumbnailQuality="maxres"
             poster={banner.imageUrl}
-            playButtonVariant="glass"
+            playButtonVariant="youtube"
             onPlay={() => setIsVideoPlaying(true)}
           />
         ) : banner.imageUrl ? (
@@ -1280,10 +1286,10 @@ const MosaicShowcaseBanner = React.memo(({
       <span aria-hidden className="pointer-events-none absolute left-4 top-4 hidden h-10 w-10 border-l border-t border-[#D4AF37]/40 md:block lg:left-8 lg:top-8 lg:h-14 lg:w-14" />
       <span aria-hidden className="pointer-events-none absolute right-4 bottom-4 hidden h-10 w-10 border-r border-b border-[#D4AF37]/40 md:block lg:right-8 lg:bottom-8 lg:h-14 lg:w-14" />
 
-      <div className="relative z-10 mx-auto flex h-full w-full max-w-7xl flex-col md:flex-row md:items-stretch gap-2 px-3 py-3 sm:gap-3 sm:px-6 sm:py-5 md:gap-6 md:py-8 lg:px-12">
+      <div className="hero-mosaic-layout relative z-10 mx-auto flex h-full w-full max-w-7xl flex-col md:flex-row md:items-stretch gap-2 px-3 py-3 sm:gap-3 sm:px-6 sm:py-5 md:gap-6 md:py-8 lg:px-12">
         <div
           key={`mosaic-content-${sliderAnimationKey ?? banner.id}`}
-          className={`${heroContentClass(isSliderActive)} relative flex w-full flex-col gap-2 sm:gap-3 md:w-[48%] md:gap-4 lg:gap-5 order-2 md:order-1 ${justifyClass[vertical]} ${textAlignClass[align]}`}
+          className={`hero-mosaic-content ${heroContentClass(isSliderActive)} relative flex w-full flex-col gap-2 sm:gap-3 md:w-[48%] md:gap-4 lg:gap-5 order-2 md:order-1 ${justifyClass[vertical]} ${textAlignClass[align]}`}
         >
           {/* Top eyebrow line */}
           <div className={`hero-content-item hidden md:flex items-center gap-3 ${rowJustifyClass}`}>
@@ -1349,7 +1355,7 @@ const MosaicShowcaseBanner = React.memo(({
           )}
         </div>
 
-        <div className="relative w-full md:flex-1 md:w-[52%] h-[150px] sm:h-[200px] md:h-auto md:min-h-0 grid grid-cols-5 grid-rows-2 gap-2 sm:gap-2.5 md:gap-3 order-1 md:order-2 shrink-0">
+        <div className="hero-mosaic-media-grid relative w-full md:flex-1 md:w-[52%] h-[150px] sm:h-[200px] md:h-auto md:min-h-0 grid grid-cols-5 grid-rows-2 gap-2 sm:gap-2.5 md:gap-3 order-1 md:order-2 shrink-0">
           <div className="group relative col-span-3 row-span-2 overflow-hidden rounded-2xl border border-white/10 bg-stone-900 shadow-[0_20px_60px_rgba(0,0,0,0.45)]">
             {heroImage && (
               <img

@@ -151,7 +151,10 @@ const HeroBannersSection: React.FC = () => {
         // Cloud Function'i admin save'inden 1-3 dk sonra Cloudflare re-deploy tetikleyerek
         // inline/JSON'i taze tutuyor. Eski "18s sonra Firestore'dan tazele" akisi
         // visible stale->fresh swap'e neden oluyordu, kaldirildi.
-        if (!didApplyPublicSnapshot || (snapshot?.heroBanners?.length || 0) === 0) {
+        // DEV: lokal de Cloudflare deploy yok, public/homepage-snapshot.json bayat kalir
+        // — admin'den yeni banner eklendiginde gozukmez. Bu yuzden dev modda her zaman
+        // Firestore'dan dogrula. Production'da bu blok devre disi (import.meta.env.DEV=false).
+        if (!didApplyPublicSnapshot || (snapshot?.heroBanners?.length || 0) === 0 || import.meta.env.DEV) {
           return fetchFirestoreHomepageSnapshot(true).then((firestoreSnapshot) => {
             applySnapshotBanners(firestoreSnapshot);
           });

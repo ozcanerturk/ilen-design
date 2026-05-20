@@ -29,7 +29,7 @@ export function MobileDrawer({
       />
       <div
         ref={drawerRef}
-        className="mobile-drawer-panel fixed inset-y-0 left-0 z-50 flex w-[min(88vw,360px)] flex-col overflow-hidden border-r border-stone-100 bg-white shadow-2xl shadow-stone-950/15 transition-colors duration-300 lg:hidden"
+        className="mobile-drawer-panel fixed inset-y-0 left-0 z-50 flex w-[min(88vw,360px)] flex-col overflow-hidden bg-white shadow-2xl shadow-stone-950/15 transition-colors duration-300 lg:hidden"
         role="dialog"
         aria-modal="true"
         aria-label="Mobil menü"
