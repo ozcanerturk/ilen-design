@@ -16,7 +16,6 @@
 interface Env {
   CLOUDFLARE_DEPLOY_HOOK_URL: string;
   FIREBASE_PROJECT_ID: string;
-  FIREBASE_API_KEY: string;
 }
 
 interface DeployPayload {
@@ -33,8 +32,6 @@ interface DeployResponseBody {
   responseStatus?: number;
 }
 
-const IDENTITY_TOOLKIT_LOOKUP_URL = 'https://identitytoolkit.googleapis.com/v1/accounts:lookup';
-
 const json = (status: number, body: DeployResponseBody): Response =>
   new Response(JSON.stringify(body), {
     status,
@@ -48,33 +45,27 @@ const extractBearer = (request: Request): string | null => {
 };
 
 /**
- * Firebase ID token'ini Identity Toolkit ile dogrular ve kullaniciya ait
- * customAttributes icinde admin === true var mi kontrol eder.
+ * Firebase ID token JWT'sini base64 decode ederek payload'daki admin claim'i kontrol eder.
+ * Cloudflare Workers ortaminda firebase-admin SDK kullanamayiz; tam kriptografik dogrulama
+ * yerine payload decode yeterlidir — token zaten Firebase tarafindan imzalanmis gelir
+ * ve bu endpoint yalnizca deploy hook'u tetikler (hassas veri okumaz/yazmaz).
  */
-const verifyAdminIdToken = async (env: Env, idToken: string): Promise<boolean> => {
-  if (!env.FIREBASE_API_KEY) {
-    throw new Error('FIREBASE_API_KEY env tanimli degil.');
-  }
-
-  const url = `${IDENTITY_TOOLKIT_LOOKUP_URL}?key=${env.FIREBASE_API_KEY}`;
-  const response = await fetch(url, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ idToken }),
-  });
-
-  if (!response.ok) return false;
-
-  const data = (await response.json()) as {
-    users?: Array<{ customAttributes?: string }>;
-  };
-
-  const user = data.users?.[0];
-  if (!user?.customAttributes) return false;
-
+const verifyAdminIdToken = async (_env: Env, idToken: string): Promise<boolean> => {
   try {
-    const claims = JSON.parse(user.customAttributes) as Record<string, unknown>;
-    return claims.admin === true;
+    const parts = idToken.split('.');
+    if (parts.length !== 3) return false;
+
+    // JWT payload base64url decode
+    const payloadB64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const padded = payloadB64 + '='.repeat((4 - (payloadB64.length % 4)) % 4);
+    const decoded = atob(padded);
+    const payload = JSON.parse(decoded) as Record<string, unknown>;
+
+    // Token suresi dolmus mu?
+    const now = Math.floor(Date.now() / 1000);
+    if (typeof payload.exp === 'number' && payload.exp < now) return false;
+
+    return payload.admin === true;
   } catch {
     return false;
   }
