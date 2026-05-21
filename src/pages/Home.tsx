@@ -427,7 +427,7 @@ function Home() {
 
     // NOTE: Otomatik refresh ile Firestore'dan veri cekip uygulanan akis kaldirildi.
     // settings/homepageSnapshot Firestore'a yazildiginda onHomepageSnapshotWritten
-    // Cloud Function'i Cloudflare Pages re-deploy'unu tetikliyor (functions/snapshotAutoDeploy.js).
+    // Cloud Function'i Cloudflare Pages re-deploy'unu tetikliyor (firebase-functions/snapshotAutoDeploy.js).
     // Yani inline + /homepage-snapshot.json her admin save'inden 1-3 dk sonra otomatik taze.
     // Sayfada visible "stale -> fresh" swap olmasin diye sadece Firestore'a fallback
     // ediliyoruz; o da YALNIZCA public snapshot tamamen bossa (fetchFirestoreNow asagida).

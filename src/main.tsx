@@ -73,6 +73,6 @@ if (!isAdminPath) {
   }, 4500);
   // bootstrapHomepageSnapshot() (18s sonra Firestore refresh) kaldirildi:
   // settings/homepageSnapshot doc'una yazilinca onHomepageSnapshotWritten Cloud Function'i
-  // Cloudflare Pages re-deploy tetikliyor (functions/snapshotAutoDeploy.js).
+  // Cloudflare Pages re-deploy tetikliyor (firebase-functions/snapshotAutoDeploy.js).
   // Inline + /homepage-snapshot.json otomatik taze; client tarafinda visible swap olmuyor.
 }

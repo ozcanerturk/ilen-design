@@ -10,7 +10,7 @@ export default tseslint.config(
     ignores: [
       'dist/**',
       'node_modules/**',
-      'functions/node_modules/**',
+      'firebase-functions/node_modules/**',
       'lighthouse-*.json',
     ],
   },
@@ -49,7 +49,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['functions/*.js'],
+    files: ['firebase-functions/*.js'],
     languageOptions: {
       ecmaVersion: 2022,
       sourceType: 'commonjs',

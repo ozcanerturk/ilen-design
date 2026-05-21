@@ -7,7 +7,7 @@ const TARGETS = [
   'vite.config.ts',
   'src',
   'scripts',
-  'functions',
+  'firebase-functions',
   'public',
 ];
 
