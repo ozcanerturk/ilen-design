@@ -660,6 +660,10 @@
   }
 }
 
+.product-carousel-scroll {
+  touch-action: pan-x pan-y;
+}
+
 .app-cta--gold {
   background-color: #D4AF37;
   border-color: #D4AF37;

@@ -223,6 +223,10 @@
   border-color: rgba(255, 255, 255, 0.1) !important;
 }
 
+.public-dark-theme .public-page-surface .testimonial-card-footer {
+  border-top-color: rgba(255, 255, 255, 0.1) !important;
+}
+
 .public-dark-theme .home-page-surface .home-product-section--muted .hover\:border-stone-300:hover {
   border-color: rgba(212, 175, 55, 0.35) !important;
 }

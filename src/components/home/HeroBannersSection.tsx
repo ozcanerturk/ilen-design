@@ -1,7 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { ChevronLeftIcon as ChevronLeft, ChevronRightIcon as ChevronRight } from '../ui/InlineIcons';
 import type { HeroBanner } from '../admin/AdminHeroBanners';
-import HeroBannerItem from './HeroBannerItem';
+import HeroBannerItem, { preloadHeroTemplateRuntime } from './HeroBannerItem';
+
+// HeroBannersSection import edilir edilmez template runtime chunk'i parallel olarak
+// indirilmeye baslar — boylece ilk banner mount oldugunda Suspense kisa surede cozulur.
+void preloadHeroTemplateRuntime();
 import {
   DEFAULT_HOMEPAGE_HERO_SLIDER_SETTINGS,
   computeHeroReservedHeight,
@@ -98,6 +102,7 @@ const HeroBannersSection: React.FC = () => {
     initialSnapshot?.heroSliderSettings || DEFAULT_HOMEPAGE_HERO_SLIDER_SETTINGS
   );
   const [currentHeroIndex, setCurrentHeroIndex] = useState(0);
+  const [mountedHeroIndexes, setMountedHeroIndexes] = useState<Set<number>>(() => new Set([0]));
   const [isAutoplayPaused, setIsAutoplayPaused] = useState(false);
   const [heroAutoplayPauseNonce, setHeroAutoplayPauseNonce] = useState(0);
   const [isLoadingBanners, setIsLoadingBanners] = useState(() => !snapshotHeroBannersKnown(initialSnapshot));
@@ -258,7 +263,46 @@ const HeroBannersSection: React.FC = () => {
 
   useEffect(() => {
     setCurrentHeroIndex(0);
+    setMountedHeroIndexes(new Set([0]));
   }, [heroLayout, visibleHeroBanners.length, isMobileViewport]);
+
+  // Staggered mount: ilk banner anında, diğerleri artan gecikmeyle mount edilir.
+  // Boylece ilk render LCP'yi tetikleyen tek banner ile sinirli kalir; geri kalan
+  // bannerlar agir template'ler yuklemis olsa da kullanici interaktif olduktan sonra
+  // arka planda hazirlanir. Slider arrow/dot ile manuel jump yapilirsa effect altinda
+  // o index hemen mount setine eklenir (asagidaki effect).
+  const visibleHeroCount = visibleHeroBanners.length;
+  useEffect(() => {
+    if (visibleHeroCount <= 1) return undefined;
+    const timers: number[] = [];
+    for (let idx = 1; idx < visibleHeroCount; idx += 1) {
+      const delayMs = Math.min(idx, 5) * 1000;
+      const capturedIdx = idx;
+      const timerId = window.setTimeout(() => {
+        setMountedHeroIndexes((prev) => {
+          if (prev.has(capturedIdx)) return prev;
+          const next = new Set(prev);
+          next.add(capturedIdx);
+          return next;
+        });
+      }, delayMs);
+      timers.push(timerId);
+    }
+    return () => {
+      timers.forEach((timerId) => window.clearTimeout(timerId));
+    };
+  }, [visibleHeroCount]);
+
+  // Kullanici slider'da gezerse henuz mount edilmemis bir indexe atlamis olabilir;
+  // o durumda hemen mount et ki bos slot gozukmesin.
+  useEffect(() => {
+    setMountedHeroIndexes((prev) => {
+      if (prev.has(currentHeroIndex)) return prev;
+      const next = new Set(prev);
+      next.add(currentHeroIndex);
+      return next;
+    });
+  }, [currentHeroIndex]);
 
   useEffect(() => {
     if (!shouldUseSlider || !shouldRunSliderAutoplay || isAutoplayPaused) return;
@@ -368,15 +412,17 @@ const HeroBannersSection: React.FC = () => {
                 style={{ transform: `translateX(-${activeHeroIndex * 100}%)` }}
               >
                 {visibleHeroBanners.map((banner, idx) => (
-                  <div key={banner.id} className="w-full shrink-0">
-                    <HeroBannerItem
-                      banner={{ ...banner, width: 'full' }}
-                      isFirst={idx === activeHeroIndex}
-                      idx={idx}
-                      isSliderActive={idx === activeHeroIndex}
-                      sliderAnimationKey={`${banner.id}-${activeHeroIndex}`}
-                      shouldAnimateMedia={shouldAnimateHero}
-                    />
+                  <div key={banner.id} className="w-full shrink-0" aria-hidden={idx === activeHeroIndex ? undefined : true}>
+                    {mountedHeroIndexes.has(idx) ? (
+                      <HeroBannerItem
+                        banner={{ ...banner, width: 'full' }}
+                        isFirst={idx === activeHeroIndex}
+                        idx={idx}
+                        isSliderActive={idx === activeHeroIndex}
+                        sliderAnimationKey={`${banner.id}-${activeHeroIndex}`}
+                        shouldAnimateMedia={shouldAnimateHero}
+                      />
+                    ) : null}
                   </div>
                 ))}
               </div>
@@ -433,13 +479,17 @@ const HeroBannersSection: React.FC = () => {
             )}
           </div>
         ) : visibleHeroBanners.map((banner, idx) => (
-          <HeroBannerItem
-            key={banner.id}
-            banner={banner}
-            isFirst={idx === 0 && visibleHeroBanners.length > 1}
-            idx={idx}
-            shouldAnimateMedia={shouldAnimateHero}
-          />
+          mountedHeroIndexes.has(idx) ? (
+            <HeroBannerItem
+              key={banner.id}
+              banner={banner}
+              isFirst={idx === 0 && visibleHeroBanners.length > 1}
+              idx={idx}
+              shouldAnimateMedia={shouldAnimateHero}
+            />
+          ) : (
+            <div key={banner.id} aria-hidden="true" />
+          )
         ))}
       </div>
     </header>
