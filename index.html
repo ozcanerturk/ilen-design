@@ -36,13 +36,20 @@
       (function () {
         var path = window.location.pathname.replace(/\/+$/, '') || '/';
         var isDesktopHeader = window.matchMedia('(min-width: 768px)').matches;
+        var isWideMobileHeader = !isDesktopHeader && window.matchMedia('(min-width: 380px)').matches;
         var viewportKey = isDesktopHeader ? 'desktop' : 'mobile';
-        var initialNavHeight = isDesktopHeader ? '151px' : '140px';
+        var initialNavHeightPx = isDesktopHeader ? 151 : (isWideMobileHeader ? 148 : 145);
+        var initialNavHeight = initialNavHeightPx + 'px';
         var initialHeaderHeight = initialNavHeight;
         var hasCachedBanner = false;
         var cachedNavbarTheme = 'dark';
 
         try {
+          var initialViewportWidth = window.innerWidth || document.documentElement.clientWidth || 0;
+          var initialAnnouncementHeight = function () {
+            var width = initialViewportWidth > 0 ? initialViewportWidth : (isDesktopHeader ? 1024 : 360);
+            return Math.min(36, Math.max(28, 26 + width * 0.004));
+          };
           var snapshotMillis = function (snapshot) {
             if (!snapshot || typeof snapshot !== 'object') return 0;
             var raw = snapshot.layoutVerifiedAt || snapshot.updatedAt || snapshot.generatedAt || 0;
@@ -120,9 +127,7 @@
             hasCachedBanner = cachedHasBanner;
           }
           if (hasCachedBanner) {
-            initialHeaderHeight = isDesktopHeader
-              ? 'calc(151px + var(--initial-announcement-height, 28px))'
-              : 'calc(140px + var(--initial-announcement-height, 28px))';
+            initialHeaderHeight = Math.round(initialNavHeightPx + initialAnnouncementHeight()) + 'px';
           }
 
           var cachedHeaderHeight = window.localStorage.getItem(
@@ -150,7 +155,7 @@
       .initial-shell{--initial-announcement-height:clamp(28px,calc(26px + 0.4vw),36px);min-height:100vh;background:#fafaf9}
       .initial-shell__topbar{display:none;position:fixed;top:0;left:0;right:0;z-index:40;height:var(--initial-announcement-height);background:#103b2d}
       .initial-has-banner .initial-shell__topbar{display:block}
-      .initial-shell__nav{position:fixed;top:0;left:0;right:0;z-index:40;height:140px;background:#0c0a09;border-bottom:1px solid #1c1917}
+      .initial-shell__nav{position:fixed;top:0;left:0;right:0;z-index:40;height:145px;background:#0c0a09;border-bottom:1px solid #1c1917}
       .initial-has-banner .initial-shell__nav{top:var(--initial-announcement-height)}
       .initial-navbar-light .initial-shell__nav{background:#0a261d;border-bottom-color:rgba(212,175,55,.2)}
       .initial-navbar-footer .initial-shell__nav{background:#0a261d;border-bottom-color:rgba(212,175,55,.2)}
@@ -170,6 +175,7 @@
       .initial-hero-stale .initial-shell__hero img,
       .initial-hero-stale .initial-shell__hero-slot{visibility:hidden}
       @media (min-width:768px){.initial-shell__hero{height:520px}.initial-shell__hero-slot--mobile{display:none}.initial-shell__hero-slot--desktop{display:block}}
+      @media (min-width:380px) and (max-width:767px){.initial-shell__nav{height:148px}}
       @media (min-width:768px){.initial-shell__nav{height:151px}}
       @media (min-width:1024px){.initial-shell__content-reserve{min-height:1308px}.initial-shell__hero{height:560px}}
       .initial-route-subpage .initial-shell__content-reserve{display:none!important}
