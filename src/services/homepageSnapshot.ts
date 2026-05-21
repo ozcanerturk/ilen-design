@@ -892,7 +892,7 @@ export const fetchPublicHomepageSnapshot = () => {
       preloadHomepageHeroImages(inlineSnapshot);
     }
 
-    publicSnapshotPromise = fetch(PUBLIC_SNAPSHOT_URL)
+    publicSnapshotPromise = fetch(PUBLIC_SNAPSHOT_URL, { credentials: 'omit' })
       .then((response) => response.ok ? response.json() : null)
       .then(normalizeHomepageSnapshot)
       .then((publicSnapshot) => {
@@ -915,7 +915,7 @@ export const fetchPublicHomepageSnapshot = () => {
 export const fetchPublicHomepageSnapshotFile = () => {
   const cachedSnapshot = readCachedHomepageSnapshot();
 
-  return fetch(PUBLIC_SNAPSHOT_URL)
+  return fetch(PUBLIC_SNAPSHOT_URL, { credentials: 'omit' })
     .then((response) => response.ok ? response.json() : null)
     .then(normalizeHomepageSnapshot)
     .then((publicSnapshot) => {
