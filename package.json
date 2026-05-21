@@ -23,7 +23,7 @@
     "seo:prerender": "node scripts/prerender-seo.mjs",
     "snapshot:homepage": "npm --prefix functions run export:homepage-snapshot",
     "build:with-snapshot": "npm run snapshot:homepage && npm run build",
-    "build:cloudflare": "npm --prefix functions ci && ALLOW_PUBLIC_FIRESTORE_REST_SNAPSHOT=true npm run build:with-snapshot"
+    "build:cloudflare": "npm --prefix functions ci && cross-env ALLOW_PUBLIC_FIRESTORE_REST_SNAPSHOT=true npm run build:with-snapshot"
   },
   "dependencies": {
     "@emailjs/browser": "^4.4.1",
@@ -45,6 +45,7 @@
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "autoprefixer": "^10.4.21",
+    "cross-env": "^10.1.0",
     "eslint": "^10.2.1",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.2",
