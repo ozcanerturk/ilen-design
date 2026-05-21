@@ -1,13 +1,10 @@
 import { deleteField, doc, serverTimestamp, setDoc } from 'firebase/firestore/lite';
-import { getFunctions, httpsCallable } from 'firebase/functions';
 import type { HeroBanner } from '../components/admin/AdminHeroBanners';
 import type { NavbarTheme, TopBannerMessage } from '../components/layout/appHeaderTypes';
 import type { Product, ProductCategory } from '../types';
 import { RESERVED_PRODUCT_FILTER_CATEGORIES } from '../constants/productCategories';
 import { getProductCategoryIds, getProductCategoryNames, getProductPrimaryCategoryName } from '../utils/productCategoryFields';
 import { normalizeProductCardMessages } from '../utils/productCardMessages';
-import { app } from './firebaseApp';
-import { ensureAppCheck } from './firebaseAppCheck';
 import { db } from './firebaseDb';
 import {
   cacheHomepageSnapshot,
@@ -19,44 +16,12 @@ import {
   type HomepageFaq,
   type HomepageTestimonial,
 } from './homepageSnapshot';
+import { requestSeoDeploy } from './seoDeploy';
 
 const SNAPSHOT_PRODUCT_LIMIT = 8;
 const SNAPSHOT_HERO_LIMIT = 8;
 const SNAPSHOT_PUBLIC_CONTENT_LIMIT = 20;
 const SNAPSHOT_ANNOUNCEMENT_LIMIT = 8;
-
-interface SnapshotPatchCallableRequest {
-  patch: Partial<HomepageSnapshot>;
-  removeAllProducts?: boolean;
-}
-
-interface SnapshotPatchCallableResponse {
-  success: boolean;
-  updatedKeys?: string[];
-}
-
-const writeHomepageSnapshotPatchCallable = httpsCallable<
-  SnapshotPatchCallableRequest,
-  SnapshotPatchCallableResponse
->(
-  getFunctions(app, 'europe-west1'),
-  'writeHomepageSnapshotPatch'
-);
-
-const isCallableEligibleError = (err: unknown) => {
-  const value = err as { code?: unknown; name?: unknown; message?: unknown } | null | undefined;
-  if (!value) return false;
-
-  if (value.code === 'permission-denied') return true;
-
-  if (typeof value.message === 'string') {
-    const message = value.message.toLowerCase();
-    if (message.includes('insufficient permissions')) return true;
-    if (message.includes('permission_denied')) return true;
-  }
-
-  return false;
-};
 
 const sortByOrder = <T extends { order?: number }>(items: T[]) =>
   [...items].sort((a, b) => (typeof a.order === 'number' ? a.order : 9999) - (typeof b.order === 'number' ? b.order : 9999));
@@ -215,7 +180,7 @@ const cacheHomepageSnapshotPatch = (
 
 export const writeHomepageSnapshotPatch = async (
   patch: Partial<HomepageSnapshot>,
-  options: { removeAllProducts?: boolean } = {}
+  options: { removeAllProducts?: boolean; skipDeploy?: boolean } = {}
 ) => {
   const sanitizedPatch = stripUndefined(patch);
   cacheHomepageSnapshotPatch(sanitizedPatch, options);
@@ -230,19 +195,22 @@ export const writeHomepageSnapshotPatch = async (
     directPayload.allProducts = deleteField();
   }
 
-  try {
-    await setDoc(
-      doc(db, 'settings', 'homepageSnapshot'),
-      directPayload,
-      { merge: true }
-    );
-  } catch (err) {
-    if (!isCallableEligibleError(err)) throw err;
+  await setDoc(
+    doc(db, 'settings', 'homepageSnapshot'),
+    directPayload,
+    { merge: true }
+  );
 
-    await ensureAppCheck();
-    await writeHomepageSnapshotPatchCallable({
-      patch: sanitizedPatch,
-      removeAllProducts: shouldRemoveAllProducts,
+  // Firestore yazimi basarili oldu — Cloudflare Pages re-deploy'u tetikle.
+  // Eski Firestore trigger'in (onHomepageSnapshotWritten) yerini bu cagri tutuyor.
+  // Fire-and-forget: admin UI'sini bloklamaz; hata olursa sadece konsola yazar.
+  if (!options.skipDeploy) {
+    void requestSeoDeploy({
+      source: 'admin:snapshot',
+      reason: 'Admin panelden snapshot guncellendi.',
+      skipOnLocalhost: true,
+    }).catch((err) => {
+      console.warn('[writeHomepageSnapshotPatch] Cloudflare deploy tetiklenemedi:', err);
     });
   }
 };

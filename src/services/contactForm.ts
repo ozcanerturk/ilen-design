@@ -1,7 +1,3 @@
-import { getFunctions, httpsCallable } from 'firebase/functions';
-import { app } from './firebaseApp';
-import { ensureAppCheck } from './firebaseAppCheck';
-
 export type ContactFormSubmitRequest = {
   fromName: string;
   fromEmail: string;
@@ -15,13 +11,32 @@ export type ContactFormSubmitResponse = {
   success: boolean;
 };
 
-const submitContactFormCallable = httpsCallable<ContactFormSubmitRequest, ContactFormSubmitResponse>(
-  getFunctions(app, 'europe-west1'),
-  'submitContactForm'
-);
+const CONTACT_ENDPOINT = '/api/contact';
 
-export const submitContactForm = async (payload: ContactFormSubmitRequest) => {
-  await ensureAppCheck();
-  const result = await submitContactFormCallable(payload);
-  return result.data;
+export const submitContactForm = async (
+  payload: ContactFormSubmitRequest,
+): Promise<ContactFormSubmitResponse> => {
+  let response: Response;
+  try {
+    response = await fetch(CONTACT_ENDPOINT, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+  } catch {
+    throw new Error('Ag baglantisi kurulamadi. Lutfen daha sonra tekrar deneyin.');
+  }
+
+  let body: { success?: boolean; error?: string } = {};
+  try {
+    body = (await response.json()) as { success?: boolean; error?: string };
+  } catch {
+    // Sunucu beklenmedik bir cevap verdi; varsayilan hata mesaji kullanilacak.
+  }
+
+  if (!response.ok || !body.success) {
+    throw new Error(body.error || 'Mesaj gonderilemedi. Lutfen tekrar deneyin.');
+  }
+
+  return { success: true };
 };
