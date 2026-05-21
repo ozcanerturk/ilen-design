@@ -240,3 +240,10 @@ export const resolveBannerTemplate = (
 };
 
 export { STANDARD as STANDARD_THEME };
+
+export const resolveBannerHeightValue = (value: unknown, maxHeight = 560): string | undefined => {
+  if (value === 'auto' || value === '' || value == null) return undefined;
+  const numeric = Number(value);
+  if (!Number.isFinite(numeric) || numeric <= 0) return undefined;
+  return `${Math.min(maxHeight, Math.round(numeric))}px`;
+};

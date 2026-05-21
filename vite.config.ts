@@ -406,8 +406,12 @@ export default defineConfig(({ mode }) => {
             const normalizedId = id.replace(/\\/g, '/');
 
             if (normalizedId.includes('/src/services/homepageSnapshot')) return 'homepage-snapshot';
-            if (normalizedId.includes('/src/components/home/HeroBannerItem')) return 'hero-banner-item';
-            if (normalizedId.includes('/src/components/home/heroBannerThemes')) return 'hero-banner-item';
+            // Dispatcher + paylasilan utility'ler + tema sabitleri tek chunk
+            // (template'ler kendi auto chunk'larini alir).
+            if (normalizedId.includes('/src/components/home/heroTemplateRuntime')) return 'hero-dispatcher';
+            if (normalizedId.includes('/src/components/home/heroTemplateShared')) return 'hero-dispatcher';
+            if (normalizedId.includes('/src/components/home/heroBannerThemes')) return 'hero-dispatcher';
+            if (normalizedId.includes('/src/components/home/HeroBannerItem')) return 'hero-dispatcher';
             if (normalizedId.includes('/src/components/LiteYouTube')) return 'lite-youtube';
 
             // Header arama + sepet + favoriler hook'lari uygulamaya ozel ama

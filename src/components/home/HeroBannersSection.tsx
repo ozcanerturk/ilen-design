@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { ChevronLeftIcon as ChevronLeft, ChevronRightIcon as ChevronRight } from '../ui/InlineIcons';
 import type { HeroBanner } from '../admin/AdminHeroBanners';
 import HeroBannerItem, { preloadHeroTemplateRuntime } from './HeroBannerItem';
+import { resolveBannerHeightValue } from './heroTemplateShared';
 
 // HeroBannersSection import edilir edilmez template runtime chunk'i parallel olarak
 // indirilmeye baslar — boylece ilk banner mount oldugunda Suspense kisa surede cozulur.
@@ -411,20 +412,35 @@ const HeroBannersSection: React.FC = () => {
                 className="flex transition-transform duration-500 ease-out"
                 style={{ transform: `translateX(-${activeHeroIndex * 100}%)` }}
               >
-                {visibleHeroBanners.map((banner, idx) => (
-                  <div key={banner.id} className="w-full shrink-0" aria-hidden={idx === activeHeroIndex ? undefined : true}>
-                    {mountedHeroIndexes.has(idx) ? (
-                      <HeroBannerItem
-                        banner={{ ...banner, width: 'full' }}
-                        isFirst={idx === activeHeroIndex}
-                        idx={idx}
-                        isSliderActive={idx === activeHeroIndex}
-                        sliderAnimationKey={`${banner.id}-${activeHeroIndex}`}
-                        shouldAnimateMedia={shouldAnimateHero}
-                      />
-                    ) : null}
-                  </div>
-                ))}
+                {visibleHeroBanners.map((banner, idx) => {
+                  // Slider banner wrapper'i, ic HeroBannerItem (lazy template) henuz
+                  // mount olmadan once de yer ayirmali. Aksi halde dispatcher chunk +
+                  // template chunk inerken parent height: 0 -> 560px atlamasi CLS yaratir.
+                  // Fallback yukseklikler initial-shell + dispatcher heightClass ile birebir
+                  // ayni (320/520/560), zero-shift.
+                  const bannerHeightStyle: React.CSSProperties = {
+                    '--hero-desktop-height': resolveBannerHeightValue(banner.bannerHeight, 560) || '560px',
+                  } as React.CSSProperties;
+                  return (
+                    <div
+                      key={banner.id}
+                      className="w-full shrink-0 min-h-[320px] md:min-h-[520px] lg:min-h-[var(--hero-desktop-height,560px)]"
+                      style={bannerHeightStyle}
+                      aria-hidden={idx === activeHeroIndex ? undefined : true}
+                    >
+                      {mountedHeroIndexes.has(idx) ? (
+                        <HeroBannerItem
+                          banner={{ ...banner, width: 'full' }}
+                          isFirst={idx === activeHeroIndex}
+                          idx={idx}
+                          isSliderActive={idx === activeHeroIndex}
+                          sliderAnimationKey={`${banner.id}-${activeHeroIndex}`}
+                          shouldAnimateMedia={shouldAnimateHero}
+                        />
+                      ) : null}
+                    </div>
+                  );
+                })}
               </div>
             </div>
             {heroSliderSettings.showArrows && (

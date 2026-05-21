@@ -71,7 +71,7 @@ const TestimonialsSection: React.FC = () => {
                   <Star key={index} className="h-3.5 w-3.5 fill-[#D4AF37] text-[#D4AF37] md:h-4 md:w-4" aria-hidden="true" />
                 ))}
               </div>
-              <p className="relative z-10 text-xs italic leading-5 text-stone-600 md:text-base md:leading-7">
+              <p className="relative z-10 mb-2 text-xs italic leading-5 text-stone-600 md:mb-3 md:text-base md:leading-7">
                 "{item.comment}"
               </p>
               <div className="testimonial-card-footer mt-auto flex items-start justify-between gap-2 border-t border-stone-100 pt-2.5 md:mt-auto md:gap-3 md:pt-4">

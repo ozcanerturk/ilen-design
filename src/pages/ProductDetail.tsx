@@ -532,11 +532,11 @@ const ProductDetail = React.memo(function ProductDetail() {
 
                   {product.oldPrice && (
                   <div className="flex flex-col justify-end self-end leading-none">
-                    <span       className="product-detail-savings-badge font-sans text-[11px] font-semibold leading-none text-green-600 md:text-[12px]">
+                    <span       className="product-detail-savings-badge font-sans text-[10px] font-semibold leading-none text-green-600 md:text-[12px]">
                     {(product.oldPrice - product.price).toLocaleString('tr-TR')} TL kazanç
                     </span>
 
-        <span className="mt-1 font-sans text-base leading-none text-stone-400 line-through md:text-lg">
+        <span className="mt-0.5 font-sans text-[14px] leading-none text-stone-400 line-through md:mt-1 md:text-lg">
         {product.oldPrice.toLocaleString('tr-TR')} TL
       </span>
     </div>
