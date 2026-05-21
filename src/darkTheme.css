@@ -478,6 +478,40 @@
   border-color: rgba(255, 255, 255, 0.1);
 }
 
+.public-dark-theme .cart-sidebar-item {
+  border-top-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.public-dark-theme .cart-sidebar-body {
+  overflow-y: scroll;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.28) rgba(255, 255, 255, 0.06);
+}
+
+.public-dark-theme .cart-sidebar-body::-webkit-scrollbar {
+  width: 6px;
+  -webkit-appearance: none;
+}
+
+.public-dark-theme .cart-sidebar-body::-webkit-scrollbar-track {
+  background-color: rgba(255, 255, 255, 0.06);
+  border-radius: 999px;
+}
+
+.public-dark-theme .cart-sidebar-body::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+}
+
+.public-dark-theme .cart-sidebar-body::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(255, 255, 255, 0.42);
+}
+
+.public-dark-theme .cart-sidebar-remove:hover {
+  background-color: rgba(248, 113, 113, 0.12);
+  color: #f87171;
+}
+
 .public-dark-theme .cart-sidebar-quantity-button {
   background-color: #242424;
   color: rgba(255, 255, 255, 0.74);
@@ -753,10 +787,7 @@
 }
 
 .public-dark-theme .product-detail-savings-badge {
-  border-color: rgba(212, 175, 55, 0.45) !important;
-  background: rgba(212, 175, 55, 0.14) !important;
-  color: #f7d96a !important;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+  color: #4ade80 !important;
 }
 
 .public-dark-theme .product-detail-media-frame {
@@ -1042,6 +1073,11 @@
 /* Product detail dark theme: description card, dimension chips, custom-measure CTA */
 .public-dark-theme .product-detail-info-panel {
   background-color: #1d1d1d !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.public-dark-theme .product-detail-info-panel button:active {
+  background-color: rgba(255, 255, 255, 0.06) !important;
 }
 
 .public-dark-theme .product-detail-delivery-icon-box {
@@ -1064,6 +1100,31 @@
 .public-dark-theme .product-detail-description-body,
 .public-dark-theme .product-detail-description-body * {
   color: rgba(255, 255, 255, 0.78) !important;
+}
+
+.public-dark-theme .product-detail-description-body {
+  overflow-y: scroll;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.28) rgba(255, 255, 255, 0.06);
+}
+
+.public-dark-theme .product-detail-description-body::-webkit-scrollbar {
+  width: 6px;
+  -webkit-appearance: none;
+}
+
+.public-dark-theme .product-detail-description-body::-webkit-scrollbar-track {
+  background-color: rgba(255, 255, 255, 0.06);
+  border-radius: 999px;
+}
+
+.public-dark-theme .product-detail-description-body::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+}
+
+.public-dark-theme .product-detail-description-body::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(255, 255, 255, 0.42);
 }
 
 .public-dark-theme .product-detail-dimension-card {
@@ -1110,4 +1171,21 @@
 .public-dark-theme .product-detail-custom-measure-btn > span:last-child {
   background-color: rgba(255, 255, 255, 0.06) !important;
   color: rgba(255, 255, 255, 0.7) !important;
+}
+
+/* Cart toast (sepete eklendi bildirimi) */
+.public-dark-theme .cart-toast {
+  background-color: #1d1d1d;
+  border-color: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  box-shadow: 0 22px 44px -14px rgba(0, 0, 0, 0.6);
+}
+
+.public-dark-theme .cart-toast__icon-wrap {
+  background-color: #D4AF37;
+  color: #141414;
+}
+
+.public-dark-theme .cart-toast__text {
+  color: #fff;
 }

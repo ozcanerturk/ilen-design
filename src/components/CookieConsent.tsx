@@ -1,11 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Info } from './ui/InlineIcons';
-import { COOKIE_CONSENT_KEY } from '../constants/storage';
+import { COOKIE_CONSENT_KEY, COOKIE_CONSENT_ACCEPTED_VALUE, COOKIE_CONSENT_REJECTED_VALUE } from '../constants/storage';
 import { readLocalStorage, writeLocalStorageIfChanged } from '../utils/localStorage';
-
-const COOKIE_CONSENT_ACCEPTED_VALUE = 'accepted';
-const COOKIE_CONSENT_REJECTED_VALUE = 'non_essential_rejected';
+import { initAnalytics } from '../services/analytics';
 
 export default function CookieConsent() {
   const [isVisible, setIsVisible] = useState(false);
@@ -20,6 +18,9 @@ export default function CookieConsent() {
   const handleConsentChoice = (value: string) => {
     writeLocalStorageIfChanged(COOKIE_CONSENT_KEY, value);
     setIsVisible(false);
+    if (value === COOKIE_CONSENT_ACCEPTED_VALUE) {
+      void initAnalytics();
+    }
   };
 
   return (
@@ -32,7 +33,7 @@ export default function CookieConsent() {
               <div className="min-w-0">
                 <h3 className="text-sm font-bold leading-5 text-stone-900 md:text-base">Çerez ve Depolama Tercihi</h3>
                 <p className="mt-1 text-xs leading-5 text-stone-600 md:text-sm">
-                  Sepet, favoriler ve tema tercihi gibi site işlevleri için yerel depolama; iletişim formu güvenliği ve Firebase App Check doğrulamaları için teknik üçüncü taraf servisler kullanılabilir. Analitik veya pazarlama çerezleri şu anda yüklenmez. Detaylı bilgi için{' '}
+                  Sepet, favoriler ve tema tercihi gibi site işlevleri için yerel depolama; iletişim formu güvenliği ve Firebase App Check doğrulamaları için teknik üçüncü taraf servisler kullanılır. Kabul ederseniz site kullanımını anlamak için Google Analytics ile anonim trafik ölçümü de yapılır; reddederseniz analitik yüklenmez. Detaylı bilgi için{' '}
                   <Link to="/cerez-politikasi" className="font-medium text-[#c09d2f] hover:underline">
                     Çerez Politikamızı
                   </Link>

@@ -29,136 +29,146 @@ export function CartSidebar({
     <>
       <div
         onClick={onClose}
-        className="fixed inset-0 bg-stone-900/60 z-50 backdrop-blur-sm"
+        className="fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-sm"
       />
       <div
         ref={sidebarRef}
-        className="cart-sidebar-panel fixed inset-y-0 right-0 w-full max-w-md bg-white z-50 shadow-2xl flex flex-col transition-colors duration-300"
+        className="cart-sidebar-panel fixed inset-y-0 right-0 z-50 flex w-[88%] max-w-md flex-col bg-white shadow-2xl transition-colors duration-300 sm:w-full"
         role="dialog"
         aria-modal="true"
         aria-labelledby="cart-sidebar-title"
         tabIndex={-1}
       >
-        <div className="cart-sidebar-header px-6 py-5 border-b border-stone-100 flex items-center justify-between">
-          <h2 id="cart-sidebar-title" className="cart-sidebar-title font-sans font-bold text-xl text-stone-900 flex items-center gap-2">
-            Sepetiniz <span className="text-stone-500 text-base font-normal">({totalItems} Ürün)</span>
+        <div className="cart-sidebar-header flex items-center justify-between border-b border-stone-100 px-4 py-3.5 sm:px-5 sm:py-4 md:px-6 md:py-5">
+          <h2
+            id="cart-sidebar-title"
+            className="cart-sidebar-title flex items-baseline gap-2 font-sans text-base font-bold text-stone-900 sm:text-lg md:text-xl"
+          >
+            Sepetiniz
+            <span className="text-[13px] font-normal text-stone-500 sm:text-sm md:text-base">
+              ({totalItems} Ürün)
+            </span>
           </h2>
           <button
             onClick={onClose}
-            className="cart-sidebar-close cursor-pointer p-2 text-stone-400 hover:text-stone-800 rounded-full hover:bg-stone-100 transition-colors"
+            className="cart-sidebar-close -mr-1 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-stone-400 transition-colors hover:bg-stone-100 hover:text-stone-800 sm:-mr-1.5 sm:h-10 sm:w-10"
             aria-label="Sepeti kapat"
           >
-            <X className="w-5 h-5" />
+            <X className="h-4 w-4 sm:h-5 sm:w-5" />
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-6">
+        <div className="cart-sidebar-body flex-1 overflow-y-auto px-4 py-4 sm:px-5 sm:py-5 md:p-6">
           {cart.length === 0 ? (
-            <div className="cart-sidebar-empty h-full flex flex-col items-center justify-center text-stone-400 text-center">
-              <ShoppingBag className="w-16 h-16 mb-4 text-stone-200" />
-              <p className="text-lg mb-2 text-stone-600 font-medium">Sepetiniz şu an boş.</p>
-              <p className="text-sm text-stone-500">Doğal tasarımlarımızı hemen keşfedin.</p>
+            <div className="cart-sidebar-empty flex h-full flex-col items-center justify-center text-center text-stone-400">
+              <ShoppingBag className="mb-4 h-14 w-14 text-stone-200 sm:h-16 sm:w-16" />
+              <p className="mb-1.5 text-base font-medium text-stone-600 sm:text-lg">Sepetiniz şu an boş.</p>
+              <p className="text-[13px] text-stone-500 sm:text-sm">Doğal tasarımlarımızı hemen keşfedin.</p>
               <button
                 onClick={onClose}
-                className="mt-6 text-[#0a261d] font-medium hover:text-[#c09d2f] underline underline-offset-4 transition-colors"
+                className="mt-6 font-medium text-[#0a261d] underline underline-offset-4 transition-colors hover:text-[#c09d2f]"
               >
                 Alışverişe Devam Et
               </button>
             </div>
           ) : (
-            <div className="space-y-6">
+            <ul className="flex flex-col">
               {cart.map((item) => (
-                <div key={`cart-${item.id}`} className="cart-sidebar-item flex gap-4">
-                  <div className="cart-sidebar-image w-20 h-20 rounded-lg overflow-hidden shrink-0 border border-stone-100 bg-stone-50">
+                <li key={`cart-${item.id}`} className="cart-sidebar-item flex gap-3 border-t border-stone-100 py-3.5 first:border-t-0 first:pt-0 last:pb-0 sm:gap-3.5 sm:py-4">
+                  <div className="cart-sidebar-image h-[68px] w-[68px] shrink-0 overflow-hidden rounded-lg border border-stone-100 bg-stone-50 sm:h-20 sm:w-20">
                     <img
                       src={item.imageUrl}
                       alt={item.name}
-                      className="w-full h-full object-cover"
+                      className="h-full w-full object-cover"
                       loading="lazy"
                       decoding="async"
                       referrerPolicy="no-referrer"
                     />
                   </div>
-                  <div className="flex flex-col flex-1 py-0.5 justify-between">
-                    <div className="flex justify-between items-start mb-1 gap-2">
-                      <h4 className="font-sans font-medium text-stone-900 line-clamp-2 text-sm leading-tight">
+                  <div className="flex min-w-0 flex-1 flex-col justify-between gap-2">
+                    <div className="flex items-start justify-between gap-2">
+                      <h4 className="line-clamp-2 min-w-0 font-sans text-[13px] font-medium leading-[1.35] text-stone-900 sm:text-sm">
                         {item.name}
                       </h4>
                       <button
                         onClick={() => onRemove(item.id)}
                         aria-label={`${item.name} ürününü sepetten çıkar`}
-                        className="cart-sidebar-remove cursor-pointer text-stone-400 hover:text-red-500 transition-colors p-1"
+                        className="cart-sidebar-remove -mr-1 -mt-1 flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-stone-400 transition-colors hover:bg-red-50 hover:text-red-500"
                       >
-                        <Trash2 className="w-4 h-4" />
+                        <Trash2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                       </button>
                     </div>
 
-                    <div className="flex items-center justify-between mt-2">
-                      <div className="cart-sidebar-quantity flex items-center border border-stone-200 rounded-lg p-0.5 bg-stone-50">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="cart-sidebar-quantity flex items-center rounded-lg border border-stone-200 bg-stone-50 p-0.5">
                         <button
                           onClick={() => onUpdateQuantity(item.id, -1)}
                           aria-label={`${item.name} adetini azalt`}
-                          className="cart-sidebar-quantity-button cursor-pointer w-6 h-6 flex items-center justify-center text-stone-500 hover:text-stone-900 bg-white shadow-sm rounded-md transition-colors"
+                          className="cart-sidebar-quantity-button flex h-6 w-6 cursor-pointer items-center justify-center rounded-md bg-white text-stone-500 shadow-sm transition-colors hover:text-stone-900 sm:h-7 sm:w-7"
                         >
-                          <Minus className="w-3 h-3" />
+                          <Minus className="h-3 w-3" />
                         </button>
-                        <span className="w-8 text-center text-xs font-semibold text-stone-800" aria-live="polite" aria-label={`${item.name} adedi: ${item.quantity}`}>
+                        <span
+                          className="w-7 text-center text-xs font-semibold text-stone-800 sm:w-9 sm:text-[13px]"
+                          aria-live="polite"
+                          aria-label={`${item.name} adedi: ${item.quantity}`}
+                        >
                           {item.quantity}
                         </span>
                         <button
                           onClick={() => onUpdateQuantity(item.id, 1)}
                           aria-label={`${item.name} adetini artır`}
-                          className="cart-sidebar-quantity-button cursor-pointer w-6 h-6 flex items-center justify-center text-stone-500 hover:text-stone-900 bg-white shadow-sm rounded-md transition-colors"
+                          className="cart-sidebar-quantity-button flex h-6 w-6 cursor-pointer items-center justify-center rounded-md bg-white text-stone-500 shadow-sm transition-colors hover:text-stone-900 sm:h-7 sm:w-7"
                         >
-                          <Plus className="w-3 h-3" />
+                          <Plus className="h-3 w-3" />
                         </button>
                       </div>
-                      <div className="text-right">
+                      <div className="flex flex-col items-end leading-none">
                         {item.oldPrice && item.oldPrice > item.price && (
-                          <div className="text-[10px] text-stone-400 line-through mb-0.5">
+                          <span className="mb-0.5 text-[10px] text-stone-400 line-through sm:text-[11px]">
                             {(item.oldPrice * item.quantity).toLocaleString('tr-TR')} TL
-                          </div>
+                          </span>
                         )}
-                        <span className="font-bold text-stone-900 text-sm">
+                        <span className="font-sans text-[13px] font-bold text-stone-900 sm:text-sm">
                           {(item.price * item.quantity).toLocaleString('tr-TR')} TL
                         </span>
                       </div>
                     </div>
                   </div>
-                </div>
+                </li>
               ))}
-            </div>
+            </ul>
           )}
         </div>
 
         {cart.length > 0 && (
-          <div className="cart-sidebar-footer p-6 bg-white border-t border-stone-100 shadow-[0_-10px_20px_-10px_rgba(0,0,0,0.05)] transition-colors duration-300">
+          <div className="cart-sidebar-footer border-t border-stone-100 bg-white px-4 pb-4 pt-3 shadow-[0_-10px_20px_-10px_rgba(0,0,0,0.05)] transition-colors duration-300 sm:px-5 sm:pb-5 sm:pt-4 md:p-6">
             {totalSavings > 0 && (
-              <div className="cart-sidebar-savings flex justify-between items-center mb-2 px-3 py-2 bg-green-50/50 rounded-lg border border-green-100">
-                <span className="text-green-600 font-medium text-sm">Sepetteki Kazancınız</span>
-                <span className="text-green-600 font-bold text-sm">
+              <div className="cart-sidebar-savings mb-2.5 flex items-center justify-between rounded-lg border border-green-100 bg-green-50/60 px-3 py-2">
+                <span className="text-[12px] font-medium text-green-600 sm:text-[13px]">Sepetteki Kazancınız</span>
+                <span className="text-[12px] font-bold text-green-600 sm:text-[13px]">
                   {totalSavings.toLocaleString('tr-TR')} TL
                 </span>
               </div>
             )}
-            <div className="flex justify-between items-center mb-6 mt-4">
-              <span className="text-stone-600">Ara Toplam</span>
-              <div className="text-right">
+            <div className="mb-3.5 flex items-center justify-between gap-3 sm:mb-4 md:mb-5">
+              <span className="text-[13px] font-medium text-stone-600 sm:text-sm md:text-[15px]">Ara Toplam</span>
+              <div className="flex flex-col items-end leading-none">
                 {totalSavings > 0 && (
-                  <div className="text-xs text-stone-400 line-through mb-1">
+                  <span className="mb-1 text-[11px] text-stone-400 line-through sm:text-xs">
                     {(totalPrice + totalSavings).toLocaleString('tr-TR')} TL
-                  </div>
+                  </span>
                 )}
-                <span className="font-sans text-xl font-bold text-stone-900">
+                <span className="font-sans text-lg font-bold text-stone-900 sm:text-xl">
                   {totalPrice.toLocaleString('tr-TR')} TL
                 </span>
               </div>
             </div>
             <button
               onClick={onCheckout}
-              className="cart-sidebar-checkout cursor-pointer w-full py-4 bg-[#25D366] hover:bg-[#20b958] text-white rounded-xl font-medium tracking-wide flex items-center justify-center gap-2 transition-all duration-200 shadow-lg shadow-green-500/20"
+              className="cart-sidebar-checkout flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#25D366] py-3 text-[14px] font-semibold tracking-wide text-white shadow-lg shadow-green-500/20 transition-all duration-200 hover:bg-[#20b958] sm:py-3.5 sm:text-[15px] md:py-4 md:text-base"
             >
-              <Phone className="w-5 h-5 fill-current" />
+              <Phone className="h-4 w-4 fill-current sm:h-5 sm:w-5" />
               WhatsApp İle Sipariş Ver
             </button>
           </div>

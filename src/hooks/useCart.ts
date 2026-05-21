@@ -105,6 +105,7 @@ export const useCart = () => {
     if (!Number.isFinite(quantity) || quantity <= 0) return;
 
     const quantityToAdd = clampCartQuantity(quantity);
+    let didReachLimit = false;
     setCart((prev) => {
       const existing = prev.find((item) => item.id === product.id);
       if (existing) {
@@ -115,12 +116,22 @@ export const useCart = () => {
         );
       }
       if (prev.length >= MAX_CART_ITEMS) {
+        didReachLimit = true;
         return prev;
       }
       return [...prev, { ...product, quantity: quantityToAdd }];
     });
-    setIsCartOpen(true);
-  }, []);
+
+    const isDesktopViewport = typeof window !== 'undefined'
+      && typeof window.matchMedia === 'function'
+      && window.matchMedia('(min-width: 768px)').matches;
+
+    if (isDesktopViewport) {
+      setIsCartOpen(true);
+    } else if (!didReachLimit) {
+      showCartToast(`${product.name} sepete eklendi`);
+    }
+  }, [showCartToast]);
 
   const updateQuantity = React.useCallback((id: string, delta: number) => {
     if (!Number.isFinite(delta)) return;
@@ -195,18 +206,14 @@ export const useCart = () => {
       message += `- ${item.quantity}x ${item.name} (${(item.price * item.quantity).toLocaleString('tr-TR')} TL)\n`;
     });
 
-    if (totalSavings > 0) {
-      message += `\nToplam Kazancım: ${totalSavings.toLocaleString('tr-TR')} TL`;
-    }
-
-    message += `\nAra Toplam: ${totalPrice.toLocaleString('tr-TR')} TL\n\nSiparişim için teslimat ve ödeme detayları hakkında görüşebilir miyiz?`;
+    message += `\nAra Toplam: ${totalPrice.toLocaleString('tr-TR')} TL\n\nKargo ücreti hakkında da bilgi almak isterim. Teslimat ve ödeme detayları için görüşebilir miyiz?`;
 
     const trimmedMessage = trimWhatsAppMessageToHrefLimit(message);
 
     if (!openWhatsAppMessage(trimmedMessage)) {
       showWhatsAppUnavailableMessage();
     }
-  }, [cart, totalPrice, totalSavings]);
+  }, [cart, totalPrice]);
 
   return {
     cart,

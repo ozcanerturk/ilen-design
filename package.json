@@ -15,6 +15,7 @@
     "lint:rules": "npm run validate:rules-helpers && eslint firestore.rules",
     "lint": "npm run typecheck && npm run lint:code && npm run lint:rules",
     "verify": "npm run lint && npm run test && npm run validate:encoding && npm run validate:homepage-snapshot",
+    "build:verify": "npm run verify && npm run build",
     "validate:encoding": "node scripts/validate-text-encoding.mjs",
     "validate:rules-helpers": "node scripts/generate-firestore-rule-helpers.mjs --check",
     "rules:generate": "node scripts/generate-firestore-rule-helpers.mjs --write",

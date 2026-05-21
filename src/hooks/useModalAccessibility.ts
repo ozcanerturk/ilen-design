@@ -25,23 +25,57 @@ type UseModalAccessibilityOptions = {
 let nextModalId = 0;
 let activeModalStack: number[] = [];
 let bodyScrollLockDepth = 0;
-let unlockedBodyOverflow = '';
+let savedScrollY = 0;
+let savedBodyStyles: {
+  position: string;
+  top: string;
+  left: string;
+  right: string;
+  width: string;
+  overflow: string;
+} | null = null;
+
+const restoreBodyStyles = () => {
+  if (!savedBodyStyles) return;
+  const { position, top, left, right, width, overflow } = savedBodyStyles;
+  document.body.style.position = position;
+  document.body.style.top = top;
+  document.body.style.left = left;
+  document.body.style.right = right;
+  document.body.style.width = width;
+  document.body.style.overflow = overflow;
+  savedBodyStyles = null;
+};
 
 if (import.meta.hot) {
   import.meta.hot.dispose(() => {
     activeModalStack = [];
     nextModalId = 0;
     if (bodyScrollLockDepth > 0) {
-      document.body.style.overflow = unlockedBodyOverflow;
+      restoreBodyStyles();
+      window.scrollTo(0, savedScrollY);
     }
     bodyScrollLockDepth = 0;
-    unlockedBodyOverflow = '';
+    savedScrollY = 0;
   });
 }
 
 const lockBodyScroll = () => {
   if (bodyScrollLockDepth === 0) {
-    unlockedBodyOverflow = document.body.style.overflow;
+    savedScrollY = window.scrollY || window.pageYOffset || 0;
+    savedBodyStyles = {
+      position: document.body.style.position,
+      top: document.body.style.top,
+      left: document.body.style.left,
+      right: document.body.style.right,
+      width: document.body.style.width,
+      overflow: document.body.style.overflow,
+    };
+    document.body.style.position = 'fixed';
+    document.body.style.top = `-${savedScrollY}px`;
+    document.body.style.left = '0';
+    document.body.style.right = '0';
+    document.body.style.width = '100%';
     document.body.style.overflow = 'hidden';
   }
   bodyScrollLockDepth += 1;
@@ -50,8 +84,9 @@ const lockBodyScroll = () => {
 const unlockBodyScroll = () => {
   bodyScrollLockDepth = Math.max(0, bodyScrollLockDepth - 1);
   if (bodyScrollLockDepth === 0) {
-    document.body.style.overflow = unlockedBodyOverflow;
-    unlockedBodyOverflow = '';
+    restoreBodyStyles();
+    window.scrollTo(0, savedScrollY);
+    savedScrollY = 0;
   }
 };
 

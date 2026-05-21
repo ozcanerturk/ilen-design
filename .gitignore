@@ -54,6 +54,8 @@ lighthouse-*.json
 /maxw7xl-*.png
 initial-shell-*.png
 desktop-homepage-*.png
+homepage-stability-*.png
+tsc_out.txt
 *.har
 *.trace.zip
 playwright-report/

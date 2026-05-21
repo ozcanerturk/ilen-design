@@ -4,6 +4,9 @@ import type { AddToCart } from './types';
 import { AppRoutes } from './AppRoutes';
 import { AppHeader } from './components/layout/AppHeader';
 import { FavoriteToast } from './components/ui/FavoriteToast';
+import { CartToast } from './components/ui/CartToast';
+import { COOKIE_CONSENT_KEY, COOKIE_CONSENT_ACCEPTED_VALUE } from './constants/storage';
+import { initAnalytics, trackPageView } from './services/analytics';
 import { ShopInteractionsProvider } from './contexts/ShopInteractionsContext';
 import { useAnnouncementBanners } from './hooks/useAnnouncementBanners';
 import { AnnouncementProvider } from './contexts/AnnouncementContext';
@@ -70,6 +73,16 @@ function AppScrollRestoration() {
   return null;
 }
 
+function AnalyticsPageViewTracker() {
+  const location = useLocation();
+
+  useEffect(() => {
+    trackPageView(location.pathname + location.search);
+  }, [location.pathname, location.search]);
+
+  return null;
+}
+
 const normalizePathname = (pathname: string) => pathname.replace(/\/+$/, '') || '/';
 const PUBLIC_DARK_THEME_STORAGE_KEY = 'homeDarkTheme';
 
@@ -111,6 +124,16 @@ function PublicAppShell() {
   const disablePublicShellRemoteFetch = true;
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isPublicDarkTheme, setIsPublicDarkTheme] = useState(readPublicDarkThemePreference);
+
+  useEffect(() => {
+    try {
+      if (localStorage.getItem(COOKIE_CONSENT_KEY) === COOKIE_CONSENT_ACCEPTED_VALUE) {
+        void initAnalytics();
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
   const navCategories = useHeaderCategories(disablePublicShellRemoteFetch);
   const {
     headerRef,
@@ -187,9 +210,10 @@ function PublicAppShell() {
   return (
     <>
       <AppScrollRestoration />
+      <AnalyticsPageViewTracker />
       <div className={`flex min-h-screen flex-col font-sans transition-colors duration-300 ${shouldUsePublicDarkTheme ? 'public-dark-theme bg-[#141414] text-white' : 'bg-stone-50 text-stone-800'}`}>
         {toastMessage && <FavoriteToast message={toastMessage} />}
-        {cartToastMessage && <FavoriteToast message={cartToastMessage} />}
+        {cartToastMessage && <CartToast message={cartToastMessage} />}
 
         <AnnouncementProvider value={announcementValue}>
           <AppHeader
