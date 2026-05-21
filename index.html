@@ -151,10 +151,18 @@
       .initial-navbar-dark .initial-shell__nav{background:#0c0a09;border-bottom-color:#1c1917}
       .initial-shell__content-reserve{min-height:948px;padding-top:calc(var(--app-header-height,88px) - 1px)}
       /* hero height = HERO_BANNER_HEIGHT_MAX_MOBILE (320) / DEFAULT_TABLET (520) / MAX (560) — matches computeHeroReservedHeight upper bound so React mount causes zero CLS regardless of bannerHeight/mobileHeight */
-      .initial-shell__hero{height:320px;overflow:hidden;background:#0a261d}
-      .initial-shell__hero picture,.initial-shell__hero-img{display:block;width:100%;height:100%}
+      .initial-shell__hero{position:relative;height:320px;overflow:hidden;background:#0a261d}
+      .initial-shell__hero picture,.initial-shell__hero-img,.initial-shell__hero-slot{display:block;width:100%;height:100%}
       .initial-shell__hero-img{object-fit:cover;object-position:center}
-      @media (min-width:768px){.initial-shell__hero{height:520px}}
+      .initial-shell__hero-slot{position:absolute;inset:0}
+      .initial-shell__hero-slot--mobile{display:block}
+      .initial-shell__hero-slot--desktop{display:none}
+      /* Stale hero: localStorage'da daha yeni snapshot varsa initial-shell'in
+         goruntusunu gizle (React kendi cache'inden render eder) */
+      .initial-hero-stale .initial-shell__hero picture,
+      .initial-hero-stale .initial-shell__hero img,
+      .initial-hero-stale .initial-shell__hero-slot{visibility:hidden}
+      @media (min-width:768px){.initial-shell__hero{height:520px}.initial-shell__hero-slot--mobile{display:none}.initial-shell__hero-slot--desktop{display:block}}
       @media (min-width:1024px){.initial-shell__nav{height:114px}.initial-shell__content-reserve{min-height:1308px}.initial-shell__hero{height:560px}}
       .initial-route-subpage .initial-shell__content-reserve{display:none!important}
       .initial-route-subpage .initial-shell{min-height:var(--app-header-height,88px)}

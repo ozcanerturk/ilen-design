@@ -416,19 +416,71 @@ const stripInlineHomepageSnapshot = (html) => {
   return `${html.slice(0, match.start)}${html.slice(removeEnd)}`;
 };
 
+// Subpage'lerde initial-shell hero icindeki gorsel markup'ini sil. Subpage'ler
+// (`.initial-route-subpage`) zaten content-reserve'i display:none yapar — gorsel
+// asla render edilmez ama HTML'de tasinmasi bandwidth israfidir.
+// Hero icerigi nested div'ler iceriyor (2 slot x mobile/desktop), bu yuzden
+// depth-aware tarama yapiyoruz: <div class="initial-shell__hero"> acilis tagindan
+// matching kapamasini bul, arasini sil.
+const stripInitialShellHero = (html) => {
+  const heroOpen = '<div class="initial-shell__hero">';
+  const start = html.indexOf(heroOpen);
+  if (start === -1) return html;
+  const contentStart = start + heroOpen.length;
+  // Eger icerik direkt </div> ile bitiyorsa zaten bos
+  if (html.slice(contentStart, contentStart + '</div>'.length) === '</div>') return html;
+
+  // Depth-aware scan: her <div ile depth+1, her </div> ile depth-1, depth 0 olunca dur
+  let depth = 1;
+  let cursor = contentStart;
+  while (cursor < html.length && depth > 0) {
+    const nextOpen = html.indexOf('<div', cursor);
+    const nextClose = html.indexOf('</div>', cursor);
+    if (nextClose === -1) return html; // malformed
+    if (nextOpen !== -1 && nextOpen < nextClose) {
+      depth += 1;
+      cursor = nextOpen + 4;
+    } else {
+      depth -= 1;
+      cursor = nextClose + '</div>'.length;
+      if (depth === 0) {
+        // Hero kapanis tagina ulastik, arasini sil
+        return `${html.slice(0, contentStart)}${html.slice(nextClose)}`;
+      }
+    }
+  }
+  return html;
+};
+
+// Subpage'lerde initial-shell hero preload link'lerini ve stale-hero IIFE'i de
+// sil — subpage'de hero render edilmediginden gereksiz network/script masrafi.
+const stripInitialHeroPreload = (html) => {
+  let result = html;
+  // Hero preload <link> taglerini bul ve sil (data-hero-preload attribute icin)
+  const linkPattern = /<link[^>]*data-hero-preload="[^"]*"[^>]*>\s*\n?/gi;
+  result = result.replace(linkPattern, '');
+  // initial-hero-stale IIFE script'i sil (localStorage'a bakan kucuk script)
+  const staleScript = /<script>\(function\(\)\{try\{var cached=JSON\.parse\(localStorage\.getItem\('homepageSnapshot'\)[\s\S]*?\}\)\(\);<\/script>\s*\n?/g;
+  result = result.replace(staleScript, '');
+  return result;
+};
+
+const stripHomepageOnlyMarkup = (html) =>
+  stripInitialHeroPreload(stripInitialShellHero(stripInlineHomepageSnapshot(html)));
+
 const writeRouteHtml = (route, html) => {
   const outputPath = route.path === '/'
     ? indexPath
     : join(distDir, route.path.replace(/^\/+/, ''), 'index.html');
 
   mkdirSync(dirname(outputPath), { recursive: true });
-  const routeBaseHtml = route.path === '/' ? html : stripInlineHomepageSnapshot(html);
+  const routeBaseHtml = route.path === '/' ? html : stripHomepageOnlyMarkup(html);
   writeFileSync(outputPath, applyRouteMeta(routeBaseHtml, route), 'utf8');
 };
 
 const writeStandaloneHtml = (filename, route, html) => {
   const outputPath = join(distDir, filename);
-  const routeBaseHtml = stripInlineHomepageSnapshot(html);
+  const routeBaseHtml = stripHomepageOnlyMarkup(html);
   writeFileSync(outputPath, applyRouteMeta(routeBaseHtml, route), 'utf8');
 };
 

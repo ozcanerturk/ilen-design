@@ -80,10 +80,24 @@ const getHomepageSnapshotFreshness = () => {
   }
 };
 
+// writeHomepageOnlyMarkup: ESKIDE markup'i IIFE icinde JS ile enjekte ediyordu
+// (subpage'lerde calismasin diye), ama bu yaklasim browser'in <img>'i erken
+// preload etmesini engelliyordu. Yeni yaklasim: HTML response'da markup DOGRUDAN
+// gomulu, prerender-seo.mjs subpage'lerde initial-shell __hero icerigini siliyor,
+// localStorage'da daha yeni snapshot varsa kucuk bir IIFE clean-up script
+// hero markup'ini DOM'dan kaldiriyor (React kendi cached snapshot'undan render etsin).
 const writeHomepageOnlyMarkup = (markup: string) => {
   if (!markup) return '';
+  return markup;
+};
+
+const buildStaleHeroCleanupScript = () => {
   const snapshotFreshness = getHomepageSnapshotFreshness();
-  return `<script>(function(){var path=window.location.pathname.replace(/\\/+$/, '') || '/';if(path!=='/')return;try{var cached=JSON.parse(localStorage.getItem('homepageSnapshot')||'null');var rawFresh=(cached&&(cached.layoutVerifiedAt||cached.updatedAt||cached.generatedAt))||0;var localFresh=typeof rawFresh==='string'?Date.parse(rawFresh):(typeof rawFresh==='number'?(rawFresh>1000000000000?rawFresh:rawFresh*1000):0);if(localFresh>${snapshotFreshness})return;}catch(e){}var script=document.currentScript;if(!script)return;script.insertAdjacentHTML('beforebegin',${escapeInlineScriptString(markup)});script.remove();})();</script>`;
+  if (!snapshotFreshness) return '';
+  // Bu script HTML'deki initial-shell hero'sunu, kullanicinin localStorage'inda
+  // daha yeni snapshot varsa, DOM ready oncesinde temizler. Boylece React kendi
+  // cached snapshot'undan dogru banner'i render eder. Stale gorsel flash YOK.
+  return `<script>(function(){try{var cached=JSON.parse(localStorage.getItem('homepageSnapshot')||'null');var rawFresh=(cached&&(cached.layoutVerifiedAt||cached.updatedAt||cached.generatedAt))||0;var localFresh=typeof rawFresh==='string'?Date.parse(rawFresh):(typeof rawFresh==='number'?(rawFresh>1000000000000?rawFresh:rawFresh*1000):0);if(localFresh>${snapshotFreshness}){document.documentElement.classList.add('initial-hero-stale');}}catch(e){}})();</script>`;
 };
 
 const getHomepageSnapshotJson = () => {
@@ -189,36 +203,53 @@ const getHomepageHeroPreloadTag = () => {
   }
 };
 
-const getHomepageHeroImageMarkup = (className: string, preferSmallestVariant = false) => {
+// Full-bleed template'ler: gorseli arka planda tam-ekran cover olarak gosterirler.
+// Bu template'ler icin initial-shell'e snapshot'taki ilk banner'in gorselini
+// enjekte etmek dogru — React mount edildiginde aynı görselin üstüne metin overlay
+// gelir, kullanici hicbir kayma gormeyiz.
+// Diger template'ler (craftsmanship-grid, editorial-magazine, vs.) split/grid
+// layout kullaniyor — initial-shell'e tam-ekran img basmak yaniltici olur.
+const FULL_BLEED_HERO_TEMPLATES = new Set([
+  'elegant-craftsmanship',
+  'nature-card',
+  'mobile-fullscreen',
+  'mobile-polaroid',
+  'standard',
+]);
+
+const isFullBleedTemplate = (banner: HeroBanner | null | undefined) => {
+  const t = banner?.designTemplate;
+  if (typeof t !== 'string') return true; // fallback: standard
+  return FULL_BLEED_HERO_TEMPLATES.has(t);
+};
+
+// Snapshot'taki ilk non-mobile banner'in template'i full-bleed ise <img> dondurur.
+// Aksi halde bos string — initial-shell brand-color olarak kalir.
+const getHomepageInitialHeroMarkup = (preferMobile: boolean) => {
   try {
     const snapshotJson = getHomepageSnapshotJson();
     if (!snapshotJson) return '';
 
     const snapshot = parseHomepageSnapshotJson(snapshotJson);
     const heroBanners = getHeroBanners(snapshot);
-    const hero = heroBanners.find((item) => !isMobileOnlyHero(item)) || heroBanners[0];
+    const hero = preferMobile
+      ? (heroBanners.find((item) => isMobileOnlyHero(item)) || heroBanners.find((item) => !isMobileOnlyHero(item)))
+      : (heroBanners.find((item) => !isMobileOnlyHero(item)) || heroBanners[0]);
     if (!hero?.imageUrl || hero.type === 'video' || hero.type === 'text') return '';
+    if (!isFullBleedTemplate(hero)) return '';
 
     const fallbackVariants = sortFallbackImageVariants(hero.imageVariants);
     const avifVariants = sortAvifImageVariants(hero.imageVariants);
     const sizes = getHeroImageSizes(hero);
 
-    const srcSet = !preferSmallestVariant && fallbackVariants.length > 0
-      ? buildSrcSetAttribute(fallbackVariants)
-      : '';
-    const src = fallbackVariants[0]?.url
-      ? String(fallbackVariants[0].url)
-      : hero.imageUrl;
+    const srcSet = fallbackVariants.length > 0 ? buildSrcSetAttribute(fallbackVariants) : '';
+    const src = fallbackVariants[0]?.url ? String(fallbackVariants[0].url) : hero.imageUrl;
 
     const srcSetAttr = srcSet ? ` srcset="${srcSet}" sizes="${sizes}"` : '';
     const alt = typeof hero.title === 'string' ? hero.title : 'ilen Design';
+    const imgTag = `<img class="initial-shell__hero-img" src="${escapeHtmlAttribute(src)}"${srcSetAttr} alt="${escapeHtmlAttribute(alt)}" width="1200" height="675" loading="eager" decoding="sync" fetchpriority="high" referrerpolicy="no-referrer">`;
 
-    const imgTag = `<img class="${className}" src="${escapeHtmlAttribute(src)}"${srcSetAttr} alt="${escapeHtmlAttribute(alt)}" width="1200" height="675" loading="eager" decoding="sync" fetchpriority="high" referrerpolicy="no-referrer">`;
-
-    if (preferSmallestVariant || avifVariants.length === 0) {
-      return imgTag;
-    }
-
+    if (avifVariants.length === 0) return imgTag;
     const avifSrcSet = buildSrcSetAttribute(avifVariants);
     return `<picture><source type="image/avif" srcset="${avifSrcSet}" sizes="${sizes}">${imgTag}</picture>`;
   } catch {
@@ -226,37 +257,46 @@ const getHomepageHeroImageMarkup = (className: string, preferSmallestVariant = f
   }
 };
 
-const getHomepageInitialHeroMarkup = () => getHomepageHeroImageMarkup('initial-shell__hero-img');
-const getHomepageHeroPrimerMarkup = () => getHomepageHeroImageMarkup('lcp-hero-primer__img');
-
-const getHomepageSecondaryHeroMarkup = () => {
+// Initial-shell hero markup'inda mobile ve desktop banner'lari farkli ise iki
+// ayri <picture> tagi gerek (media query ile). Su an snapshot'ta TEK desktop +
+// optional mobile-only banner var; sadece mobile ya da sadece desktop varsa
+// tek markup, ikisi farkli ise media-query ile iki ayri picture.
+const getHomepageInitialHeroResponsiveMarkup = () => {
   try {
     const snapshotJson = getHomepageSnapshotJson();
     if (!snapshotJson) return '';
-
     const snapshot = parseHomepageSnapshotJson(snapshotJson);
-    const heroBanners = getHeroBanners(snapshot).filter((item) => !isMobileOnlyHero(item));
-    const hero = heroBanners[1] || null;
-    if (!hero?.imageUrl || hero.type === 'video' || hero.type === 'text') return '';
+    const heroBanners = getHeroBanners(snapshot);
+    const firstMobile = heroBanners.find((item) => isMobileOnlyHero(item));
+    const firstDesktop = heroBanners.find((item) => !isMobileOnlyHero(item));
 
-    const fallbackVariants = sortFallbackImageVariants(hero.imageVariants);
-    const avifVariants = sortAvifImageVariants(hero.imageVariants);
-    const srcSet = fallbackVariants.length > 0 ? buildSrcSetAttribute(fallbackVariants) : '';
-    const sizes = '(max-width: 767px) 0px, (max-width: 1280px) 33vw, 416px';
-    const alt = typeof hero.title === 'string' ? hero.title : 'ilen Design';
-    const transparentPixel = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==';
-    const sourceAttr = srcSet
-      ? `srcset="${srcSet}" sizes="${sizes}"`
-      : `srcset="${escapeHtmlAttribute(hero.imageUrl)}"`;
-    const avifSourceTag = avifVariants.length > 0
-      ? `<source type="image/avif" media="(min-width: 768px)" srcset="${buildSrcSetAttribute(avifVariants)}" sizes="${sizes}">`
-      : '';
+    if (!firstMobile || firstMobile === firstDesktop) {
+      return getHomepageInitialHeroMarkup(false);
+    }
 
-    return `<picture class="initial-shell__side-picture">${avifSourceTag}<source media="(min-width: 768px)" ${sourceAttr}><img class="initial-shell__hero-img" src="${transparentPixel}" alt="${escapeHtmlAttribute(alt)}" width="1200" height="675" loading="lazy" decoding="async" fetchpriority="auto" referrerpolicy="no-referrer"></picture>`;
+    // Iki ayri banner var. Her ikisi de full-bleed ise iki picture ile media-query.
+    // Sadece biri full-bleed ise sadece onu enjekte et.
+    const desktopMarkup = isFullBleedTemplate(firstDesktop) ? getHomepageInitialHeroMarkup(false) : '';
+    const mobileMarkup = isFullBleedTemplate(firstMobile) ? getHomepageInitialHeroMarkup(true) : '';
+    if (!desktopMarkup && !mobileMarkup) return '';
+    if (desktopMarkup && !mobileMarkup) {
+      return `<div class="initial-shell__hero-slot initial-shell__hero-slot--desktop">${desktopMarkup}</div>`;
+    }
+    if (!desktopMarkup && mobileMarkup) {
+      return `<div class="initial-shell__hero-slot initial-shell__hero-slot--mobile">${mobileMarkup}</div>`;
+    }
+    return `<div class="initial-shell__hero-slot initial-shell__hero-slot--mobile">${mobileMarkup}</div><div class="initial-shell__hero-slot initial-shell__hero-slot--desktop">${desktopMarkup}</div>`;
   } catch {
     return '';
   }
 };
+
+// Eski getHomepageHeroPrimerMarkup / getHomepageSecondaryHeroMarkup kaldirildi.
+// Initial-shell hero artik <link rel="preload">
+// ile arka planda yuklenir, React mount edildiginde cache'ten anlik gelir.
+// Bu yaklasim "ilk render'da yanlis layout flash" sorununu cozer (cunku initial-shell
+// her zaman snapshot'taki ilk non-mobile banner'in TAM-EKRAN gorselini render ediyordu;
+// gercek template designTemplate'i farkliysa kullanici 1 frame yanlis layout goruyor).
 
 const getHomepageSnapshotInlineJson = () => {
   try {
@@ -331,31 +371,32 @@ export default defineConfig(({ mode }) => {
         name: 'homepage-hero-preload',
         enforce: 'pre',
         transformIndexHtml(html: string) {
+          // Hero gorsel preload tag'leri her zaman enjekte edilir (browser arka planda
+          // gorseli hazirlar). Initial-shell hero'su SADECE snapshot'taki ilk banner'in
+          // designTemplate'i full-bleed (tam-ekran cover) tipindeyse gorsel enjekte
+          // edilir. Aksi halde initial-shell brand-color (koyu yesil) olarak kalir —
+          // boylelikle split/grid template'lerinde "yanlis tam-ekran img" flash'i
+          // olusmaz; full-bleed template'lerde ise gorsel zaten arka planda goruyor,
+          // React mount edildiginde gorselin uzerine metin overlay gelir, kayma yok.
           const preloadTag = getHomepageHeroPreloadTag();
-          const initialHeroMarkup = writeHomepageOnlyMarkup(getHomepageInitialHeroMarkup());
-          const heroPrimerMarkup = writeHomepageOnlyMarkup(getHomepageHeroPrimerMarkup());
-          const secondaryHeroMarkup = writeHomepageOnlyMarkup(getHomepageSecondaryHeroMarkup());
+          const initialHeroMarkup = getHomepageInitialHeroResponsiveMarkup();
+          const staleHeroCleanup = initialHeroMarkup ? buildStaleHeroCleanupScript() : '';
           const inlineSnapshot = getHomepageSnapshotInlineJson();
           const headResourceHints = [
             imageUploaderPreconnectTag,
             firebaseStoragePreconnectTag,
-            preloadTag ? writeHomepageOnlyMarkup(preloadTag) : '',
+            preloadTag || '',
+            staleHeroCleanup,
           ].filter(Boolean).join('\n    ');
           const withPreload = html.replace(IMAGE_UPLOADER_PRECONNECT_MARKER, headResourceHints);
           const withInitialHero = initialHeroMarkup
             ? withPreload.replace('<div class="initial-shell__hero"></div>', `<div class="initial-shell__hero">${initialHeroMarkup}</div>`)
             : withPreload;
-          const withHeroPrimer = heroPrimerMarkup
-            ? withInitialHero.replace('<div id="lcp-hero-primer" class="lcp-hero-primer" aria-hidden="true"></div>', `<div id="lcp-hero-primer" class="lcp-hero-primer" aria-hidden="true">${heroPrimerMarkup}</div>`)
-            : withInitialHero;
-          const withSecondaryHero = secondaryHeroMarkup
-            ? withHeroPrimer.replace('<div class="initial-shell__hero-side"></div>', `<div class="initial-shell__hero-side">${secondaryHeroMarkup}</div>`)
-            : withHeroPrimer;
           // Inline snapshot artik homeProducts icermiyor — /homepage-snapshot.json prefetch
           // edilmeli ki Home.tsx cards icin warm cache bulsun. Prefetch link'i strip etmiyoruz.
           return inlineSnapshot
             ? {
-                html: withSecondaryHero,
+                html: withInitialHero,
                 tags: [
                   {
                     tag: 'script',
@@ -368,7 +409,7 @@ export default defineConfig(({ mode }) => {
                   },
                 ],
               }
-            : withSecondaryHero;
+            : withInitialHero;
         },
       },
       react(),
