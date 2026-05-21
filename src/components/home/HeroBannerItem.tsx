@@ -1,6 +1,8 @@
 import React, { Suspense } from 'react';
 import type { HeroBanner } from '../admin/AdminHeroBanners';
+import { getBannerImageSizes } from '../../utils/imageVariants';
 import { resolveBannerTemplate, resolveBannerHeightValue } from './heroBannerThemes';
+import { HeroMotionImage } from './heroTemplateShared';
 
 const HeroTemplateSwitch = React.lazy(() => import('./heroTemplateRuntime'));
 
@@ -31,7 +33,21 @@ function HeroBannerSkeleton({ banner }: { banner: HeroBanner }) {
   const heightClass = isMobileOnly
     ? 'h-[320px]'
     : 'h-[320px] md:h-[520px] lg:h-[var(--hero-desktop-height)]';
-  return <div className={`${heightClass} w-full`} style={style} aria-hidden="true" />;
+  const shouldShowFallbackImage = !!banner.imageUrl && banner.type !== 'video' && banner.type !== 'text';
+
+  return (
+    <div className={`${heightClass} relative w-full overflow-hidden bg-[#0a261d]`} style={style} aria-hidden="true">
+      {shouldShowFallbackImage && (
+        <HeroMotionImage
+          imageUrl={banner.imageUrl}
+          banner={banner}
+          imageSizes={getBannerImageSizes(banner.width)}
+          className="img-focus-responsive absolute inset-0 h-full w-full object-cover"
+          isPriorityImage
+        />
+      )}
+    </div>
+  );
 }
 
 let dispatcherPromise: Promise<typeof import('./heroTemplateRuntime')> | null = null;

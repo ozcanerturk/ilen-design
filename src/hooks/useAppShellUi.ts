@@ -92,7 +92,7 @@ export const useAppShellUi = () => {
 
     const writeCachedHeaderHeight = (height: number) => {
       try {
-        const viewportKey = window.matchMedia('(min-width: 1024px)').matches ? 'desktop' : 'mobile';
+        const viewportKey = window.matchMedia('(min-width: 768px)').matches ? 'desktop' : 'mobile';
         const bannerKey = header.dataset.hasBannerReserve === 'true' ? 'banner' : 'plain';
         localStorage.setItem(`${APP_HEADER_HEIGHT_CACHE_PREFIX}:${viewportKey}:${bannerKey}`, String(height));
       } catch {

@@ -3,6 +3,7 @@ import LiteYouTube from '../LiteYouTube';
 import './heroBanners.css';
 import type { HeroBanner } from '../admin/AdminHeroBanners';
 import { extractYoutubeId } from '../../utils/youtube';
+import { getBannerImageSizes } from '../../utils/imageVariants';
 import {
   getHeroBannerTheme,
   resolveBannerTemplate,
@@ -11,6 +12,7 @@ import {
 } from './heroBannerThemes';
 import {
   BannerImageSlider,
+  HeroMotionImage,
   HeroContentBlock,
   resolveBannerHeightValue,
   type SliderAnimationProps,
@@ -112,9 +114,25 @@ const StandardBannerFallback: React.FC<{
   );
 };
 
-// Template chunk yuklenirken bos kabuk; parent computeHeroReservedHeight ile
-// yukseklik ayirdigi icin CLS riski yok.
-const TemplateLoadingFallback = () => <div className="h-full w-full" aria-hidden="true" />;
+// Template chunk yuklenirken initial hero gorseli ekranda kalmali; aksi halde
+// React initial-shell'i kaldirdigi anda kullanici bos hero alani gorur.
+const TemplateLoadingFallback = ({ banner }: { banner: HeroBanner }) => {
+  const shouldShowFallbackImage = !!banner.imageUrl && banner.type !== 'video' && banner.type !== 'text';
+
+  return (
+    <div className="relative h-full w-full overflow-hidden bg-[#0a261d]" aria-hidden="true">
+      {shouldShowFallbackImage && (
+        <HeroMotionImage
+          imageUrl={banner.imageUrl}
+          banner={banner}
+          imageSizes={getBannerImageSizes(banner.width)}
+          className="img-focus-responsive absolute inset-0 h-full w-full object-cover"
+          isPriorityImage
+        />
+      )}
+    </div>
+  );
+};
 
 const HeroTemplateSwitch = React.memo(({
   banner,
@@ -183,7 +201,7 @@ const HeroTemplateSwitch = React.memo(({
   return (
     <div className={`${widthClass} ${heightClass} relative overflow-hidden`} style={heightStyle}>
       <div className="relative overflow-hidden block shadow-lg w-full h-full">
-        <Suspense fallback={<TemplateLoadingFallback />}>
+        <Suspense fallback={<TemplateLoadingFallback banner={banner} />}>
           {template === 'nature-card' && (
             <NatureCardBanner
               banner={banner}
