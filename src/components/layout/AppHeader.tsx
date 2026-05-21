@@ -79,10 +79,11 @@ const AppHeaderBanner = React.memo(function AppHeaderBanner({ isDarkTheme }: { i
   return (
     <div
       style={{
+        height: 'clamp(28px, calc(26px + 0.4vw), 36px)',
         ...activeBannerStyle,
         ...themeStyle,
       }}
-      className="relative flex h-[30px] items-center justify-center overflow-hidden px-3 text-center font-medium leading-none md:h-[32px] md:px-4 lg:h-[34px] lg:px-5"
+      className="relative flex items-center justify-center overflow-hidden px-3 text-center font-medium leading-none md:px-4 lg:px-5"
     >
       {shouldUseSingleMarqueeBanner ? (
         <div
