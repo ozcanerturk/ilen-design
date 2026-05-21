@@ -121,9 +121,9 @@ const sendEmailViaEmailJs = async (
 
   if (!response.ok) {
     const text = await response.text().catch(() => '<okunamadi>');
+    // Detayli hata Cloudflare Pages Functions log'una yazilir; kullaniciya generic mesaj donulur.
     console.error('[/api/contact] EmailJS HTTP error:', response.status, text);
-    // Hata mesajini response'a da koy — debug icin gecici (canlida cikan ham EmailJS yanitini Network tab'da gormek mumkun).
-    throw new ContactError(502, `EmailJS reddetti (${response.status}): ${text.slice(0, 300)}`);
+    throw new ContactError(502, 'Mesaj gonderilemedi.');
   }
 };
 

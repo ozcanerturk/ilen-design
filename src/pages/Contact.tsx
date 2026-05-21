@@ -80,13 +80,25 @@ const loadRecaptchaScript = (siteKey: string): Promise<void> => {
   return recaptchaScriptPromise;
 };
 
-const executeRecaptcha = async (siteKey: string): Promise<string> => {
+const executeRecaptcha = async (siteKey: string, attempt = 0): Promise<string> => {
   await loadRecaptchaScript(siteKey);
   if (!window.grecaptcha?.execute) {
     throw new Error('grecaptcha not ready');
   }
   await new Promise<void>((resolve) => window.grecaptcha!.ready(resolve));
-  return window.grecaptcha.execute(siteKey.trim(), { action: RECAPTCHA_ACTION });
+
+  try {
+    return await window.grecaptcha.execute(siteKey.trim(), { action: RECAPTCHA_ACTION });
+  } catch (err) {
+    // grecaptcha bazen ilk execute()'ta "Invalid site key or not loaded" verir
+    // (script yuklendi ama internal state tam hazir degil). 300ms bekleyip bir kez tekrar dene.
+    const message = err instanceof Error ? err.message : String(err);
+    if (attempt < 1 && /invalid site key|not loaded/i.test(message)) {
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      return executeRecaptcha(siteKey, attempt + 1);
+    }
+    throw err;
+  }
 };
 
 export default function Contact() {
