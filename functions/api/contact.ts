@@ -107,14 +107,23 @@ const sendEmailViaEmailJs = async (
     template_params: templateParams,
   };
 
-  const response = await fetch(EMAILJS_SEND_URL, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(payload),
-  });
+  let response: Response;
+  try {
+    response = await fetch(EMAILJS_SEND_URL, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+  } catch (err) {
+    console.error('[/api/contact] EmailJS network error:', err);
+    throw new ContactError(503, 'EmailJS servisine ulasilamadi.');
+  }
 
   if (!response.ok) {
-    throw new ContactError(502, 'Mesaj gonderilemedi.');
+    const text = await response.text().catch(() => '<okunamadi>');
+    console.error('[/api/contact] EmailJS HTTP error:', response.status, text);
+    // Hata mesajini response'a da koy — debug icin gecici (canlida cikan ham EmailJS yanitini Network tab'da gormek mumkun).
+    throw new ContactError(502, `EmailJS reddetti (${response.status}): ${text.slice(0, 300)}`);
   }
 };
 
