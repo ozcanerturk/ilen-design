@@ -292,6 +292,34 @@ export const normalizeProductCardMessages = (messages: unknown = []): ProductCar
     .slice(0, MAX_PRODUCT_CARD_MESSAGES);
 };
 
+const PRODUCT_CARD_MESSAGE_COMPARE_FIELDS = [
+  'id',
+  'text',
+  'enabled',
+  'bgColor',
+  'textColor',
+  'borderColor',
+  'icon',
+] as const satisfies readonly (keyof ProductCardMessage)[];
+
+export const areProductCardMessagesEqual = (
+  current: ProductCardMessage[] | undefined,
+  next: ProductCardMessage[] | undefined,
+) => {
+  if (current === next) return true;
+
+  const currentMessages = normalizeProductCardMessages(current);
+  const nextMessages = normalizeProductCardMessages(next);
+  if (currentMessages.length !== nextMessages.length) return false;
+
+  return currentMessages.every((message, index) => {
+    const nextMessage = nextMessages[index];
+    return !!nextMessage && PRODUCT_CARD_MESSAGE_COMPARE_FIELDS.every((field) =>
+      Object.is(message[field], nextMessage[field])
+    );
+  });
+};
+
 export const getDefaultProductCardMessages = () =>
   DEFAULT_PRODUCT_CARD_MESSAGES.map((message) => ({ ...message }));
 

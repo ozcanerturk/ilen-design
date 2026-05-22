@@ -65,6 +65,69 @@ const isDiscountedProduct = (product) => {
 
 const stripUndefined = (value) => JSON.parse(JSON.stringify(value));
 
+const PRODUCT_CARD_MESSAGE_ICON_IDS = new Set([
+  'flame',
+  'zap',
+  'clock',
+  'hourglass',
+  'alarm',
+  'timer',
+  'bell',
+  'sparkles',
+  'star',
+  'trending',
+  'gift',
+  'crown',
+  'gem',
+  'award',
+  'badge-check',
+  'shield-check',
+  'leaf',
+  'heart',
+  'users',
+]);
+const MAX_PRODUCT_CARD_MESSAGES = 20;
+
+const isPlainObject = (value) =>
+  value !== null && typeof value === 'object' && !Array.isArray(value);
+
+const optionalString = (value) =>
+  typeof value === 'string' ? value : undefined;
+
+const optionalBoolean = (value) =>
+  typeof value === 'boolean' ? value : undefined;
+
+const sanitizeProductCardMessageIcon = (value) => {
+  const icon = optionalString(value)?.trim();
+  return icon && PRODUCT_CARD_MESSAGE_ICON_IDS.has(icon) ? icon : undefined;
+};
+
+const normalizeProductCardMessages = (messages) => {
+  const seen = new Set();
+  return (Array.isArray(messages) ? messages : [])
+    .filter(isPlainObject)
+    .map((message) => ({
+      id: optionalString(message.id) || `card-message-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      text: optionalString(message.text)?.trim() || '',
+      enabled: optionalBoolean(message.enabled),
+      bgColor: optionalString(message.bgColor),
+      textColor: optionalString(message.textColor) || '#DC2626',
+      borderColor: optionalString(message.borderColor),
+      icon: sanitizeProductCardMessageIcon(message.icon) || 'clock',
+    }))
+    .filter((message) => {
+      if (!message.text || seen.has(message.id)) return false;
+      seen.add(message.id);
+      return true;
+    })
+    .slice(0, MAX_PRODUCT_CARD_MESSAGES);
+};
+
+const compactProductCardMessages = (messages) => {
+  const normalizedMessages = normalizeProductCardMessages(messages);
+  return normalizedMessages.length > 0 ? normalizedMessages : undefined;
+};
+
 const isNavbarTheme = (value) =>
   value === 'light' || value === 'dark' || value === 'footer';
 
@@ -547,6 +610,7 @@ const compactProduct = (product) => stripUndefined({
   cardBadgeVisibility: product.cardBadgeVisibility,
   systemBadgeSettings: product.systemBadgeSettings,
   customBadges: product.customBadges,
+  cardMessages: compactProductCardMessages(product.cardMessages),
   seoTitle: product.seoTitle,
   seoDescription: product.seoDescription,
   seoSlug: product.seoSlug,

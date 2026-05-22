@@ -91,6 +91,11 @@ const compactProductCustomBadges = (badges: Product['customBadges']): Product['c
       showIcon: (badge as { showIcon?: unknown }).showIcon,
     }));
 
+const compactProductCardMessages = (messages: Product['cardMessages']): Product['cardMessages'] => {
+  const normalizedMessages = normalizeProductCardMessages(messages);
+  return normalizedMessages.length > 0 ? normalizedMessages : undefined;
+};
+
 const compactProduct = (product: Product): Product => {
   const categoryName = getProductPrimaryCategoryName(product);
   return stripUndefined({
@@ -121,7 +126,7 @@ const compactProduct = (product: Product): Product => {
   cardBadgeVisibility: product.cardBadgeVisibility,
   systemBadgeSettings: product.systemBadgeSettings,
   customBadges: compactProductCustomBadges(product.customBadges),
-  cardMessages: normalizeProductCardMessages(product.cardMessages),
+  cardMessages: compactProductCardMessages(product.cardMessages),
   seoTitle: product.seoTitle,
   seoDescription: product.seoDescription,
   seoSlug: product.seoSlug,

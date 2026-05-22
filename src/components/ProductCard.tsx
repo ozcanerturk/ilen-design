@@ -25,6 +25,7 @@ import {
   getProductSystemBadgeText,
 } from '../utils/productCustomBadges';
 import {
+  areProductCardMessagesEqual,
   getProductCardMessageIcon,
   getProductCardMessageStyle,
   getVisibleProductCardMessages,
@@ -382,6 +383,7 @@ const productEqual = (a: Product, b: Product): boolean => {
       if (aVar[i].url !== bVar[i].url || aVar[i].width !== bVar[i].width) return false;
     }
   }
+  if (!areProductCardMessagesEqual(a.cardMessages, b.cardMessages)) return false;
   return true;
 };
 

@@ -26,6 +26,7 @@ import {
   DEFAULT_OG_IMAGE,
   canonicalUrl,
 } from '../utils/seo';
+import { areProductCardMessagesEqual } from '../utils/productCardMessages';
 
 const BestSellersSection = React.lazy(() => import('../components/home/BestSellersSection'));
 const loadDealsSection = () => import('../components/home/DealsSection');
@@ -209,7 +210,8 @@ const areHomeProductsEqual = (current: Product, next: Product) => (
   areStringListsEqual(current.gallery, next.gallery) &&
   areCardBadgeVisibilityMapsEqual(current.cardBadgeVisibility, next.cardBadgeVisibility) &&
   areSystemBadgeSettingsEqual(current.systemBadgeSettings, next.systemBadgeSettings) &&
-  areCustomBadgesEqual(current.customBadges, next.customBadges)
+  areCustomBadgesEqual(current.customBadges, next.customBadges) &&
+  areProductCardMessagesEqual(current.cardMessages, next.cardMessages)
 );
 
 const areHomeProductListsEqual = (current: Product[], next: Product[]) =>
