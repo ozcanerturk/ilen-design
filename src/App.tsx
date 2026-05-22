@@ -16,13 +16,13 @@ import { useHeaderCategories } from './hooks/useHeaderCategories';
 import { useHeaderSearch } from './hooks/useHeaderSearch';
 import { useSnapshotSync } from './hooks/useSnapshotSync';
 import { writeLocalStorageIfChanged } from './utils/localStorage';
-import { MobileDrawer } from './components/layout/MobileDrawer';
 
 const CookieConsent = React.lazy(() => import('./components/CookieConsent'));
 const AdminPanel = React.lazy(() => import('./pages/AdminPanel'));
 const CartSidebar = React.lazy(() => import('./components/cart/CartSidebar').then((module) => ({ default: module.CartSidebar })));
 const Footer = React.lazy(() => import('./components/layout/Footer').then((module) => ({ default: module.Footer })));
 const FloatingWhatsAppButton = React.lazy(() => import('./components/layout/FloatingWhatsAppButton').then((module) => ({ default: module.FloatingWhatsAppButton })));
+const MobileDrawer = React.lazy(() => import('./components/layout/MobileDrawer').then((module) => ({ default: module.MobileDrawer })));
 const ANALYTICS_BOOTSTRAP_DELAY_MS = 8000;
 
 function PanelLoadingFallback({ label, side }: { label: string; side: 'left' | 'right' }) {
@@ -263,13 +263,15 @@ function PublicAppShell() {
         </AnnouncementProvider>
 
         {isMobileMenuOpen && (
-          <MobileDrawer
-            categories={navCategories}
-            onClose={() => setIsMobileMenuOpen(false)}
-            showThemeToggle
-            isDarkTheme={shouldUsePublicDarkTheme}
-            onToggleDarkTheme={togglePublicDarkTheme}
-          />
+          <React.Suspense fallback={<PanelLoadingFallback side="left" label="Menü yükleniyor..." />}>
+            <MobileDrawer
+              categories={navCategories}
+              onClose={() => setIsMobileMenuOpen(false)}
+              showThemeToggle
+              isDarkTheme={shouldUsePublicDarkTheme}
+              onToggleDarkTheme={togglePublicDarkTheme}
+            />
+          </React.Suspense>
         )}
 
         <div className="public-page-surface flex-1 transition-colors duration-300">
