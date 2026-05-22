@@ -1,12 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { ChevronLeftIcon as ChevronLeft, ChevronRightIcon as ChevronRight } from '../ui/InlineIcons';
 import type { HeroBanner } from '../admin/AdminHeroBanners';
-import HeroBannerItem, { preloadHeroTemplateRuntime } from './HeroBannerItem';
+import HeroBannerItem from './HeroBannerItem';
 import { resolveBannerHeightValue } from './heroTemplateShared';
-
-// HeroBannersSection import edilir edilmez template runtime chunk'i parallel olarak
-// indirilmeye baslar — boylece ilk banner mount oldugunda Suspense kisa surede cozulur.
-void preloadHeroTemplateRuntime();
 import {
   DEFAULT_HOMEPAGE_HERO_SLIDER_SETTINGS,
   computeHeroReservedHeight,

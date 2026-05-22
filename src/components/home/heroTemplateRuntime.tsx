@@ -1,63 +1,38 @@
-import React, { Suspense } from 'react';
+import React from 'react';
 import LiteYouTube from '../LiteYouTube';
 import './heroBanners.css';
 import type { HeroBanner } from '../admin/AdminHeroBanners';
 import { extractYoutubeId } from '../../utils/youtube';
-import { getBannerImageSizes } from '../../utils/imageVariants';
 import {
   getHeroBannerTheme,
   resolveBannerTemplate,
-  type HeroBannerDesignTemplateKey,
   type HeroBannerThemeTokens,
 } from './heroBannerThemes';
 import {
   BannerImageSlider,
-  HeroMotionImage,
   HeroContentBlock,
   resolveBannerHeightValue,
   type SliderAnimationProps,
 } from './heroTemplateShared';
 
-// Her template ayri lazy chunk olarak yukleniyor. Sadece kullanilan template'in
-// ~10-25KB'lik kodu indirilir; admin baska bir template'e gecince yeni chunk
-// arka planda yuklenir. StandardBannerFallback dispatcher icinde tutulur (lazy
-// chunk yuklenememesi durumunda her zaman calisan guvenli fallback).
-const NatureSplitBanner = React.lazy(() => import('./templates/NatureSplitBanner'));
-const VideoSplitBanner = React.lazy(() => import('./templates/VideoSplitBanner'));
-const NatureCardBanner = React.lazy(() => import('./templates/NatureCardBanner'));
-const BrandStoryCardBanner = React.lazy(() => import('./templates/BrandStoryCardBanner'));
-const CraftsmanshipGridBanner = React.lazy(() => import('./templates/CraftsmanshipGridBanner'));
-const ElegantCraftsmanshipBanner = React.lazy(() => import('./templates/ElegantCraftsmanshipBanner'));
-const EditorialMagazineBanner = React.lazy(() => import('./templates/EditorialMagazineBanner'));
-const MosaicShowcaseBanner = React.lazy(() => import('./templates/MosaicShowcaseBanner'));
-const FullscreenImageMobileBanner = React.lazy(() => import('./templates/FullscreenImageMobileBanner'));
-const PolaroidStickerMobileBanner = React.lazy(() => import('./templates/PolaroidStickerMobileBanner'));
+// Hero template'leri main bundle'in parcasi olarak yuklenir. Onceki lazy-chunk
+// modeli (her template ayri chunk + Suspense) LCP elementi olan hero icin
+// anti-pattern idi: skeleton flash, kucuk-resimli template'larda full-bleed
+// resim snap'i ve dev/yavasi-ag senaryolarinda kotu kullanici deneyimi
+// yaratiyordu. Toplam template kodu minify+gzip sonrasi ~25-30KB; anasayfa
+// JS'inin parcasi olarak inmesi LCP'yi gerilettmeden zero-flash sagliyor.
+// Diger sayfalar (urunler, portfolio vb.) Home'u yuklemedikleri icin etkilenmez.
+import NatureSplitBanner from './templates/NatureSplitBanner';
+import VideoSplitBanner from './templates/VideoSplitBanner';
+import NatureCardBanner from './templates/NatureCardBanner';
+import BrandStoryCardBanner from './templates/BrandStoryCardBanner';
+import CraftsmanshipGridBanner from './templates/CraftsmanshipGridBanner';
+import ElegantCraftsmanshipBanner from './templates/ElegantCraftsmanshipBanner';
+import EditorialMagazineBanner from './templates/EditorialMagazineBanner';
+import MosaicShowcaseBanner from './templates/MosaicShowcaseBanner';
+import FullscreenImageMobileBanner from './templates/FullscreenImageMobileBanner';
+import PolaroidStickerMobileBanner from './templates/PolaroidStickerMobileBanner';
 
-const TEMPLATE_LOADERS: Record<HeroBannerDesignTemplateKey, () => Promise<unknown>> = {
-  'nature-split': () => import('./templates/NatureSplitBanner'),
-  'video-split': () => import('./templates/VideoSplitBanner'),
-  'nature-card': () => import('./templates/NatureCardBanner'),
-  'brand-story-card': () => import('./templates/BrandStoryCardBanner'),
-  'craftsmanship-grid': () => import('./templates/CraftsmanshipGridBanner'),
-  'elegant-craftsmanship': () => import('./templates/ElegantCraftsmanshipBanner'),
-  'editorial-magazine': () => import('./templates/EditorialMagazineBanner'),
-  'mosaic-showcase': () => import('./templates/MosaicShowcaseBanner'),
-  'mobile-fullscreen': () => import('./templates/FullscreenImageMobileBanner'),
-  'mobile-polaroid': () => import('./templates/PolaroidStickerMobileBanner'),
-};
-
-const preloadedTemplates = new Set<HeroBannerDesignTemplateKey>();
-
-// Slider rotation sirasinda banner template'leri arka planda preload edilir;
-// kullanici slider'a tikladiginda chunk hazir.
-export const preloadHeroTemplate = (key: HeroBannerDesignTemplateKey | 'standard') => {
-  if (key === 'standard') return;
-  if (preloadedTemplates.has(key)) return;
-  preloadedTemplates.add(key);
-  TEMPLATE_LOADERS[key]?.().catch(() => {
-    preloadedTemplates.delete(key);
-  });
-};
 
 const StandardBannerFallback: React.FC<{
   banner: HeroBanner;
@@ -109,26 +84,6 @@ const StandardBannerFallback: React.FC<{
             primaryButtonFallback="Hemen İncele"
           />
         </div>
-      )}
-    </div>
-  );
-};
-
-// Template chunk yuklenirken initial hero gorseli ekranda kalmali; aksi halde
-// React initial-shell'i kaldirdigi anda kullanici bos hero alani gorur.
-const TemplateLoadingFallback = ({ banner }: { banner: HeroBanner }) => {
-  const shouldShowFallbackImage = !!banner.imageUrl && banner.type !== 'video' && banner.type !== 'text';
-
-  return (
-    <div className="relative h-full w-full overflow-hidden bg-[#0a261d]" aria-hidden="true">
-      {shouldShowFallbackImage && (
-        <HeroMotionImage
-          imageUrl={banner.imageUrl}
-          banner={banner}
-          imageSizes={getBannerImageSizes(banner.width)}
-          className="img-focus-responsive absolute inset-0 h-full w-full object-cover"
-          isPriorityImage
-        />
       )}
     </div>
   );
@@ -201,7 +156,6 @@ const HeroTemplateSwitch = React.memo(({
   return (
     <div className={`${widthClass} ${heightClass} relative overflow-hidden`} style={heightStyle}>
       <div className="relative overflow-hidden block shadow-lg w-full h-full">
-        <Suspense fallback={<TemplateLoadingFallback banner={banner} />}>
           {template === 'nature-card' && (
             <NatureCardBanner
               banner={banner}
@@ -302,7 +256,6 @@ const HeroTemplateSwitch = React.memo(({
               theme={theme}
             />
           )}
-        </Suspense>
       </div>
     </div>
   );
