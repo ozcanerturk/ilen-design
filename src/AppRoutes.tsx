@@ -2,19 +2,19 @@ import React from 'react';
 import { Route, Routes } from 'react-router-dom';
 import Home from './pages/Home';
 import NotFound from './pages/NotFound';
-import About from './pages/About';
-import Contact from './pages/Contact';
-import CookiePolicy from './pages/CookiePolicy';
-import TermsOfUse from './pages/TermsOfUse';
 import { PublicPageHero } from './components/layout/PublicPageHero';
 import { FALLBACK_PUBLIC_FAQS, FALLBACK_PUBLIC_TESTIMONIALS } from './data/publicContentFallbacks';
 
+const About = React.lazy(() => import('./pages/About'));
+const Contact = React.lazy(() => import('./pages/Contact'));
+const CookiePolicy = React.lazy(() => import('./pages/CookiePolicy'));
 const ProductsPage = React.lazy(() => import('./pages/Products'));
 const ProductDetail = React.lazy(() => import('./pages/ProductDetail'));
 const Portfolio = React.lazy(() => import('./pages/Portfolio'));
 const Testimonials = React.lazy(() => import('./pages/Testimonials'));
 const Faqs = React.lazy(() => import('./pages/Faqs'));
 const FavoritesPage = React.lazy(() => import('./pages/Favorites'));
+const TermsOfUse = React.lazy(() => import('./pages/TermsOfUse'));
 
 function RouteLoadingFallback() {
   return (
@@ -153,11 +153,11 @@ export function AppRoutes() {
       <Route path="/calismalarimiz" element={withRouteFallback(<Portfolio />, portfolioFallback)} />
       <Route path="/musteri-yorumlari" element={withRouteFallback(<Testimonials />, testimonialsFallback)} />
       <Route path="/sikca-sorulan-sorular" element={withRouteFallback(<Faqs />, faqsFallback)} />
-      <Route path="/hakkimizda" element={<About />} />
-      <Route path="/iletisim" element={<Contact />} />
+      <Route path="/hakkimizda" element={withRouteFallback(<About />)} />
+      <Route path="/iletisim" element={withRouteFallback(<Contact />)} />
       <Route path="/favoriler" element={withRouteFallback(<FavoritesPage />, favoritesFallback)} />
-      <Route path="/kullanim-sartlari" element={<TermsOfUse />} />
-      <Route path="/cerez-politikasi" element={<CookiePolicy />} />
+      <Route path="/kullanim-sartlari" element={withRouteFallback(<TermsOfUse />)} />
+      <Route path="/cerez-politikasi" element={withRouteFallback(<CookiePolicy />)} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );
