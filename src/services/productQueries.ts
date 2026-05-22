@@ -35,6 +35,20 @@ import {
   hasSnapshotHomeProducts,
   readCachedHomepageSnapshot,
 } from './homepageSnapshot';
+import {
+  clearHomeProductsCache,
+  clearProductQueryCaches,
+  getActiveProductCountCache,
+  getActiveProductsCache,
+  getHomeProductsCache,
+  setActiveProductCountCache,
+  setActiveProductsCache,
+  setHomeProductsCache as writeHomeProductsCache,
+  type HomeProducts,
+} from './productQueryCache';
+
+export { clearProductQueryCaches };
+export type { HomeProducts };
 
 const warnInDev = (...args: Parameters<typeof console.warn>) => {
   if (!import.meta.env.PROD) {
@@ -116,17 +130,11 @@ const getSnapshotProductPool = () => {
   return Array.from(productsById.values());
 };
 
-let activeProductsCache: Product[] | null = null;
-let activeProductsCacheExpiresAt = 0;
-let homeProductsCache: HomeProducts | null = null;
-let homeProductsCacheExpiresAt = 0;
 const ACTIVE_PRODUCTS_PREVIEW_LIMIT = 80;
 const FIRESTORE_IN_QUERY_LIMIT = 10;
 const ACTIVE_PRODUCTS_CACHE_TTL_MS = 5 * 60 * 1000;
 const ACTIVE_PRODUCT_COUNT_CACHE_TTL_MS = 5 * 60 * 1000;
 const HOME_PRODUCTS_CACHE_TTL_MS = 5 * 60 * 1000;
-
-const activeProductCountCache = new Map<string, { count: number; expiresAt: number }>();
 
 export interface ProductPageOptions {
   pageSize?: number;
@@ -143,32 +151,8 @@ export interface ProductPageResult {
   totalCount: number | null;
 }
 
-export interface HomeProducts {
-  deals: Product[];
-  bestSellers: Product[];
-  newArrivals: Product[];
-}
-
-const clearHomeProductsCache = () => {
-  homeProductsCache = null;
-  homeProductsCacheExpiresAt = 0;
-};
-
-const clearActiveProductsCache = () => {
-  activeProductsCache = null;
-  activeProductsCacheExpiresAt = 0;
-  activeProductCountCache.clear();
-};
-
-export const clearProductQueryCaches = () => {
-  clearActiveProductsCache();
-  clearHomeProductsCache();
-};
-
 const setHomeProductsCache = (products: HomeProducts) => {
-  homeProductsCache = products;
-  homeProductsCacheExpiresAt = Date.now() + HOME_PRODUCTS_CACHE_TTL_MS;
-  return homeProductsCache;
+  return writeHomeProductsCache(products, HOME_PRODUCTS_CACHE_TTL_MS);
 };
 
 const readProducts = async (constraints: QueryConstraint[]): Promise<Product[]> => {
@@ -183,20 +167,15 @@ const getCachedActiveProductCount = async (
   cacheKey: string,
   constraints: QueryConstraint[]
 ): Promise<number | null> => {
-  const cached = activeProductCountCache.get(cacheKey);
-  const now = Date.now();
-
-  if (cached && cached.expiresAt > now) {
-    return cached.count;
+  const cachedCount = getActiveProductCountCache(cacheKey);
+  if (cachedCount !== null) {
+    return cachedCount;
   }
 
   try {
     const countSnapshot = await getCount(query(collection(dbLite, 'products'), ...constraints));
     const count = countSnapshot.data().count;
-    activeProductCountCache.set(cacheKey, {
-      count,
-      expiresAt: now + ACTIVE_PRODUCT_COUNT_CACHE_TTL_MS,
-    });
+    setActiveProductCountCache(cacheKey, count, ACTIVE_PRODUCT_COUNT_CACHE_TTL_MS);
     return count;
   } catch (err) {
     warnInDev('Urun toplam sayisi alinamadi:', err);
@@ -213,8 +192,9 @@ const chunkIds = (ids: string[], chunkSize = FIRESTORE_IN_QUERY_LIMIT) => {
 };
 
 export const fetchActiveProducts = async (forceRefresh = false): Promise<Product[]> => {
-  if (activeProductsCache && !forceRefresh && activeProductsCacheExpiresAt > Date.now()) {
-    return activeProductsCache;
+  const cachedActiveProducts = getActiveProductsCache();
+  if (cachedActiveProducts && !forceRefresh) {
+    return cachedActiveProducts;
   }
 
   const activeProductsQuery = query(
@@ -229,9 +209,7 @@ export const fetchActiveProducts = async (forceRefresh = false): Promise<Product
   const products = snapshot.docs
     .map((d) => parseProduct(d.id, d.data()))
     .filter((p): p is Product => p !== null);
-  activeProductsCache = sortByOrder(products);
-  activeProductsCacheExpiresAt = Date.now() + ACTIVE_PRODUCTS_CACHE_TTL_MS;
-  return activeProductsCache;
+  return setActiveProductsCache(sortByOrder(products), ACTIVE_PRODUCTS_CACHE_TTL_MS);
 };
 
 export const fetchActiveProductSearchResults = async (
@@ -331,8 +309,11 @@ export const fetchSimilarProducts = async (
 export const fetchHomeProducts = async (forceRefresh = false): Promise<HomeProducts> => {
   if (forceRefresh) {
     clearHomeProductsCache();
-  } else if (homeProductsCache && homeProductsCacheExpiresAt > Date.now()) {
-    return homeProductsCache;
+  } else {
+    const cachedHomeProducts = getHomeProductsCache();
+    if (cachedHomeProducts) {
+      return cachedHomeProducts;
+    }
   }
 
   if (!forceRefresh) {

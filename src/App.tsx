@@ -6,7 +6,6 @@ import { AppHeader } from './components/layout/AppHeader';
 import { FavoriteToast } from './components/ui/FavoriteToast';
 import { CartToast } from './components/ui/CartToast';
 import { COOKIE_CONSENT_KEY, COOKIE_CONSENT_ACCEPTED_VALUE } from './constants/storage';
-import { initAnalytics, trackPageView } from './services/analytics';
 import { ShopInteractionsProvider } from './contexts/ShopInteractionsContext';
 import { useAnnouncementBanners } from './hooks/useAnnouncementBanners';
 import { AnnouncementProvider } from './contexts/AnnouncementContext';
@@ -24,6 +23,7 @@ const AdminPanel = React.lazy(() => import('./pages/AdminPanel'));
 const CartSidebar = React.lazy(() => import('./components/cart/CartSidebar').then((module) => ({ default: module.CartSidebar })));
 const Footer = React.lazy(() => import('./components/layout/Footer').then((module) => ({ default: module.Footer })));
 const FloatingWhatsAppButton = React.lazy(() => import('./components/layout/FloatingWhatsAppButton').then((module) => ({ default: module.FloatingWhatsAppButton })));
+const ANALYTICS_BOOTSTRAP_DELAY_MS = 8000;
 
 function PanelLoadingFallback({ label, side }: { label: string; side: 'left' | 'right' }) {
   const panelPositionClass = side === 'right' ? 'right-0' : 'left-0';
@@ -77,7 +77,35 @@ function AnalyticsPageViewTracker() {
   const location = useLocation();
 
   useEffect(() => {
-    trackPageView(location.pathname + location.search);
+    let isCancelled = false;
+
+    try {
+      if (localStorage.getItem(COOKIE_CONSENT_KEY) !== COOKIE_CONSENT_ACCEPTED_VALUE) {
+        return undefined;
+      }
+    } catch {
+      return undefined;
+    }
+
+    const timeoutId = window.setTimeout(() => {
+      void import('./services/analytics')
+        .then(async ({ initAnalytics, trackPageView }) => {
+          await initAnalytics();
+          if (!isCancelled) {
+            trackPageView(location.pathname + location.search);
+          }
+        })
+        .catch((error) => {
+          if (import.meta.env.DEV) {
+            console.warn('Analytics page view could not be tracked:', error);
+          }
+        });
+    }, ANALYTICS_BOOTSTRAP_DELAY_MS);
+
+    return () => {
+      isCancelled = true;
+      window.clearTimeout(timeoutId);
+    };
   }, [location.pathname, location.search]);
 
   return null;
@@ -125,15 +153,6 @@ function PublicAppShell() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isPublicDarkTheme, setIsPublicDarkTheme] = useState(readPublicDarkThemePreference);
 
-  useEffect(() => {
-    try {
-      if (localStorage.getItem(COOKIE_CONSENT_KEY) === COOKIE_CONSENT_ACCEPTED_VALUE) {
-        void initAnalytics();
-      }
-    } catch {
-      // ignore
-    }
-  }, []);
   const navCategories = useHeaderCategories(disablePublicShellRemoteFetch);
   const {
     headerRef,

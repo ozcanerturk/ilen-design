@@ -15,6 +15,20 @@ const escapeHtmlAttribute = (value: string) =>
   value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
 const IMAGE_UPLOADER_PRECONNECT_MARKER = '<!-- image-uploader-preconnect -->';
+const NON_CRITICAL_HTML_MODULE_PRELOAD_PATTERNS = [
+  /(?:^|\/)firebase-auth-[^/]+\.js$/,
+  /(?:^|\/)firebase-firestore-[^/]+\.js$/,
+  /(?:^|\/)firebase-firestore-lite-[^/]+\.js$/,
+  /(?:^|\/)firebase-app-check-[^/]+\.js$/,
+  /(?:^|\/)emailjs-[^/]+\.js$/,
+  /(?:^|\/)Admin[^/]*-[^/]+\.js$/,
+  /(?:^|\/)Contact-[^/]+\.js$/,
+];
+
+const isNonCriticalHtmlModulePreload = (dependencyPath: string) => {
+  const normalizedPath = dependencyPath.replace(/\\/g, '/');
+  return NON_CRITICAL_HTML_MODULE_PRELOAD_PATTERNS.some((pattern) => pattern.test(normalizedPath));
+};
 
 const getPreconnectTag = (originLike: string | undefined) => {
   if (!originLike) return '';
@@ -440,13 +454,19 @@ export default defineConfig(({ mode }) => {
     build: {
       cssCodeSplit: true,
       cssMinify: 'lightningcss',
+      modulePreload: {
+        resolveDependencies(_filename, deps, context) {
+          if (context.hostType !== 'html') return deps;
+          return deps.filter((dep) => !isNonCriticalHtmlModulePreload(dep));
+        },
+      },
       reportCompressedSize: false,
       rollupOptions: {
         output: {
           manualChunks(id) {
             const normalizedId = id.replace(/\\/g, '/');
 
-            if (normalizedId.includes('/src/services/homepageSnapshot')) return 'homepage-snapshot';
+            if (normalizedId.endsWith('/src/services/homepageSnapshot.ts')) return 'homepage-snapshot';
             // Dispatcher + paylasilan utility'ler + tema sabitleri tek chunk
             // (template'ler kendi auto chunk'larini alir).
             if (normalizedId.includes('/src/components/home/heroTemplateRuntime')) return 'hero-dispatcher';

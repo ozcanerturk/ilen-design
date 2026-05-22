@@ -5,7 +5,7 @@ import { runAfterCriticalPaint } from '../utils/runAfterCriticalPaint';
 let lastSnapshotVersion: number | null = null;
 let lastSnapshotFreshness: number | null = null;
 
-type ClearProductQueryCaches = typeof import('../services/productQueries')['clearProductQueryCaches'];
+type ClearProductQueryCaches = typeof import('../services/productQueryCache')['clearProductQueryCaches'];
 type UpdatePublicContentCacheFromSnapshot = typeof import('../services/publicContentQueries')['updatePublicContentCacheFromSnapshot'];
 
 let clearProductQueryCachesPromise: Promise<ClearProductQueryCaches> | null = null;
@@ -13,7 +13,7 @@ let updatePublicContentCacheFromSnapshotPromise: Promise<UpdatePublicContentCach
 
 const loadClearProductQueryCaches = () => {
   if (!clearProductQueryCachesPromise) {
-    clearProductQueryCachesPromise = import('../services/productQueries')
+    clearProductQueryCachesPromise = import('../services/productQueryCache')
       .then(({ clearProductQueryCaches }) => clearProductQueryCaches);
   }
   return clearProductQueryCachesPromise;
