@@ -44,13 +44,6 @@ const getPreconnectTag = (originLike: string | undefined) => {
 const getImageUploaderPreconnectTag = (uploaderUrl: string | undefined) =>
   getPreconnectTag(uploaderUrl);
 
-const getFirebaseStoragePreconnectTag = (storageBucket: string | undefined) => {
-  if (!storageBucket) return '';
-  const bucket = storageBucket.trim();
-  if (!bucket) return '';
-  return `<link rel="preconnect" href="https://firebasestorage.googleapis.com" crossorigin>`;
-};
-
 const escapeInlineScriptString = (value: string) =>
   JSON.stringify(value).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
 
@@ -377,7 +370,6 @@ const getHomepageSnapshotInlineJson = () => {
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   const imageUploaderPreconnectTag = getImageUploaderPreconnectTag(env.VITE_IMAGE_UPLOADER_URL);
-  const firebaseStoragePreconnectTag = getFirebaseStoragePreconnectTag(env.VITE_FIREBASE_STORAGE_BUCKET);
 
   return {
     plugins: [
@@ -398,7 +390,6 @@ export default defineConfig(({ mode }) => {
           const inlineSnapshot = getHomepageSnapshotInlineJson();
           const headResourceHints = [
             imageUploaderPreconnectTag,
-            firebaseStoragePreconnectTag,
             preloadTag || '',
             staleHeroCleanup,
           ].filter(Boolean).join('\n    ');
