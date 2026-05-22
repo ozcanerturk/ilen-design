@@ -369,12 +369,15 @@ export const normalizeHomepageSnapshot = (value: unknown): HomepageSnapshot | nu
   const testimonials = sanitizeTestimonials(value.testimonials);
   const allProducts = sanitizeProducts(value.allProducts);
   const productCategories = sanitizeCategoryNames(value.productCategories);
-  const rawHomeProducts = isRecord(value.homeProducts) ? value.homeProducts : {};
-  const homeProducts = {
-    deals: sanitizeProducts(rawHomeProducts.deals),
-    bestSellers: sanitizeProducts(rawHomeProducts.bestSellers),
-    newArrivals: sanitizeProducts(rawHomeProducts.newArrivals),
-  };
+  const homeProductsKnown = hasOwn(value, 'homeProducts') && isRecord(value.homeProducts);
+  const rawHomeProducts = homeProductsKnown ? value.homeProducts as Record<string, unknown> : {};
+  const homeProducts = homeProductsKnown
+    ? {
+        deals: sanitizeProducts(rawHomeProducts.deals),
+        bestSellers: sanitizeProducts(rawHomeProducts.bestSellers),
+        newArrivals: sanitizeProducts(rawHomeProducts.newArrivals),
+      }
+    : undefined;
 
   if (
     heroBanners.length === 0 &&
@@ -392,9 +395,11 @@ export const normalizeHomepageSnapshot = (value: unknown): HomepageSnapshot | nu
     !testimonialsKnown &&
     productCategories.length === 0 &&
     allProducts.length === 0 &&
-    homeProducts.deals.length === 0 &&
-    homeProducts.bestSellers.length === 0 &&
-    homeProducts.newArrivals.length === 0
+    (!homeProducts || (
+      homeProducts.deals.length === 0 &&
+      homeProducts.bestSellers.length === 0 &&
+      homeProducts.newArrivals.length === 0
+    ))
   ) {
     return null;
   }
@@ -421,7 +426,7 @@ export const normalizeHomepageSnapshot = (value: unknown): HomepageSnapshot | nu
     faqs,
     testimonials,
     allProducts,
-    homeProducts,
+    ...(homeProducts ? { homeProducts } : {}),
   };
 };
 

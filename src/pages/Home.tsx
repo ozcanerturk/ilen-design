@@ -15,6 +15,7 @@ import {
   scheduleHomeBackgroundSnapshotRefresh,
   scheduleHomeDealsReveal,
   scheduleHomeDeferredSections,
+  scheduleHomeSnapshotFallback,
 } from '../utils/homeOrchestration';
 import { useShopInteractionsState, useShopInteractionsApi } from '../contexts/ShopInteractionsContext';
 
@@ -288,13 +289,18 @@ function Home() {
   const { favorites } = useShopInteractionsState();
   const cachedSnapshot = React.useMemo(() => readCachedHomepageSnapshot(), []);
   const cachedHomeProducts = getSnapshotHomeProductLists(cachedSnapshot);
-  const canUseCachedHomeProducts = cachedHomeProducts && canUseSnapshotHomeProductsOptimistically(cachedSnapshot);
+  const canUseCachedHomeProducts = !!(
+    cachedHomeProducts &&
+    hasAnyHomeProduct(cachedHomeProducts) &&
+    canUseSnapshotHomeProductsOptimistically(cachedSnapshot)
+  );
+  const initialHomeProducts = canUseCachedHomeProducts ? cachedHomeProducts : null;
   const [homeProductsState, setHomeProductsState] = useState<HomeProductsState>(() => ({
-    deals: canUseCachedHomeProducts ? cachedHomeProducts.deals : [],
-    bestSellers: canUseCachedHomeProducts ? cachedHomeProducts.bestSellers : [],
-    newArrivals: canUseCachedHomeProducts ? cachedHomeProducts.newArrivals : [],
-    isLoading: !canUseCachedHomeProducts,
-    error: canUseCachedHomeProducts && !hasAnyHomeProduct(cachedHomeProducts) ? EMPTY_HOME_PRODUCTS_MESSAGE : null,
+    deals: initialHomeProducts?.deals || [],
+    bestSellers: initialHomeProducts?.bestSellers || [],
+    newArrivals: initialHomeProducts?.newArrivals || [],
+    isLoading: !initialHomeProducts,
+    error: null,
   }));
   const [bestSellersGateRef, shouldLoadBestSellers] = useIntersectionLoader<HTMLDivElement>('650px');
   const [newArrivalsGateRef, shouldLoadNewArrivals] = useIntersectionLoader<HTMLDivElement>('650px');
@@ -314,7 +320,9 @@ function Home() {
   const canLoadNewArrivals = shouldReleaseDeferredSections && shouldLoadNewArrivals;
   const hasVisibleHomeProducts = dealsProducts.length > 0 || bestSellerProducts.length > 0 || newArrivalProducts.length > 0;
   const shouldShowHomeProductsUnavailable = !isHomeProductsLoading && !hasVisibleHomeProducts && !!homeProductsLoadError;
-  const latestAppliedSnapshotFreshnessRef = React.useRef(getHomepageSnapshotFreshness(cachedSnapshot));
+  const latestAppliedSnapshotFreshnessRef = React.useRef(
+    initialHomeProducts ? getHomepageSnapshotFreshness(cachedSnapshot) : 0
+  );
   const homeProductValidationRequestRef = React.useRef(0);
 
   React.useEffect(() => {
@@ -323,6 +331,14 @@ function Home() {
 
     const scheduleBackgroundTask = (task: () => void) => {
       const cleanup = scheduleHomeBackgroundSnapshotRefresh(() => {
+        backgroundTaskCleanups.delete(cleanup);
+        task();
+      });
+      backgroundTaskCleanups.add(cleanup);
+    };
+
+    const scheduleFallbackTask = (task: () => void) => {
+      const cleanup = scheduleHomeSnapshotFallback(() => {
         backgroundTaskCleanups.delete(cleanup);
         task();
       });
@@ -491,11 +507,11 @@ function Home() {
         // gosterme, Firestore'dan dogrudan cekmeyi dene. Public snapshot
         // 'known but empty' state'i set edip 'urun yok' mesajini tetiklemesin
         // diye burada applySnapshotProducts'i atliyoruz.
-        scheduleBackgroundTask(fetchFirestoreNow);
+        scheduleFallbackTask(fetchFirestoreNow);
       })
       .catch((err) => {
         console.error('Ana sayfa snapshot verisi okunurken hata:', err);
-        scheduleBackgroundTask(fetchFirestoreNow);
+        scheduleFallbackTask(fetchFirestoreNow);
       });
 
     const orchestrationCleanups: Array<() => void> = [];
