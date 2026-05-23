@@ -34,7 +34,6 @@ const canEncodeImageType = (mimeType: string) => {
 };
 
 const canEncodeWebp = () => canEncodeImageType('image/webp');
-const canEncodeAvif = () => canEncodeImageType('image/avif');
 
 const getImageBaseName = (file: File) => file.name.replace(/\.[^/.]+$/, '') || 'image';
 
@@ -123,13 +122,26 @@ const canvasToImageFile = (
 const canvasToWebpFile = (canvas: HTMLCanvasElement, fileName: string, quality: number): Promise<File> =>
   canvasToImageFile(canvas, fileName, 'image/webp', quality);
 
-const canvasToAvifFile = (canvas: HTMLCanvasElement, fileName: string, quality: number): Promise<File> =>
-  canvasToImageFile(canvas, fileName, 'image/avif', quality);
+const canvasToAvifFile = async (canvas: HTMLCanvasElement, fileName: string, quality: number): Promise<File> => {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) {
+    throw new Error('Canvas 2D context olusturulamadi.');
+  }
 
-const createUploadTimeoutSignal = () => {
+  const { default: encode } = await import('@jsquash/avif/encode');
+  const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const avifBuffer = await encode(imageData, {
+    quality: Math.round(Math.min(quality, 0.78) * 100),
+    speed: 6,
+  });
+
+  return new File([avifBuffer], fileName, { type: 'image/avif' });
+};
+
+const createTimeoutSignal = (timeoutMs: number) => {
   if (typeof AbortSignal.timeout === 'function') {
     return {
-      signal: AbortSignal.timeout(UPLOAD_TIMEOUT_MS),
+      signal: AbortSignal.timeout(timeoutMs),
       cleanup: () => {},
     };
   }
@@ -137,13 +149,15 @@ const createUploadTimeoutSignal = () => {
   const controller = new AbortController();
   const timeoutId = window.setTimeout(() => {
     controller.abort();
-  }, UPLOAD_TIMEOUT_MS);
+  }, timeoutMs);
 
   return {
     signal: controller.signal,
     cleanup: () => window.clearTimeout(timeoutId),
   };
 };
+
+const createUploadTimeoutSignal = () => createTimeoutSignal(UPLOAD_TIMEOUT_MS);
 
 const isUploadTimeoutError = (error: unknown) =>
   error instanceof DOMException && (error.name === 'AbortError' || error.name === 'TimeoutError');
@@ -153,6 +167,15 @@ const isUnsupportedAvifUploadError = (error: unknown) =>
   error.message.includes('Sunucu hatasi (415)') &&
   error.message.toLowerCase().includes('avif') === false &&
   error.message.includes('WebP');
+
+const getFirebaseIdToken = async () => {
+  const { auth } = await import('../services/firebaseAuth');
+  const token = await auth.currentUser?.getIdToken(true);
+  if (!token) {
+    throw new Error('Oturum suresi dolmus. Lutfen tekrar giris yapin.');
+  }
+  return token;
+};
 
 const prepareCompressedImage = async (
   file: File,
@@ -305,8 +328,6 @@ const createResponsiveVariantFiles = async (
     { width, file: webpFile, format: 'webp' },
   ];
 
-  if (!canEncodeAvif()) return files;
-
   const canvasWidth = prepared.width <= width || prepared.width === 0 ? prepared.width : width;
   if (canvasWidth <= 0) return files;
 
@@ -332,11 +353,7 @@ const uploadFileToCloudflareR2 = async (file: File, signal?: AbortSignal): Promi
     throw new Error('Sadece JPEG, PNG, WebP ve AVIF gorseller desteklenir.');
   }
 
-  const { auth } = await import('../services/firebaseAuth');
-  const token = await auth.currentUser?.getIdToken(true);
-  if (!token) {
-    throw new Error('Oturum suresi dolmus. Lutfen tekrar giris yapin.');
-  }
+  const token = await getFirebaseIdToken();
 
   const uploaderUrl = import.meta.env.VITE_IMAGE_UPLOADER_URL;
   if (!uploaderUrl) {

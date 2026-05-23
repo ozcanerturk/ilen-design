@@ -425,6 +425,9 @@ export default defineConfig(({ mode }) => {
       // Do not modify - file watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== 'true',
     },
+    worker: {
+      format: 'es',
+    },
     esbuild: {
       // console.warn ve console.error production'da kalsin (hata izleme icin), debug/log/info drop edilsin
       pure: mode === 'production' ? ['console.log', 'console.debug', 'console.info', 'console.trace'] : [],
