@@ -3,7 +3,7 @@ import { db } from '../../services/firebaseDb';
 import { collection, getDoc, getDocs, deleteDoc, doc, setDoc, serverTimestamp, writeBatch } from 'firebase/firestore/lite';
 import { Plus, Image as ImageIcon, X, CheckCircle, ChevronDown, ChevronUp, Eye } from 'lucide-react';
 import { uploadResponsiveImageToCloudflareR2, uploadToCloudflareR2 } from '../../utils/imageUpload';
-import { BANNER_VARIANTS, type ResponsiveImageVariant } from '../../utils/imageVariants';
+import { HERO_BANNER_VARIANTS, type ResponsiveImageVariant } from '../../utils/imageVariants';
 import { writeHomepageHeroSnapshot } from '../../services/homepageSnapshotAdmin';
 import AdminHeroBannerListPanel from './heroBanners/AdminHeroBannerListPanel';
 import {
@@ -1031,7 +1031,7 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
       
       if (bannerMediaType === 'image' || bannerMediaType === 'text') {
         if (bannerImageFile) {
-          const uploadedImage = await uploadResponsiveImageToCloudflareR2(bannerImageFile, BANNER_VARIANTS);
+          const uploadedImage = await uploadResponsiveImageToCloudflareR2(bannerImageFile, HERO_BANNER_VARIANTS);
           finalImageUrl = uploadedImage.url;
           finalImageVariants = uploadedImage.variants;
         }

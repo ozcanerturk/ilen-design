@@ -14,6 +14,7 @@ import { __announcementBannerTestUtils } from '../src/hooks/useAnnouncementBanne
 import { getFilteredPageWindow } from '../src/utils/paginationWindow.ts';
 import { getAdminAccessState } from '../src/utils/adminAccessState.ts';
 import { formatProductDimension, hasProductDimensionValue } from '../src/utils/productDimensions.ts';
+import { HERO_BANNER_VARIANTS, getBannerImageSizes } from '../src/utils/imageVariants.ts';
 
 const tests = [];
 
@@ -66,6 +67,14 @@ const runTests = async () => {
 
       assert.equal(style.fontSize, 10);
       assert.equal(style.padding, '4px 10px');
+    });
+
+    test('banner responsive image settings keep hero candidates bounded', () => {
+      assert.equal(
+        getBannerImageSizes('full'),
+        '(max-width: 768px) 400px, (max-width: 1280px) 800px, 1200px',
+      );
+      assert.deepEqual(HERO_BANNER_VARIANTS.map((variant) => variant.width), [400, 800, 1200]);
     });
 
     test('normalizeHomepageSnapshot sanitizes known lists and homepage products', () => {

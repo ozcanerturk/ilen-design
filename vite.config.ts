@@ -9,7 +9,7 @@ import type {
   HomepageSnapshot,
   PromoPoster,
 } from './src/services/homepageSnapshot';
-import type { ResponsiveImageVariant } from './src/utils/imageVariants';
+import { getBannerImageSizes, type ResponsiveImageVariant } from './src/utils/imageVariants';
 
 const escapeHtmlAttribute = (value: string) =>
   value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -142,19 +142,7 @@ const buildSrcSetAttribute = (variants: ResponsiveImageVariant[]) =>
   variants.map((variant) => `${escapeHtmlAttribute(variant.url)} ${variant.width}w`).join(', ');
 
 const getHeroImageSizes = (hero: HeroBanner | null | undefined) => {
-  if (hero?.width === '1/2') {
-    return '(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 624px';
-  }
-  if (hero?.width === '1/3') {
-    return '(max-width: 768px) 100vw, (max-width: 1280px) 33vw, 416px';
-  }
-  if (hero?.width === '2/3') {
-    return '(max-width: 768px) 100vw, (max-width: 1280px) 67vw, 840px';
-  }
-  if (hero?.width === 'full') {
-    return '(max-width: 768px) 100vw, (max-width: 1280px) 100vw, 1280px';
-  }
-  return '(max-width: 768px) 100vw, (max-width: 1280px) 67vw, 1200px';
+  return getBannerImageSizes(hero?.width);
 };
 
 const isMobileOnlyHero = (hero: HeroBanner | null | undefined) =>

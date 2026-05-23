@@ -14,20 +14,26 @@ export interface ResponsiveImageVariant {
   format?: ImageVariantFormat;
 }
 
+export const SPLIT_BANNER_IMAGE_SIZES = '(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 624px';
+export const THIRD_BANNER_IMAGE_SIZES = '(max-width: 768px) 100vw, (max-width: 1280px) 33vw, 416px';
+export const TWO_THIRDS_BANNER_IMAGE_SIZES = '(max-width: 768px) 100vw, (max-width: 1280px) 67vw, 840px';
+export const FULL_BANNER_IMAGE_SIZES = '(max-width: 768px) 400px, (max-width: 1280px) 800px, 1200px';
+export const DEFAULT_BANNER_IMAGE_SIZES = '(max-width: 768px) 100vw, (max-width: 1280px) 67vw, 1200px';
+
 export const getBannerImageSizes = (width?: string) => {
   if (width === '1/2') {
-    return '(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 624px';
+    return SPLIT_BANNER_IMAGE_SIZES;
   }
   if (width === '1/3') {
-    return '(max-width: 768px) 100vw, (max-width: 1280px) 33vw, 416px';
+    return THIRD_BANNER_IMAGE_SIZES;
   }
   if (width === '2/3') {
-    return '(max-width: 768px) 100vw, (max-width: 1280px) 67vw, 840px';
+    return TWO_THIRDS_BANNER_IMAGE_SIZES;
   }
   if (width === 'full') {
-    return '(max-width: 768px) 100vw, (max-width: 1280px) 100vw, 1600px';
+    return FULL_BANNER_IMAGE_SIZES;
   }
-  return '(max-width: 768px) 100vw, (max-width: 1280px) 67vw, 1440px';
+  return DEFAULT_BANNER_IMAGE_SIZES;
 };
 
 export const BANNER_VARIANTS: VariantConfig[] = [
@@ -35,6 +41,12 @@ export const BANNER_VARIANTS: VariantConfig[] = [
   { width: 800, suffix: '800w', quality: 0.82 },
   { width: 1200, suffix: '1200w', quality: 0.85 },
   { width: 1600, suffix: '1600w', quality: 0.84 },
+];
+
+export const HERO_BANNER_VARIANTS: VariantConfig[] = [
+  { width: 400, suffix: '400w', quality: 0.82 },
+  { width: 800, suffix: '800w', quality: 0.82 },
+  { width: 1200, suffix: '1200w', quality: 0.85 },
 ];
 
 export const PRODUCT_VARIANTS: VariantConfig[] = [

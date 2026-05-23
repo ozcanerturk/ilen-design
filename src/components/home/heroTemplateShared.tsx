@@ -1,7 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import type { HeroBanner } from '../admin/AdminHeroBanners';
-import { getBannerImageSizes, getResponsiveImageProps, getResponsiveImageSourceProps } from '../../utils/imageVariants';
+import {
+  FULL_BANNER_IMAGE_SIZES,
+  getBannerImageSizes,
+  getResponsiveImageProps,
+  getResponsiveImageSourceProps,
+  SPLIT_BANNER_IMAGE_SIZES,
+} from '../../utils/imageVariants';
 import { runAfterCriticalPaint } from '../../utils/runAfterCriticalPaint';
 import {
   HERO_TITLE_FONT_FAMILY,
@@ -104,8 +110,8 @@ export interface SliderAnimationProps {
   shouldAnimateMedia?: boolean;
 }
 
-export const SPLIT_HERO_MEDIA_IMAGE_SIZES = '(max-width: 768px) 50vw, (max-width: 1280px) 50vw, 800px';
-export const FULL_HERO_IMAGE_SIZES = '(max-width: 768px) 100vw, (max-width: 1280px) 100vw, 1600px';
+export const SPLIT_HERO_MEDIA_IMAGE_SIZES = SPLIT_BANNER_IMAGE_SIZES;
+export const FULL_HERO_IMAGE_SIZES = FULL_BANNER_IMAGE_SIZES;
 export const POLAROID_HERO_IMAGE_SIZES = '(max-width: 768px) 80vw, 320px';
 
 export const textAlignClass: Record<string, string> = {
