@@ -416,6 +416,64 @@ const inlineHeroDispatcherCssPlugin = (): PluginOption => ({
   },
 });
 
+// Ana CSS (assets/index-*.css) ~192KB raw / ~28KB gzip ve tum proje CSS'ini
+// (Tailwind + tum component'ler) iceriyor. Lighthouse'a gore render-blocking
+// olarak ~1.2s LCP geciktiriyor. Initial paint icin gereken stiller zaten:
+//   1) index.html icindeki inline <style> (initial-shell, navbar reserve, hero box)
+//   2) inline edilmis hero-dispatcher CSS (hero template styles)
+// ile geliyor. Bu yuzden ana CSS'i render-blocking olmaktan cikarip async
+// yukluyoruz: <link rel="preload" as="style"> + bootstrap inline <script>
+// stylesheet'e cevirir. JS kapali kullanicilar icin <noscript> fallback eklenir.
+//
+// CSP uyumluluk: harden-csp.mjs script-src-attr 'none' ekliyor. Bu yuzden
+// inline `onload` attribute KULLANILAMAZ. Bunun yerine inline <script> ile
+// rel'i degistiriyoruz; harden-csp inline script'i otomatik hash'leyip
+// script-src whitelist'ine ekler.
+//
+// DIKKAT: Bu plugin SADECE main index-*.css'i hedef alir. Hero-dispatcher
+// stylesheet'i zaten inlineHeroDispatcherCssPlugin tarafindan inline edildigi
+// icin dokunulmaz. Plugin sirasi: inlineHeroDispatcher once cagrilmali, sonra
+// bu plugin geriye kalan tek render-blocking link'i yakalar.
+const deferMainCssPlugin = (): PluginOption => ({
+  name: 'defer-main-css',
+  apply: 'build',
+  enforce: 'post',
+  generateBundle(_options, bundle) {
+    const htmlAsset = bundle['index.html'];
+    if (!htmlAsset || htmlAsset.type !== 'asset') return;
+
+    const mainCssEntry = Object.entries(bundle).find(([fileName, asset]) =>
+      asset.type === 'asset' &&
+      /^assets\/index-[^/]+\.css$/.test(fileName)
+    );
+    if (!mainCssEntry) return;
+
+    const [cssFileName] = mainCssEntry;
+    const cssHref = `/${cssFileName}`;
+    const cssHrefPattern = escapeRegExp(cssHref);
+    // Henuz baska bir plugin tarafindan ellenmemis render-blocking link'i bul.
+    const stylesheetPattern = new RegExp(
+      `<link\\s+rel="stylesheet"\\s+crossorigin\\s+href="${cssHrefPattern}"\\s*>`
+    );
+
+    const htmlSource = String(htmlAsset.source);
+    if (!stylesheetPattern.test(htmlSource)) return;
+
+    // Filament Group loadCSS pattern: media="print" ile browser CSS'i indirir
+    // ama render'i bloke etmez (cunku ekrana basili print yok). Inline <script>
+    // ile media="all" yapilinca CSS aktif olur. CSS zaten indirilmis oldugu
+    // icin flicker yok. CSP-safe: inline script harden-csp tarafindan hash'lenir.
+    const deferredLink = `<link rel="stylesheet" crossorigin href="${cssHref}" media="print" data-deferred-stylesheet="main">`;
+    // Script <link>'ten sonra parse edilir, querySelector link'i bulur ve
+    // media='all' yapar. Document ready beklemeye gerek yok.
+    const swapScript = `<script>(function(){var l=document.querySelector('link[data-deferred-stylesheet="main"]');if(l){l.media='all';}})();</script>`;
+    const noscriptFallback = `<noscript><link rel="stylesheet" crossorigin href="${cssHref}"></noscript>`;
+    const replacement = `${deferredLink}\n    ${swapScript}\n    ${noscriptFallback}`;
+
+    htmlAsset.source = htmlSource.replace(stylesheetPattern, replacement);
+  },
+});
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   const imageUploaderPreconnectTag = getImageUploaderPreconnectTag(env.VITE_IMAGE_UPLOADER_URL);
@@ -470,6 +528,7 @@ export default defineConfig(({ mode }) => {
       react(),
       tailwindcss(),
       inlineHeroDispatcherCssPlugin(),
+      deferMainCssPlugin(),
       process.env.ANALYZE === 'true' && visualizer({
         filename: 'dist/stats.html',
         template: 'treemap',
