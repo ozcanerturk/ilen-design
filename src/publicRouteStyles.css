@@ -1,0 +1,13 @@
+@import "tailwindcss/utilities" source(none);
+@source "./components/product-detail";
+@source "./pages/About.tsx";
+@source "./pages/Contact.tsx";
+@source "./pages/CookiePolicy.tsx";
+@source "./pages/Faqs.tsx";
+@source "./pages/Favorites.tsx";
+@source "./pages/NotFound.tsx";
+@source "./pages/Portfolio.tsx";
+@source "./pages/ProductDetail.tsx";
+@source "./pages/Products.tsx";
+@source "./pages/TermsOfUse.tsx";
+@source "./pages/Testimonials.tsx";

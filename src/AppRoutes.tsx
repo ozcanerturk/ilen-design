@@ -2,17 +2,22 @@ import React from 'react';
 import { Route, Routes } from 'react-router-dom';
 import Home from './pages/Home';
 
-const About = React.lazy(() => import('./pages/About'));
-const Contact = React.lazy(() => import('./pages/Contact'));
-const CookiePolicy = React.lazy(() => import('./pages/CookiePolicy'));
-const NotFound = React.lazy(() => import('./pages/NotFound'));
-const ProductsPage = React.lazy(() => import('./pages/Products'));
-const ProductDetail = React.lazy(() => import('./pages/ProductDetail'));
-const Portfolio = React.lazy(() => import('./pages/Portfolio'));
-const Testimonials = React.lazy(() => import('./pages/Testimonials'));
-const Faqs = React.lazy(() => import('./pages/Faqs'));
-const FavoritesPage = React.lazy(() => import('./pages/Favorites'));
-const TermsOfUse = React.lazy(() => import('./pages/TermsOfUse'));
+const loadPublicRoute = <T extends { default: React.ComponentType }>(
+  loader: () => Promise<T>,
+) =>
+  Promise.all([import('./publicRouteStyles.css'), loader()]).then(([, module]) => module);
+
+const About = React.lazy(() => loadPublicRoute(() => import('./pages/About')));
+const Contact = React.lazy(() => loadPublicRoute(() => import('./pages/Contact')));
+const CookiePolicy = React.lazy(() => loadPublicRoute(() => import('./pages/CookiePolicy')));
+const NotFound = React.lazy(() => loadPublicRoute(() => import('./pages/NotFound')));
+const ProductsPage = React.lazy(() => loadPublicRoute(() => import('./pages/Products')));
+const ProductDetail = React.lazy(() => loadPublicRoute(() => import('./pages/ProductDetail')));
+const Portfolio = React.lazy(() => loadPublicRoute(() => import('./pages/Portfolio')));
+const Testimonials = React.lazy(() => loadPublicRoute(() => import('./pages/Testimonials')));
+const Faqs = React.lazy(() => loadPublicRoute(() => import('./pages/Faqs')));
+const FavoritesPage = React.lazy(() => loadPublicRoute(() => import('./pages/Favorites')));
+const TermsOfUse = React.lazy(() => loadPublicRoute(() => import('./pages/TermsOfUse')));
 
 function RouteLoadingFallback() {
   return (
