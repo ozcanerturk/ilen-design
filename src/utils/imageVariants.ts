@@ -45,6 +45,7 @@ export const BANNER_VARIANTS: VariantConfig[] = [
 
 export const HERO_BANNER_VARIANTS: VariantConfig[] = [
   { width: 400, suffix: '400w', quality: 0.82 },
+  { width: 600, suffix: '600w', quality: 0.82 },
   { width: 800, suffix: '800w', quality: 0.82 },
   { width: 1200, suffix: '1200w', quality: 0.85 },
 ];

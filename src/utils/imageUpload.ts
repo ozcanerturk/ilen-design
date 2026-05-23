@@ -148,6 +148,12 @@ const createUploadTimeoutSignal = () => {
 const isUploadTimeoutError = (error: unknown) =>
   error instanceof DOMException && (error.name === 'AbortError' || error.name === 'TimeoutError');
 
+const isUnsupportedAvifUploadError = (error: unknown) =>
+  error instanceof Error &&
+  error.message.includes('Sunucu hatasi (415)') &&
+  error.message.toLowerCase().includes('avif') === false &&
+  error.message.includes('WebP');
+
 const prepareCompressedImage = async (
   file: File,
   quality = 0.85,
@@ -427,13 +433,23 @@ export const uploadResponsiveImageToCloudflareR2 = async (
   const [url, uploadedVariants] = await Promise.all([
     uploadFileOnce(prepared.file),
     Promise.all(
-      variantFiles.map(async (variant) => ({
-        width: variant.width,
-        format: variant.format,
-        url: await uploadFileOnce(variant.file),
-      }))
+      variantFiles.map(async (variant): Promise<ResponsiveImageVariant | null> => {
+        try {
+          return {
+            width: variant.width,
+            format: variant.format,
+            url: await uploadFileOnce(variant.file),
+          };
+        } catch (error) {
+          if (variant.format === 'avif' && isUnsupportedAvifUploadError(error)) {
+            warnImageProcessingFallback(`${variant.width}w AVIF yukleme servisi tarafindan desteklenmiyor. WebP fallback kullaniliyor.`, error);
+            return null;
+          }
+          throw error;
+        }
+      })
     ),
   ]);
 
-  return { url, variants: uploadedVariants };
+  return { url, variants: uploadedVariants.filter((variant): variant is ResponsiveImageVariant => variant !== null) };
 };
