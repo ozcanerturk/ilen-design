@@ -167,9 +167,7 @@ const getHomepageHeroPreloadTag = () => {
       if (avifVariants.length > 0) {
         const avifSrcSet = buildSrcSetAttribute(avifVariants);
         const avifHref = String(avifVariants[0].url);
-        tags.push(
-          `<link rel="preload" as="image" type="image/avif" href="${escapeHtmlAttribute(avifHref)}" imagesrcset="${avifSrcSet}" imagesizes="${sizes}"${attrs} data-hero-preload="${escapeHtmlAttribute(preloadKey)}-avif">`
-        );
+        return `<link rel="preload" as="image" type="image/avif" href="${escapeHtmlAttribute(avifHref)}" imagesrcset="${avifSrcSet}" imagesizes="${sizes}"${attrs} data-hero-preload="${escapeHtmlAttribute(preloadKey)}-avif">`;
       }
 
       const srcSet = buildSrcSetAttribute(fallbackVariants);
