@@ -602,7 +602,10 @@ const ProductCard = memo(function ProductCard({
           'img-focus-responsive absolute inset-0 h-full w-full object-cover transition-all duration-500 ease-out group-hover:scale-[1.035]',
           galleryImageObjectPositionStyle,
           galleryIndex === 0 ? product.imageVariants : undefined,
-          '(max-width: 768px) 45vw, 250px'
+          // Carousel kart genisligi mobile 164px, sm 192px, md 224-256px (bkz. ProductCarousel
+          // w-[10.25rem] sm:w-52 md:w-64). Sizes'i bu sabitlere uyarlamak browser'in 250w
+          // variant'i (500w yerine) secmesini saglar; mobile'da ~330KB tasarruf.
+          '(max-width: 640px) 164px, (max-width: 768px) 208px, (max-width: 1024px) 256px, 250px'
         ))
       : []
   ), [

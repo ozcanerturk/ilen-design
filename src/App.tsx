@@ -291,11 +291,11 @@ function PublicAppShell() {
           </React.Suspense>
         )}
 
-        <div className="public-page-surface flex-1 transition-colors duration-300">
+        <main id="main-content" className="public-page-surface flex-1 transition-colors duration-300">
           <ShopInteractionsProvider state={shopInteractionsState} api={shopInteractionsApi}>
             <AppRoutes />
           </ShopInteractionsProvider>
-        </div>
+        </main>
 
         {shouldRenderPublicPeripheralUi && (
           <React.Suspense fallback={null}>

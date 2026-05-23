@@ -417,12 +417,16 @@ const HeroBannersSection: React.FC = () => {
                   const bannerHeightStyle: React.CSSProperties = {
                     '--hero-desktop-height': resolveBannerHeightValue(banner.bannerHeight, 560) || '560px',
                   } as React.CSSProperties;
+                  const isActiveSlide = idx === activeHeroIndex;
                   return (
                     <div
                       key={banner.id}
                       className="w-full shrink-0 min-h-[320px] md:min-h-[520px] lg:min-h-[var(--hero-desktop-height,560px)]"
                       style={bannerHeightStyle}
-                      aria-hidden={idx === activeHeroIndex ? undefined : true}
+                      // inert: aria-hidden + tabindex=-1 yerine tek atom — Lighthouse'in
+                      // 'aria-hidden-focus' uyarisini cozer. Aktif slide'da kaldirilir.
+                      inert={!isActiveSlide}
+                      aria-hidden={isActiveSlide ? undefined : true}
                     >
                       {mountedHeroIndexes.has(idx) ? (
                         <HeroBannerItem
