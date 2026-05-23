@@ -91,6 +91,12 @@
     @apply transition-colors duration-300;
   }
 
+  .mobile-drawer-panel--theme-syncing,
+  .mobile-drawer-panel--theme-syncing * {
+    transition-delay: 0ms !important;
+    transition-duration: 0ms !important;
+  }
+
   .ilen-brand-logo {
     font-synthesis: none;
     --ilen-logo-word: #D4AF37;

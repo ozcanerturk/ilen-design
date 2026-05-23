@@ -16,6 +16,7 @@ import { useHeaderCategories } from './hooks/useHeaderCategories';
 import { useHeaderSearch } from './hooks/useHeaderSearch';
 import { useSnapshotSync } from './hooks/useSnapshotSync';
 import { writeLocalStorageIfChanged } from './utils/localStorage';
+import { loadPublicDarkThemeStyles, PUBLIC_DARK_THEME_STORAGE_KEY } from './utils/publicDarkThemeStyles';
 
 const CookieConsent = React.lazy(() => import('./components/CookieConsent'));
 const AdminPanel = React.lazy(() => import('./pages/AdminPanel'));
@@ -112,8 +113,6 @@ function AnalyticsPageViewTracker() {
 }
 
 const normalizePathname = (pathname: string) => pathname.replace(/\/+$/, '') || '/';
-const PUBLIC_DARK_THEME_STORAGE_KEY = 'homeDarkTheme';
-
 const readPublicDarkThemePreference = () => {
   try {
     return localStorage.getItem(PUBLIC_DARK_THEME_STORAGE_KEY) === 'true';
@@ -214,6 +213,14 @@ function PublicAppShell() {
     setIsPublicDarkTheme((currentValue) => {
       const nextValue = !currentValue;
 
+      if (nextValue) {
+        void loadPublicDarkThemeStyles().catch((error) => {
+          if (import.meta.env.DEV) {
+            console.warn('Public dark theme styles could not be loaded:', error);
+          }
+        });
+      }
+
       try {
         writeLocalStorageIfChanged(PUBLIC_DARK_THEME_STORAGE_KEY, String(nextValue));
       } catch {
@@ -225,6 +232,16 @@ function PublicAppShell() {
       return nextValue;
     });
   }, []);
+
+  React.useEffect(() => {
+    if (!shouldUsePublicDarkTheme) return;
+
+    void loadPublicDarkThemeStyles().catch((error) => {
+      if (import.meta.env.DEV) {
+        console.warn('Public dark theme styles could not be loaded:', error);
+      }
+    });
+  }, [shouldUsePublicDarkTheme]);
 
   return (
     <>

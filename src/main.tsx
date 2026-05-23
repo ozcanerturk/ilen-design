@@ -3,8 +3,8 @@ import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import './index.css';
-import './darkTheme.css';
 import { preloadHomepageHeroImages, readCachedHomepageSnapshot } from './services/homepageSnapshot';
+import { loadPublicDarkThemeStyles, PUBLIC_DARK_THEME_STORAGE_KEY } from './utils/publicDarkThemeStyles';
 import { runAfterCriticalPaint } from './utils/runAfterCriticalPaint';
 
 const CHUNK_RECOVERY_KEY = 'ilen:chunk-recovery';
@@ -44,6 +44,16 @@ window.addEventListener('unhandledrejection', (event) => {
 const initialPath = window.location.pathname.replace(/\/+$/, '') || '/';
 const isAdminPath = initialPath === '/admin' || initialPath.startsWith('/admin/');
 
+const shouldLoadInitialPublicDarkThemeStyles = () => {
+  if (isAdminPath) return false;
+
+  try {
+    return localStorage.getItem(PUBLIC_DARK_THEME_STORAGE_KEY) === 'true';
+  } catch {
+    return false;
+  }
+};
+
 const mountApp = () => {
   const rootEl = document.getElementById('root');
   if (!rootEl) {
@@ -59,7 +69,17 @@ const mountApp = () => {
   );
 };
 
-mountApp();
+if (shouldLoadInitialPublicDarkThemeStyles()) {
+  void loadPublicDarkThemeStyles()
+    .catch((error) => {
+      if (import.meta.env.DEV) {
+        console.warn('Public dark theme styles could not be loaded:', error);
+      }
+    })
+    .finally(mountApp);
+} else {
+  mountApp();
+}
 
 if (!isAdminPath) {
   preloadHomepageHeroImages(readCachedHomepageSnapshot());
