@@ -25,10 +25,15 @@ const NON_CRITICAL_HTML_MODULE_PRELOAD_PATTERNS = [
   /(?:^|\/)Contact-[^/]+\.js$/,
 ];
 
+const LITE_YOUTUBE_CHUNK_PATTERN = /(?:^|\/)lite-youtube-[^/]+\.js$/;
+
 const isNonCriticalHtmlModulePreload = (dependencyPath: string) => {
   const normalizedPath = dependencyPath.replace(/\\/g, '/');
   return NON_CRITICAL_HTML_MODULE_PRELOAD_PATTERNS.some((pattern) => pattern.test(normalizedPath));
 };
+
+const isLiteYoutubeHtmlModulePreload = (dependencyPath: string) =>
+  LITE_YOUTUBE_CHUNK_PATTERN.test(dependencyPath.replace(/\\/g, '/'));
 
 const getPreconnectTag = (originLike: string | undefined) => {
   if (!originLike) return '';
@@ -150,6 +155,28 @@ const getHeroImageSizes = (hero: HeroBanner | null | undefined) => {
 
 const isMobileOnlyHero = (hero: HeroBanner | null | undefined) =>
   hero?.showOnlyOnMobile === true || hero?.showOnlyOnMobile === 'true';
+
+const hasYouTubeUrl = (value: unknown) => (
+  typeof value === 'string' &&
+  /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)[A-Za-z0-9_-]{6,}/.test(value)
+);
+
+const shouldPreloadLiteYoutubeForInitialHero = () => {
+  try {
+    const snapshotJson = getHomepageSnapshotJson();
+    if (!snapshotJson) return false;
+
+    const snapshot = parseHomepageSnapshotJson(snapshotJson);
+    const heroBanners = getHeroBanners(snapshot);
+    const firstMobileHero = heroBanners.find((hero) => isMobileOnlyHero(hero)) || heroBanners.find((hero) => !isMobileOnlyHero(hero));
+    const firstDesktopHero = heroBanners.find((hero) => !isMobileOnlyHero(hero));
+    const firstHeroes = [firstMobileHero, firstDesktopHero].filter(Boolean);
+
+    return firstHeroes.some((hero) => hero?.type === 'video' || hasYouTubeUrl(hero?.youtubeUrl));
+  } catch {
+    return false;
+  }
+};
 
 const getHomepageHeroPreloadTag = () => {
   try {
@@ -392,6 +419,7 @@ const inlineHeroDispatcherCssPlugin = (): PluginOption => ({
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   const imageUploaderPreconnectTag = getImageUploaderPreconnectTag(env.VITE_IMAGE_UPLOADER_URL);
+  const shouldPreloadLiteYoutube = shouldPreloadLiteYoutubeForInitialHero();
 
   return {
     plugins: [
@@ -474,7 +502,10 @@ export default defineConfig(({ mode }) => {
       modulePreload: {
         resolveDependencies(_filename, deps, context) {
           if (context.hostType !== 'html') return deps;
-          return deps.filter((dep) => !isNonCriticalHtmlModulePreload(dep));
+          return deps.filter((dep) => (
+            !isNonCriticalHtmlModulePreload(dep) &&
+            (shouldPreloadLiteYoutube || !isLiteYoutubeHtmlModulePreload(dep))
+          ));
         },
       },
       reportCompressedSize: false,
