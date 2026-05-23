@@ -44,6 +44,9 @@ const getPreconnectTag = (originLike: string | undefined) => {
 const getImageUploaderPreconnectTag = (uploaderUrl: string | undefined) =>
   getPreconnectTag(uploaderUrl);
 
+const escapeRegExp = (value: string) =>
+  value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 const escapeInlineScriptString = (value: string) =>
   JSON.stringify(value).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
 
@@ -167,7 +170,7 @@ const getHomepageHeroPreloadTag = () => {
       if (avifVariants.length > 0) {
         const avifSrcSet = buildSrcSetAttribute(avifVariants);
         const avifHref = String(avifVariants[0].url);
-        return `<link rel="preload" as="image" type="image/avif" href="${escapeHtmlAttribute(avifHref)}" imagesrcset="${avifSrcSet}" imagesizes="${sizes}"${attrs} data-hero-preload="${escapeHtmlAttribute(preloadKey)}-avif">`;
+        return `<link rel="preload" as="image" type="image/avif" href="${escapeHtmlAttribute(avifHref)}" imagesrcset="${avifSrcSet}" imagesizes="${sizes}"${attrs} data-hero-preload="${escapeHtmlAttribute(preloadKey)}">`;
       }
 
       const srcSet = buildSrcSetAttribute(fallbackVariants);
@@ -353,6 +356,39 @@ const getHomepageSnapshotInlineJson = () => {
   }
 };
 
+const inlineHeroDispatcherCssPlugin = (): PluginOption => ({
+  name: 'inline-hero-dispatcher-css',
+  apply: 'build',
+  enforce: 'post',
+  generateBundle(_options, bundle) {
+    const cssEntry = Object.entries(bundle).find(([fileName, asset]) =>
+      asset.type === 'asset' &&
+      fileName.startsWith('assets/hero-dispatcher-') &&
+      fileName.endsWith('.css')
+    );
+    const htmlAsset = bundle['index.html'];
+
+    if (!cssEntry || !htmlAsset || htmlAsset.type !== 'asset') return;
+
+    const [cssFileName, cssAsset] = cssEntry;
+    if (cssAsset.type !== 'asset') return;
+
+    const cssSource = String(cssAsset.source).replace(/<\/style/gi, '<\\/style');
+    const htmlSource = String(htmlAsset.source);
+    const cssHref = `/${cssFileName}`;
+    const cssHrefPattern = escapeRegExp(cssHref);
+    const stylesheetPattern = new RegExp(
+      `<link\\s+rel="stylesheet"\\s+crossorigin\\s+href="${cssHrefPattern}"\\s*>\\s*`
+    );
+    const inlinedStyles = [
+      `<style data-inline="hero-dispatcher">${cssSource}</style>`,
+      `<link rel="stylesheet" crossorigin href="${cssHref}" disabled data-inlined-stylesheet="hero-dispatcher">`,
+    ].join('\n    ');
+
+    htmlAsset.source = htmlSource.replace(stylesheetPattern, `${inlinedStyles}\n    `);
+  },
+});
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   const imageUploaderPreconnectTag = getImageUploaderPreconnectTag(env.VITE_IMAGE_UPLOADER_URL);
@@ -405,6 +441,7 @@ export default defineConfig(({ mode }) => {
       },
       react(),
       tailwindcss(),
+      inlineHeroDispatcherCssPlugin(),
       process.env.ANALYZE === 'true' && visualizer({
         filename: 'dist/stats.html',
         template: 'treemap',

@@ -2,7 +2,7 @@ import type { HeroBanner } from '../components/admin/AdminHeroBanners';
 import type { NavbarTheme, TopBannerMessage, BannerAnimationMode } from '../components/layout/appHeaderTypes';
 import type { Product } from '../types';
 import { getProductCategoryNames, getProductPrimaryCategoryName } from '../utils/productCategoryFields';
-import { buildImageSrcSet, getBannerImageSizes, type ImageVariantFormat, type ResponsiveImageVariant } from '../utils/imageVariants';
+import { buildImageSrcSet, getBannerImageSizes, getImageVariantFormat, type ImageVariantFormat, type ResponsiveImageVariant } from '../utils/imageVariants';
 import { writeJsonLocalStorageIfChanged } from '../utils/localStorage';
 import { subscribeToLocalStorageKey } from '../utils/storageEvents';
 
@@ -760,6 +760,36 @@ const clearHomepageHeroPreloads = () => {
   lastHomepageHeroPreloadSignature = '';
 };
 
+const getSortedHeroImageVariants = (
+  banner: NonNullable<HomepageSnapshot['heroBanners']>[number] | null | undefined,
+  format?: ImageVariantFormat
+) =>
+  [...(banner?.imageVariants || [])]
+    .filter((variant) => {
+      if (!variant.url || variant.width <= 0) return false;
+      const variantFormat = getImageVariantFormat(variant);
+      return format ? variantFormat === format : variantFormat !== 'avif';
+    })
+    .sort((a, b) => a.width - b.width);
+
+const getHomepageHeroPreloadRequest = (
+  banner: NonNullable<HomepageSnapshot['heroBanners']>[number] | null | undefined
+) => {
+  const avifVariants = getSortedHeroImageVariants(banner, 'avif');
+  const format: ImageVariantFormat | undefined = avifVariants.length > 0 ? 'avif' : undefined;
+  const variants = format === 'avif' ? avifVariants : getSortedHeroImageVariants(banner);
+  const srcSet = buildImageSrcSet(banner?.imageVariants, format);
+  const imageSizes = srcSet ? getBannerImageSizes(banner?.width) : '';
+  const preloadHref = variants[0]?.url || banner?.imageUrl || '';
+
+  return {
+    format,
+    imageSizes,
+    preloadHref,
+    srcSet,
+  };
+};
+
 export const preloadHomepageHeroImages = (snapshot: HomepageSnapshot | null | undefined) => {
   if (!isHomepagePath()) {
     clearHomepageHeroPreloads();
@@ -812,18 +842,14 @@ export const preloadHomepageHeroBannerImage = (
     document.querySelector<HTMLLinkElement>(`link[data-hero-preload="${preloadKey}"]`)?.remove();
     return;
   }
-  const sortedVariants = [...(banner.imageVariants || [])]
-    .filter((variant) => variant.url && variant.width > 0)
-    .sort((a, b) => a.width - b.width);
-  const preloadHref = sortedVariants[0]?.url || banner.imageUrl;
-  const srcSet = buildImageSrcSet(banner.imageVariants);
-  const imageSizes = srcSet ? getBannerImageSizes(banner.width) : '';
+  const { format, imageSizes, preloadHref, srcSet } = getHomepageHeroPreloadRequest(banner);
 
   const absolutePreloadHref = new URL(preloadHref, window.location.href).href;
   const existing = document.querySelector<HTMLLinkElement>(`link[data-hero-preload="${preloadKey}"]`);
   if (
     existing?.href === absolutePreloadHref &&
     (existing.media || undefined) === media &&
+    (existing.getAttribute('type') || '') === (format ? `image/${format}` : '') &&
     (existing.getAttribute('imagesrcset') || '') === (srcSet || '') &&
     (existing.getAttribute('imagesizes') || '') === (imageSizes || '')
   ) {
@@ -837,6 +863,9 @@ export const preloadHomepageHeroBannerImage = (
   link.href = preloadHref;
   link.setAttribute('fetchpriority', 'high');
   link.setAttribute('data-hero-preload', preloadKey);
+  if (format) {
+    link.type = `image/${format}`;
+  }
   if (media) {
     link.media = media;
   }
@@ -858,16 +887,12 @@ const getHomepageHeroPreloadSignature = (
     return `${preloadKey}:empty:${media || ''}`;
   }
 
-  const sortedVariants = [...(banner.imageVariants || [])]
-    .filter((variant) => variant.url && variant.width > 0)
-    .sort((a, b) => a.width - b.width);
-  const preloadHref = sortedVariants[0]?.url || banner.imageUrl;
-  const srcSet = buildImageSrcSet(banner.imageVariants);
-  const imageSizes = srcSet ? getBannerImageSizes(banner.width) : '';
+  const { format, imageSizes, preloadHref, srcSet } = getHomepageHeroPreloadRequest(banner);
 
   return [
     preloadKey,
     media || '',
+    format || '',
     preloadHref,
     srcSet,
     imageSizes,
