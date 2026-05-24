@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { getResponsiveImageProps } from '../../../utils/imageVariants';
+import { OptimizedImage } from '../../../components/ui/OptimizedImage';
 import type { HeroBanner } from '../../admin/AdminHeroBanners';
 import type { HeroBannerThemeTokens } from '../heroBannerThemes';
 import {
@@ -37,15 +37,12 @@ const FullscreenImageMobileBanner = React.memo(({
   return (
     <div className={`hero-template hero-template-mobile-fullscreen relative h-full w-full overflow-hidden ${theme.rootBgClass}`}>
       {imageUrl && (
-        <img
-          {...getResponsiveImageProps(
-            imageUrl,
-            'banner',
-            undefined,
-            getHeroImageFitStyle(banner.imageObjectPosition, banner.imageObjectPositionMobile),
-            banner.imageVariants,
-            FULL_HERO_IMAGE_SIZES
-          )}
+        <OptimizedImage
+          src={imageUrl}
+          imageType="banner"
+          style={getHeroImageFitStyle(banner.imageObjectPosition, banner.imageObjectPositionMobile)}
+          variants={banner.imageVariants}
+          sizesOverride={FULL_HERO_IMAGE_SIZES}
           alt={banner.title || 'Mobil'}
           className="absolute inset-0 h-full w-full object-cover"
           loading="eager"

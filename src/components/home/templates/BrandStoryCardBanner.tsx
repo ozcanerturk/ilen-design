@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import LiteYouTube from '../../LiteYouTube';
-import { getResponsiveImageProps } from '../../../utils/imageVariants';
+import { OptimizedImage } from '../../../components/ui/OptimizedImage';
 import { extractYoutubeId } from '../../../utils/youtube';
 import { FeatureCell } from '../HeroFeatureCell';
 import type { HeroBanner } from '../../admin/AdminHeroBanners';
@@ -40,18 +40,15 @@ const BrandStoryCardBanner = React.memo(({
             onPlay={() => setIsVideoPlaying(true)}
           />
         ) : banner.imageUrl ? (
-          <img
-            {...getResponsiveImageProps(
-              banner.imageUrl,
-              'banner',
-              undefined,
-              {
-                ['--obj-pos' as string]: banner.imageObjectPosition || 'center',
-                ['--obj-pos-mobile' as string]: banner.imageObjectPositionMobile || banner.imageObjectPosition || 'center',
-              } as React.CSSProperties,
-              banner.imageVariants,
-              SPLIT_HERO_MEDIA_IMAGE_SIZES
-            )}
+          <OptimizedImage
+            src={banner.imageUrl}
+            imageType="banner"
+            style={{
+              ['--obj-pos' as string]: banner.imageObjectPosition || 'center',
+              ['--obj-pos-mobile' as string]: banner.imageObjectPositionMobile || banner.imageObjectPosition || 'center',
+            } as React.CSSProperties}
+            variants={banner.imageVariants}
+            sizesOverride={SPLIT_HERO_MEDIA_IMAGE_SIZES}
             alt={banner.title || 'Brand Story'}
             className="img-focus-responsive absolute inset-0 w-full h-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.05]"
             loading={isSliderActive ? 'eager' : 'lazy'}

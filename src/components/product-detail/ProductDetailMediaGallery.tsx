@@ -1,7 +1,7 @@
 import { useRef, type ReactNode } from 'react';
 import { ChevronLeft, ChevronRight, Maximize2 } from '../ui/InlineIcons';
 import LiteYouTube from '../LiteYouTube';
-import { getResponsiveImageProps } from '../../utils/imageVariants';
+import { OptimizedImage } from '../ui/OptimizedImage';
 import { extractYoutubeId } from '../../utils/youtube';
 import type { ProductDetailMedia } from './types';
 
@@ -100,23 +100,21 @@ export default function ProductDetailMediaGallery({
           />
         ) : (
           <>
-            <img
-              {...getResponsiveImageProps(
-                activeMedia?.url || '',
-                'product',
-                'img-focus-responsive w-full h-full object-cover hover:scale-105 transition-transform duration-700 ease-out cursor-pointer',
-                {
-                  ['--obj-pos' as string]: activeMedia?.objectPosition || '50% 50%',
-                  ['--obj-pos-mobile' as string]: activeMedia?.objectPositionMobile || activeMedia?.objectPosition || '50% 50%',
-                } as React.CSSProperties,
-                activeMedia?.variants
-              )}
+            <OptimizedImage
+              src={activeMedia?.url || ''}
+              imageType="product"
+              className="img-focus-responsive w-full h-full object-cover hover:scale-105 transition-transform duration-700 ease-out cursor-pointer"
+              style={{
+                ['--obj-pos' as string]: activeMedia?.objectPosition || '50% 50%',
+                ['--obj-pos-mobile' as string]: activeMedia?.objectPositionMobile || activeMedia?.objectPosition || '50% 50%',
+              } as React.CSSProperties}
+              variants={activeMedia?.variants}
+              sizesOverride="(max-width: 640px) min(440px, calc(100vw - 32px)), (max-width: 768px) 520px, (max-width: 1280px) 46vw, 560px"
               alt={`${productName} - ${currentImageIndex + 1}`}
               width={750}
               height={750}
               loading="eager"
               fetchPriority="high"
-              sizes="(max-width: 640px) min(440px, calc(100vw - 32px)), (max-width: 768px) 520px, (max-width: 1280px) 46vw, 560px"
               referrerPolicy="no-referrer"
               onClick={handleImageClick}
             />
@@ -179,7 +177,14 @@ export default function ProductDetailMediaGallery({
                   </div>
                 </div>
               ) : (
-                <img {...getResponsiveImageProps(media.url, 'product', 'img-focus-responsive w-full h-full object-cover', { ['--obj-pos' as string]: media.objectPosition || '50% 50%', ['--obj-pos-mobile' as string]: media.objectPositionMobile || media.objectPosition || '50% 50%' } as React.CSSProperties, media.variants)} alt={`${productName} - görsel ${index + 1}`} />
+                <OptimizedImage
+                  src={media.url}
+                  imageType="product"
+                  className="img-focus-responsive w-full h-full object-cover"
+                  style={{ ['--obj-pos' as string]: media.objectPosition || '50% 50%', ['--obj-pos-mobile' as string]: media.objectPositionMobile || media.objectPosition || '50% 50%' } as React.CSSProperties}
+                  variants={media.variants}
+                  alt={`${productName} - görsel ${index + 1}`}
+                />
               )}
             </button>
           ))}

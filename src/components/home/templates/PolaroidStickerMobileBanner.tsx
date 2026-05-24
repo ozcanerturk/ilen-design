@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { getResponsiveImageProps } from '../../../utils/imageVariants';
+import { OptimizedImage } from '../../../components/ui/OptimizedImage';
 import type { HeroBanner } from '../../admin/AdminHeroBanners';
 import type { HeroBannerThemeTokens } from '../heroBannerThemes';
 import {
@@ -57,15 +57,12 @@ const PolaroidStickerMobileBanner = React.memo(({
         >
           <div className="relative aspect-[4/4.85] w-full overflow-hidden bg-stone-100">
             {imageUrl && (
-              <img
-                {...getResponsiveImageProps(
-                  imageUrl,
-                  'banner',
-                  undefined,
-                  getHeroImageFitStyle(banner.imageObjectPosition, banner.imageObjectPositionMobile),
-                  banner.imageVariants,
-                  POLAROID_HERO_IMAGE_SIZES
-                )}
+              <OptimizedImage
+                src={imageUrl}
+                imageType="banner"
+                style={getHeroImageFitStyle(banner.imageObjectPosition, banner.imageObjectPositionMobile)}
+                variants={banner.imageVariants}
+                sizesOverride={POLAROID_HERO_IMAGE_SIZES}
                 alt={banner.title || 'Polaroid'}
                 className="img-focus-responsive absolute inset-0 h-full w-full object-cover"
                 loading="eager"

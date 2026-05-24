@@ -13,7 +13,7 @@ import type {
   ProductSystemBadgeKey,
   ProductSystemBadgeSettings,
 } from '../types';
-import { getResponsiveImageProps } from '../utils/imageVariants';
+import { getResponsiveImageProps, getResponsiveImageSourceProps } from '../utils/imageVariants';
 import {
   getCustomProductBadgeStyle,
   getCustomProductBadgeText,
@@ -754,23 +754,30 @@ const ProductCard = memo(function ProductCard({
                 const isActive = galleryIndex === activeIndex;
                 const visibilityClass = isActive ? ' opacity-100 z-10' : ' opacity-0 z-0';
 
+                const variants = isPrimaryGalleryImage ? product.imageVariants : undefined;
+                const avifSource = variants ? getResponsiveImageSourceProps(variants, baseProps.sizes as string, 'avif') : null;
+                const webpSource = variants ? getResponsiveImageSourceProps(variants, baseProps.sizes as string, 'webp') : null;
+
                 return (
-                  <img
-                    key={`${galleryIndex}:${gallery[galleryIndex]}`}
-                    {...baseProps}
-                    className={`${baseProps.className || ''}${visibilityClass}`}
-                    alt={isPrimaryGalleryImage ? productImageAlt : `${product.name} - ${galleryIndex + 1}`}
-                    width={500}
-                    height={625}
-                    referrerPolicy="no-referrer"
-                    loading={isPrimaryGalleryImage ? 'eager' : 'lazy'}
-                    fetchPriority={isPrimaryGalleryImage && prioritizeImage ? 'high' : 'auto'}
-                    decoding="async"
-                    onError={(event) => {
-                      event.currentTarget.style.visibility = 'hidden';
-                      markImageAsFailed(galleryIndex);
-                    }}
-                  />
+                  <picture key={`${galleryIndex}:${gallery[galleryIndex]}`} className="contents">
+                    {avifSource && <source {...avifSource} />}
+                    {webpSource && <source {...webpSource} />}
+                    <img
+                      {...baseProps}
+                      className={`${baseProps.className || ''}${visibilityClass}`}
+                      alt={isPrimaryGalleryImage ? productImageAlt : `${product.name} - ${galleryIndex + 1}`}
+                      width={500}
+                      height={625}
+                      referrerPolicy="no-referrer"
+                      loading={isPrimaryGalleryImage ? 'eager' : 'lazy'}
+                      fetchPriority={isPrimaryGalleryImage && prioritizeImage ? 'high' : 'auto'}
+                      decoding="async"
+                      onError={(event) => {
+                        event.currentTarget.style.visibility = 'hidden';
+                        markImageAsFailed(galleryIndex);
+                      }}
+                    />
+                  </picture>
                 );
               })}
             </>

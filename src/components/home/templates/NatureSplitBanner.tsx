@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import LiteYouTube from '../../LiteYouTube';
-import { getResponsiveImageProps } from '../../../utils/imageVariants';
+import { OptimizedImage } from '../../../components/ui/OptimizedImage';
 import { extractYoutubeId } from '../../../utils/youtube';
 import type { HeroBanner } from '../../admin/AdminHeroBanners';
 import type { HeroBannerThemeTokens } from '../heroBannerThemes';
@@ -125,18 +125,15 @@ const NatureSplitBanner = React.memo(({
             onPlay={() => setIsVideoPlaying(true)}
           />
         ) : banner.imageUrl ? (
-          <img
-            {...getResponsiveImageProps(
-              banner.imageUrl,
-              'banner',
-              undefined,
-              {
-                ['--obj-pos' as string]: banner.imageObjectPosition || 'center',
-                ['--obj-pos-mobile' as string]: banner.imageObjectPositionMobile || banner.imageObjectPosition || 'center',
-              } as React.CSSProperties,
-              banner.imageVariants,
-              SPLIT_HERO_MEDIA_IMAGE_SIZES
-            )}
+          <OptimizedImage
+            src={banner.imageUrl}
+            imageType="banner"
+            style={{
+              ['--obj-pos' as string]: banner.imageObjectPosition || 'center',
+              ['--obj-pos-mobile' as string]: banner.imageObjectPositionMobile || banner.imageObjectPosition || 'center',
+            } as React.CSSProperties}
+            variants={banner.imageVariants}
+            sizesOverride={SPLIT_HERO_MEDIA_IMAGE_SIZES}
             alt={banner.title || 'Nature Split'}
             className="img-focus-responsive absolute inset-0 w-full h-full object-cover"
             loading={isSliderActive ? 'eager' : 'lazy'}

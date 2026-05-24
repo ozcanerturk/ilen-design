@@ -1,7 +1,7 @@
 import React from 'react';
 import { ChevronLeft, ChevronRight, X } from '../ui/InlineIcons';
 import LiteYouTube from '../LiteYouTube';
-import { getResponsiveImageProps } from '../../utils/imageVariants';
+import { OptimizedImage } from '../ui/OptimizedImage';
 import { extractYoutubeId } from '../../utils/youtube';
 import { useModalAccessibility } from '../../hooks/useModalAccessibility';
 import type { ProductDetailMedia } from './types';
@@ -101,15 +101,13 @@ export default function ProductDetailFullscreenModal({
             />
           </div>
         ) : (
-          <img
-            {...getResponsiveImageProps(
-              activeMedia.url,
-              'product',
-              'max-w-[96vw] max-h-[calc(100vh-9rem)] md:max-w-[92vw] md:max-h-[calc(100vh-10rem)] object-contain select-none drop-shadow-2xl rounded-lg',
-              { aspectRatio: 'auto' },
-              activeMedia.variants,
-              '100vw'
-            )}
+          <OptimizedImage
+            src={activeMedia.url}
+            imageType="product"
+            className="max-w-[96vw] max-h-[calc(100vh-9rem)] md:max-w-[92vw] md:max-h-[calc(100vh-10rem)] object-contain select-none drop-shadow-2xl rounded-lg"
+            style={{ aspectRatio: 'auto' }}
+            variants={activeMedia.variants}
+            sizesOverride="100vw"
             alt={productImageAlt}
             loading="eager"
             fetchPriority="high"
@@ -139,7 +137,7 @@ export default function ProductDetailFullscreenModal({
                     </div>
                   </div>
                 ) : (
-                  <img {...getResponsiveImageProps(media.url, 'product', 'w-full h-full object-cover', { objectPosition: media.objectPosition || '50% 50%' }, media.variants)} alt={`thumbnail ${index + 1}`} />
+                  <OptimizedImage src={media.url} imageType="product" className="w-full h-full object-cover" style={{ objectPosition: media.objectPosition || '50% 50%' }} variants={media.variants} alt={`thumbnail ${index + 1}`} />
                 )}
               </button>
             ))}
