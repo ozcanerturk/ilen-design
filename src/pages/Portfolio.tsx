@@ -209,20 +209,20 @@ const PortfolioDetailPanel = React.memo(function PortfolioDetailPanel({
   }
 
   return (
-    <div className="w-full md:h-full md:w-80 lg:w-[450px] flex flex-col bg-[#171717] border-t md:border-t-0 md:border-l border-white/10 overflow-y-auto overflow-x-hidden max-h-[50vh] md:max-h-none shrink-0">
-      <div className="p-6 md:p-8 flex-1 flex flex-col w-full">
-        <div className="mb-6 w-full">
+    <div className="flex max-h-[36dvh] w-full shrink-0 flex-col overflow-y-auto overflow-x-hidden border-t border-white/10 bg-[#171717] sm:max-h-[34dvh] lg:h-full lg:max-h-none lg:w-80 lg:border-l lg:border-t-0 xl:w-[450px]">
+      <div className="flex w-full flex-1 flex-col p-4 sm:p-5 lg:p-8">
+        <div className="mb-4 w-full lg:mb-6">
           {(selectedImage.category || selectedImage.caption) && (
-            <span className="mb-4 inline-block break-words rounded-sm bg-[#D4AF37]/10 px-3 py-1 text-[10px] font-normal uppercase tracking-wider text-[#D4AF37]">
+            <span className="mb-3 inline-block break-words rounded-sm bg-[#D4AF37]/10 px-2.5 py-1 text-[10px] font-normal uppercase tracking-wider text-[#D4AF37] lg:mb-4 lg:px-3">
               {selectedImage.category || selectedImage.caption}
             </span>
           )}
           {selectedImage.projectName && (
-            <h2 className="mb-2 break-words pr-4 font-sans text-xl font-normal leading-tight text-white md:text-2xl">{selectedImage.projectName}</h2>
+            <h2 className="mb-2 break-words pr-9 font-sans text-lg font-normal leading-tight text-white sm:text-xl lg:pr-4 lg:text-2xl">{selectedImage.projectName}</h2>
           )}
 
           {(selectedImage.location || selectedImage.year) && (
-            <div className="flex flex-wrap items-center text-stone-400 text-xs gap-2 mt-3 font-medium tracking-wide">
+            <div className="mt-2 flex flex-wrap items-center gap-2 text-xs font-medium tracking-wide text-stone-400 lg:mt-3">
               {selectedImage.location && <span className="break-words max-w-full">{selectedImage.location}</span>}
               {selectedImage.location && selectedImage.year && <span className="w-1 h-1 shrink-0 rounded-full bg-stone-600"></span>}
               {selectedImage.year && <span className="shrink-0">{selectedImage.year}</span>}
@@ -231,9 +231,9 @@ const PortfolioDetailPanel = React.memo(function PortfolioDetailPanel({
         </div>
 
         {selectedImage.description && (
-          <div className="pt-6 border-t border-white/10 flex-1 w-full">
-            <h3 className="mb-4 text-[11px] font-normal uppercase tracking-[0.1em] text-[#D4AF37]">Proje Detayları</h3>
-            <div className="w-full max-w-full overflow-hidden whitespace-pre-wrap break-words text-left text-sm font-light leading-7 tracking-normal text-stone-300">
+          <div className="w-full flex-1 border-t border-white/10 pt-4 lg:pt-6">
+            <h3 className="mb-3 text-[10px] font-normal uppercase tracking-[0.1em] text-[#D4AF37] lg:mb-4 lg:text-[11px]">Proje Detayları</h3>
+            <div className="w-full max-w-full overflow-hidden whitespace-pre-wrap break-words text-left text-xs font-light leading-6 tracking-normal text-stone-300 sm:text-sm sm:leading-7">
               {selectedImage.description}
             </div>
           </div>
@@ -289,14 +289,24 @@ const PortfolioCard = React.memo(function PortfolioCard({
     ));
   }, [currentImageUrl]);
 
+  const handleImageFrameClick = React.useCallback(() => {
+    if (youtubeId || !currentImageUrl) return;
+    if (window.matchMedia('(min-width: 1024px)').matches) return;
+    openImage(currentHoverIndex);
+  }, [currentHoverIndex, currentImageUrl, openImage, youtubeId]);
+
   return (
     <div
       onMouseLeave={() => {
         setCurrentHoverIndex(0);
       }}
-      className="group relative flex h-full min-h-[420px] flex-col overflow-hidden rounded-[1.35rem] border border-stone-200/50 bg-white shadow-sm shadow-stone-900/5 transition-all duration-300 hover:-translate-y-1 hover:border-[#D4AF37]/60 hover:shadow-xl hover:shadow-stone-900/10"
+      className="group relative flex h-full min-h-[420px] flex-col overflow-hidden rounded-[1.35rem] border border-stone-200/50 bg-white shadow-sm shadow-stone-900/5 transition-all duration-300 lg:hover:-translate-y-1 lg:hover:border-[#D4AF37]/60 lg:hover:shadow-xl lg:hover:shadow-stone-900/10"
     >
-      <div ref={imageFrameRef} className="relative aspect-[4/5] flex-none overflow-hidden bg-stone-100">
+      <div
+        ref={imageFrameRef}
+        onClick={handleImageFrameClick}
+        className={`relative aspect-[4/5] flex-none overflow-hidden bg-stone-100 ${!youtubeId && currentImageUrl ? 'cursor-zoom-in lg:cursor-default' : ''}`}
+      >
         {(item.category || item.caption) && (
           <div className="absolute left-3 top-3 z-20 rounded-full border border-[#D4AF37]/25 bg-black/65 px-3 py-1 text-[10px] font-normal uppercase tracking-[0.14em] text-[#D4AF37] shadow-sm backdrop-blur-md">
             {item.category || item.caption}
@@ -323,7 +333,7 @@ const PortfolioCard = React.memo(function PortfolioCard({
                 alt={item.projectName || `Çalışma ${index + 1}`}
                 width={400}
                 height={500}
-                className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-in-out group-hover:scale-105"
+                className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-in-out lg:group-hover:scale-105"
                 loading="eager"
                 fetchPriority={index === 0 ? "high" : index < PORTFOLIO_INITIAL_IMAGE_COUNT ? "auto" : "low"}
                 onError={markCurrentImageAsFailed}
@@ -333,7 +343,7 @@ const PortfolioCard = React.memo(function PortfolioCard({
             )}
 
             {visibleImages.length > 1 && (
-              <div className="pointer-events-none absolute inset-0 z-10 flex cursor-pointer opacity-0 transition-opacity duration-200 group-hover:pointer-events-auto group-hover:opacity-100">
+              <div className="pointer-events-none absolute inset-0 z-10 hidden cursor-pointer opacity-0 transition-opacity duration-200 lg:flex lg:group-hover:pointer-events-auto lg:group-hover:opacity-100">
                 {visibleImages.map((_, imageIndex) => (
                   <div
                     key={imageIndex}
@@ -349,7 +359,7 @@ const PortfolioCard = React.memo(function PortfolioCard({
             )}
 
             {visibleImages.length > 1 && (
-              <div className="pointer-events-none absolute bottom-0 left-0 right-0 z-20 flex gap-1 p-2 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+              <div className="pointer-events-none absolute bottom-0 left-0 right-0 z-20 hidden gap-1 p-2 opacity-0 transition-opacity duration-300 lg:flex lg:group-hover:opacity-100">
                 {visibleImages.map((_, imageIndex) => (
                   <div
                     key={imageIndex}
@@ -360,16 +370,16 @@ const PortfolioCard = React.memo(function PortfolioCard({
             )}
 
             {visibleImages.length > 1 && (
-              <div className="absolute right-3 top-3 z-20 flex items-center gap-1 rounded-full bg-black/55 px-2 py-1 text-[10px] font-medium tracking-wider text-white shadow-sm backdrop-blur-md transition-opacity duration-300 group-hover:opacity-0">
+              <div className="absolute right-3 top-3 z-20 flex items-center gap-1 rounded-full bg-black/55 px-2 py-1 text-[10px] font-medium tracking-wider text-white shadow-sm backdrop-blur-md transition-opacity duration-300 lg:group-hover:opacity-0">
                 <Images className="h-3 w-3" />
                 {visibleImages.length}
               </div>
             )}
 
-            <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 z-10 pointer-events-none" />
-            <div className="pointer-events-none absolute inset-x-0 -bottom-px z-10 h-4 bg-gradient-to-t from-black/85 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-0 transition-opacity duration-500 z-10 pointer-events-none lg:group-hover:opacity-100" />
+            <div className="pointer-events-none absolute inset-x-0 -bottom-px z-10 h-4 bg-gradient-to-t from-black/85 to-transparent opacity-0 transition-opacity duration-500 lg:group-hover:opacity-100" />
 
-            <div className="absolute inset-0 z-20 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-500 pointer-events-none">
+            <div className="pointer-events-none absolute inset-0 z-20 hidden items-center justify-center opacity-0 transition-all duration-500 lg:flex lg:group-hover:opacity-100">
               <button
                 onClick={(e) => {
                   e.stopPropagation();
@@ -387,7 +397,7 @@ const PortfolioCard = React.memo(function PortfolioCard({
       <div className="relative z-10 -mt-px flex min-h-[88px] flex-col justify-center bg-white p-4">
         {item.projectName && (
         <div>
-          <h3 className="mb-1 line-clamp-1 font-sans text-sm font-normal text-stone-900 transition-colors duration-300 group-hover:text-[#D4AF37]">
+          <h3 className="mb-1 line-clamp-1 font-sans text-sm font-normal text-stone-900 transition-colors duration-300 lg:group-hover:text-[#D4AF37]">
             {item.projectName}
           </h3>
         </div>
@@ -583,10 +593,10 @@ const Portfolio = React.memo(function Portfolio() {
           aria-modal="true"
           aria-label="Portfolyo görsel görüntüleyici"
           tabIndex={-1}
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 p-4 md:p-12 cursor-zoom-out"
+          className="fixed inset-0 z-[100] flex cursor-zoom-out items-center justify-center bg-black/95 p-2 sm:p-4 lg:p-12"
           onClick={closePortfolioModal}
         >
-          <div className="relative flex h-[90vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#171717] cursor-default md:flex-row" onClick={e => e.stopPropagation()}>
+          <div className="relative flex h-[calc(100dvh-1rem)] max-h-[calc(100dvh-1rem)] w-full max-w-6xl cursor-default flex-col overflow-hidden rounded-xl border border-white/10 bg-[#171717] sm:h-[92dvh] sm:max-h-[92dvh] sm:rounded-2xl lg:h-[90vh] lg:max-h-[90vh] lg:flex-row" onClick={e => e.stopPropagation()}>
             <div className="relative flex min-h-0 flex-1 flex-col items-center justify-center overflow-hidden bg-black">
               {selectedImage.gallery && selectedImage.gallery.length > 0 ? (
                 <>
@@ -595,7 +605,7 @@ const Portfolio = React.memo(function Portfolio() {
                       {...getPortfolioImageAttrs(
                         boundedGalleryIndex === 0 ? selectedImage.imageUrl : selectedImage.gallery[boundedGalleryIndex - 1],
                         boundedGalleryIndex === 0 ? selectedImage.imageVariants : undefined,
-                        '(max-width: 767px) 100vw, (max-width: 1279px) 70vw, 900px'
+                        '(max-width: 1023px) 100vw, (max-width: 1279px) 70vw, 900px'
                       )}
                       className="h-full max-h-full max-w-full object-contain transition-opacity duration-300" 
                       alt={selectedImage.projectName || "Tam Ekran Çalışma"} 
@@ -607,9 +617,9 @@ const Portfolio = React.memo(function Portfolio() {
                         showPreviousPortfolioImage();
                       }}
                       aria-label="Önceki görsel"
-                      className="absolute left-4 cursor-pointer bg-black/50 hover:bg-black/80 text-white p-2 rounded-full backdrop-blur-sm border border-white/10 transition-colors"
+                      className="absolute left-2 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/10 bg-black/50 text-white backdrop-blur-sm transition-colors hover:bg-black/80 sm:left-4 sm:h-11 sm:w-11"
                     >
-                      <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7"></path></svg>
+                      <svg className="h-5 w-5 sm:h-6 sm:w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7"></path></svg>
                     </button>
                     
                     <button 
@@ -618,18 +628,18 @@ const Portfolio = React.memo(function Portfolio() {
                         showNextPortfolioImage();
                       }}
                       aria-label="Sonraki görsel"
-                      className="absolute right-4 cursor-pointer bg-black/50 hover:bg-black/80 text-white p-2 rounded-full backdrop-blur-sm border border-white/10 transition-colors"
+                      className="absolute right-2 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/10 bg-black/50 text-white backdrop-blur-sm transition-colors hover:bg-black/80 sm:right-4 sm:h-11 sm:w-11"
                     >
-                      <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7"></path></svg>
+                      <svg className="h-5 w-5 sm:h-6 sm:w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7"></path></svg>
                     </button>
                   </div>
                   
                   {/* Thumbnail Previews */}
-                  <div className="absolute bottom-4 flex gap-2 bg-black/50 p-2 rounded-xl backdrop-blur-md border border-white/10 overflow-x-auto max-w-[90%] hide-scrollbar">
+                  <div className="hide-scrollbar absolute bottom-2 flex max-w-[calc(100%-1rem)] gap-1.5 overflow-x-auto rounded-lg border border-white/10 bg-black/50 p-1.5 backdrop-blur-md sm:bottom-4 sm:max-w-[90%] sm:gap-2 sm:rounded-xl sm:p-2">
                     <button 
                       onClick={(e) => { e.stopPropagation(); setCurrentGalleryIndex(0); }}
                       aria-label="Ana görseli göster"
-                      className={`relative w-12 h-12 shrink-0 rounded overflow-hidden border-2 transition-colors ${boundedGalleryIndex === 0 ? 'border-[#D4AF37]' : 'border-transparent opacity-50 hover:opacity-100'}`}
+                      className={`relative h-10 w-10 shrink-0 cursor-pointer overflow-hidden rounded border-2 transition-colors sm:h-12 sm:w-12 ${boundedGalleryIndex === 0 ? 'border-[#D4AF37]' : 'border-transparent opacity-50 hover:opacity-100'}`}
                     >
                       <img
                         {...getPortfolioImageAttrs(selectedImage.imageUrl, selectedImage.imageVariants, '48px')}
@@ -643,7 +653,7 @@ const Portfolio = React.memo(function Portfolio() {
                         key={idx}
                         onClick={(e) => { e.stopPropagation(); setCurrentGalleryIndex(idx + 1); }}
                         aria-label={`${idx + 2}. görseli göster`}
-                        className={`relative w-12 h-12 shrink-0 rounded overflow-hidden border-2 transition-colors ${boundedGalleryIndex === idx + 1 ? 'border-[#D4AF37]' : 'border-transparent opacity-50 hover:opacity-100'}`}
+                        className={`relative h-10 w-10 shrink-0 cursor-pointer overflow-hidden rounded border-2 transition-colors sm:h-12 sm:w-12 ${boundedGalleryIndex === idx + 1 ? 'border-[#D4AF37]' : 'border-transparent opacity-50 hover:opacity-100'}`}
                       >
                         <img src={gUrl} className="w-full h-full object-cover" alt={`thumb-${idx+1}`} />
                       </button>
@@ -655,7 +665,7 @@ const Portfolio = React.memo(function Portfolio() {
                   {...getPortfolioImageAttrs(
                     selectedImage.imageUrl,
                     selectedImage.imageVariants,
-                    '(max-width: 767px) 100vw, (max-width: 1279px) 70vw, 900px'
+                    '(max-width: 1023px) 100vw, (max-width: 1279px) 70vw, 900px'
                   )}
                   className="h-full max-h-full max-w-full object-contain" 
                   alt={selectedImage.projectName || "Tam Ekran Çalışma"} 
@@ -666,14 +676,14 @@ const Portfolio = React.memo(function Portfolio() {
             <PortfolioDetailPanel selectedImage={selectedImage} />
             
             <button 
-              className="absolute top-4 right-4 cursor-pointer text-white/50 hover:text-white transition-colors bg-black/20 backdrop-blur-sm p-2 rounded-full border border-white/10 z-10"
+              className="absolute right-2 top-2 z-10 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/10 bg-black/35 text-white/60 backdrop-blur-sm transition-colors hover:text-white sm:right-4 sm:top-4"
               aria-label="Portfolyo modalını kapat"
               onClick={(e) => {
                 e.stopPropagation();
                 closePortfolioModal();
               }}
             >
-              <X className="w-6 h-6" />
+              <X className="h-5 w-5 sm:h-6 sm:w-6" />
             </button>
           </div>
         </div>

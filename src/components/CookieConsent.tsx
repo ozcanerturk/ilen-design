@@ -33,11 +33,19 @@ export default function CookieConsent() {
               <div className="min-w-0">
                 <h3 className="text-sm font-bold leading-5 text-stone-900 md:text-base">Çerez ve Depolama Tercihi</h3>
                 <p className="mt-1 text-xs leading-5 text-stone-600 md:text-sm">
-                  Sepet, favoriler ve tema tercihi gibi site işlevleri için yerel depolama; iletişim formu güvenliği ve Firebase App Check doğrulamaları için teknik üçüncü taraf servisler kullanılır. Kabul ederseniz site kullanımını anlamak için Google Analytics ile anonim trafik ölçümü de yapılır; reddederseniz analitik yüklenmez. Detaylı bilgi için{' '}
-                  <Link to="/cerez-politikasi" className="font-medium text-[#c09d2f] hover:underline">
+                  Sepet, favoriler, tema tercihi ve güvenlik doğrulamaları için zorunlu depolama ve teknik servisler kullanılır. Kabul ederseniz anonim trafik ölçümü yapılır; reddederseniz analitik yüklenmez. Detaylar için{' '}
+                  <Link to="/cerez-politikasi" className="cursor-pointer font-medium text-[#937200] transition-colors hover:text-[#806000] hover:underline">
                     Çerez Politikamızı
                   </Link>
-                  {' '}inceleyebilirsiniz.
+                  {' '}inceleyebilir veya{' '}
+                  <button
+                    type="button"
+                    onClick={() => handleConsentChoice(COOKIE_CONSENT_REJECTED_VALUE)}
+                    className="inline cursor-pointer rounded-sm border-0 bg-transparent p-0 align-baseline font-medium text-[#937200] underline-offset-2 transition-colors hover:text-[#806000] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]/45"
+                  >
+                    Reddet
+                  </button>
+                  {' '}seçeneğini kullanabilirsiniz.
                 </p>
               </div>
             </div>
@@ -46,16 +54,16 @@ export default function CookieConsent() {
               <button
                 type="button"
                 onClick={() => handleConsentChoice(COOKIE_CONSENT_ACCEPTED_VALUE)}
-                className="h-10 rounded-xl bg-[#0a261d] px-4 text-xs font-bold text-white shadow-lg transition-colors hover:bg-[#0f382a] md:text-sm"
+                className="h-10 cursor-pointer rounded-xl bg-[#0a261d] px-4 text-xs font-bold text-white shadow-lg transition-colors hover:bg-[#0f382a] md:text-sm"
               >
                 Kabul Et
               </button>
               <button
                 type="button"
                 onClick={() => handleConsentChoice(COOKIE_CONSENT_REJECTED_VALUE)}
-                className="h-10 rounded-xl border border-stone-300 bg-white px-4 text-xs font-bold text-stone-700 transition-colors hover:bg-stone-50 md:text-sm"
+                className="min-h-8 cursor-pointer rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-[10px] font-semibold leading-tight text-stone-600 transition-colors hover:border-stone-300 hover:bg-stone-50 hover:text-stone-800 md:text-[11px]"
               >
-                Reddet
+                Zorunlu Olanları Kabul Et
               </button>
             </div>
 

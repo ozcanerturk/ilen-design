@@ -51,11 +51,11 @@ const EditorialMagazineBanner = React.memo(({
       <span aria-hidden className="editorial-corner pointer-events-none absolute left-4 top-4 hidden h-10 w-10 border-l border-t border-[#D4AF37]/55 md:block lg:left-8 lg:top-8 lg:h-14 lg:w-14" />
       <span aria-hidden className="editorial-corner pointer-events-none absolute right-4 bottom-4 hidden h-10 w-10 border-r border-b border-[#D4AF37]/55 md:block lg:right-8 lg:bottom-8 lg:h-14 lg:w-14" />
 
-      <div className="relative z-10 mx-auto flex h-full w-full max-w-7xl flex-col md:flex-row md:items-stretch gap-2 px-3 py-3 sm:gap-3 sm:px-6 sm:py-5 md:gap-6 md:py-8 lg:px-12">
+      <div className="relative z-10 mx-auto flex h-full w-full max-w-7xl flex-col gap-1.5 px-3 py-2.5 sm:gap-3 sm:px-6 sm:py-5 md:flex-row md:items-stretch md:gap-6 md:py-8 lg:px-12">
         {/* Content */}
         <div
           key={`editorial-content-${sliderAnimationKey ?? banner.id}`}
-          className={`${heroContentClass(isSliderActive)} relative flex w-full flex-col gap-2 sm:gap-3 md:w-[55%] md:gap-5 order-2 md:order-1 ${justifyClass[vertical]} ${textAlignClass[align]}`}
+          className={`${heroContentClass(isSliderActive)} relative order-2 flex min-h-0 w-full flex-1 flex-col gap-1.5 overflow-hidden sm:gap-2 md:order-1 md:w-[55%] md:flex-none md:gap-5 ${justifyClass[vertical]} ${textAlignClass[align]}`}
         >
           {/* Top meta row */}
           <div className={`hero-content-item hidden md:flex items-center gap-3 ${rowJustifyClass}`}>
@@ -64,9 +64,9 @@ const EditorialMagazineBanner = React.memo(({
           </div>
 
           {/* Issue line */}
-          <div className={`hero-content-item flex flex-wrap items-baseline gap-x-3 gap-y-1 ${rowJustifyClass}`}>
-            <span className="editorial-no font-serif text-xl sm:text-3xl text-[#D4AF37] leading-none" style={{ fontFamily: '"Times New Roman", Times, serif' }}>№</span>
-            <span className="editorial-number font-serif text-xl sm:text-3xl text-[#0a261d] leading-none" style={{ fontFamily: '"Times New Roman", Times, serif' }}>{issueNumber}</span>
+          <div className={`hero-content-item flex max-w-full flex-wrap items-baseline gap-x-2 gap-y-1 sm:gap-x-3 ${rowJustifyClass}`}>
+            <span className="editorial-no font-serif text-lg leading-none text-[#D4AF37] sm:text-3xl" style={{ fontFamily: '"Times New Roman", Times, serif' }}>№</span>
+            <span className="editorial-number font-serif text-lg leading-none text-[#0a261d] sm:text-3xl" style={{ fontFamily: '"Times New Roman", Times, serif' }}>{issueNumber}</span>
             <span className="editorial-divider ml-1 hidden sm:inline-block h-[1px] w-10 sm:w-14 bg-[#0a261d]/30" aria-hidden />
             {banner.badge && (
               <span className={theme.badgeClass}>{banner.badge}</span>
@@ -74,21 +74,21 @@ const EditorialMagazineBanner = React.memo(({
           </div>
 
           {banner.title && (
-            <h2 className={`hero-content-item ${theme.titleClass}`} style={TITLE_STYLE}>
+            <h2 className={`hero-content-item max-w-full ${theme.titleClass}`} style={TITLE_STYLE}>
               {renderHighlightedTitle(banner.title, banner, theme.accentTextClass, 'last-line', '', 'text-[#0a261d]')}
             </h2>
           )}
 
           {/* Drop-cap subtitle - first letter styled like magazine */}
           {banner.subtitle && (
-            <p className={`hero-content-item block max-w-xl ${theme.subtitleClass}`}>
+            <p className={`hero-content-item block max-w-xl overflow-hidden ${theme.subtitleClass}`}>
               {banner.subtitle}
             </p>
           )}
 
           {/* Chapter label */}
-          <div className={`hero-content-item flex items-center gap-3 pt-1 ${rowJustifyClass}`}>
-            <span className="editorial-chapter font-serif text-[10px] sm:text-[11px] uppercase tracking-[0.32em] text-[#0a261d]/60" style={{ fontFamily: '"Times New Roman", Times, serif' }}>
+          <div className={`hero-content-item flex items-center gap-2 pt-0.5 sm:gap-3 sm:pt-1 ${rowJustifyClass}`}>
+            <span className="editorial-chapter font-serif text-[9px] uppercase tracking-[0.24em] text-[#0a261d]/60 sm:text-[11px] sm:tracking-[0.32em]" style={{ fontFamily: '"Times New Roman", Times, serif' }}>
               Atölye Hikâyesi
             </span>
             <span className="editorial-divider h-[1px] flex-1 max-w-[60px] bg-[#0a261d]/30" aria-hidden />
@@ -135,7 +135,7 @@ const EditorialMagazineBanner = React.memo(({
         </div>
 
         {/* Image side */}
-        <div className="relative w-full md:flex-1 md:w-[45%] h-[140px] sm:h-[180px] md:h-auto md:min-h-0 order-1 md:order-2 shrink-0">
+        <div className="relative order-1 h-[126px] w-full shrink-0 sm:h-[170px] md:order-2 md:h-auto md:min-h-0 md:w-[45%] md:flex-1">
           <div className="group relative h-full w-full overflow-hidden rounded-sm bg-[#0a261d]/10 shadow-[0_24px_60px_rgba(10,38,29,0.25)]">
             {heroImage && (
               <img
@@ -149,16 +149,16 @@ const EditorialMagazineBanner = React.memo(({
             <span aria-hidden className="editorial-image-ring pointer-events-none absolute inset-0 rounded-sm ring-1 ring-inset ring-[#0a261d]/10" />
 
             {/* Top-left number tag inside image */}
-            <div className="absolute left-3 top-3 sm:left-4 sm:top-4 flex items-center gap-2">
-              <span className="font-serif text-2xl sm:text-3xl text-white leading-none drop-shadow" style={{ fontFamily: '"Times New Roman", Times, serif' }}>01</span>
-              <span className="h-[1px] w-8 bg-[#D4AF37]" aria-hidden />
+            <div className="absolute left-2.5 top-2.5 flex items-center gap-2 sm:left-4 sm:top-4">
+              <span className="font-serif text-xl leading-none text-white drop-shadow sm:text-3xl" style={{ fontFamily: '"Times New Roman", Times, serif' }}>01</span>
+              <span className="h-[1px] w-6 bg-[#D4AF37] sm:w-8" aria-hidden />
             </div>
 
             {/* Image caption strip */}
             <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-black/65 via-black/20 to-transparent" />
-            <div className="absolute bottom-3 left-3 right-3 sm:bottom-4 sm:left-4 sm:right-4">
-              <span className="block text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.28em] text-[#D4AF37]">Koleksiyon</span>
-              <span className="mt-1 block font-serif text-base sm:text-lg text-white leading-tight" style={{ fontFamily: '"Times New Roman", Times, serif' }}>Doğanın İzi</span>
+            <div className="absolute bottom-2.5 left-2.5 right-2.5 sm:bottom-4 sm:left-4 sm:right-4">
+              <span className="block text-[8px] font-bold uppercase tracking-[0.24em] text-[#D4AF37] sm:text-[10px] sm:tracking-[0.28em]">Koleksiyon</span>
+              <span className="mt-0.5 block font-serif text-sm leading-tight text-white sm:mt-1 sm:text-lg" style={{ fontFamily: '"Times New Roman", Times, serif' }}>Doğanın İzi</span>
             </div>
           </div>
 

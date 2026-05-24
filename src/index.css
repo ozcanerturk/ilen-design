@@ -417,9 +417,19 @@
     transform: translate(0.75px, 0.75px);
   }
 
+  .product-card .product-card-message__icon,
+  .product-detail-info-panel .product-card-message__icon {
+    display: grid !important;
+    place-items: center !important;
+    line-height: 0 !important;
+  }
+
   .product-card .product-card-message__icon > svg,
   .product-detail-info-panel .product-card-message__icon > svg {
-    transform: translate(-0.5px, -0.5px);
+    display: block;
+    flex: none;
+    margin: 0;
+    transform: none;
   }
 }
 

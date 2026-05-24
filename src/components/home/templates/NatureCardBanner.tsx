@@ -4,7 +4,6 @@ import type { HeroBannerThemeTokens } from '../heroBannerThemes';
 import {
   BannerImageSlider,
   HeroContentBlock,
-  TITLE_STYLE,
   heroContentClass,
   type SliderAnimationProps,
 } from '../heroTemplateShared';
@@ -45,28 +44,28 @@ const NatureCardBanner = React.memo(({
         </div>
 
         {/* Sağ Kart Paneli */}
-        <div className="relative block w-[44%] max-w-[158px] shrink-0 md:w-[220px] md:max-w-none lg:w-[380px] xl:w-[420px] mt-0 pb-0">
+        <div className="relative mt-0 block w-[44%] max-w-[166px] shrink-0 pb-0 md:w-[220px] md:max-w-none lg:w-[380px] xl:w-[420px]">
           <div
-            className={`${heroContentClass(isSliderActive)} rounded-2xl border border-white/10 bg-stone-900/60 backdrop-blur-xl p-2.5 shadow-2xl md:rounded-3xl md:p-3 lg:p-6`}
+            className={`${heroContentClass(isSliderActive)} min-h-[148px] rounded-2xl border border-white/10 bg-stone-900/60 p-3 shadow-2xl backdrop-blur-xl min-[390px]:min-h-[150px] min-[390px]:p-3.5 md:min-h-0 md:rounded-3xl md:p-3 lg:p-6`}
           >
-            <div className="mb-2 flex items-center justify-between gap-2 lg:mb-6">
-              <div className="flex h-7 w-7 md:h-9 md:w-9 lg:h-12 lg:w-12 items-center justify-center rounded-xl md:rounded-2xl bg-[#D4AF37]/20 text-[#D4AF37]">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="lg:h-5 lg:w-5">
+            <div className="mb-2 flex items-center justify-between gap-2 md:mb-2 lg:mb-6">
+              <div className="flex h-6 w-6 items-center justify-center rounded-xl bg-[#D4AF37]/20 text-[#D4AF37] md:h-9 md:w-9 md:rounded-2xl lg:h-12 lg:w-12">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="lg:h-5 lg:w-5">
                   <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 1.5 8.3A11 11 0 0 1 11 20z" />
                   <path d="M2 22s2-7 9-10" />
                 </svg>
               </div>
-              <div className="grid grid-cols-3 gap-1.5" aria-hidden>
+              <div className="grid grid-cols-3 gap-1" aria-hidden>
                 {['UV', 'SU', 'VİDA'].map((item) => (
-                  <span key={item} className="flex h-5 w-5 md:h-7 md:w-7 lg:h-8 lg:w-8 items-center justify-center rounded-lg md:rounded-xl border border-white/10 bg-black/20 text-[6px] md:text-[7px] lg:text-[8px] font-bold text-[#D4AF37]">
+                  <span key={item} className="flex h-[18px] w-[18px] items-center justify-center rounded-lg border border-white/10 bg-black/20 text-[5.5px] font-bold text-[#D4AF37] md:h-7 md:w-7 md:rounded-xl md:text-[7px] lg:h-8 lg:w-8 lg:text-[8px]">
                     {item}
                   </span>
                 ))}
               </div>
             </div>
 
-            <h3 className="text-[12px] leading-tight md:text-base lg:text-xl font-bold text-white mb-1 md:mb-2 lg:mb-3" style={TITLE_STYLE}>Tescilli Tasarımlar</h3>
-            <p className="hero-nature-proof-copy text-[10px] md:text-xs lg:text-sm text-stone-300 mb-0 md:mb-3 lg:mb-6 leading-snug lg:leading-relaxed">Her bir ürünümüz, koruyucu membran uygulaması ve vida bağlantı sistemi ile dış mekan koşullarına tam dayanıklı olarak üretilir.</p>
+            <h3 className="mb-1 text-[13px] font-semibold leading-[1.18] text-white min-[390px]:text-[13.5px] md:mb-2 md:text-base lg:mb-3 lg:text-xl">Tescilli Tasarımlar</h3>
+            <p className="hero-nature-proof-copy mb-0 text-[9.5px] leading-[1.5] text-stone-300 md:mb-3 md:text-xs md:leading-snug lg:mb-6 lg:text-sm lg:leading-relaxed">Her ürün, koruyucu membran ve vida bağlantı sistemiyle dış mekan koşullarına dayanıklı üretilir.</p>
 
             <div className="hidden border-t border-white/10 pt-3 lg:pt-4 sm:flex items-center justify-between gap-2">
               <div>

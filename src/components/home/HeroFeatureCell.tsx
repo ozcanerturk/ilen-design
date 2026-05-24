@@ -18,7 +18,7 @@ const FEATURE_ICON_PATHS: Record<FeatureIcon, React.ReactNode> = {
 export const FeatureCell: React.FC<{
   icon: FeatureIcon;
   label: string;
-  value: string;
+  value: React.ReactNode;
   accentClass: string;
 }> = ({ icon, label, value, accentClass }) => (
   <div className="flex flex-col items-center gap-0.5 sm:gap-1.5 md:gap-2 text-center">

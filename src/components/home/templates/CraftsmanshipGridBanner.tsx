@@ -26,6 +26,7 @@ const CraftsmanshipGridBanner = React.memo(({
   const textBoxAlignClass =
     align === 'center' ? 'mx-auto' : align === 'right' ? 'ml-auto' : 'mr-auto';
   const detailPanelImages = [banner.gallery?.[0], banner.gallery?.[1], banner.gallery?.[2]];
+  const mobilePanelImages = [banner.imageUrl, banner.gallery?.[0], banner.gallery?.[1]].filter(Boolean) as string[];
 
   return (
     <div className={`hero-template hero-template-craftsmanship-grid relative flex h-full w-full min-h-0 flex-col justify-between gap-2 sm:gap-3 ${theme.rootBgClass} p-3 sm:p-4 md:p-5 lg:p-8`}>
@@ -70,6 +71,38 @@ const CraftsmanshipGridBanner = React.memo(({
             )}
           </div>
 
+        </div>
+
+        <div
+          key={`craft-mobile-media-${sliderAnimationKey ?? banner.id}`}
+          className={`${heroContentClass(isSliderActive)} flex min-h-0 w-[42%] max-w-[154px] shrink-0 flex-col gap-1.5 md:hidden`}
+        >
+          <div className="grid min-h-0 flex-[0.95] grid-cols-2 gap-1.5">
+            {[0, 1].map((imageIndex) => (
+              <div key={`craft-mobile-small-${imageIndex}`} className="relative overflow-hidden rounded-xl border border-white/10 bg-[#0a1c12] shadow-[0_12px_24px_rgba(0,0,0,0.24)]">
+                {mobilePanelImages[imageIndex] && (
+                  <img
+                    src={mobilePanelImages[imageIndex]}
+                    alt={imageIndex === 0 ? 'Atölye görseli' : 'Doku görseli'}
+                    className="absolute inset-0 h-full w-full object-cover"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                )}
+              </div>
+            ))}
+          </div>
+          <div className="relative min-h-[62px] flex-1 overflow-hidden rounded-xl border border-white/10 bg-[#10271b] shadow-[0_12px_24px_rgba(0,0,0,0.24)]">
+            {mobilePanelImages[2] && (
+              <img
+                src={mobilePanelImages[2]}
+                alt="Atölye notu"
+                className="absolute inset-0 h-full w-full object-cover"
+                loading="lazy"
+                decoding="async"
+              />
+            )}
+          </div>
         </div>
 
         <div

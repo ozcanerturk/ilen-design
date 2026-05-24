@@ -39,7 +39,7 @@ const PolaroidStickerMobileBanner = React.memo(({
 
       <div
         key={`mpl-content-${sliderAnimationKey ?? banner.id}`}
-        className={`${heroContentClass(isSliderActive)} relative z-10 flex h-full w-full flex-col items-center justify-between gap-3 px-4 py-5 sm:py-7 ${textAlignClass[align]}`}
+        className={`${heroContentClass(isSliderActive)} relative z-10 flex h-full w-full flex-col items-center justify-between gap-2 px-4 py-4 sm:gap-3 sm:py-7 ${textAlignClass[align]}`}
       >
         {/* Top label */}
         {banner.badge && (
@@ -52,10 +52,10 @@ const PolaroidStickerMobileBanner = React.memo(({
 
         {/* Polaroid frame */}
         <div
-          className="hero-content-item relative w-[78%] max-w-[260px] bg-white p-2 pb-8 shadow-[0_18px_40px_rgba(10,38,29,0.25)]"
+          className="hero-content-item relative w-[58%] max-w-[198px] origin-center bg-white p-2 pb-7 shadow-[0_18px_40px_rgba(10,38,29,0.25)] min-[390px]:w-[60%] min-[390px]:max-w-[210px] sm:w-[52%] sm:max-w-[250px] sm:pb-8"
           style={{ transform: `rotate(${rotation})` }}
         >
-          <div className="relative aspect-[4/5] w-full overflow-hidden bg-stone-100">
+          <div className="relative aspect-[4/4.85] w-full overflow-hidden bg-stone-100">
             {imageUrl && (
               <img
                 {...getResponsiveImageProps(
@@ -67,7 +67,7 @@ const PolaroidStickerMobileBanner = React.memo(({
                   POLAROID_HERO_IMAGE_SIZES
                 )}
                 alt={banner.title || 'Polaroid'}
-                className="absolute inset-0 h-full w-full object-cover"
+                className="img-focus-responsive absolute inset-0 h-full w-full object-cover"
                 loading="eager"
                 decoding="async"
                 fetchPriority="high"

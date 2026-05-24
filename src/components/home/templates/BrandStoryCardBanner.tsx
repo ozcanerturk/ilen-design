@@ -91,7 +91,7 @@ const BrandStoryCardBanner = React.memo(({
       </div>
 
       <div className={`relative flex flex-col overflow-hidden ${contentSizing}`}>
-        <div className="relative flex flex-1 min-h-0 items-center justify-center px-3 sm:px-5 md:px-6 lg:px-14 py-3 sm:py-6 md:py-6 lg:py-12">
+        <div className="relative flex flex-1 min-h-0 items-center justify-center px-3 py-3 sm:px-5 sm:py-6 md:px-6 md:py-6 lg:px-14 lg:py-12">
           <span
             aria-hidden
             className="hero-brand-story-decor hero-brand-story-decor--top-right pointer-events-none absolute -top-8 -right-8 h-28 w-28 rounded-full bg-[#D4AF37]/12 sm:-top-10 sm:-right-10 sm:h-40 sm:w-40 md:-top-12 md:-right-12 md:h-60 md:w-60"
@@ -102,7 +102,7 @@ const BrandStoryCardBanner = React.memo(({
           />
           <span
             aria-hidden
-            className="pointer-events-none absolute top-6 left-4 h-10 w-10 rounded-full border border-[#D4AF37]/30 sm:top-10 sm:left-6 sm:h-16 sm:w-16 md:top-14 md:left-8 md:h-20 md:w-20"
+            className="pointer-events-none absolute left-3 top-5 h-9 w-9 rounded-full border border-[#D4AF37]/35 bg-white/20 sm:left-6 sm:top-10 sm:h-16 sm:w-16 md:left-8 md:top-14 md:h-20 md:w-20"
           />
           <span
             aria-hidden
@@ -128,7 +128,7 @@ const BrandStoryCardBanner = React.memo(({
             <path d="M0 80 Q 40 40 80 0" fill="none" stroke="currentColor" strokeWidth="1.2" />
             <path d="M10 80 Q 50 40 80 10" fill="none" stroke="currentColor" strokeWidth="1" />
           </svg>
-          <div className="relative z-10 w-full max-w-lg">
+          <div className="relative z-10 w-full max-w-lg rounded-[18px] border border-[#D4AF37]/10 bg-white/[0.26] p-2.5 shadow-[0_18px_45px_rgba(10,38,29,0.08)] backdrop-blur-[2px] sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none sm:backdrop-blur-0">
             <HeroContentBlock
               banner={banner}
               theme={theme}
@@ -145,10 +145,20 @@ const BrandStoryCardBanner = React.memo(({
         <div
           className={`${heroContentClass(isSliderActive)} relative z-20 w-full`}
         >
-          <div className="grid grid-cols-3 px-3 py-2 sm:px-4 sm:py-3 md:px-5 md:py-3.5 lg:px-6 lg:py-4 gap-1.5 sm:gap-2 lg:gap-4">
+          <div className="grid grid-cols-3 gap-1.5 border-t border-[#0a261d]/5 bg-white/35 px-3 py-2 shadow-[0_-10px_28px_rgba(10,38,29,0.06)] sm:gap-2 sm:bg-transparent sm:px-4 sm:py-3 sm:shadow-none md:px-5 md:py-3.5 lg:gap-4 lg:px-6 lg:py-4">
             <FeatureCell icon="leaf" label="DOĞAL YAPI" value="100% Ahşap" accentClass={theme.accentTextClass} />
             <FeatureCell icon="shield" label="DAYANIKLI" value="Membran Koruma" accentClass={theme.accentTextClass} />
-            <FeatureCell icon="award" label="KALİTE" value="El İşçiliği" accentClass={theme.accentTextClass} />
+            <FeatureCell
+              icon="award"
+              label="KALİTE"
+              value={(
+                <>
+                  El <br className="sm:hidden" />
+                  İşçiliği
+                </>
+              )}
+              accentClass={theme.accentTextClass}
+            />
           </div>
         </div>
       </div>
