@@ -822,7 +822,7 @@ const ProductCard = memo(function ProductCard({
 
       </div>
 
-      <div className="flex min-h-[96px] flex-1 flex-col px-2.5 pb-2 pt-1.5 md:min-h-[130px] md:px-4 md:pb-3 md:pt-2.5 lg:min-h-[148px]">
+      <div className="flex min-h-[88px] flex-1 flex-col px-2.5 pb-2 pt-1.5 md:min-h-[120px] md:px-4 md:pb-3 md:pt-2.5">
         <Link to={productPath} className="block min-w-0">
           <p className="product-card-category mb-1 line-clamp-1 text-[10px] font-normal leading-none tracking-normal text-[#937200] md:mb-2 md:text-[12px] md:font-medium">
             {productCategoryLabel}

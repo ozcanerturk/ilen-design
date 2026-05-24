@@ -303,7 +303,7 @@ const ProductsPage = React.memo(function ProductsPage() {
 
   const rowCount = Math.ceil(products.length / columns);
   const estimateProductRowSize = React.useCallback(
-    () => (columns === 2 ? 440 : 540),
+    () => (columns === 2 ? 380 : 500),
     [columns]
   );
   const rowVirtualizer = useWindowVirtualizer({

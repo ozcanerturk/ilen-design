@@ -14,7 +14,6 @@ import { useIntersectionLoader } from '../utils/useIntersectionLoader';
 import {
   scheduleHomeBackgroundSnapshotRefresh,
   scheduleHomeDealsReveal,
-  scheduleHomeDeferredSections,
   scheduleHomeSnapshotFallback,
 } from '../utils/homeOrchestration';
 import { useShopInteractionsState, useShopInteractionsApi } from '../contexts/ShopInteractionsContext';
@@ -304,13 +303,12 @@ function Home() {
     isLoading: !initialHomeProducts,
     error: null,
   }));
-  const [bestSellersGateRef, shouldLoadBestSellers] = useIntersectionLoader<HTMLDivElement>('650px');
-  const [newArrivalsGateRef, shouldLoadNewArrivals] = useIntersectionLoader<HTMLDivElement>('650px');
+  const [bestSellersGateRef, shouldLoadBestSellers] = useIntersectionLoader<HTMLDivElement>('800px');
+  const [newArrivalsGateRef, shouldLoadNewArrivals] = useIntersectionLoader<HTMLDivElement>('800px');
   const [testimonialsGateRef, shouldLoadTestimonials] = useIntersectionLoader<HTMLDivElement>('900px');
   const [faqsGateRef, shouldLoadFaqs] = useIntersectionLoader<HTMLDivElement>('900px');
 
   const [shouldPrioritizeDealImages, setShouldPrioritizeDealImages] = useState(false);
-  const [shouldReleaseDeferredSections, setShouldReleaseDeferredSections] = useState(false);
   const {
     deals: dealsProducts,
     bestSellers: bestSellerProducts,
@@ -318,8 +316,8 @@ function Home() {
     isLoading: isHomeProductsLoading,
     error: homeProductsLoadError,
   } = homeProductsState;
-  const canLoadBestSellers = shouldReleaseDeferredSections && shouldLoadBestSellers;
-  const canLoadNewArrivals = shouldReleaseDeferredSections && shouldLoadNewArrivals;
+  const canLoadBestSellers = shouldLoadBestSellers;
+  const canLoadNewArrivals = shouldLoadNewArrivals;
   const hasVisibleHomeProducts = dealsProducts.length > 0 || bestSellerProducts.length > 0 || newArrivalProducts.length > 0;
   const shouldShowHomeProductsUnavailable = !isHomeProductsLoading && !hasVisibleHomeProducts && !!homeProductsLoadError;
   const latestAppliedSnapshotFreshnessRef = React.useRef(
@@ -517,7 +515,6 @@ function Home() {
       });
 
     const orchestrationCleanups: Array<() => void> = [];
-    orchestrationCleanups.push(scheduleHomeDeferredSections(() => setShouldReleaseDeferredSections(true)));
     orchestrationCleanups.push(scheduleHomeDealsReveal(() => setShouldPrioritizeDealImages(true)));
 
     const preloadDealsTimer = window.setTimeout(() => {
