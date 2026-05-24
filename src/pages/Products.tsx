@@ -868,6 +868,7 @@ const ProductsPage = React.memo(function ProductsPage() {
                                 toggleFavorite={toggleFavorite}
                                 deferImages={absoluteIdx > 3}
                                 prioritizeImage={absoluteIdx < 2}
+                                imageSizes="(max-width: 639px) calc(50vw - 22px), (max-width: 767px) calc(50vw - 24px), (max-width: 1279px) calc(33vw - 24px), calc(25vw - 28px)"
                               />
                             </div>
                           );
