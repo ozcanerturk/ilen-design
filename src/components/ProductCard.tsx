@@ -817,7 +817,7 @@ const ProductCard = memo(function ProductCard({
 
       <div className="flex min-h-[96px] flex-1 flex-col px-2.5 pb-2 pt-1.5 md:min-h-[130px] md:px-4 md:pb-3 md:pt-2.5 lg:min-h-[148px]">
         <Link to={productPath} className="block min-w-0">
-          <p className="mb-1 line-clamp-1 text-[10px] font-normal leading-none tracking-normal text-[#D4AF37] md:mb-2 md:text-[12px] md:font-medium">
+          <p className="mb-1 line-clamp-1 text-[10px] font-normal leading-none tracking-normal text-[#8C6D14] md:mb-2 md:text-[12px] md:font-medium">
             {productCategoryLabel}
           </p>
           <h3 className="mb-0 line-clamp-2 font-['Inter'] text-[13px] font-medium leading-[1.35] tracking-[-0.02em] text-stone-950 transition-colors duration-200 md:text-[17px] md:leading-[1.35] lg:min-h-[48px]">
@@ -870,7 +870,7 @@ const ProductCard = memo(function ProductCard({
           <div className="flex min-w-0 items-end justify-between gap-1.5 border-t border-stone-100 pt-1 md:gap-2 md:pt-1">
             <div className="min-w-0">
               <div
-                className={`mb-0 min-h-[10px] whitespace-nowrap text-[10px] font-medium leading-none tabular-nums text-stone-400 line-through md:mb-0.5 md:min-h-[12px] md:text-[12px] ${hasPriceDrop ? '' : 'hidden md:block md:invisible'}`}
+                className={`mb-0 min-h-[10px] whitespace-nowrap text-[10px] font-medium leading-none tabular-nums text-stone-500 line-through md:mb-0.5 md:min-h-[12px] md:text-[12px] ${hasPriceDrop ? '' : 'hidden md:block md:invisible'}`}
                 aria-hidden={!hasPriceDrop}
               >
                 {hasPriceDrop ? product.oldPrice?.toLocaleString('tr-TR') : product.price.toLocaleString('tr-TR')} ₺
