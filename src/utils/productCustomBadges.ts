@@ -60,8 +60,8 @@ const DISCOUNT_BADGE_PADDING_Y = 4;
 
 const DISCOUNT_BADGE_DESIGN: ProductBadgeDesign = {
   bgColor: '#FFFFFF',
-  textColor: '#D97706',
-  borderColor: '#F2C94C',
+  textColor: '#937200',
+  borderColor: '#937200',
   darkBgColor: '#FFFFFF',
   darkTextColor: '#D97706',
   darkBorderColor: '#F2C94C',

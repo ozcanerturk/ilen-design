@@ -11,6 +11,10 @@
   box-shadow: 0 12px 34px rgba(0, 0, 0, 0.26);
 }
 
+.public-dark-theme .product-card-category {
+  color: #D4AF37 !important;
+}
+
 .public-dark-theme .product-badge {
   --product-badge-bg: var(--product-badge-dark-bg);
   --product-badge-text: var(--product-badge-dark-text);

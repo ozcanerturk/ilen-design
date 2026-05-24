@@ -782,7 +782,7 @@ const ProductCard = memo(function ProductCard({
         <div className="pointer-events-none absolute inset-0 z-20 bg-gradient-to-t from-stone-950/18 via-transparent to-stone-950/6 opacity-90 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100 md:from-stone-950/30 md:to-stone-950/8" aria-hidden="true" />
 
         {mobileDiscountBadge && (
-          <div className="absolute left-1.5 top-1.5 z-30 md:hidden">
+          <div className="product-card-mobile-discount absolute left-1.5 top-1.5 z-30 flex leading-none md:hidden">
             {renderSystemBadge(mobileDiscountBadge, { compact: true, floating: true, hideDiscountLabel: true })}
           </div>
         )}
@@ -802,9 +802,9 @@ const ProductCard = memo(function ProductCard({
               aria-label={isFavorite ? `${product.name} favorilerden çıkar` : `${product.name} favorilere ekle`}
               aria-pressed={isFavorite}
               title={isFavorite ? 'Favorilerden Çıkar' : 'Favorilere Ekle'}
-              className={`product-card-favorite-button inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/50 bg-white/25 text-white shadow-lg shadow-stone-950/10 backdrop-blur-[3px] transition-colors duration-200 hover:bg-[#D4AF37] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/90 md:h-9 md:w-9 md:translate-y-1 md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100 md:group-focus-within:translate-y-0 md:group-focus-within:opacity-100 ${isFavorite ? 'text-[#D4AF37]' : ''}`}
+              className={`product-card-favorite-button inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/50 bg-white/25 text-white shadow-lg shadow-stone-950/10 backdrop-blur-[3px] transition-colors duration-200 hover:bg-[#D4AF37] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/90 md:h-9 md:w-9 md:translate-y-1 md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100 md:group-focus-within:translate-y-0 md:group-focus-within:opacity-100 ${isFavorite ? 'text-[#D4AF37]' : ''}`}
             >
-              <Heart className={`h-[15px] w-[15px] transition-colors duration-200 md:h-[17px] md:w-[17px] ${isFavorite ? 'fill-[#D4AF37] text-[#D4AF37]' : 'fill-transparent text-current'}`} aria-hidden="true" />
+              <Heart className={`product-card-favorite-icon h-[14px] w-[14px] transition-colors duration-200 md:h-[17px] md:w-[17px] ${isFavorite ? 'fill-[#D4AF37] text-[#D4AF37]' : 'fill-transparent text-current'}`} aria-hidden="true" />
             </button>
           )}
           <div className="hidden flex-col items-end gap-1 md:flex md:gap-1.5">
@@ -817,7 +817,7 @@ const ProductCard = memo(function ProductCard({
 
       <div className="flex min-h-[96px] flex-1 flex-col px-2.5 pb-2 pt-1.5 md:min-h-[130px] md:px-4 md:pb-3 md:pt-2.5 lg:min-h-[148px]">
         <Link to={productPath} className="block min-w-0">
-          <p className="mb-1 line-clamp-1 text-[10px] font-normal leading-none tracking-normal text-[#8C6D14] md:mb-2 md:text-[12px] md:font-medium">
+          <p className="product-card-category mb-1 line-clamp-1 text-[10px] font-normal leading-none tracking-normal text-[#937200] md:mb-2 md:text-[12px] md:font-medium">
             {productCategoryLabel}
           </p>
           <h3 className="mb-0 line-clamp-2 font-['Inter'] text-[13px] font-medium leading-[1.35] tracking-[-0.02em] text-stone-950 transition-colors duration-200 md:text-[17px] md:leading-[1.35] lg:min-h-[48px]">
