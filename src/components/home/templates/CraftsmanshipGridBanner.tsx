@@ -4,6 +4,8 @@ import type { HeroBanner } from '../../admin/AdminHeroBanners';
 import type { HeroBannerThemeTokens } from '../heroBannerThemes';
 import {
   TITLE_STYLE,
+  SPLIT_HERO_MEDIA_IMAGE_SIZES,
+  HeroMotionImage,
   heroContentClass,
   renderHighlightedTitle,
   resolveAlign,
@@ -77,7 +79,13 @@ const CraftsmanshipGridBanner = React.memo(({
           <div className="flex gap-2 lg:gap-4 flex-[2] min-h-0">
             <div className="flex-1 relative rounded-2xl overflow-hidden border border-white/5 group bg-stone-900">
               {banner.imageUrl && (
-                <img src={banner.imageUrl} alt="Main media" className="absolute inset-0 w-full h-full object-cover" />
+                <HeroMotionImage
+                  imageUrl={banner.imageUrl}
+                  banner={banner}
+                  imageSizes={SPLIT_HERO_MEDIA_IMAGE_SIZES}
+                  className="absolute inset-0 w-full h-full object-cover"
+                  isPriorityImage={isSliderActive === true}
+                />
               )}
               {banner.youtubeUrl && (
                 <div className="absolute inset-0 flex items-center justify-center bg-black/20 group-hover:bg-black/10 transition-all cursor-pointer">
