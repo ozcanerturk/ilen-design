@@ -4,13 +4,23 @@ import Seo from '../components/Seo';
 import { PublicPageHero } from '../components/layout/PublicPageHero';
 import { FALLBACK_PUBLIC_TESTIMONIALS } from '../data/publicContentFallbacks';
 import { getWhatsAppHref } from '../utils/whatsapp';
-import type { PublicTestimonial } from '../services/publicContentQueries';
-import { runAfterPageSettled } from '../utils/runAfterCriticalPaint';
+import {
+  fetchPublicTestimonials,
+  readCachedPublicTestimonials,
+  type PublicTestimonial,
+} from '../services/publicContentQueries';
 import { buildTestimonialsCollectionSchema, canonicalUrl } from '../utils/seo';
 
+const resolvePublishedTestimonials = (items: PublicTestimonial[] | null | undefined) =>
+  items && items.length > 0 ? items : FALLBACK_PUBLIC_TESTIMONIALS;
+
 const Testimonials = () => {
-  const [testimonials, setTestimonials] = useState<PublicTestimonial[]>(() => FALLBACK_PUBLIC_TESTIMONIALS);
-  const [isLoading, setIsLoading] = useState(false);
+  const initialTestimonials = React.useMemo(() => {
+    const items = readCachedPublicTestimonials();
+    return items && items.length > 0 ? items : null;
+  }, []);
+  const [testimonials, setTestimonials] = useState<PublicTestimonial[]>(() => initialTestimonials ?? []);
+  const [isLoading, setIsLoading] = useState(() => !initialTestimonials);
   const [hasError, setHasError] = useState(false);
   const seoDescription = 'ilen Design müşterilerinin ahşap saksı, bahçe çiti ve özel dış mekan tasarımları hakkındaki yorumlarını inceleyin.';
   const seoCanonicalUrl = React.useMemo(() => canonicalUrl('/musteri-yorumlari'), []);
@@ -22,52 +32,32 @@ const Testimonials = () => {
   useEffect(() => {
     let isMounted = true;
 
-    const loadTestimonials = (fetchPublicTestimonials: () => Promise<PublicTestimonial[]>, updateLoading: boolean) => {
-      if (updateLoading) setIsLoading(true);
+    if (testimonials.length === 0) {
+      setIsLoading(true);
+    }
 
-      fetchPublicTestimonials()
-        .then((items) => {
-          if (isMounted) {
-            setTestimonials(items);
-            setHasError(false);
-          }
-        })
-        .catch((err) => {
-          console.error('Yorumlar yuklenirken hata:', err);
-          if (isMounted && updateLoading) setHasError(true);
-        })
-        .finally(() => {
-          if (isMounted && updateLoading) setIsLoading(false);
-        });
-    };
-
-    let cancelRefresh: (() => void) | undefined;
-
-    import('../services/publicContentQueries')
-      .then(({ fetchPublicTestimonials, readCachedPublicTestimonials }) => {
-        const cachedTestimonials = readCachedPublicTestimonials();
-        if (isMounted && cachedTestimonials) {
-          setTestimonials(cachedTestimonials);
-          setIsLoading(false);
-          cancelRefresh = runAfterPageSettled(() => {
-            loadTestimonials(fetchPublicTestimonials, false);
-          }, 600);
-          return;
+    fetchPublicTestimonials()
+      .then((items) => {
+        if (isMounted) {
+          setTestimonials(resolvePublishedTestimonials(items));
+          setHasError(false);
         }
-
-        loadTestimonials(fetchPublicTestimonials, testimonials.length === 0);
       })
       .catch((err) => {
-        console.error('Yorumlar servisi yuklenirken hata:', err);
+        console.error('Yorumlar yuklenirken hata:', err);
         if (isMounted) {
-          setHasError(true);
-          setIsLoading(false);
+          if (testimonials.length === 0) {
+            setTestimonials(FALLBACK_PUBLIC_TESTIMONIALS);
+          }
+          setHasError(testimonials.length === 0);
         }
+      })
+      .finally(() => {
+        if (isMounted) setIsLoading(false);
       });
 
     return () => {
       isMounted = false;
-      cancelRefresh?.();
     };
   }, []);
 
@@ -142,8 +132,8 @@ const Testimonials = () => {
         <section className="mt-3 grid grid-cols-1 gap-3 sm:mt-5 sm:gap-5 md:grid-cols-2 lg:mt-6 lg:gap-6">
           {/* Fiyat / Bilgi Alanı */}
           <div className="relative overflow-hidden rounded-3xl bg-[#0a261d] p-6 md:p-8 lg:p-10">
-            <div className="pointer-events-none absolute -right-20 -top-20 opacity-[0.03]">
-              <MessageCircle className="h-96 w-96 text-white" />
+            <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 opacity-[0.03] sm:right-5 md:right-6 lg:-right-20 lg:-top-20 lg:translate-y-0">
+              <MessageCircle className="h-56 w-56 text-white sm:h-64 sm:w-64 md:h-72 md:w-72 lg:h-96 lg:w-96" />
             </div>
             <div className="relative z-10 flex h-full flex-col items-start">
               <h2 className="mb-3 font-serif text-2xl font-medium leading-tight text-[#D4AF37] md:text-[1.7rem]">
@@ -166,8 +156,8 @@ const Testimonials = () => {
 
           {/* Değerlendirme Yazma Alanı */}
           <div className="group relative overflow-hidden rounded-3xl bg-[#080808] p-6 text-white md:p-8 lg:p-10">
-            <div className="pointer-events-none absolute -right-20 -top-20 opacity-[0.10] transition-transform duration-500 group-hover:scale-110 group-hover:rotate-12">
-              <Star className="h-96 w-96 text-[#6b6b6b]" />
+            <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 opacity-[0.10] transition-transform duration-500 group-hover:scale-110 group-hover:rotate-12 sm:right-5 md:right-6 lg:-right-20 lg:-top-20 lg:translate-y-0">
+              <Star className="h-56 w-56 text-[#6b6b6b] sm:h-64 sm:w-64 md:h-72 md:w-72 lg:h-96 lg:w-96" />
             </div>
             <div className="relative z-10 flex h-full flex-col items-start">
               <h2 className="mb-3 font-serif text-2xl font-medium leading-tight text-[#D4AF37] md:text-[1.7rem]">

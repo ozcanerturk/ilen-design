@@ -4,14 +4,24 @@ import Seo from '../components/Seo';
 import { PublicPageHero } from '../components/layout/PublicPageHero';
 import { CONTACT_PHONE_DISPLAY, CONTACT_PHONE_HREF } from '../constants/contact';
 import { FALLBACK_PUBLIC_FAQS } from '../data/publicContentFallbacks';
-import type { PublicFaq } from '../services/publicContentQueries';
-import { runAfterPageSettled } from '../utils/runAfterCriticalPaint';
+import {
+  fetchPublicFaqs,
+  readCachedPublicFaqs,
+  type PublicFaq,
+} from '../services/publicContentQueries';
 import { buildFaqPageSchema, canonicalUrl } from '../utils/seo';
 
+const resolvePublishedFaqs = (items: PublicFaq[] | null | undefined) =>
+  items && items.length > 0 ? items : FALLBACK_PUBLIC_FAQS;
+
 const Faqs = () => {
-  const [faqs, setFaqs] = useState<PublicFaq[]>(() => FALLBACK_PUBLIC_FAQS);
+  const initialFaqs = React.useMemo(() => {
+    const items = readCachedPublicFaqs();
+    return items && items.length > 0 ? items : null;
+  }, []);
+  const [faqs, setFaqs] = useState<PublicFaq[]>(() => initialFaqs ?? []);
   const [openFaqId, setOpenFaqId] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(() => !initialFaqs);
   const [hasError, setHasError] = useState(false);
   const seoDescription = 'ilen Design ürünleri, özel ölçü üretim, teslimat ve bakım süreci hakkında sıkça sorulan soruların yanıtlarını inceleyin.';
   const seoCanonicalUrl = React.useMemo(() => canonicalUrl('/sikca-sorulan-sorular'), []);
@@ -23,52 +33,32 @@ const Faqs = () => {
   useEffect(() => {
     let isMounted = true;
 
-    const loadFaqs = (fetchPublicFaqs: () => Promise<PublicFaq[]>, updateLoading: boolean) => {
-      if (updateLoading) setIsLoading(true);
+    if (faqs.length === 0) {
+      setIsLoading(true);
+    }
 
-      fetchPublicFaqs()
-        .then((items) => {
-          if (isMounted) {
-            setFaqs(items);
-            setHasError(false);
-          }
-        })
-        .catch((err) => {
-          console.error('SSS yuklenirken hata:', err);
-          if (isMounted && updateLoading) setHasError(true);
-        })
-        .finally(() => {
-          if (isMounted && updateLoading) setIsLoading(false);
-        });
-    };
-
-    let cancelRefresh: (() => void) | undefined;
-
-    import('../services/publicContentQueries')
-      .then(({ fetchPublicFaqs, readCachedPublicFaqs }) => {
-        const cachedFaqs = readCachedPublicFaqs();
-        if (isMounted && cachedFaqs) {
-          setFaqs(cachedFaqs);
-          setIsLoading(false);
-          cancelRefresh = runAfterPageSettled(() => {
-            loadFaqs(fetchPublicFaqs, false);
-          }, 600);
-          return;
+    fetchPublicFaqs()
+      .then((items) => {
+        if (isMounted) {
+          setFaqs(resolvePublishedFaqs(items));
+          setHasError(false);
         }
-
-        loadFaqs(fetchPublicFaqs, faqs.length === 0);
       })
       .catch((err) => {
-        console.error('SSS servisi yuklenirken hata:', err);
+        console.error('SSS yuklenirken hata:', err);
         if (isMounted) {
-          setHasError(true);
-          setIsLoading(false);
+          if (faqs.length === 0) {
+            setFaqs(FALLBACK_PUBLIC_FAQS);
+          }
+          setHasError(faqs.length === 0);
         }
+      })
+      .finally(() => {
+        if (isMounted) setIsLoading(false);
       });
 
     return () => {
       isMounted = false;
-      cancelRefresh?.();
     };
   }, []);
 
@@ -141,8 +131,8 @@ const Faqs = () => {
         )}
 
         <section className="faq-contact-cta group relative mt-3 overflow-hidden rounded-3xl bg-[#0a261d] p-6 text-center text-white sm:mt-5 md:p-8 lg:mt-6 lg:p-10">
-          <div className="pointer-events-none absolute -right-20 -top-20 opacity-[0.10] transition-transform duration-500 group-hover:scale-110 group-hover:rotate-12">
-            <Star className="h-96 w-96 text-[#6b6b6b]" aria-hidden="true" />
+          <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 opacity-[0.10] transition-transform duration-500 group-hover:scale-110 group-hover:rotate-12 sm:right-5 md:right-6 lg:-right-20 lg:-top-20 lg:translate-y-0">
+            <Star className="h-56 w-56 text-[#6b6b6b] sm:h-64 sm:w-64 md:h-72 md:w-72 lg:h-96 lg:w-96" aria-hidden="true" />
           </div>
           <div className="relative z-10 mx-auto max-w-xl">
             <div>

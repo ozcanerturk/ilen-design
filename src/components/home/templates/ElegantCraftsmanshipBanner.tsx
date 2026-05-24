@@ -100,9 +100,11 @@ const ElegantCraftsmanshipBanner = React.memo(({
           </div>
           {/* Item 3 */}
           <div className="flex flex-col items-center justify-center px-1 py-1.5 md:p-3 lg:p-4 border-r border-white/5 text-center group">
-            <span className="mb-1 flex h-[18px] w-[18px] items-center justify-center md:mb-2 md:h-6 md:w-6 lg:mb-3 lg:h-7 lg:w-7">
-              <svg viewBox="0 0 24 24" fill="none" stroke="#eab308" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" className="block h-full w-full scale-[1.08] transition-transform group-hover:scale-[1.16]"><path d="M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"></path><path d="M8.21 13.89L7 23l5-3 5 3-1.21-9.12"></path></svg>
-            </span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#eab308" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="-mt-0.5 mb-1 md:-mt-1 md:mb-2 md:h-[22px] md:w-[22px] lg:-mt-1.5 lg:mb-3 lg:h-6 lg:w-6 group-hover:scale-110 transition-transform">
+              <path d="m15 12-8.5 8.5a2.1 2.1 0 0 1-3-3L12 9"></path>
+              <path d="M17.6 15 22 10.6"></path>
+              <path d="m20.9 11.7-7.6-7.6a3 3 0 0 0-4.2 0L7 6.1l7.6 7.6"></path>
+            </svg>
             <span className="flex min-h-[2.2em] items-center justify-center text-[8px] md:min-h-0 md:text-[10px] lg:text-[11px] font-bold text-white uppercase tracking-wider mb-0.5 md:mb-1 leading-tight line-clamp-2">
               <span className="md:hidden">EL<br />İŞÇİLİĞİ</span>
               <span className="hidden md:inline">EL İŞÇİLİĞİ</span>

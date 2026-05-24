@@ -15,19 +15,7 @@ const FavoritesPage = React.lazy(() => import('./pages/Favorites'));
 const TermsOfUse = React.lazy(() => import('./pages/TermsOfUse'));
 
 function RouteLoadingFallback() {
-  return (
-    <div className="min-h-[260px] px-4 pt-[calc(var(--app-header-height,6rem)+1.5rem)] sm:px-6 lg:px-8" role="status" aria-live="polite">
-      <div className="mx-auto max-w-7xl overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm">
-        <div className="h-1 w-full overflow-hidden bg-stone-100">
-          <div className="h-full w-1/3 animate-[pulse_1s_ease-in-out_infinite] bg-[#D4AF37]" />
-        </div>
-        <div className="flex items-center gap-3 px-4 py-4 text-sm font-semibold text-stone-500">
-          <span className="h-5 w-5 rounded-full border-2 border-[#D4AF37] border-t-transparent animate-spin" aria-hidden="true" />
-          Sayfa yükleniyor...
-        </div>
-      </div>
-    </div>
-  );
+  return <div className="min-h-screen bg-stone-50 transition-colors duration-300" aria-hidden="true" />;
 }
 
 function withRouteFallback(element: React.ReactElement) {

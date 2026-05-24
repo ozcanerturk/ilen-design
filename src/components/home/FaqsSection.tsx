@@ -1,11 +1,20 @@
 import React, { useState, useEffect } from 'react';
 import { ArrowRight, ChevronDown, ChevronUp } from '../ui/InlineIcons';
 import { Link } from 'react-router-dom';
-import { fetchPublicFaqs, type PublicFaq } from '../../services/publicContentQueries';
+import {
+  fetchPublicFaqs,
+  readCachedPublicFaqs,
+  type PublicFaq,
+} from '../../services/publicContentQueries';
 import { useResponsiveLimit } from '../../utils/useResponsiveLimit';
+import { FALLBACK_PUBLIC_FAQS } from '../../data/publicContentFallbacks';
 
 const FaqsSection: React.FC = () => {
-  const [faqs, setFaqs] = useState<PublicFaq[]>([]);
+  const initialFaqs = React.useMemo(() => {
+    const items = readCachedPublicFaqs();
+    return items && items.length > 0 ? items : null;
+  }, []);
+  const [faqs, setFaqs] = useState<PublicFaq[]>(() => initialFaqs ?? FALLBACK_PUBLIC_FAQS);
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const visibleLimit = useResponsiveLimit(3, 4);
 
@@ -14,7 +23,7 @@ const FaqsSection: React.FC = () => {
 
     fetchPublicFaqs()
       .then((items) => {
-        if (isMounted) setFaqs(items);
+        if (isMounted) setFaqs(items.length > 0 ? items : FALLBACK_PUBLIC_FAQS);
       })
       .catch((err) => {
         console.error('SSS yuklenirken hata:', err);

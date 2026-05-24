@@ -234,7 +234,12 @@ export default function About() {
 
       {/* Values Section */}
       <section className="about-process-section bg-stone-950 text-white pt-3 pb-3 sm:pt-5 sm:pb-5 lg:pt-6 lg:pb-6 relative overflow-hidden">
-        <div className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 overflow-hidden text-center font-serif text-[27vw] leading-none tracking-normal text-white/5 select-none sm:text-[20vw]">
+        <div className="pointer-events-none absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-4 overflow-hidden font-serif text-[28vw] leading-[0.72] text-white/5 select-none sm:hidden">
+          {'ZANAAT'.split('').map((letter, index) => (
+            <span key={`${letter}-${index}`}>{letter}</span>
+          ))}
+        </div>
+        <div className="pointer-events-none absolute inset-x-0 top-1/2 hidden -translate-y-1/2 overflow-hidden text-center font-serif text-[20vw] leading-none tracking-normal text-white/5 select-none sm:block">
           ZANAAT
         </div>
         

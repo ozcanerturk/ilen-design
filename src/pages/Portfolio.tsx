@@ -79,8 +79,43 @@ const getPortfolioImageAttrs = (
 };
 
 const getPortfolioCardImageSizes = (index: number) => {
-  if (index < 4) return '(max-width: 639px) 100vw, (max-width: 1023px) 50vw, (max-width: 1279px) 33vw, 25vw';
+  if (index < 4) return '(max-width: 639px) 100vw, (max-width: 1023px) 50vw, (max-width: 1279px) 33vw, (max-width: 1535px) 25vw, 320px';
   return '(max-width: 639px) 100vw, (max-width: 1023px) 50vw, (max-width: 1279px) 33vw, 320px';
+};
+
+const preloadInitialPortfolioImages = (items: PortfolioItem[]) => {
+  if (typeof document === 'undefined') return;
+
+  items.slice(0, PORTFOLIO_INITIAL_IMAGE_COUNT).forEach((item, index) => {
+    const imageUrls = getPortfolioImageUrls(item);
+    const imageUrl = imageUrls[0];
+    if (!imageUrl) return;
+
+    const variants = imageUrl === item.imageUrl && isUsablePortfolioImageUrl(item.imageUrl)
+      ? item.imageVariants
+      : undefined;
+    const attrs = getPortfolioImageAttrs(imageUrl, variants, getPortfolioCardImageSizes(index));
+    const preloadKey = `portfolio-card-${index}`;
+    const href = new URL(attrs.src, window.location.href).href;
+    const existing = document.querySelector<HTMLLinkElement>(`link[data-portfolio-preload="${preloadKey}"]`);
+
+    if (existing?.href === href && existing.getAttribute('imagesrcset') === (attrs.srcSet || null)) return;
+    existing?.remove();
+
+    const link = document.createElement('link');
+    link.rel = 'preload';
+    link.as = 'image';
+    link.href = attrs.src;
+    link.fetchPriority = 'high';
+    link.setAttribute('data-portfolio-preload', preloadKey);
+
+    if (attrs.srcSet && attrs.sizes) {
+      link.setAttribute('imagesrcset', attrs.srcSet);
+      link.setAttribute('imagesizes', attrs.sizes);
+    }
+
+    document.head.appendChild(link);
+  });
 };
 
 type DeferredPortfolioImageRegistry = {
@@ -334,8 +369,9 @@ const PortfolioCard = React.memo(function PortfolioCard({
                 width={400}
                 height={500}
                 className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-in-out lg:group-hover:scale-105"
-                loading="eager"
-                fetchPriority={index === 0 ? "high" : index < PORTFOLIO_INITIAL_IMAGE_COUNT ? "auto" : "low"}
+                loading={index < PORTFOLIO_INITIAL_IMAGE_COUNT ? "eager" : "lazy"}
+                fetchPriority={index < PORTFOLIO_INITIAL_IMAGE_COUNT ? "high" : "low"}
+                decoding={index < PORTFOLIO_INITIAL_IMAGE_COUNT ? "sync" : "async"}
                 onError={markCurrentImageAsFailed}
               />
             ) : (
@@ -434,7 +470,10 @@ const Portfolio = React.memo(function Portfolio() {
 
       fetchPublicPortfolioItems()
         .then((images) => {
-          if (isMounted) setPortfolioImages(images);
+          if (isMounted) {
+            preloadInitialPortfolioImages(images);
+            setPortfolioImages(images);
+          }
         })
         .catch((err) => {
           console.error('Portfolyo cekilemedi', err);
@@ -451,6 +490,7 @@ const Portfolio = React.memo(function Portfolio() {
       .then(({ fetchPublicPortfolioItems, readCachedPublicPortfolioItems }) => {
         const cachedPortfolioImages = readCachedPublicPortfolioItems();
         if (isMounted && cachedPortfolioImages && loadAttempt === 0) {
+          preloadInitialPortfolioImages(cachedPortfolioImages);
           setPortfolioImages(cachedPortfolioImages);
           setLoading(false);
           cancelRefresh = runAfterPageSettled(() => {

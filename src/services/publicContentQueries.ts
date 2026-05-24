@@ -81,7 +81,7 @@ const readFreshCachedItems = <T,>(entry: CacheEntry<T> | null) =>
   isFresh(entry) ? entry!.items : null;
 
 const readSnapshotFaqs = (snapshot: HomepageSnapshot | null): PublicFaq[] | null => {
-  if (!snapshot || (snapshot.faqsKnown !== true && !Array.isArray(snapshot.faqs))) return null;
+  if (!snapshot || snapshot.faqsKnown !== true || !Array.isArray(snapshot.faqs)) return null;
 
   return sortByOrder((snapshot.faqs || []).map((faq, index) => ({
     id: faq.id,
@@ -92,7 +92,7 @@ const readSnapshotFaqs = (snapshot: HomepageSnapshot | null): PublicFaq[] | null
 };
 
 const readSnapshotTestimonials = (snapshot: HomepageSnapshot | null): PublicTestimonial[] | null => {
-  if (!snapshot || (snapshot.testimonialsKnown !== true && !Array.isArray(snapshot.testimonials))) return null;
+  if (!snapshot || snapshot.testimonialsKnown !== true || !Array.isArray(snapshot.testimonials)) return null;
 
   return sortByOrder((snapshot.testimonials || []).map((testimonial, index) => ({
     id: testimonial.id,

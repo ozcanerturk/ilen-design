@@ -1,7 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { ArrowRight, Quote, Star } from '../ui/InlineIcons';
 import { Link } from 'react-router-dom';
-import { fetchPublicTestimonials, type PublicTestimonial } from '../../services/publicContentQueries';
+import {
+  fetchPublicTestimonials,
+  readCachedPublicTestimonials,
+  type PublicTestimonial,
+} from '../../services/publicContentQueries';
+import { FALLBACK_PUBLIC_TESTIMONIALS } from '../../data/publicContentFallbacks';
 
 const resolveTestimonialLimit = () => {
   if (typeof window === 'undefined') return 8;
@@ -11,7 +16,11 @@ const resolveTestimonialLimit = () => {
 };
 
 const TestimonialsSection: React.FC = () => {
-  const [testimonials, setTestimonials] = useState<PublicTestimonial[]>([]);
+  const initialTestimonials = React.useMemo(() => {
+    const items = readCachedPublicTestimonials();
+    return items && items.length > 0 ? items : null;
+  }, []);
+  const [testimonials, setTestimonials] = useState<PublicTestimonial[]>(() => initialTestimonials ?? FALLBACK_PUBLIC_TESTIMONIALS);
   const [visibleLimit, setVisibleLimit] = useState<number>(() => resolveTestimonialLimit());
 
   useEffect(() => {
@@ -33,7 +42,7 @@ const TestimonialsSection: React.FC = () => {
 
     fetchPublicTestimonials()
       .then((items) => {
-        if (isMounted) setTestimonials(items);
+        if (isMounted) setTestimonials(items.length > 0 ? items : FALLBACK_PUBLIC_TESTIMONIALS);
       })
       .catch((err) => {
         console.error('Yorumlar yuklenirken hata:', err);
