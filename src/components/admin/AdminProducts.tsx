@@ -1605,13 +1605,14 @@ export default function AdminProducts({
                               const name = e.target.value;
                               const autoId = slugifySeo(name, 'urun').slice(0, 50);
                               const shouldAutoSeoSlug = !isEditing && (!formData.seoSlug || formData.seoSlug === formData.id);
+                              const nextSeoSlug = shouldAutoSeoSlug ? autoId : formData.seoSlug;
                               const previousAutoAlt = formData.name ? `${formData.name} - ilen Design` : '';
                               const shouldAutoImageAlt = !formData.seoImageAlt || formData.seoImageAlt === previousAutoAlt;
                               setFormData({
                                 ...formData,
                                 name,
-                                id: isEditing ? formData.id : autoId,
-                                seoSlug: shouldAutoSeoSlug ? autoId : formData.seoSlug,
+                                id: isEditing ? formData.id : nextSeoSlug.slice(0, 50),
+                                seoSlug: nextSeoSlug,
                                 seoImageAlt: shouldAutoImageAlt ? `${name} - ilen Design` : formData.seoImageAlt,
                               });
                             }}
@@ -2369,6 +2370,7 @@ export default function AdminProducts({
                       <AdminProductSeoFields
                         formData={formData}
                         setFormData={setFormData}
+                        isEditing={isEditing}
                       />
                     )}
 

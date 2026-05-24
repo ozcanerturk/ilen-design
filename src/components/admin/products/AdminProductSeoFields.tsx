@@ -5,6 +5,7 @@ import { SITE_URL, getProductPath, slugifySeo, truncateSeoDescription } from '..
 type AdminProductSeoFieldsProps = {
   formData: AdminProductFormData;
   setFormData: React.Dispatch<React.SetStateAction<AdminProductFormData>>;
+  isEditing?: boolean;
 };
 
 const normalizeProductSlug = (value: string, fallback: string) =>
@@ -22,7 +23,7 @@ const buildFormProductPath = (product: { id: string; name: string; seoSlug?: str
 const getSeoDescriptionPreview = (description?: string, fallback?: string) =>
   description || truncateSeoDescription(fallback || '');
 
-function AdminProductSeoFieldsComponent({ formData, setFormData }: AdminProductSeoFieldsProps) {
+function AdminProductSeoFieldsComponent({ formData, setFormData, isEditing }: AdminProductSeoFieldsProps) {
   const siteHost = SITE_URL.replace(/^https?:\/\//, '');
 
   return (
@@ -35,7 +36,14 @@ function AdminProductSeoFieldsComponent({ formData, setFormData }: AdminProductS
           <label className="block text-xs font-semibold text-stone-600 uppercase tracking-wider">SEO URL Slug</label>
           <button
             type="button"
-            onClick={() => setFormData({ ...formData, seoSlug: normalizeProductSlug(formData.name, formData.id || 'urun') })}
+            onClick={() => {
+              const newSlug = normalizeProductSlug(formData.name, formData.id || 'urun');
+              setFormData({ 
+                ...formData, 
+                seoSlug: newSlug,
+                ...( !isEditing ? { id: newSlug.slice(0, 50) } : {} )
+              });
+            }}
             className="text-[10px] font-bold text-[#0a261d] hover:text-[#D4AF37] transition-colors"
           >
             Urun adindan olustur
@@ -44,7 +52,14 @@ function AdminProductSeoFieldsComponent({ formData, setFormData }: AdminProductS
         <input
           type="text"
           value={formData.seoSlug || ''}
-          onChange={e => setFormData({ ...formData, seoSlug: normalizeProductSlug(e.target.value, formData.id || 'urun') })}
+          onChange={e => {
+            const newSlug = normalizeProductSlug(e.target.value, formData.id || 'urun');
+            setFormData({ 
+              ...formData, 
+              seoSlug: newSlug,
+              ...( !isEditing ? { id: newSlug.slice(0, 50) } : {} )
+            });
+          }}
           placeholder="ahsap-bahce-saksisi"
           maxLength={80}
           className="w-full border border-stone-200 px-3 py-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#0a261d]/20 focus:border-[#0a261d] transition"
