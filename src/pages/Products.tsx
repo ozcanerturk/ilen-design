@@ -26,6 +26,7 @@ const PAGE_SIZE = 24;
 const INITIAL_PRODUCT_PLACEHOLDER_COUNT = 6;
 const PRODUCT_FILTER_CATEGORIES_CACHE_KEY = 'cachedProductFilterCategories';
 const PRODUCT_FILTER_CATEGORIES_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
+const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : React.useLayoutEffect;
 const REMOVED_DEFAULT_PRODUCT_CATEGORIES = new Set(['Saksı']);
 const SORT_OPTIONS = [
   { value: 'default', label: 'Varsayılan' },
@@ -232,6 +233,17 @@ const ProductCardPlaceholder = () => (
   </div>
 );
 
+const getProductVirtualLayoutSignature = (product: Product) => [
+  product.id,
+  product.name,
+  product.oldPrice ? 'old-price' : 'no-old-price',
+  product.discount || '',
+  product.isPriceDropped ? 'price-drop' : '',
+  product.cardMessages?.length || 0,
+  product.customBadges?.length || 0,
+  getProductCategoryNames(product).join(','),
+].join(':');
+
 const ProductsPage = React.memo(function ProductsPage() {
   const { addToCart, toggleFavorite } = useShopInteractionsApi();
   const { favorites } = useShopInteractionsState();
@@ -342,14 +354,36 @@ const ProductsPage = React.memo(function ProductsPage() {
     () => (columns === 2 ? 380 : 500),
     [columns]
   );
+  const productGridMeasurementKey = React.useMemo(() => (
+    shouldShowInitialProductPlaceholders
+      ? `placeholders:${columns}:${INITIAL_PRODUCT_PLACEHOLDER_COUNT}`
+      : `${columns}:${products.map(getProductVirtualLayoutSignature).join('|')}`
+  ), [columns, products, shouldShowInitialProductPlaceholders]);
   const rowVirtualizer = useWindowVirtualizer({
     count: shouldShowInitialProductPlaceholders ? Math.ceil(INITIAL_PRODUCT_PLACEHOLDER_COUNT / columns) : rowCount,
     estimateSize: estimateProductRowSize,
     overscan: columns === 2 ? 2 : 3,
     scrollMargin: productGridScrollMargin,
-    getItemKey: (index) => `${columns}:${products[index * columns]?.id ?? `row-${index}`}`,
+    getItemKey: (index) => {
+      if (shouldShowInitialProductPlaceholders) {
+        return `placeholder-row:${columns}:${index}`;
+      }
+
+      const rowProducts = products.slice(index * columns, index * columns + columns);
+      return rowProducts.length > 0
+        ? `${columns}:${rowProducts.map(getProductVirtualLayoutSignature).join('|')}`
+        : `${columns}:row-${index}`;
+    },
   });
   const shouldUseProductVirtualizer = columns >= 3;
+  const measureProductVirtualRow = React.useCallback((node: HTMLDivElement | null) => {
+    rowVirtualizer.measureElement(node);
+  }, [rowVirtualizer]);
+  const measureVisibleProductRows = React.useCallback(() => {
+    productGridRef.current
+      ?.querySelectorAll<HTMLDivElement>('[data-index]')
+      .forEach((node) => rowVirtualizer.measureElement(node));
+  }, [rowVirtualizer]);
 
   const categoryCounts = React.useMemo(() => {
     const counts = new Map<string, number>();
@@ -438,9 +472,22 @@ const ProductsPage = React.memo(function ProductsPage() {
     updateProductGridScrollMargin,
   ]);
 
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
+    if (!shouldUseProductVirtualizer) return;
+
     rowVirtualizer.measure();
-  }, [activeCategory, columns, products.length, rowVirtualizer, sortBy]);
+    measureVisibleProductRows();
+
+    const rafId = window.requestAnimationFrame(measureVisibleProductRows);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [
+    activeCategory,
+    measureVisibleProductRows,
+    productGridMeasurementKey,
+    rowVirtualizer,
+    shouldUseProductVirtualizer,
+    sortBy,
+  ]);
 
   useEffect(() => {
     productsRef.current = products;
@@ -953,7 +1000,7 @@ const ProductsPage = React.memo(function ProductsPage() {
                     <div
                       key={virtualRow.key}
                       data-index={virtualRow.index}
-                      ref={rowVirtualizer.measureElement}
+                      ref={measureProductVirtualRow}
                       style={{
                         position: 'absolute',
                         top: 0,
