@@ -271,6 +271,7 @@ const ProductsPage = React.memo(function ProductsPage() {
   const [isProductTransitionPending, startProductTransition] = React.useTransition();
   const observerTarget = useRef<HTMLDivElement>(null);
   const sortMenuRef = useRef<HTMLDivElement>(null);
+  const productGridRef = useRef<HTMLDivElement>(null);
   const isLoadingProductsRef = useRef(false);
   const productRequestIdRef = useRef(0);
   const selectedSortLabel = SORT_OPTIONS.find((option) => option.value === sortBy)?.label || SORT_OPTIONS[0].label;
@@ -280,6 +281,7 @@ const ProductsPage = React.memo(function ProductsPage() {
   const shouldSettleProductGrid = isProductTransitionPending;
   const productsRef = useRef(products);
   const hasMoreProductsRef = useRef(hasMoreProducts);
+  const [productGridScrollMargin, setProductGridScrollMargin] = useState(0);
 
   const [columns, setColumns] = useState(2);
 
@@ -301,6 +303,40 @@ const ProductsPage = React.memo(function ProductsPage() {
     };
   }, []);
 
+  const updateProductGridScrollMargin = React.useCallback(() => {
+    const node = productGridRef.current;
+    if (!node) return;
+
+    const nextScrollMargin = node.getBoundingClientRect().top + window.scrollY;
+    setProductGridScrollMargin((currentScrollMargin) => (
+      Math.abs(currentScrollMargin - nextScrollMargin) < 1 ? currentScrollMargin : nextScrollMargin
+    ));
+  }, []);
+
+  useEffect(() => {
+    let rafId = 0;
+    const scheduleMeasurement = () => {
+      window.cancelAnimationFrame(rafId);
+      rafId = window.requestAnimationFrame(updateProductGridScrollMargin);
+    };
+
+    scheduleMeasurement();
+    window.addEventListener('resize', scheduleMeasurement);
+    window.addEventListener('orientationchange', scheduleMeasurement);
+
+    const resizeObserver = typeof ResizeObserver !== 'undefined' && productGridRef.current
+      ? new ResizeObserver(scheduleMeasurement)
+      : null;
+    if (productGridRef.current) resizeObserver?.observe(productGridRef.current);
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', scheduleMeasurement);
+      window.removeEventListener('orientationchange', scheduleMeasurement);
+      resizeObserver?.disconnect();
+    };
+  }, [updateProductGridScrollMargin]);
+
   const rowCount = Math.ceil(products.length / columns);
   const estimateProductRowSize = React.useCallback(
     () => (columns === 2 ? 380 : 500),
@@ -310,8 +346,10 @@ const ProductsPage = React.memo(function ProductsPage() {
     count: shouldShowInitialProductPlaceholders ? Math.ceil(INITIAL_PRODUCT_PLACEHOLDER_COUNT / columns) : rowCount,
     estimateSize: estimateProductRowSize,
     overscan: columns === 2 ? 2 : 3,
-    getItemKey: (index) => products[index * columns]?.id ?? `row-${index}`,
+    scrollMargin: productGridScrollMargin,
+    getItemKey: (index) => `${columns}:${products[index * columns]?.id ?? `row-${index}`}`,
   });
+
   const categoryCounts = React.useMemo(() => {
     const counts = new Map<string, number>();
     categories.forEach((category) => counts.set(category, 0));
@@ -384,6 +422,22 @@ const ProductsPage = React.memo(function ProductsPage() {
     categoryParam !== 'indirimli' &&
     (isLoadingCategories || activeCategory !== resolvedUrlCategory)
   );
+
+  useEffect(() => {
+    updateProductGridScrollMargin();
+  }, [
+    activeCategory,
+    categoryLoadError,
+    columns,
+    productLoadError,
+    shouldShowCategoryPlaceholders,
+    shouldShowProductTotal,
+    updateProductGridScrollMargin,
+  ]);
+
+  useEffect(() => {
+    rowVirtualizer.measure();
+  }, [activeCategory, columns, products.length, rowVirtualizer, sortBy]);
 
   useEffect(() => {
     productsRef.current = products;
@@ -832,6 +886,7 @@ const ProductsPage = React.memo(function ProductsPage() {
             )}
 
             <div
+              ref={productGridRef}
               className={`relative w-full transition-opacity duration-150 ease-out ${shouldSettleProductGrid ? 'opacity-90' : 'opacity-100'}`}
               style={{ height: `${rowVirtualizer.getTotalSize()}px` }}
             >
@@ -841,7 +896,7 @@ const ProductsPage = React.memo(function ProductsPage() {
 
                 return (
                   <div
-                    key={virtualRow.index}
+                    key={virtualRow.key}
                     data-index={virtualRow.index}
                     ref={rowVirtualizer.measureElement}
                     style={{
@@ -849,7 +904,7 @@ const ProductsPage = React.memo(function ProductsPage() {
                       top: 0,
                       left: 0,
                       width: '100%',
-                      transform: `translateY(${virtualRow.start}px)`,
+                      transform: `translateY(${virtualRow.start - productGridScrollMargin}px)`,
                     }}
                     className="grid grid-cols-2 items-stretch gap-3 sm:gap-4 md:grid-cols-3 md:gap-5 xl:grid-cols-4 xl:gap-6 pb-3 sm:pb-4 md:pb-5 xl:pb-6"
                   >

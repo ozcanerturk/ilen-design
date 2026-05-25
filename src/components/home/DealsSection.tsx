@@ -32,7 +32,7 @@ const DealsSection: React.FC<DealsSectionProps> = ({ products, isLoading = false
   if (!isLoading && deals.length === 0) return null;
 
   return (
-    <section className="home-section home-product-section home-product-section--light home-light-section--muted">
+    <section className="home-section home-product-section home-product-showcase-section home-product-section--light home-light-section--muted">
       <div className="home-section-container">
         <div className="home-product-section-header">
           <div className="flex items-center gap-2 md:gap-3">

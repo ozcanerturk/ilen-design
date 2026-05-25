@@ -35,11 +35,11 @@ const TestimonialsSection = React.lazy(() => import('../components/home/Testimon
 const FaqsSection = React.lazy(() => import('../components/home/FaqsSection'));
 
 const DeferredHomeSectionFallback = () => (
-  <div className="home-product-section-reserve" aria-hidden="true" />
+  <div className="home-product-showcase-section home-product-section-reserve" aria-hidden="true" />
 );
 
 const DeferredDealsSectionFallback = () => (
-  <section className="home-section home-product-section home-product-section--light home-light-section--muted home-product-section-reserve" aria-hidden="true">
+  <section className="home-section home-product-section home-product-showcase-section home-product-section--light home-light-section--muted home-product-section-reserve" aria-hidden="true">
     <div className="home-section-container">
       <div className="home-product-section-header">
         <div className="flex items-center gap-2 md:gap-3">
@@ -65,8 +65,22 @@ const DeferredDealsSectionFallback = () => (
   </section>
 );
 
+const DeferredTestimonialsSectionFallback = () => (
+  <section
+    className="home-section home-testimonials-section-reserve home-product-section--muted home-light-section--light"
+    aria-hidden="true"
+  />
+);
+
+const DeferredFaqsSectionFallback = () => (
+  <section
+    className="home-section home-faq-section-reserve home-product-section home-product-section--light home-light-section--muted"
+    aria-hidden="true"
+  />
+);
+
 const HomeProductsUnavailable = ({ message }: { message: string }) => (
-  <section className="home-product-section-reserve flex items-center bg-stone-100 px-3 py-8 transition-colors duration-300 sm:px-5 md:py-10 lg:px-8">
+  <section className="home-product-showcase-section home-product-section-reserve flex items-center bg-stone-100 px-3 py-8 transition-colors duration-300 sm:px-5 md:py-10 lg:px-8">
     <div className="mx-auto w-full max-w-7xl xl:px-0">
       <div className="rounded-2xl border border-amber-200 bg-white px-5 py-5 shadow-sm shadow-stone-900/[0.04] md:flex md:items-center md:justify-between md:gap-6 md:px-7">
         <div>
@@ -603,18 +617,22 @@ function Home() {
         )}
 
         <div ref={testimonialsGateRef}>
-          {shouldLoadTestimonials && (
-            <React.Suspense fallback={null}>
+          {shouldLoadTestimonials ? (
+            <React.Suspense fallback={<DeferredTestimonialsSectionFallback />}>
               <TestimonialsSection />
             </React.Suspense>
+          ) : (
+            <DeferredTestimonialsSectionFallback />
           )}
         </div>
 
         <div ref={faqsGateRef}>
-          {shouldLoadFaqs && (
-            <React.Suspense fallback={null}>
+          {shouldLoadFaqs ? (
+            <React.Suspense fallback={<DeferredFaqsSectionFallback />}>
               <FaqsSection />
             </React.Suspense>
+          ) : (
+            <DeferredFaqsSectionFallback />
           )}
         </div>
       </div>

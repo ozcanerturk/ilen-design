@@ -908,25 +908,50 @@
 }
 
 /*
- * Unified reservation for deferred home product placeholders and empty fallbacks.
- * Loaded product sections use their natural content height so they do not leave
- * large trailing whitespace after the carousel.
- * Height covers: section padding-block + header + ProductCarousel card height
- * (mobile aspect-square 164px, md/lg aspect-[5/6] 256x307px).
+ * Keep deferred home sections and their hydrated counterparts on the same
+ * block-size contract. The values cover section padding, header chrome, and
+ * the tallest expected carousel/info content at each breakpoint.
  */
+.home-product-showcase-section,
 .home-product-section-reserve {
-  min-height: 460px;
+  min-height: 440px;
+}
+
+.home-testimonials-section-reserve {
+  min-height: 580px;
+}
+
+.home-faq-section-reserve {
+  min-height: 410px;
 }
 
 @media (min-width: 768px) {
+  .home-product-showcase-section,
   .home-product-section-reserve {
-    min-height: 680px;
+    min-height: 700px;
+  }
+
+  .home-testimonials-section-reserve {
+    min-height: 1000px;
+  }
+
+  .home-faq-section-reserve {
+    min-height: 660px;
   }
 }
 
 @media (min-width: 1024px) {
+  .home-product-showcase-section,
   .home-product-section-reserve {
     min-height: 720px;
+  }
+
+  .home-testimonials-section-reserve {
+    min-height: 880px;
+  }
+
+  .home-faq-section-reserve {
+    min-height: 690px;
   }
 }
 

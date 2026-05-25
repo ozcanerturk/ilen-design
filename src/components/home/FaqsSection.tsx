@@ -37,7 +37,7 @@ const FaqsSection: React.FC = () => {
   if (faqs.length === 0) return null;
 
   return (
-    <section className="home-section home-product-section home-product-section--light home-light-section--muted">
+    <section className="home-section home-faq-section-reserve home-product-section home-product-section--light home-light-section--muted">
       <div className="home-section-container">
         <div className="home-section-intro home-info-section-header">
           <span className="home-section-kicker">
