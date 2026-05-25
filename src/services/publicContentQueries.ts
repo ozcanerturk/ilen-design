@@ -1,4 +1,10 @@
-import { fetchPublicHomepageSnapshotFile, readCachedHomepageSnapshot, type HomepageSnapshot } from './homepageSnapshot';
+import {
+  fetchPublicHomepageSnapshotFile,
+  readCachedHomepageSnapshot,
+  type HomepageAboutImage,
+  type HomepagePortfolioItem,
+  type HomepageSnapshot,
+} from './homepageSnapshot';
 import type { ImageVariantFormat, ResponsiveImageVariant } from '../utils/imageVariants';
 
 export type PublicFaq = {
@@ -18,29 +24,9 @@ export type PublicTestimonial = {
   date?: string;
 };
 
-export type PublicPortfolioItem = {
-  id: string;
-  imageUrl: string;
-  imageVariants?: ResponsiveImageVariant[];
-  gallery?: string[];
-  projectName?: string;
-  category?: string;
-  location?: string;
-  year?: string;
-  description?: string;
-  caption?: string;
-  order: number;
-  youtubeUrl?: string;
-};
+export type PublicPortfolioItem = HomepagePortfolioItem;
 
-export type PublicAboutImage = {
-  id: string;
-  imageUrl: string;
-  imageVariants?: ResponsiveImageVariant[];
-  alt: string;
-  order: number;
-  isActive: boolean;
-};
+export type PublicAboutImage = HomepageAboutImage;
 
 type CacheEntry<T> = {
   items: T[];
@@ -103,6 +89,22 @@ const readSnapshotTestimonials = (snapshot: HomepageSnapshot | null): PublicTest
     order: typeof testimonial.order === 'number' ? testimonial.order : index,
     date: testimonial.date || '',
   })));
+};
+
+const readSnapshotPortfolioItems = (snapshot: HomepageSnapshot | null): PublicPortfolioItem[] | null => {
+  if (!snapshot || snapshot.portfolioItemsKnown !== true || !Array.isArray(snapshot.portfolioItems)) return null;
+
+  return sortByOrder((snapshot.portfolioItems || []).filter((item) => (
+    Boolean(item.youtubeUrl) || Boolean(item.imageUrl)
+  )));
+};
+
+const readSnapshotAboutImages = (snapshot: HomepageSnapshot | null): PublicAboutImage[] | null => {
+  if (!snapshot || snapshot.aboutImagesKnown !== true || !Array.isArray(snapshot.aboutImages)) return null;
+
+  return sortByOrder((snapshot.aboutImages || []).filter((item) => (
+    item.isActive !== false && Boolean(item.imageUrl)
+  )));
 };
 
 const testimonialsNeedLiveDateRefresh = (items: PublicTestimonial[] | null | undefined) =>
@@ -171,6 +173,16 @@ export const updatePublicContentCacheFromSnapshot = (snapshot: HomepageSnapshot 
   const snapshotTestimonials = readSnapshotTestimonials(snapshot);
   if (snapshotTestimonials) {
     testimonialsCache = { items: snapshotTestimonials, cachedAt: Date.now() };
+  }
+
+  const snapshotPortfolioItems = readSnapshotPortfolioItems(snapshot);
+  if (snapshotPortfolioItems) {
+    portfolioCache = { items: snapshotPortfolioItems, cachedAt: Date.now() };
+  }
+
+  const snapshotAboutImages = readSnapshotAboutImages(snapshot);
+  if (snapshotAboutImages) {
+    aboutImagesCache = { items: snapshotAboutImages, cachedAt: Date.now() };
   }
 };
 
@@ -406,7 +418,7 @@ export const fetchPublicTestimonials = () => {
 };
 
 export const readCachedPublicPortfolioItems = () =>
-  readFreshCachedItems(portfolioCache);
+  readCachedOrSnapshotItems(portfolioCache, readSnapshotPortfolioItems, (entry) => { portfolioCache = entry; });
 
 export const invalidatePublicPortfolioCache = () => {
   portfolioCache = null;
@@ -414,19 +426,24 @@ export const invalidatePublicPortfolioCache = () => {
   portfolioFailure = null;
 };
 
-export const fetchPublicPortfolioItems = () =>
-  readCachedCollection(
-    portfolioCache,
-    portfolioRequest,
-    portfolioFailure,
-    loadPortfolioItems,
-    (entry) => { portfolioCache = entry; },
-    (nextRequest) => { portfolioRequest = nextRequest; },
-    (nextFailure) => { portfolioFailure = nextFailure; }
-  );
+export const fetchPublicPortfolioItems = () => {
+  const cachedItems = readFreshCachedItems(portfolioCache);
+  if (cachedItems) return Promise.resolve(cachedItems);
+
+  return readPublicSnapshotItems(readSnapshotPortfolioItems, (entry) => { portfolioCache = entry; })
+    .then((snapshotItems) => snapshotItems ?? readCachedCollection(
+      portfolioCache,
+      portfolioRequest,
+      portfolioFailure,
+      loadPortfolioItems,
+      (entry) => { portfolioCache = entry; },
+      (nextRequest) => { portfolioRequest = nextRequest; },
+      (nextFailure) => { portfolioFailure = nextFailure; }
+    ));
+};
 
 export const readCachedPublicAboutImages = () =>
-  readFreshCachedItems(aboutImagesCache);
+  readCachedOrSnapshotItems(aboutImagesCache, readSnapshotAboutImages, (entry) => { aboutImagesCache = entry; });
 
 export const invalidatePublicAboutImagesCache = () => {
   aboutImagesCache = null;
@@ -434,13 +451,18 @@ export const invalidatePublicAboutImagesCache = () => {
   aboutImagesFailure = null;
 };
 
-export const fetchPublicAboutImages = () =>
-  readCachedCollection(
-    aboutImagesCache,
-    aboutImagesRequest,
-    aboutImagesFailure,
-    loadAboutImages,
-    (entry) => { aboutImagesCache = entry; },
-    (nextRequest) => { aboutImagesRequest = nextRequest; },
-    (nextFailure) => { aboutImagesFailure = nextFailure; }
-  );
+export const fetchPublicAboutImages = () => {
+  const cachedItems = readFreshCachedItems(aboutImagesCache);
+  if (cachedItems) return Promise.resolve(cachedItems);
+
+  return readPublicSnapshotItems(readSnapshotAboutImages, (entry) => { aboutImagesCache = entry; })
+    .then((snapshotItems) => snapshotItems ?? readCachedCollection(
+      aboutImagesCache,
+      aboutImagesRequest,
+      aboutImagesFailure,
+      loadAboutImages,
+      (entry) => { aboutImagesCache = entry; },
+      (nextRequest) => { aboutImagesRequest = nextRequest; },
+      (nextFailure) => { aboutImagesFailure = nextFailure; }
+    ));
+};

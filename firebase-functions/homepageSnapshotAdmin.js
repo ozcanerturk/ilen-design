@@ -31,6 +31,10 @@ const ALLOWED_SNAPSHOT_KEYS = new Set([
   'faqsKnown',
   'testimonials',
   'testimonialsKnown',
+  'portfolioItems',
+  'portfolioItemsKnown',
+  'aboutImages',
+  'aboutImagesKnown',
   'generatedAt',
 ]);
 

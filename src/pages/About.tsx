@@ -138,11 +138,14 @@ export default function About() {
                   />
                 ))
               ) : (
-                <img
-                  src="https://images.unsplash.com/photo-1540638349517-3bfcecb482ab?auto=format&fit=crop&w=1000&q=80"
-                  alt="Ahşap İşçiliği"
-                  className="w-full h-full object-cover"
-                />
+                <picture>
+                  <source type="image/avif" srcSet="/about_bg.avif" />
+                  <img
+                    src="/about_bg.webp"
+                    alt="Ahşap İşçiliği"
+                    className="h-full w-full object-cover"
+                  />
+                </picture>
               )}
               <div className="absolute inset-0 bg-gradient-to-t from-[#071611]/45 via-transparent to-transparent pointer-events-none"></div>
               </div>

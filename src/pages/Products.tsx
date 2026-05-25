@@ -349,6 +349,7 @@ const ProductsPage = React.memo(function ProductsPage() {
     scrollMargin: productGridScrollMargin,
     getItemKey: (index) => `${columns}:${products[index * columns]?.id ?? `row-${index}`}`,
   });
+  const shouldUseProductVirtualizer = columns >= 3;
 
   const categoryCounts = React.useMemo(() => {
     const counts = new Map<string, number>();
@@ -391,6 +392,8 @@ const ProductsPage = React.memo(function ProductsPage() {
     return resolveCategoryFromUrl(initialSnapshotCategories);
   });
   const activeCategoryRef = useRef(activeCategory);
+  const sortByRef = useRef(sortBy);
+  const resolveCategoryFromUrlRef = useRef(resolveCategoryFromUrl);
   const activeSnapshotCategoryCount = categoryCounts.get(activeCategory);
   const activeProductTotal = hasLiveProductsStarted ? liveProductTotal : activeSnapshotCategoryCount;
   const shouldShowProductTotal = typeof activeProductTotal === 'number' && activeProductTotal !== products.length;
@@ -448,6 +451,14 @@ const ProductsPage = React.memo(function ProductsPage() {
   }, [hasMoreProducts]);
 
   useEffect(() => {
+    sortByRef.current = sortBy;
+  }, [sortBy]);
+
+  useEffect(() => {
+    resolveCategoryFromUrlRef.current = resolveCategoryFromUrl;
+  }, [resolveCategoryFromUrl]);
+
+  useEffect(() => {
     let isMounted = true;
 
     const applySnapshot = (snapshot: HomepageSnapshot | null) => {
@@ -458,9 +469,16 @@ const ProductsPage = React.memo(function ProductsPage() {
         setIsLoadingCategories(false);
         return;
       }
+      const snapshotCategories = getSnapshotCategories(snapshot, nextProducts);
+      const snapshotActiveCategory = resolveCategoryFromUrlRef.current(snapshotCategories);
+      const snapshotPageProducts = filterSnapshotProducts(nextProducts, snapshotActiveCategory, sortByRef.current).slice(0, PAGE_SIZE);
       setSnapshotProducts((prev) => areProductListsShallowEqual(prev, nextProducts) ? prev : nextProducts);
-      setCategories((currentCategories) => mergeCategoryLists(currentCategories, getSnapshotCategories(snapshot, nextProducts)));
+      setProducts((prev) => prev.length > 0 ? prev : snapshotPageProducts);
+      setCategories((currentCategories) => mergeCategoryLists(currentCategories, snapshotCategories));
       setProductLoadError(null);
+      if (snapshotCategories.length > 1) {
+        setCategoryLoadError(null);
+      }
       setIsLoadingCategories(false);
     };
 
@@ -555,6 +573,19 @@ const ProductsPage = React.memo(function ProductsPage() {
     } catch (err) {
       if (requestId !== productRequestIdRef.current) return;
       console.error('Ürün sayfası yüklenirken hata:', err);
+      const snapshotFallbackProducts = reset
+        ? filterSnapshotProducts(snapshotProducts, categoryOverride || activeCategory, sortBy)
+        : [];
+
+      if (snapshotFallbackProducts.length > 0) {
+        setProducts(snapshotFallbackProducts);
+        setLastProductDoc(null);
+        setHasMoreProducts(false);
+        setProductLoadError(null);
+        setLiveProductTotal(snapshotFallbackProducts.length);
+        return;
+      }
+
       setHasMoreProducts(false);
       setProductLoadError(
         reset
@@ -568,7 +599,7 @@ const ProductsPage = React.memo(function ProductsPage() {
         setIsLoadingProducts(false);
       }
     }
-  }, [activeCategory, hasLiveProductsStarted, shouldWaitForCategoryResolution, sortBy]);
+  }, [activeCategory, hasLiveProductsStarted, shouldWaitForCategoryResolution, snapshotProducts, sortBy]);
 
   useEffect(() => {
     if (hasLiveProductsStarted) return;
@@ -885,53 +916,78 @@ const ProductsPage = React.memo(function ProductsPage() {
               </div>
             )}
 
-            <div
-              ref={productGridRef}
-              className={`relative w-full transition-opacity duration-150 ease-out ${shouldSettleProductGrid ? 'opacity-90' : 'opacity-100'}`}
-              style={{ height: `${rowVirtualizer.getTotalSize()}px` }}
-            >
-              {rowVirtualizer.getVirtualItems().map((virtualRow) => {
-                const fromIndex = virtualRow.index * columns;
-                const toIndex = Math.min(fromIndex + columns, shouldShowInitialProductPlaceholders ? INITIAL_PRODUCT_PLACEHOLDER_COUNT : products.length);
+            {!shouldUseProductVirtualizer ? (
+              <div
+                ref={productGridRef}
+                className={`grid w-full grid-cols-2 items-stretch gap-3 pb-3 transition-opacity duration-150 ease-out sm:gap-4 sm:pb-4 ${shouldSettleProductGrid ? 'opacity-90' : 'opacity-100'}`}
+              >
+                {shouldShowInitialProductPlaceholders
+                  ? Array.from({ length: INITIAL_PRODUCT_PLACEHOLDER_COUNT }, (_, idx) => (
+                      <ProductCardPlaceholder key={`product-placeholder-${idx}`} />
+                    ))
+                  : products.map((product, idx) => (
+                      <div key={product.id} className="h-full">
+                        <ProductCard
+                          product={product}
+                          addToCart={addToCart}
+                          isFavorite={favorites.has(product.id)}
+                          toggleFavorite={toggleFavorite}
+                          deferImages={idx > 3}
+                          prioritizeImage={idx < 2}
+                          imageSizes="(max-width: 639px) calc(50vw - 22px), (max-width: 767px) calc(50vw - 24px), (max-width: 1279px) calc(33vw - 24px), calc(25vw - 28px)"
+                        />
+                      </div>
+                    ))}
+              </div>
+            ) : (
+              <div
+                ref={productGridRef}
+                className={`relative w-full transition-opacity duration-150 ease-out ${shouldSettleProductGrid ? 'opacity-90' : 'opacity-100'}`}
+                style={{ height: `${rowVirtualizer.getTotalSize()}px` }}
+              >
+                {rowVirtualizer.getVirtualItems().map((virtualRow) => {
+                  const fromIndex = virtualRow.index * columns;
+                  const toIndex = Math.min(fromIndex + columns, shouldShowInitialProductPlaceholders ? INITIAL_PRODUCT_PLACEHOLDER_COUNT : products.length);
 
-                return (
-                  <div
-                    key={virtualRow.key}
-                    data-index={virtualRow.index}
-                    ref={rowVirtualizer.measureElement}
-                    style={{
-                      position: 'absolute',
-                      top: 0,
-                      left: 0,
-                      width: '100%',
-                      transform: `translateY(${virtualRow.start - productGridScrollMargin}px)`,
-                    }}
-                    className="grid grid-cols-2 items-stretch gap-3 sm:gap-4 md:grid-cols-3 md:gap-5 xl:grid-cols-4 xl:gap-6 pb-3 sm:pb-4 md:pb-5 xl:pb-6"
-                  >
-                    {shouldShowInitialProductPlaceholders
-                      ? Array.from({ length: toIndex - fromIndex }, (_, idx) => (
-                          <ProductCardPlaceholder key={`product-placeholder-${fromIndex + idx}`} />
-                        ))
-                      : products.slice(fromIndex, toIndex).map((product, idx) => {
-                          const absoluteIdx = fromIndex + idx;
-                          return (
-                            <div key={product.id} className="h-full">
-                              <ProductCard
-                                product={product}
-                                addToCart={addToCart}
-                                isFavorite={favorites.has(product.id)}
-                                toggleFavorite={toggleFavorite}
-                                deferImages={absoluteIdx > 3}
-                                prioritizeImage={absoluteIdx < 2}
-                                imageSizes="(max-width: 639px) calc(50vw - 22px), (max-width: 767px) calc(50vw - 24px), (max-width: 1279px) calc(33vw - 24px), calc(25vw - 28px)"
-                              />
-                            </div>
-                          );
-                        })}
-                  </div>
-                );
-              })}
-            </div>
+                  return (
+                    <div
+                      key={virtualRow.key}
+                      data-index={virtualRow.index}
+                      ref={rowVirtualizer.measureElement}
+                      style={{
+                        position: 'absolute',
+                        top: 0,
+                        left: 0,
+                        width: '100%',
+                        transform: `translateY(${virtualRow.start - productGridScrollMargin}px)`,
+                      }}
+                      className="grid grid-cols-2 items-stretch gap-3 sm:gap-4 md:grid-cols-3 md:gap-5 xl:grid-cols-4 xl:gap-6 pb-3 sm:pb-4 md:pb-5 xl:pb-6"
+                    >
+                      {shouldShowInitialProductPlaceholders
+                        ? Array.from({ length: toIndex - fromIndex }, (_, idx) => (
+                            <ProductCardPlaceholder key={`product-placeholder-${fromIndex + idx}`} />
+                          ))
+                        : products.slice(fromIndex, toIndex).map((product, idx) => {
+                            const absoluteIdx = fromIndex + idx;
+                            return (
+                              <div key={product.id} className="h-full">
+                                <ProductCard
+                                  product={product}
+                                  addToCart={addToCart}
+                                  isFavorite={favorites.has(product.id)}
+                                  toggleFavorite={toggleFavorite}
+                                  deferImages={absoluteIdx > 3}
+                                  prioritizeImage={absoluteIdx < 2}
+                                  imageSizes="(max-width: 639px) calc(50vw - 22px), (max-width: 767px) calc(50vw - 24px), (max-width: 1279px) calc(33vw - 24px), calc(25vw - 28px)"
+                                />
+                              </div>
+                            );
+                          })}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
 
             {hasLiveProductsStarted && (hasMoreProducts || isLoadingProducts) && (
               <div ref={observerTarget} className="mt-3 flex justify-center py-4 sm:mt-5 sm:py-5 lg:mt-6 lg:py-6">

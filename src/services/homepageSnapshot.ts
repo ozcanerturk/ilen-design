@@ -21,12 +21,16 @@ export interface HomepageSnapshot {
   storiesKnown?: boolean;
   faqsKnown?: boolean;
   testimonialsKnown?: boolean;
+  portfolioItemsKnown?: boolean;
+  aboutImagesKnown?: boolean;
   productCategories?: string[];
   heroBanners?: HeroBanner[];
   promoPosters?: PromoPoster[];
   stories?: PromoPoster[];
   faqs?: HomepageFaq[];
   testimonials?: HomepageTestimonial[];
+  portfolioItems?: HomepagePortfolioItem[];
+  aboutImages?: HomepageAboutImage[];
   allProducts?: Product[];
   homeProducts?: {
     deals?: Product[];
@@ -99,6 +103,30 @@ export interface HomepageTestimonial {
   rating?: number;
   order?: number;
   date?: string;
+}
+
+export interface HomepagePortfolioItem {
+  id: string;
+  imageUrl: string;
+  imageVariants?: ResponsiveImageVariant[];
+  gallery?: string[];
+  projectName?: string;
+  category?: string;
+  location?: string;
+  year?: string;
+  description?: string;
+  caption?: string;
+  order: number;
+  youtubeUrl?: string;
+}
+
+export interface HomepageAboutImage {
+  id: string;
+  imageUrl: string;
+  imageVariants?: ResponsiveImageVariant[];
+  alt: string;
+  order: number;
+  isActive: boolean;
 }
 
 const SNAPSHOT_CACHE_KEY = 'homepageSnapshot';
@@ -234,6 +262,54 @@ const sanitizeTestimonials = (value: unknown): HomepageTestimonial[] => {
   );
 };
 
+const sanitizePortfolioItems = (value: unknown): HomepagePortfolioItem[] => {
+  if (!Array.isArray(value)) return [];
+
+  return value
+    .filter((item): item is Record<string, unknown> =>
+      isRecord(item) &&
+      typeof item.id === 'string' &&
+      (typeof item.imageUrl === 'string' || typeof item.youtubeUrl === 'string')
+    )
+    .map((item, index) => ({
+      id: item.id as string,
+      imageUrl: typeof item.imageUrl === 'string' ? item.imageUrl : '',
+      imageVariants: sanitizeImageVariants(item.imageVariants),
+      gallery: Array.isArray(item.gallery) ? item.gallery.filter((url): url is string => typeof url === 'string' && url.trim().length > 0) : [],
+      projectName: typeof item.projectName === 'string' ? item.projectName : '',
+      category: typeof item.category === 'string' ? item.category : typeof item.caption === 'string' ? item.caption : '',
+      location: typeof item.location === 'string' ? item.location : typeof item.clientLocation === 'string' ? item.clientLocation : '',
+      year: typeof item.year === 'string' ? item.year : '',
+      description: typeof item.description === 'string' ? item.description : '',
+      caption: typeof item.caption === 'string' ? item.caption : typeof item.category === 'string' ? item.category : '',
+      order: typeof item.order === 'number' ? item.order : index,
+      youtubeUrl: typeof item.youtubeUrl === 'string' ? item.youtubeUrl : '',
+    }))
+    .sort((a, b) => (a.order || 0) - (b.order || 0));
+};
+
+const sanitizeAboutImages = (value: unknown): HomepageAboutImage[] => {
+  if (!Array.isArray(value)) return [];
+
+  return value
+    .filter((item): item is Record<string, unknown> =>
+      isRecord(item) &&
+      typeof item.id === 'string' &&
+      typeof item.imageUrl === 'string' &&
+      item.imageUrl.trim().length > 0 &&
+      item.isActive !== false
+    )
+    .map((item, index) => ({
+      id: item.id as string,
+      imageUrl: item.imageUrl as string,
+      imageVariants: sanitizeImageVariants(item.imageVariants),
+      alt: typeof item.alt === 'string' ? item.alt : 'ilen Design hakkinda gorsel',
+      order: typeof item.order === 'number' ? item.order : index,
+      isActive: true,
+    }))
+    .sort((a, b) => (a.order || 0) - (b.order || 0));
+};
+
 const sanitizePromoPosters = (value: unknown): PromoPoster[] => {
   if (!Array.isArray(value)) return [];
 
@@ -367,6 +443,14 @@ export const normalizeHomepageSnapshot = (value: unknown): HomepageSnapshot | nu
   const faqs = sanitizeFaqs(value.faqs);
   const testimonialsKnown = hasOwn(value, 'testimonials') && Array.isArray(value.testimonials);
   const testimonials = sanitizeTestimonials(value.testimonials);
+  const portfolioItemsKnown = typeof value.portfolioItemsKnown === 'boolean'
+    ? value.portfolioItemsKnown
+    : hasOwn(value, 'portfolioItems') && Array.isArray(value.portfolioItems);
+  const portfolioItems = sanitizePortfolioItems(value.portfolioItems);
+  const aboutImagesKnown = typeof value.aboutImagesKnown === 'boolean'
+    ? value.aboutImagesKnown
+    : hasOwn(value, 'aboutImages') && Array.isArray(value.aboutImages);
+  const aboutImages = sanitizeAboutImages(value.aboutImages);
   const allProducts = sanitizeProducts(value.allProducts);
   const productCategories = sanitizeCategoryNames(value.productCategories);
   const homeProductsKnown = hasOwn(value, 'homeProducts') && isRecord(value.homeProducts);
@@ -393,6 +477,10 @@ export const normalizeHomepageSnapshot = (value: unknown): HomepageSnapshot | nu
     !faqsKnown &&
     testimonials.length === 0 &&
     !testimonialsKnown &&
+    portfolioItems.length === 0 &&
+    !portfolioItemsKnown &&
+    aboutImages.length === 0 &&
+    !aboutImagesKnown &&
     productCategories.length === 0 &&
     allProducts.length === 0 &&
     (!homeProducts || (
@@ -425,6 +513,10 @@ export const normalizeHomepageSnapshot = (value: unknown): HomepageSnapshot | nu
     stories,
     faqs,
     testimonials,
+    portfolioItemsKnown,
+    portfolioItems,
+    aboutImagesKnown,
+    aboutImages,
     allProducts,
     ...(homeProducts ? { homeProducts } : {}),
   };
@@ -552,6 +644,37 @@ export const readCachedHomepageSnapshot = (): HomepageSnapshot | null => {
   return memoizeReadCachedHomepageSnapshot(inlineSnapshot || localSnapshot);
 };
 
+const hasSnapshotItems = (items: unknown) =>
+  Array.isArray(items) && items.length > 0;
+
+const fillSnapshotFallbackFields = (
+  primary: HomepageSnapshot,
+  fallback: HomepageSnapshot | null | undefined,
+) => {
+  if (!fallback) return primary;
+
+  const nextSnapshot: HomepageSnapshot = { ...primary };
+  if (!hasSnapshotItems(nextSnapshot.allProducts) && hasSnapshotItems(fallback.allProducts)) {
+    nextSnapshot.allProducts = fallback.allProducts;
+  }
+  if (!nextSnapshot.homeProducts && fallback.homeProducts) {
+    nextSnapshot.homeProducts = fallback.homeProducts;
+  }
+  if (!hasSnapshotItems(nextSnapshot.productCategories) && hasSnapshotItems(fallback.productCategories)) {
+    nextSnapshot.productCategories = fallback.productCategories;
+  }
+  if (nextSnapshot.portfolioItemsKnown !== true && fallback.portfolioItemsKnown === true) {
+    nextSnapshot.portfolioItemsKnown = true;
+    nextSnapshot.portfolioItems = fallback.portfolioItems || [];
+  }
+  if (nextSnapshot.aboutImagesKnown !== true && fallback.aboutImagesKnown === true) {
+    nextSnapshot.aboutImagesKnown = true;
+    nextSnapshot.aboutImages = fallback.aboutImages || [];
+  }
+
+  return nextSnapshot;
+};
+
 const chooseHomepageSnapshot = (
   candidate: HomepageSnapshot | null | undefined,
   cachedSnapshot: HomepageSnapshot | null | undefined,
@@ -559,8 +682,10 @@ const chooseHomepageSnapshot = (
   if (candidate && cachedSnapshot) {
     const candidateFreshness = snapshotFreshness(candidate);
     const cachedFreshness = snapshotFreshness(cachedSnapshot);
-    if (candidateFreshness > 0 && candidateFreshness >= cachedFreshness) return candidate;
-    return cachedSnapshot;
+    if (candidateFreshness > 0 && candidateFreshness >= cachedFreshness) {
+      return fillSnapshotFallbackFields(candidate, cachedSnapshot);
+    }
+    return fillSnapshotFallbackFields(cachedSnapshot, candidate);
   }
 
   return candidate || cachedSnapshot || null;

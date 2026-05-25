@@ -17,7 +17,7 @@ import {
 import { dbLite } from './firebaseDbLite';
 import { ensureAppCheck } from './firebaseAppCheck';
 import type { Product } from '../types';
-import { ALL_PRODUCTS_CATEGORY, BEST_SELLERS_CATEGORY } from '../constants/productCategories';
+import { ALL_PRODUCTS_CATEGORY, BEST_SELLERS_CATEGORY, DISCOUNTED_CATEGORY } from '../constants/productCategories';
 import {
   getProductSearchToken,
   normalizeProductSearchQuery,
@@ -150,6 +150,84 @@ export interface ProductPageResult {
   hasMore: boolean;
   totalCount: number | null;
 }
+
+const productTimestampToMillis = (value: unknown) => {
+  if (!value) return 0;
+  if (typeof value === 'string') {
+    const parsed = Date.parse(value);
+    return Number.isFinite(parsed) ? parsed : 0;
+  }
+  if (typeof value === 'number') return value > 1_000_000_000_000 ? value : value * 1000;
+  if (typeof value !== 'object') return 0;
+
+  const record = value as {
+    seconds?: number;
+    _seconds?: number;
+    nanoseconds?: number;
+    _nanoseconds?: number;
+    toMillis?: () => number;
+  };
+  if (typeof record.toMillis === 'function') {
+    try {
+      const millis = record.toMillis();
+      return typeof millis === 'number' && Number.isFinite(millis) ? millis : 0;
+    } catch {
+      return 0;
+    }
+  }
+
+  const seconds = typeof record.seconds === 'number' ? record.seconds : record._seconds || 0;
+  const nanoseconds = typeof record.nanoseconds === 'number' ? record.nanoseconds : record._nanoseconds || 0;
+  return seconds > 0 ? seconds * 1000 + Math.floor(nanoseconds / 1_000_000) : 0;
+};
+
+const sortProductsForProductPage = (items: Product[], sortBy: string) => {
+  const products = [...items];
+  if (sortBy === 'price-asc') return products.sort((a, b) => a.price - b.price);
+  if (sortBy === 'price-desc') return products.sort((a, b) => b.price - a.price);
+  if (sortBy === 'newest') {
+    return products.sort((a, b) => productTimestampToMillis(b.createdAt) - productTimestampToMillis(a.createdAt));
+  }
+
+  return sortByOrder(products);
+};
+
+const getSnapshotProductPageFallback = ({
+  category,
+  sortBy = 'default',
+  after,
+}: ProductPageOptions): ProductPageResult | null => {
+  const snapshotProducts = getSnapshotProductPool();
+  if (snapshotProducts.length === 0) return null;
+
+  if (after) {
+    return {
+      products: [],
+      lastDoc: null,
+      hasMore: false,
+      totalCount: null,
+    };
+  }
+
+  let filteredProducts = snapshotProducts;
+  if (category === DISCOUNTED_CATEGORY || isDiscountedCategory(category)) {
+    filteredProducts = snapshotProducts.filter(isDiscountedProduct);
+  } else if (category === BEST_SELLERS_CATEGORY) {
+    filteredProducts = snapshotProducts.filter((product) => product.isBestSeller);
+  } else if (category && category !== ALL_PRODUCTS_CATEGORY) {
+    filteredProducts = snapshotProducts.filter((product) => productBelongsToCategory(product, category));
+  }
+
+  const products = sortProductsForProductPage(filteredProducts, sortBy);
+  if (products.length === 0) return null;
+
+  return {
+    products,
+    lastDoc: null,
+    hasMore: false,
+    totalCount: products.length,
+  };
+};
 
 const setHomeProductsCache = (products: HomeProducts) => {
   return writeHomeProductsCache(products, HOME_PRODUCTS_CACHE_TTL_MS);
@@ -395,7 +473,7 @@ export const fetchHomeProducts = async (forceRefresh = false): Promise<HomeProdu
   });
 };
 
-export const fetchActiveProductPage = async ({
+const fetchActiveProductPageFromFirestore = async ({
   pageSize = 24,
   category,
   sortBy = 'default',
@@ -497,4 +575,18 @@ export const fetchActiveProductPage = async ({
     hasMore: snapshot.docs.length === pageSize,
     totalCount,
   };
+};
+
+export const fetchActiveProductPage = async (options: ProductPageOptions = {}): Promise<ProductPageResult> => {
+  try {
+    return await fetchActiveProductPageFromFirestore(options);
+  } catch (err) {
+    const snapshotFallback = getSnapshotProductPageFallback(options);
+    if (snapshotFallback) {
+      warnInDev('Urunler Firestore yerine public snapshot uzerinden gosteriliyor:', err);
+      return snapshotFallback;
+    }
+
+    throw err;
+  }
 };

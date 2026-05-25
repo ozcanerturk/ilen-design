@@ -5,10 +5,8 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import './index.css';
 import { preloadHomepageHeroImages, readCachedHomepageSnapshot } from './services/homepageSnapshot';
 import { loadPublicDarkThemeStyles, PUBLIC_DARK_THEME_STORAGE_KEY } from './utils/publicDarkThemeStyles';
-import { runAfterCriticalPaint } from './utils/runAfterCriticalPaint';
 
 const CHUNK_RECOVERY_KEY = 'ilen:chunk-recovery';
-const APP_CHECK_WARMUP_DELAY_MS = 12000;
 
 const getErrorMessage = (error: unknown) => {
   if (error instanceof Error) return error.message;
@@ -83,15 +81,6 @@ if (shouldLoadInitialPublicDarkThemeStyles()) {
 
 if (!isAdminPath) {
   preloadHomepageHeroImages(readCachedHomepageSnapshot());
-  runAfterCriticalPaint(() => {
-    void import('./services/firebaseAppCheck')
-      .then(({ ensureAppCheck }) => ensureAppCheck())
-      .catch((error) => {
-        if (import.meta.env.DEV) {
-          console.warn('Firebase App Check warm-up failed:', error);
-        }
-      });
-  }, APP_CHECK_WARMUP_DELAY_MS);
   // bootstrapHomepageSnapshot() (18s sonra Firestore refresh) kaldirildi:
   // settings/homepageSnapshot doc'una yazilinca onHomepageSnapshotWritten Cloud Function'i
   // Cloudflare Pages re-deploy tetikliyor (firebase-functions/snapshotAutoDeploy.js).

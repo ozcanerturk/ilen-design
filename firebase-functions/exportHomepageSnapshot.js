@@ -694,6 +694,30 @@ const compactTestimonial = (testimonial) => stripUndefined({
   date: testimonial.date || '',
 });
 
+const compactPortfolioItem = (item) => stripUndefined({
+  id: item.id,
+  imageUrl: item.imageUrl || '',
+  imageVariants: keepImageVariants(item.imageVariants),
+  gallery: Array.isArray(item.gallery) ? item.gallery.filter(Boolean) : [],
+  projectName: item.projectName || '',
+  category: item.category || item.caption || '',
+  location: item.location || item.clientLocation || '',
+  year: item.year || '',
+  description: item.description || '',
+  caption: item.caption || item.category || '',
+  order: typeof item.order === 'number' ? item.order : 9999,
+  youtubeUrl: item.youtubeUrl || '',
+});
+
+const compactAboutImage = (item) => stripUndefined({
+  id: item.id,
+  imageUrl: item.imageUrl || '',
+  imageVariants: keepImageVariants(item.imageVariants),
+  alt: item.alt || 'ilen Design hakkinda gorsel',
+  order: typeof item.order === 'number' ? item.order : 9999,
+  isActive: item.isActive !== false,
+});
+
 const buildProductSnapshot = (products) => {
   const activeProducts = products.filter((product) => product.isActive !== false);
   const orderedProducts = sortByOrder(activeProducts);
@@ -876,6 +900,8 @@ const readSnapshotWithAdmin = async () => {
     promoPostersSnapshot,
     faqsSnapshot,
     testimonialsSnapshot,
+    portfolioSnapshot,
+    aboutImagesSnapshot,
     bannersSnapshot,
     generalSettingsSnapshot,
     announcementSettingsSnapshot,
@@ -888,6 +914,8 @@ const readSnapshotWithAdmin = async () => {
     db.collection('promoPosters').get(),
     db.collection('faqs').get(),
     db.collection('testimonials').get(),
+    db.collection('portfolio').get(),
+    db.collection('aboutImages').get(),
     db.collection('banners').get(),
     db.collection('settings').doc('general').get(),
     db.collection('settings').doc('announcement').get(),
@@ -902,6 +930,8 @@ const readSnapshotWithAdmin = async () => {
     promoPosters: promoPostersSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() })),
     faqs: faqsSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() })),
     testimonials: testimonialsSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() })),
+    portfolioItems: portfolioSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() })),
+    aboutImages: aboutImagesSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() })),
     banners: bannersSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() })),
     generalSettings: generalSettingsSnapshot.exists ? generalSettingsSnapshot.data() : {},
     announcementSettings: announcementSettingsSnapshot.exists ? announcementSettingsSnapshot.data() : {},
@@ -918,6 +948,8 @@ const readSnapshotWithRest = async () => ({
   promoPosters: await readCollectionWithRest('promoPosters'),
   faqs: await readCollectionWithRest('faqs'),
   testimonials: await readCollectionWithRest('testimonials'),
+  portfolioItems: await readCollectionWithRest('portfolio'),
+  aboutImages: await readCollectionWithRest('aboutImages'),
   banners: await readCollectionWithRest('banners'),
   generalSettings: await readDocumentWithRest('settings/general') || {},
   announcementSettings: await readDocumentWithRest('settings/announcement') || {},
@@ -966,6 +998,14 @@ async function main() {
     .filter((testimonial) => testimonial?.name && testimonial?.comment)
     .slice(0, SNAPSHOT_PUBLIC_CONTENT_LIMIT)
     .map(compactTestimonial);
+  const portfolioItems = sortByOrder(source.portfolioItems || [])
+    .filter((item) => item?.youtubeUrl || item?.imageUrl)
+    .slice(0, SNAPSHOT_PUBLIC_CONTENT_LIMIT)
+    .map(compactPortfolioItem);
+  const aboutImages = sortByOrder(source.aboutImages || [])
+    .filter((item) => item?.isActive !== false && item?.imageUrl)
+    .slice(0, SNAPSHOT_PUBLIC_CONTENT_LIMIT)
+    .map(compactAboutImage);
   const navbarTheme = isNavbarTheme(source.generalSettings?.navbarTheme)
     ? source.generalSettings.navbarTheme
     : DEFAULT_NAVBAR_THEME;
@@ -990,6 +1030,10 @@ async function main() {
     faqsKnown: true,
     testimonials,
     testimonialsKnown: true,
+    portfolioItems,
+    portfolioItemsKnown: true,
+    aboutImages,
+    aboutImagesKnown: true,
     productCategories,
     allProducts: productSnapshot.allProducts,
     homeProducts,
@@ -1016,6 +1060,10 @@ async function main() {
       faqsKnown: snapshot.faqsKnown,
       testimonials: snapshot.testimonials,
       testimonialsKnown: snapshot.testimonialsKnown,
+      portfolioItems: snapshot.portfolioItems,
+      portfolioItemsKnown: snapshot.portfolioItemsKnown,
+      aboutImages: snapshot.aboutImages,
+      aboutImagesKnown: snapshot.aboutImagesKnown,
       productCategories: snapshot.productCategories,
       allProducts: FieldValue.delete(),
       homeProducts: snapshot.homeProducts,

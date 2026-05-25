@@ -91,6 +91,15 @@ const runTests = async () => {
           { id: 'visible', title: 'Poster' },
           { id: 'hidden', title: 'Hidden', isActive: false },
         ],
+        portfolioItems: [
+          { id: 'portfolio-1', imageUrl: '/portfolio.webp', projectName: 'Project', order: 2 },
+          { id: 'portfolio-video', youtubeUrl: 'https://youtu.be/example', order: 1 },
+          { id: 'invalid-portfolio' },
+        ],
+        aboutImages: [
+          { id: 'about-1', imageUrl: '/about.webp', alt: 'About', order: 1 },
+          { id: 'hidden-about', imageUrl: '/hidden.webp', isActive: false },
+        ],
         homeProducts: {
           deals: [
             { id: 'p1', name: 'Saksı', price: 100, imageUrl: '/p1.webp' },
@@ -106,6 +115,8 @@ const runTests = async () => {
       assert.equal(snapshot.heroSliderSettings.showArrows, false);
       assert.equal(snapshot.heroSliderSettings.showDots, true);
       assert.deepEqual(snapshot.promoPosters.map((poster) => poster.id), ['visible']);
+      assert.deepEqual(snapshot.portfolioItems.map((item) => item.id), ['portfolio-video', 'portfolio-1']);
+      assert.deepEqual(snapshot.aboutImages.map((item) => item.id), ['about-1']);
       assert.deepEqual(snapshot.homeProducts.deals.map((product) => product.id), ['p1']);
     });
 
