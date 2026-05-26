@@ -894,21 +894,21 @@ const ProductsPage = React.memo(function ProductsPage() {
                     )}
                   </div>
                 </div>
-                <div ref={sortMenuRef} className="products-sort-menu relative w-36 shrink-0 sm:w-52">
+                <div ref={sortMenuRef} className="products-sort-menu relative w-[106px] shrink-0 sm:w-52">
                 <button
                   type="button"
                   onClick={() => setIsSortMenuOpen((isOpen) => !isOpen)}
-                  className="products-sort-button flex w-full cursor-pointer items-center justify-between gap-1.5 rounded-xl border border-stone-200 bg-white px-2 py-2 text-left transition-colors hover:border-stone-300 hover:bg-stone-50 focus:outline-none sm:gap-2 sm:px-3.5 sm:py-2.5"
+                  className="products-sort-button flex w-full cursor-pointer items-center justify-start gap-1 rounded-xl border border-stone-200 bg-white px-1 py-2 text-left transition-colors hover:border-stone-300 hover:bg-stone-50 focus:outline-none sm:justify-between sm:gap-2 sm:px-3.5 sm:py-2.5"
                   aria-haspopup="listbox"
                   aria-expanded={isSortMenuOpen}
                 >
-                  <span className="flex min-w-0 items-center gap-1.5 sm:gap-2">
+                  <span className="flex min-w-0 items-center gap-1 sm:gap-2">
                     <ArrowUpDown className="h-4 w-4 shrink-0 text-[#D4AF37]" />
                     <span className="products-sort-label min-w-0 truncate text-[13px] font-normal text-stone-800 sm:text-sm">
                       {selectedSortLabel}
                     </span>
                   </span>
-                  <ChevronDown className={`h-4 w-4 shrink-0 text-stone-400 transition-transform ${isSortMenuOpen ? 'rotate-180' : ''}`} />
+                  <ChevronDown className={`h-3.5 w-3.5 shrink-0 text-stone-400 transition-transform sm:h-4 sm:w-4 ${isSortMenuOpen ? 'rotate-180' : ''}`} />
                 </button>
 
                 {isSortMenuOpen && (
