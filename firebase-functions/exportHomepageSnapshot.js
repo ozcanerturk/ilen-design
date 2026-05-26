@@ -226,6 +226,12 @@ const getProductPath = (product) =>
 const getCategoryPath = (category) =>
   `/urunler/${encodeURIComponent(slugifySeo(category, 'kategori'))}`;
 
+const normalizeRoutePath = (routePath = '/') => {
+  const normalizedPath = `${routePath}`.startsWith('/') ? `${routePath}` : `/${routePath}`;
+  const withoutTrailingSlash = normalizedPath.replace(/\/+$/, '') || '/';
+  return withoutTrailingSlash === '/' ? '/' : `${withoutTrailingSlash}/`;
+};
+
 const writeSeoFiles = (products) => {
   const activeIndexableProducts = (products || [])
     .filter((product) => product && product.isActive !== false && product.seoNoIndex !== true && typeof product.id === 'string' && product.id.trim());
@@ -256,7 +262,7 @@ const writeSeoFiles = (products) => {
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map((url) => `  <url>
-    <loc>${escapeXml(`${SITE_URL}${url.path}`)}</loc>
+    <loc>${escapeXml(`${SITE_URL}${normalizeRoutePath(url.path)}`)}</loc>
   </url>`).join('\n')}
 </urlset>
 `;

@@ -5,6 +5,9 @@ const SITE_URL = 'https://www.ilendesign.com';
 const getCurrentPath = () =>
   window.location.pathname.replace(/\/+$/, '') || '/';
 
+const getCanonicalRoutePath = (path: string) =>
+  path === '/' ? '/' : `${path.replace(/\/+$/, '')}/`;
+
 const getCanonicalPath = (path: string) => {
   const params = new URLSearchParams(window.location.search);
   if (path !== '/urunler' || !params.has('kategori')) return path;
@@ -29,7 +32,7 @@ const isKnownPublicPath = (path: string) =>
 const path = getCurrentPath();
 const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
 if (canonical) {
-  canonical.href = `${SITE_URL}${getCanonicalPath(path)}`;
+  canonical.href = `${SITE_URL}${getCanonicalRoutePath(getCanonicalPath(path))}`;
 }
 
 if (path === '/admin' || path === '/favoriler' || !isKnownPublicPath(path)) {

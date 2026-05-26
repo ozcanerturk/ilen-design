@@ -17,7 +17,13 @@ const escapeXml = (value) =>
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&apos;');
 
-const normalizeUrl = (path) => `${siteUrl}${path.startsWith('/') ? path : `/${path}`}`;
+const normalizeRoutePath = (path = '/') => {
+  const normalizedPath = `${path}`.startsWith('/') ? `${path}` : `/${path}`;
+  const withoutTrailingSlash = normalizedPath.replace(/\/+$/, '') || '/';
+  return withoutTrailingSlash === '/' ? '/' : `${withoutTrailingSlash}/`;
+};
+
+const normalizeUrl = (path) => `${siteUrl}${normalizeRoutePath(path)}`;
 
 
 const getProductPath = (product) =>

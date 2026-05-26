@@ -72,7 +72,12 @@ export const absoluteUrl = (value: string) => {
   return `${SITE_URL}${value.startsWith('/') ? value : `/${value}`}`;
 };
 
-export const canonicalUrl = (path = '/') => absoluteUrl(path);
+export const canonicalPath = (path = '/') => {
+  const normalizedPath = `/${String(path || '/').replace(/^\/+/, '')}`.replace(/\/+$/, '') || '/';
+  return normalizedPath === '/' ? '/' : `${normalizedPath}/`;
+};
+
+export const canonicalUrl = (path = '/') => absoluteUrl(canonicalPath(path));
 
 
 export const getProductSlug = (product: Pick<ProductSeoFields, 'name' | 'seoSlug'>) =>

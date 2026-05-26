@@ -52,6 +52,14 @@ const absoluteUrl = (value) => {
   return `${siteUrl}${value.startsWith('/') ? value : `/${value}`}`;
 };
 
+const normalizeRoutePath = (path = '/') => {
+  const normalizedPath = `${path}`.startsWith('/') ? `${path}` : `/${path}`;
+  const withoutTrailingSlash = normalizedPath.replace(/\/+$/, '') || '/';
+  return withoutTrailingSlash === '/' ? '/' : `${withoutTrailingSlash}/`;
+};
+
+const routeUrl = (path) => `${siteUrl}${normalizeRoutePath(path)}`;
+
 const getProductPath = (product) =>
   `/urun/${encodeURIComponent(product.id)}/${encodeURIComponent(slugifySeo(product.seoSlug || product.name || product.id, 'urun'))}`;
 
@@ -95,10 +103,10 @@ const collectSnapshotProducts = (snapshot) => {
 const buildWebPageSchema = (route) => ({
   '@context': 'https://schema.org',
   '@type': route.schemaType || 'WebPage',
-  '@id': `${siteUrl}${route.path}#webpage`,
+  '@id': `${routeUrl(route.path)}#webpage`,
   name: route.title,
   description: route.description,
-  url: `${siteUrl}${route.path}`,
+  url: routeUrl(route.path),
   inLanguage: 'tr-TR',
   isPartOf: {
     '@id': `${siteUrl}/#website`,
@@ -116,7 +124,7 @@ const buildFaqPageSchema = (route, faqs = []) => {
     const questionId = normalizeSchemaText(faq.id) || String(index + 1);
     mainEntity.push({
       '@type': 'Question',
-      '@id': `${siteUrl}${route.path}#question-${encodeURIComponent(questionId)}`,
+      '@id': `${routeUrl(route.path)}#question-${encodeURIComponent(questionId)}`,
       name: question,
       acceptedAnswer: {
         '@type': 'Answer',
@@ -154,7 +162,7 @@ const buildTestimonialsCollectionSchema = (route, testimonials = []) => {
     const reviewId = normalizeSchemaText(testimonial.id) || String(index + 1);
     const review = {
       '@type': 'Review',
-      '@id': `${siteUrl}${route.path}#review-${encodeURIComponent(reviewId)}`,
+      '@id': `${routeUrl(route.path)}#review-${encodeURIComponent(reviewId)}`,
       itemReviewed: {
         '@id': `${siteUrl}/#organization`,
       },
@@ -375,7 +383,7 @@ const removeManagedStructuredData = (html) => {
 };
 
 const applyRouteMeta = (baseHtml, route) => {
-  const canonical = `${siteUrl}${route.path}`;
+  const canonical = routeUrl(route.path);
   const image = absoluteUrl(route.image || defaultImage);
   const imageAlt = route.imageAlt || route.title;
   const robots = route.robots || 'index,follow';
@@ -522,7 +530,7 @@ const productRoutes = products.map((product) => {
     structuredData: [
       buildProductSchemaData({
         product,
-        productUrl: `${siteUrl}${path}`,
+        productUrl: routeUrl(path),
         description,
         imageUrls: [product.imageUrl, ...(Array.isArray(product.gallery) ? product.gallery : [])]
           .filter(Boolean)
