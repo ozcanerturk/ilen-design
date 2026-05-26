@@ -850,7 +850,7 @@
 
 .public-dark-theme .whatsapp-chat-panel {
   background-color: #1b1b1b;
-  border-color: rgba(212, 175, 55, 0.24);
+  border: 0;
   box-shadow: 0 22px 48px rgba(0, 0, 0, 0.38);
 }
 

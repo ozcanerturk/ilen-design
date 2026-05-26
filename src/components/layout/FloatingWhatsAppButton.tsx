@@ -66,21 +66,21 @@ export function FloatingWhatsAppButton() {
   }, [isOpen]);
 
   return (
-    <div ref={containerRef} className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-2">
+    <div ref={containerRef} className="fixed bottom-4 right-4 z-50 flex flex-col items-end gap-2 sm:bottom-6 sm:right-6">
       {isOpen && defaultWhatsAppHref && (
         <div
           ref={panelRef}
           id={panelId}
           role="dialog"
           aria-label="WhatsApp hızlı mesaj seçenekleri"
-          className="whatsapp-chat-panel mb-2 w-[min(calc(100vw-2rem),21rem)] overflow-hidden rounded-2xl border border-emerald-100 bg-white shadow-2xl shadow-emerald-950/20"
+          className="whatsapp-chat-panel mb-1.5 w-[min(calc(100vw-1rem),18.5rem)] overflow-hidden rounded-xl border-0 bg-white shadow-2xl shadow-emerald-950/20 sm:mb-2 sm:w-[21rem] sm:rounded-2xl"
         >
-          <div className="whatsapp-chat-header border-b border-emerald-50 bg-emerald-950 px-4 py-3 text-white">
+          <div className="whatsapp-chat-header border-b border-emerald-50 bg-emerald-950 px-3 py-2.5 text-white sm:px-4 sm:py-3">
             <p className="text-sm font-semibold">Size nasıl yardımcı olalım?</p>
             <p className="mt-1 text-xs text-emerald-100">Dilediğiniz soruyu yazabilir ya da hazır konulardan birini seçebilirsiniz.</p>
           </div>
 
-          <div className="whatsapp-chat-body space-y-2 p-3">
+          <div className="whatsapp-chat-body space-y-1.5 p-2.5 sm:space-y-2 sm:p-3">
             {quickOptions.map((option) => (
               <a
                 key={option.label}
@@ -96,13 +96,13 @@ export function FloatingWhatsAppButton() {
 
                   setIsOpen(false);
                 }}
-                className="whatsapp-chat-option block cursor-pointer rounded-xl border border-stone-200 bg-stone-50 px-3 py-3 text-sm font-semibold text-stone-800 transition-all hover:border-emerald-200 hover:bg-emerald-50 hover:opacity-80 focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/45 focus:ring-offset-0"
+                className="whatsapp-chat-option block cursor-pointer rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-2.5 text-[13px] font-semibold leading-snug text-stone-800 transition-all hover:border-emerald-200 hover:bg-emerald-50 hover:opacity-80 focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/45 focus:ring-offset-0 sm:rounded-xl sm:px-3 sm:py-3 sm:text-sm"
               >
                 {option.label}
               </a>
             ))}
 
-            <div className="whatsapp-chat-custom border-t border-stone-100 pt-3">
+            <div className="whatsapp-chat-custom border-t border-stone-100 pt-2.5 sm:pt-3">
               <label htmlFor={customMessageId} className="mb-1.5 block text-xs font-semibold text-stone-600">
                 Kendi mesajınız
               </label>
@@ -113,7 +113,7 @@ export function FloatingWhatsAppButton() {
                 rows={3}
                 maxLength={500}
                 placeholder="Merhaba, bilgi almak istediğim bir konu var..."
-                className="whatsapp-chat-textarea w-full resize-none rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm text-stone-800 caret-stone-900 outline-none transition-colors placeholder:text-stone-400 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100"
+                className="whatsapp-chat-textarea w-full resize-none rounded-lg border border-stone-200 bg-white px-2.5 py-2 text-[13px] text-stone-800 caret-stone-900 outline-none transition-colors placeholder:text-stone-400 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 sm:rounded-xl sm:px-3 sm:text-sm"
               />
               <a
                 href={customWhatsAppHref ?? undefined}
