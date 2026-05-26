@@ -294,6 +294,7 @@ const ProductsPage = React.memo(function ProductsPage() {
   const productsRef = useRef(products);
   const hasMoreProductsRef = useRef(hasMoreProducts);
   const [productGridScrollMargin, setProductGridScrollMargin] = useState(0);
+  const [productGridWidth, setProductGridWidth] = useState(0);
 
   const [columns, setColumns] = useState(2);
 
@@ -319,9 +320,13 @@ const ProductsPage = React.memo(function ProductsPage() {
     const node = productGridRef.current;
     if (!node) return;
 
-    const nextScrollMargin = node.getBoundingClientRect().top + window.scrollY;
+    const rect = node.getBoundingClientRect();
+    const nextScrollMargin = rect.top + window.scrollY;
     setProductGridScrollMargin((currentScrollMargin) => (
       Math.abs(currentScrollMargin - nextScrollMargin) < 1 ? currentScrollMargin : nextScrollMargin
+    ));
+    setProductGridWidth((currentWidth) => (
+      Math.abs(currentWidth - rect.width) < 1 ? currentWidth : rect.width
     ));
   }, []);
 
@@ -350,10 +355,16 @@ const ProductsPage = React.memo(function ProductsPage() {
   }, [updateProductGridScrollMargin]);
 
   const rowCount = Math.ceil(products.length / columns);
-  const estimateProductRowSize = React.useCallback(
-    () => (columns === 2 ? 380 : 500),
-    [columns]
-  );
+  const estimateProductRowSize = React.useCallback(() => {
+    if (columns === 2) return 380;
+    if (productGridWidth <= 0) return columns >= 4 ? 480 : 520;
+
+    const rowGap = columns >= 4 ? 24 : 20;
+    const rowPaddingBottom = rowGap;
+    const cardWidth = Math.max(0, (productGridWidth - rowGap * (columns - 1)) / columns);
+
+    return Math.ceil(cardWidth * (6 / 5) + 128 + rowPaddingBottom);
+  }, [columns, productGridWidth]);
   const productGridMeasurementKey = React.useMemo(() => (
     shouldShowInitialProductPlaceholders
       ? `placeholders:${columns}:${INITIAL_PRODUCT_PLACEHOLDER_COUNT}`
@@ -375,7 +386,7 @@ const ProductsPage = React.memo(function ProductsPage() {
         : `${columns}:row-${index}`;
     },
   });
-  const shouldUseProductVirtualizer = columns >= 3;
+  const shouldUseProductVirtualizer = columns >= 3 && !shouldShowInitialProductPlaceholders && products.length > PAGE_SIZE;
   const measureProductVirtualRow = React.useCallback((node: HTMLDivElement | null) => {
     rowVirtualizer.measureElement(node);
   }, [rowVirtualizer]);
@@ -966,7 +977,7 @@ const ProductsPage = React.memo(function ProductsPage() {
             {!shouldUseProductVirtualizer ? (
               <div
                 ref={productGridRef}
-                className={`grid w-full grid-cols-2 items-stretch gap-3 pb-3 transition-opacity duration-150 ease-out sm:gap-4 sm:pb-4 ${shouldSettleProductGrid ? 'opacity-90' : 'opacity-100'}`}
+                className={`grid w-full grid-cols-2 items-stretch gap-3 pb-3 transition-opacity duration-150 ease-out sm:gap-4 sm:pb-4 md:grid-cols-3 md:gap-5 md:pb-5 xl:grid-cols-4 xl:gap-6 xl:pb-6 ${shouldSettleProductGrid ? 'opacity-90' : 'opacity-100'}`}
               >
                 {shouldShowInitialProductPlaceholders
                   ? Array.from({ length: INITIAL_PRODUCT_PLACEHOLDER_COUNT }, (_, idx) => (
