@@ -799,8 +799,8 @@ const decodeFirestoreFields = (fields) => {
 };
 
 const decodeFirestoreDocument = (document) => ({
-  id: document.name.split('/').pop(),
   ...decodeFirestoreFields(document.fields || {}),
+  id: document.name.split('/').pop(),
 });
 
 const fetchJson = async (url, options) => {
@@ -929,16 +929,16 @@ const readSnapshotWithAdmin = async () => {
   ]);
 
   return {
-    heroBanners: heroSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() })),
-    products: productsSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() })),
-    stories: storiesSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() })),
-    categories: categoriesSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() })),
-    promoPosters: promoPostersSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() })),
-    faqs: faqsSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() })),
-    testimonials: testimonialsSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() })),
-    portfolioItems: portfolioSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() })),
-    aboutImages: aboutImagesSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() })),
-    banners: bannersSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() })),
+    heroBanners: heroSnapshot.docs.map((doc) => ({ ...doc.data(), id: doc.id })),
+    products: productsSnapshot.docs.map((doc) => ({ ...doc.data(), id: doc.id })),
+    stories: storiesSnapshot.docs.map((doc) => ({ ...doc.data(), id: doc.id })),
+    categories: categoriesSnapshot.docs.map((doc) => ({ ...doc.data(), id: doc.id })),
+    promoPosters: promoPostersSnapshot.docs.map((doc) => ({ ...doc.data(), id: doc.id })),
+    faqs: faqsSnapshot.docs.map((doc) => ({ ...doc.data(), id: doc.id })),
+    testimonials: testimonialsSnapshot.docs.map((doc) => ({ ...doc.data(), id: doc.id })),
+    portfolioItems: portfolioSnapshot.docs.map((doc) => ({ ...doc.data(), id: doc.id })),
+    aboutImages: aboutImagesSnapshot.docs.map((doc) => ({ ...doc.data(), id: doc.id })),
+    banners: bannersSnapshot.docs.map((doc) => ({ ...doc.data(), id: doc.id })),
     generalSettings: generalSettingsSnapshot.exists ? generalSettingsSnapshot.data() : {},
     announcementSettings: announcementSettingsSnapshot.exists ? announcementSettingsSnapshot.data() : {},
     homepageSnapshotSettings: homepageSnapshotDoc.exists ? homepageSnapshotDoc.data() : {},

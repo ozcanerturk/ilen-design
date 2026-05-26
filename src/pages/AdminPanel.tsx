@@ -63,7 +63,7 @@ const readHomepageSnapshotProducts = async () => {
   return {
     products: snapshot.docs
       .slice(0, HOMEPAGE_SNAPSHOT_PRODUCT_READ_LIMIT)
-      .map((docSnap) => ({ id: docSnap.id, ...docSnap.data() } as Product)),
+      .map((docSnap) => ({ ...docSnap.data(), id: docSnap.id } as Product)),
     reachedLimit: snapshot.docs.length > HOMEPAGE_SNAPSHOT_PRODUCT_READ_LIMIT,
   };
 };

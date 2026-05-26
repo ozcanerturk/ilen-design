@@ -894,7 +894,7 @@ const ProductsPage = React.memo(function ProductsPage() {
                     )}
                   </div>
                 </div>
-                <div ref={sortMenuRef} className="products-sort-menu relative w-[106px] shrink-0 sm:w-52">
+                <div ref={sortMenuRef} className="products-sort-menu relative w-[118px] shrink-0 sm:w-52">
                 <button
                   type="button"
                   onClick={() => setIsSortMenuOpen((isOpen) => !isOpen)}

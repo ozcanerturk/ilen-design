@@ -562,7 +562,7 @@ export default function AdminProducts({
       const querySnapshot = await getDocs(collection(db, 'products'));
       const prods: Product[] = [];
       querySnapshot.forEach((d) => {
-        prods.push({ id: d.id, ...d.data() } as Product);
+        prods.push({ ...d.data(), id: d.id } as Product);
       });
       setProducts(prods);
       return prods;

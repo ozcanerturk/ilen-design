@@ -209,7 +209,7 @@ export default function AdminProductBadges({
       getDocs(collection(db, 'products')),
     ]);
 
-    const loadedProducts = productsSnapshot.docs.map((docSnap) => ({ id: docSnap.id, ...docSnap.data() } as Product));
+    const loadedProducts = productsSnapshot.docs.map((docSnap) => ({ ...docSnap.data(), id: docSnap.id } as Product));
     const settingsData = settingsSnapshot.exists() && isRecord(settingsSnapshot.data()) ? settingsSnapshot.data() : {};
     const productBadges = loadedProducts.flatMap((product) => product.customBadges || []);
 
