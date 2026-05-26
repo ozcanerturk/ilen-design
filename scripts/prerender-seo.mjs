@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { buildProductSchemaData } from '../src/utils/productSchema.js';
-import { slugifySeo } from '../src/utils/seoPath.js';
+import { getSeoProductPath, slugifySeo } from '../src/utils/seoPath.js';
 import seoRoutes from './seoRoutes.cjs';
 
 const rootDir = process.cwd();
@@ -60,8 +60,7 @@ const normalizeRoutePath = (path = '/') => {
 
 const routeUrl = (path) => `${siteUrl}${normalizeRoutePath(path)}`;
 
-const getProductPath = (product) =>
-  `/urun/${encodeURIComponent(product.id)}/${encodeURIComponent(slugifySeo(product.seoSlug || product.name || product.id, 'urun'))}`;
+const getProductPath = (product) => getSeoProductPath(product);
 
 const getCategoryPath = (category) =>
   `/urunler/${encodeURIComponent(slugifySeo(category, 'kategori'))}`;

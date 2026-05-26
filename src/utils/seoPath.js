@@ -23,6 +23,31 @@ export const slugifySeo = (value, fallback = 'sayfa') => {
 };
 
 /**
+ * @param {{ id?: unknown, name?: unknown, seoSlug?: unknown }} product
+ * @returns {string}
+ */
+export const getSeoProductSlug = (product) =>
+  slugifySeo(product?.seoSlug || product?.name || product?.id || 'urun', 'urun');
+
+/**
+ * Product URLs normally include both the Firestore id and the SEO slug so an id
+ * change is visible in the route. When they are already the same segment, keep
+ * the public URL compact instead of repeating it twice.
+ *
+ * @param {{ id?: unknown, name?: unknown, seoSlug?: unknown }} product
+ * @returns {string}
+ */
+export const getSeoProductPath = (product) => {
+  const id = String(product?.id || '').trim();
+  const slug = getSeoProductSlug(product);
+  if (!id) return `/urun/${encodeURIComponent(slug)}`;
+
+  return id === slug
+    ? `/urun/${encodeURIComponent(slug)}`
+    : `/urun/${encodeURIComponent(id)}/${encodeURIComponent(slug)}`;
+};
+
+/**
  * @param {unknown} value
  * @param {number} [maxLength]
  * @returns {string}

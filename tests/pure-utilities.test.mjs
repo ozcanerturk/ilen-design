@@ -5,7 +5,7 @@ import {
   productMatchesSearch,
   buildProductSearchTerms,
 } from '../src/utils/productSearch.ts';
-import { canonicalUrl, getCategoryPath } from '../src/utils/seo.ts';
+import { canonicalUrl, getCategoryPath, getProductPath } from '../src/utils/seo.ts';
 import { getCustomProductBadgeStyle } from '../src/utils/productCustomBadges.ts';
 import { normalizeHomepageSnapshot } from '../src/services/homepageSnapshot.ts';
 import { __cartTestUtils } from '../src/hooks/useCart.ts';
@@ -50,9 +50,17 @@ const runTests = async () => {
     });
 
     test('SEO helpers produce canonical absolute URLs and slugged category paths', () => {
-      assert.equal(canonicalUrl('/urunler/dis-mekan'), 'https://www.ilendesign.com/urunler/dis-mekan');
-      assert.equal(canonicalUrl('urunler'), 'https://www.ilendesign.com/urunler');
+      assert.equal(canonicalUrl('/urunler/dis-mekan'), 'https://www.ilendesign.com/urunler/dis-mekan/');
+      assert.equal(canonicalUrl('urunler'), 'https://www.ilendesign.com/urunler/');
       assert.equal(canonicalUrl('https://example.com/custom'), 'https://example.com/custom');
+      assert.equal(
+        getProductPath({ id: 'ahsap-dis-mekan-saksi-70x30x100', seoSlug: 'ahsap-dis-mekan-saksi-70x30x100' }),
+        '/urun/ahsap-dis-mekan-saksi-70x30x100',
+      );
+      assert.equal(
+        getProductPath({ id: 'sku-123', seoSlug: 'ahsap-dis-mekan-saksi-70x30x100' }),
+        '/urun/sku-123/ahsap-dis-mekan-saksi-70x30x100',
+      );
       assert.equal(getCategoryPath('Dış Mekan'), '/urunler/dis-mekan');
     });
 

@@ -884,7 +884,7 @@ const ProductsPage = React.memo(function ProductsPage() {
 
           <section className="min-w-0">
             <div className="mb-3 sm:mb-5 lg:mb-6">
-              <div className="flex w-full items-center justify-between gap-3 sm:items-end sm:gap-4">
+              <div className="flex w-full items-center justify-between gap-2 sm:items-end sm:gap-4">
                 <div className="min-w-0">
                   <h1 className="truncate text-xl font-medium leading-tight text-stone-950 md:text-2xl">{activeCategory}</h1>
                   <div className="mt-1 flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5 text-xs font-medium text-stone-500 md:text-sm">
@@ -898,13 +898,13 @@ const ProductsPage = React.memo(function ProductsPage() {
                 <button
                   type="button"
                   onClick={() => setIsSortMenuOpen((isOpen) => !isOpen)}
-                  className="products-sort-button flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-left transition-colors hover:border-stone-300 hover:bg-stone-50 focus:outline-none"
+                  className="products-sort-button flex w-full cursor-pointer items-center justify-between gap-1.5 rounded-xl border border-stone-200 bg-white px-2 py-2 text-left transition-colors hover:border-stone-300 hover:bg-stone-50 focus:outline-none sm:gap-2 sm:px-3.5 sm:py-2.5"
                   aria-haspopup="listbox"
                   aria-expanded={isSortMenuOpen}
                 >
-                  <span className="flex min-w-0 items-center gap-2">
+                  <span className="flex min-w-0 items-center gap-1.5 sm:gap-2">
                     <ArrowUpDown className="h-4 w-4 shrink-0 text-[#D4AF37]" />
-                    <span className="products-sort-label min-w-0 truncate text-sm font-normal text-stone-800">
+                    <span className="products-sort-label min-w-0 truncate text-[13px] font-normal text-stone-800 sm:text-sm">
                       {selectedSortLabel}
                     </span>
                   </span>

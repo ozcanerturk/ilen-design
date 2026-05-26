@@ -1,5 +1,5 @@
 import { buildProductSchemaData } from './productSchema.js';
-import { slugifySeo, truncateSeoDescription } from './seoPath.js';
+import { getSeoProductPath, getSeoProductSlug, slugifySeo, truncateSeoDescription } from './seoPath.js';
 import { CONTACT_EMAIL, CONTACT_INSTAGRAM_URL, CONTACT_PHONE_E164 } from '../constants/contact';
 
 export const SITE_NAME = 'ilen Design';
@@ -77,17 +77,15 @@ export const canonicalPath = (path = '/') => {
   return normalizedPath === '/' ? '/' : `${normalizedPath}/`;
 };
 
-export const canonicalUrl = (path = '/') => absoluteUrl(canonicalPath(path));
+export const canonicalUrl = (path = '/') =>
+  /^https?:\/\//i.test(path) ? absoluteUrl(path) : absoluteUrl(canonicalPath(path));
 
 
 export const getProductSlug = (product: Pick<ProductSeoFields, 'name' | 'seoSlug'>) =>
-  slugifySeo(product.seoSlug || product.name || 'urun', 'urun');
+  getSeoProductSlug(product);
 
-export const getProductPath = (product: Pick<ProductSeoFields, 'id' | 'name' | 'seoSlug'>) => {
-  const id = encodeURIComponent(product.id);
-  const slug = encodeURIComponent(getProductSlug(product));
-  return `/urun/${id}/${slug}`;
-};
+export const getProductPath = (product: Pick<ProductSeoFields, 'id' | 'name' | 'seoSlug'>) =>
+  getSeoProductPath(product);
 
 export const getCategorySlug = (category: string) => slugifySeo(category, 'kategori');
 

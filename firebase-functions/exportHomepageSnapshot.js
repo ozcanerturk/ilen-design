@@ -44,6 +44,7 @@ if (getApps().length === 0) {
 
 const db = getFirestore();
 let slugifySeo;
+let getSeoProductPath;
 
 const sortByOrder = (items) =>
   [...items].sort((a, b) => (typeof a.order === 'number' ? a.order : 9999) - (typeof b.order === 'number' ? b.order : 9999));
@@ -220,8 +221,7 @@ const escapeXml = (value) =>
     .replace(/'/g, '&apos;');
 
 
-const getProductPath = (product) =>
-  `/urun/${encodeURIComponent(product.id)}/${encodeURIComponent(slugifySeo(product.seoSlug || product.name || product.id, 'urun'))}`;
+const getProductPath = (product) => getSeoProductPath(product);
 
 const getCategoryPath = (category) =>
   `/urunler/${encodeURIComponent(slugifySeo(category, 'kategori'))}`;
@@ -964,7 +964,7 @@ const readSnapshotWithRest = async () => ({
 });
 
 async function main() {
-  ({ slugifySeo } = await import('../src/utils/seoPath.js'));
+  ({ getSeoProductPath, slugifySeo } = await import('../src/utils/seoPath.js'));
 
   const existingSnapshot = readExistingSnapshot();
   let source;

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useParams, Link, useLocation, useNavigate } from 'react-router-dom';
 import { Check, ShieldCheck, Truck, ShoppingCart, Ruler, ChevronRight, ChevronDown, Heart, Minus, Plus, Percent, FileText } from '../components/ui/InlineIcons';
 import Seo from '../components/Seo';
 import LiteYouTube from '../components/LiteYouTube';
@@ -149,7 +149,8 @@ const ProductDetailInfoPanel = React.memo(function ProductDetailInfoPanel({
 const ProductDetail = React.memo(function ProductDetail() {
   const { addToCart, toggleFavorite } = useShopInteractionsApi();
   const { favorites } = useShopInteractionsState();
-  const { id } = useParams<{ id: string }>();
+  const { id } = useParams<{ id: string; slug?: string }>();
+  const location = useLocation();
   const navigate = useNavigate();
   const { isLoadingProduct, product, similarProducts } = useProductDetailData(id);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
@@ -195,6 +196,16 @@ const ProductDetail = React.memo(function ProductDetail() {
     setIsQualityPanelOpen(false);
     setIsDeliveryPanelOpen(false);
   }, [product?.id, setQuantityValue]);
+
+  React.useEffect(() => {
+    if (!product) return;
+
+    const canonicalProductPath = getProductPath(product);
+    const currentPath = location.pathname.replace(/\/+$/, '') || '/';
+    if (currentPath !== canonicalProductPath) {
+      navigate(canonicalProductPath, { replace: true });
+    }
+  }, [location.pathname, navigate, product]);
 
   const decreaseQuantity = React.useCallback(() => {
     setQuantityValue(quantity - 1);

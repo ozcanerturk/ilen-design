@@ -15,6 +15,7 @@ import { NavLinks } from './NavLinks';
 import type { NavbarTheme } from './appHeaderTypes';
 import { useAnnouncementContext } from '../../contexts/AnnouncementContext';
 import { renderAnnouncementRichText } from '../announcement/AnnouncementRichText';
+import { getProductPath } from '../../utils/seo';
 
 type AppHeaderProps = {
   headerRef: React.RefObject<HTMLDivElement | null>;
@@ -259,7 +260,7 @@ export const AppHeader = React.memo(function AppHeader({
 
       event.preventDefault();
       onCloseSearch();
-      navigate(`/urun/${activeProduct.id}`);
+      navigate(getProductPath(activeProduct));
       return;
     }
 
@@ -367,7 +368,7 @@ export const AppHeader = React.memo(function AppHeader({
                     <Link
                       id={getOptionId(index)}
                       key={product.id}
-                      to={`/urun/${product.id}`}
+                      to={getProductPath(product)}
                       role="option"
                       aria-selected={isActive}
                       onClick={onCloseSearch}
