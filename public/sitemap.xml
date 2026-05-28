@@ -22,6 +22,9 @@
     <loc>https://www.ilendesign.com/hakkimizda/</loc>
   </url>
   <url>
+    <loc>https://www.ilendesign.com/uretim-surecimiz/</loc>
+  </url>
+  <url>
     <loc>https://www.ilendesign.com/iletisim/</loc>
   </url>
   <url>
@@ -31,31 +34,16 @@
     <loc>https://www.ilendesign.com/cerez-politikasi/</loc>
   </url>
   <url>
-    <loc>https://www.ilendesign.com/urunler/70-lik-saksi/</loc>
+    <loc>https://www.ilendesign.com/urunler/35-lik-saksi/</loc>
   </url>
   <url>
     <loc>https://www.ilendesign.com/urunler/50-lik-saksi/</loc>
   </url>
   <url>
-    <loc>https://www.ilendesign.com/urunler/35-lik-saksi/</loc>
-  </url>
-  <url>
     <loc>https://www.ilendesign.com/urunler/60-lik-saksi/</loc>
   </url>
   <url>
-    <loc>https://www.ilendesign.com/urunler/dis-mekan-ahsap-saksi/</loc>
-  </url>
-  <url>
-    <loc>https://www.ilendesign.com/urun/ahsap-dis-mekan-saaksi-70x30x100/</loc>
-    <image:image>
-      <image:loc>https://image-uploader.ilendesignn.workers.dev/b15d5043-016a-4d8b-a113-9452342faf6f-70-lik-beyaz.webp</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.ilendesign.com/urun/ahsap-dis-mekan-sakksi-35x30x100/</loc>
-    <image:image>
-      <image:loc>https://image-uploader.ilendesignn.workers.dev/76876e79-bfd2-460a-8e9d-61df770b2379-50-lik-beyaz.webp</image:loc>
-    </image:image>
+    <loc>https://www.ilendesign.com/urunler/70-lik-saksi/</loc>
   </url>
   <url>
     <loc>https://www.ilendesign.com/urun/ahsap-dis-mekan-saksi-35x30x100/</loc>
@@ -82,31 +70,43 @@
     </image:image>
   </url>
   <url>
-    <loc>https://www.ilendesign.com/urun/ahsap-dis-mekann-saksi-35x30x100/</loc>
+    <loc>https://www.ilendesign.com/urun/ahsap-dis-mekan-saksi-beyaz-50x30x100/</loc>
     <image:image>
-      <image:loc>https://image-uploader.ilendesignn.workers.dev/6587b5dc-118b-46c6-8aa1-c56fcf4b316e-35-lik-pervasl-antrasit.webp</image:loc>
+      <image:loc>https://image-uploader.ilendesignn.workers.dev/76876e79-bfd2-460a-8e9d-61df770b2379-50-lik-beyaz.webp</image:loc>
     </image:image>
   </url>
   <url>
-    <loc>https://www.ilendesign.com/urun/ahsap-dis-mekann-saksi-50x30x100/</loc>
-    <image:image>
-      <image:loc>https://image-uploader.ilendesignn.workers.dev/37769c64-1bb6-4142-b28c-846426e42130-50-lik-antrasit.webp</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.ilendesign.com/urun/ahsap-dis-mekann-saksi-60x30x100/</loc>
+    <loc>https://www.ilendesign.com/urun/ahsap-dis-mekan-saksi-beyaz-60x30x100/</loc>
     <image:image>
       <image:loc>https://image-uploader.ilendesignn.workers.dev/f5bce0b8-88d1-47e5-a98d-7efc5c255b8c-60-l-k-beyaz.webp</image:loc>
     </image:image>
   </url>
   <url>
-    <loc>https://www.ilendesign.com/urun/ahsapp-dis-mekan-saksi-60x30x100/</loc>
+    <loc>https://www.ilendesign.com/urun/ahsap-dis-mekan-saksi-beyaz-70x30x100/</loc>
+    <image:image>
+      <image:loc>https://image-uploader.ilendesignn.workers.dev/b15d5043-016a-4d8b-a113-9452342faf6f-70-lik-beyaz.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.ilendesign.com/urun/ahsap-dis-mekan-saksi-gri-35x30x100/</loc>
+    <image:image>
+      <image:loc>https://image-uploader.ilendesignn.workers.dev/6587b5dc-118b-46c6-8aa1-c56fcf4b316e-35-lik-pervasl-antrasit.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.ilendesign.com/urun/ahsap-dis-mekan-saksi-gri-50x30x100/</loc>
+    <image:image>
+      <image:loc>https://image-uploader.ilendesignn.workers.dev/37769c64-1bb6-4142-b28c-846426e42130-50-lik-antrasit.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.ilendesign.com/urun/ahsap-dis-mekan-saksi-gri-60x30x100/</loc>
     <image:image>
       <image:loc>https://image-uploader.ilendesignn.workers.dev/329f6bbd-8acd-4525-bc72-0372f8a8108a-60-l-k-antrasit.webp</image:loc>
     </image:image>
   </url>
   <url>
-    <loc>https://www.ilendesign.com/urun/ahsapp-dis-mekan-saksi-70x30x100/</loc>
+    <loc>https://www.ilendesign.com/urun/ahsap-dis-mekan-saksi-gri-70x30x100/</loc>
     <image:image>
       <image:loc>https://image-uploader.ilendesignn.workers.dev/a8bed359-8c65-46f6-a36c-36865ec25b94-70-lik-antrasit.webp</image:loc>
     </image:image>
