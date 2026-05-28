@@ -7,7 +7,6 @@ import {
   CONTACT_EMAIL_HREF,
   CONTACT_INSTAGRAM_HANDLE,
   CONTACT_INSTAGRAM_URL,
-  CONTACT_MAPS_EMBED_URL,
   CONTACT_MAPS_URL,
   CONTACT_PHONE_DISPLAY,
   CONTACT_PHONE_HREF,
@@ -271,32 +270,17 @@ export default function Contact() {
                     href={CONTACT_MAPS_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-4 pt-8 border-t border-white/10 flex items-start gap-4 group hover:no-underline"
+                    className="mt-4 pt-8 border-t border-white/10 flex items-center gap-5 group hover:translate-x-2 transition-transform hover:no-underline"
                     aria-label="Atölye adresini haritada aç"
                   >
-                    <div className="flex items-start gap-5 min-w-0" style={{ flex: '0 0 auto', maxWidth: '45%' }}>
-                      <div className="w-14 h-14 shrink-0 rounded-full bg-white/5 flex items-center justify-center border border-white/10 group-hover:bg-[#D4AF37]/20 group-hover:border-[#D4AF37]/50 transition-colors text-[#D4AF37]">
-                        <MapPin className="w-6 h-6" />
-                      </div>
-                      <div className="min-w-0">
-                        <span className="block text-xs uppercase tracking-wider text-stone-400 mb-1">Atölye Adresimiz</span>
-                        <span className="font-medium text-white/90 group-hover:text-[#D4AF37] leading-snug text-sm block transition-colors">
-                          {CONTACT_ADDRESS_FULL}
-                        </span>
-                      </div>
+                    <div className="w-14 h-14 shrink-0 rounded-full bg-white/5 flex items-center justify-center border border-white/10 group-hover:bg-[#D4AF37]/20 group-hover:border-[#D4AF37]/50 transition-colors text-[#D4AF37]">
+                      <MapPin className="w-6 h-6" />
                     </div>
-                    <div
-                      className="relative flex-1 h-36 overflow-hidden border border-white/10 group-hover:border-[#D4AF37]/50 transition-colors"
-                    >
-                      <iframe
-                        src={CONTACT_MAPS_EMBED_URL}
-                        width="100%"
-                        height="100%"
-                        style={{ border: 0, pointerEvents: 'none', position: 'absolute', inset: 0, width: '100%', height: '100%' }}
-                        loading="lazy"
-                        referrerPolicy="no-referrer-when-downgrade"
-                        title="Atölye konumu"
-                      />
+                    <div className="min-w-0">
+                      <span className="block text-xs uppercase tracking-wider text-stone-400 mb-1">Atölye Adresimiz</span>
+                      <span className="font-medium text-white/90 group-hover:text-[#D4AF37] leading-snug text-sm block transition-colors">
+                        {CONTACT_ADDRESS_FULL}
+                      </span>
                     </div>
                   </a>
                 </div>

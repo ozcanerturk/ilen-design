@@ -3,7 +3,6 @@ import {
   HeartIcon as Heart,
   PercentIcon as Percent,
   ShoppingBagIcon as ShoppingBag,
-  Star,
 } from './ui/InlineIcons';
 import { Link } from 'react-router-dom';
 import type {
@@ -832,30 +831,6 @@ const ProductCard = memo(function ProductCard({
           {product.name}
           </h3>
         </Link>
-
-        {product.reviewAggregate && product.reviewAggregate.ratingCount > 0 && (
-          <div className="mt-1 flex items-center gap-1.5" aria-label={`${product.reviewAggregate.ratingAverage.toFixed(1)} yıldız, ${product.reviewAggregate.ratingCount} yorum`}>
-            <div className="flex items-center gap-0.5">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <Star
-                  key={i}
-                  className={`h-3 w-3 md:h-3.5 md:w-3.5 ${
-                    i < Math.round(product.reviewAggregate!.ratingAverage)
-                      ? 'fill-[#D4AF37] text-[#D4AF37]'
-                      : 'text-stone-300'
-                  }`}
-                  strokeWidth={1.5}
-                />
-              ))}
-            </div>
-            <span className="text-[11px] font-semibold leading-none text-stone-600 md:text-[12px]">
-              {product.reviewAggregate.ratingAverage.toFixed(1)}
-            </span>
-            <span className="text-[10px] leading-none text-stone-400 md:text-[11px]">
-              ({product.reviewAggregate.ratingCount})
-            </span>
-          </div>
-        )}
 
         {shouldShowTitleBadges && (
             <div className="mt-1 hidden flex-wrap items-center gap-1 overflow-hidden md:mt-1 md:flex md:gap-1.5">
