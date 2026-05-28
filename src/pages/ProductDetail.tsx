@@ -1,13 +1,20 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link, useLocation, useNavigate } from 'react-router-dom';
-import { Check, ShieldCheck, Truck, ShoppingCart, Ruler, ChevronRight, ChevronDown, Heart, Minus, Plus, Percent, FileText } from '../components/ui/InlineIcons';
+import { Check, ShieldCheck, Truck, ShoppingCart, Ruler, ChevronRight, ChevronDown, Heart, Minus, Plus, Percent, FileText, Star } from '../components/ui/InlineIcons';
 import Seo from '../components/Seo';
 import LiteYouTube from '../components/LiteYouTube';
 import type { Product, ProductSystemBadgeKey, ProductSystemBadgeSettings } from '../types';
 import ProductDetailMediaGallery from '../components/product-detail/ProductDetailMediaGallery';
 import ProductDetailSimilarProducts from '../components/product-detail/ProductDetailSimilarProducts';
+import ProductReviewsSection from '../components/product-detail/ProductReviewsSection';
 import type { ProductDetailMedia } from '../components/product-detail/types';
 import { useProductDetailData } from '../hooks/useProductDetailData';
+import {
+  fetchProductReviewAggregate,
+  fetchPublishedReviewsForProduct,
+  type ProductReview,
+  type ProductReviewAggregate,
+} from '../services/reviewQueries';
 import { extractYoutubeId } from '../utils/youtube';
 import {
   getCustomProductBadgeStyle,
@@ -160,6 +167,44 @@ const ProductDetail = React.memo(function ProductDetail() {
   const [activeCardMessageIndex, setActiveCardMessageIndex] = useState(0);
   const [isQualityPanelOpen, setIsQualityPanelOpen] = useState(false);
   const [isDeliveryPanelOpen, setIsDeliveryPanelOpen] = useState(false);
+  const [isReviewsPanelOpen, setIsReviewsPanelOpen] = useState(false);
+
+  const [productReviews, setProductReviews] = useState<ProductReview[]>([]);
+  const [productReviewAggregate, setProductReviewAggregate] = useState<ProductReviewAggregate | null>(null);
+  const [isReviewsLoading, setIsReviewsLoading] = useState(false);
+
+  useEffect(() => {
+    const productId = product?.id;
+    if (!productId) {
+      setProductReviews([]);
+      setProductReviewAggregate(null);
+      return undefined;
+    }
+
+    let isMounted = true;
+    setIsReviewsLoading(true);
+    Promise.all([
+      fetchPublishedReviewsForProduct(productId),
+      fetchProductReviewAggregate(productId),
+    ])
+      .then(([reviews, aggregate]) => {
+        if (!isMounted) return;
+        setProductReviews(reviews);
+        setProductReviewAggregate(aggregate);
+      })
+      .catch(() => {
+        if (!isMounted) return;
+        setProductReviews([]);
+        setProductReviewAggregate(null);
+      })
+      .finally(() => {
+        if (isMounted) setIsReviewsLoading(false);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [product?.id]);
 
   const visibleCardMessages = React.useMemo(
     () => getVisibleProductCardMessages(product?.cardMessages),
@@ -195,17 +240,19 @@ const ProductDetail = React.memo(function ProductDetail() {
     setQuantityValue(1);
     setIsQualityPanelOpen(false);
     setIsDeliveryPanelOpen(false);
+    setIsReviewsPanelOpen(false);
   }, [product?.id, setQuantityValue]);
 
   React.useEffect(() => {
     if (!product) return;
+    if (id && product.id !== id) return;
 
     const canonicalProductPath = getProductPath(product);
     const currentPath = location.pathname.replace(/\/+$/, '') || '/';
     if (currentPath !== canonicalProductPath) {
       navigate(canonicalProductPath, { replace: true });
     }
-  }, [location.pathname, navigate, product]);
+  }, [id, location.pathname, navigate, product]);
 
   const decreaseQuantity = React.useCallback(() => {
     setQuantityValue(quantity - 1);
@@ -250,8 +297,23 @@ const ProductDetail = React.memo(function ProductDetail() {
     const productCanonicalPath = getProductPath(product);
     const productDescription = product.seoDescription || truncateSeoDescription(product.description);
     const productCategoryName = getProductPrimaryCategoryName(product);
+    const reviewsForSchema = productReviews.slice(0, 8).map((review) => ({
+      authorName: review.authorName,
+      rating: review.rating,
+      comment: review.comment,
+      title: review.title,
+      datePublished: review.receivedAt,
+    }));
     return [
-      buildProductStructuredData(product),
+      buildProductStructuredData(product, {
+        aggregateRating: productReviewAggregate
+          ? {
+              ratingCount: productReviewAggregate.ratingCount,
+              ratingAverage: productReviewAggregate.ratingAverage,
+            }
+          : null,
+        reviews: reviewsForSchema,
+      }),
       buildWebPageSchema(
         product.seoTitle || `${product.name} | ilen Design`,
         productDescription,
@@ -270,7 +332,7 @@ const ProductDetail = React.memo(function ProductDetail() {
         { name: product.name, path: productCanonicalPath },
       ]),
     ];
-  }, [product]);
+  }, [product, productReviewAggregate, productReviews]);
   const productId = product?.id;
   const isProductFavorite = React.useMemo(
     () => (productId ? favorites.has(productId) : false),
@@ -500,6 +562,54 @@ const ProductDetail = React.memo(function ProductDetail() {
             <h1 className="mb-1 font-sans text-[22px] font-medium leading-[1.25] tracking-tight text-stone-950 [font-variant-numeric:lining-nums] sm:text-[26px] sm:leading-[1.2] md:mb-1.5 md:text-[30px] md:leading-[1.2] lg:text-[34px] lg:leading-[1.15]">
               {product.name}
             </h1>
+            {(() => {
+              const reviewCount = productReviewAggregate?.ratingCount ?? 0;
+              const averageRating = productReviewAggregate?.ratingAverage ?? 0;
+              const hasReviews = reviewCount > 0;
+              return (
+                <a
+                  href="#reviews"
+                  onClick={(event) => {
+                    event.preventDefault();
+                    setIsReviewsPanelOpen(true);
+                    requestAnimationFrame(() => {
+                      document.getElementById('reviews')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    });
+                  }}
+                  className="mb-2 inline-flex items-center gap-1.5 text-[12px] text-stone-600 transition-colors hover:text-[#0a261d] md:mb-2.5 md:text-[13px]"
+                  aria-label={
+                    hasReviews
+                      ? `${averageRating.toFixed(1)} yıldız, ${reviewCount} yorum — yorumlara git`
+                      : 'Henüz yorum yok — ilk yorumu siz yazın'
+                  }
+                >
+                  <span className="flex items-center gap-0.5" aria-hidden="true">
+                    {[0, 1, 2, 3, 4].map((i) => (
+                      <Star
+                        key={i}
+                        className={`h-3.5 w-3.5 md:h-4 md:w-4 ${
+                          hasReviews && i < Math.round(averageRating)
+                            ? 'fill-[#D4AF37] text-[#D4AF37]'
+                            : 'text-stone-300'
+                        }`}
+                        strokeWidth={1.8}
+                      />
+                    ))}
+                  </span>
+                  {hasReviews ? (
+                    <>
+                      <span className="font-semibold text-stone-900">{averageRating.toFixed(1)}</span>
+                      <span className="text-stone-400">·</span>
+                      <span className="underline-offset-2 hover:underline">{reviewCount} yorum</span>
+                    </>
+                  ) : (
+                    <span className="text-stone-500 underline-offset-2 hover:underline">
+                      Henüz yorum yok
+                    </span>
+                  )}
+                </a>
+              );
+            })()}
             {(detailSystemTitleUnderBadges.length > 0 || detailTitleUnderBadges.length > 0) && (
               <div className="pointer-events-none mb-2.5 flex flex-wrap gap-2 md:mb-4 lg:mb-5">
                 {detailSystemTitleUnderBadges.map((badge) => renderSystemBadge(badge))}
@@ -728,7 +838,7 @@ const ProductDetail = React.memo(function ProductDetail() {
         )}
 
         {/* Detailed Info */}
-        <div className="mb-5 grid grid-cols-1 gap-3 md:mb-8 md:grid-cols-2 md:gap-5 lg:mb-10 lg:gap-6">
+        <div className="mb-3 grid grid-cols-1 gap-3 md:mb-5 md:grid-cols-2 md:gap-5 lg:mb-6 lg:gap-6">
           {/* Kalite ve Dayanıklılık */}
           <ProductDetailInfoPanel
             title="Kalite ve Dayanıklılık"
@@ -804,6 +914,15 @@ const ProductDetail = React.memo(function ProductDetail() {
           </ProductDetailInfoPanel>
 
         </div>
+
+        <ProductReviewsSection
+          reviews={productReviews}
+          aggregate={productReviewAggregate}
+          isLoading={isReviewsLoading}
+          product={{ id: product.id, name: product.name }}
+          isOpen={isReviewsPanelOpen}
+          onToggle={() => setIsReviewsPanelOpen((current) => !current)}
+        />
 
         <ProductDetailSimilarProducts
           products={similarProducts}

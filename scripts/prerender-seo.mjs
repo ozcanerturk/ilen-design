@@ -8,8 +8,9 @@ const rootDir = process.cwd();
 const distDir = join(rootDir, 'dist');
 const indexPath = join(distDir, 'index.html');
 const snapshotPath = join(distDir, 'homepage-snapshot.json');
+const blogPostsPath = join(distDir, 'blog-posts.json');
 const siteUrl = (process.env.VITE_SITE_URL || 'https://www.ilendesign.com').replace(/\/+$/, '');
-const defaultImage = `${siteUrl}/favicons/favicon-512x512.png`;
+const defaultImage = `${siteUrl}/favicon/favicon-512x512.png`;
 const { aboutImage, staticSeoRoutes: staticRoutes } = seoRoutes;
 
 const notFoundRoute = {
@@ -73,6 +74,77 @@ const readSnapshot = () => {
     console.warn(`SEO prerender snapshot okunamadi: ${err.message}`);
     return null;
   }
+};
+
+const readBlogPosts = () => {
+  if (!existsSync(blogPostsPath)) return [];
+  try {
+    const data = JSON.parse(readFileSync(blogPostsPath, 'utf8'));
+    return Array.isArray(data?.posts) ? data.posts : [];
+  } catch (err) {
+    console.warn(`Blog yazilari prerender icin okunamadi: ${err.message}`);
+    return [];
+  }
+};
+
+const collectIndexableBlogPosts = (posts) =>
+  posts.filter((post) =>
+    post &&
+    post.status === 'published' &&
+    post.seoNoIndex !== true &&
+    typeof post.slug === 'string' &&
+    post.slug.trim()
+  );
+
+const buildBlogPostingSchema = (post) => {
+  const url = `${siteUrl}${normalizeRoutePath(`/blog/${post.slug}`)}`;
+  const schema = {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    '@id': `${url}#blogposting`,
+    headline: post.title,
+    description: truncateDescription(post.seoDescription || post.excerpt || post.title, 300),
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': url,
+    },
+    url,
+    inLanguage: 'tr-TR',
+    publisher: { '@id': `${siteUrl}/#organization` },
+    isPartOf: { '@id': `${siteUrl}/#website` },
+  };
+  if (post.publishedAt) schema.datePublished = post.publishedAt;
+  if (post.updatedAt) schema.dateModified = post.updatedAt;
+  if (post.author) schema.author = { '@type': 'Person', name: post.author };
+  if (post.coverImageUrl) {
+    schema.image = { '@type': 'ImageObject', url: absoluteUrl(post.coverImageUrl) };
+  }
+  if (post.seoKeywords) schema.keywords = post.seoKeywords;
+  if (post.category) schema.articleSection = post.category;
+  return schema;
+};
+
+const buildBlogIndexSchema = (posts) => {
+  const url = routeUrl('/blog');
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    '@id': `${url}#webpage`,
+    name: 'Blog | ilen Design',
+    description: 'Ahşap saksı, bahçe çiti ve dış mekan ahşap tasarımları hakkında rehber yazılar.',
+    url,
+    inLanguage: 'tr-TR',
+    isPartOf: { '@id': `${siteUrl}/#website` },
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: posts.map((post, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        url: `${url}${encodeURIComponent(post.slug)}/`,
+        name: post.title,
+      })),
+    },
+  };
 };
 
 const collectSnapshotProducts = (snapshot) => {
@@ -536,6 +608,7 @@ const productRoutes = products.map((product) => {
           .map(absoluteUrl),
         siteName: 'ilen Design',
         defaultImage,
+        aggregateRating: product.reviewAggregate || null,
       }),
       buildWebPageSchema({
         path,
@@ -546,6 +619,8 @@ const productRoutes = products.map((product) => {
     ],
   };
 });
+
+const blogPosts = collectIndexableBlogPosts(readBlogPosts());
 
 const hydrateStaticRouteStructuredData = (route) => {
   if (route.path === '/sikca-sorulan-sorular') {
@@ -574,16 +649,37 @@ const hydrateStaticRouteStructuredData = (route) => {
     };
   }
 
+  if (route.path === '/blog') {
+    return {
+      ...route,
+      structuredData: [buildBlogIndexSchema(blogPosts)],
+    };
+  }
+
   return route;
 };
 
 const staticPrerenderRoutes = staticRoutes.map(hydrateStaticRouteStructuredData);
 
-[...staticPrerenderRoutes, ...categoryRoutes, ...productRoutes].forEach((route) => {
+const blogPostRoutes = blogPosts.map((post) => {
+  const path = `/blog/${encodeURIComponent(post.slug)}`;
+  const description = truncateDescription(post.seoDescription || post.excerpt || post.title, 300);
+  return {
+    path,
+    title: post.seoTitle || `${post.title} | ilen Design`,
+    description,
+    type: 'article',
+    image: post.coverImageUrl ? absoluteUrl(post.coverImageUrl) : defaultImage,
+    imageAlt: post.coverImageAlt || post.title,
+    structuredData: [buildBlogPostingSchema(post)],
+  };
+});
+
+[...staticPrerenderRoutes, ...categoryRoutes, ...productRoutes, ...blogPostRoutes].forEach((route) => {
   writeRouteHtml(route, baseHtml);
 });
 
 writeRouteHtml(notFoundRoute, baseHtml);
 writeStandaloneHtml('404.html', notFoundRoute, baseHtml);
 
-console.log(`SEO prerender routes generated: ${staticPrerenderRoutes.length + categoryRoutes.length + productRoutes.length + 1}`);
+console.log(`SEO prerender routes generated: ${staticPrerenderRoutes.length + categoryRoutes.length + productRoutes.length + blogPostRoutes.length + 1}`);

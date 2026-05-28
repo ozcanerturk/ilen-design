@@ -49,5 +49,5 @@
    - Key ID to delete: 4d8efd7b30ba4a9d5bb9b379cda45af7d6562510
 2. **[RECOMMENDED]** Restrict Firebase API key in Firebase Console to only authorized domains.
 3. **[RECOMMENDED]** Enable Firebase App Check enforcement in Firebase Console for Firestore and Storage.
-4. **[RECOMMENDED]** Restrict EmailJS to authorized domains and bind the public key to the intended contact template in the EmailJS dashboard.
-5. **[RECOMMENDED]** Add EmailJS rate limiting or move email sending to a Cloudflare Worker for server-side CAPTCHA enforcement.
+4. **[RECOMMENDED]** Verify the sender domain in the Resend dashboard (SPF/DKIM records) before going live so contact emails are not rejected as spoofed.
+5. **[DONE]** Email sending runs server-side via the `/api/contact` Cloudflare Pages Function with reCAPTCHA v3 enforcement; the Resend API key stays in Cloudflare Pages secrets and is never exposed to the browser.

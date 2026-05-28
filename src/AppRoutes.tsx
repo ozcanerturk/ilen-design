@@ -13,6 +13,9 @@ const Testimonials = React.lazy(() => import('./pages/Testimonials'));
 const Faqs = React.lazy(() => import('./pages/Faqs'));
 const FavoritesPage = React.lazy(() => import('./pages/Favorites'));
 const TermsOfUse = React.lazy(() => import('./pages/TermsOfUse'));
+const Blog = React.lazy(() => import('./pages/Blog'));
+const BlogPostPage = React.lazy(() => import('./pages/BlogPost'));
+const ProductionProcess = React.lazy(() => import('./pages/ProductionProcess'));
 
 function RouteLoadingFallback() {
   return <div className="min-h-screen bg-stone-50 transition-colors duration-300" aria-hidden="true" />;
@@ -33,7 +36,10 @@ export function AppRoutes() {
       <Route path="/calismalarimiz" element={withRouteFallback(<Portfolio />)} />
       <Route path="/musteri-yorumlari" element={withRouteFallback(<Testimonials />)} />
       <Route path="/sikca-sorulan-sorular" element={withRouteFallback(<Faqs />)} />
+      <Route path="/blog" element={withRouteFallback(<Blog />)} />
+      <Route path="/blog/:slug" element={withRouteFallback(<BlogPostPage />)} />
       <Route path="/hakkimizda" element={withRouteFallback(<About />)} />
+      <Route path="/uretim-surecimiz" element={withRouteFallback(<ProductionProcess />)} />
       <Route path="/iletisim" element={withRouteFallback(<Contact />)} />
       <Route path="/favoriler" element={withRouteFallback(<FavoritesPage />)} />
       <Route path="/kullanim-sartlari" element={withRouteFallback(<TermsOfUse />)} />

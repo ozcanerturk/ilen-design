@@ -13,6 +13,8 @@ coverage/
 .env
 .env.*
 !.env.example
+# Cloudflare Wrangler local secrets (wrangler pages dev reads these)
+.dev.vars
 
 # Firebase local/cache/debug files
 .firebase/

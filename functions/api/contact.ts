@@ -1,26 +1,24 @@
 /**
- * Cloudflare Pages Function: İletişim Formu Gönderimi
+ * Cloudflare Pages Function: Iletisim Formu Gonderimi
  *
  * POST /api/contact
  *
  * - reCAPTCHA v3 token'i Google ile dogrular (skor >= 0.5)
- * - Mesaji EmailJS REST API uzerinden gonderir
+ * - Mesaji Resend REST API uzerinden gonderir
  * - Tum secret'lar Cloudflare Pages env (Secret tipi) altinda
  *
- * Cloudflare Pages env'de tanimli olmasi gereken secret'lar:
+ * Cloudflare Pages env'de tanimli olmasi gereken degiskenler:
  *   RECAPTCHA_V3_SECRET   - Google reCAPTCHA v3 secret key
- *   EMAILJS_SERVICE_ID    - EmailJS service id
- *   EMAILJS_TEMPLATE_ID   - EmailJS template id
- *   EMAILJS_PUBLIC_KEY    - EmailJS public key (user_id)
- *   EMAILJS_PRIVATE_KEY   - EmailJS private key (accessToken)
+ *   RESEND_API_KEY        - Resend API key (https://resend.com/api-keys)
+ *   RESEND_FROM_EMAIL     - Gonderici e-posta (Resend'de dogrulanmis domain'den, orn. noreply@ilendesign.com)
+ *   RESEND_TO_EMAIL       - Mesajlarin iletilecegi adres (orn. info@ilendesign.com)
  */
 
 interface Env {
   RECAPTCHA_V3_SECRET: string;
-  EMAILJS_SERVICE_ID: string;
-  EMAILJS_TEMPLATE_ID: string;
-  EMAILJS_PUBLIC_KEY: string;
-  EMAILJS_PRIVATE_KEY: string;
+  RESEND_API_KEY: string;
+  RESEND_FROM_EMAIL: string;
+  RESEND_TO_EMAIL: string;
 }
 
 interface ContactPayload {
@@ -37,7 +35,7 @@ const EXPECTED_ACTION = 'contact_form';
 const MAX_FIELD_LENGTH = 2000;
 const MAX_MESSAGE_LENGTH = 5000;
 const RECAPTCHA_VERIFY_URL = 'https://www.recaptcha.net/recaptcha/api/siteverify';
-const EMAILJS_SEND_URL = 'https://api.emailjs.com/api/v1.0/email/send';
+const RESEND_SEND_URL = 'https://api.resend.com/emails';
 
 const sanitizeString = (value: unknown, maxLength: number): string => {
   if (typeof value !== 'string') return '';
@@ -45,6 +43,14 @@ const sanitizeString = (value: unknown, maxLength: number): string => {
   if (!trimmed) return '';
   return trimmed.slice(0, maxLength);
 };
+
+const escapeHtml = (value: string): string =>
+  value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 
 const json = (status: number, body: Record<string, unknown>): Response =>
   new Response(JSON.stringify(body), {
@@ -95,34 +101,65 @@ const verifyRecaptchaToken = async (
   };
 };
 
-const sendEmailViaEmailJs = async (
-  env: Env,
-  templateParams: Record<string, string>,
-): Promise<void> => {
+interface ContactFields {
+  fromName: string;
+  fromEmail: string;
+  phone: string;
+  message: string;
+}
+
+const buildEmailBodies = (fields: ContactFields): { subject: string; html: string; text: string } => {
+  const subject = `Yeni iletisim mesaji: ${fields.fromName}`.slice(0, 200);
+
+  const text =
+    `Ad Soyad: ${fields.fromName}\n` +
+    `E-posta: ${fields.fromEmail}\n` +
+    `Telefon: ${fields.phone}\n\n` +
+    `Mesaj:\n${fields.message}\n`;
+
+  const html =
+    `<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.6;color:#111">` +
+    `<h2 style="margin:0 0 16px">Yeni iletisim formu mesaji</h2>` +
+    `<p><strong>Ad Soyad:</strong> ${escapeHtml(fields.fromName)}</p>` +
+    `<p><strong>E-posta:</strong> ${escapeHtml(fields.fromEmail)}</p>` +
+    `<p><strong>Telefon:</strong> ${escapeHtml(fields.phone)}</p>` +
+    `<p><strong>Mesaj:</strong></p>` +
+    `<div style="white-space:pre-wrap;padding:12px;border-left:3px solid #ccc;background:#f7f7f7">${escapeHtml(fields.message)}</div>` +
+    `</div>`;
+
+  return { subject, html, text };
+};
+
+const sendEmailViaResend = async (env: Env, fields: ContactFields): Promise<void> => {
+  const { subject, html, text } = buildEmailBodies(fields);
+
   const payload = {
-    service_id: env.EMAILJS_SERVICE_ID,
-    template_id: env.EMAILJS_TEMPLATE_ID,
-    user_id: env.EMAILJS_PUBLIC_KEY,
-    accessToken: env.EMAILJS_PRIVATE_KEY || undefined,
-    template_params: templateParams,
+    from: env.RESEND_FROM_EMAIL,
+    to: [env.RESEND_TO_EMAIL],
+    reply_to: fields.fromEmail,
+    subject,
+    html,
+    text,
   };
 
   let response: Response;
   try {
-    response = await fetch(EMAILJS_SEND_URL, {
+    response = await fetch(RESEND_SEND_URL, {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: {
+        'content-type': 'application/json',
+        authorization: `Bearer ${env.RESEND_API_KEY}`,
+      },
       body: JSON.stringify(payload),
     });
   } catch (err) {
-    console.error('[/api/contact] EmailJS network error:', err);
-    throw new ContactError(503, 'EmailJS servisine ulasilamadi.');
+    console.error('[/api/contact] Resend network error:', err);
+    throw new ContactError(503, 'Mesaj servisine ulasilamadi.');
   }
 
   if (!response.ok) {
     const text = await response.text().catch(() => '<okunamadi>');
-    // Detayli hata Cloudflare Pages Functions log'una yazilir; kullaniciya generic mesaj donulur.
-    console.error('[/api/contact] EmailJS HTTP error:', response.status, text);
+    console.error('[/api/contact] Resend HTTP error:', response.status, text);
     throw new ContactError(502, 'Mesaj gonderilemedi.');
   }
 };
@@ -170,8 +207,12 @@ export const onRequestPost = async (context: {
   if (!context.env.RECAPTCHA_V3_SECRET) {
     return json(500, { success: false, error: 'reCAPTCHA secret tanimli degil.' });
   }
-  if (!context.env.EMAILJS_SERVICE_ID || !context.env.EMAILJS_TEMPLATE_ID || !context.env.EMAILJS_PUBLIC_KEY) {
-    return json(500, { success: false, error: 'EmailJS konfigurasyonu eksik.' });
+  if (
+    !context.env.RESEND_API_KEY ||
+    !context.env.RESEND_FROM_EMAIL ||
+    !context.env.RESEND_TO_EMAIL
+  ) {
+    return json(500, { success: false, error: 'Mail servisi konfigurasyonu eksik.' });
   }
 
   const remoteIp =
@@ -182,12 +223,7 @@ export const onRequestPost = async (context: {
   try {
     await verifyRecaptchaToken(context.env.RECAPTCHA_V3_SECRET, recaptchaToken, remoteIp);
 
-    await sendEmailViaEmailJs(context.env, {
-      from_name: fromName,
-      from_email: fromEmail,
-      phone,
-      message,
-    });
+    await sendEmailViaResend(context.env, { fromName, fromEmail, phone, message });
 
     return json(200, { success: true });
   } catch (err) {

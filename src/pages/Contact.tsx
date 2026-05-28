@@ -2,10 +2,13 @@ import React, { useState, useRef } from 'react';
 import { Phone, Mail, MapPin, CheckCircle, AlertCircle, Loader2 } from '../components/ui/InlineIcons';
 import Seo from '../components/Seo';
 import {
+  CONTACT_ADDRESS_FULL,
   CONTACT_EMAIL,
   CONTACT_EMAIL_HREF,
   CONTACT_INSTAGRAM_HANDLE,
   CONTACT_INSTAGRAM_URL,
+  CONTACT_MAPS_EMBED_URL,
+  CONTACT_MAPS_URL,
   CONTACT_PHONE_DISPLAY,
   CONTACT_PHONE_HREF,
 } from '../constants/contact';
@@ -82,10 +85,23 @@ const loadRecaptchaScript = (siteKey: string): Promise<void> => {
 
 const executeRecaptcha = async (siteKey: string, attempt = 0): Promise<string> => {
   await loadRecaptchaScript(siteKey);
-  if (!window.grecaptcha?.execute) {
+
+  // Script onload'tan sonra grecaptcha global'inin tanimlanmasi birkac ms surebilir.
+  // Once stub'in (ready fonksiyonu) gelmesini bekle, sonra ready() ile core'un init
+  // tamamlanmasini bekle, ondan SONRA execute'a bak.
+  const stubDeadline = Date.now() + 3000;
+  while (!window.grecaptcha?.ready && Date.now() < stubDeadline) {
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+  if (!window.grecaptcha?.ready) {
     throw new Error('grecaptcha not ready');
   }
+
   await new Promise<void>((resolve) => window.grecaptcha!.ready(resolve));
+
+  if (!window.grecaptcha.execute) {
+    throw new Error('grecaptcha.execute unavailable');
+  }
 
   try {
     return await window.grecaptcha.execute(siteKey.trim(), { action: RECAPTCHA_ACTION });
@@ -251,21 +267,44 @@ export default function Contact() {
                     </div>
                   </a>
 
-                  <div className="flex items-center gap-5 group mt-4 pt-8 border-t border-white/10">
-                    <div className="w-14 h-14 rounded-full bg-white/5 flex items-center justify-center border border-white/10 text-[#D4AF37]">
-                      <MapPin className="w-6 h-6" />
+                  <a
+                    href={CONTACT_MAPS_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-4 pt-8 border-t border-white/10 flex items-start gap-4 group hover:no-underline"
+                    aria-label="Atölye adresini haritada aç"
+                  >
+                    <div className="flex items-start gap-5 min-w-0" style={{ flex: '0 0 auto', maxWidth: '45%' }}>
+                      <div className="w-14 h-14 shrink-0 rounded-full bg-white/5 flex items-center justify-center border border-white/10 group-hover:bg-[#D4AF37]/20 group-hover:border-[#D4AF37]/50 transition-colors text-[#D4AF37]">
+                        <MapPin className="w-6 h-6" />
+                      </div>
+                      <div className="min-w-0">
+                        <span className="block text-xs uppercase tracking-wider text-stone-400 mb-1">Atölye Adresimiz</span>
+                        <span className="font-medium text-white/90 group-hover:text-[#D4AF37] leading-snug text-sm block transition-colors">
+                          {CONTACT_ADDRESS_FULL}
+                        </span>
+                      </div>
                     </div>
-                    <div>
-                      <span className="block text-xs uppercase tracking-wider text-stone-400 mb-1">Atölye</span>
-                      <span className="font-medium text-white/90">İstanbul / Sancaktepe</span>
+                    <div
+                      className="relative flex-1 h-36 overflow-hidden border border-white/10 group-hover:border-[#D4AF37]/50 transition-colors"
+                    >
+                      <iframe
+                        src={CONTACT_MAPS_EMBED_URL}
+                        width="100%"
+                        height="100%"
+                        style={{ border: 0, pointerEvents: 'none', position: 'absolute', inset: 0, width: '100%', height: '100%' }}
+                        loading="lazy"
+                        referrerPolicy="no-referrer-when-downgrade"
+                        title="Atölye konumu"
+                      />
                     </div>
-                  </div>
+                  </a>
                 </div>
               </div>
 
               {/* Contact Form */}
               <div className="flex-1 p-10 md:p-14 bg-white">
-                <h3 className="mb-2 font-sans text-2xl font-normal text-stone-950">Mesaj Gönderin</h3>
+                <h3 className="mb-6 font-sans text-2xl font-normal text-[#D4AF37] md:text-3xl">Mesaj Gönderin</h3>
 
                 {/* Başarı / Hata Mesajı */}
                 <>
@@ -434,6 +473,8 @@ export default function Contact() {
 
             </div>
           </div>
+
+
         </div>
       </section>
     </div>

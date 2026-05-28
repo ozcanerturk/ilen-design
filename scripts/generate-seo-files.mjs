@@ -7,6 +7,7 @@ const rootDir = process.cwd();
 const publicDir = join(rootDir, 'public');
 const siteUrl = (process.env.VITE_SITE_URL || 'https://www.ilendesign.com').replace(/\/+$/, '');
 const snapshotPath = join(publicDir, 'homepage-snapshot.json');
+const blogPostsPath = join(publicDir, 'blog-posts.json');
 const { staticSitemapRoutes: staticRoutes } = seoRoutes;
 
 const escapeXml = (value) =>
@@ -66,8 +67,44 @@ const collectSnapshotProducts = (snapshot) => {
   return Array.from(productsById.values());
 };
 
+const readBlogPosts = () => {
+  if (!existsSync(blogPostsPath)) return [];
+  try {
+    const data = JSON.parse(readFileSync(blogPostsPath, 'utf8'));
+    return Array.isArray(data?.posts) ? data.posts : [];
+  } catch (err) {
+    console.warn(`Blog yazilari okunamadi, sitemap'e eklenmedi: ${err.message}`);
+    return [];
+  }
+};
+
+const collectIndexableBlogPosts = (posts) =>
+  posts.filter((post) =>
+    post &&
+    post.status === 'published' &&
+    post.seoNoIndex !== true &&
+    typeof post.slug === 'string' &&
+    post.slug.trim()
+  );
+
+const collectProductImageUrls = (product) => {
+  const urls = [];
+  if (typeof product?.imageUrl === 'string' && product.imageUrl.trim()) {
+    urls.push(product.imageUrl.trim());
+  }
+  if (Array.isArray(product?.gallery)) {
+    product.gallery.forEach((url) => {
+      if (typeof url === 'string' && url.trim() && !urls.includes(url.trim())) {
+        urls.push(url.trim());
+      }
+    });
+  }
+  return urls;
+};
+
 const snapshot = readSnapshot();
 const snapshotProducts = collectSnapshotProducts(snapshot);
+const blogPosts = collectIndexableBlogPosts(readBlogPosts());
 const seenCategorySlugs = new Set();
 const categoryRoutes = snapshotProducts
   .filter((product) => typeof product.category === 'string' && product.category.trim())
@@ -79,17 +116,34 @@ const categoryRoutes = snapshotProducts
   })
   .map((product) => ({
     path: getCategoryPath(product.category),
+    images: [],
   }));
 const productRoutes = snapshotProducts.map((product) => ({
   path: getProductPath(product),
+  images: collectProductImageUrls(product),
+}));
+const blogRoutes = blogPosts.map((post) => ({
+  path: `/blog/${encodeURIComponent(post.slug)}`,
+  images: typeof post.coverImageUrl === 'string' && post.coverImageUrl.trim() ? [post.coverImageUrl] : [],
 }));
 
-const urls = [...staticRoutes, ...categoryRoutes, ...productRoutes];
+const urls = [
+  ...staticRoutes.map((route) => ({ path: route.path, images: [] })),
+  ...categoryRoutes,
+  ...productRoutes,
+  ...blogRoutes,
+];
+const hasImageNamespace = urls.some((url) => Array.isArray(url.images) && url.images.length > 0);
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map((url) => `  <url>
-    <loc>${escapeXml(normalizeUrl(url.path))}</loc>
-  </url>`).join('\n')}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"${hasImageNamespace ? ' xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"' : ''}>
+${urls.map((url) => {
+  const imageNodes = Array.isArray(url.images)
+    ? url.images.map((imageUrl) => `    <image:image>\n      <image:loc>${escapeXml(imageUrl)}</image:loc>\n    </image:image>`).join('\n')
+    : '';
+  return `  <url>
+    <loc>${escapeXml(normalizeUrl(url.path))}</loc>${imageNodes ? `\n${imageNodes}` : ''}
+  </url>`;
+}).join('\n')}
 </urlset>
 `;
 
@@ -106,4 +160,4 @@ writeFileSync(join(publicDir, 'sitemap.xml'), sitemap);
 writeFileSync(join(publicDir, 'robots.txt'), robots);
 
 console.log(`SEO files generated for ${siteUrl}`);
-console.log(`Routes in sitemap: ${urls.length}`);
+console.log(`Routes in sitemap: ${urls.length} (blog: ${blogRoutes.length}, products: ${productRoutes.length})`);

@@ -6,7 +6,7 @@ export const SITE_NAME = 'ilen Design';
 const META_ENV = import.meta.env ?? {};
 export const SITE_URL = ((META_ENV.VITE_SITE_URL as string | undefined) || 'https://www.ilendesign.com')
   .replace(/\/+$/, '');
-export const DEFAULT_OG_IMAGE = `${SITE_URL}/favicons/favicon-512x512.png`;
+export const DEFAULT_OG_IMAGE = `${SITE_URL}/favicon/favicon-512x512.png`;
 const BUSINESS_STREET_ADDRESS = (META_ENV.VITE_BUSINESS_STREET_ADDRESS as string | undefined)?.trim();
 const BUSINESS_ADDRESS_LOCALITY = (META_ENV.VITE_BUSINESS_ADDRESS_LOCALITY as string | undefined)?.trim();
 const BUSINESS_ADDRESS_REGION = (META_ENV.VITE_BUSINESS_ADDRESS_REGION as string | undefined)?.trim();
@@ -305,7 +305,21 @@ export const buildBreadcrumbSchema = (items: BreadcrumbItem[]) => ({
   })),
 });
 
-export const buildProductStructuredData = (product: ProductSeoFields) => {
+type ProductStructuredDataOptions = {
+  aggregateRating?: {
+    ratingCount: number;
+    ratingAverage: number;
+  } | null;
+  reviews?: Array<{
+    authorName: string;
+    rating: number;
+    comment: string;
+    title?: string;
+    datePublished?: string;
+  }> | null;
+};
+
+export const buildProductStructuredData = (product: ProductSeoFields, options: ProductStructuredDataOptions = {}) => {
   const productPath = getProductPath(product);
   const productUrl = canonicalUrl(productPath);
   const productDescription = truncateSeoDescription(product.seoDescription || product.description || product.name || '');
@@ -320,5 +334,89 @@ export const buildProductStructuredData = (product: ProductSeoFields) => {
     imageUrls: productImages,
     siteName: SITE_NAME,
     defaultImage: DEFAULT_OG_IMAGE,
+    aggregateRating: options.aggregateRating,
+    reviews: options.reviews,
   });
+};
+
+type BlogPostingSchemaInput = {
+  title: string;
+  description: string;
+  slug: string;
+  publishedAt?: string;
+  updatedAt?: string;
+  author?: string;
+  imageUrl?: string;
+  keywords?: string;
+  category?: string;
+};
+
+export const getBlogPostPath = (slug: string) => `/blog/${encodeURIComponent(slug)}`;
+
+export const buildBlogPostingSchema = (input: BlogPostingSchemaInput) => {
+  const url = canonicalUrl(getBlogPostPath(input.slug));
+  const schema: Record<string, unknown> = {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    '@id': `${url}#blogposting`,
+    headline: input.title,
+    description: truncateSeoDescription(input.description || input.title, 300),
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': url,
+    },
+    url,
+    inLanguage: 'tr-TR',
+    publisher: {
+      '@id': `${SITE_URL}/#organization`,
+    },
+    isPartOf: {
+      '@id': `${SITE_URL}/#website`,
+    },
+  };
+
+  if (input.publishedAt) schema.datePublished = input.publishedAt;
+  if (input.updatedAt) schema.dateModified = input.updatedAt;
+  if (input.author) {
+    schema.author = { '@type': 'Person', name: input.author };
+  }
+  if (input.imageUrl) {
+    schema.image = {
+      '@type': 'ImageObject',
+      url: absoluteUrl(input.imageUrl),
+    };
+  }
+  if (input.keywords) schema.keywords = input.keywords;
+  if (input.category) schema.articleSection = input.category;
+
+  return schema;
+};
+
+type BlogListingItem = {
+  title: string;
+  slug: string;
+  publishedAt?: string;
+  excerpt?: string;
+  imageUrl?: string;
+};
+
+export const buildBlogCollectionSchema = (items: BlogListingItem[]) => {
+  const url = canonicalUrl('/blog');
+  return buildWebPageSchema(
+    'Blog | ilen Design',
+    'Ahşap saksı, bahçe çiti ve dış mekan tasarımı hakkında rehber yazılar.',
+    '/blog',
+    'CollectionPage',
+    {
+      mainEntity: {
+        '@type': 'ItemList',
+        itemListElement: items.map((item, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          url: `${url}/${encodeURIComponent(item.slug)}`,
+          name: item.title,
+        })),
+      },
+    }
+  );
 };

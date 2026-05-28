@@ -28,6 +28,22 @@ export type PublicPortfolioItem = HomepagePortfolioItem;
 
 export type PublicAboutImage = HomepageAboutImage;
 
+export type PublicProductionProcessImage = {
+  id: string;
+  imageUrl: string;
+  imageVariants?: ResponsiveImageVariant[];
+  alt: string;
+  caption?: string;
+  order: number;
+  isActive: boolean;
+};
+
+export type PublicProductionProcessSettings = {
+  youtubeUrl: string;
+  videoTitle: string;
+  intro: string;
+};
+
 type CacheEntry<T> = {
   items: T[];
   cachedAt: number;
@@ -53,6 +69,14 @@ let portfolioFailure: { error: unknown; failedAt: number } | null = null;
 let aboutImagesCache: CacheEntry<PublicAboutImage> | null = null;
 let aboutImagesRequest: Promise<PublicAboutImage[]> | null = null;
 let aboutImagesFailure: { error: unknown; failedAt: number } | null = null;
+
+let productionProcessImagesCache: CacheEntry<PublicProductionProcessImage> | null = null;
+let productionProcessImagesRequest: Promise<PublicProductionProcessImage[]> | null = null;
+let productionProcessImagesFailure: { error: unknown; failedAt: number } | null = null;
+
+let productionProcessSettingsCache: { value: PublicProductionProcessSettings; cachedAt: number } | null = null;
+let productionProcessSettingsRequest: Promise<PublicProductionProcessSettings> | null = null;
+let productionProcessSettingsFailure: { error: unknown; failedAt: number } | null = null;
 
 const sortByOrder = <T extends { order: number }>(items: T[]) =>
   [...items].sort((a, b) => (a.order || 0) - (b.order || 0));
@@ -465,4 +489,117 @@ export const fetchPublicAboutImages = () => {
       (nextRequest) => { aboutImagesRequest = nextRequest; },
       (nextFailure) => { aboutImagesFailure = nextFailure; }
     ));
+};
+
+const loadProductionProcessImages = async () => {
+  const [{ collection, getDocs, orderBy, query }, { dbLite }, { ensureAppCheck }] = await Promise.all([
+    import('firebase/firestore/lite'),
+    import('./firebaseDbLite'),
+    import('./firebaseAppCheck'),
+  ]);
+
+  await ensureAppCheck();
+  const snapshot = await getDocs(query(collection(dbLite, 'productionProcessImages'), orderBy('order', 'asc')));
+  const items: PublicProductionProcessImage[] = [];
+  let fallbackOrder = 0;
+
+  snapshot.forEach((docSnap) => {
+    const data = docSnap.data();
+    const imageUrl = typeof data.imageUrl === 'string' ? data.imageUrl : '';
+    if (!imageUrl) {
+      fallbackOrder += 1;
+      return;
+    }
+
+    items.push({
+      id: docSnap.id,
+      imageUrl,
+      imageVariants: readImageVariants(data.imageVariants),
+      alt: typeof data.alt === 'string' ? data.alt : 'ilen Design atolye gorseli',
+      caption: typeof data.caption === 'string' ? data.caption : '',
+      order: typeof data.order === 'number' ? data.order : fallbackOrder,
+      isActive: data.isActive !== false,
+    });
+    fallbackOrder += 1;
+  });
+
+  return sortByOrder(items).filter((item) => item.isActive);
+};
+
+const loadProductionProcessSettings = async (): Promise<PublicProductionProcessSettings> => {
+  const [{ doc, getDoc }, { dbLite }, { ensureAppCheck }] = await Promise.all([
+    import('firebase/firestore/lite'),
+    import('./firebaseDbLite'),
+    import('./firebaseAppCheck'),
+  ]);
+
+  await ensureAppCheck();
+  const snapshot = await getDoc(doc(dbLite, 'settings', 'productionProcess'));
+  const data = snapshot.exists() ? snapshot.data() : {};
+
+  return {
+    youtubeUrl: typeof data?.youtubeUrl === 'string' ? data.youtubeUrl : '',
+    videoTitle: typeof data?.videoTitle === 'string' ? data.videoTitle : '',
+    intro: typeof data?.intro === 'string' ? data.intro : '',
+  };
+};
+
+export const readCachedPublicProductionProcessImages = () => {
+  const items = readFreshCachedItems(productionProcessImagesCache);
+  return items ?? null;
+};
+
+export const invalidatePublicProductionProcessCache = () => {
+  productionProcessImagesCache = null;
+  productionProcessImagesRequest = null;
+  productionProcessImagesFailure = null;
+  productionProcessSettingsCache = null;
+  productionProcessSettingsRequest = null;
+  productionProcessSettingsFailure = null;
+};
+
+export const fetchPublicProductionProcessImages = () => {
+  const cachedItems = readFreshCachedItems(productionProcessImagesCache);
+  if (cachedItems) return Promise.resolve(cachedItems);
+
+  return readCachedCollection(
+    productionProcessImagesCache,
+    productionProcessImagesRequest,
+    productionProcessImagesFailure,
+    loadProductionProcessImages,
+    (entry) => { productionProcessImagesCache = entry; },
+    (nextRequest) => { productionProcessImagesRequest = nextRequest; },
+    (nextFailure) => { productionProcessImagesFailure = nextFailure; }
+  );
+};
+
+export const fetchPublicProductionProcessSettings = (): Promise<PublicProductionProcessSettings> => {
+  if (productionProcessSettingsCache && Date.now() - productionProcessSettingsCache.cachedAt < PUBLIC_CONTENT_CACHE_TTL_MS) {
+    return Promise.resolve(productionProcessSettingsCache.value);
+  }
+  if (productionProcessSettingsRequest) return productionProcessSettingsRequest;
+  if (shouldThrottleRetry(productionProcessSettingsFailure)) {
+    return Promise.reject(productionProcessSettingsFailure!.error);
+  }
+
+  const nextRequest = withTimeout(
+    loadProductionProcessSettings(),
+    PUBLIC_CONTENT_FIRESTORE_TIMEOUT_MS,
+    'Production process settings request timed out'
+  )
+    .then((value) => {
+      productionProcessSettingsCache = { value, cachedAt: Date.now() };
+      productionProcessSettingsFailure = null;
+      return value;
+    })
+    .catch((error) => {
+      productionProcessSettingsFailure = { error, failedAt: Date.now() };
+      throw error;
+    })
+    .finally(() => {
+      productionProcessSettingsRequest = null;
+    });
+
+  productionProcessSettingsRequest = nextRequest;
+  return nextRequest;
 };

@@ -52,7 +52,7 @@ export default function CookiePolicy() {
               <div>
                 <h3 className="font-normal text-stone-950">Güvenlik ve Form Doğrulama Servisleri</h3>
                 <p className="leading-relaxed mt-1">
-                  Firebase App Check, kötüye kullanımı azaltmak için Google reCAPTCHA v3 tabanlı doğrulama token'ı kullanabilir. İletişim formu açık olduğunda Google reCAPTCHA v2 doğrulaması yüklenebilir; formu gönderdiğinizde ad, iletişim bilgisi ve mesaj içeriği EmailJS üzerinden iletilebilir. Bu servisler analitik veya pazarlama amacıyla kullanılmaz; güvenlik ve form gönderimi için zorunlu teknik süreçlerdir.
+                  Firebase App Check, kötüye kullanımı azaltmak için Google reCAPTCHA v3 tabanlı doğrulama token'ı kullanabilir. İletişim formu açık olduğunda Google reCAPTCHA doğrulaması yüklenebilir; formu gönderdiğinizde ad, iletişim bilgisi ve mesaj içeriği sunucumuz üzerinden Resend mail iletim servisine aktarılabilir. Bu servisler analitik veya pazarlama amacıyla kullanılmaz; güvenlik ve form gönderimi için zorunlu teknik süreçlerdir.
                 </p>
               </div>
               <div>

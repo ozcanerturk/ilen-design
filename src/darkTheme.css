@@ -1191,3 +1191,156 @@
 .public-dark-theme .cart-toast__text {
   color: #fff;
 }
+
+/* --- Blog page (dark) -------------------------------------------------- */
+.public-dark-theme .blog-page-surface {
+  background-color: #141414 !important;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.public-dark-theme .blog-page-surface h1,
+.public-dark-theme .blog-page-surface h2,
+.public-dark-theme .blog-page-surface h3,
+.public-dark-theme .blog-page-surface h4 {
+  color: #fff !important;
+}
+
+.public-dark-theme .blog-page-surface .border-stone-200 {
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.public-dark-theme .blog-page-surface .border-stone-100 {
+  border-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+.public-dark-theme .blog-page-surface .bg-white {
+  background-color: #1b1b1b !important;
+}
+
+.public-dark-theme .blog-page-surface .bg-stone-100 {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+.public-dark-theme .blog-page-surface .bg-stone-50 {
+  background-color: rgba(255, 255, 255, 0.04) !important;
+}
+
+.public-dark-theme .blog-page-surface .bg-\[\#fafaf9\] {
+  background-color: #141414 !important;
+}
+
+.public-dark-theme .blog-page-surface .bg-\[\#0a261d\] {
+  background-color: #D4AF37 !important;
+  color: #0a261d !important;
+}
+
+.public-dark-theme .blog-page-surface .bg-\[\#0a261d\]:hover {
+  background-color: #fff !important;
+}
+
+.public-dark-theme .blog-page-surface .text-stone-900,
+.public-dark-theme .blog-page-surface .text-stone-800,
+.public-dark-theme .blog-page-surface .text-stone-700 {
+  color: rgba(255, 255, 255, 0.92) !important;
+}
+
+.public-dark-theme .blog-page-surface .text-stone-600 {
+  color: rgba(255, 255, 255, 0.72) !important;
+}
+
+.public-dark-theme .blog-page-surface .text-stone-500 {
+  color: rgba(255, 255, 255, 0.55) !important;
+}
+
+.public-dark-theme .blog-page-surface .text-stone-400 {
+  color: rgba(255, 255, 255, 0.4) !important;
+}
+
+.public-dark-theme .blog-page-surface .text-stone-300 {
+  color: rgba(255, 255, 255, 0.2) !important;
+}
+
+.public-dark-theme .blog-page-surface .text-\[\#0a261d\] {
+  color: #D4AF37 !important;
+}
+
+.public-dark-theme .blog-page-surface .hover\:text-\[\#0a261d\]:hover {
+  color: #D4AF37 !important;
+}
+
+.public-dark-theme .blog-page-surface .hover\:text-\[\#D4AF37\]:hover {
+  color: #fff !important;
+}
+
+.public-dark-theme .blog-page-surface .hover\:bg-stone-200:hover {
+  background-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+.public-dark-theme .blog-page-surface .hover\:border-\[\#D4AF37\]\/50:hover {
+  border-color: rgba(212, 175, 55, 0.5) !important;
+}
+
+/* Blog search input */
+.public-dark-theme .blog-page-surface .blog-search {
+  background-color: #1b1b1b !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.public-dark-theme .blog-page-surface .blog-search:focus-within {
+  border-color: #D4AF37 !important;
+  box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.25) !important;
+}
+
+.public-dark-theme .blog-page-surface .blog-search input {
+  color: #fff !important;
+  background: transparent !important;
+}
+
+.public-dark-theme .blog-page-surface .blog-search input::placeholder {
+  color: rgba(255, 255, 255, 0.4) !important;
+}
+
+.public-dark-theme .blog-page-surface .blog-search svg {
+  color: rgba(255, 255, 255, 0.5) !important;
+}
+
+/* Blog cards hover shadow on dark */
+.public-dark-theme .blog-page-surface a.group:hover,
+.public-dark-theme .blog-page-surface a.group\/rel:hover {
+  box-shadow: 0 16px 32px -10px rgba(0, 0, 0, 0.7) !important;
+}
+
+/* Image card ring on dark */
+.public-dark-theme .blog-page-surface .ring-stone-200 {
+  --tw-ring-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+/* Inline code in blog content */
+.public-dark-theme .blog-page-surface .blog-post-content code {
+  background-color: rgba(212, 175, 55, 0.12) !important;
+  color: #F8DE7A !important;
+}
+
+/* Blockquote in dark */
+.public-dark-theme .blog-page-surface .blog-post-content blockquote {
+  background-color: rgba(255, 255, 255, 0.04) !important;
+}
+
+/* Scroll-to-top button on dark inverts to gold */
+.public-dark-theme .blog-page-surface button[aria-label="Sayfa başına dön"] {
+  background-color: #D4AF37 !important;
+  color: #0a261d !important;
+}
+
+.public-dark-theme .blog-page-surface button[aria-label="Sayfa başına dön"]:hover {
+  background-color: #fff !important;
+}
+
+/* Featured banner overlay stays dark either way; no override needed.
+   The white-on-image text already reads on any background. */
+
+/* Share buttons keep brand colors */
+.public-dark-theme .blog-page-surface a[aria-label*="paylaş"] {
+  background-color: #1b1b1b !important;
+}
+

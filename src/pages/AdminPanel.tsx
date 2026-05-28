@@ -24,8 +24,12 @@ import { getAdminAccessState } from '../utils/adminAccessState';
 type AdminSectionKey =
   | 'productCardMessages'
   | 'products'
+  | 'productReviews'
+  | 'customerRegistry'
+  | 'blog'
   | 'announcement'
   | 'about'
+  | 'productionProcess'
   | 'hero'
   | 'portfolio'
   | 'faq'
@@ -78,8 +82,12 @@ const readOrderedSnapshotCollection = (collectionName: string, readLimit: number
 const AdminSettings = React.lazy(() => import('../components/admin/AdminSettings'));
 const AdminProductCardMessages = React.lazy(() => import('../components/admin/AdminProductCardMessages'));
 const AdminProducts = React.lazy(() => import('../components/admin/AdminProducts'));
+const AdminProductReviews = React.lazy(() => import('../components/admin/AdminProductReviews'));
+const AdminCustomerRegistry = React.lazy(() => import('../components/admin/AdminCustomerRegistry'));
+const AdminBlog = React.lazy(() => import('../components/admin/AdminBlog'));
 const AdminAnnouncements = React.lazy(() => import('../components/admin/AdminAnnouncements'));
 const AdminAbout = React.lazy(() => import('../components/admin/AdminAbout'));
+const AdminProductionProcess = React.lazy(() => import('../components/admin/AdminProductionProcess'));
 const AdminHeroBanners = React.lazy(() => import('../components/admin/AdminHeroBanners'));
 const AdminPortfolio = React.lazy(() => import('../components/admin/AdminPortfolio'));
 const AdminFaq = React.lazy(() => import('../components/admin/AdminFaq'));
@@ -102,6 +110,27 @@ const ADMIN_SECTIONS: AdminSectionConfig[] = [
     component: AdminProducts,
   },
   {
+    key: 'productReviews',
+    title: 'Ürün Yorumları',
+    description: 'Site formundan ve WhatsApp/e-posta ile gelen yorumları yönetin, doğrulayın, yanıtlayın',
+    accentClassName: 'bg-amber-100 text-amber-700',
+    component: AdminProductReviews,
+  },
+  {
+    key: 'customerRegistry',
+    title: 'Müşteri Defteri',
+    description: 'Sipariş veren müşterileri kaydedin — yorum doğrulamasında otomatik eşleştirme yapılır',
+    accentClassName: 'bg-sky-100 text-sky-700',
+    component: AdminCustomerRegistry,
+  },
+  {
+    key: 'blog',
+    title: 'Blog Yazıları',
+    description: 'SEO odaklı rehber yazılarını yönetin (örn. "ahşap saksı seçimi")',
+    accentClassName: 'bg-emerald-100 text-emerald-700',
+    component: AdminBlog,
+  },
+  {
     key: 'announcement',
     title: 'Duyuru Bantı Yönetimi',
     description: 'Sitenin en üstünde kayan duyuru yazılarını yönetin',
@@ -114,6 +143,13 @@ const ADMIN_SECTIONS: AdminSectionConfig[] = [
     description: 'Hakkımızda sayfasındaki görselleri yönetin',
     accentClassName: 'bg-lime-100 text-lime-800',
     component: AdminAbout,
+  },
+  {
+    key: 'productionProcess',
+    title: 'Üretim Sürecimiz',
+    description: 'Atölye fotoğraflarını, YouTube videosunu ve giriş yazısını yönetin',
+    accentClassName: 'bg-amber-100 text-amber-800',
+    component: AdminProductionProcess,
   },
   {
     key: 'hero',

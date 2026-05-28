@@ -380,13 +380,22 @@ const toLocalProductData = <T extends object>(data: T): Omit<T, 'createdAt' | 'u
   return localData;
 };
 
-const uploadGalleryFilesWithLimit = async (files: File[], concurrency = 3, signal?: AbortSignal) => {
+const uploadGalleryFilesWithLimit = async (
+  files: File[],
+  concurrency = 3,
+  signal?: AbortSignal,
+  nameHint?: string
+) => {
   const results: string[] = [];
   for (let i = 0; i < files.length; i += concurrency) {
     if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
     const chunk = files.slice(i, i + concurrency);
     const uploaded = await Promise.all(
-      chunk.map(file => uploadToCloudflareR2(file, { variants: PRODUCT_VARIANTS }, signal))
+      chunk.map((file, chunkIdx) => {
+        const galleryIndex = i + chunkIdx + 1;
+        const hint = nameHint ? `${nameHint}-galeri-${galleryIndex}` : undefined;
+        return uploadToCloudflareR2(file, { variants: PRODUCT_VARIANTS, nameHint: hint }, signal);
+      })
     );
     results.push(...uploaded);
   }
@@ -724,17 +733,19 @@ export default function AdminProducts({
       uploadAbortControllerRef.current = new AbortController();
       const signal = uploadAbortControllerRef.current.signal;
 
+      const imageNameHint = normalizeProductSlug(formData.seoSlug || formData.name, formData.id);
+
       let finalImageUrl = formData.imageUrl;
       let finalImageVariants = formData.imageVariants || [];
       if (imageFile) {
-        const uploadedImage = await uploadResponsiveImageToCloudflareR2(imageFile, PRODUCT_VARIANTS, signal);
+        const uploadedImage = await uploadResponsiveImageToCloudflareR2(imageFile, PRODUCT_VARIANTS, { nameHint: imageNameHint }, signal);
         finalImageUrl = uploadedImage.url;
         finalImageVariants = uploadedImage.variants;
       }
 
       const finalGalleryUrls = [...(formData.gallery || [])];
       if (galleryFiles.length > 0) {
-        finalGalleryUrls.push(...await uploadGalleryFilesWithLimit(galleryFiles, 3, signal));
+        finalGalleryUrls.push(...await uploadGalleryFilesWithLimit(galleryFiles, 3, signal, imageNameHint));
       }
       const finalGalleryObjectPositions = finalGalleryUrls.map((_, index) =>
         formData.galleryObjectPositions?.[index] || '50% 50%'
@@ -1051,7 +1062,10 @@ export default function AdminProducts({
   const replaceGalleryImage = React.useCallback(async (idx: number, file: File) => {
     setReplacingGalleryIdx(idx);
     try {
-      const { url } = await uploadResponsiveImageToCloudflareR2(file, PRODUCT_VARIANTS);
+      const productSlug = normalizeProductSlug(formData.seoSlug || formData.name, formData.id);
+      const { url } = await uploadResponsiveImageToCloudflareR2(file, PRODUCT_VARIANTS, {
+        nameHint: `${productSlug}-galeri-${idx + 1}`,
+      });
       setFormData(prev => {
         const gallery = [...(prev.gallery || [])];
         if (idx < 0 || idx >= gallery.length) return prev;

@@ -1,0 +1,208 @@
+import React, { useState } from 'react';
+import { MessageSquare } from 'lucide-react';
+import { ChevronDown, Quote, ShieldCheck, Star } from '../ui/InlineIcons';
+import type { ProductReview, ProductReviewAggregate } from '../../services/reviewQueries';
+import type { Product } from '../../types';
+import ProductReviewForm from './ProductReviewForm';
+
+type ProductReviewsSectionProps = {
+  reviews: ProductReview[];
+  aggregate: ProductReviewAggregate | null;
+  isLoading: boolean;
+  product: Pick<Product, 'id' | 'name'>;
+  isOpen: boolean;
+  onToggle: () => void;
+};
+
+const formatReviewDate = (value: string | undefined): string => {
+  if (!value) return '';
+  const ms = Date.parse(value);
+  if (!Number.isFinite(ms)) return '';
+  return new Date(ms).toLocaleDateString('tr-TR', { year: 'numeric', month: 'short', day: 'numeric' });
+};
+
+const getInitials = (name: string): string => {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return '·';
+  if (parts.length === 1) return parts[0][0]?.toUpperCase() ?? '·';
+  return `${parts[0][0] ?? ''}${parts[parts.length - 1][0] ?? ''}`.toUpperCase();
+};
+
+const StarRow = ({ rating, size = 'sm' }: { rating: number; size?: 'xs' | 'sm' | 'md' | 'lg' }) => {
+  const sizeClass =
+    size === 'lg' ? 'h-5 w-5' : size === 'md' ? 'h-4 w-4' : size === 'xs' ? 'h-3 w-3' : 'h-3.5 w-3.5';
+  return (
+    <div className="flex items-center gap-0.5" aria-label={`${rating} yıldız üzerinden 5`}>
+      {Array.from({ length: 5 }).map((_, i) => (
+        <Star
+          key={i}
+          className={`${sizeClass} ${i < Math.round(rating) ? 'fill-[#D4AF37] text-[#D4AF37]' : 'text-stone-300'}`}
+          strokeWidth={1.8}
+        />
+      ))}
+    </div>
+  );
+};
+
+export default function ProductReviewsSection({
+  reviews,
+  aggregate,
+  isLoading,
+  product,
+  isOpen,
+  onToggle,
+}: ProductReviewsSectionProps) {
+  const [isFormOpen, setIsFormOpen] = useState(false);
+
+  const showLoadingSkeleton = isLoading && reviews.length === 0 && !aggregate;
+  const reviewCount = aggregate?.ratingCount ?? 0;
+  const averageRating = aggregate?.ratingAverage ?? 0;
+  const hasReviews = reviewCount > 0;
+
+  return (
+    <section
+      id="reviews"
+      style={{ scrollMarginTop: 'var(--app-header-height, 6rem)' }}
+      className="product-detail-info-panel overflow-hidden rounded-xl border border-stone-100 bg-white shadow-sm md:p-6 lg:p-7"
+    >
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={isOpen}
+        className="flex w-full items-center gap-2.5 px-3.5 py-3 text-left transition-colors active:bg-stone-100/60 md:pointer-events-none md:cursor-default md:gap-3 md:px-0 md:py-0"
+      >
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#D4AF37]/10 md:h-11 md:w-11">
+          <MessageSquare className="h-4 w-4 text-[#D4AF37] md:h-5 md:w-5" strokeWidth={2.2} />
+        </span>
+        <h3 className="min-w-0 flex-1 font-sans text-[15px] font-normal leading-snug text-stone-950 md:text-xl">
+          Müşteri Yorumları
+        </h3>
+        <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-stone-50 text-stone-500 transition-transform duration-300 md:hidden ${isOpen ? 'rotate-180' : ''}`}>
+          <ChevronDown className="h-3.5 w-3.5" strokeWidth={2.4} />
+        </span>
+      </button>
+      <div className={`grid transition-all duration-300 ease-out md:grid-rows-[1fr] md:opacity-100 ${isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}>
+        <div className="overflow-hidden">
+          <div className="px-3.5 pb-3.5 pt-0 md:px-0 md:pb-0 md:pt-5">
+            {!isFormOpen && (
+              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5 rounded-lg border border-stone-100 bg-gradient-to-br from-[#D4AF37]/[0.06] to-stone-50/40 px-3.5 py-2.5 md:px-4 md:py-3">
+                {hasReviews ? (
+                  <div className="flex items-center gap-3">
+                    <div className="flex items-baseline gap-1 leading-none">
+                      <span className="font-sans text-2xl font-semibold tracking-tight text-stone-950 md:text-[28px]">
+                        {averageRating.toFixed(1)}
+                      </span>
+                      <span className="text-[11px] font-medium text-stone-400">/ 5</span>
+                    </div>
+                    <div className="flex flex-col gap-0.5">
+                      <StarRow rating={averageRating} size="sm" />
+                      <span className="text-[11px] text-stone-500">{reviewCount} müşteri yorumu</span>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-2.5">
+                    <StarRow rating={0} size="sm" />
+                    <span className="text-[12px] text-stone-500">İlk yorumu sen yaz.</span>
+                  </div>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setIsFormOpen(true)}
+                  className="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-[#0a261d] px-3.5 text-[12px] font-semibold text-white transition-colors hover:bg-[#D4AF37] hover:text-[#0a261d]"
+                >
+                  <MessageSquare className="h-3.5 w-3.5" />
+                  Yorum Yaz
+                </button>
+              </div>
+            )}
+
+            {isFormOpen && (
+              <div className="mb-3">
+                <ProductReviewForm
+                  product={product}
+                  onClose={() => setIsFormOpen(false)}
+                  onSubmitSuccess={() => {}}
+                />
+              </div>
+            )}
+
+            {showLoadingSkeleton ? (
+              <div className="mt-3 space-y-2">
+                {Array.from({ length: 2 }).map((_, idx) => (
+                  <div key={idx} className="h-20 animate-pulse rounded-lg bg-stone-50" />
+                ))}
+              </div>
+            ) : reviews.length > 0 ? (
+              <ul className="mt-3 space-y-2">
+                {reviews.map((review) => {
+                  const initials = getInitials(review.authorName);
+                  return (
+                    <li
+                      key={review.id}
+                      className="rounded-lg border border-stone-100 bg-white px-3 py-2.5 transition-colors hover:border-stone-200 md:px-3.5 md:py-3"
+                    >
+                      <div className="flex items-start gap-2.5">
+                        <span
+                          className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#0a261d] text-[11px] font-semibold tracking-wide text-[#D4AF37]"
+                          aria-hidden="true"
+                        >
+                          {initials}
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                            <span className="text-[13px] font-semibold leading-tight text-stone-900">
+                              {review.authorName}
+                            </span>
+                            {review.verified && (
+                              <span className="inline-flex items-center gap-1 text-[10.5px] font-medium text-emerald-700">
+                                <ShieldCheck className="h-3 w-3" />
+                                Doğrulanmış
+                              </span>
+                            )}
+                            <span className="ml-auto flex items-center gap-1.5">
+                              <StarRow rating={review.rating} size="xs" />
+                            </span>
+                          </div>
+                          {review.receivedAt && (
+                            <div className="mt-0.5 text-[11px] text-stone-400">
+                              {formatReviewDate(review.receivedAt)}
+                            </div>
+                          )}
+                          {review.title && (
+                            <p className="mt-1.5 text-[13px] font-semibold leading-snug text-stone-900">
+                              {review.title}
+                            </p>
+                          )}
+                          <p className="mt-1 text-[13px] leading-[1.55] text-stone-700">{review.comment}</p>
+
+                          {review.merchantReply && (
+                            <div className="mt-2.5 flex gap-2 rounded-md bg-[#0a261d]/[0.04] px-2.5 py-2">
+                              <Quote className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#D4AF37]" strokeWidth={2} />
+                              <div className="min-w-0 flex-1">
+                                <div className="mb-0.5 flex flex-wrap items-baseline gap-x-1.5 text-[10px] font-semibold uppercase tracking-[0.06em] text-[#0a261d]">
+                                  ilen Design yanıtı
+                                  {review.merchantRepliedAt && (
+                                    <span className="font-normal normal-case tracking-normal text-stone-400">
+                                      {formatReviewDate(review.merchantRepliedAt)}
+                                    </span>
+                                  )}
+                                </div>
+                                <p className="text-[12.5px] leading-[1.55] text-stone-600">
+                                  {review.merchantReply}
+                                </p>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : null}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

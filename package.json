@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000",
+    "dev:functions": "wrangler pages dev --proxy 3000 --port 8788 --compatibility-date=2024-09-01 -- npm run dev",
     "build": "npm run validate:encoding && npm run validate:homepage-snapshot && npm run seo:generate && vite build && node scripts/prerender-seo.mjs && node scripts/harden-csp.mjs",
     "analyze": "node scripts/run-with-analyze.mjs",
     "preview": "vite preview",
@@ -29,7 +30,6 @@
     "build:cloudflare": "npm --prefix firebase-functions ci && cross-env ALLOW_PUBLIC_FIRESTORE_REST_SNAPSHOT=true npm run build:with-snapshot"
   },
   "dependencies": {
-    "@emailjs/browser": "^4.4.1",
     "@fontsource-variable/inter": "^5.2.8",
     "@iconify/react": "^6.0.2",
     "@jsquash/avif": "^2.1.1",
@@ -60,6 +60,7 @@
     "tailwindcss": "^4.1.14",
     "typescript": "~5.8.2",
     "typescript-eslint": "^8.59.1",
-    "vite": "^6.2.0"
+    "vite": "^6.2.0",
+    "wrangler": "^4.95.0"
   }
 }

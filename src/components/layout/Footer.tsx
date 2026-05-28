@@ -1,10 +1,12 @@
 import { Link } from 'react-router-dom';
-import { Mail, Phone } from '../ui/InlineIcons';
+import { Mail, MapPin, Phone } from '../ui/InlineIcons';
 import {
+  CONTACT_ADDRESS_FULL,
   CONTACT_EMAIL,
   CONTACT_EMAIL_HREF,
   CONTACT_INSTAGRAM_HANDLE,
   CONTACT_INSTAGRAM_URL,
+  CONTACT_MAPS_URL,
   CONTACT_YOUTUBE_URL,
   CONTACT_PHONE_DISPLAY,
   CONTACT_PHONE_HREF,
@@ -16,13 +18,14 @@ const exploreLinks = [
   { to: '/urunler', label: 'Ürünler' },
   { to: '/calismalarimiz', label: 'Portfolyo' },
   { to: '/hakkimizda', label: 'Hakkımızda' },
+  { to: '/uretim-surecimiz', label: 'Üretim Sürecimiz' },
 ];
 
 const supportLinks = [
   { to: '/sikca-sorulan-sorular', label: 'S.S.S.' },
   { to: '/musteri-yorumlari', label: 'Müşteri Yorumları' },
+  { to: '/blog', label: 'Blog' },
   { to: '/iletisim', label: 'İletişim' },
-  { to: '/kullanim-sartlari', label: 'Kullanım Şartları' },
 ];
 
 function SectionHeading({ children }: { children: React.ReactNode }) {
@@ -118,6 +121,18 @@ export function Footer() {
                 >
                   <Mail className="h-4 w-4 text-[#D4AF37]" />
                   <span className="truncate font-medium">{CONTACT_EMAIL}</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href={CONTACT_MAPS_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Konumu Google Haritalar'da aç: ${CONTACT_ADDRESS_FULL}`}
+                  className="group inline-flex items-start gap-2.5 text-stone-200 transition-colors hover:text-[#D4AF37]"
+                >
+                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#D4AF37]" />
+                  <span className="font-medium leading-snug">{CONTACT_ADDRESS_FULL}</span>
                 </a>
               </li>
             </ul>

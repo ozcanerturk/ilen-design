@@ -1,6 +1,21 @@
 // @ts-check
 
 /**
+ * @typedef {object} AggregateRatingInput
+ * @property {number} ratingCount
+ * @property {number} ratingAverage
+ */
+
+/**
+ * @typedef {object} ReviewInput
+ * @property {string} authorName
+ * @property {number} rating
+ * @property {string} comment
+ * @property {string} [title]
+ * @property {string} [datePublished]
+ */
+
+/**
  * @typedef {object} ProductSchemaInput
  * @property {Record<string, any>} product
  * @property {string} productUrl
@@ -8,6 +23,8 @@
  * @property {string[]} imageUrls
  * @property {string} siteName
  * @property {string} defaultImage
+ * @property {AggregateRatingInput | null | undefined} [aggregateRating]
+ * @property {ReviewInput[] | null | undefined} [reviews]
  */
 
 /**
@@ -27,6 +44,62 @@ const formatDimensionValue = (value) => {
 };
 
 /**
+ * @param {AggregateRatingInput | null | undefined} aggregate
+ */
+const buildAggregateRatingNode = (aggregate) => {
+  if (!aggregate) return null;
+  const count = Math.floor(Number(aggregate.ratingCount) || 0);
+  const average = Number(aggregate.ratingAverage);
+  if (count <= 0 || !Number.isFinite(average) || average <= 0) return null;
+  return {
+    '@type': 'AggregateRating',
+    ratingValue: Math.round(average * 10) / 10,
+    bestRating: 5,
+    worstRating: 1,
+    ratingCount: count,
+    reviewCount: count,
+  };
+};
+
+/**
+ * @param {ReviewInput[] | null | undefined} reviews
+ * @param {string} productUrl
+ */
+const buildReviewNodes = (reviews, productUrl) => {
+  if (!Array.isArray(reviews) || reviews.length === 0) return null;
+  const nodes = reviews
+    .filter((review) =>
+      review &&
+      typeof review.authorName === 'string' &&
+      review.authorName.trim() &&
+      typeof review.comment === 'string' &&
+      review.comment.trim() &&
+      Number.isFinite(Number(review.rating))
+    )
+    .slice(0, 12)
+    .map((review, index) => {
+      const ratingValue = Math.max(1, Math.min(5, Math.round(Number(review.rating))));
+      /** @type {Record<string, unknown>} */
+      const node = {
+        '@type': 'Review',
+        '@id': `${productUrl}#review-${index + 1}`,
+        author: { '@type': 'Person', name: String(review.authorName).trim() },
+        reviewBody: String(review.comment).trim(),
+        reviewRating: {
+          '@type': 'Rating',
+          ratingValue,
+          bestRating: 5,
+          worstRating: 1,
+        },
+      };
+      if (review.title) node.name = String(review.title).trim();
+      if (review.datePublished) node.datePublished = review.datePublished;
+      return node;
+    });
+  return nodes.length > 0 ? nodes : null;
+};
+
+/**
  * Shared ESM helper used by the Vite app and Node prerender script. Keep this
  * file as .js unless those callers are moved to a compiled shared package.
  *
@@ -39,6 +112,8 @@ export const buildProductSchemaData = ({
   imageUrls,
   siteName,
   defaultImage,
+  aggregateRating,
+  reviews,
 }) => {
   const productImages = Array.isArray(imageUrls) && imageUrls.length > 0
     ? imageUrls
@@ -51,6 +126,9 @@ export const buildProductSchemaData = ({
     formattedWidth && { '@type': 'PropertyValue', name: 'En', value: formattedWidth },
     formattedDepth && { '@type': 'PropertyValue', name: 'Uzunluk', value: formattedDepth },
   ].filter(Boolean);
+
+  const aggregateNode = buildAggregateRatingNode(aggregateRating);
+  const reviewNodes = buildReviewNodes(reviews, productUrl);
 
   return {
     '@context': 'https://schema.org',
@@ -75,5 +153,7 @@ export const buildProductSchemaData = ({
       availability: product?.isAvailable === false ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
       itemCondition: 'https://schema.org/NewCondition',
     },
+    ...(aggregateNode ? { aggregateRating: aggregateNode } : {}),
+    ...(reviewNodes ? { review: reviewNodes } : {}),
   };
 };

@@ -255,6 +255,33 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    match /productionProcessImages/{imageId} {
+      allow read: if true;
+      allow create, update: if isAdmin() &&
+                            isReasonableSize() &&
+                            request.resource.data.imageUrl is string &&
+                            request.resource.data.alt is string &&
+                            request.resource.data.order is number &&
+                            (!("imageVariants" in request.resource.data) || request.resource.data.imageVariants is list) &&
+                            (!("caption" in request.resource.data) || (request.resource.data.caption is string && request.resource.data.caption.size() <= 200)) &&
+                            (!("isActive" in request.resource.data) || request.resource.data.isActive is bool);
+      allow delete: if isAdmin();
+    }
+
+    match /settings/productionProcess {
+      allow read: if true;
+      allow create, update: if isAdmin() &&
+                            isReasonableSize() &&
+                            request.resource.data.keys().hasOnly([
+                              'youtubeUrl', 'videoTitle', 'intro', 'updatedAt'
+                            ]) &&
+                            (!('youtubeUrl' in request.resource.data) || (request.resource.data.youtubeUrl is string && request.resource.data.youtubeUrl.size() <= 400)) &&
+                            (!('videoTitle' in request.resource.data) || (request.resource.data.videoTitle is string && request.resource.data.videoTitle.size() <= 200)) &&
+                            (!('intro' in request.resource.data) || (request.resource.data.intro is string && request.resource.data.intro.size() <= 2000)) &&
+                            request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+
     match /stories/{storyId} {
       allow read: if true;
       allow create, update: if isAdmin() &&
@@ -383,6 +410,151 @@ service cloud.firestore {
     match /adminAuditLog/{document} {
       allow read: if isAdmin();
       allow write: if false;
+    }
+
+    function isReasonableBlogPostSize() {
+      return request.resource.data.size() < 30;
+    }
+
+    function isValidBlogPostStatus() {
+      return request.resource.data.status in ['draft', 'published'];
+    }
+
+    match /blogPosts/{postId} {
+      allow read: if resource.data.status == 'published' || isAdmin();
+      allow create: if isAdmin() &&
+                    isReasonableBlogPostSize() &&
+                    request.resource.data.slug is string &&
+                    request.resource.data.slug.size() > 0 &&
+                    request.resource.data.slug.size() <= 120 &&
+                    request.resource.data.title is string &&
+                    request.resource.data.title.size() > 0 &&
+                    request.resource.data.title.size() <= 200 &&
+                    request.resource.data.content is string &&
+                    request.resource.data.content.size() <= 100000 &&
+                    isValidBlogPostStatus() &&
+                    (!('excerpt' in request.resource.data) || (request.resource.data.excerpt is string && request.resource.data.excerpt.size() <= 600)) &&
+                    (!('coverImageUrl' in request.resource.data) || (request.resource.data.coverImageUrl is string && request.resource.data.coverImageUrl.size() <= 600)) &&
+                    (!('coverImageAlt' in request.resource.data) || (request.resource.data.coverImageAlt is string && request.resource.data.coverImageAlt.size() <= 280)) &&
+                    (!('category' in request.resource.data) || (request.resource.data.category is string && request.resource.data.category.size() <= 80)) &&
+                    (!('tags' in request.resource.data) || (request.resource.data.tags is list && request.resource.data.tags.size() <= 12)) &&
+                    (!('author' in request.resource.data) || (request.resource.data.author is string && request.resource.data.author.size() <= 120)) &&
+                    (!('publishedAt' in request.resource.data) || request.resource.data.publishedAt is string) &&
+                    (!('updatedAt' in request.resource.data) || request.resource.data.updatedAt is string) &&
+                    (!('seoTitle' in request.resource.data) || (request.resource.data.seoTitle is string && request.resource.data.seoTitle.size() <= 200)) &&
+                    (!('seoDescription' in request.resource.data) || (request.resource.data.seoDescription is string && request.resource.data.seoDescription.size() <= 400)) &&
+                    (!('seoKeywords' in request.resource.data) || (request.resource.data.seoKeywords is string && request.resource.data.seoKeywords.size() <= 400)) &&
+                    (!('seoNoIndex' in request.resource.data) || request.resource.data.seoNoIndex is bool) &&
+                    (!('readingTimeMinutes' in request.resource.data) || request.resource.data.readingTimeMinutes is number) &&
+                    (!('order' in request.resource.data) || request.resource.data.order is number) &&
+                    (!('coverImageVariants' in request.resource.data) || (request.resource.data.coverImageVariants is list && request.resource.data.coverImageVariants.size() <= 12));
+      allow update: if isAdmin() &&
+                    isReasonableBlogPostSize() &&
+                    request.resource.data.slug is string &&
+                    request.resource.data.title is string &&
+                    request.resource.data.content is string &&
+                    request.resource.data.content.size() <= 100000 &&
+                    isValidBlogPostStatus();
+      allow delete: if isAdmin();
+    }
+
+    function isValidReviewSource() {
+      return request.resource.data.source in ['whatsapp', 'email', 'instagram', 'in-person', 'site-form', 'other'];
+    }
+
+    function isValidReviewRating() {
+      return request.resource.data.rating is number &&
+             request.resource.data.rating >= 1 &&
+             request.resource.data.rating <= 5;
+    }
+
+    function isReasonableReviewSize() {
+      return request.resource.data.size() < 30;
+    }
+
+    match /productReviews/{reviewId} {
+      // Public sadece yayinda olanlari okur. Bekleyen yorumlar admin'e ozel.
+      allow read: if resource.data.isPublished == true || isAdmin();
+      // Tum dogrudan yazma sadece admin'e (CF function service account dahil)
+      // Public musteri formu /api/reviews CF Function uzerinden gecer; o da
+      // service account JWT ile admin yetkisiyle yazar.
+      allow create: if isAdmin() &&
+                    isReasonableReviewSize() &&
+                    request.resource.data.productId is string &&
+                    request.resource.data.productId.size() > 0 &&
+                    request.resource.data.authorName is string &&
+                    request.resource.data.authorName.size() > 0 &&
+                    request.resource.data.authorName.size() <= 120 &&
+                    request.resource.data.comment is string &&
+                    request.resource.data.comment.size() > 0 &&
+                    request.resource.data.comment.size() <= 2000 &&
+                    isValidReviewRating() &&
+                    isValidReviewSource() &&
+                    request.resource.data.isPublished is bool;
+      allow update: if isAdmin() &&
+                    isReasonableReviewSize() &&
+                    request.resource.data.productId == resource.data.productId &&
+                    request.resource.data.comment is string &&
+                    request.resource.data.comment.size() <= 2000 &&
+                    isValidReviewRating() &&
+                    isValidReviewSource() &&
+                    request.resource.data.isPublished is bool;
+      allow delete: if isAdmin();
+    }
+
+    // Reddedilen yorumlarin denetim kaydi. Sadece admin ve service account yazar.
+    // Google audit'inde "yorumlari keyfi silmedik, kanitla reddettik" gostergesi.
+    match /deletedReviews/{reviewId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin() &&
+                    request.resource.data.size() < 30 &&
+                    request.resource.data.productId is string &&
+                    request.resource.data.reason is string &&
+                    request.resource.data.reason.size() > 0 &&
+                    request.resource.data.reason.size() <= 500 &&
+                    request.resource.data.rejectedAt is string &&
+                    (!('rejectedBy' in request.resource.data) || request.resource.data.rejectedBy is string);
+      allow update, delete: if false;
+    }
+
+    // Musteri Defteri: WhatsApp/e-posta uzerinden gelen siparis kayitlari.
+    // Yorum dogrulamasi (verified flag) icin admin manuel olarak buraya ekler.
+    function isReasonableCustomerEntrySize() {
+      return request.resource.data.size() < 20;
+    }
+
+    match /customerRegistry/{entryId} {
+      allow read: if isAdmin();
+      allow create, update: if isAdmin() &&
+                            isReasonableCustomerEntrySize() &&
+                            request.resource.data.customerName is string &&
+                            request.resource.data.customerName.size() > 0 &&
+                            request.resource.data.customerName.size() <= 120 &&
+                            request.resource.data.phoneSuffix is string &&
+                            request.resource.data.phoneSuffix.size() <= 8 &&
+                            (!('phoneFull' in request.resource.data) || (request.resource.data.phoneFull is string && request.resource.data.phoneFull.size() <= 32)) &&
+                            (!('email' in request.resource.data) || (request.resource.data.email is string && request.resource.data.email.size() <= 200)) &&
+                            (!('productId' in request.resource.data) || (request.resource.data.productId is string && request.resource.data.productId.size() <= 120)) &&
+                            (!('productName' in request.resource.data) || (request.resource.data.productName is string && request.resource.data.productName.size() <= 200)) &&
+                            (!('orderDate' in request.resource.data) || request.resource.data.orderDate is string) &&
+                            (!('notes' in request.resource.data) || (request.resource.data.notes is string && request.resource.data.notes.size() <= 1000)) &&
+                            (!('createdAt' in request.resource.data) || request.resource.data.createdAt is string);
+      allow delete: if isAdmin();
+    }
+
+    match /productReviewAggregates/{productId} {
+      allow read: if true;
+      allow create, update: if isAdmin() &&
+                            request.resource.data.size() < 8 &&
+                            request.resource.data.productId == productId &&
+                            request.resource.data.ratingCount is number &&
+                            request.resource.data.ratingCount >= 0 &&
+                            request.resource.data.ratingCount <= 100000 &&
+                            request.resource.data.ratingAverage is number &&
+                            request.resource.data.ratingAverage >= 0 &&
+                            request.resource.data.ratingAverage <= 5 &&
+                            (!('updatedAt' in request.resource.data) || request.resource.data.updatedAt is string);
+      allow delete: if isAdmin();
     }
 
     match /{document=**} {

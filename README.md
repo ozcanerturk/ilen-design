@@ -20,7 +20,7 @@ Ilen Design is a production-oriented storefront for custom wooden planters, gard
 - 🏠 Snapshot-powered homepage for hero banners, promo posters, stories, FAQs, testimonials, and featured product rails.
 - 🧭 SEO-ready routing with canonical URLs, sitemap generation, prerendered route metadata, JSON-LD schemas, and CSP hardening.
 - 🔐 Admin panel protected by Firebase Auth, custom admin claims, Firestore rules, and Firebase App Check.
-- 📩 Contact form powered by EmailJS and reCAPTCHA, with WhatsApp fallback.
+- 📩 Contact form powered by Resend and reCAPTCHA, with WhatsApp fallback.
 - 🌗 Public dark theme toggle, responsive mobile drawer, accessible cart sidebar, cookie notice, and performance-aware lazy loading.
 - ☁️ Cloudflare Pages deployment with Firebase Functions as the backend control plane.
 
@@ -44,7 +44,7 @@ Ilen Design is a production-oriented storefront for custom wooden planters, gard
 - Firebase Cloud Functions for deployed callable admin operations
 - Cloudflare Pages
 - Cloudflare R2 image storage through a Worker upload endpoint
-- EmailJS for contact messages
+- Resend for contact message delivery
 - Google reCAPTCHA v2 and v3/App Check
 
 ### SEO, Build, and Quality
@@ -64,7 +64,7 @@ Install the following before running the project:
 - Firebase CLI, required for deploying Firestore rules, indexes, and Functions
 - A Firebase project with Auth, Firestore, App Check, and Functions enabled
 - A Cloudflare account with Pages and R2 configured
-- Optional: an EmailJS account and reCAPTCHA keys for the contact form
+- Optional: a Resend account and reCAPTCHA keys for the contact form
 
 The repository includes a `.node-version` file:
 
@@ -113,13 +113,13 @@ http://localhost:3000
 
 ## 🔐 Environment Variables
 
-Copy `.env.example` to `.env.local` and fill in the values for your Firebase, Cloudflare, EmailJS, and contact integrations.
+Copy `.env.example` to `.env.local` and fill in the values for your Firebase, Cloudflare, Resend, and contact integrations.
 
 | Variable | Required | Description |
 | --- | --- | --- |
-| `VITE_EMAILJS_SERVICE_ID` | Contact form | EmailJS service identifier. |
-| `VITE_EMAILJS_TEMPLATE_ID` | Contact form | EmailJS template identifier. |
-| `VITE_EMAILJS_PUBLIC_KEY` | Contact form | EmailJS public browser key. |
+| `RESEND_API_KEY` | Contact form (server) | Resend API key used by the `/api/contact` Cloudflare Pages Function. |
+| `RESEND_FROM_EMAIL` | Contact form (server) | Verified sender address on a Resend-validated domain (e.g. `noreply@ilendesign.com`). |
+| `RESEND_TO_EMAIL` | Contact form (server) | Inbox that receives contact form submissions. |
 | `VITE_RECAPTCHA_SITE_KEY` | Contact form | Google reCAPTCHA v2 site key used by the contact page. |
 | `VITE_WHATSAPP_NUMBER` | Checkout | WhatsApp number used for cart checkout and quick contact links. |
 | `VITE_IMAGE_UPLOADER_URL` | Admin uploads | Cloudflare Worker endpoint that uploads images to R2. |
@@ -221,7 +221,7 @@ flowchart LR
   Build --> Pages["Cloudflare Pages"]
   Pages --> Shopper["Public Storefront"]
   Shopper --> WhatsApp["WhatsApp Checkout"]
-  Shopper --> EmailJS["EmailJS Contact Flow"]
+  Shopper --> ContactApi["/api/contact (Resend)"]
   Functions["Firebase Functions"] --> PagesHook["Cloudflare Deploy Hook"]
   Functions --> Firestore
 ```
@@ -245,8 +245,8 @@ Homepage snapshot export should normally run with Firebase Admin SDK credentials
 - Admin access is gated by Firebase Auth and custom admin claims.
 - Firestore access is governed by `firestore.rules`.
 - Firebase App Check protects Firebase resources from unauthorized clients.
-- Contact submissions use EmailJS plus reCAPTCHA when configured.
-- EmailJS public keys are browser-visible by design; restrict allowed origins/templates and enable dashboard-side rate limiting before production.
+- Contact submissions are handled server-side by the `/api/contact` Cloudflare Pages Function, which verifies a reCAPTCHA v3 token before relaying the message through Resend.
+- The Resend API key is never exposed to the browser — keep it in Cloudflare Pages environment variables (Secret type). The sender address must live on a domain you have verified inside the Resend dashboard.
 - Firebase web API keys are browser-visible by design. Keep Firebase API key restrictions, App Check enforcement, and Firestore public read rules aligned with the public REST snapshot fallback before enabling it in CI.
 - Cloudflare headers and CSP are generated in the production build.
 - Public cookie messaging should stay aligned with the actual third-party services used by the app.

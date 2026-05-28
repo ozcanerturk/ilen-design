@@ -7,6 +7,54 @@ const UPLOAD_TIMEOUT_MS = 30_000;
 const IMAGE_DECODE_ERROR_MESSAGE =
   'Gorsel dosyasi tarayicida okunamadi. Lutfen JPEG, PNG, WebP veya AVIF formatinda baska bir dosya deneyin.';
 
+const TURKISH_FILENAME_CHAR_MAP: Record<string, string> = {
+  'ç': 'c',
+  'ğ': 'g',
+  'ı': 'i',
+  'ö': 'o',
+  'ş': 's',
+  'ü': 'u',
+};
+
+const slugifyImageNameHint = (value: string): string => {
+  const normalized = value
+    .trim()
+    .toLocaleLowerCase('tr-TR')
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[çğıöşü]/g, (char) => TURKISH_FILENAME_CHAR_MAP[char] || char)
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 60);
+  return normalized || 'gorsel';
+};
+
+const renameFileWithHint = (file: File, hint: string | undefined, fallbackName?: string): File => {
+  if (!hint || !hint.trim()) {
+    if (fallbackName && fallbackName !== file.name) {
+      return new File([file], fallbackName, { type: file.type });
+    }
+    return file;
+  }
+
+  const slug = slugifyImageNameHint(hint);
+  const dotIndex = file.name.lastIndexOf('.');
+  const extension = dotIndex >= 0 ? file.name.slice(dotIndex) : '';
+  const finalName = `${slug}${extension}`;
+  if (finalName === file.name) return file;
+  return new File([file], finalName, { type: file.type });
+};
+
+export interface UploadOptions {
+  /**
+   * SEO-friendly file name hint. Converted to a kebab-case slug and used as the
+   * base file name before upload, so the resulting R2 URL contains the slug
+   * (e.g. "ahsap-saksi-70x30x100.webp") instead of the raw UUID-only filename
+   * the worker generates by default.
+   */
+  nameHint?: string;
+}
+
 type LoadedImage = {
   image: HTMLImageElement | ImageBitmap;
   width: number;
@@ -397,7 +445,7 @@ const uploadFileToCloudflareR2 = async (file: File, signal?: AbortSignal): Promi
 
 export const uploadToCloudflareR2 = async (
   file: File,
-  _options?: { variants?: VariantConfig[] },
+  options?: { variants?: VariantConfig[] } & UploadOptions,
   signal?: AbortSignal
 ): Promise<string> => {
   if (file.size > MAX_SOURCE_IMAGE_SIZE_MB * 1024 * 1024) {
@@ -405,16 +453,18 @@ export const uploadToCloudflareR2 = async (
   }
 
   const compressed = await compressImage(file);
-  if (compressed.size > MAX_UPLOAD_IMAGE_SIZE_MB * 1024 * 1024) {
+  const renamed = renameFileWithHint(compressed, options?.nameHint);
+  if (renamed.size > MAX_UPLOAD_IMAGE_SIZE_MB * 1024 * 1024) {
     throw new Error(`Sikistirilmis gorsel ${MAX_UPLOAD_IMAGE_SIZE_MB} MB sinirini asiyor.`);
   }
 
-  return uploadFileToCloudflareR2(compressed, signal);
+  return uploadFileToCloudflareR2(renamed, signal);
 };
 
 export const uploadResponsiveImageToCloudflareR2 = async (
   file: File,
   variants: VariantConfig[],
+  options?: UploadOptions,
   signal?: AbortSignal
 ): Promise<{ url: string; variants: ResponsiveImageVariant[] }> => {
   if (file.size > MAX_SOURCE_IMAGE_SIZE_MB * 1024 * 1024) {
@@ -428,10 +478,16 @@ export const uploadResponsiveImageToCloudflareR2 = async (
     throw new Error(`Sikistirilmis gorsel ${MAX_UPLOAD_IMAGE_SIZE_MB} MB sinirini asiyor.`);
   }
 
+  const renamedPrepared: PreparedImage = {
+    ...prepared,
+    file: renameFileWithHint(prepared.file, options?.nameHint),
+  };
+
   const variantFiles: Array<{ width: number; file: File; format: ImageVariantFormat }> = [];
   try {
     for (const variant of variants) {
-      variantFiles.push(...await createResponsiveVariantFiles(prepared, variant.width, variant.quality ?? 0.82));
+      const variantFilesForWidth = await createResponsiveVariantFiles(renamedPrepared, variant.width, variant.quality ?? 0.82);
+      variantFiles.push(...variantFilesForWidth);
     }
   } finally {
     prepared.cleanup();
@@ -448,7 +504,7 @@ export const uploadResponsiveImageToCloudflareR2 = async (
   };
 
   const [url, uploadedVariants] = await Promise.all([
-    uploadFileOnce(prepared.file),
+    uploadFileOnce(renamedPrepared.file),
     Promise.all(
       variantFiles.map(async (variant): Promise<ResponsiveImageVariant | null> => {
         try {

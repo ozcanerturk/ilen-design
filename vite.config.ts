@@ -20,7 +20,6 @@ const NON_CRITICAL_HTML_MODULE_PRELOAD_PATTERNS = [
   /(?:^|\/)firebase-firestore-[^/]+\.js$/,
   /(?:^|\/)firebase-firestore-lite-[^/]+\.js$/,
   /(?:^|\/)firebase-app-check-[^/]+\.js$/,
-  /(?:^|\/)emailjs-[^/]+\.js$/,
   /(?:^|\/)Admin[^/]*-[^/]+\.js$/,
   /(?:^|\/)Contact-[^/]+\.js$/,
 ];
@@ -607,7 +606,6 @@ export default defineConfig(({ mode }) => {
             if (normalizedId.includes('@firebase/auth') || normalizedId.includes('firebase/auth')) return 'firebase-auth';
             if (normalizedId.includes('@firebase/app-check') || normalizedId.includes('firebase/app-check')) return 'firebase-app-check';
             if (normalizedId.includes('@firebase') || normalizedId.includes('firebase/app')) return 'firebase-core';
-            if (normalizedId.includes('/@emailjs/')) return 'emailjs';
             if (normalizedId.includes('/node_modules/react-router')) return 'router-vendor';
             if (
               normalizedId.includes('/node_modules/react/') ||

@@ -14,6 +14,7 @@ const DEFAULT_NAVBAR_THEME = 'dark';
 const DEFAULT_ANNOUNCEMENT_BACKGROUND = '#0a261d';
 const DEFAULT_ANNOUNCEMENT_TEXT = '#D4AF37';
 const outputPath = path.resolve(__dirname, '../public/homepage-snapshot.json');
+const blogPostsOutputPath = path.resolve(__dirname, '../public/blog-posts.json');
 const sitemapOutputPath = path.resolve(__dirname, '../public/sitemap.xml');
 const robotsOutputPath = path.resolve(__dirname, '../public/robots.txt');
 const localEnvPath = path.resolve(__dirname, '../.env.local');
@@ -232,7 +233,72 @@ const normalizeRoutePath = (routePath = '/') => {
   return withoutTrailingSlash === '/' ? '/' : `${withoutTrailingSlash}/`;
 };
 
-const writeSeoFiles = (products) => {
+const buildAggregateMap = (aggregates) => {
+  const map = new Map();
+  (aggregates || []).forEach((entry) => {
+    if (!entry || typeof entry.productId !== 'string') return;
+    const ratingCount = typeof entry.ratingCount === 'number' ? Math.max(0, Math.floor(entry.ratingCount)) : 0;
+    const ratingAverage = typeof entry.ratingAverage === 'number' ? Math.max(0, Math.min(5, entry.ratingAverage)) : 0;
+    if (ratingCount <= 0 || ratingAverage <= 0) return;
+    map.set(entry.productId, {
+      ratingCount,
+      ratingAverage: Math.round(ratingAverage * 10) / 10,
+    });
+  });
+  return map;
+};
+
+const attachAggregateToProduct = (product, aggregateMap) => {
+  if (!product) return product;
+  const aggregate = aggregateMap.get(product.id);
+  if (!aggregate) return product;
+  return { ...product, reviewAggregate: aggregate };
+};
+
+const compactBlogPost = (post) => {
+  const out = {
+    id: post.id,
+    slug: typeof post.slug === 'string' ? post.slug.trim() : '',
+    title: typeof post.title === 'string' ? post.title : '',
+    excerpt: typeof post.excerpt === 'string' ? post.excerpt : '',
+    coverImageUrl: typeof post.coverImageUrl === 'string' ? post.coverImageUrl : '',
+    coverImageAlt: typeof post.coverImageAlt === 'string' ? post.coverImageAlt : '',
+    category: typeof post.category === 'string' ? post.category : '',
+    tags: Array.isArray(post.tags) ? post.tags.filter((tag) => typeof tag === 'string') : [],
+    author: typeof post.author === 'string' ? post.author : 'ilen Design',
+    publishedAt: typeof post.publishedAt === 'string' ? post.publishedAt : '',
+    updatedAt: typeof post.updatedAt === 'string' ? post.updatedAt : '',
+    status: post.status === 'published' ? 'published' : 'draft',
+    seoTitle: typeof post.seoTitle === 'string' ? post.seoTitle : '',
+    seoDescription: typeof post.seoDescription === 'string' ? post.seoDescription : '',
+    seoKeywords: typeof post.seoKeywords === 'string' ? post.seoKeywords : '',
+    seoNoIndex: post.seoNoIndex === true,
+    readingTimeMinutes: typeof post.readingTimeMinutes === 'number' ? post.readingTimeMinutes : 0,
+  };
+  return stripUndefined(out);
+};
+
+const writeBlogPostsForPrerender = (blogPosts) => {
+  const compactPosts = (blogPosts || [])
+    .map(compactBlogPost)
+    .filter((post) => post.slug && post.title);
+  fs.writeFileSync(blogPostsOutputPath, `${JSON.stringify({ posts: compactPosts }, null, 2)}\n`, 'utf8');
+};
+
+const collectProductImageUrls = (product) => {
+  const urls = new Set();
+  if (typeof product?.imageUrl === 'string' && product.imageUrl.trim()) {
+    urls.add(product.imageUrl.trim());
+  }
+  if (Array.isArray(product?.gallery)) {
+    product.gallery.forEach((url) => {
+      if (typeof url === 'string' && url.trim()) urls.add(url.trim());
+    });
+  }
+  return [...urls];
+};
+
+const writeSeoFiles = (products, blogPosts = []) => {
   const activeIndexableProducts = (products || [])
     .filter((product) => product && product.isActive !== false && product.seoNoIndex !== true && typeof product.id === 'string' && product.id.trim());
   const seenCategories = new Set();
@@ -256,14 +322,34 @@ const writeSeoFiles = (products) => {
     })
     .map((product) => ({
       path: getProductPath(product),
+      images: collectProductImageUrls(product),
     }));
 
-  const urls = [...staticSitemapRoutes, ...categoryRoutes, ...productRoutes];
+  const blogRoutes = (blogPosts || [])
+    .filter((post) => post && post.status === 'published' && post.seoNoIndex !== true && typeof post.slug === 'string' && post.slug.trim())
+    .map((post) => ({
+      path: `/blog/${encodeURIComponent(post.slug)}`,
+      images: post.coverImageUrl ? [post.coverImageUrl] : [],
+    }));
+
+  const urls = [
+    ...staticSitemapRoutes.map((route) => ({ ...route, images: [] })),
+    ...categoryRoutes.map((route) => ({ ...route, images: [] })),
+    ...productRoutes,
+    ...blogRoutes,
+  ];
+
+  const hasImageNamespace = urls.some((url) => Array.isArray(url.images) && url.images.length > 0);
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map((url) => `  <url>
-    <loc>${escapeXml(`${SITE_URL}${normalizeRoutePath(url.path)}`)}</loc>
-  </url>`).join('\n')}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"${hasImageNamespace ? ' xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"' : ''}>
+${urls.map((url) => {
+    const imageNodes = Array.isArray(url.images)
+      ? url.images.map((imageUrl) => `    <image:image>\n      <image:loc>${escapeXml(imageUrl)}</image:loc>\n    </image:image>`).join('\n')
+      : '';
+    return `  <url>
+    <loc>${escapeXml(`${SITE_URL}${normalizeRoutePath(url.path)}`)}</loc>${imageNodes ? `\n${imageNodes}` : ''}
+  </url>`;
+  }).join('\n')}
 </urlset>
 `;
 
@@ -628,6 +714,7 @@ const compactProduct = (product) => stripUndefined({
   brand: product.brand,
   isAvailable: product.isAvailable !== false,
   order: typeof product.order === 'number' ? product.order : 9999,
+  reviewAggregate: product.reviewAggregate,
 });
 
 const compactSeoProduct = (product) => stripUndefined({
@@ -649,6 +736,7 @@ const compactSeoProduct = (product) => stripUndefined({
   brand: product.brand,
   isActive: product.isActive !== false,
   isAvailable: product.isAvailable !== false,
+  reviewAggregate: product.reviewAggregate,
 });
 
 const compactHeroBanner = (banner) => {
@@ -909,6 +997,8 @@ const readSnapshotWithAdmin = async () => {
     portfolioSnapshot,
     aboutImagesSnapshot,
     bannersSnapshot,
+    blogPostsSnapshot,
+    aggregatesSnapshot,
     generalSettingsSnapshot,
     announcementSettingsSnapshot,
     homepageSnapshotDoc,
@@ -923,6 +1013,8 @@ const readSnapshotWithAdmin = async () => {
     db.collection('portfolio').get(),
     db.collection('aboutImages').get(),
     db.collection('banners').get(),
+    db.collection('blogPosts').get().catch(() => ({ docs: [] })),
+    db.collection('productReviewAggregates').get().catch(() => ({ docs: [] })),
     db.collection('settings').doc('general').get(),
     db.collection('settings').doc('announcement').get(),
     db.collection('settings').doc('homepageSnapshot').get(),
@@ -939,11 +1031,45 @@ const readSnapshotWithAdmin = async () => {
     portfolioItems: portfolioSnapshot.docs.map((doc) => ({ ...doc.data(), id: doc.id })),
     aboutImages: aboutImagesSnapshot.docs.map((doc) => ({ ...doc.data(), id: doc.id })),
     banners: bannersSnapshot.docs.map((doc) => ({ ...doc.data(), id: doc.id })),
+    blogPosts: blogPostsSnapshot.docs.map((doc) => ({ ...doc.data(), id: doc.id })),
+    productReviewAggregates: aggregatesSnapshot.docs.map((doc) => ({ ...doc.data(), id: doc.id })),
     generalSettings: generalSettingsSnapshot.exists ? generalSettingsSnapshot.data() : {},
     announcementSettings: announcementSettingsSnapshot.exists ? announcementSettingsSnapshot.data() : {},
     homepageSnapshotSettings: homepageSnapshotDoc.exists ? homepageSnapshotDoc.data() : {},
     canWriteFirestoreSnapshot: true,
   };
+};
+
+const readBlogPostsWithRest = async () => {
+  if (!ALLOW_PUBLIC_FIRESTORE_REST_SNAPSHOT) return [];
+  if (!FIREBASE_API_KEY) return [];
+
+  const url = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents:runQuery?key=${FIREBASE_API_KEY}`;
+  try {
+    const data = await fetchJson(url, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        structuredQuery: {
+          from: [{ collectionId: 'blogPosts' }],
+          where: {
+            fieldFilter: {
+              field: { fieldPath: 'status' },
+              op: 'EQUAL',
+              value: { stringValue: 'published' },
+            },
+          },
+        },
+      }),
+    });
+    return data
+      .map((row) => row.document)
+      .filter(Boolean)
+      .map(decodeFirestoreDocument);
+  } catch (err) {
+    console.warn(`Blog yazilari REST ile okunamadi: ${err.message}`);
+    return [];
+  }
 };
 
 const readSnapshotWithRest = async () => ({
@@ -957,6 +1083,8 @@ const readSnapshotWithRest = async () => ({
   portfolioItems: await readCollectionWithRest('portfolio'),
   aboutImages: await readCollectionWithRest('aboutImages'),
   banners: await readCollectionWithRest('banners'),
+  blogPosts: await readBlogPostsWithRest(),
+  productReviewAggregates: await readCollectionWithRest('productReviewAggregates').catch(() => []),
   generalSettings: await readDocumentWithRest('settings/general') || {},
   announcementSettings: await readDocumentWithRest('settings/announcement') || {},
   homepageSnapshotSettings: await readDocumentWithRest('settings/homepageSnapshot') || {},
@@ -988,7 +1116,9 @@ async function main() {
     .slice(0, SNAPSHOT_STORY_LIMIT)
     .map(compactStory), existingSnapshot);
 
-  const productSnapshot = buildProductSnapshot(source.products);
+  const aggregateMap = buildAggregateMap(source.productReviewAggregates);
+  const productsWithAggregates = (source.products || []).map((product) => attachAggregateToProduct(product, aggregateMap));
+  const productSnapshot = buildProductSnapshot(productsWithAggregates);
   const productCategories = buildCategorySnapshot(source.categories, source.products);
   const homeProducts = preserveLocalProductAssets(productSnapshot.homeProducts, existingSnapshot);
   const promoPosters = sortByOrder(source.promoPosters || [])
@@ -1045,8 +1175,14 @@ async function main() {
     homeProducts,
   };
 
+  const blogPosts = (source.blogPosts || [])
+    .filter((post) => post && post.status === 'published' && post.seoNoIndex !== true && typeof post.slug === 'string' && post.slug.trim());
+
+  // Snapshot dosyasina ekleme yapma (settings/homepageSnapshot rules sadece izin verdiklerine yaziyor),
+  // sadece sitemap/prerender icin local degisken olarak kullan.
   fs.writeFileSync(outputPath, `${JSON.stringify(snapshot, null, 2)}\n`, 'utf8');
-  writeSeoFiles(source.products);
+  writeSeoFiles(productsWithAggregates, blogPosts);
+  writeBlogPostsForPrerender(blogPosts);
 
   if (source.canWriteFirestoreSnapshot) {
     await db.collection('settings').doc('homepageSnapshot').set({

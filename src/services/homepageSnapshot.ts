@@ -228,16 +228,33 @@ const sanitizeHeroBanners = (value: unknown): HeroBanner[] => {
   );
 };
 
+const sanitizeReviewAggregate = (value: unknown): Product['reviewAggregate'] | undefined => {
+  if (!isRecord(value)) return undefined;
+  const ratingCount = typeof value.ratingCount === 'number' ? Math.max(0, Math.floor(value.ratingCount)) : 0;
+  const ratingAverage = typeof value.ratingAverage === 'number' ? Math.max(0, Math.min(5, value.ratingAverage)) : 0;
+  if (ratingCount <= 0 || ratingAverage <= 0) return undefined;
+  return {
+    ratingCount,
+    ratingAverage: Math.round(ratingAverage * 10) / 10,
+  };
+};
+
 const sanitizeProducts = (value: unknown): Product[] => {
   if (!Array.isArray(value)) return [];
 
-  return value.filter((product): product is Product =>
-    isRecord(product) &&
-    typeof product.id === 'string' &&
-    typeof product.name === 'string' &&
-    typeof product.price === 'number' &&
-    typeof product.imageUrl === 'string'
-  ).map(normalizeProductSnapshot);
+  return value
+    .filter((product): product is Product =>
+      isRecord(product) &&
+      typeof product.id === 'string' &&
+      typeof product.name === 'string' &&
+      typeof product.price === 'number' &&
+      typeof product.imageUrl === 'string'
+    )
+    .map(normalizeProductSnapshot)
+    .map((product) => {
+      const reviewAggregate = sanitizeReviewAggregate((product as { reviewAggregate?: unknown }).reviewAggregate);
+      return reviewAggregate ? { ...product, reviewAggregate } : product;
+    });
 };
 
 const sanitizeFaqs = (value: unknown): HomepageFaq[] => {

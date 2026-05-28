@@ -147,6 +147,10 @@ export interface Product {
   cardMessages?: ProductCardMessage[];
   youtubePosition?: 'gallery' | 'description';
   order?: number;
+  reviewAggregate?: {
+    ratingCount: number;
+    ratingAverage: number;
+  };
 }
 
 export interface CartItem extends Product {

@@ -20,6 +20,13 @@ const staticSeoRoutes = Object.freeze([
     type: 'website',
   },
   {
+    path: '/blog',
+    title: 'Blog | ilen Design',
+    description: 'Ahşap saksı seçimi, bahçe çiti bakımı, dış mekan ahşap tasarımları ve daha fazlası — ilen Design rehber yazıları.',
+    type: 'website',
+    schemaType: 'CollectionPage',
+  },
+  {
     path: '/musteri-yorumlari',
     title: 'Müşteri Yorumları | ilen Design',
     description: 'ilen Design müşterilerinin ahşap saksı, bahçe çiti ve özel dış mekan tasarımları hakkındaki yorumlarını inceleyin.',
@@ -39,6 +46,12 @@ const staticSeoRoutes = Object.freeze([
     description: 'ilen Design ekibini, doğal ahşap tasarım yaklaşımını ve üretim sürecini yakından tanıyın.',
     type: 'website',
     image: aboutImage,
+  },
+  {
+    path: '/uretim-surecimiz',
+    title: 'Üretim Sürecimiz | ilen Design',
+    description: 'ilen Design atölyesinde el işçiliğiyle üretilen ahşap saksı ve bahçe çiti tasarımlarının üretim sürecini fotoğraf ve videoyla keşfedin.',
+    type: 'website',
   },
   {
     path: '/iletisim',
