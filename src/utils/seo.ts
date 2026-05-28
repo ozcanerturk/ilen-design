@@ -2,7 +2,7 @@ import { buildProductSchemaData } from './productSchema.js';
 import { getSeoProductPath, getSeoProductSlug, slugifySeo, truncateSeoDescription } from './seoPath.js';
 import { CONTACT_EMAIL, CONTACT_INSTAGRAM_URL, CONTACT_PHONE_E164 } from '../constants/contact';
 
-export const SITE_NAME = 'ilen Design';
+export const SITE_NAME = 'İlen Design';
 const META_ENV = import.meta.env ?? {};
 export const SITE_URL = ((META_ENV.VITE_SITE_URL as string | undefined) || 'https://www.ilendesign.com')
   .replace(/\/+$/, '');
@@ -403,7 +403,7 @@ type BlogListingItem = {
 export const buildBlogCollectionSchema = (items: BlogListingItem[]) => {
   const url = canonicalUrl('/blog');
   return buildWebPageSchema(
-    'Blog | ilen Design',
+    'Blog | İlen Design',
     'Ahşap saksı, bahçe çiti ve dış mekan tasarımı hakkında rehber yazılar.',
     '/blog',
     'CollectionPage',

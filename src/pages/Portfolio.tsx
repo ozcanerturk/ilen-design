@@ -566,12 +566,12 @@ const Portfolio = React.memo(function Portfolio() {
   return (
     <div className="min-h-screen public-page-surface bg-stone-50 text-stone-900 transition-colors duration-300">
       <Seo
-        title="Portfolyo | ilen Design"
+        title="Portfolyo | İlen Design"
         description={seoDescription}
-        ogTitle="Portfolyo | ilen Design"
+        ogTitle="Portfolyo | İlen Design"
         ogDescription={seoDescription}
         ogLocale="tr_TR"
-        ogSiteName="ilen Design"
+        ogSiteName="İlen Design"
         ogUrl={seoCanonicalUrl}
         canonical={seoCanonicalUrl}
       />

@@ -110,14 +110,14 @@ test('validateHomepageSnapshotAssets reports weak product alt text', () => {
     writeFileSync(
       join(rootDir, 'public', 'homepage-snapshot.json'),
       JSON.stringify({
-        allProducts: [{ id: 'product-1', name: 'Tahta Saksı', seoImageAlt: ' - ilen Design' }],
+        allProducts: [{ id: 'product-1', name: 'Tahta Saksı', seoImageAlt: ' - İlen Design' }],
       }),
     );
 
     const result = validateHomepageSnapshotAssets({ rootDir });
     assert.equal(result.skipped, false);
     assert.deepEqual(result.weakSeoImageAltIssues, [
-      'allProducts[0].seoImageAlt:  - ilen Design',
+      'allProducts[0].seoImageAlt:  - İlen Design',
     ]);
   } finally {
     cleanupFixture(rootDir);

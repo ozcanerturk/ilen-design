@@ -85,7 +85,7 @@ const DEFAULT_FORM: BlogFormState = {
   coverImageAlt: '',
   category: '',
   tagsInput: '',
-  author: 'ilen Design',
+  author: 'İlen Design',
   publishedAt: '',
   status: 'draft',
   seoTitle: '',
@@ -224,7 +224,7 @@ export default function AdminBlog({ openSections, toggleSection }: AdminBlogProp
       coverImageAlt: post.coverImageAlt || '',
       category: post.category || '',
       tagsInput: formatTagsInput(post.tags),
-      author: post.author || 'ilen Design',
+      author: post.author || 'İlen Design',
       publishedAt: post.publishedAt ? post.publishedAt.slice(0, 10) : todayIsoDate(),
       status: post.status,
       seoTitle: post.seoTitle || '',
@@ -337,7 +337,7 @@ export default function AdminBlog({ openSections, toggleSection }: AdminBlogProp
         coverImageAlt: formData.coverImageAlt.trim() || formData.title.trim(),
         category: formData.category.trim() || undefined,
         tags: tags.length > 0 ? tags : undefined,
-        author: formData.author.trim() || 'ilen Design',
+        author: formData.author.trim() || 'İlen Design',
         publishedAt: publishedAtIso,
         updatedAt: new Date().toISOString(),
         status: formData.status,
@@ -723,7 +723,7 @@ export default function AdminBlog({ openSections, toggleSection }: AdminBlogProp
                       value={formData.author}
                       onChange={(e) => setFormData((prev) => ({ ...prev, author: e.target.value }))}
                       className="h-11 w-full rounded-xl border border-stone-200 bg-stone-50 px-3 text-sm outline-none transition-colors focus:border-[#D4AF37] focus:bg-white"
-                      placeholder="ilen Design"
+                      placeholder="İlen Design"
                       maxLength={120}
                     />
                   </div>

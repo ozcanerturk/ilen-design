@@ -180,7 +180,7 @@ export default function ProductReviewsSection({
                               <Quote className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#D4AF37]" strokeWidth={2} />
                               <div className="min-w-0 flex-1">
                                 <div className="mb-0.5 flex flex-wrap items-baseline gap-x-1.5 text-[10px] font-semibold uppercase tracking-[0.06em] text-[#0a261d]">
-                                  ilen Design yanıtı
+                                  İlen Design yanıtı
                                   {review.merchantRepliedAt && (
                                     <span className="font-normal normal-case tracking-normal text-stone-400">
                                       {formatReviewDate(review.merchantRepliedAt)}

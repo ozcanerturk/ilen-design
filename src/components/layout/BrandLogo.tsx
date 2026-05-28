@@ -65,7 +65,7 @@ export function BrandLogo({
     <span
       className={`ilen-brand-logo ${variantClass} ${surfaceClass} flex flex-col ${alignClass} justify-center gap-2 transition-transform duration-500 ease-out ${hoverScaleClass} ${className}`}
       role="img"
-      aria-label="ilen Design"
+      aria-label="İlen Design"
     >
       <span className={`ilen-brand-logo__rule-stack ${sizeClasses.rule}`} aria-hidden="true">
         <span className="ilen-brand-logo__rule ilen-brand-logo__rule--primary" />

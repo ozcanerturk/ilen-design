@@ -154,10 +154,10 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 
 const normalizeProductSeoImageAlt = (product: Product) => {
   const alt = typeof product.seoImageAlt === 'string' ? product.seoImageAlt.trim() : '';
-  if (alt && alt !== '- ilen Design' && alt !== 'ilen Design') return alt;
+  if (alt && alt !== '- İlen Design' && alt !== 'İlen Design' && alt !== '- ilen Design' && alt !== 'ilen Design') return alt;
 
   const name = typeof product.name === 'string' ? product.name.trim() : '';
-  return name ? `${name} - ilen Design` : undefined;
+  return name ? `${name} - İlen Design` : undefined;
 };
 
 const normalizeProductSnapshot = (product: Product): Product => {
@@ -320,7 +320,7 @@ const sanitizeAboutImages = (value: unknown): HomepageAboutImage[] => {
       id: item.id as string,
       imageUrl: item.imageUrl as string,
       imageVariants: sanitizeImageVariants(item.imageVariants),
-      alt: typeof item.alt === 'string' ? item.alt : 'ilen Design hakkinda gorsel',
+      alt: typeof item.alt === 'string' ? item.alt : 'İlen Design hakkinda gorsel',
       order: typeof item.order === 'number' ? item.order : index,
       isActive: true,
     }))

@@ -200,7 +200,7 @@ export const useCart = () => {
   const { totalItems, totalPrice, totalSavings } = cartTotals;
 
   const handleCheckout = React.useCallback(() => {
-    let message = "Merhaba! ilen Design mağazanızdan sipariş vermek istiyorum:\n\n";
+    let message = "Merhaba! İlen Design mağazanızdan sipariş vermek istiyorum:\n\n";
 
     cart.forEach((item) => {
       message += `- ${item.quantity}x ${item.name} (${(item.price * item.quantity).toLocaleString('tr-TR')} TL)\n`;

@@ -15,9 +15,9 @@ import {
   getBlogPostPath,
 } from '../utils/seo';
 
-const PAGE_TITLE = 'Blog | ilen Design';
+const PAGE_TITLE = 'Blog | İlen Design';
 const PAGE_DESCRIPTION =
-  'Ahşap saksı seçimi, bahçe çiti bakımı, dış mekan ahşap tasarımları ve daha fazlası — ilen Design rehber yazıları.';
+  'Ahşap saksı seçimi, bahçe çiti bakımı, dış mekan ahşap tasarımları ve daha fazlası — İlen Design rehber yazıları.';
 
 const ALL_CATEGORIES = '__all__';
 
@@ -212,7 +212,7 @@ export default function Blog() {
         ogTitle={PAGE_TITLE}
         ogDescription={PAGE_DESCRIPTION}
         ogLocale="tr_TR"
-        ogSiteName="ilen Design"
+        ogSiteName="İlen Design"
         ogUrl={seoCanonical}
         ogImage={DEFAULT_OG_IMAGE}
         structuredData={seoStructuredData}

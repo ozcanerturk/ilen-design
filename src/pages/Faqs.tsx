@@ -23,10 +23,10 @@ const Faqs = () => {
   const [openFaqId, setOpenFaqId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(() => !initialFaqs);
   const [hasError, setHasError] = useState(false);
-  const seoDescription = 'ilen Design ürünleri, özel ölçü üretim, teslimat ve bakım süreci hakkında sıkça sorulan soruların yanıtlarını inceleyin.';
+  const seoDescription = 'İlen Design ürünleri, özel ölçü üretim, teslimat ve bakım süreci hakkında sıkça sorulan soruların yanıtlarını inceleyin.';
   const seoCanonicalUrl = React.useMemo(() => canonicalUrl('/sikca-sorulan-sorular'), []);
   const seoStructuredData = React.useMemo(
-    () => buildFaqPageSchema('Sıkça Sorulan Sorular | ilen Design', seoDescription, '/sikca-sorulan-sorular', faqs),
+    () => buildFaqPageSchema('Sıkça Sorulan Sorular | İlen Design', seoDescription, '/sikca-sorulan-sorular', faqs),
     [faqs, seoDescription]
   );
 
@@ -65,13 +65,13 @@ const Faqs = () => {
   return (
     <div className="faq-page-surface min-h-screen bg-[#fafaf9] text-stone-900 transition-colors duration-300">
       <Seo
-        title="Sıkça Sorulan Sorular | ilen Design"
+        title="Sıkça Sorulan Sorular | İlen Design"
         description={seoDescription}
         canonical={seoCanonicalUrl}
-        ogTitle="Sıkça Sorulan Sorular | ilen Design"
+        ogTitle="Sıkça Sorulan Sorular | İlen Design"
         ogDescription={seoDescription}
         ogLocale="tr_TR"
-        ogSiteName="ilen Design"
+        ogSiteName="İlen Design"
         ogUrl={seoCanonicalUrl}
         structuredData={seoStructuredData}
       />

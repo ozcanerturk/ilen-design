@@ -448,7 +448,7 @@ export const AppHeader = React.memo(function AppHeader({
                   <Menu className="h-5 w-5" strokeWidth={2.2} />
                 </button>
 
-                <Link to="/" className="group/logo flex shrink-0 cursor-pointer select-none items-center justify-start pl-0 ml-0" aria-label="ilen Design ana sayfa">
+                <Link to="/" className="group/logo flex shrink-0 cursor-pointer select-none items-center justify-start pl-0 ml-0" aria-label="İlen Design ana sayfa">
                   <BrandLogo variant="drawer" align="start" darkSurface={isDarkNavbarSurface} className="app-header-desktop-logo hidden w-36 min-[767px]:flex lg:w-[7.9rem]" />
                   <BrandLogo variant="mobile" darkSurface={isDarkNavbarSurface} className="app-header-mobile-logo flex w-24 min-[380px]:w-28 min-[767px]:hidden" />
                 </Link>

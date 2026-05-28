@@ -497,7 +497,7 @@ export default function AdminProducts({
   const [formData, setFormData] = useState<AdminProductFormData>({
     id: '', name: '', description: '', price: 0, oldPrice: 0, discount: '', imageUrl: '', imageVariants: [],
     imageObjectPosition: '50% 50%', imageObjectPositionMobile: '', category: '', categoryIds: [], categoryNames: [], gallery: [], galleryObjectPositions: [], galleryObjectPositionsMobile: [], isBestSeller: false, isNewArrival: false, isFeaturedDeal: false, youtubeUrl: '',
-    seoTitle: '', seoDescription: '', seoSlug: '', seoImageAlt: '', seoKeywords: '', seoNoIndex: false, sku: '', brand: 'ilen Design', isAvailable: true, dimensions: { width: '', depth: '', height: '' },
+    seoTitle: '', seoDescription: '', seoSlug: '', seoImageAlt: '', seoKeywords: '', seoNoIndex: false, sku: '', brand: 'İlen Design', isAvailable: true, dimensions: { width: '', depth: '', height: '' },
     isLowStock: false, isActive: true, isPriceDropped: false,
     cardBadgeVisibility: DEFAULT_CARD_BADGE_VISIBILITY,
     systemBadgeSettings: DEFAULT_SYSTEM_BADGE_SETTINGS,
@@ -795,7 +795,7 @@ export default function AdminProducts({
         seoKeywords: formData.seoKeywords || "",
         seoNoIndex: formData.seoNoIndex || false,
         sku: formData.sku || formData.id,
-        brand: formData.brand || "ilen Design",
+        brand: formData.brand || "İlen Design",
         isAvailable: formData.isAvailable !== false,
         dimensions: formData.dimensions || { width: "", depth: "", height: "" },
         isLowStock: formData.isLowStock || false,
@@ -840,7 +840,7 @@ export default function AdminProducts({
         setFormData({
           id: '', name: '', description: '', price: 0, oldPrice: 0, discount: '', imageUrl: '',
           imageVariants: [], imageObjectPosition: '50% 50%', imageObjectPositionMobile: '', category: '', categoryIds: [], categoryNames: [], gallery: [], galleryObjectPositions: [], galleryObjectPositionsMobile: [], isBestSeller: false, isNewArrival: false, isFeaturedDeal: false,
-          youtubeUrl: '', seoTitle: '', seoDescription: '', seoSlug: '', seoImageAlt: '', seoKeywords: '', seoNoIndex: false, sku: '', brand: 'ilen Design', isAvailable: true,
+          youtubeUrl: '', seoTitle: '', seoDescription: '', seoSlug: '', seoImageAlt: '', seoKeywords: '', seoNoIndex: false, sku: '', brand: 'İlen Design', isAvailable: true,
           dimensions: { width: '', depth: '', height: '' },
           isLowStock: false, isActive: true, isPriceDropped: false,
           cardBadgeVisibility: DEFAULT_CARD_BADGE_VISIBILITY,
@@ -936,7 +936,7 @@ export default function AdminProducts({
       seoKeywords: p.seoKeywords || "",
       seoNoIndex: p.seoNoIndex || false,
       sku: p.sku || p.id,
-      brand: p.brand || "ilen Design",
+      brand: p.brand || "İlen Design",
       isAvailable: p.isAvailable !== false,
       dimensions: p.dimensions || { width: "", depth: "", height: "" },
       isLowStock: p.isLowStock || false,
@@ -1148,7 +1148,7 @@ export default function AdminProducts({
     setFormData({
       id: '', name: '', description: '', price: 0, oldPrice: 0, discount: '', imageUrl: '',
       imageVariants: [], imageObjectPosition: '50% 50%', imageObjectPositionMobile: '', category: '', categoryIds: [], categoryNames: [], gallery: [], galleryObjectPositions: [], galleryObjectPositionsMobile: [], isBestSeller: false, isNewArrival: false, isFeaturedDeal: false,
-      youtubeUrl: '', seoTitle: '', seoDescription: '', seoSlug: '', seoImageAlt: '', seoKeywords: '', seoNoIndex: false, sku: '', brand: 'ilen Design', isAvailable: true,
+      youtubeUrl: '', seoTitle: '', seoDescription: '', seoSlug: '', seoImageAlt: '', seoKeywords: '', seoNoIndex: false, sku: '', brand: 'İlen Design', isAvailable: true,
       dimensions: { width: '', depth: '', height: '' },
       isLowStock: false, isActive: true, isPriceDropped: false,
       cardBadgeVisibility: DEFAULT_CARD_BADGE_VISIBILITY,
@@ -1620,14 +1620,14 @@ export default function AdminProducts({
                               const autoId = slugifySeo(name, 'urun').slice(0, 50);
                               const shouldAutoSeoSlug = !isEditing && (!formData.seoSlug || formData.seoSlug === formData.id);
                               const nextSeoSlug = shouldAutoSeoSlug ? autoId : formData.seoSlug;
-                              const previousAutoAlt = formData.name ? `${formData.name} - ilen Design` : '';
+                              const previousAutoAlt = formData.name ? `${formData.name} - İlen Design` : '';
                               const shouldAutoImageAlt = !formData.seoImageAlt || formData.seoImageAlt === previousAutoAlt;
                               setFormData({
                                 ...formData,
                                 name,
                                 id: isEditing ? formData.id : nextSeoSlug.slice(0, 50),
                                 seoSlug: nextSeoSlug,
-                                seoImageAlt: shouldAutoImageAlt ? `${name} - ilen Design` : formData.seoImageAlt,
+                                seoImageAlt: shouldAutoImageAlt ? `${name} - İlen Design` : formData.seoImageAlt,
                               });
                             }}
                             placeholder="Ürün adını girin"

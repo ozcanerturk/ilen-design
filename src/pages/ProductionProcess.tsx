@@ -73,7 +73,7 @@ export default function ProductionProcess() {
   const youtubeId = useMemo(() => extractYoutubeId(settings.youtubeUrl), [settings.youtubeUrl]);
   const introText = settings.intro?.trim() || DEFAULT_INTRO;
   const seoDescription =
-    'ilen Design atolyesinde el iscligiyle uretilen ahsap saksi ve bahce citi tasarimlarinin uretim surecini, atolye fotograflari ve videosuyla yakindan kesfedin.';
+    'İlen Design atolyesinde el iscligiyle uretilen ahsap saksi ve bahce citi tasarimlarinin uretim surecini, atolye fotograflari ve videosuyla yakindan kesfedin.';
   const seoCanonicalUrl = useMemo(() => canonicalUrl('/uretim-surecimiz'), []);
 
   const closeLightbox = React.useCallback(() => setActiveIndex(null), []);
@@ -96,13 +96,13 @@ export default function ProductionProcess() {
   return (
     <div className="min-h-screen public-page-surface bg-stone-50 text-stone-900 transition-colors duration-300">
       <Seo
-        title="Üretim Sürecimiz | ilen Design"
+        title="Üretim Sürecimiz | İlen Design"
         description={seoDescription}
         canonical={seoCanonicalUrl}
-        ogTitle="Üretim Sürecimiz | ilen Design"
+        ogTitle="Üretim Sürecimiz | İlen Design"
         ogDescription={seoDescription}
         ogLocale="tr_TR"
-        ogSiteName="ilen Design"
+        ogSiteName="İlen Design"
         ogUrl={seoCanonicalUrl}
       />
 
@@ -130,7 +130,7 @@ export default function ProductionProcess() {
             <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-stone-200/60 bg-stone-900 shadow-lg shadow-stone-900/10">
               <LiteYouTube
                 videoId={youtubeId}
-                title={settings.videoTitle?.trim() || 'ilen Design Üretim Süreci'}
+                title={settings.videoTitle?.trim() || 'İlen Design Üretim Süreci'}
                 playButtonVariant="youtube"
                 thumbnailQuality="maxres"
                 className="w-full h-full"

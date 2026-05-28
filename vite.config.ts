@@ -268,7 +268,7 @@ const getHomepageInitialHeroMarkup = (preferMobile: boolean) => {
     const src = fallbackVariants[0]?.url ? String(fallbackVariants[0].url) : hero.imageUrl;
 
     const srcSetAttr = srcSet ? ` srcset="${srcSet}" sizes="${sizes}"` : '';
-    const alt = typeof hero.title === 'string' ? hero.title : 'ilen Design';
+    const alt = typeof hero.title === 'string' ? hero.title : 'İlen Design';
     const imgTag = `<img class="initial-shell__hero-img" src="${escapeHtmlAttribute(src)}"${srcSetAttr} alt="${escapeHtmlAttribute(alt)}" width="1200" height="675" loading="eager" decoding="sync" fetchpriority="high" referrerpolicy="no-referrer">`;
 
     if (avifVariants.length === 0) return imgTag;

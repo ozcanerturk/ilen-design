@@ -105,7 +105,7 @@ function AdminProductSeoFieldsComponent({ formData, setFormData, isEditing }: Ad
           type="text"
           value={formData.seoImageAlt || ''}
           onChange={e => setFormData({ ...formData, seoImageAlt: e.target.value })}
-          placeholder={`${formData.name || 'Urun adi'} - ilen Design`}
+          placeholder={`${formData.name || 'Urun adi'} - İlen Design`}
           maxLength={120}
           className="w-full border border-stone-200 px-3 py-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#0a261d]/20 focus:border-[#0a261d] transition"
         />
@@ -140,7 +140,7 @@ function AdminProductSeoFieldsComponent({ formData, setFormData, isEditing }: Ad
             type="text"
             value={formData.brand || ''}
             onChange={e => setFormData({ ...formData, brand: e.target.value })}
-            placeholder="ilen Design"
+            placeholder="İlen Design"
             maxLength={80}
             className="w-full border border-stone-200 px-3 py-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#0a261d]/20 focus:border-[#0a261d] transition"
           />

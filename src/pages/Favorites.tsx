@@ -98,7 +98,7 @@ export default function FavoritesPage() {
 
   return (
     <div className="favorites-page-surface min-h-screen bg-stone-50 transition-colors duration-300">
-      <Seo title="Favorilerim | ilen Design" robots="noindex,nofollow,noarchive" />
+      <Seo title="Favorilerim | İlen Design" robots="noindex,nofollow,noarchive" />
 
       <PublicPageHero eyebrow="BEĞENDİĞİNİZ TASARIMLAR" title="Favorilerim" imageBase="/comment_bg" />
 

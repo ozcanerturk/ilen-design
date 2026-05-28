@@ -15,8 +15,8 @@ const { aboutImage, staticSeoRoutes: staticRoutes } = seoRoutes;
 
 const notFoundRoute = {
   path: '/404',
-  title: 'Sayfa Bulunamadi | ilen Design',
-  description: 'Aradiginiz sayfa bulunamadi. ilen Design urunlerini ve tasarimlarini kesfetmek icin ana sayfaya donebilirsiniz.',
+  title: 'Sayfa Bulunamadi | İlen Design',
+  description: 'Aradiginiz sayfa bulunamadi. İlen Design urunlerini ve tasarimlarini kesfetmek icin ana sayfaya donebilirsiniz.',
   type: 'website',
   robots: 'noindex,nofollow,noarchive',
 };
@@ -130,7 +130,7 @@ const buildBlogIndexSchema = (posts) => {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
     '@id': `${url}#webpage`,
-    name: 'Blog | ilen Design',
+    name: 'Blog | İlen Design',
     description: 'Ahşap saksı, bahçe çiti ve dış mekan ahşap tasarımları hakkında rehber yazılar.',
     url,
     inLanguage: 'tr-TR',
@@ -582,7 +582,7 @@ const categoryRoutes = products
   })
   .map((product) => ({
     path: getCategoryPath(product.category),
-    title: `${product.category} | ilen Design`,
+    title: `${product.category} | İlen Design`,
     description: `${product.category} kategorisindeki el işçiliği ahşap saksı, bahçe çiti ve dekoratif dış mekan tasarımlarını keşfedin.`,
     type: 'website',
     schemaType: 'CollectionPage',
@@ -593,11 +593,11 @@ const productRoutes = products.map((product) => {
 
   return {
     path,
-    title: product.seoTitle || `${product.name} | ilen Design`,
+    title: product.seoTitle || `${product.name} | İlen Design`,
     description,
     type: 'product',
     image: absoluteUrl(product.imageUrl),
-    imageAlt: product.seoImageAlt || `${product.name} - ilen Design`,
+    imageAlt: product.seoImageAlt || `${product.name} - İlen Design`,
     structuredData: [
       buildProductSchemaData({
         product,
@@ -606,13 +606,13 @@ const productRoutes = products.map((product) => {
         imageUrls: [product.imageUrl, ...(Array.isArray(product.gallery) ? product.gallery : [])]
           .filter(Boolean)
           .map(absoluteUrl),
-        siteName: 'ilen Design',
+        siteName: 'İlen Design',
         defaultImage,
         aggregateRating: product.reviewAggregate || null,
       }),
       buildWebPageSchema({
         path,
-        title: product.seoTitle || `${product.name} | ilen Design`,
+        title: product.seoTitle || `${product.name} | İlen Design`,
         description,
         schemaType: 'ItemPage',
       }),
@@ -666,7 +666,7 @@ const blogPostRoutes = blogPosts.map((post) => {
   const description = truncateDescription(post.seoDescription || post.excerpt || post.title, 300);
   return {
     path,
-    title: post.seoTitle || `${post.title} | ilen Design`,
+    title: post.seoTitle || `${post.title} | İlen Design`,
     description,
     type: 'article',
     image: post.coverImageUrl ? absoluteUrl(post.coverImageUrl) : defaultImage,

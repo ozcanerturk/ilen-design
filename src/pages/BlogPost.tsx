@@ -125,7 +125,7 @@ export default function BlogPostPage() {
     if (!post) return '';
     return truncateSeoDescription(post.seoDescription || post.excerpt || post.title, 300);
   }, [post]);
-  const seoTitle = post ? (post.seoTitle || `${post.title} | ilen Design`) : 'Blog yazısı yükleniyor | ilen Design';
+  const seoTitle = post ? (post.seoTitle || `${post.title} | İlen Design`) : 'Blog yazısı yükleniyor | İlen Design';
   const seoImage = post?.coverImageUrl ? absoluteUrl(post.coverImageUrl) : DEFAULT_OG_IMAGE;
   const seoStructuredData = useMemo(() => {
     if (!post) return undefined;
@@ -179,12 +179,12 @@ export default function BlogPostPage() {
     <div className="public-page-surface blog-page-surface min-h-screen bg-[#fafaf9] text-stone-900">
       <Seo
         title={seoTitle}
-        description={seoDescription || 'ilen Design blog yazısı.'}
+        description={seoDescription || 'İlen Design blog yazısı.'}
         canonical={seoCanonical}
         ogTitle={seoTitle}
-        ogDescription={seoDescription || 'ilen Design blog yazısı.'}
+        ogDescription={seoDescription || 'İlen Design blog yazısı.'}
         ogLocale="tr_TR"
-        ogSiteName="ilen Design"
+        ogSiteName="İlen Design"
         ogUrl={seoCanonical}
         ogImage={seoImage}
         ogType="article"

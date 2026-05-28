@@ -384,7 +384,7 @@ const loadAboutImages = async () => {
       id: docSnap.id,
       imageUrl,
       imageVariants: readImageVariants(data.imageVariants),
-      alt: typeof data.alt === 'string' ? data.alt : 'ilen Design hakkinda gorsel',
+      alt: typeof data.alt === 'string' ? data.alt : 'İlen Design hakkinda gorsel',
       order: typeof data.order === 'number' ? data.order : fallbackOrder,
       isActive: true,
     });
@@ -515,7 +515,7 @@ const loadProductionProcessImages = async () => {
       id: docSnap.id,
       imageUrl,
       imageVariants: readImageVariants(data.imageVariants),
-      alt: typeof data.alt === 'string' ? data.alt : 'ilen Design atolye gorseli',
+      alt: typeof data.alt === 'string' ? data.alt : 'İlen Design atolye gorseli',
       caption: typeof data.caption === 'string' ? data.caption : '',
       order: typeof data.order === 'number' ? data.order : fallbackOrder,
       isActive: data.isActive !== false,

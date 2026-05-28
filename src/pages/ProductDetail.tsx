@@ -315,7 +315,7 @@ const ProductDetail = React.memo(function ProductDetail() {
         reviews: reviewsForSchema,
       }),
       buildWebPageSchema(
-        product.seoTitle || `${product.name} | ilen Design`,
+        product.seoTitle || `${product.name} | İlen Design`,
         productDescription,
         productCanonicalPath,
         'ItemPage',
@@ -368,11 +368,11 @@ const ProductDetail = React.memo(function ProductDetail() {
     );
   }
 
-  const seoTitle = product.seoTitle || `${product.name} | ilen Design`;
+  const seoTitle = product.seoTitle || `${product.name} | İlen Design`;
   const seoDesc = product.seoDescription || truncateSeoDescription(product.description);
   const productCanonicalPath = getProductPath(product);
   const productCanonicalUrl = canonicalUrl(productCanonicalPath);
-  const productImageAlt = product.seoImageAlt || `${product.name} - ilen Design`;
+  const productImageAlt = product.seoImageAlt || `${product.name} - İlen Design`;
   const productCategoryName = getProductPrimaryCategoryName(product);
   const customMeasureWhatsAppHref = getWhatsAppHref(`Merhaba, "${product.name}" ürünü için özel ölçü talebi oluşturmak istiyorum. Ölçülerimi ve proje detaylarımı paylaşacağım.`);
   const descriptionVideoId = product.youtubeUrl && (!product.youtubePosition || product.youtubePosition === 'description')
@@ -480,7 +480,7 @@ const ProductDetail = React.memo(function ProductDetail() {
         ogImageAlt={productImageAlt}
         ogType="product"
         ogLocale="tr_TR"
-        ogSiteName="ilen Design"
+        ogSiteName="İlen Design"
         ogUrl={productCanonicalUrl}
         twitterCard="summary_large_image"
         twitterImageAlt={productImageAlt}

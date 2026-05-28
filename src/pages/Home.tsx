@@ -243,7 +243,7 @@ type HomeProductsState = HomeProductLists & {
   error: string | null;
 };
 
-const HOME_SEO_TITLE = 'ilen Design | Doğal Dokunuş, Özgün Tasarım';
+const HOME_SEO_TITLE = 'Doğal ve Özgün Tasarımlı Ahşap Saksılar';
 const HOME_SEO_DESCRIPTION = 'Doğallığın ve tasarımın buluştuğu nokta. Yaşam alanlarınıza estetik, dayanıklılık ve doğallığı bir arada sunuyoruz. %100 el işçiliği saksı ve çit modelleri.';
 const HOME_CANONICAL_URL = canonicalUrl('/');
 
@@ -555,7 +555,7 @@ function Home() {
         ogDescription={HOME_SEO_DESCRIPTION}
         ogImage={DEFAULT_OG_IMAGE}
         ogLocale="tr_TR"
-        ogSiteName="ilen Design"
+        ogSiteName="İlen Design"
         ogUrl={HOME_CANONICAL_URL}
         twitterCard="summary_large_image"
       />

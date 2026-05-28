@@ -75,7 +75,7 @@ export default function AdminAbout({ openSections, toggleSection }: AdminAboutPr
           id: docSnap.id,
           imageUrl: typeof data.imageUrl === 'string' ? data.imageUrl : '',
           imageVariants: readImageVariants(data.imageVariants),
-          alt: typeof data.alt === 'string' ? data.alt : 'ilen Design hakkımızda görseli',
+          alt: typeof data.alt === 'string' ? data.alt : 'İlen Design hakkımızda görseli',
           order: normalizeOrder(data.order, fallbackOrder),
         });
         fallbackOrder += 1;
@@ -106,7 +106,7 @@ export default function AdminAbout({ openSections, toggleSection }: AdminAboutPr
         await addDoc(collection(db, 'aboutImages'), {
           imageUrl: uploaded.url,
           imageVariants: uploaded.variants,
-          alt: `ilen Design hakkımızda görseli ${startOrder + index + 1}`,
+          alt: `İlen Design hakkımızda görseli ${startOrder + index + 1}`,
           order: startOrder + index,
           isActive: true,
           createdAt: serverTimestamp(),

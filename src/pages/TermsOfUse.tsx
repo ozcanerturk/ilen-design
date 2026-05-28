@@ -5,19 +5,19 @@ import { CONTACT_EMAIL, CONTACT_PHONE_DISPLAY } from '../constants/contact';
 import { canonicalUrl } from '../utils/seo';
 
 export default function TermsOfUse() {
-  const seoDescription = 'ilen Design kullanım şartları; site kullanımı, ürün bilgileri, sipariş süreci, fiyatlandırma ve iletişim kanalları hakkında bilgilendirme metni.';
+  const seoDescription = 'İlen Design kullanım şartları; site kullanımı, ürün bilgileri, sipariş süreci, fiyatlandırma ve iletişim kanalları hakkında bilgilendirme metni.';
   const seoCanonicalUrl = React.useMemo(() => canonicalUrl('/kullanim-sartlari'), []);
 
   return (
     <div className="min-h-screen bg-stone-50 pt-[calc(var(--app-header-height,6rem)+0.75rem)] sm:pt-[calc(var(--app-header-height,6rem)+1.25rem)] lg:pt-[calc(var(--app-header-height,6rem)+2rem)] pb-20">
       <Seo
-        title="Kullanım Şartları | ilen Design"
+        title="Kullanım Şartları | İlen Design"
         description={seoDescription}
         canonical={seoCanonicalUrl}
-        ogTitle="Kullanım Şartları | ilen Design"
+        ogTitle="Kullanım Şartları | İlen Design"
         ogDescription={seoDescription}
         ogLocale="tr_TR"
-        ogSiteName="ilen Design"
+        ogSiteName="İlen Design"
         ogUrl={seoCanonicalUrl}
       />
       <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-8 xl:px-0">
@@ -35,7 +35,7 @@ export default function TermsOfUse() {
           <section>
             <h2 className="mb-4 text-2xl font-normal text-stone-950">1. Kapsam</h2>
             <p className="leading-relaxed">
-              Bu kullanım şartları, ilen Design web sitesinin ziyaret edilmesi, ürünlerin incelenmesi, favorilere eklenmesi ve WhatsApp ya da iletişim kanalları üzerinden sipariş talebi oluşturulması süreçleri için geçerlidir.
+              Bu kullanım şartları, İlen Design web sitesinin ziyaret edilmesi, ürünlerin incelenmesi, favorilere eklenmesi ve WhatsApp ya da iletişim kanalları üzerinden sipariş talebi oluşturulması süreçleri için geçerlidir.
             </p>
           </section>
 
@@ -63,7 +63,7 @@ export default function TermsOfUse() {
           <section>
             <h2 className="mb-4 text-2xl font-normal text-stone-950">5. Fikri Mülkiyet</h2>
             <p className="leading-relaxed">
-              Web sitesindeki tasarım, metin, logo, ürün görselleri ve diğer içerikler ilen Design'a veya ilgili hak sahiplerine aittir. Bu içerikler izinsiz kopyalanamaz, çoğaltılamaz veya ticari amaçla kullanılamaz.
+              Web sitesindeki tasarım, metin, logo, ürün görselleri ve diğer içerikler İlen Design'a veya ilgili hak sahiplerine aittir. Bu içerikler izinsiz kopyalanamaz, çoğaltılamaz veya ticari amaçla kullanılamaz.
             </p>
           </section>
 

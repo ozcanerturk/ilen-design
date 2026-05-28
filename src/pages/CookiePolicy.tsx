@@ -5,19 +5,19 @@ import { CONTACT_EMAIL, CONTACT_PHONE_DISPLAY } from '../constants/contact';
 import { canonicalUrl } from '../utils/seo';
 
 export default function CookiePolicy() {
-  const seoDescription = 'ilen Design çerez politikası, site deneyimi, güvenlik doğrulaması, sepet, favoriler, zorunlu depolama ve teknik üçüncü taraf servis kullanımı hakkında bilgilendirme metni.';
+  const seoDescription = 'İlen Design çerez politikası, site deneyimi, güvenlik doğrulaması, sepet, favoriler, zorunlu depolama ve teknik üçüncü taraf servis kullanımı hakkında bilgilendirme metni.';
   const seoCanonicalUrl = React.useMemo(() => canonicalUrl('/cerez-politikasi'), []);
 
   return (
     <div className="min-h-screen bg-stone-50 pt-[calc(var(--app-header-height,6rem)+0.75rem)] sm:pt-[calc(var(--app-header-height,6rem)+1.25rem)] lg:pt-[calc(var(--app-header-height,6rem)+2rem)] pb-20">
       <Seo
-        title="Çerez Politikası | ilen Design"
+        title="Çerez Politikası | İlen Design"
         description={seoDescription}
         canonical={seoCanonicalUrl}
-        ogTitle="Çerez Politikası | ilen Design"
+        ogTitle="Çerez Politikası | İlen Design"
         ogDescription={seoDescription}
         ogLocale="tr_TR"
-        ogSiteName="ilen Design"
+        ogSiteName="İlen Design"
         ogUrl={seoCanonicalUrl}
       />
       <div className="max-w-7xl mx-auto px-3 sm:px-5 lg:px-8 xl:px-0">

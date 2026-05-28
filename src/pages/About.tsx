@@ -75,19 +75,19 @@ export default function About() {
     }
   }, [aboutImages.length, currentImageIndex]);
 
-  const seoDescription = 'ilen Design, el işçiliği ahşap saksı, bahçe çiti ve dış mekan tasarımlarında doğal malzeme, dayanıklılık ve özel ölçü üretimi bir araya getirir.';
+  const seoDescription = 'İlen Design, el işçiliği ahşap saksı, bahçe çiti ve dış mekan tasarımlarında doğal malzeme, dayanıklılık ve özel ölçü üretimi bir araya getirir.';
   const seoCanonicalUrl = React.useMemo(() => canonicalUrl('/hakkimizda'), []);
 
   return (
     <div className="min-h-screen public-page-surface bg-stone-50 text-stone-900 transition-colors duration-300">
       <Seo
-        title="Hakkımızda | ilen Design"
+        title="Hakkımızda | İlen Design"
         description={seoDescription}
         canonical={seoCanonicalUrl}
-        ogTitle="Hakkımızda | ilen Design"
+        ogTitle="Hakkımızda | İlen Design"
         ogDescription={seoDescription}
         ogLocale="tr_TR"
-        ogSiteName="ilen Design"
+        ogSiteName="İlen Design"
         ogUrl={seoCanonicalUrl}
       />
 

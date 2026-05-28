@@ -265,7 +265,7 @@ const compactBlogPost = (post) => {
     coverImageAlt: typeof post.coverImageAlt === 'string' ? post.coverImageAlt : '',
     category: typeof post.category === 'string' ? post.category : '',
     tags: Array.isArray(post.tags) ? post.tags.filter((tag) => typeof tag === 'string') : [],
-    author: typeof post.author === 'string' ? post.author : 'ilen Design',
+    author: typeof post.author === 'string' ? post.author : 'İlen Design',
     publishedAt: typeof post.publishedAt === 'string' ? post.publishedAt : '',
     updatedAt: typeof post.updatedAt === 'string' ? post.updatedAt : '',
     status: post.status === 'published' ? 'published' : 'draft',
@@ -427,10 +427,10 @@ const isPlaceholderPromoPoster = (poster) =>
 
 const normalizeProductSeoImageAlt = (product) => {
   const alt = typeof product?.seoImageAlt === 'string' ? product.seoImageAlt.trim() : '';
-  if (alt && alt !== '- ilen Design' && alt !== 'ilen Design') return alt;
+  if (alt && alt !== '- İlen Design' && alt !== 'İlen Design' && alt !== '- ilen Design' && alt !== 'ilen Design') return alt;
 
   const name = typeof product?.name === 'string' ? product.name.trim() : '';
-  return name ? `${name} - ilen Design` : undefined;
+  return name ? `${name} - İlen Design` : undefined;
 };
 
 const keepLocalImageVariants = (variants) => {
@@ -807,7 +807,7 @@ const compactAboutImage = (item) => stripUndefined({
   id: item.id,
   imageUrl: item.imageUrl || '',
   imageVariants: keepImageVariants(item.imageVariants),
-  alt: item.alt || 'ilen Design hakkinda gorsel',
+  alt: item.alt || 'İlen Design hakkinda gorsel',
   order: typeof item.order === 'number' ? item.order : 9999,
   isActive: item.isActive !== false,
 });

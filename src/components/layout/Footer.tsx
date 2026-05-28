@@ -163,7 +163,7 @@ export function Footer() {
         {/* Bottom bar */}
         <div className="mt-6 flex flex-col items-center justify-between gap-2 border-t border-white/5 pt-4 text-center text-[11px] text-stone-400 md:flex-row md:gap-6 md:text-left">
           <span className="tracking-wide">
-            &copy; 2026 <span className="font-semibold text-stone-300">ilen Design</span>. Tüm hakları saklıdır.
+            &copy; 2026 <span className="font-semibold text-stone-300">İlen Design</span>. Tüm hakları saklıdır.
           </span>
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 md:justify-end">
             <Link to="/kullanim-sartlari" className="transition-colors hover:text-[#D4AF37]">

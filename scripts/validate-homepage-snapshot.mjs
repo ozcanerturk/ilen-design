@@ -55,7 +55,7 @@ const isWeakSeoImageAlt = (product) => {
   if (typeof product.name !== 'string' || !product.name.trim()) return false;
 
   const alt = typeof product.seoImageAlt === 'string' ? product.seoImageAlt.trim() : '';
-  return !alt || alt === '- ilen Design' || alt === 'ilen Design';
+  return !alt || alt === '- İlen Design' || alt === 'İlen Design' || alt === '- ilen Design' || alt === 'ilen Design';
 };
 
 const isRemoteUrl = (url) =>

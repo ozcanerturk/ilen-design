@@ -22,10 +22,10 @@ const Testimonials = () => {
   const [testimonials, setTestimonials] = useState<PublicTestimonial[]>(() => initialTestimonials ?? []);
   const [isLoading, setIsLoading] = useState(() => !initialTestimonials);
   const [hasError, setHasError] = useState(false);
-  const seoDescription = 'ilen Design müşterilerinin ahşap saksı, bahçe çiti ve özel dış mekan tasarımları hakkındaki yorumlarını inceleyin.';
+  const seoDescription = 'İlen Design müşterilerinin ahşap saksı, bahçe çiti ve özel dış mekan tasarımları hakkındaki yorumlarını inceleyin.';
   const seoCanonicalUrl = React.useMemo(() => canonicalUrl('/musteri-yorumlari'), []);
   const seoStructuredData = React.useMemo(
-    () => buildTestimonialsCollectionSchema('Müşteri Yorumları | ilen Design', seoDescription, '/musteri-yorumlari', testimonials),
+    () => buildTestimonialsCollectionSchema('Müşteri Yorumları | İlen Design', seoDescription, '/musteri-yorumlari', testimonials),
     [seoDescription, testimonials]
   );
 
@@ -64,13 +64,13 @@ const Testimonials = () => {
   return (
     <div className="min-h-screen bg-stone-50">
       <Seo
-        title="Müşteri Yorumları | ilen Design"
+        title="Müşteri Yorumları | İlen Design"
         description={seoDescription}
         canonical={seoCanonicalUrl}
-        ogTitle="Müşteri Yorumları | ilen Design"
+        ogTitle="Müşteri Yorumları | İlen Design"
         ogDescription={seoDescription}
         ogLocale="tr_TR"
-        ogSiteName="ilen Design"
+        ogSiteName="İlen Design"
         ogUrl={seoCanonicalUrl}
         structuredData={seoStructuredData}
       />

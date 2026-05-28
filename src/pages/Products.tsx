@@ -454,7 +454,7 @@ const ProductsPage = React.memo(function ProductsPage() {
   const resolvedUrlCategory = resolveCategoryFromUrl(categories);
   const isCategoryPage = activeCategory !== ALL_PRODUCTS_CATEGORY;
   const seoCanonicalPath = isCategoryPage ? getCategoryPath(activeCategory) : '/urunler';
-  const seoTitle = isCategoryPage ? `${activeCategory} | ilen Design` : 'Tüm Ürünler | ilen Design';
+  const seoTitle = isCategoryPage ? `${activeCategory} | İlen Design` : 'Tüm Ürünler | İlen Design';
   const seoDescription = isCategoryPage
     ? `${activeCategory} kategorisindeki el işçiliği ahşap saksı, bahçe çiti ve dekoratif dış mekan tasarımlarını keşfedin.`
     : 'Koleksiyonumuzdaki tüm el işçiliği ahşap saksı, bahçe çiti ve dekoratif tasarımları keşfedin.';
@@ -758,7 +758,7 @@ const ProductsPage = React.memo(function ProductsPage() {
         ogTitle={seoTitle}
         ogDescription={seoDescription}
         ogLocale="tr_TR"
-        ogSiteName="ilen Design"
+        ogSiteName="İlen Design"
         ogUrl={seoCanonicalUrl}
         structuredData={seoStructuredData}
       />

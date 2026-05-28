@@ -1,4 +1,4 @@
-ilen Design — Favicon Paketi (Daire · Madalyon)
+İlen Design — Favicon Paketi (Daire · Madalyon)
 ================================================
 
 KURULUM

@@ -430,7 +430,7 @@ const ProductCard = memo(function ProductCard({
     return !hasCoarseOrNoHoverPointer && !('ontouchstart' in window) && navigator.maxTouchPoints <= 0;
   }, []);
   const productPath = getProductPath(product);
-  const productImageAlt = product.seoImageAlt || `${product.name} - ilen Design`;
+  const productImageAlt = product.seoImageAlt || `${product.name} - İlen Design`;
   const productCategoryLabel = getProductPrimaryCategoryName(product);
   const visibleCardMessages = React.useMemo(
     () => orderProductCardMessagesByIconSequence(getVisibleProductCardMessages(product.cardMessages)),

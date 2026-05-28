@@ -591,7 +591,7 @@ function AdminPanelContent() {
 export default function AdminPanel() {
   return (
     <>
-      <Seo title="Yönetici Paneli | ilen Design" robots="noindex,nofollow,noarchive" />
+      <Seo title="Yönetici Paneli | İlen Design" robots="noindex,nofollow,noarchive" />
       <FirebaseProvider>
         <AdminToastViewport />
         <AdminPanelContent />

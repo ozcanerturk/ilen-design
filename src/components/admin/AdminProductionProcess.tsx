@@ -121,7 +121,7 @@ export default function AdminProductionProcess({ openSections, toggleSection }: 
           id: docSnap.id,
           imageUrl: typeof data.imageUrl === 'string' ? data.imageUrl : '',
           imageVariants: readImageVariants(data.imageVariants),
-          alt: typeof data.alt === 'string' ? data.alt : 'ilen Design atolye gorseli',
+          alt: typeof data.alt === 'string' ? data.alt : 'İlen Design atolye gorseli',
           caption: typeof data.caption === 'string' ? data.caption : '',
           order: normalizeOrder(data.order, fallbackOrder),
         });
@@ -163,7 +163,7 @@ export default function AdminProductionProcess({ openSections, toggleSection }: 
         await addDoc(collection(db, 'productionProcessImages'), {
           imageUrl: uploaded.url,
           imageVariants: uploaded.variants,
-          alt: `ilen Design atolye gorseli ${startOrder + index + 1}`,
+          alt: `İlen Design atolye gorseli ${startOrder + index + 1}`,
           caption: '',
           order: startOrder + index,
           isActive: true,

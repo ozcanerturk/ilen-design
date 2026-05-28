@@ -124,9 +124,9 @@ export default function Contact() {
   const [kvkkAccepted, setKvkkAccepted] = useState(false);
   const [kvkkError, setKvkkError] = useState(false);
 
-  const seoDescription = 'ilen Design ile ahşap saksı, bahçe çiti, özel ölçü dış mekan tasarımları ve sipariş süreçleri için telefon, WhatsApp, e-posta veya iletişim formu üzerinden bağlantı kurun.';
+  const seoDescription = 'İlen Design ile ahşap saksı, bahçe çiti, özel ölçü dış mekan tasarımları ve sipariş süreçleri için telefon, WhatsApp, e-posta veya iletişim formu üzerinden bağlantı kurun.';
   const contactWhatsAppHref = React.useMemo(
-    () => getWhatsAppHref('Merhaba, ilen Design\'den ürünleriniz hakkında bilgi almak istiyorum. Fiyat ve sipariş detayları için yardımcı olabilir misiniz?'),
+    () => getWhatsAppHref('Merhaba, İlen Design\'den ürünleriniz hakkında bilgi almak istiyorum. Fiyat ve sipariş detayları için yardımcı olabilir misiniz?'),
     []
   );
 
@@ -186,13 +186,13 @@ export default function Contact() {
   return (
     <div className="min-h-screen bg-stone-50 transition-colors duration-300">
       <Seo
-        title="İletişim | ilen Design"
+        title="İletişim | İlen Design"
         description={seoDescription}
         canonical={canonicalUrl('/iletisim')}
-        ogTitle="İletişim | ilen Design"
+        ogTitle="İletişim | İlen Design"
         ogDescription={seoDescription}
         ogLocale="tr_TR"
-        ogSiteName="ilen Design"
+        ogSiteName="İlen Design"
         ogUrl={canonicalUrl('/iletisim')}
       />
       <section className="relative w-full overflow-hidden bg-[#0a261d] pt-[calc(var(--app-header-height,6rem)+0.75rem)] sm:pt-[calc(var(--app-header-height,6rem)+1.25rem)] lg:pt-[calc(var(--app-header-height,6rem)+1.5rem)] pb-3 sm:pb-5 lg:pb-6 dark-theme-hero">
@@ -396,7 +396,7 @@ export default function Contact() {
                     </div>
                     <label htmlFor="kvkk" className="text-xs text-stone-600 leading-relaxed cursor-pointer">
                       <span className="font-bold text-stone-700">Kişisel Verilerin Korunması Kanunu (KVKK)</span> kapsamında{' '}
-                      kişisel verilerimin ilen Design tarafından iletişim amacıyla işlenmesini{' '}
+                      kişisel verilerimin İlen Design tarafından iletişim amacıyla işlenmesini{' '}
                       okudum ve kabul ediyorum.{' '}
                       {kvkkError && (
                         <span className="block mt-1 text-red-500 font-semibold">
