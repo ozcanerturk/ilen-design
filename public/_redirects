@@ -14,6 +14,7 @@
 /urun/ahsapp-dis-mekan-saksi-70x30x100/* /urun/ahsap-dis-mekan-saksi-gri-70x30x100/ 301
 /urun/ahsapp-dis-mekan-saksi-70x30x100 /urun/ahsap-dis-mekan-saksi-gri-70x30x100/ 301
 
-# Cloudflare Pages serves generated static routes first.
-# Unknown URLs should return a real 404 instead of an SPA soft-404.
-/* /404.html 404
+# Not: Eski Vite Pages deploy'unda burada `/* /404.html 404` kurali vardi
+# (bilinmeyen URL'ler icin hard 404). Cloudflare Workers (OpenNext) bu kurali
+# kabul etmiyor (sadece 200/301/302/303/307/308 destekli). Next.js zaten
+# kendi not-found.tsx'i ile 404 handle eder, bu kural gerekli degil.
