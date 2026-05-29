@@ -28,7 +28,9 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="tr">
+    // data-next: legacy <Seo> komponenti bu attribute'u gorunce no-op'a gecer.
+    // Vite tarafinda data-next yoktur, Seo eski sekilde DOM'a meta yazar.
+    <html lang="tr" data-next="1">
       <body>{children}</body>
     </html>
   );

@@ -259,6 +259,13 @@ export default function Seo({
   }, [structuredData]);
 
   useEffect(() => {
+    // Next.js environment'inda no-op: Next'in metadata API'si <head>'i kontrol ediyor.
+    // legacy <Seo> calistirilirsa cift meta etiketi yazar.
+    // Root layout'ta <html data-next="1"> set ediliyor.
+    if (typeof document !== 'undefined' && document.documentElement.dataset.next === '1') {
+      return;
+    }
+
     document.title = title;
 
     const criticalIndex = indexSeoHead();
