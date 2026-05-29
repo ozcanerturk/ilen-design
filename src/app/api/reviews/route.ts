@@ -14,7 +14,9 @@ import {
   runFirestoreQuery,
 } from '@/src/lib/firebase-admin-http';
 
-export const runtime = 'edge';
+// runtime = 'edge' EKLENMEZ (OpenNext desteklemiyor). Default Node.js runtime
+// OpenNext tarafindan Worker'a uyarlanir.
+export const dynamic = 'force-dynamic';
 
 interface ReviewEnv {
   RECAPTCHA_V3_SECRET?: string;

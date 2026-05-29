@@ -14,7 +14,9 @@
 
 import { getCloudflareContext } from '@opennextjs/cloudflare';
 
-export const runtime = 'edge';
+// runtime = 'edge' EKLENMEZ (OpenNext desteklemiyor). Default Node.js runtime
+// OpenNext tarafindan Worker'a uyarlanir.
+export const dynamic = 'force-dynamic';
 
 interface DeployEnv {
   CLOUDFLARE_DEPLOY_HOOK_URL?: string;

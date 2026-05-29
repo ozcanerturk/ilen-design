@@ -19,9 +19,11 @@
 
 import { getCloudflareContext } from '@opennextjs/cloudflare';
 
-// Bu route Worker (edge) runtime'da calismali - Node.js API'leri kullanmiyoruz,
-// sadece fetch + URLSearchParams.
-export const runtime = 'edge';
+// OpenNext'te route handler'lar Worker ortaminda calisir; `runtime = 'edge'`
+// EKLENMEZ - OpenNext edge runtime'i ayri fonksiyon ister ve build'i patlatir.
+// Default (Node.js) runtime OpenNext tarafindan Worker'a uyarlanir.
+// Dinamik olmasi icin force-dynamic yeterli.
+export const dynamic = 'force-dynamic';
 
 interface ContactEnv {
   RECAPTCHA_V3_SECRET?: string;
