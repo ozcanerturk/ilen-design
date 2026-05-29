@@ -53,6 +53,29 @@ const nextConfig = {
   // Eski API endpoint'leri sirasiyla tasinacak; bu arada Cloudflare Pages Functions
   // (functions/ dizini) calismaya devam edebilir cunku Next build sirasinda
   // functions/ dizinine dokunmaz.
+
+  // Vite-style `import.meta.env.VITE_*` calisini Next webpack build sirasinda
+  // process.env'den dolduran sim. Bu sayede src/legacy-pages ve src/services
+  // icindeki Vite-spesifik env okumalari Next ortaminda da calisir.
+  //
+  // Cloudflare Workers env'inde VITE_* degiskenleri tanimliysa otomatik gecer.
+  // Tanimli degilse undefined verir, koddaki guard'lar (?. ve ??) bunu tolere eder.
+  webpack: (config, { webpack }) => {
+    const defines = {
+      'import.meta.env.DEV': JSON.stringify(false),
+      'import.meta.env.PROD': JSON.stringify(true),
+      'import.meta.env.MODE': JSON.stringify('production'),
+      'import.meta.env.SSR': JSON.stringify(false),
+    };
+    // process.env'deki tum VITE_* degiskenlerini import.meta.env.VITE_* a aktar.
+    for (const [key, value] of Object.entries(process.env)) {
+      if (key.startsWith('VITE_')) {
+        defines[`import.meta.env.${key}`] = JSON.stringify(value ?? '');
+      }
+    }
+    config.plugins.push(new webpack.DefinePlugin(defines));
+    return config;
+  },
 };
 
 export default nextConfig;
