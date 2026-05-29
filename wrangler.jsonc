@@ -1,0 +1,24 @@
+/**
+ * Wrangler config — Cloudflare Workers (OpenNext) icin.
+ * https://developers.cloudflare.com/workers/wrangler/configuration/
+ *
+ * Bu config eski Cloudflare Pages projesinden ayri bir Worker ile deploy yapar.
+ * Faz 1'de sadece iskelet test ediliyor; production cutover Faz 10'da.
+ *
+ * Local preview: npm run next:cloudflare:preview
+ * Deploy:        npm run next:cloudflare:build && npx wrangler deploy
+ */
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ilen-design-next",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2025-01-15",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "binding": "ASSETS",
+    "directory": ".open-next/assets"
+  },
+  "observability": {
+    "enabled": true
+  }
+}

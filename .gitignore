@@ -9,6 +9,15 @@ coverage/
 .vite/
 .turbo/
 
+# Next.js (Faz 1+) — paralel calisan Next iskeleti, henuz prod'da degil
+.next/
+.open-next/
+next-env.d.ts
+*.tsbuildinfo
+.vercel/
+.wrangler/
+package.json.vite-backup
+
 # Environment files
 .env
 .env.*

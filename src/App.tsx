@@ -19,7 +19,7 @@ import { writeLocalStorageIfChanged } from './utils/localStorage';
 import { loadPublicDarkThemeStyles, PUBLIC_DARK_THEME_STORAGE_KEY } from './utils/publicDarkThemeStyles';
 
 const CookieConsent = React.lazy(() => import('./components/CookieConsent'));
-const AdminPanel = React.lazy(() => import('./pages/AdminPanel'));
+const AdminPanel = React.lazy(() => import('./legacy-pages/AdminPanel'));
 const CartSidebar = React.lazy(() => import('./components/cart/CartSidebar').then((module) => ({ default: module.CartSidebar })));
 const Footer = React.lazy(() => import('./components/layout/Footer').then((module) => ({ default: module.Footer })));
 const FloatingWhatsAppButton = React.lazy(() => import('./components/layout/FloatingWhatsAppButton').then((module) => ({ default: module.FloatingWhatsAppButton })));

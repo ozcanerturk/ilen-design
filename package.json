@@ -6,6 +6,12 @@
   "scripts": {
     "dev": "vite --port=3000",
     "dev:functions": "wrangler pages dev --proxy 3000 --port 8788 --compatibility-date=2024-09-01 -- npm run dev",
+    "next:dev": "next dev --port=3001",
+    "next:build": "next build",
+    "next:start": "next start --port=3001",
+    "next:cloudflare:build": "next build && opennextjs-cloudflare build --skipNextBuild",
+    "next:cloudflare:preview": "next build && opennextjs-cloudflare preview --skipNextBuild",
+    "next:cloudflare:deploy": "next build && opennextjs-cloudflare build --skipNextBuild && wrangler deploy",
     "build": "npm run validate:encoding && npm run validate:homepage-snapshot && npm run seo:generate && vite build && node scripts/prerender-seo.mjs && node scripts/harden-csp.mjs",
     "analyze": "node scripts/run-with-analyze.mjs",
     "preview": "vite preview",
@@ -38,6 +44,7 @@
     "@vitejs/plugin-react": "^5.0.4",
     "firebase": "^12.12.1",
     "lucide-react": "^0.546.0",
+    "next": "^15.5.18",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-router-dom": "^7.14.2"
@@ -45,7 +52,9 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@firebase/eslint-plugin-security-rules": "^0.0.2",
+    "@opennextjs/cloudflare": "^1.19.11",
     "@playwright/test": "1.60.0",
+    "@tailwindcss/postcss": "^4.3.0",
     "@types/node": "^22.14.0",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",

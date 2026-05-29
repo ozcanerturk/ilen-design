@@ -1,21 +1,21 @@
 import React from 'react';
 import { Route, Routes } from 'react-router-dom';
-import Home from './pages/Home';
+import Home from './legacy-pages/Home';
 
-const About = React.lazy(() => import('./pages/About'));
-const Contact = React.lazy(() => import('./pages/Contact'));
-const CookiePolicy = React.lazy(() => import('./pages/CookiePolicy'));
-const NotFound = React.lazy(() => import('./pages/NotFound'));
-const ProductsPage = React.lazy(() => import('./pages/Products'));
-const ProductDetail = React.lazy(() => import('./pages/ProductDetail'));
-const Portfolio = React.lazy(() => import('./pages/Portfolio'));
-const Testimonials = React.lazy(() => import('./pages/Testimonials'));
-const Faqs = React.lazy(() => import('./pages/Faqs'));
-const FavoritesPage = React.lazy(() => import('./pages/Favorites'));
-const TermsOfUse = React.lazy(() => import('./pages/TermsOfUse'));
-const Blog = React.lazy(() => import('./pages/Blog'));
-const BlogPostPage = React.lazy(() => import('./pages/BlogPost'));
-const ProductionProcess = React.lazy(() => import('./pages/ProductionProcess'));
+const About = React.lazy(() => import('./legacy-pages/About'));
+const Contact = React.lazy(() => import('./legacy-pages/Contact'));
+const CookiePolicy = React.lazy(() => import('./legacy-pages/CookiePolicy'));
+const NotFound = React.lazy(() => import('./legacy-pages/NotFound'));
+const ProductsPage = React.lazy(() => import('./legacy-pages/Products'));
+const ProductDetail = React.lazy(() => import('./legacy-pages/ProductDetail'));
+const Portfolio = React.lazy(() => import('./legacy-pages/Portfolio'));
+const Testimonials = React.lazy(() => import('./legacy-pages/Testimonials'));
+const Faqs = React.lazy(() => import('./legacy-pages/Faqs'));
+const FavoritesPage = React.lazy(() => import('./legacy-pages/Favorites'));
+const TermsOfUse = React.lazy(() => import('./legacy-pages/TermsOfUse'));
+const Blog = React.lazy(() => import('./legacy-pages/Blog'));
+const BlogPostPage = React.lazy(() => import('./legacy-pages/BlogPost'));
+const ProductionProcess = React.lazy(() => import('./legacy-pages/ProductionProcess'));
 
 function RouteLoadingFallback() {
   return <div className="min-h-screen bg-stone-50 transition-colors duration-300" aria-hidden="true" />;

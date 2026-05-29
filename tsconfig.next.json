@@ -1,0 +1,65 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "skipLibCheck": true,
+    "strict": true,
+    "noImplicitAny": true,
+    "strictNullChecks": true,
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "moduleDetection": "force",
+    "allowJs": true,
+    "jsx": "preserve",
+    "noEmit": true,
+    "incremental": true,
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "paths": {
+      "@/*": [
+        "./*"
+      ]
+    }
+  },
+  "include": [
+    "next-env.d.ts",
+    "next.config.mjs",
+    "src/app/**/*.ts",
+    "src/app/**/*.tsx",
+    ".next/types/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "src/pages",
+    "src/components",
+    "src/hooks",
+    "src/services",
+    "src/contexts",
+    "src/utils",
+    "src/data",
+    "src/constants",
+    "src/lib",
+    "src/types.ts",
+    "src/main.tsx",
+    "src/App.tsx",
+    "src/AppRoutes.tsx",
+    "src/index.css",
+    "src/initialSeoBootstrap.ts",
+    "dist",
+    "scripts",
+    "tests",
+    "firebase-functions",
+    "functions",
+    "vite.config.ts"
+  ]
+}

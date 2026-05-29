@@ -1,0 +1,6 @@
+/* Next.js root stylesheet.
+   Faz 1 — minimal: sadece Tailwind v4 import.
+   Sonraki fazlarda src/index.css icindeki @source ve custom utility'ler
+   buraya tasinacak (src/ Vite tarafindaki sayfalar Next build'ine girmiyor). */
+@import "tailwindcss";
+@source "./**/*.{ts,tsx}";
