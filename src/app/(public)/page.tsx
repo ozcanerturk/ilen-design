@@ -1,19 +1,20 @@
-// Faz 2 placeholder anasayfa. Faz 6'da tam SSG'li ana sayfa buraya gelecek.
-export default function HomePagePlaceholder() {
-  return (
-    <div style={{ padding: '4rem', maxWidth: 800, margin: '0 auto', fontFamily: 'system-ui, sans-serif' }}>
-      <h1>İlen Design — Next.js shell (Faz 2)</h1>
-      <p>
-        Header, footer, cart sidebar ve cookie consent baglandi. Bu sayfa placeholder;
-        gercek ana sayfa Faz 6'da tasinacak. Bu arada Faz 3-5 ile statik sayfalar ve
-        urunler tasinacak.
-      </p>
-      <ul>
-        <li>Cart icon basildiginda CartSidebar acilmali</li>
-        <li>Header tema toggle calismali</li>
-        <li>Mobil menu drawer acilmali</li>
-        <li>Cookie consent alt banner gozukmeli (kabul edilmemisse)</li>
-      </ul>
-    </div>
-  );
+import type { Metadata } from 'next';
+import { canonicalUrl } from '@/src/utils/seo';
+import { seoToMetadata } from '../_lib/seoToMetadata';
+import HomeClient from './HomeClient';
+
+const seoDescription = 'Doğallığın ve tasarımın buluştuğu nokta. Yaşam alanlarınıza estetik, dayanıklılık ve doğallığı bir arada sunuyoruz. %100 el işçiliği saksı ve çit modelleri.';
+const seoCanonicalUrl = canonicalUrl('/');
+
+export const metadata: Metadata = seoToMetadata({
+  title: 'Doğal ve Özgün Tasarımlı Ahşap Saksılar',
+  description: seoDescription,
+  canonical: seoCanonicalUrl,
+  ogTitle: 'Doğal ve Özgün Tasarımlı Ahşap Saksılar',
+  ogDescription: seoDescription,
+  ogUrl: seoCanonicalUrl,
+});
+
+export default function HomePage() {
+  return <HomeClient />;
 }
