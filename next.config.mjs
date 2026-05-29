@@ -61,13 +61,44 @@ const nextConfig = {
   // Cloudflare Workers env'inde VITE_* degiskenleri tanimliysa otomatik gecer.
   // Tanimli degilse undefined verir, koddaki guard'lar (?. ve ??) bunu tolere eder.
   webpack: (config, { webpack }) => {
+    // Kodda gecen TUM import.meta.env.VITE_* isimleri burada listeli olmali.
+    // Eger bir isim DefinePlugin'de tanimsiz kalirsa, `import.meta.env`
+    // ifadesi runtime'da undefined olur ve `.VITE_X` erisimi crash eder
+    // (orn. VITE_FIREBASE_APPCHECK_DEBUG_TOKEN .env.local'de yoktu -> patlama).
+    // Bu yuzden bilinen tum degiskenleri onceden '' ile dolduruyoruz; sonra
+    // process.env'de varsa gercek deger uzerine yazilir.
+    const KNOWN_VITE_KEYS = [
+      'VITE_FIREBASE_API_KEY',
+      'VITE_FIREBASE_AUTH_DOMAIN',
+      'VITE_FIREBASE_PROJECT_ID',
+      'VITE_FIREBASE_STORAGE_BUCKET',
+      'VITE_FIREBASE_MESSAGING_SENDER_ID',
+      'VITE_FIREBASE_APP_ID',
+      'VITE_FIREBASE_MEASUREMENT_ID',
+      'VITE_FIREBASE_APP_CHECK_SITE_KEY',
+      'VITE_FIREBASE_APPCHECK_DEBUG_TOKEN',
+      'VITE_RECAPTCHA_V3_SITE_KEY',
+      'VITE_IMAGE_UPLOADER_URL',
+      'VITE_WHATSAPP_NUMBER',
+      'VITE_SITE_URL',
+      'VITE_BUSINESS_STREET_ADDRESS',
+      'VITE_BUSINESS_ADDRESS_LOCALITY',
+      'VITE_BUSINESS_ADDRESS_REGION',
+      'VITE_BUSINESS_POSTAL_CODE',
+    ];
+
     const defines = {
       'import.meta.env.DEV': JSON.stringify(false),
       'import.meta.env.PROD': JSON.stringify(true),
       'import.meta.env.MODE': JSON.stringify('production'),
       'import.meta.env.SSR': JSON.stringify(false),
     };
-    // process.env'deki tum VITE_* degiskenlerini import.meta.env.VITE_* a aktar.
+
+    // Once bilinen tum VITE anahtarlarini bos string ile tanimla (crash onleme).
+    for (const key of KNOWN_VITE_KEYS) {
+      defines[`import.meta.env.${key}`] = JSON.stringify(process.env[key] ?? '');
+    }
+    // Sonra process.env'deki diger VITE_* degiskenlerini de ekle (listede olmasa bile).
     for (const [key, value] of Object.entries(process.env)) {
       if (key.startsWith('VITE_')) {
         defines[`import.meta.env.${key}`] = JSON.stringify(value ?? '');
