@@ -50,16 +50,11 @@
     "src/constants",
     "src/lib",
     "src/types.ts",
-    "src/main.tsx",
-    "src/App.tsx",
-    "src/AppRoutes.tsx",
     "src/index.css",
-    "src/initialSeoBootstrap.ts",
     "dist",
     "scripts",
     "tests",
     "firebase-functions",
-    "functions",
-    "vite.config.ts"
+    "functions"
   ]
 }

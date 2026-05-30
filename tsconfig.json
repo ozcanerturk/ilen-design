@@ -30,8 +30,7 @@
     "src/**/*.ts",
     "src/**/*.tsx",
     "scripts/**/*.mjs",
-    "tests/**/*.mjs",
-    "vite.config.ts"
+    "tests/**/*.mjs"
   ],
   "exclude": [
     "node_modules",
