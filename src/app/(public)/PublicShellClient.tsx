@@ -143,7 +143,9 @@ export default function PublicShellClient({ children }: { children: ReactNode })
       }
       try {
         writeLocalStorageIfChanged(PUBLIC_DARK_THEME_STORAGE_KEY, String(nextValue));
-      } catch {}
+      } catch {
+        // localStorage erisilemeyebilir (private mode / quota); tema yine de uygulanir.
+      }
       window.dispatchEvent(new CustomEvent('themeChanged', { detail: { isDark: nextValue } }));
       return nextValue;
     });

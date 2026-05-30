@@ -91,7 +91,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
         <nav>
           <Link href="/">Ana Sayfa</Link>
           {' / '}
-          <Link href="/urunler/">Ürünler</Link>
+          <Link href="/urunler">Ürünler</Link>
           {' / '}
           <span>{categoryDisplayName}</span>
         </nav>

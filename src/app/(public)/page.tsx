@@ -87,7 +87,7 @@ export default function HomePage() {
           </ul>
         )}
         <p>
-          <Link href="/urunler/">Tüm ürünleri keşfedin</Link>
+          <Link href="/urunler">Tüm ürünleri keşfedin</Link>
         </p>
       </div>
     </>

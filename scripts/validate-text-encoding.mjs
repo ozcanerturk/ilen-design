@@ -3,8 +3,6 @@ import path from 'node:path';
 
 const ROOT = process.cwd();
 const TARGETS = [
-  'index.html',
-  'vite.config.ts',
   'src',
   'scripts',
   'firebase-functions',

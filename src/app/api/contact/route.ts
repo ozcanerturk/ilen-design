@@ -48,6 +48,40 @@ const MAX_MESSAGE_LENGTH = 5000;
 const RECAPTCHA_VERIFY_URL = 'https://www.recaptcha.net/recaptcha/api/siteverify';
 const RESEND_SEND_URL = 'https://api.resend.com/emails';
 
+// IP bazli rate limit. reCAPTCHA v3 asil savunma; bu ek katman cift-tiklama /
+// basit spam dalgalarini erkenden (reCAPTCHA/Resend cagrisi YAPMADAN) keser ve
+// Resend maliyet riskini dusurur. NOT: Worker isolate'i basina in-memory'dir
+// (kalici/dagitik DEGIL); tam dagitik limit icin KV/Durable Object gerekir.
+const RATE_LIMIT_WINDOW_MS = 60_000;
+const RATE_LIMIT_MAX = 3;
+
+interface RateBucket {
+  count: number;
+  resetAt: number;
+}
+const contactRateByIp = new Map<string, RateBucket>();
+
+// Donen deger: izin verilirse null; engellenirse kalan saniye.
+const checkRateLimit = (ip: string, now: number): number | null => {
+  // Map sinirsiz buyumesin: ara sira suresi dolmus kayitlari temizle.
+  if (contactRateByIp.size > 512) {
+    for (const [key, bucket] of contactRateByIp) {
+      if (bucket.resetAt <= now) contactRateByIp.delete(key);
+    }
+  }
+
+  const bucket = contactRateByIp.get(ip);
+  if (!bucket || bucket.resetAt <= now) {
+    contactRateByIp.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
+    return null;
+  }
+  if (bucket.count >= RATE_LIMIT_MAX) {
+    return Math.ceil((bucket.resetAt - now) / 1000);
+  }
+  bucket.count += 1;
+  return null;
+};
+
 const sanitizeString = (value: unknown, maxLength: number): string => {
   if (typeof value !== 'string') return '';
   const trimmed = value.trim();
@@ -176,6 +210,32 @@ export async function POST(request: Request): Promise<Response> {
   const { env } = await getCloudflareContext({ async: true });
   const contactEnv = env as unknown as ContactEnv;
 
+  const remoteIp =
+    request.headers.get('cf-connecting-ip') ||
+    request.headers.get('x-forwarded-for') ||
+    null;
+
+  // Rate limit: gövde okuma / reCAPTCHA / Resend cagrilarindan ONCE. IP yoksa
+  // (beklenmez ama) limit atlanir; reCAPTCHA yine korur.
+  if (remoteIp) {
+    const retryAfter = checkRateLimit(remoteIp, Date.now());
+    if (retryAfter !== null) {
+      return new Response(
+        JSON.stringify({
+          success: false,
+          error: `Cok fazla istek. Lutfen ${retryAfter} saniye sonra tekrar deneyin.`,
+        }),
+        {
+          status: 429,
+          headers: {
+            'content-type': 'application/json; charset=utf-8',
+            'retry-after': String(retryAfter),
+          },
+        }
+      );
+    }
+  }
+
   let payload: ContactPayload;
   try {
     payload = (await request.json()) as ContactPayload;
@@ -216,11 +276,6 @@ export async function POST(request: Request): Promise<Response> {
   ) {
     return jsonResponse(500, { success: false, error: 'Mail servisi konfigurasyonu eksik.' });
   }
-
-  const remoteIp =
-    request.headers.get('cf-connecting-ip') ||
-    request.headers.get('x-forwarded-for') ||
-    null;
 
   try {
     await verifyRecaptchaToken(contactEnv.RECAPTCHA_V3_SECRET, recaptchaToken, remoteIp);

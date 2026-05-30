@@ -72,9 +72,12 @@ export const absoluteUrl = (value: string) => {
   return `${SITE_URL}${value.startsWith('/') ? value : `/${value}`}`;
 };
 
+// trailingSlash KAPALI (next.config.mjs). Bu yuzden canonical/sitemap URL'leri de
+// SLASH'SIZ olmali; aksi halde /urunler/ -> /urunler 308 redirect olur ve canonical
+// gercek URL'den farkli kalir (gereksiz redirect + canonical karmasasi -> SEO sorunu).
 export const canonicalPath = (path = '/') => {
   const normalizedPath = `/${String(path || '/').replace(/^\/+/, '')}`.replace(/\/+$/, '') || '/';
-  return normalizedPath === '/' ? '/' : `${normalizedPath}/`;
+  return normalizedPath;
 };
 
 export const canonicalUrl = (path = '/') =>

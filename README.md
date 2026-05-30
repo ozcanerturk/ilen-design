@@ -152,7 +152,6 @@ firebase functions:secrets:set CLOUDFLARE_DEPLOY_HOOK_URL
 ilen-design/
 ├── docs/                         # Deployment notes and Firebase blueprint docs
 ├── functions/                    # Deployed callable Functions plus local admin utilities
-│   ├── cloudflareDeploy.js        # Deployed callable Cloudflare Pages deploy trigger
 │   ├── exportHomepageSnapshot.js  # Local homepage snapshot exporter
 │   ├── backfillProductSearchTerms.js # Local product search-term backfill utility
 │   └── setAdminClaim.js           # Deployed admin claim grant and revoke handlers

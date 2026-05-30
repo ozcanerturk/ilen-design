@@ -103,7 +103,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
         <nav>
           <Link href="/">Ana Sayfa</Link>
           {' / '}
-          <Link href="/urunler/">Ürünler</Link>
+          <Link href="/urunler">Ürünler</Link>
           {categoryDisplayName && (
             <>
               {' / '}

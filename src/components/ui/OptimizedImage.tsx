@@ -13,8 +13,9 @@ export interface OptimizedImageProps extends Omit<React.ImgHTMLAttributes<HTMLIm
 export const OptimizedImage = forwardRef<HTMLImageElement, OptimizedImageProps>(
   ({ src, imageType, variants, sizesOverride, pictureClassName, className, style, ...props }, ref) => {
     const baseProps = getResponsiveImageProps(src, imageType, className, style, variants, sizesOverride);
-    const avifSource = getResponsiveImageSourceProps(variants, baseProps.sizes as string, 'avif');
-    const webpSource = getResponsiveImageSourceProps(variants, baseProps.sizes as string, 'webp');
+    const baseSizes = 'sizes' in baseProps ? (baseProps.sizes as string) : undefined;
+    const avifSource = getResponsiveImageSourceProps(variants, baseSizes, 'avif');
+    const webpSource = getResponsiveImageSourceProps(variants, baseSizes, 'webp');
 
     if (!avifSource && !webpSource) {
       return <img ref={ref} {...baseProps} {...props} />;

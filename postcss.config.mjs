@@ -1,6 +1,4 @@
-// PostCSS config — Next.js icin (Tailwind v4 PostCSS plugin).
-// Vite tarafi @tailwindcss/vite plugin'ini kullaniyor (vite.config.ts icinde),
-// bu config'i okumuyor.
+// PostCSS config — Next.js build'i icin (Tailwind v4 PostCSS plugin).
 export default {
   plugins: {
     '@tailwindcss/postcss': {},

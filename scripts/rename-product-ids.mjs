@@ -1,6 +1,5 @@
 import admin from 'firebase-admin';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
 
 const serviceAccount = JSON.parse(readFileSync(new URL('../serviceAccountKey.json', import.meta.url), 'utf8'));
 admin.initializeApp({ credential: admin.credential.cert(serviceAccount) });

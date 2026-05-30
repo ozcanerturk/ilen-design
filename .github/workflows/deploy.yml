@@ -76,18 +76,23 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
-          set -uo pipefail
+          set -euo pipefail
+          # Zone ID al. Basarisiz olursa job'i FAIL et (sessiz exit 0 YOK): purge
+          # kacarsa eski HTML edge'de kalir; operatorun bunu gormesi gerekir.
+          # (revalidate=3600 ek guvenlik agi ama purge yine de calismali.)
           if ! zone_response="$(curl -fsS -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" -H "Content-Type: application/json" "https://api.cloudflare.com/client/v4/zones?name=ilendesign.com")"; then
-            echo "::warning::Cloudflare cache purge skipped. CLOUDFLARE_API_TOKEN needs Zone:Read and Cache Purge:Edit permissions."
-            exit 0
+            echo "::error::Cloudflare zone lookup failed. CLOUDFLARE_API_TOKEN needs Zone:Read + Cache Purge:Edit. Deploy yayinlandi ama edge cache PURGE EDILEMEDI."
+            exit 1
           fi
           zone_id="$(printf '%s' "$zone_response" | node -e "let input=''; process.stdin.on('data', c => input += c); process.stdin.on('end', () => { const data = JSON.parse(input); const zone = data.result?.[0]; if (!zone?.id) { console.error('Cloudflare zone not found for ilendesign.com'); process.exit(1); } console.log(zone.id); });")"
           if ! curl -fsS -X POST "https://api.cloudflare.com/client/v4/zones/${zone_id}/purge_cache" \
             -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
             -H "Content-Type: application/json" \
             --data '{"purge_everything":true}'; then
-            echo "::warning::Cloudflare cache purge failed. CLOUDFLARE_API_TOKEN needs Cache Purge:Edit permission for ilendesign.com."
+            echo "::error::Cloudflare cache purge failed. CLOUDFLARE_API_TOKEN needs Cache Purge:Edit for ilendesign.com. Deploy yayinlandi ama edge cache PURGE EDILEMEDI."
+            exit 1
           fi
+          echo "Cloudflare zone cache purged."
 
       - name: Deploy ozeti
         if: success()

@@ -62,15 +62,17 @@ const nextConfig = {
   },
 
 
-  // Next icin ayri tsconfig kullan; src/ icindeki Vite kodu Next type check'ine girmesin.
-  // ignoreBuildErrors: Vite tarafindaki src/components/admin gibi henuz Next'e
-  // tasinmamis kodlari Next build sirasinda type-check yapmamasini sagliyor.
-  // Tum tasinma bittikten sonra (Faz 10) bu false'a alinabilir.
+  // Next icin ayri tsconfig kullan. tsconfig.next.json src/app/** kapsar;
+  // src/ icindeki Vite kodu (import.meta.env/hot, *.css) icin tip tanimlari
+  // src/vite-env.d.ts'te ambient olarak tanimli ve tsconfig.next.json include'una
+  // eklendi. Bu sayede gercek type hatalari build'i durdurur (ignoreBuildErrors KAPALI).
   typescript: {
     tsconfigPath: './tsconfig.next.json',
-    ignoreBuildErrors: true,
   },
-  // Ayni mantik ESLint icin: eski Vite kodu Next ESLint plugin'ine girmesin.
+  // ESLint Next build'inin DISINDA tutuluyor: bu repo flat config (eslint.config.js)
+  // + ESLint 10 kullaniyor, Next'in dahili `next lint` entegrasyonu (eslint-config-next,
+  // .eslintrc tabanli) bununla uyumsuz. Lint ayri kapi olarak `npm run lint:code` ile
+  // (CI'da ve `npm run verify` icinde) calisir; build'i bloklamak yerine acikca calistirilir.
   eslint: {
     ignoreDuringBuilds: true,
   },
@@ -183,4 +185,20 @@ const nextConfig = {
   },
 };
 
-export default nextConfig;
+// Bundle analizi: `npm run analyze` (ANALYZE=true next build) ile acilir.
+// @next/bundle-analyzer kuruluysa .next icin interaktif treemap uretir; kurulu
+// degilse next.config sessizce normal config'i kullanir (build kirilmaz).
+async function withAnalyzer(config) {
+  if (process.env.ANALYZE !== 'true') return config;
+  try {
+    const { default: bundleAnalyzer } = await import('@next/bundle-analyzer');
+    return bundleAnalyzer({ enabled: true })(config);
+  } catch {
+    console.warn(
+      '[analyze] @next/bundle-analyzer bulunamadi. Kurmak icin: npm i -D @next/bundle-analyzer'
+    );
+    return config;
+  }
+}
+
+export default await withAnalyzer(nextConfig);

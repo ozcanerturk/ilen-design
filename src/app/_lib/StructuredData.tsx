@@ -17,7 +17,7 @@ export default function StructuredData({ data }: Props) {
         <script
           key={index}
           type="application/ld+json"
-          // eslint-disable-next-line react/no-danger
+          // JSON.stringify cikti guvenli (kendi schema objelerimiz); XSS riski yok.
           dangerouslySetInnerHTML={{ __html: JSON.stringify(item) }}
         />
       ))}

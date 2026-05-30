@@ -1576,7 +1576,7 @@ export default function AdminProducts({
                               const name = e.target.value;
                               const autoId = slugifySeo(name, 'urun').slice(0, 50);
                               const shouldAutoSeoSlug = !isEditing && (!formData.seoSlug || formData.seoSlug === formData.id);
-                              const nextSeoSlug = shouldAutoSeoSlug ? autoId : formData.seoSlug;
+                              const nextSeoSlug = shouldAutoSeoSlug ? autoId : (formData.seoSlug ?? '');
                               const previousAutoAlt = formData.name ? `${formData.name} - İlen Design` : '';
                               const shouldAutoImageAlt = !formData.seoImageAlt || formData.seoImageAlt === previousAutoAlt;
                               setFormData({

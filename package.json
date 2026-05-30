@@ -15,7 +15,7 @@
     "next:cloudflare:preview": "next build && opennextjs-cloudflare preview --skipNextBuild",
     "next:cloudflare:deploy": "next build && opennextjs-cloudflare build --skipNextBuild && wrangler deploy",
     "analyze": "node scripts/run-with-analyze.mjs",
-    "clean": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\"",
+    "clean": "node -e \"for (const d of ['.next', '.open-next', 'dist']) fs.rmSync(d, { recursive: true, force: true })\"",
     "test": "node tests/validate-homepage-snapshot.test.mjs && node --experimental-strip-types --import ./tests/register-ts-loader.mjs tests/pure-utilities.test.mjs",
     "typecheck": "tsc --noEmit",
     "lint:code": "eslint \"src/**/*.{ts,tsx}\" \"scripts/**/*.mjs\" \"tests/**/*.mjs\" \"firebase-functions/*.js\"",

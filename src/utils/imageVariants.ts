@@ -120,7 +120,7 @@ export const buildImageSrcSet = (
 
 export const getResponsiveImageSourceProps = (
   variants: ResponsiveImageVariant[] | undefined,
-  sizes: string,
+  sizes: string | undefined,
   format: ImageVariantFormat
 ) => {
   const srcSet = buildImageSrcSet(variants, format);

@@ -90,7 +90,7 @@ const parseServiceAccount = (rawEnvValue: string | undefined): ServiceAccountJso
   try {
     parsed = JSON.parse(jsonText);
   } catch (err) {
-    throw new Error(`FIREBASE_SERVICE_ACCOUNT JSON parse hatasi: ${(err as Error).message}`);
+    throw new Error(`FIREBASE_SERVICE_ACCOUNT JSON parse hatasi: ${(err as Error).message}`, { cause: err });
   }
 
   if (!parsed || typeof parsed !== 'object') {

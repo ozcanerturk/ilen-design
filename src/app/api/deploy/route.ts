@@ -27,6 +27,12 @@ export const dynamic = 'force-dynamic';
 const DEFAULT_REPO = 'ozcanerturk/ilen-design';
 const DEFAULT_FIREBASE_PROJECT_ID = 'ilendesign';
 const DISPATCH_EVENT_TYPE = 'admin-deploy';
+// Cift-tiklama / tekrar basma kaynakli GitHub dispatch spam'ini onlemek icin
+// basit server-side throttle. NOT: Worker global state isolate basina yasar ve
+// kalici degildir; bu yuzden DAGITIK bir kilit DEGIL — ayni isolate'e dusen hizli
+// pes pese istekleri (tipik cift-tiklama senaryosu) engeller. Tam dagitik throttle
+// icin KV/Durable Object gerekir; bu hafif koruma o gelene kadar pratik savunma.
+const DEPLOY_THROTTLE_SECONDS = 90;
 const FIREBASE_SECURETOKEN_JWKS_URL =
   'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
 const JWT_CLOCK_SKEW_SECONDS = 300;
@@ -74,6 +80,19 @@ interface DeployResponseBody {
 }
 
 let cachedFirebaseJwks: CachedJwks | null = null;
+
+// Admin (sub) basina son basarili dispatch zamani. Worker isolate yasam suresince
+// tutulur (kalici degil; yukaridaki nota bak). Map sinirsiz buyumesin diye eski
+// kayitlari periyodik temizliyoruz.
+const lastDeployByAdmin = new Map<string, number>();
+
+const pruneThrottleMap = (now: number) => {
+  if (lastDeployByAdmin.size < 256) return;
+  const cutoff = now - DEPLOY_THROTTLE_SECONDS * 1000;
+  for (const [key, ts] of lastDeployByAdmin) {
+    if (ts < cutoff) lastDeployByAdmin.delete(key);
+  }
+};
 
 const jsonResponse = (status: number, body: DeployResponseBody) =>
   new Response(JSON.stringify(body), {
@@ -164,16 +183,18 @@ const verifyJwtSignature = async (
   return crypto.subtle.verify('RSASSA-PKCS1-v1_5', cryptoKey, signature, signedData);
 };
 
-const verifyAdminIdToken = async (idToken: string, projectId: string): Promise<boolean> => {
+// Gecerli admin token'inda admin'in `sub` (uid) degerini doner; aksi halde null.
+// sub throttle anahtari olarak kullanilir.
+const verifyAdminIdToken = async (idToken: string, projectId: string): Promise<string | null> => {
   try {
     const [headerSegment, payloadSegment, signatureSegment] = idToken.split('.');
-    if (!headerSegment || !payloadSegment || !signatureSegment) return false;
+    if (!headerSegment || !payloadSegment || !signatureSegment) return null;
 
     const header = decodeBase64UrlJson<FirebaseJwtHeader>(headerSegment);
     const payload = decodeBase64UrlJson<FirebaseJwtPayload>(payloadSegment);
 
     if (header.alg !== 'RS256' || typeof header.kid !== 'string' || !header.kid) {
-      return false;
+      return null;
     }
 
     const jwk = await getFirebaseJwk(header.kid);
@@ -183,31 +204,31 @@ const verifyAdminIdToken = async (idToken: string, projectId: string): Promise<b
       signatureSegment,
       jwk
     );
-    if (!hasValidSignature) return false;
+    if (!hasValidSignature) return null;
 
     const now = Math.floor(Date.now() / 1000);
-    if (payload.aud !== projectId) return false;
-    if (payload.iss !== `https://securetoken.google.com/${projectId}`) return false;
+    if (payload.aud !== projectId) return null;
+    if (payload.iss !== `https://securetoken.google.com/${projectId}`) return null;
     if (typeof payload.exp !== 'number' || payload.exp < now - JWT_CLOCK_SKEW_SECONDS) {
-      return false;
+      return null;
     }
     if (typeof payload.iat !== 'number' || payload.iat > now + JWT_CLOCK_SKEW_SECONDS) {
-      return false;
+      return null;
     }
     if (
       typeof payload.auth_time === 'number' &&
       payload.auth_time > now + JWT_CLOCK_SKEW_SECONDS
     ) {
-      return false;
+      return null;
     }
     if (typeof payload.sub !== 'string' || payload.sub.length === 0 || payload.sub.length > 128) {
-      return false;
+      return null;
     }
 
-    return payload.admin === true;
+    return payload.admin === true ? payload.sub : null;
   } catch (err) {
     if (err instanceof DeployError) throw err;
-    return false;
+    return null;
   }
 };
 
@@ -227,9 +248,9 @@ export async function POST(request: Request): Promise<Response> {
     });
   }
 
-  let isAdmin: boolean;
+  let adminUid: string | null;
   try {
-    isAdmin = await verifyAdminIdToken(idToken, firebaseProjectId);
+    adminUid = await verifyAdminIdToken(idToken, firebaseProjectId);
   } catch (err) {
     if (err instanceof DeployError) {
       return jsonResponse(err.status, {
@@ -246,12 +267,50 @@ export async function POST(request: Request): Promise<Response> {
     });
   }
 
-  if (!isAdmin) {
+  if (!adminUid) {
     return jsonResponse(403, {
       success: false,
       triggered: false,
       message: 'Bu islem yalnizca yoneticiler icin.',
     });
+  }
+
+  // Govde admin dogrulamasindan SONRA tek seferde okunur (Request gövdesi yalnizca
+  // bir kez okunabilir). force throttle bypass'i icin buradan alinir.
+  let payload: DeployPayload = {};
+  try {
+    payload = (await request.json()) as DeployPayload;
+  } catch {
+    /* gövde olmasa da deploy istegi gecerli */
+  }
+
+  // Server-side throttle: ayni admin'in cift-tiklama / hizli tekrar basmasi
+  // GitHub dispatch spam'i yaratmasin. force=true ile bypass edilebilir (acil
+  // re-deploy senaryosu icin), ama bu da admin dogrulamasindan SONRA.
+  const now = Date.now();
+  pruneThrottleMap(now);
+  const forceDeploy = payload.force === true;
+  const lastDeploy = lastDeployByAdmin.get(adminUid);
+  if (!forceDeploy && typeof lastDeploy === 'number') {
+    const elapsedSeconds = (now - lastDeploy) / 1000;
+    if (elapsedSeconds < DEPLOY_THROTTLE_SECONDS) {
+      const retryAfter = Math.ceil(DEPLOY_THROTTLE_SECONDS - elapsedSeconds);
+      return new Response(
+        JSON.stringify({
+          success: false,
+          triggered: false,
+          throttled: true,
+          message: `Az once bir deploy tetiklendi. ${retryAfter} saniye sonra tekrar deneyin.`,
+        } satisfies DeployResponseBody),
+        {
+          status: 429,
+          headers: {
+            'content-type': 'application/json; charset=utf-8',
+            'retry-after': String(retryAfter),
+          },
+        }
+      );
+    }
   }
 
   const dispatchToken = deployEnv.GITHUB_DISPATCH_TOKEN;
@@ -261,13 +320,6 @@ export async function POST(request: Request): Promise<Response> {
       triggered: false,
       message: 'GITHUB_DISPATCH_TOKEN tanimli degil. Otomatik deploy yapilandirilmamis.',
     });
-  }
-
-  let payload: DeployPayload = {};
-  try {
-    payload = (await request.json()) as DeployPayload;
-  } catch {
-    /* gövde olmasa da deploy istegi gecerli */
   }
 
   const repo = (typeof deployEnv.GITHUB_REPO === 'string' && deployEnv.GITHUB_REPO.includes('/'))
@@ -306,6 +358,10 @@ export async function POST(request: Request): Promise<Response> {
         responseStatus: response.status,
       });
     }
+
+    // Sadece basarili dispatch sonrasi throttle saatini guncelle; basarisiz
+    // denemeler admin'i kilitlemesin.
+    lastDeployByAdmin.set(adminUid, Date.now());
 
     return jsonResponse(200, {
       success: true,

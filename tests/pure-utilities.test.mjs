@@ -50,8 +50,10 @@ const runTests = async () => {
     });
 
     test('SEO helpers produce canonical absolute URLs and slugged category paths', () => {
-      assert.equal(canonicalUrl('/urunler/dis-mekan'), 'https://www.ilendesign.com/urunler/dis-mekan/');
-      assert.equal(canonicalUrl('urunler'), 'https://www.ilendesign.com/urunler/');
+      // trailingSlash KAPALI -> canonical de slash'siz (gercek URL ile eslesir).
+      assert.equal(canonicalUrl('/urunler/dis-mekan'), 'https://www.ilendesign.com/urunler/dis-mekan');
+      assert.equal(canonicalUrl('urunler'), 'https://www.ilendesign.com/urunler');
+      assert.equal(canonicalUrl('/'), 'https://www.ilendesign.com/');
       assert.equal(canonicalUrl('https://example.com/custom'), 'https://example.com/custom');
       assert.equal(
         getProductPath({ id: 'ahsap-dis-mekan-saksi-70x30x100', seoSlug: 'ahsap-dis-mekan-saksi-70x30x100' }),

@@ -20,9 +20,13 @@
  *   - backfillProductSearchTerms  LOCAL: bir defalik veri migration script
  *
  *   - contactFormSubmit.js,       LEGACY referansi — yeni implementasyon
- *     homepageSnapshotAdmin.js,   /functions/api/ altinda Pages Functions olarak.
- *     snapshotAutoDeploy.js,      Bu dosyalar silinmiyor; ileride Blaze'e gecilirse
- *     cloudflareDeploy.js         tekrar referans olabilir.
+ *     homepageSnapshotAdmin.js     /functions/api/ (Cloudflare Pages Functions) ve
+ *                                  Next route handler'lari (src/app/api/) altinda.
+ *
+ *   NOT: Eski Firebase auto-deploy fonksiyonlari (snapshotAutoDeploy.js +
+ *   cloudflareDeploy.js) 2026-05'te SILINDI — export edilmiyordu, canlida da
+ *   deploy edilmemisti (Cloud Functions API kapali). Deploy tetikleme artik
+ *   src/app/api/deploy (GitHub repository_dispatch) uzerinden, throttle dahil.
  *
  * Bu module.exports BOS — `firebase deploy --only functions` calisirsa "no functions"
  * cevabi verir. firebase.json'da functions key'i de kaldirildi.
