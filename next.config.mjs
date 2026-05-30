@@ -27,15 +27,17 @@ const nextConfig = {
       // 'unsafe-inline': Next App Router inline hydration script'leri (self.__next_f.push)
       // ve JSON-LD enjekte ediyor; nonce middleware olmadan bunlar 'self' ile bloklanir
       // -> beyaz ekran. Vitrin sitesi icin denge: inline'a izin ama digerleri kapali.
-      "script-src 'self' 'unsafe-inline' https://www.google.com https://www.gstatic.com https://www.recaptcha.net",
+      "script-src 'self' 'unsafe-inline' https://www.google.com https://www.gstatic.com https://www.recaptcha.net https://www.googletagmanager.com https://static.cloudflareinsights.com",
+      "script-src-elem 'self' 'unsafe-inline' https://www.google.com https://www.gstatic.com https://www.recaptcha.net https://www.googletagmanager.com https://static.cloudflareinsights.com",
       "script-src-attr 'none'",
       "style-src 'self' 'unsafe-inline'",
       "style-src-elem 'self' 'unsafe-inline'",
       "style-src-attr 'unsafe-inline'",
       "img-src 'self' data: blob: https:",
-      "connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://firebasestorage.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://content-firebaseappcheck.googleapis.com https://image-uploader.ilendesignn.workers.dev https://www.google.com https://*.recaptcha.net",
+      "connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://firebasestorage.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://content-firebaseappcheck.googleapis.com https://image-uploader.ilendesignn.workers.dev https://www.google.com https://*.recaptcha.net https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://stats.g.doubleclick.net https://cloudflareinsights.com https://*.cloudflareinsights.com",
       "frame-src https://www.google.com https://www.youtube.com https://www.youtube-nocookie.com https://www.recaptcha.net",
       "font-src 'self' data:",
+      "manifest-src 'self'",
       "media-src 'self' https: blob:",
       "object-src 'none'",
       "base-uri 'self'",
