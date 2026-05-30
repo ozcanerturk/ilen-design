@@ -2,20 +2,8 @@ import React, { useState } from 'react';
 import '../admin.css';
 import { FirebaseProvider, useAuth } from '../components/FirebaseProvider';
 import { signInWithPopup, GoogleAuthProvider, signOut } from 'firebase/auth';
-import { collection, getDocs, limit, orderBy, query, where } from 'firebase/firestore/lite';
 import { auth } from '../services/firebaseAuth';
-import { db } from '../services/firebaseDb';
-import { AlertTriangle, CheckCircle, ChevronDown, LogOut, RefreshCw, UploadCloud, X } from 'lucide-react';
-import type { Product } from '../types';
-import type { HeroBanner } from '../components/admin/AdminHeroBanners';
-import {
-  buildHomepageFaqSnapshot,
-  buildHomepageHeroSnapshot,
-  buildHomepageProductSnapshot,
-  buildHomepageTestimonialSnapshot,
-  writeHomepageSnapshotPatch,
-} from '../services/homepageSnapshotAdmin';
-import type { HomepageFaq, HomepageSnapshot, HomepageTestimonial } from '../services/homepageSnapshot';
+import { AlertTriangle, ChevronDown, LogOut, RefreshCw, UploadCloud, X } from 'lucide-react';
 import { requestSeoDeploy } from '../services/seoDeploy';
 import Seo from '../components/Seo';
 import { AdminToastViewport } from '../components/ui/AdminToast';
@@ -50,34 +38,6 @@ type AdminSectionConfig = {
 
 const getSettledErrorMessage = (reason: unknown) =>
   reason instanceof Error ? reason.message : 'Bilinmeyen hata';
-
-const HOMEPAGE_SNAPSHOT_PRODUCT_READ_LIMIT = 80;
-const HOMEPAGE_SNAPSHOT_HERO_READ_LIMIT = 8;
-const HOMEPAGE_SNAPSHOT_PUBLIC_CONTENT_READ_LIMIT = 20;
-
-const readHomepageSnapshotProducts = async () => {
-  const snapshot = await getDocs(query(
-    collection(db, 'products'),
-    where('isActive', '==', true),
-    orderBy('order', 'asc'),
-    orderBy('__name__', 'asc'),
-    limit(HOMEPAGE_SNAPSHOT_PRODUCT_READ_LIMIT + 1)
-  ));
-
-  return {
-    products: snapshot.docs
-      .slice(0, HOMEPAGE_SNAPSHOT_PRODUCT_READ_LIMIT)
-      .map((docSnap) => ({ ...docSnap.data(), id: docSnap.id } as Product)),
-    reachedLimit: snapshot.docs.length > HOMEPAGE_SNAPSHOT_PRODUCT_READ_LIMIT,
-  };
-};
-
-const readOrderedSnapshotCollection = (collectionName: string, readLimit: number) => getDocs(query(
-  collection(db, collectionName),
-  orderBy('order', 'asc'),
-  orderBy('__name__', 'asc'),
-  limit(readLimit)
-));
 
 const AdminSettings = React.lazy(() => import('../components/admin/AdminSettings'));
 const AdminProductCardMessages = React.lazy(() => import('../components/admin/AdminProductCardMessages'));
@@ -223,11 +183,9 @@ const AdminSectionLoading = () => (
 
 function AdminPanelContent() {
   const { user, loading, isAdmin } = useAuth();
-  const [isRefreshingSnapshot, setIsRefreshingSnapshot] = useState(false);
   const [isPublishingSeo, setIsPublishingSeo] = useState(false);
   const [isSeoDeployConfirmOpen, setIsSeoDeployConfirmOpen] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
-  const [snapshotMessage, setSnapshotMessage] = useState('');
   const [seoDeployMessage, setSeoDeployMessage] = useState('');
 
   const [errorMsg, setErrorMsg] = useState("");
@@ -273,80 +231,6 @@ function AdminPanelContent() {
     }
   };
 
-  const refreshHomepageSnapshot = async () => {
-    setIsRefreshingSnapshot(true);
-    setSnapshotMessage('');
-
-    try {
-      const [heroResult, productsResult, faqResult, testimonialResult] = await Promise.allSettled([
-        readOrderedSnapshotCollection('heroBanners', HOMEPAGE_SNAPSHOT_HERO_READ_LIMIT),
-        readHomepageSnapshotProducts(),
-        readOrderedSnapshotCollection('faqs', HOMEPAGE_SNAPSHOT_PUBLIC_CONTENT_READ_LIMIT),
-        readOrderedSnapshotCollection('testimonials', HOMEPAGE_SNAPSHOT_PUBLIC_CONTENT_READ_LIMIT),
-      ]);
-
-      const readErrors: string[] = [];
-      const updatedSections: string[] = [];
-      const snapshotPatch: Partial<HomepageSnapshot> = {};
-
-      if (heroResult.status === 'fulfilled') {
-        const heroBanners = heroResult.value.docs
-          .map((docSnap) => ({ id: docSnap.id, ...docSnap.data() } as HeroBanner))
-          .sort((a, b) => (a.order || 0) - (b.order || 0));
-        Object.assign(snapshotPatch, buildHomepageHeroSnapshot(heroBanners));
-        updatedSections.push('Hero');
-      } else {
-        readErrors.push(`Hero: ${getSettledErrorMessage(heroResult.reason)}`);
-      }
-
-      if (productsResult.status === 'fulfilled') {
-        Object.assign(snapshotPatch, buildHomepageProductSnapshot(productsResult.value.products));
-        updatedSections.push('Ürünler');
-      } else {
-        readErrors.push(`Ürünler: ${getSettledErrorMessage(productsResult.reason)}`);
-      }
-
-      if (faqResult.status === 'fulfilled') {
-        const faqs = faqResult.value.docs
-          .map((docSnap) => ({ id: docSnap.id, ...docSnap.data() } as HomepageFaq))
-          .sort((a, b) => (a.order || 0) - (b.order || 0));
-        Object.assign(snapshotPatch, buildHomepageFaqSnapshot(faqs));
-        updatedSections.push('SSS');
-      } else {
-        readErrors.push(`SSS: ${getSettledErrorMessage(faqResult.reason)}`);
-      }
-
-      if (testimonialResult.status === 'fulfilled') {
-        const testimonials = testimonialResult.value.docs
-          .map((docSnap) => ({ id: docSnap.id, ...docSnap.data() } as HomepageTestimonial))
-          .sort((a, b) => (a.order || 0) - (b.order || 0));
-        Object.assign(snapshotPatch, buildHomepageTestimonialSnapshot(testimonials));
-        updatedSections.push('Yorumlar');
-      } else {
-        readErrors.push(`Yorumlar: ${getSettledErrorMessage(testimonialResult.reason)}`);
-      }
-
-      if (updatedSections.length === 0) {
-        throw new Error(readErrors.join(' | ') || 'Hiçbir koleksiyon okunamadı.');
-      }
-
-      await writeHomepageSnapshotPatch(snapshotPatch, { removeAllProducts: true });
-
-      if (readErrors.length > 0) {
-        const failedSections = readErrors.join(' | ');
-        setSnapshotMessage(`Snapshot kısmen yenilendi: ${updatedSections.join(', ')}. Güncellenemeyen: ${failedSections}`);
-      } else if (productsResult.status === 'fulfilled' && productsResult.value.reachedLimit) {
-        setSnapshotMessage(`Ana sayfa snapshot yenilendi. Uyari: Aktif urun sayisi ${HOMEPAGE_SNAPSHOT_PRODUCT_READ_LIMIT} limitini astigi icin snapshot'a yalnizca ilk ${HOMEPAGE_SNAPSHOT_PRODUCT_READ_LIMIT} urun yazildi.`);
-      } else {
-        setSnapshotMessage('Ana sayfa snapshot yenilendi.');
-      }
-    } catch (err) {
-      setSnapshotMessage(`Snapshot yenilenemedi: ${getSettledErrorMessage(err)}`);
-    } finally {
-      setIsRefreshingSnapshot(false);
-    }
-  };
-
   const publishSeoDeploy = async () => {
     setIsSeoDeployConfirmOpen(false);
     setIsPublishingSeo(true);
@@ -360,14 +244,14 @@ function AdminPanelContent() {
       });
 
       if (result.triggered) {
-        setSeoDeployMessage('SEO yayını tetiklendi. Sitemap ve prerender HTML Cloudflare build sonunda yenilenecek.');
+        setSeoDeployMessage('Canlı yayın tetiklendi. Snapshot, sitemap ve prerender HTML Cloudflare build sonunda yenilenecek.');
       } else if (result.throttled) {
-        setSeoDeployMessage(`SEO yayını zaten sırada. Yaklaşık ${result.retryAfterSeconds || 120} sn içinde tekrar istenebilir.`);
+        setSeoDeployMessage(`Canlı yayın zaten sırada. Yaklaşık ${result.retryAfterSeconds || 120} sn içinde tekrar istenebilir.`);
       } else {
-        setSeoDeployMessage(result.message || 'SEO yayını isteği alındı.');
+        setSeoDeployMessage(result.message || 'Canlı yayın isteği alındı.');
       }
     } catch (err) {
-      setSeoDeployMessage(`SEO yayını tetiklenemedi: ${getSettledErrorMessage(err)}`);
+      setSeoDeployMessage(`Canlı yayın tetiklenemedi: ${getSettledErrorMessage(err)}`);
     } finally {
       setIsPublishingSeo(false);
     }
@@ -422,31 +306,17 @@ function AdminPanelContent() {
         <div className="flex items-center gap-4">
           <button
             type="button"
-            onClick={refreshHomepageSnapshot}
-            disabled={isRefreshingSnapshot}
-            className="inline-flex items-center gap-2 rounded-lg border border-stone-200 bg-white px-4 py-2 text-sm font-bold text-stone-700 shadow-sm transition-colors hover:border-[#D4AF37] hover:text-[#0a261d] disabled:opacity-60"
-            title="Ana sayfa hero ve ürün özetlerini LCP için yenile"
-          >
-            {isRefreshingSnapshot ? (
-              <RefreshCw className="h-4 w-4 animate-spin" />
-            ) : (
-              <CheckCircle className="h-4 w-4 text-[#D4AF37]" />
-            )}
-            Snapshot Yenile
-          </button>
-          <button
-            type="button"
             onClick={() => setIsSeoDeployConfirmOpen(true)}
             disabled={isPublishingSeo}
             className="inline-flex items-center gap-2 rounded-lg border border-[#D4AF37]/35 bg-[#0a261d] px-4 py-2 text-sm font-bold text-[#D4AF37] shadow-sm transition-colors hover:bg-[#D4AF37] hover:text-[#0a261d] disabled:opacity-60"
-            title="Cloudflare deploy hook ile sitemap ve prerender SEO çıktısını yenile"
+            title="GitHub Actions ile snapshot, sitemap ve Cloudflare Worker çıktısını yenile"
           >
             {isPublishingSeo ? (
               <RefreshCw className="h-4 w-4 animate-spin" />
             ) : (
               <UploadCloud className="h-4 w-4" />
             )}
-            SEO Yayınla
+            Canlıya Yayınla
           </button>
           <div className="flex items-center gap-3 bg-white px-4 py-2 rounded-lg border border-stone-200 shadow-sm">
             <div className="w-8 h-8 bg-[#0a261d] rounded-full flex items-center justify-center text-[#D4AF37] font-bold text-sm">
@@ -466,21 +336,9 @@ function AdminPanelContent() {
         </div>
       </div>
 
-      {snapshotMessage && (
-        <div className={`mb-6 rounded-lg border px-4 py-3 text-sm font-medium ${
-          snapshotMessage.startsWith('Snapshot yenilenemedi')
-            ? 'border-red-200 bg-red-50 text-red-700'
-            : snapshotMessage.startsWith('Snapshot kısmen')
-              ? 'border-amber-200 bg-amber-50 text-amber-800'
-            : 'border-emerald-200 bg-emerald-50 text-emerald-700'
-        }`}>
-          {snapshotMessage}
-        </div>
-      )}
-
       {seoDeployMessage && (
         <div className={`mb-6 rounded-lg border px-4 py-3 text-sm font-medium ${
-          seoDeployMessage.startsWith('SEO yayını tetiklenemedi')
+          seoDeployMessage.startsWith('Canlı yayın tetiklenemedi')
             ? 'border-red-200 bg-red-50 text-red-700'
             : 'border-emerald-200 bg-emerald-50 text-emerald-700'
         }`}>
@@ -496,7 +354,7 @@ function AdminPanelContent() {
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-700">
                   <AlertTriangle className="h-5 w-5" aria-hidden="true" />
                 </span>
-                <h2 id="seo-deploy-confirm-title" className="text-lg font-bold text-stone-900">SEO yayını başlatılsın mı?</h2>
+                <h2 id="seo-deploy-confirm-title" className="text-lg font-bold text-stone-900">Canlı yayın başlatılsın mı?</h2>
               </div>
               <button
                 type="button"
@@ -508,7 +366,7 @@ function AdminPanelContent() {
               </button>
             </div>
             <p className="mb-6 text-sm leading-6 text-stone-600">
-              SEO yayını Cloudflare Pages build tetikler. Son 60 saniyede bir istek gönderildiyse backend reddeder.
+              GitHub Actions deploy çalışır; Firestore snapshot, sitemap, blog/ürün HTML çıktıları yenilenip Cloudflare Worker canlıya alınır.
             </p>
             <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
               <button

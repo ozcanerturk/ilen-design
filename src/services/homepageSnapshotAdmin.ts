@@ -206,7 +206,7 @@ export const writeHomepageSnapshotPatch = async (
     { merge: true }
   );
 
-  // Firestore yazimi basarili oldu — Cloudflare Pages re-deploy'u tetikle.
+  // Firestore yazimi basarili oldu — GitHub Actions uzerinden Cloudflare Worker deploy'u tetikle.
   // Eski Firestore trigger'in (onHomepageSnapshotWritten) yerini bu cagri tutuyor.
   // Fire-and-forget: admin UI'sini bloklamaz; hata olursa sadece konsola yazar.
   if (!options.skipDeploy) {
