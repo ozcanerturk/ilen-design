@@ -97,6 +97,8 @@ service cloud.firestore {
              (!('stories' in request.resource.data) || (request.resource.data.stories is list && request.resource.data.stories.size() <= 12)) &&
              (!('faqs' in request.resource.data) || (request.resource.data.faqs is list && request.resource.data.faqs.size() <= 20)) &&
              (!('testimonials' in request.resource.data) || (request.resource.data.testimonials is list && request.resource.data.testimonials.size() <= 20)) &&
+             (!('portfolioItems' in request.resource.data) || (request.resource.data.portfolioItems is list && request.resource.data.portfolioItems.size() <= 20)) &&
+             (!('aboutImages' in request.resource.data) || (request.resource.data.aboutImages is list && request.resource.data.aboutImages.size() <= 20)) &&
              (!('homeProducts' in request.resource.data) || isValidHomeProductsSnapshot(request.resource.data.homeProducts));
     }
 
@@ -358,6 +360,10 @@ service cloud.firestore {
                     'faqsKnown',
                     'testimonials',
                     'testimonialsKnown',
+                    'portfolioItems',
+                    'portfolioItemsKnown',
+                    'aboutImages',
+                    'aboutImagesKnown',
                     'allProducts',
                     'generatedAt',
                     'updatedAt'
@@ -380,6 +386,10 @@ service cloud.firestore {
                   (!('faqsKnown' in request.resource.data) || request.resource.data.faqsKnown is bool) &&
                   (!('testimonials' in request.resource.data) || request.resource.data.testimonials is list) &&
                   (!('testimonialsKnown' in request.resource.data) || request.resource.data.testimonialsKnown is bool) &&
+                  (!('portfolioItems' in request.resource.data) || request.resource.data.portfolioItems is list) &&
+                  (!('portfolioItemsKnown' in request.resource.data) || request.resource.data.portfolioItemsKnown is bool) &&
+                  (!('aboutImages' in request.resource.data) || request.resource.data.aboutImages is list) &&
+                  (!('aboutImagesKnown' in request.resource.data) || request.resource.data.aboutImagesKnown is bool) &&
                   (!('homeProducts' in request.resource.data) || request.resource.data.homeProducts is map) &&
                   ('updatedAt' in request.resource.data) && request.resource.data.updatedAt == request.time;
     }

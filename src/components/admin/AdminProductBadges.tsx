@@ -11,7 +11,6 @@ import type {
 } from '../../types';
 import { db } from '../../services/firebaseDb';
 import { writeHomepageProductSnapshot } from '../../services/homepageSnapshotAdmin';
-import { requestSeoDeploy } from '../../services/seoDeploy';
 import {
   getCustomProductBadgeStyle,
   getCustomProductBadgeText,
@@ -331,13 +330,6 @@ export default function AdminProductBadges({
       await commitProductBadgeUpdates(changedProducts);
 
       await writeHomepageProductSnapshot(updatedProducts);
-      void requestSeoDeploy({
-        source: 'admin:product-badges',
-        reason: 'Urun rozet tasarimlari guncellendi',
-        skipOnLocalhost: true,
-      }).catch((err) => {
-        console.warn('SEO yayini tetiklenemedi:', err);
-      });
 
       setProducts(updatedProducts);
       setSystemBadgeSettings(normalizedSystemSettings);

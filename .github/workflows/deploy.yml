@@ -1,7 +1,7 @@
 name: Deploy to Cloudflare Workers
 
-# Admin panelden gelen otomatik deploy ister (repository_dispatch) ile, elle
-# tetikleme (workflow_dispatch) ile VEYA main'e push ile calisir.
+# Admin paneldeki "Canliya Yayinla" butonundan gelen repository_dispatch ile,
+# elle tetikleme (workflow_dispatch) ile VEYA main'e push ile calisir.
 #
 # Akis: snapshot'i Firestore'dan tazele -> next build -> opennext build ->
 # wrangler deploy. Cloudflare'in kendi git-build'i KAPALI olmali (cift deploy
@@ -19,8 +19,7 @@ on:
   push:
     branches: [main]
 
-# Ayni anda tek deploy; yenisi gelince eskisini iptal et (admin art arda
-# kaydederse kotayi/dakikayi bosa harcamamak icin).
+# Ayni anda tek deploy; yenisi gelince eskisini iptal et.
 concurrency:
   group: deploy-cloudflare
   cancel-in-progress: true

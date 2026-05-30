@@ -5,7 +5,7 @@ const HOME_HERO_HYDRATION_DELAY_MS = 0;
 const HOME_DEALS_REVEAL_DELAY_MS = 1400;
 const HOME_SNAPSHOT_FALLBACK_DELAY_MS = 2400;
 // Firestore/AppCheck dogrulamalari ilk LCP hattina girmesin. Public snapshot
-// ilk gorunumu verir; admin save sonrasi tazelik Cloudflare re-deploy ile gelir,
+// ilk gorunumu verir; admin save sonrasi tazelik manuel "Canliya Yayinla" ile gelir,
 // bu arka plan kontrolu yalnizca gec kalan edge case'leri yakalar.
 const HOME_BACKGROUND_SNAPSHOT_REFRESH_DELAY_MS = 12000;
 

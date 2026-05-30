@@ -153,10 +153,9 @@ const HeroBannersSection: React.FC = () => {
           setIsLoadingBanners(false);
         }
         // Public snapshot tamamen bossa Firestore fallback'ine git (cold-deploy / permission edge case).
-        // Aksi halde Firestore'a otomatik refresh atmiyoruz — onHomepageSnapshotWritten
-        // Cloud Function'i admin save'inden 1-3 dk sonra Cloudflare re-deploy tetikleyerek
-        // inline/JSON'i taze tutuyor. Eski "18s sonra Firestore'dan tazele" akisi
-        // visible stale->fresh swap'e neden oluyordu, kaldirildi.
+        // Aksi halde Firestore'a otomatik refresh atmiyoruz. Inline/JSON snapshot,
+        // admin panelindeki "Canliya Yayinla" akisi Cloudflare build calistirdiginda tazelenir.
+        // Eski "18s sonra Firestore'dan tazele" akisi visible stale->fresh swap'e neden oluyordu, kaldirildi.
         // DEV: lokal de Cloudflare deploy yok, public/homepage-snapshot.json bayat kalir
         // — admin'den yeni banner eklendiginde gozukmez. Bu yuzden dev modda her zaman
         // Firestore'dan dogrula. Production'da bu blok devre disi (import.meta.env.DEV=false).

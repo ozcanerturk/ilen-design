@@ -42,7 +42,6 @@ import {
   type BlogPost,
   type BlogPostStatus,
 } from '../../services/blogQueries';
-import { requestSeoDeploy } from '../../services/seoDeploy';
 import { uploadResponsiveImageToCloudflareR2 } from '../../utils/imageUpload';
 import { BANNER_VARIANTS, type ResponsiveImageVariant } from '../../utils/imageVariants';
 import { useObjectUrl } from '../../hooks/useObjectUrls';
@@ -164,22 +163,6 @@ export default function AdminBlog({ openSections, toggleSection }: AdminBlogProp
     } finally {
       setIsLoading(false);
     }
-  };
-
-  const triggerBlogDeploy = (source: string, reason: string) => {
-    void requestSeoDeploy({ source, reason, skipOnLocalhost: true })
-      .then((result) => {
-        if (result.triggered) {
-          showAdminToast('Canlı yayın tetiklendi. Blog SEO çıktısı birkaç dakika içinde yenilenir.');
-        } else if (result.throttled) {
-          showAdminToast(`Canlı yayın zaten sırada. Yaklaşık ${result.retryAfterSeconds || 120} sn içinde tekrar istenebilir.`);
-        } else if (!result.success) {
-          showAdminToast(result.message || 'Canlı yayın isteği tamamlanamadı.');
-        }
-      })
-      .catch((err) => {
-        showAdminToast('Canlı yayın tetiklenemedi: ' + getErrorMessage(err));
-      });
   };
 
   useEffect(() => {
@@ -364,11 +347,6 @@ export default function AdminBlog({ openSections, toggleSection }: AdminBlogProp
         seoNoIndex: formData.seoNoIndex === true ? true : undefined,
         readingTimeMinutes: readingTime,
       });
-      const previousPost = editingPostId && editingPostId !== 'new'
-        ? posts.find((post) => post.id === editingPostId)
-        : null;
-      const shouldDeployAfterSave = formData.status === 'published' || previousPost?.status === 'published';
-
       if (editingPostId && editingPostId !== 'new') {
         await setDoc(doc(db, 'blogPosts', editingPostId), docData, { merge: true });
       } else {
@@ -379,9 +357,6 @@ export default function AdminBlog({ openSections, toggleSection }: AdminBlogProp
       closeForm();
       await refreshPosts();
       showAdminToast('Blog yazisi kaydedildi.');
-      if (shouldDeployAfterSave) {
-        triggerBlogDeploy('admin:blog-saved', `${formData.title.trim()} blog yazisi kaydedildi.`);
-      }
     } catch (err) {
       showAdminToast('Kaydedilemedi: ' + getErrorMessage(err));
     } finally {
@@ -391,15 +366,11 @@ export default function AdminBlog({ openSections, toggleSection }: AdminBlogProp
 
   const handleDelete = async (postId: string) => {
     if (!confirm('Bu blog yazisini silmek istediginize emin misiniz?')) return;
-    const deletedPost = posts.find((post) => post.id === postId);
     try {
       await deleteDoc(doc(db, 'blogPosts', postId));
       invalidateBlogCache();
       await refreshPosts();
       showAdminToast('Blog yazisi silindi.');
-      if (deletedPost?.status === 'published') {
-        triggerBlogDeploy('admin:blog-deleted', `${deletedPost.title} blog yazisi silindi.`);
-      }
     } catch (err) {
       showAdminToast('Silinemedi: ' + getErrorMessage(err));
     }
@@ -419,10 +390,6 @@ export default function AdminBlog({ openSections, toggleSection }: AdminBlogProp
       invalidateBlogCache();
       await refreshPosts();
       showAdminToast(nextStatus === 'published' ? 'Blog yazisi yayinlandi.' : 'Blog yazisi taslaga alindi.');
-      triggerBlogDeploy(
-        'admin:blog-status',
-        `${post.title} blog yazisi ${nextStatus === 'published' ? 'yayinlandi' : 'taslaga alindi'}.`
-      );
     } catch (err) {
       showAdminToast('Durum guncellenemedi: ' + getErrorMessage(err));
     }

@@ -24,7 +24,6 @@ import {
 import { buildProductSearchTerms } from '../../utils/productSearch';
 import { slugifySeo } from '../../utils/seo';
 import { writeHomepageCategorySnapshot, writeHomepageProductSnapshot } from '../../services/homepageSnapshotAdmin';
-import { requestSeoDeploy } from '../../services/seoDeploy';
 import { invalidateCategoryCache } from '../../services/categoryCache';
 import { writeJsonLocalStorageIfChanged } from '../../utils/localStorage';
 import { useObjectUrls } from '../../hooks/useObjectUrls';
@@ -485,8 +484,6 @@ export default function AdminProducts({
   const [categories, setCategories] = useState<ProductCategory[]>([]);
   const [isEditing, setIsEditing] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const [isSeoDeploying, setIsSeoDeploying] = useState(false);
-  const [seoDeployMessage, setSeoDeployMessage] = useState('');
   const [adminFilter, setAdminFilter] = useState('');
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [galleryFiles, setGalleryFiles] = useState<File[]>([]);
@@ -619,26 +616,6 @@ export default function AdminProducts({
 
   const loadProductCardMessages = React.useCallback(() => {
     setGlobalProductCardMessages(getDefaultProductCardMessages());
-  }, []);
-
-  const triggerSeoDeployAfterProductChange = React.useCallback(async (source: string, reason: string) => {
-    setIsSeoDeploying(true);
-    setSeoDeployMessage('SEO yayını hazırlanıyor...');
-
-    try {
-      const result = await requestSeoDeploy({ source, reason, skipOnLocalhost: true });
-      if (result.triggered) {
-        setSeoDeployMessage('SEO yayını tetiklendi. Sitemap ve ürün HTML çıktıları Cloudflare build bitince yenilenecek.');
-      } else if (result.throttled) {
-        setSeoDeployMessage(`SEO yayını zaten sırada. Yaklaşık ${result.retryAfterSeconds || 120} sn içinde tekrar istenebilir.`);
-      } else {
-        setSeoDeployMessage(result.message || 'SEO yayını isteği alındı.');
-      }
-    } catch (err: unknown) {
-      setSeoDeployMessage(`SEO yayını tetiklenemedi: ${getErrorMessage(err)}`);
-    } finally {
-      setIsSeoDeploying(false);
-    }
   }, []);
 
   const syncHomepageProductSnapshot = React.useCallback(async (nextProducts: Product[]) => {
@@ -862,10 +839,6 @@ export default function AdminProducts({
         }));
       }
       await syncHomepageProductSnapshot(nextProducts);
-      void triggerSeoDeployAfterProductChange(
-        isEditing ? 'admin:product-updated' : 'admin:product-created',
-        `${formData.id} urunu kaydedildi`
-      );
     } catch (err: unknown) {
       console.error(err);
       setUploading(false);
@@ -885,12 +858,11 @@ export default function AdminProducts({
         await deleteDoc(doc(db, 'products', id));
         const nextProducts = products.filter((product) => product.id !== id);
         await syncHomepageProductSnapshot(nextProducts);
-        void triggerSeoDeployAfterProductChange('admin:product-deleted', `${id} urunu silindi`);
       } catch (err: unknown) {
         showAdminToast("Silinemedi: " + getErrorMessage(err));
       }
     }
-  }, [products, syncHomepageProductSnapshot, triggerSeoDeployAfterProductChange]);
+  }, [products, syncHomepageProductSnapshot]);
 
   const editProduct = React.useCallback((p: Product) => {
     const productCategoryNames = getProductCategoryNames(p);
@@ -1134,11 +1106,7 @@ export default function AdminProducts({
       item.id === product.id ? { ...item, isActive: nextIsActive } : item
     );
     await syncHomepageProductSnapshot(nextProducts);
-    void triggerSeoDeployAfterProductChange(
-      'admin:product-status',
-      `${product.id} urunu ${product.isActive === false ? 'aktif' : 'pasif'} yapildi`
-    );
-  }, [products, syncHomepageProductSnapshot, triggerSeoDeployAfterProductChange]);
+  }, [products, syncHomepageProductSnapshot]);
 
   const resetForm = () => {
     setIsEditing(false);
@@ -1505,13 +1473,12 @@ export default function AdminProducts({
             return p;
           });
           await syncHomepageProductSnapshot(nextProducts);
-          void triggerSeoDeployAfterProductChange('admin:category-deleted', `${category.name} kategorisi silindi`);
         }
       } catch (err: unknown) {
         showAdminToast('Silinemedi: ' + getErrorMessage(err));
       }
     }
-  }, [categories, loadCategories, products, syncHomepageProductSnapshot, syncPublicCategoryNavigation, triggerSeoDeployAfterProductChange]);
+  }, [categories, loadCategories, products, syncHomepageProductSnapshot, syncPublicCategoryNavigation]);
 
   return (
     <div className="mb-6 bg-white rounded-xl shadow-sm border border-stone-100 overflow-hidden">
@@ -1538,16 +1505,6 @@ export default function AdminProducts({
 
       {openSections.products && (
         <div className="p-6 border-t border-stone-100" id="product-form-section">
-
-          {seoDeployMessage && (
-            <div className={`mb-5 rounded-xl border px-4 py-3 text-sm font-medium ${
-              seoDeployMessage.startsWith('SEO yayını tetiklenemedi')
-                ? 'border-red-200 bg-red-50 text-red-700'
-                : 'border-emerald-200 bg-emerald-50 text-emerald-700'
-            }`}>
-              {isSeoDeploying ? 'SEO yayını tetikleniyor...' : seoDeployMessage}
-            </div>
-          )}
 
           {/* İstatistik Satırı */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">

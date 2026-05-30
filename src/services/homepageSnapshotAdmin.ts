@@ -16,7 +16,6 @@ import {
   type HomepageFaq,
   type HomepageTestimonial,
 } from './homepageSnapshot';
-import { requestSeoDeploy } from './seoDeploy';
 
 const SNAPSHOT_PRODUCT_LIMIT = 8;
 const SNAPSHOT_HERO_LIMIT = 8;
@@ -185,7 +184,7 @@ const cacheHomepageSnapshotPatch = (
 
 export const writeHomepageSnapshotPatch = async (
   patch: Partial<HomepageSnapshot>,
-  options: { removeAllProducts?: boolean; skipDeploy?: boolean } = {}
+  options: { removeAllProducts?: boolean } = {}
 ) => {
   const sanitizedPatch = stripUndefined(patch);
   cacheHomepageSnapshotPatch(sanitizedPatch, options);
@@ -205,19 +204,6 @@ export const writeHomepageSnapshotPatch = async (
     directPayload,
     { merge: true }
   );
-
-  // Firestore yazimi basarili oldu — GitHub Actions uzerinden Cloudflare Worker deploy'u tetikle.
-  // Eski Firestore trigger'in (onHomepageSnapshotWritten) yerini bu cagri tutuyor.
-  // Fire-and-forget: admin UI'sini bloklamaz; hata olursa sadece konsola yazar.
-  if (!options.skipDeploy) {
-    void requestSeoDeploy({
-      source: 'admin:snapshot',
-      reason: 'Admin panelden snapshot guncellendi.',
-      skipOnLocalhost: true,
-    }).catch((err) => {
-      console.warn('[writeHomepageSnapshotPatch] Cloudflare deploy tetiklenemedi:', err);
-    });
-  }
 };
 
 export const buildHomepageProductSnapshot = (products: Product[]): Partial<HomepageSnapshot> => {
