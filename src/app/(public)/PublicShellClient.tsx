@@ -1,12 +1,10 @@
 'use client';
 
-// GECICI: Bu shell hala React Router 7 hook'larina (useNavigate, useLocation, Link)
-// bagimli olan AppHeader/Footer/NavLinks/CookieConsent komponentlerini cagiriyor.
-// Bunlari Next router'a port etmek Faz 3+ isi; bu arada MemoryRouter ile sariyoruz
-// ki hook'lar crash etmesin. Adres cubugu Next.js'in elinde, RR sadece kendi
-// local state'ini tutuyor. Header link'leri henuz Next'e navigate etmeyecek;
-// bu Faz 3'te yapilacak.
-import { MemoryRouter } from 'react-router-dom';
+// AppHeader/Footer/NavLinks/CookieConsent legacy component'leri react-router-dom'dan
+// Link/useNavigate/useLocation import ediyor. next.config.mjs'deki webpack alias
+// bu import'lari src/app/_lib/react-router-next-shim.tsx'e yonlendirir; shim
+// React Router API'lerini Next router uzerine kurar. Boylece MemoryRouter
+// sarmaya gerek yok, gercek navigasyon ve dogru hydration calisir.
 import React, { useEffect, useState, type ReactNode } from 'react';
 import type { AddToCart } from '@/src/types';
 import { AppHeader } from '@/src/components/layout/AppHeader';
@@ -81,14 +79,6 @@ function AnalyticsPageViewTracker() {
 }
 
 export default function PublicShellClient({ children }: { children: ReactNode }) {
-  return (
-    <MemoryRouter>
-      <PublicShellInner>{children}</PublicShellInner>
-    </MemoryRouter>
-  );
-}
-
-function PublicShellInner({ children }: { children: ReactNode }) {
   const disablePublicShellRemoteFetch = true;
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isPublicDarkTheme, setIsPublicDarkTheme] = useState(readPublicDarkThemePreference);

@@ -1,12 +1,11 @@
 'use client';
 
-import { useParams } from 'next/navigation';
 import dynamic from 'next/dynamic';
-import { MemoryRouter, Routes, Route } from 'react-router-dom';
 
 // Legacy BlogPost komponenti react-router'in useParams ile slug okur.
-// Next params'tan slug'i alip iceri yerel bir MemoryRouter ile bagliyoruz;
-// hata verecek bir external navigate olursa MemoryRouter shadow eder.
+// next.config.mjs alias'i react-router-dom'u Next shim'e yonlendirdigi icin
+// useParams artik Next route params'ini doner; slug dogru gelir.
+// MemoryRouter/Routes sarmaya gerek yok.
 const BlogPost = dynamic(() => import('@/src/legacy-pages/BlogPost'), {
   ssr: false,
   loading: () => (
@@ -17,14 +16,5 @@ const BlogPost = dynamic(() => import('@/src/legacy-pages/BlogPost'), {
 });
 
 export default function BlogPostClient() {
-  const params = useParams<{ slug: string }>();
-  const slug = params?.slug ?? '';
-
-  return (
-    <MemoryRouter initialEntries={[`/blog/${slug}`]}>
-      <Routes>
-        <Route path="/blog/:slug" element={<BlogPost />} />
-      </Routes>
-    </MemoryRouter>
-  );
+  return <BlogPost />;
 }

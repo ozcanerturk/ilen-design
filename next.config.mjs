@@ -6,6 +6,8 @@
 // SSR/SSG karari her sayfada `export const dynamic = 'force-static'` / 'force-dynamic'
 // veya `generateStaticParams` ile yapilir. Default: SSG nerede mumkunse.
 
+import path from 'node:path';
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
@@ -105,6 +107,19 @@ const nextConfig = {
       }
     }
     config.plugins.push(new webpack.DefinePlugin(defines));
+
+    // react-router-dom -> Next navigation shim alias.
+    // Legacy component'ler (AppHeader, Footer, NavLinks, ProductCard, home/*)
+    // react-router-dom'dan Link/useNavigate/useLocation/useParams/useSearchParams
+    // import ediyor. MemoryRouter ile sarmak navigasyonu bozuyordu (link tiklayinca
+    // URL degismiyor + React #418 hydration mismatch). Bu alias ile tum react-router-dom
+    // import'lari Next router uzerine kurulu shim'e yonlenir.
+    config.resolve = config.resolve || {};
+    config.resolve.alias = {
+      ...(config.resolve.alias || {}),
+      'react-router-dom': path.resolve(process.cwd(), 'src/app/_lib/react-router-next-shim.tsx'),
+    };
+
     return config;
   },
 };
