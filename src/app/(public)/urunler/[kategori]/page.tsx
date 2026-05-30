@@ -4,8 +4,10 @@ import { notFound } from 'next/navigation';
 import { canonicalUrl } from '@/src/utils/seo';
 import { seoToMetadata } from '../../../_lib/seoToMetadata';
 import {
+  getAllProducts,
   getCategorySlugs,
   getProductsByCategory,
+  type SnapshotProduct,
 } from '../../../_lib/productSnapshot';
 import CategoryClient from './CategoryClient';
 
@@ -13,16 +15,41 @@ interface CategoryPageProps {
   params: Promise<{ kategori: string }>;
 }
 
-// SSG: tum bilinen kategoriler build-time'da uretilir.
+// Ozel filtreler: gercek urun kategorisi degil, legacy Products'in client'ta
+// uyguladigi filtreler. URL slug'lari legacy navigasyonla esit olmali
+// (bkz. src/legacy-pages/Products.tsx handleCategoryChange).
+//   - İndirimli Ürünler -> /urunler/indirimli
+//   - Çok Satanlar       -> /urunler/cok-satanlar
+const SPECIAL_FILTERS: Record<string, { title: string; match: (p: SnapshotProduct) => boolean }> = {
+  indirimli: {
+    title: 'İndirimli Ürünler',
+    match: (p) =>
+      Boolean(
+        (p as { isPriceDropped?: boolean }).isPriceDropped ||
+          (typeof p.oldPrice === 'number' && typeof p.price === 'number' && p.oldPrice > p.price)
+      ),
+  },
+  'cok-satanlar': {
+    title: 'Çok Satanlar',
+    match: (p) => Boolean((p as { isBestSeller?: boolean }).isBestSeller),
+  },
+};
+
+// SSG: tum bilinen kategoriler + ozel filtreler build-time'da uretilir.
 export function generateStaticParams() {
-  return getCategorySlugs().map((kategori) => ({ kategori }));
+  const categorySlugs = getCategorySlugs().map((kategori) => ({ kategori }));
+  const specialSlugs = Object.keys(SPECIAL_FILTERS).map((kategori) => ({ kategori }));
+  return [...categorySlugs, ...specialSlugs];
 }
 
 export async function generateMetadata({ params }: CategoryPageProps): Promise<Metadata> {
   const { kategori } = await params;
-  const products = getProductsByCategory(kategori);
+  const special = SPECIAL_FILTERS[kategori];
+  const products = special
+    ? getAllProducts().filter(special.match)
+    : getProductsByCategory(kategori);
   const categoryDisplayName =
-    products[0]?.categoryName || products[0]?.category || kategori;
+    special?.title || products[0]?.categoryName || products[0]?.category || kategori;
   // title'a ` | İlen Design` eklemiyoruz; root layout template'i ekliyor.
   const description = `${categoryDisplayName} kategorisindeki el işçiliği ahşap saksı, bahçe çiti ve dekoratif dış mekan tasarımlarını keşfedin.`;
   const url = canonicalUrl(`/urunler/${kategori}`);
@@ -38,12 +65,19 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
 
 export default async function CategoryPage({ params }: CategoryPageProps) {
   const { kategori } = await params;
-  const products = getProductsByCategory(kategori);
-  if (products.length === 0) {
+  const special = SPECIAL_FILTERS[kategori];
+  const products = special
+    ? getAllProducts().filter(special.match)
+    : getProductsByCategory(kategori);
+
+  // Ozel filtreler (indirimli/cok-satanlar) snapshot'ta bos olsa bile 404
+  // DONMEZ: legacy Products client'ta Firestore'dan canli veriyle doldurur.
+  // Sadece gercek bir kategori slug'i hic urun icermiyorsa 404.
+  if (!special && products.length === 0) {
     notFound();
   }
   const categoryDisplayName =
-    products[0]?.categoryName || products[0]?.category || kategori;
+    special?.title || products[0]?.categoryName || products[0]?.category || kategori;
 
   return (
     <>
