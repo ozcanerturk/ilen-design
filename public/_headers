@@ -84,11 +84,10 @@
 /initial-bootstrap.js
   Cache-Control: no-cache, max-age=0, must-revalidate
 
-/sitemap.xml
-  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
-
-/robots.txt
-  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+# NOT: /sitemap.xml ve /robots.txt BURADA TANIMLI DEGIL. _headers'ta listelenince
+# OpenNext bu path'leri statik asset route'u sayip dinamik route'lari (src/app/sitemap.ts,
+# src/app/robots.ts) golgeliyordu -> canli'da eski/yanlis (slash'li) sitemap servis ediliyordu.
+# Cache-Control'u artik route'larin kendisi veriyor (revalidate).
 
 /favicon/*
   Cache-Control: public, max-age=604800
