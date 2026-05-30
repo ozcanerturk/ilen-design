@@ -12,10 +12,10 @@ name: Deploy to Cloudflare Workers
 #   FIREBASE_SERVICE_ACCOUNT (base64; opsiyonel - yoksa public REST fallback)
 #   VITE_* (11 adet, asagida)
 
-on:
+'on':
   repository_dispatch:
     types: [admin-deploy]
-  workflow_dispatch: {}
+  workflow_dispatch:
   push:
     branches: [main]
 
