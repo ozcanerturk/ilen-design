@@ -476,7 +476,7 @@ const ProductDetail = React.memo(function ProductDetail({ idOverride }: ProductD
   };
 
   return (
-    <div className="min-h-screen bg-stone-50 pb-8 pt-[var(--app-header-height,6rem)] transition-colors duration-300 md:pb-10 lg:pb-12">
+    <div className="product-detail-page min-h-screen bg-stone-50 pb-8 pt-[var(--app-header-height,6rem)] transition-colors duration-300 md:pb-10 lg:pb-12">
       <Seo
         title={seoTitle}
         description={seoDesc}

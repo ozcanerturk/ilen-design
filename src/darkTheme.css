@@ -155,6 +155,15 @@
   background-color: #1b1b1b;
 }
 
+/* Urun detay sayfasinin ANA arka plani shell ile ayni (#141414) olmali.
+ * Container .bg-stone-50 oldugu icin yukaridaki genel kural #1b1b1b veriyordu;
+ * .product-detail-page hedef class'i ile ana zemini #141414'e sabitliyoruz.
+ * (Kart/yuzey elemanlari hala #1b1b1b kontrastinda kalir.) */
+.public-dark-theme .product-detail-page.bg-stone-50,
+.public-dark-theme .product-detail-page {
+  background-color: #141414;
+}
+
 .public-dark-theme .public-page-surface > .bg-white,
 .public-dark-theme .public-page-surface > .bg-stone-50,
 .public-dark-theme .public-page-surface > .bg-stone-100 {
