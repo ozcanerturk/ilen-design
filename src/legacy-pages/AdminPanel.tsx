@@ -92,7 +92,6 @@ const AdminHeroBanners = React.lazy(() => import('../components/admin/AdminHeroB
 const AdminPortfolio = React.lazy(() => import('../components/admin/AdminPortfolio'));
 const AdminFaq = React.lazy(() => import('../components/admin/AdminFaq'));
 const AdminTestimonials = React.lazy(() => import('../components/admin/AdminTestimonials'));
-const AdminDangerZone = React.lazy(() => import('../components/admin/AdminDangerZone'));
 
 const ADMIN_SECTIONS: AdminSectionConfig[] = [
   {
@@ -227,7 +226,6 @@ function AdminPanelContent() {
   const [isRefreshingSnapshot, setIsRefreshingSnapshot] = useState(false);
   const [isPublishingSeo, setIsPublishingSeo] = useState(false);
   const [isSeoDeployConfirmOpen, setIsSeoDeployConfirmOpen] = useState(false);
-  const [isDangerZoneOpen, setIsDangerZoneOpen] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [snapshotMessage, setSnapshotMessage] = useState('');
   const [seoDeployMessage, setSeoDeployMessage] = useState('');
@@ -558,31 +556,6 @@ function AdminPanelContent() {
           </React.Suspense>
         );
       })}
-
-      {isDangerZoneOpen ? (
-        <React.Suspense fallback={<AdminSectionLoading />}>
-          <AdminDangerZone onCollapse={() => setIsDangerZoneOpen(false)} />
-        </React.Suspense>
-      ) : (
-        <div className="mb-6 overflow-hidden rounded-xl border-2 border-red-100 bg-white shadow-sm">
-          <button
-            type="button"
-            onClick={() => setIsDangerZoneOpen(true)}
-            className="flex w-full items-center justify-between gap-4 bg-red-50/70 p-6 text-left transition-colors hover:bg-red-50"
-          >
-            <div className="flex min-w-0 items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-100 text-red-700">
-                <AlertTriangle className="h-5 w-5" />
-              </div>
-              <div className="min-w-0">
-                <h2 className="text-xl font-bold text-red-900">Tehlikeli Bolge</h2>
-                <p className="text-sm font-normal text-red-700">Geri alinamayan islemler icin tiklayip acin.</p>
-              </div>
-            </div>
-            <ChevronDown className="h-5 w-5 shrink-0 text-red-700" />
-          </button>
-        </div>
-      )}
 
     </div>
   );
