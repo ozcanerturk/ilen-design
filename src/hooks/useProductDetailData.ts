@@ -1,8 +1,36 @@
 import React from 'react';
 import type { Product } from '../types';
 import { fetchActiveProductById, fetchSimilarProducts } from '../services/productQueries';
+import {
+  fetchPublicHomepageSnapshotFile,
+  readCachedHomepageSnapshot,
+  type HomepageSnapshot,
+} from '../services/homepageSnapshot';
 import { writeJsonLocalStorageIfChanged } from '../utils/localStorage';
 import { runAfterCriticalPaint } from '../utils/runAfterCriticalPaint';
+
+// Firestore (AppCheck/izin) basarisiz olursa urunu snapshot'tan bul.
+// Boylece AppCheck 403 / gecici hata durumunda bile urun detay calisir.
+const findProductInSnapshot = (
+  snapshot: HomepageSnapshot | null | undefined,
+  id: string
+): Product | null => {
+  const all = snapshot?.allProducts;
+  if (!Array.isArray(all)) return null;
+  return all.find((p) => p?.id === id || (p as { seoSlug?: string })?.seoSlug === id) ?? null;
+};
+
+// Once cache'ten, yoksa public /homepage-snapshot.json dosyasindan urunu getir.
+const fetchProductFromSnapshot = async (id: string): Promise<Product | null> => {
+  const cached = findProductInSnapshot(readCachedHomepageSnapshot(), id);
+  if (cached) return cached;
+  try {
+    const file = await fetchPublicHomepageSnapshotFile();
+    return findProductInSnapshot(file, id);
+  } catch {
+    return null;
+  }
+};
 
 const rememberRecentlyViewedProduct = (productId: string) => {
   try {
@@ -63,23 +91,28 @@ export const useProductDetailData = (id?: string) => {
     setSimilarProducts([]);
 
     fetchActiveProductById(id)
-      .then((foundProduct) => {
+      .then(async (foundProduct) => {
         if (!isMounted) return;
 
-        setProduct(foundProduct);
+        // Firestore urunu bulamazsa (null) snapshot fallback'ine dus.
+        // AppCheck 403 / izin sorunlarinda urun yine de gosterilir.
+        const resolvedProduct = foundProduct ?? (await fetchProductFromSnapshot(id));
+        if (!isMounted) return;
+
+        setProduct(resolvedProduct);
         setIsLoadingProduct(false);
 
-        if (!foundProduct) return;
-        runAfterCriticalPaint(() => rememberRecentlyViewedProduct(foundProduct.id));
+        if (!resolvedProduct) return;
+        runAfterCriticalPaint(() => rememberRecentlyViewedProduct(resolvedProduct.id));
 
         cancelSimilarLoad = runAfterCriticalPaint(() => {
           if (!isMounted) return;
 
-          fetchSimilarProducts(foundProduct, SIMILAR_PRODUCTS_CANDIDATE_LIMIT)
+          fetchSimilarProducts(resolvedProduct, SIMILAR_PRODUCTS_CANDIDATE_LIMIT)
             .then((items) => {
               if (isMounted) {
                 setSimilarProducts(
-                  rotateSimilarProducts(items, foundProduct.id).slice(0, SIMILAR_PRODUCTS_DISPLAY_LIMIT)
+                  rotateSimilarProducts(items, resolvedProduct.id).slice(0, SIMILAR_PRODUCTS_DISPLAY_LIMIT)
                 );
               }
             })
@@ -89,12 +122,16 @@ export const useProductDetailData = (id?: string) => {
             });
         }, 400);
       })
-      .catch((err) => {
+      .catch(async (err) => {
         console.error('Urun detay urunleri cekilirken hata:', err);
-        if (isMounted) {
-          setProduct(null);
-          setSimilarProducts([]);
-          setIsLoadingProduct(false);
+        // Firestore hatasi (AppCheck 403 dahil) -> snapshot fallback.
+        const fallbackProduct = await fetchProductFromSnapshot(id);
+        if (!isMounted) return;
+        setProduct(fallbackProduct);
+        setSimilarProducts([]);
+        setIsLoadingProduct(false);
+        if (fallbackProduct) {
+          runAfterCriticalPaint(() => rememberRecentlyViewedProduct(fallbackProduct.id));
         }
       });
 
