@@ -24,6 +24,14 @@ import { useWindowVirtualizer } from '@tanstack/react-virtual';
 
 const PAGE_SIZE = 24;
 const INITIAL_PRODUCT_PLACEHOLDER_COUNT = 6;
+// PERF: Urunler/kategoriler statik snapshot'tan (/homepage-snapshot.json +
+// localStorage) tam geliyor. Snapshot her admin degisiminde rebuild oluyor,
+// yani zaten taze. Firestore canli tazeleme (fetchActiveProductPage +
+// fetchProductFilterCategories) bu yuzden neredeyse ayni veriyi tekrar cekip
+// AppCheck -> reCAPTCHA (~748KB) yukluyordu. Katalog kucukken (urun < PAGE_SIZE,
+// sayfalama tetiklenmiyor) Firestore tazeleme marjinal; bu flag ile kapatildi.
+// Katalog buyurse (>24 urun, gercek sayfalama gerekirse) false yapilabilir.
+const PREFER_SNAPSHOT_ONLY = true;
 const PRODUCT_FILTER_CATEGORIES_CACHE_KEY = 'cachedProductFilterCategories';
 const PRODUCT_FILTER_CATEGORIES_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
 const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : React.useLayoutEffect;
@@ -550,25 +558,31 @@ const ProductsPage = React.memo(function ProductsPage({ categorySlugOverride }: 
 
     applySnapshot(initialSnapshot);
 
-    import('../services/categoryQueries')
-      .then(({ fetchProductFilterCategories }) => fetchProductFilterCategories())
-      .then((categoryNames) => {
-        if (!isMounted) return;
-        setCategories((currentCategories) => mergeCategoryLists(categoryNames, currentCategories));
-        writeJsonLocalStorageIfChanged(PRODUCT_FILTER_CATEGORIES_CACHE_KEY, {
-          items: categoryNames,
-          savedAt: Date.now(),
-        });
-        setCategoryLoadError(null);
-        setIsLoadingCategories(false);
-      })
-      .catch((err) => {
-        console.error('Kategori sekmeleri yüklenirken hata:', err);
-        if (isMounted) {
-          setCategoryLoadError('Kategori filtreleri yüklenemedi. Ürünleri yine de görüntüleyebilirsiniz.');
+    // PERF: snapshot kategorileri yeterli; Firestore'dan kategori tazelemesi
+    // (reCAPTCHA tetikler) yalnizca PREFER_SNAPSHOT_ONLY kapaliyken yapilir.
+    if (!PREFER_SNAPSHOT_ONLY) {
+      import('../services/categoryQueries')
+        .then(({ fetchProductFilterCategories }) => fetchProductFilterCategories())
+        .then((categoryNames) => {
+          if (!isMounted) return;
+          setCategories((currentCategories) => mergeCategoryLists(categoryNames, currentCategories));
+          writeJsonLocalStorageIfChanged(PRODUCT_FILTER_CATEGORIES_CACHE_KEY, {
+            items: categoryNames,
+            savedAt: Date.now(),
+          });
+          setCategoryLoadError(null);
           setIsLoadingCategories(false);
-        }
-      });
+        })
+        .catch((err) => {
+          console.error('Kategori sekmeleri yüklenirken hata:', err);
+          if (isMounted) {
+            setCategoryLoadError('Kategori filtreleri yüklenemedi. Ürünleri yine de görüntüleyebilirsiniz.');
+            setIsLoadingCategories(false);
+          }
+        });
+    } else {
+      setIsLoadingCategories(false);
+    }
 
     const cancel = runAfterPageSettled(() => {
       fetchPublicHomepageSnapshotFile()
@@ -583,7 +597,12 @@ const ProductsPage = React.memo(function ProductsPage({ categorySlugOverride }: 
           if (isMounted) {
             setIsLoadingCategories(false);
             setIsSnapshotHydrating(false);
-            setHasLiveProductsStarted(true);
+            // PERF: snapshot-only modda "canli mod"a gecmiyoruz. hasLiveProductsStarted
+            // false kalinca filtreleme/siralama snapshot uzerinden (Firestore'suz,
+            // reCAPTCHA'siz) yapilir; aksi halde kod Firestore'a yonelirdi.
+            if (!PREFER_SNAPSHOT_ONLY) {
+              setHasLiveProductsStarted(true);
+            }
           }
         });
     }, deferredCatalogHydrationDelay);
@@ -604,6 +623,9 @@ const ProductsPage = React.memo(function ProductsPage({ categorySlugOverride }: 
     categoryOverride?: string,
     forceLive = false
   ) => {
+    // PERF: snapshot-only modda Firestore urun cagrisi (reCAPTCHA) yapilmaz.
+    // Urunler/filtreleme/siralama tamamen snapshot uzerinden calisir.
+    if (PREFER_SNAPSHOT_ONLY) return;
     if (!forceLive && !hasLiveProductsStarted) return;
     if (shouldWaitForCategoryResolution) return;
     if (!reset && isLoadingProductsRef.current) return;

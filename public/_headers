@@ -58,6 +58,14 @@
 /cerez-politikasi
   Cache-Control: public, max-age=0, s-maxage=3600, stale-while-revalidate=86400
 
+# Next.js hash'li statik varliklar (JS/CSS/font/media). Icerik degisince dosya
+# adindaki hash degisir, bu yuzden guvenle 1 yil immutable cache'lenebilir.
+# KRITIK: bu kural olmadan Next default `max-age=0, must-revalidate` verir ve
+# tekrar ziyaretlerde her chunk yeniden dogrulanir (gereksiz network).
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Vite donemi kalintisi (artik kullanilmiyor; zararsiz, ileride silinebilir)
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 
