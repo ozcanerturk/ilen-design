@@ -1,13 +1,22 @@
 import type { Metadata } from 'next';
-import { canonicalUrl } from '@/src/utils/seo';
+import Link from 'next/link';
+import {
+  buildBlogCollectionSchema,
+  buildBreadcrumbSchema,
+  canonicalUrl,
+  getBlogPostPath,
+} from '@/src/utils/seo';
 import { seoToMetadata } from '../../_lib/seoToMetadata';
-import BlogClient from './BlogClient';
+import StructuredData from '../../_lib/StructuredData';
+import { getAllBlogPosts } from '../../_lib/blogSnapshot';
+import BlogIndex from './BlogIndex';
 
-const seoDescription = 'Ahşap saksı seçimi, bahçe çiti bakımı, dış mekan ahşap tasarımları ve daha fazlası — İlen Design rehber yazıları.';
+const seoDescription =
+  'Ahşap saksı seçimi, bahçe çiti bakımı, dış mekan ahşap tasarımları ve daha fazlası — İlen Design rehber yazıları.';
 const seoCanonicalUrl = canonicalUrl('/blog');
 
 export const metadata: Metadata = seoToMetadata({
-  title: 'Blog | İlen Design',
+  title: 'Blog',
   description: seoDescription,
   canonical: seoCanonicalUrl,
   ogTitle: 'Blog | İlen Design',
@@ -15,6 +24,55 @@ export const metadata: Metadata = seoToMetadata({
   ogUrl: seoCanonicalUrl,
 });
 
+// SSG: tum yayinlanmis blog yazilari HTML'de server-render edilir.
+// Eski versiyonda /blog client-only idi -> Googlebot HTML'de tek bir yazi
+// linki goremiyordu. Artik snapshot'tan gercek icerik uretiliyor.
 export default function BlogPage() {
-  return <BlogClient />;
+  const posts = getAllBlogPosts();
+
+  const structuredData = [
+    buildBlogCollectionSchema(
+      posts.map((post) => ({
+        title: post.title,
+        slug: post.slug,
+        publishedAt: post.publishedAt,
+        excerpt: post.excerpt,
+        imageUrl: post.coverImageUrl,
+      }))
+    ),
+    buildBreadcrumbSchema([
+      { name: 'Ana Sayfa', path: '/' },
+      { name: 'Blog', path: '/blog' },
+    ]),
+  ];
+
+  return (
+    <>
+      <StructuredData data={structuredData} />
+
+      {/* Gercek gorunur tasarim: editoryel liste (featured + grid + filtre). */}
+      <BlogIndex posts={posts} />
+
+      {/* SEO blogu: Googlebot JS calistirmadan da tum yazilari ve ic linkleri
+          HTML body'sinde gorsun diye. Gorsel olarak gizli (sr-only).
+          BlogIndex zaten gercek <a> linkleri render ediyor; bu blok ek
+          guvence (filtre state'i ne olursa olsun tum linkler HTML'de). */}
+      {posts.length > 0 && (
+        <div className="sr-only">
+          <h2>Tüm Blog Yazıları</h2>
+          <ul>
+            {posts.map((post) => (
+              <li key={post.id}>
+                <Link href={`${getBlogPostPath(post.slug)}/`}>
+                  {post.category && <span>{post.category}</span>}
+                  <span>{post.title}</span>
+                  {post.excerpt && <span>{post.excerpt}</span>}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </>
+  );
 }

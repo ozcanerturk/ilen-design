@@ -1,24 +1,110 @@
 import type { Metadata } from 'next';
-import BlogPostClient from './BlogPostClient';
+import { notFound } from 'next/navigation';
+import {
+  absoluteUrl,
+  buildBlogPostingSchema,
+  buildBreadcrumbSchema,
+  canonicalUrl,
+  DEFAULT_OG_IMAGE,
+  getBlogPostPath,
+  truncateSeoDescription,
+} from '@/src/utils/seo';
+import { seoToMetadata } from '../../../_lib/seoToMetadata';
+import StructuredData from '../../../_lib/StructuredData';
+import {
+  getBlogPostBySlug,
+  getBlogSlugs,
+  getRelatedBlogPosts,
+} from '../../../_lib/blogSnapshot';
+import BlogArticle from './BlogArticle';
 
 interface BlogPostPageProps {
   params: Promise<{ slug: string }>;
 }
 
-// Slug bazli SEO metadata, Faz 9'da Firestore REST API ile build-time fetch'e
-// gecirilecek. Su an sadece title'a slug'i ekliyoruz.
-export async function generateMetadata({ params }: BlogPostPageProps): Promise<Metadata> {
-  const { slug } = await params;
-  const readableTitle = slug
-    .split('-')
-    .map((s) => s.charAt(0).toUpperCase() + s.slice(1))
-    .join(' ');
-  return {
-    title: `${readableTitle} | İlen Design Blog`,
-    description: 'İlen Design blog yazisi - ahsap saksi, bahce citi ve dis mekan tasarimlari hakkinda.',
-  };
+// SSG: snapshot'taki tum yayinlanmis yazilar build-time'da uretilir.
+export function generateStaticParams() {
+  return getBlogSlugs().map((slug) => ({ slug }));
 }
 
-export default function BlogPostPage() {
-  return <BlogPostClient />;
+export async function generateMetadata({ params }: BlogPostPageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const post = getBlogPostBySlug(decodeURIComponent(slug));
+
+  if (!post) {
+    return {
+      title: 'Yazı bulunamadı | İlen Design Blog',
+      description: 'Aradığınız blog yazısı bulunamadı.',
+      robots: { index: false, follow: true },
+    };
+  }
+
+  const description = truncateSeoDescription(
+    post.seoDescription || post.excerpt || post.title,
+    300
+  );
+  const url = canonicalUrl(getBlogPostPath(post.slug));
+  const ogImage = post.coverImageUrl ? absoluteUrl(post.coverImageUrl) : DEFAULT_OG_IMAGE;
+
+  return seoToMetadata({
+    title: post.seoTitle || post.title,
+    description,
+    canonical: url,
+    robots: post.seoNoIndex ? 'noindex,follow' : undefined,
+    ogTitle: post.seoTitle || `${post.title} | İlen Design`,
+    ogDescription: description,
+    ogUrl: url,
+    ogType: 'article',
+    ogImage,
+    ogImageAlt: post.coverImageAlt || post.title,
+  });
+}
+
+// content (yazi govdesi) snapshot'ta TUTULMAZ -> client'ta canli Firestore'dan
+// yuklenir. Bilinmeyen bir slug snapshot'ta yoksa, yine de client deneyebilsin
+// diye 404 atmiyoruz; client bulamazsa /blog'a yonlendirir.
+export const dynamicParams = true;
+
+export default async function BlogPostPage({ params }: BlogPostPageProps) {
+  const { slug } = await params;
+  const decodedSlug = decodeURIComponent(slug);
+  const post = getBlogPostBySlug(decodedSlug);
+
+  // Snapshot'ta yoksa: build-time olmayan (yeni yayinlanmis) bir yazi olabilir.
+  // BlogArticle client'ta Firestore'dan dener; bulamazsa 404 davranisi orada.
+  if (!post) {
+    return <BlogArticle slug={decodedSlug} initialPost={null} relatedPosts={[]} />;
+  }
+
+  const description = truncateSeoDescription(
+    post.seoDescription || post.excerpt || post.title,
+    300
+  );
+  const related = getRelatedBlogPosts(post.slug, 3);
+
+  const structuredData = [
+    buildBlogPostingSchema({
+      title: post.title,
+      description,
+      slug: post.slug,
+      publishedAt: post.publishedAt,
+      updatedAt: post.updatedAt,
+      author: post.author,
+      imageUrl: post.coverImageUrl,
+      keywords: post.seoKeywords,
+      category: post.category,
+    }),
+    buildBreadcrumbSchema([
+      { name: 'Ana Sayfa', path: '/' },
+      { name: 'Blog', path: '/blog' },
+      { name: post.title, path: getBlogPostPath(post.slug) },
+    ]),
+  ];
+
+  return (
+    <>
+      <StructuredData data={structuredData} />
+      <BlogArticle slug={post.slug} initialPost={post} relatedPosts={related} />
+    </>
+  );
 }
