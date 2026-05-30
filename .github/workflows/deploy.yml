@@ -1,0 +1,78 @@
+name: Deploy to Cloudflare Workers
+
+# Admin panelden gelen otomatik deploy ister (repository_dispatch) ile, elle
+# tetikleme (workflow_dispatch) ile VEYA main'e push ile calisir.
+#
+# Akis: snapshot'i Firestore'dan tazele -> next build -> opennext build ->
+# wrangler deploy. Cloudflare'in kendi git-build'i KAPALI olmali (cift deploy
+# olmasin); deploy bu workflow'dan yapilir. Detay: docs/nextjs-deploy.md
+#
+# Gerekli GitHub Secrets (Settings -> Secrets and variables -> Actions):
+#   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID
+#   FIREBASE_SERVICE_ACCOUNT (base64; opsiyonel - yoksa public REST fallback)
+#   VITE_* (11 adet, asagida)
+
+on:
+  repository_dispatch:
+    types: [admin-deploy]
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+
+# Ayni anda tek deploy; yenisi gelince eskisini iptal et (admin art arda
+# kaydederse kotayi/dakikayi bosa harcamamak icin).
+concurrency:
+  group: deploy-cloudflare
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node (CI ile ayni surum)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install firebase-functions deps (snapshot export icin)
+        run: npm --prefix firebase-functions ci
+
+      - name: Build (snapshot tazele + next + opennext)
+        env:
+          # Snapshot export: Admin SDK icin service account (yoksa public REST fallback)
+          ALLOW_PUBLIC_FIRESTORE_REST_SNAPSHOT: 'true'
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          # Build-time public degiskenler (next.config DefinePlugin bunlari gomer)
+          VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
+          VITE_FIREBASE_APP_CHECK_SITE_KEY: ${{ secrets.VITE_FIREBASE_APP_CHECK_SITE_KEY }}
+          VITE_FIREBASE_APP_ID: ${{ secrets.VITE_FIREBASE_APP_ID }}
+          VITE_FIREBASE_AUTH_DOMAIN: ${{ secrets.VITE_FIREBASE_AUTH_DOMAIN }}
+          VITE_FIREBASE_MEASUREMENT_ID: ${{ secrets.VITE_FIREBASE_MEASUREMENT_ID }}
+          VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.VITE_FIREBASE_MESSAGING_SENDER_ID }}
+          VITE_FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
+          VITE_FIREBASE_STORAGE_BUCKET: ${{ secrets.VITE_FIREBASE_STORAGE_BUCKET }}
+          VITE_IMAGE_UPLOADER_URL: ${{ secrets.VITE_IMAGE_UPLOADER_URL }}
+          VITE_RECAPTCHA_V3_SITE_KEY: ${{ secrets.VITE_RECAPTCHA_V3_SITE_KEY }}
+          VITE_WHATSAPP_NUMBER: ${{ secrets.VITE_WHATSAPP_NUMBER }}
+        run: |
+          npm run snapshot:homepage
+          npm run validate:homepage-snapshot
+          npx next build
+          npx opennextjs-cloudflare build --skipNextBuild
+
+      - name: Deploy to Cloudflare Workers
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx wrangler deploy
+
+      - name: Deploy ozeti
+        if: success()
+        run: echo "Deploy tamam. Tetikleyici: ${{ github.event_name }} ${{ github.event.action }}"
