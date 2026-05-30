@@ -41,12 +41,13 @@ const nextConfig = {
     ],
   },
 
-  // Eski Vite + React Router URL semasi korunur:
-  //   /urunler/   -> liste
-  //   /urun/[slug]/ -> detay
-  //   /blog/, /hakkimizda/ vs.
-  // Bunlar app/ dizini icinde route segment'leri olarak tanimlanacak.
-  trailingSlash: true,
+  // trailingSlash KAPALI: OpenNext (Cloudflare Workers) trailing slash'li
+  // istegi (/urun/x/) SSG asset'ine (/urun/x.html, prerender-manifest'te
+  // slash'siz kayitli) maplemekte basarisiz oluyordu -> urun detay 404.
+  // Slash'siz URL semasi (/urun/x) ile sorun cozuluyor.
+  // NOT: Eski Vite site /urun/x/ kullaniyordu; Google yeni slash'siz URL'leri
+  // yeniden indeksleyecek. Canonical ve sitemap de slash'siz uretiliyor.
+  trailingSlash: false,
 
   // src/ dizinindeki eski Vite kodu Next build'inin disinda tutulur.
   // Sadece app/ ve kok dizindeki Next dosyalari derlenir.

@@ -1,13 +1,14 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-
 // Server-side product fetcher.
 // public/homepage-snapshot.json build sirasinda Firebase Functions ile
 // uretiliyor (firebase-functions/exportHomepageSnapshot.js). Bu dosya
 // admin'in en son onayladigi tum aktif urunleri iceriyor.
 //
-// Next build sirasinda fs.readFileSync ile okuyup SSG sayfalar uretiyoruz.
-// Cloudflare Workers runtime'inda bu dosya bundle'a embedded olur (build-time read).
+// KRITIK: fs.readFileSync KULLANMIYORUZ. Cloudflare Workers runtime'inda
+// (unenv) fs yok -> "fs.readFileSync is not implemented" hatasi -> urun
+// SSG sayfalari runtime'da crash edip 404 donuyordu.
+// Cozum: JSON'u dogrudan import ediyoruz; webpack build sirasinda icerigi
+// bundle'a gomer, hem build-time (generateStaticParams) hem runtime calisir.
+import snapshotJson from '../../../public/homepage-snapshot.json';
 
 export interface SnapshotProduct {
   id: string;
@@ -34,25 +35,10 @@ export interface SnapshotProduct {
   dimensions?: { width?: string | number; depth?: string | number; height?: string | number };
 }
 
-let cachedSnapshot: { allProducts?: SnapshotProduct[] } | null = null;
-
-function loadSnapshot() {
-  if (cachedSnapshot) return cachedSnapshot;
-  try {
-    const path = join(process.cwd(), 'public', 'homepage-snapshot.json');
-    const content = readFileSync(path, 'utf8');
-    cachedSnapshot = JSON.parse(content);
-    return cachedSnapshot;
-  } catch (err) {
-    console.warn('[productSnapshot] homepage-snapshot.json okunamadi:', err);
-    cachedSnapshot = { allProducts: [] };
-    return cachedSnapshot;
-  }
-}
+const snapshot = snapshotJson as { allProducts?: SnapshotProduct[] };
 
 export function getAllProducts(): SnapshotProduct[] {
-  const snap = loadSnapshot();
-  return (snap?.allProducts ?? []).filter((p) => p?.isActive !== false);
+  return (snapshot?.allProducts ?? []).filter((p) => p?.isActive !== false);
 }
 
 export function getProductBySlug(slug: string): SnapshotProduct | null {
