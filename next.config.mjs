@@ -15,6 +15,49 @@ const nextConfig = {
   // OpenNext (Cloudflare adapter) standalone output bekliyor.
   output: 'standalone',
 
+  // GUVENLIK HEADER'LARI — TUM route'lara (HTML sayfalari dahil).
+  // KRITIK: public/_headers dosyasi YALNIZCA statik assets'e (_next/static, favicon)
+  // uygulaniyor; OpenNext Worker'dan render edilen HTML sayfalarina (/, /iletisim,
+  // /admin ...) DEGMIYOR. Bu yuzden CSP/X-Frame/HSTS gibi korumalar HTML'de eksikti
+  // (clickjacking + XSS riski). headers() bunlari Worker response'una ekler.
+  // CSP, _headers'taki ile ayni tutuldu (reCAPTCHA/Firebase/YouTube/image-uploader izinleri).
+  async headers() {
+    const csp = [
+      "default-src 'none'",
+      // 'unsafe-inline': Next App Router inline hydration script'leri (self.__next_f.push)
+      // ve JSON-LD enjekte ediyor; nonce middleware olmadan bunlar 'self' ile bloklanir
+      // -> beyaz ekran. Vitrin sitesi icin denge: inline'a izin ama digerleri kapali.
+      "script-src 'self' 'unsafe-inline' https://www.google.com https://www.gstatic.com https://www.recaptcha.net",
+      "script-src-attr 'none'",
+      "style-src 'self' 'unsafe-inline'",
+      "style-src-elem 'self' 'unsafe-inline'",
+      "style-src-attr 'unsafe-inline'",
+      "img-src 'self' data: blob: https:",
+      "connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://firebasestorage.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://content-firebaseappcheck.googleapis.com https://image-uploader.ilendesignn.workers.dev https://www.google.com https://*.recaptcha.net",
+      "frame-src https://www.google.com https://www.youtube.com https://www.youtube-nocookie.com https://www.recaptcha.net",
+      "font-src 'self' data:",
+      "media-src 'self' https: blob:",
+      "object-src 'none'",
+      "base-uri 'self'",
+      "form-action 'self'",
+      "upgrade-insecure-requests",
+    ].join('; ');
+
+    return [
+      {
+        source: '/:path*',
+        headers: [
+          { key: 'Content-Security-Policy', value: csp },
+          { key: 'X-Frame-Options', value: 'DENY' },
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=()' },
+          { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains; preload' },
+        ],
+      },
+    ];
+  },
+
 
   // Next icin ayri tsconfig kullan; src/ icindeki Vite kodu Next type check'ine girmesin.
   // ignoreBuildErrors: Vite tarafindaki src/components/admin gibi henuz Next'e
