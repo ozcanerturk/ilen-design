@@ -90,22 +90,34 @@ const nextConfig = {
       'VITE_BUSINESS_POSTAL_CODE',
     ];
 
-    const defines = {
-      'import.meta.env.DEV': JSON.stringify(false),
-      'import.meta.env.PROD': JSON.stringify(true),
-      'import.meta.env.MODE': JSON.stringify('production'),
-      'import.meta.env.SSR': JSON.stringify(false),
+    // import.meta.env'in tum degerlerini once bir obje olarak topla.
+    const envObject = {
+      DEV: false,
+      PROD: true,
+      MODE: 'production',
+      SSR: false,
     };
-
-    // Once bilinen tum VITE anahtarlarini bos string ile tanimla (crash onleme).
+    // Bilinen tum VITE anahtarlarini bos string ile tanimla (crash onleme).
     for (const key of KNOWN_VITE_KEYS) {
-      defines[`import.meta.env.${key}`] = JSON.stringify(process.env[key] ?? '');
+      envObject[key] = process.env[key] ?? '';
     }
-    // Sonra process.env'deki diger VITE_* degiskenlerini de ekle (listede olmasa bile).
+    // process.env'deki diger VITE_* degiskenlerini de ekle (listede olmasa bile).
     for (const [key, value] of Object.entries(process.env)) {
       if (key.startsWith('VITE_')) {
-        defines[`import.meta.env.${key}`] = JSON.stringify(value ?? '');
+        envObject[key] = value ?? '';
       }
+    }
+
+    const defines = {};
+    // KRITIK: `import.meta.env` ifadesini TEK BASINA da define et. Aksi halde
+    // kod `import.meta.env?.VITE_X` (optional chaining) kullaninca DefinePlugin
+    // `import.meta.env.VITE_X` (duz nokta) pattern'iyle eslesmez; `import.meta.env`
+    // undefined kalir ve `?.` -> undefined doner (orn. WhatsApp numarasi bos gelir).
+    // Tam obje literal'i hem `import.meta.env?.X` hem `import.meta.env.X` icin calisir.
+    defines['import.meta.env'] = JSON.stringify(envObject);
+    // Ayrica her anahtari ayri ayri da define et (dogrudan erisim optimizasyonu).
+    for (const [key, value] of Object.entries(envObject)) {
+      defines[`import.meta.env.${key}`] = JSON.stringify(value);
     }
     config.plugins.push(new webpack.DefinePlugin(defines));
 
