@@ -15,8 +15,6 @@ const DEFAULT_ANNOUNCEMENT_BACKGROUND = '#0a261d';
 const DEFAULT_ANNOUNCEMENT_TEXT = '#D4AF37';
 const outputPath = path.resolve(__dirname, '../public/homepage-snapshot.json');
 const blogPostsOutputPath = path.resolve(__dirname, '../public/blog-posts.json');
-const sitemapOutputPath = path.resolve(__dirname, '../public/sitemap.xml');
-const robotsOutputPath = path.resolve(__dirname, '../public/robots.txt');
 const localEnvPath = path.resolve(__dirname, '../.env.local');
 
 if (fs.existsSync(localEnvPath)) {
@@ -298,73 +296,9 @@ const collectProductImageUrls = (product) => {
   return [...urls];
 };
 
-const writeSeoFiles = (products, blogPosts = []) => {
-  const activeIndexableProducts = (products || [])
-    .filter((product) => product && product.isActive !== false && product.seoNoIndex !== true && typeof product.id === 'string' && product.id.trim());
-  const seenCategories = new Set();
-  const categoryRoutes = activeIndexableProducts
-    .filter((product) => typeof product.category === 'string' && product.category.trim())
-    .filter((product) => {
-      const slug = slugifySeo(product.category, 'kategori');
-      if (seenCategories.has(slug)) return false;
-      seenCategories.add(slug);
-      return true;
-    })
-    .map((product) => ({
-      path: getCategoryPath(product.category),
-    }));
-  const seenProductIds = new Set();
-  const productRoutes = activeIndexableProducts
-    .filter((product) => {
-      if (seenProductIds.has(product.id)) return false;
-      seenProductIds.add(product.id);
-      return true;
-    })
-    .map((product) => ({
-      path: getProductPath(product),
-      images: collectProductImageUrls(product),
-    }));
-
-  const blogRoutes = (blogPosts || [])
-    .filter((post) => post && post.status === 'published' && post.seoNoIndex !== true && typeof post.slug === 'string' && post.slug.trim())
-    .map((post) => ({
-      path: `/blog/${encodeURIComponent(post.slug)}`,
-      images: post.coverImageUrl ? [post.coverImageUrl] : [],
-    }));
-
-  const urls = [
-    ...staticSitemapRoutes.map((route) => ({ ...route, images: [] })),
-    ...categoryRoutes.map((route) => ({ ...route, images: [] })),
-    ...productRoutes,
-    ...blogRoutes,
-  ];
-
-  const hasImageNamespace = urls.some((url) => Array.isArray(url.images) && url.images.length > 0);
-  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"${hasImageNamespace ? ' xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"' : ''}>
-${urls.map((url) => {
-    const imageNodes = Array.isArray(url.images)
-      ? url.images.map((imageUrl) => `    <image:image>\n      <image:loc>${escapeXml(imageUrl)}</image:loc>\n    </image:image>`).join('\n')
-      : '';
-    return `  <url>
-    <loc>${escapeXml(`${SITE_URL}${normalizeRoutePath(url.path)}`)}</loc>${imageNodes ? `\n${imageNodes}` : ''}
-  </url>`;
-  }).join('\n')}
-</urlset>
-`;
-
-  const robots = `User-agent: *
-Allow: /
-Disallow: /admin
-Disallow: /admin/
-Disallow: /*?*
-
-Sitemap: ${SITE_URL}/sitemap.xml
-`;
-
-  fs.writeFileSync(sitemapOutputPath, sitemap, 'utf8');
-  fs.writeFileSync(robotsOutputPath, robots, 'utf8');
-};
+// (writeSeoFiles kaldirildi — sitemap.xml/robots.txt artik Next dinamik route'lari
+// tarafindan uretiliyor; bu script'in urettigi statik public/ dosyalari onlari
+// golgeliyordu. Bkz. yukaridaki not ve src/app/sitemap.ts.)
 
 const readExistingSnapshot = () => {
   if (!fs.existsSync(outputPath)) return null;
@@ -1181,7 +1115,11 @@ async function main() {
   // Snapshot dosyasina ekleme yapma (settings/homepageSnapshot rules sadece izin verdiklerine yaziyor),
   // sadece sitemap/prerender icin local degisken olarak kullan.
   fs.writeFileSync(outputPath, `${JSON.stringify(snapshot, null, 2)}\n`, 'utf8');
-  writeSeoFiles(productsWithAggregates, blogPosts);
+  // NOT: sitemap.xml / robots.txt ARTIK BURADA URETILMIYOR. Next dinamik route'lari
+  // (src/app/sitemap.ts, src/app/robots.ts) bunlari uretiyor. Eskiden writeSeoFiles()
+  // public/sitemap.xml + public/robots.txt yaziyordu; bu statik dosyalar build'de
+  // OpenNext asset'i olarak dinamik route'lari GOLGELIYORDU (canli'da eski slash'li
+  // sitemap servis ediliyordu). writeSeoFiles cagrisi kaldirildi.
   writeBlogPostsForPrerender(blogPosts);
 
   if (source.canWriteFirestoreSnapshot) {
@@ -1216,7 +1154,6 @@ async function main() {
   }
 
   console.log(`Homepage snapshot exported to ${outputPath}`);
-  console.log(`SEO files exported to ${sitemapOutputPath} and ${robotsOutputPath}`);
 }
 
 main().catch((err) => {
