@@ -7,6 +7,7 @@ import {
   getCategorySlugs,
   getProductsByCategory,
 } from '../../../_lib/productSnapshot';
+import CategoryClient from './CategoryClient';
 
 interface CategoryPageProps {
   params: Promise<{ kategori: string }>;
@@ -22,14 +23,14 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
   const products = getProductsByCategory(kategori);
   const categoryDisplayName =
     products[0]?.categoryName || products[0]?.category || kategori;
-  const title = `${categoryDisplayName} | İlen Design`;
+  // title'a ` | İlen Design` eklemiyoruz; root layout template'i ekliyor.
   const description = `${categoryDisplayName} kategorisindeki el işçiliği ahşap saksı, bahçe çiti ve dekoratif dış mekan tasarımlarını keşfedin.`;
   const url = canonicalUrl(`/urunler/${kategori}`);
   return seoToMetadata({
-    title,
+    title: categoryDisplayName,
     description,
     canonical: url,
-    ogTitle: title,
+    ogTitle: `${categoryDisplayName} | İlen Design`,
     ogDescription: description,
     ogUrl: url,
   });
@@ -45,59 +46,39 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
     products[0]?.categoryName || products[0]?.category || kategori;
 
   return (
-    <div className="min-h-screen bg-stone-50 pt-[calc(var(--app-header-height,6rem)+1rem)] pb-16">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <nav className="mb-4 text-xs text-stone-500">
-          <Link href="/" className="hover:text-stone-700">Ana Sayfa</Link>
+    <>
+      {/* Gercek gorunur tasarim: legacy (Vite) urunler listesi kategori filtreli,
+          client'ta mount. */}
+      <CategoryClient />
+
+      {/* SEO blogu: Googlebot bu kategorinin urunlerini ve ic linkleri HTML
+          body'sinde gorsun diye. Gorsel olarak gizli (sr-only). */}
+      <div className="sr-only">
+        <nav>
+          <Link href="/">Ana Sayfa</Link>
           {' / '}
-          <Link href="/urunler/" className="hover:text-stone-700">Ürünler</Link>
+          <Link href="/urunler/">Ürünler</Link>
           {' / '}
-          <span className="text-stone-700">{categoryDisplayName}</span>
+          <span>{categoryDisplayName}</span>
         </nav>
-
-        <div className="mb-8 text-center">
-          <h1 className="font-serif text-3xl font-normal text-stone-950 md:text-4xl">{categoryDisplayName}</h1>
-          <p className="mt-2 text-xs text-stone-500">{products.length} ürün</p>
-        </div>
-
-        <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+        <h1>{categoryDisplayName}</h1>
+        <p>{products.length} ürün</p>
+        <ul>
           {products.map((product) => {
             const slug = product.seoSlug || product.id;
-            const href = `/urun/${slug}/`;
             return (
               <li key={product.id}>
-                <Link
-                  href={href}
-                  className="group block overflow-hidden rounded-xl border border-stone-100 bg-white shadow-sm transition-shadow hover:shadow-lg"
-                >
-                  {product.imageUrl && (
-                    <div className="aspect-square overflow-hidden bg-stone-100">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={product.imageUrl}
-                        alt={product.seoImageAlt || `${product.name} - İlen Design`}
-                        loading="lazy"
-                        decoding="async"
-                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                      />
-                    </div>
+                <Link href={`/urun/${slug}/`}>
+                  <span>{product.name}</span>
+                  {typeof product.price === 'number' && (
+                    <span>{product.price.toLocaleString('tr-TR')} ₺</span>
                   )}
-                  <div className="p-4">
-                    <h2 className="line-clamp-2 text-sm font-medium text-stone-950 md:text-base">
-                      {product.name}
-                    </h2>
-                    {typeof product.price === 'number' && (
-                      <p className="mt-2 font-semibold text-stone-950">
-                        {product.price.toLocaleString('tr-TR')} ₺
-                      </p>
-                    )}
-                  </div>
                 </Link>
               </li>
             );
           })}
         </ul>
       </div>
-    </div>
+    </>
   );
 }

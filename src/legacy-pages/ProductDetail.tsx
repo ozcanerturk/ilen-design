@@ -153,10 +153,18 @@ const ProductDetailInfoPanel = React.memo(function ProductDetailInfoPanel({
   );
 });
 
-const ProductDetail = React.memo(function ProductDetail() {
+interface ProductDetailProps {
+  // Next.js hibrit mount'unda route param ismi `slug` oldugu icin (legacy
+  // useParams().id beklerken Next [slug] verir) id buradan gecirilir.
+  // Vite tarafinda prop verilmez -> useParams().id'ye dusulur.
+  idOverride?: string;
+}
+
+const ProductDetail = React.memo(function ProductDetail({ idOverride }: ProductDetailProps = {}) {
   const { addToCart, toggleFavorite } = useShopInteractionsApi();
   const { favorites } = useShopInteractionsState();
-  const { id } = useParams<{ id: string; slug?: string }>();
+  const { id: routeId } = useParams<{ id: string; slug?: string }>();
+  const id = idOverride ?? routeId;
   const location = useLocation();
   const navigate = useNavigate();
   const { isLoadingProduct, product, similarProducts } = useProductDetailData(id);

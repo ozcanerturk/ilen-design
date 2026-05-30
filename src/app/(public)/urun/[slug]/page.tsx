@@ -13,7 +13,7 @@ import {
   getAllProducts,
   getProductBySlug,
 } from '../../../_lib/productSnapshot';
-import ProductInteractions from './ProductInteractions';
+import ProductDetailClient from './ProductDetailClient';
 
 interface ProductPageProps {
   params: Promise<{ slug: string }>;
@@ -32,7 +32,10 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   if (!product) {
     return { title: 'Ürün Bulunamadı | İlen Design', robots: { index: false } };
   }
-  const title = product.seoTitle || `${product.name} | İlen Design`;
+  // Root layout template'i (%s | İlen Design) zaten son eki ekliyor. seoTitle
+  // veya fallback bu eki icerirse cift olusur; onu temizliyoruz.
+  const rawTitle = product.seoTitle || product.name;
+  const title = rawTitle.replace(/\s*\|\s*İlen Design\s*$/i, '').trim();
   const description = truncateSeoDescription(
     product.seoDescription || product.description || product.name
   );
@@ -41,7 +44,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
     title,
     description,
     canonical: url,
-    ogTitle: title,
+    ogTitle: `${title} | İlen Design`,
     ogDescription: description,
     ogImage: product.imageUrl ? absoluteUrl(product.imageUrl) : undefined,
     ogImageAlt: product.seoImageAlt || `${product.name} - İlen Design`,
@@ -83,8 +86,17 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
   const categoryDisplayName = product.categoryName || product.category;
 
   return (
-    <article className="min-h-screen bg-stone-50 pt-[calc(var(--app-header-height,6rem)+1rem)] pb-16">
+    <article>
       <StructuredData data={productSchema} />
+
+      {/* Gercek gorunur tasarim: legacy (Vite) urun detay, client'ta mount.
+          Galeri, rozetler, yorumlar, benzer urunler buradan gelir. */}
+      <ProductDetailClient />
+
+      {/* SEO blogu: Googlebot JS calistirmadan da urun ad/fiyat/aciklama/
+          breadcrumb'i HTML body'sinde gorsun diye. Gorsel olarak gizli;
+          icerik DOM'da kalir (sr-only). JSON-LD yukarida StructuredData'da. */}
+      <div className="sr-only">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <nav className="mb-4 text-xs text-stone-500">
           <Link href="/" className="hover:text-stone-700">Ana Sayfa</Link>
@@ -136,8 +148,6 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
               </div>
             )}
 
-            <ProductInteractions product={product as never} />
-
             {product.gallery && product.gallery.length > 0 && (
               <div className="mt-8">
                 <h2 className="mb-3 text-sm font-semibold uppercase tracking-widest text-stone-600">
@@ -160,6 +170,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
             )}
           </div>
         </div>
+      </div>
       </div>
     </article>
   );

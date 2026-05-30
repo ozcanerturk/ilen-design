@@ -244,7 +244,14 @@ const getProductVirtualLayoutSignature = (product: Product) => [
   getProductCategoryNames(product).join(','),
 ].join(':');
 
-const ProductsPage = React.memo(function ProductsPage() {
+interface ProductsPageProps {
+  // Next.js hibrit mount'unda kategori rotasi [kategori] oldugu icin (legacy
+  // useParams().categorySlug beklerken Next `kategori` verir) slug buradan
+  // gecirilir. Vite tarafinda prop verilmez -> useParams().categorySlug'a dusulur.
+  categorySlugOverride?: string;
+}
+
+const ProductsPage = React.memo(function ProductsPage({ categorySlugOverride }: ProductsPageProps = {}) {
   const { addToCart, toggleFavorite } = useShopInteractionsApi();
   const { favorites } = useShopInteractionsState();
   const initialSnapshot = React.useMemo(() => readCachedHomepageSnapshot(), []);
@@ -263,7 +270,8 @@ const ProductsPage = React.memo(function ProductsPage() {
   );
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const { categorySlug } = useParams<{ categorySlug?: string }>();
+  const { categorySlug: routeCategorySlug } = useParams<{ categorySlug?: string }>();
+  const categorySlug = categorySlugOverride ?? routeCategorySlug;
   const [snapshotProducts, setSnapshotProducts] = useState<Product[]>(initialSnapshotProducts);
   const [products, setProducts] = useState<Product[]>(() =>
     filterSnapshotProducts(initialSnapshotProducts, ALL_PRODUCTS_CATEGORY, 'default').slice(0, PAGE_SIZE)
