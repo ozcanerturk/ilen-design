@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { canonicalUrl } from '@/src/utils/seo';
+import { buildWebPageSchema, canonicalUrl } from '@/src/utils/seo';
 import { seoToMetadata } from '../../_lib/seoToMetadata';
+import StructuredData from '../../_lib/StructuredData';
 import { getAllProducts } from '../../_lib/productSnapshot';
 import ProductsClient from './ProductsClient';
 
@@ -25,8 +26,31 @@ export const metadata: Metadata = seoToMetadata({
 export default function ProductsPage() {
   const products = getAllProducts();
 
+  // CollectionPage + ItemList JSON-LD: Google urun listesini yapilandirilmis
+  // veri olarak gorsun (zengin sonuc / urun karuseli sansi).
+  const collectionSchema = buildWebPageSchema(
+    'Tüm Ürünler',
+    seoDescription,
+    '/urunler',
+    'CollectionPage',
+    {
+      mainEntity: {
+        '@type': 'ItemList',
+        numberOfItems: products.length,
+        itemListElement: products.map((product, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          url: canonicalUrl(`/urun/${product.seoSlug || product.id}`),
+          name: product.name,
+        })),
+      },
+    }
+  );
+
   return (
     <>
+      <StructuredData data={collectionSchema} />
+
       {/* Gercek gorunur tasarim: legacy (Vite) urunler listesi, client'ta mount.
           Kategori filtreleri, siralama, urun kartlari buradan gelir. */}
       <ProductsClient />
