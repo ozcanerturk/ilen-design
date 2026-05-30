@@ -1,6 +1,11 @@
 # Next.js + Cloudflare Workers Deploy Rehberi
 
-Bu doküman `nextjs-migration` branch'inin **Cloudflare Workers** üzerinde nasıl deploy edileceğini anlatır. Eski Vite + Cloudflare Pages deploy'una etki etmez.
+Bu doküman `nextjs-migration` branch'inin **Cloudflare Workers** üzerinde nasıl deploy edileceğini anlatır.
+
+> **Durum (Faz 10):** Repo'daki Vite kodu kaldırıldı; branch artık yalnızca Next.js
+> build/deploy ediyor. Canlı `www.ilendesign.com` **DNS henüz çevrilmediği için** hâlâ
+> eski Vite + Cloudflare Pages deploy'unda çalışıyor (önceki bir deploy'dan). DNS
+> cutover en son adım (aşağıda "Production cutover").
 
 ## Önemli kavramlar
 
@@ -49,10 +54,28 @@ Tümü **Secret** tipinde olmalı (Plaintext değil).
 Cloudflare Dashboard → ilen-design-next → **Settings → Build → Build command**:
 
 ```
-npm run next:cloudflare:build
+npm run next:cloudflare:build:fresh
 ```
 
-(Bu `next build && opennextjs-cloudflare build --skipNextBuild` script'ini çalıştırır.)
+Bu script şunları **sırayla** yapar:
+1. `npm --prefix firebase-functions ci` — snapshot export bağımlılıkları
+2. `snapshot:homepage` — ürün/içerik snapshot'ını **Firestore'dan tazeler** (`public/homepage-snapshot.json`, `sitemap.xml`, `robots.txt`)
+3. `validate:homepage-snapshot` — snapshot geçerlilik kontrolü
+4. `next build` — güncel snapshot'ı bundle'a gömer (SSG)
+5. `opennextjs-cloudflare build` — `.open-next/worker.js` üretir
+
+**Neden `:fresh`?** Admin panelinden ürün/içerik sürekli değişiyor. Her deploy'da
+snapshot Firestore'dan tazelenmezse site bayat veriyle build'lenir. Admin değişiklik
+yapınca `/api/deploy` → Cloudflare deploy hook → bu build → güncel snapshot.
+
+> **NOT (snapshot izni):** Build ortamında `FIREBASE_SERVICE_ACCOUNT` (base64,
+> **Build** variable olarak) tanımlıysa Admin SDK ile **tüm** ürünler (private dahil)
+> export edilir. Tanımlı değilse public Firestore REST fallback'e düşer ve yalnızca
+> `isActive == true` public ürünleri çeker (build yine de başarılı olur). Secret
+> Runtime değil **Build** tarafında olmalı — aksi halde build sırasında okunamaz.
+
+> **Eski/yanlış build command:** `npm run build:cloudflare` (artık YOK — Vite build
+> ediyordu, `.open-next` üretmiyordu, stale deploy'lara sebep oluyordu).
 
 ## Deploy command
 
@@ -100,33 +123,48 @@ Browser console'da kırmızı hatayı oku.
 ## Local development
 
 ```bash
-# Vite dev (eski, mevcut prod)
-npm run dev          # localhost:3000
-
-# Next dev (yeni)
-npm run next:dev     # localhost:3001
+npm run dev          # = next dev, localhost:3001
+npm run next:dev     # ayni komut (alias)
 ```
+
+> Vite kaldırıldı; eski `npm run dev` (vite, :3000) artık yok.
 
 ## Local production build test
 
 ```bash
-# Vite build
-npm run build
-
-# Next build
+# Next build (SSG, snapshot repo'daki commit'liyi kullanir)
 npm run next:build
 
+# Snapshot'i Firestore'dan tazeleyerek build (CI'in yaptigi)
+npm run next:build:with-snapshot       # ALLOW_PUBLIC_FIRESTORE_REST_SNAPSHOT=true gerekir
+
 # Next + OpenNext Cloudflare bundle (Windows'ta WSL önerilir)
-npm run next:cloudflare:build
+npm run next:cloudflare:build          # snapshot tazelemez
+npm run next:cloudflare:build:fresh    # CI build command (snapshot tazeler)
+
+# Local prod sunucu
+npm run next:start   # localhost:3001
 ```
 
 ## Mimari notlar
 
 - **`src/app/`**: Next App Router. Public sayfalar `(public)/` route group içinde.
-- **`src/legacy-pages/`**: Eski Vite + React Router sayfaları. About, Contact, Faqs vs. burada — Next sayfaları `dynamic({ ssr: false })` ile bunları sarıp client'ta mount eder. Faz 10'da Vite kaldırıldığında bu klasör silinir.
-- **`src/app/_lib/productSnapshot.ts`**: Build sırasında `public/homepage-snapshot.json` okur. Ürün SSG bundan beslenir.
-- **`<Seo>` komponenti**: `<html data-next="1">` görünce no-op'a geçer. Vite tarafında etki yok.
-- **`functions/api/`**: Eski Cloudflare Pages Functions. Vite production'ı bunları kullanır. Next prod cutover sonrası `src/app/api/`'a tam geçildiğinde silinir.
+- **Hibrit mimari (KALICI)**: `src/legacy-pages/` eski React Router + Firestore client sayfalarını barındırır. Next sayfaları bunları `dynamic({ ssr: false })` ile sarıp client'ta mount eder ([LegacyPageMount.tsx](../src/app/_lib/LegacyPageMount.tsx), `*Client.tsx` wrapper'ları). **`src/legacy-pages/` SİLİNMEZ** — site ona bağlı. Faz 10'da sadece **Vite altyapısı** kaldırıldı, legacy-pages değil. (İleride Faz 11+ olarak bu sayfalar gerçek React Server Component'e dönüştürülebilir; ayrı ve büyük bir iş.)
+- **Ürün sayfaları (hibrit + SEO)**: `/urunler`, `/urunler/[kategori]`, `/urun/[slug]` server'da SEO HTML'i (`sr-only` blok + JSON-LD) üretir, üstüne legacy tasarımı client'ta mount eder. `[kategori]` özel filtreleri (`indirimli`, `cok-satanlar`) `SPECIAL_FILTERS` ile SSG'lenir, `notFound()` atlanır.
+- **`src/app/_lib/productSnapshot.ts`**: Build sırasında `public/homepage-snapshot.json` okur (JSON import; `fs.readFileSync` DEĞİL — Workers'da yok). Ürün SSG bundan beslenir.
+- **Ürün detay snapshot fallback**: [useProductDetailData.ts](../src/hooks/useProductDetailData.ts) Firestore başarısız olursa (AppCheck 403 dahil) ürünü `homepage-snapshot.json`'dan gösterir. AppCheck takılsa bile ürün detay çalışır.
+- **`<Seo>` komponenti**: `<html data-next="1">` görünce no-op'a geçer (legacy mount çift meta yazmaz; server metadata kazanır).
+- **`import.meta.env` shim**: [next.config.mjs](../next.config.mjs) DefinePlugin'i `import.meta.env`'i hem obje literal'i hem her anahtarı ayrı define eder. Optional chaining (`import.meta.env?.VITE_X`) bu yüzden çalışır (yoksa WhatsApp numarası gibi değerler boş gelir).
+- **API**: `src/app/api/{contact,deploy,reviews}` Next route handler'ları. Eski `functions/api/` (Cloudflare Pages Functions) **silindi**.
+
+## AppCheck 403 notu
+
+Firebase AppCheck (reCAPTCHA v3) yalnızca konsola **kayıtlı domain'ler** için token üretir.
+Test worker domain'i (`*.workers.dev`) ve localhost kayıtlı değilse Firestore okumaları
+`AppCheck: 403` verir. Ürün detay **snapshot fallback** sayesinde yine çalışır; ürünler
+listesi de snapshot'tan beslenir. Asıl prod domain (`www.ilendesign.com`) AppCheck'te
+kayıtlı olduğundan cutover sonrası canlı veri sorunsuz akar. `initial-throttle` (24s)
+görülürse domain ekleme/propagasyon beklenir.
 
 ## Deploy sonrası test
 
@@ -138,11 +176,21 @@ Browser'da kontrol et:
 - `/admin/` → Firebase Auth login akışı
 - View Source: her ürün/kategori sayfasında `<title>`, `<meta description>`, `<link canonical>`, `og:*`, Product JSON-LD
 
-## Production cutover (Faz 10+)
+## Production cutover (Faz 10)
 
-1. Yeni `ilen-design-next` Workers projesini test
-2. DNS rekorlarını yeni Worker'a yönlendir (`www.ilendesign.com` → `ilen-design-next.workers.dev`)
-3. Eski `ilen-design` Pages projesini deploy'ları pasifleştir
-4. `nextjs-migration` branch'ini `main`'e merge
-5. Vite kodunu sil: `src/legacy-pages/`, `vite.config.ts`, `index.html`, `src/main.tsx`, `scripts/prerender-seo.mjs`, `functions/api/`
-6. `package.json` script'lerinden Vite olanları kaldır
+Sıralama **riskten → güvene**. DNS en son ve ayrı.
+
+### Yapıldı ✅
+- [x] `ilen-design-next` Workers projesi test edildi (kategori/WhatsApp/ürün detay düzeltildi, smoke test temiz)
+- [x] **Vite altyapısı kaldırıldı** (commit `a3af533`): Vite entry chain (`index.html`, `src/main.tsx`, `src/App.tsx`, `src/AppRoutes.tsx`, `src/initialSeoBootstrap.ts`), Vite araçları (`vite.config.ts`, `scripts/prerender-seo.mjs`, `scripts/harden-csp.mjs`), eski `functions/api/`, ve `vite`/`@vitejs/plugin-react`/`@tailwindcss/vite` bağımlılıkları.
+  - ⚠️ **`src/legacy-pages/` KALDI** — hibrit mimari ona bağlı (yukarı bak). Eski plandaki "legacy-pages sil" adımı **iptal**.
+- [x] `package.json` Vite script'leri kaldırıldı; `dev` → `next dev`.
+
+### Kalan adımlar (sırayla, kullanıcı onayıyla)
+1. **`nextjs-migration` → `main` merge.** Merge sonrası Cloudflare Dashboard → Build → **Production branch**'i `nextjs-migration`'dan **`main`**'e çevir (yoksa main build edilmez).
+2. **Build env kontrolü**: `FIREBASE_SERVICE_ACCOUNT` **Build** variable olarak ekli mi (snapshot tam export için). Tüm `VITE_*` build variable'lar mevcut mu.
+3. **DNS cutover (EN SON, geri dönüşü yavaş)**: `www.ilendesign.com` → `ilen-design-next` Worker'a yönlendir. Önce throttle/propagasyon ve canlı veri akışını doğrula.
+4. **Eski projeyi pasifleştir**: DNS yeni Worker'da stabilse eski `ilen-design` Pages projesinin deploy'larını durdur (hemen silme; rollback için bir süre beklet).
+
+### Rollback
+DNS değişikliğinden önce her şey geri alınabilir (canlı site Vite'ta). DNS sonrası sorun çıkarsa DNS'i eski kayda geri al (propagasyon gecikmesi olur).
