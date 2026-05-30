@@ -41,6 +41,10 @@ ui-debug.*.log
 serviceAccount*.json
 service-account*.json
 newproject-key.json
+# base64-encoded service account dumps (Cloudflare secret icin)
+*service-account*.base64*
+*serviceAccount*.base64*
+*.base64.txt
 *.pem
 *.p12
 
