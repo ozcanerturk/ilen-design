@@ -189,8 +189,80 @@ Sıralama **riskten → güvene**. DNS en son ve ayrı.
 ### Kalan adımlar (sırayla, kullanıcı onayıyla)
 1. **`nextjs-migration` → `main` merge.** Merge sonrası Cloudflare Dashboard → Build → **Production branch**'i `nextjs-migration`'dan **`main`**'e çevir (yoksa main build edilmez).
 2. **Build env kontrolü**: `FIREBASE_SERVICE_ACCOUNT` **Build** variable olarak ekli mi (snapshot tam export için). Tüm `VITE_*` build variable'lar mevcut mu.
-3. **DNS cutover (EN SON, geri dönüşü yavaş)**: `www.ilendesign.com` → `ilen-design-next` Worker'a yönlendir. Önce throttle/propagasyon ve canlı veri akışını doğrula.
+3. **DNS cutover (EN SON, geri dönüşü yavaş)** — aşağıdaki detaylı adımlar.
 4. **Eski projeyi pasifleştir**: DNS yeni Worker'da stabilse eski `ilen-design` Pages projesinin deploy'larını durdur (hemen silme; rollback için bir süre beklet).
+
+---
+
+## DNS Cutover — www.ilendesign.com → Next Worker (ADIM ADIM)
+
+**Mevcut durum (doğrulandı):** `www.ilendesign.com` Cloudflare Pages'te (eski Vite); apex
+`ilendesign.com` → www'ye 301; domain Cloudflare'da yönetiliyor (nameserver CF). Yani
+cutover **tek Cloudflare panelinden** yapılır, harici DNS sağlayıcı yok.
+
+**Hedef:** `www.ilendesign.com` → `ilen-design-next` Worker.
+
+### ÖN HAZIRLIK (DNS'e dokunmadan, geri dönüşü var)
+
+1. **Worker'da custom domain'i EKLE** (DNS değişmeden önce, sertifika hazırlansın):
+   - Dashboard → Workers & Pages → **ilen-design-next** → **Settings → Domains & Routes** → **Add → Custom Domain**
+   - `www.ilendesign.com` yaz → Add. Cloudflare sertifika hazırlar (birkaç dk).
+   - ⚠️ Bu adım www'yi HEMEN worker'a YÖNLENDİRMEZ çünkü www zaten Pages'e bağlı; Cloudflare çakışmayı yönetir. Asıl geçiş aşağıda.
+
+2. **Firebase AppCheck domain kaydı** (zaten ekli olmalı): Firebase Console → App Check →
+   reCAPTCHA → `www.ilendesign.com` ve `ilendesign.com` kayıtlı mı doğrula. (Test worker
+   `*.workers.dev` 403 veriyordu; prod domain kayıtlı olmalı.)
+
+3. **Son smoke test** test worker'da: tüm sayfalar 200, ürünler/WhatsApp/form çalışıyor.
+
+### CUTOVER (DNS değişimi — geri dönüşü propagasyon nedeniyle yavaş)
+
+Cloudflare Pages → Worker geçişi: **www'nin Pages custom domain bağını kaldırıp Worker'a
+vermek** gerekir (ikisi aynı anda aynı hostname'i tutamaz).
+
+4. **Eski Pages projesinden www'yi ÇÖZ:**
+   - Dashboard → Workers & Pages → **(eski Pages projesi, muhtemelen `ilen-design`)** →
+     **Custom domains** → `www.ilendesign.com` yanında **Remove**.
+   - Bu an itibarıyla www kısa süre 522/kesinti gösterebilir; hızlı ol.
+
+5. **Worker custom domain'i AKTİFLEŞTİR:**
+   - Adım 1'de eklediğin custom domain artık www'yi worker'a bağlar. Eklenmediyse şimdi ekle
+     (ilen-design-next → Domains & Routes → Add Custom Domain → `www.ilendesign.com`).
+   - Cloudflare DNS'te `www` için CNAME otomatik worker'a yönlenir.
+
+6. **Apex `ilendesign.com`** zaten www'ye 301 yönleniyor — dokunma. (İstersen apex'i de
+   worker'a custom domain olarak ekleyebilirsin ama mevcut redirect yeterli.)
+
+### DOĞRULAMA (cutover sonrası, hemen)
+
+7. Birkaç dk bekle (propagasyon), sonra:
+   ```bash
+   curl -sI https://www.ilendesign.com/ | grep -iE "x-opennext|server-timing|cf-ray"
+   ```
+   - **`x-opennext: 1` görünmeli** (Worker'dan geliyor; eski `Cloudflare Pages static` GİTMELİ).
+   - `/`, `/urunler/`, `/urun/.../`, `/iletisim/`, `/admin/` → 200.
+   - **Canlı veri**: AppCheck artık çalışmalı (prod domain kayıtlı) → ürünler Firestore'dan
+     da gelebilir (snapshot fallback zaten vardı).
+   - Güvenlik header'ları (CSP, X-Frame) + cache (`_next/static` immutable) doğrula.
+
+### ROLLBACK (sorun çıkarsa)
+
+8. Worker custom domain'i kaldır + www'yi tekrar eski Pages projesine custom domain olarak
+   ekle. Propagasyon birkaç dk. Eski Pages projesini **bu yüzden silme** — rollback ağı.
+
+### CUTOVER SONRASI (stabil olduktan sonra, günler içinde)
+
+9. Eski `ilen-design` Pages projesinin otomatik deploy'larını durdur (Settings → Builds →
+   pause), ama projeyi **hemen silme** (1-2 hafta rollback için beklet).
+10. Eski Vite Pages build env'leri/secret'ları artık gereksiz; temizlenebilir.
+
+### Notlar / riskler
+- **Kısa kesinti**: Adım 4-5 arası www birkaç saniye/dakika erişilemez olabilir. Düşük
+  trafikli bir saatte yap.
+- **TTL/propagasyon**: Cloudflare proxy'li olduğu için genelde hızlı (saniyeler-dakikalar),
+  ama tarayıcı/DNS cache nedeniyle bazı kullanıcılar kısa süre eskiyi görebilir.
+- **Sertifika**: Custom domain eklerken Cloudflare otomatik SSL verir; "Active" olmasını bekle.
+- DNS cutover'ı CI deploy'larından bağımsızdır — deploy kotası harcamaz.
 
 ### Rollback
 DNS değişikliğinden önce her şey geri alınabilir (canlı site Vite'ta). DNS sonrası sorun çıkarsa DNS'i eski kayda geri al (propagasyon gecikmesi olur).
