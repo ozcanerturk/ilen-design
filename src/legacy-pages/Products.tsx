@@ -332,6 +332,21 @@ const ProductsPage = React.memo(function ProductsPage({ categorySlugOverride }: 
     };
   }, []);
 
+  // Fresh arrival -> en uste kaydir. Anasayfadaki "Tumunu Incele/Gor" / FIRSATLAR
+  // linkleri /urunler veya /urunler?kategori=indirimli'ye gider; kullanici anasayfada
+  // asagi kaydirmisken tiklayinca bu sayfa MOUNT olur ve window scroll konumu (ile
+  // window virtualizer'in scrollMargin'i) devralinip sayfanin en altina (footer'a)
+  // dusuyordu. Mount'ta en uste alip virtualizer'i dogru konumdan baslatiriz; bir de
+  // sonraki frame'de tekrar (ic icerik mount olup yuksekligi degisince tarayicinin
+  // konum geri yuklemesini ezmek icin). NOT: Sayfa-ici kategori degisimi bileseni
+  // REMOUNT ETMEZ (urunler/layout.tsx kalici), bu yuzden bu effect orada tetiklenmez
+  // -> handleCategoryChange'in scroll:false konum korumasi bozulmaz.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    const rafId = window.requestAnimationFrame(() => window.scrollTo(0, 0));
+    return () => window.cancelAnimationFrame(rafId);
+  }, []);
+
   const updateProductGridScrollMargin = React.useCallback(() => {
     const node = productGridRef.current;
     if (!node) return;

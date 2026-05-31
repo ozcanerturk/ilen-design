@@ -777,24 +777,28 @@
 
 .home-hero-section {
   background: transparent;
-  /* CLS fix: hero alani ilk paint'ten itibaren sabit per-cihaz yuksekligi ayirir.
-     Degerler HeroBannersSection'in "initial-shell" kontrati ile BIREBIR ayni
-     (320/520/560 — bkz headerFallbackHeightClass ve slider min-h class'lari). Boylece
-     sunucu HTML -> JS mount -> banner verisi gecislerinde hero alani asagi dogru
-     "buyumez". min-height bir TABAN'dir: daha yuksek banner icerigi alani dogal olarak
-     buyutur; JS gercek bannerHeight'i biliyorsa inner header'a inline minHeight uygular. */
-  min-height: 320px;
+  /* CLS fix (KRITIK): hero <header> icinde `padding-top: var(--app-header-height)`
+     var; banner icerigi bu padding'in ALTINDA. box-sizing:border-box oldugundan
+     gercek hero yuksekligi = app-header-height + bannerHeight. Onceki floor sadece
+     bannerHeight (320/520/560) idi -> hero ilk paint'te kisa, banner mount olunca
+     tam app-header-height kadar (olculen ~175-182px) ASAGI BUYUYORDU.
+     Floor'u app-header-height (canli CSS var; duyuru cubugu dahil runtime'da
+     guncellenir) + bannerHeight olarak ayirinca ilk paint = final yukseklik, shift yok.
+     bannerHeight degerleri HeroBannersSection initial-shell kontrati ile ayni:
+     mobil 320 / tablet 520 / masaustu 560. min-height bir TABAN; daha yuksek banner
+     alani dogal buyutur. */
+  min-height: calc(var(--app-header-height, 6rem) + 320px);
 }
 
 @media (min-width: 768px) {
   .home-hero-section {
-    min-height: 520px;
+    min-height: calc(var(--app-header-height, 6rem) + 520px);
   }
 }
 
 @media (min-width: 1024px) {
   .home-hero-section {
-    min-height: 560px;
+    min-height: calc(var(--app-header-height, 6rem) + 560px);
   }
 }
 

@@ -42,11 +42,31 @@ export const metadata: Metadata = {
   },
 };
 
+// CLS guard (paint'ten ONCE calisir): --app-header-height'i onceki ziyaretten
+// cache'lenmis gercek deger ile set eder. Header (duyuru cubugu dahil) JS ile mount
+// olup olculene kadar CSS default'u (78/106px) kullaniliyordu; gercek deger ~176-183px
+// oldugundan, var degisince hero floor'u (calc(var + bannerHeight)) ve tum sayfalarin
+// pt-[calc(var ...)] padding'i KAYIYORDU (ozellikle mobilde olculen ~98px). Cache'i
+// erken uygulayinca donen ziyaretcide ilk paint dogru yukseklikle baslar -> shift yok.
+// React DISI calisir (localStorage'i render'da okumak #418 yaratirdi); cache yoksa
+// sessizce CSS default'a duser. Anahtar useAppShellUi.ts yazimi ile ayni format.
+const HEADER_HEIGHT_INIT_SCRIPT = `(function(){try{
+var d=document.documentElement;
+var vp=window.matchMedia('(min-width: 768px)').matches?'desktop':'mobile';
+var p='ilen:app-header-height:'+vp+':';
+var v=localStorage.getItem(p+'banner')||localStorage.getItem(p+'plain');
+var n=v?parseInt(v,10):0;
+if(n>=48&&n<=220){d.style.setProperty('--app-header-height',n+'px');}
+}catch(e){}})();`;
+
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     // data-next: legacy <Seo> komponenti bu attribute'u gorunce no-op'a gecer.
     // Vite tarafinda data-next yoktur, Seo eski sekilde DOM'a meta yazar.
     <html lang="tr" data-next="1" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: HEADER_HEIGHT_INIT_SCRIPT }} />
+      </head>
       <body suppressHydrationWarning>{children}</body>
     </html>
   );

@@ -343,7 +343,12 @@ const HeroBannersSection: React.FC = () => {
     paddingTop: 'calc(var(--app-header-height, 6rem) - 1px)',
   };
   if (reservedHeroHeight > 0) {
-    headerStyle.minHeight = `${reservedHeroHeight}px`;
+    // KRITIK (CLS): header'in padding-top'u var(--app-header-height) kadar; box-sizing
+    // border-box oldugundan min-height bu padding'i KAPSAR. reservedHeroHeight banner
+    // ICERIK yuksekligidir, bu yuzden min-height = padding + bannerHeight olmali; aksi
+    // halde icerik alani app-header-height kadar eksik kalip banner mount olunca hero
+    // asagi buyuyordu (olculen ~175-182px). .home-hero-section CSS floor'u ile tutarli.
+    headerStyle.minHeight = `calc(var(--app-header-height, 6rem) - 1px + ${reservedHeroHeight}px)`;
   }
   const handleSliderTouchStart = (event: React.TouchEvent<HTMLDivElement>) => {
     sliderTouchStartXRef.current = event.touches[0]?.clientX ?? null;

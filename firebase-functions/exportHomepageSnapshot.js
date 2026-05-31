@@ -651,30 +651,9 @@ const compactProduct = (product) => stripUndefined({
   reviewAggregate: product.reviewAggregate,
 });
 
-const compactSeoProduct = (product) => stripUndefined({
-  id: product.id,
-  name: product.name,
-  description: product.description || '',
-  price: Number(product.price || 0),
-  imageUrl: product.imageUrl,
-  gallery: Array.isArray(product.gallery) ? product.gallery.slice(0, 2) : [],
-  category: product.category || product.categoryName || '',
-  categoryName: product.categoryName || product.category || '',
-  categoryNames: Array.isArray(product.categoryNames) ? product.categoryNames : undefined,
-  seoTitle: product.seoTitle,
-  seoDescription: product.seoDescription,
-  seoSlug: product.seoSlug,
-  seoImageAlt: normalizeProductSeoImageAlt(product),
-  seoNoIndex: product.seoNoIndex || false,
-  sku: product.sku,
-  brand: product.brand,
-  isActive: product.isActive !== false,
-  isAvailable: product.isAvailable !== false,
-  // order: allProducts client tarafinda (legacy Products.tsx sortSnapshotProducts)
-  // 'order' ASC ile yeniden siralanabilsin diye tasinir. compactProduct ile tutarli.
-  order: typeof product.order === 'number' ? product.order : 9999,
-  reviewAggregate: product.reviewAggregate,
-});
+// NOT: compactSeoProduct (slim, SEO-only) KALDIRILDI. allProducts artik compactProduct
+// (tam veri) kullaniyor cunku public sayfalar snapshot-oncelikli okuyor ve eski
+// fiyat/indirim/mesaj/imageVariants gibi alanlara ihtiyac var (bkz buildProductSnapshot).
 
 const compactHeroBanner = (banner) => {
   const compact = { ...banner };
@@ -754,7 +733,14 @@ const buildProductSnapshot = (products) => {
   const orderedProducts = sortByOrder(activeProducts);
 
   return {
-    allProducts: orderedProducts.map(compactSeoProduct),
+    // allProducts artik TAM urun verisi tasir (compactProduct), compactSeoProduct
+    // (slim) DEGIL. Sebep: public sayfalar (urun detay, urun listesi/kategori) artik
+    // snapshot-oncelikli okuyor (productQueries.ts) ve compactSeoProduct'ta eksik olan
+    // alanlara ihtiyac duyuyor: oldPrice, discount, isPriceDropped, cardMessages,
+    // imageVariants (gorsel kalitesi), tam gallery, rozet ayarlari, isBestSeller vb.
+    // compactSeoProduct ile bu alanlar dustugu icin urun detayinda eski fiyat/indirim/
+    // mesaj gorunmuyordu. compactProduct hem bu alanlari hem de tum SEO alanlarini icerir.
+    allProducts: orderedProducts.map(compactProduct),
     homeProducts: {
       deals: orderedProducts
         .filter(isDiscountedProduct)
