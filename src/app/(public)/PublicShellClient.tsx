@@ -81,7 +81,12 @@ function AnalyticsPageViewTracker() {
 export default function PublicShellClient({ children }: { children: ReactNode }) {
   const disablePublicShellRemoteFetch = true;
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [isPublicDarkTheme, setIsPublicDarkTheme] = useState(readPublicDarkThemePreference);
+  // KRITIK: ilk render SUNUCU ile birebir ayni olmali (hydration). Sunucuda
+  // window yok -> light tema render edilir; localStorage'daki dark tercihini
+  // initializer'da okursak client ilk render'i dark olur -> server(light) !=
+  // client(dark) -> React #418 hydration mismatch. Bu yuzden ilk deger HER ZAMAN
+  // false; gercek tercih asagidaki useEffect ile hydration SONRASI uygulanir.
+  const [isPublicDarkTheme, setIsPublicDarkTheme] = useState(false);
 
   const navCategories = useHeaderCategories(disablePublicShellRemoteFetch);
   const {
@@ -149,6 +154,16 @@ export default function PublicShellClient({ children }: { children: ReactNode })
       window.dispatchEvent(new CustomEvent('themeChanged', { detail: { isDark: nextValue } }));
       return nextValue;
     });
+  }, []);
+
+  // Hydration SONRASI: localStorage'daki dark tema tercihini oku ve uygula.
+  // Mount'tan sonra calistigi icin (ilk render artik tamamlanmis) hydration
+  // mismatch yaratmaz. Tercih dark ise state guncellenir, asagidaki stil
+  // yukleme effect'i de tetiklenir.
+  useEffect(() => {
+    if (readPublicDarkThemePreference()) {
+      setIsPublicDarkTheme(true);
+    }
   }, []);
 
   useEffect(() => {

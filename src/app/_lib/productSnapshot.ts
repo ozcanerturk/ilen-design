@@ -48,6 +48,28 @@ export function getProductBySlug(slug: string): SnapshotProduct | null {
   );
 }
 
+// Bir urunun kanonik (yeni, tek-segmentli) slug'i. Urun detay sayfasinin
+// generateStaticParams'i ile AYNI kural: seoSlug varsa o, yoksa id.
+// Degisirse [slug]/page.tsx generateStaticParams da guncellenmeli.
+function getCanonicalProductSlug(product: SnapshotProduct): string {
+  return product.seoSlug || product.id;
+}
+
+// Eski 2-segmentli URL `/urun/{id}/{seoSlug}` (bkz seoPath.js getSeoProductPath)
+// -> yeni kanonik slug'a 301 icin kullanilir. Segmentlerden HERHANGI biri
+// urunun id'sine veya seoSlug'ina uyarsa kanonik slug'i doner; bulunamazsa null.
+export function getCanonicalProductSlugByAnySegment(
+  ...segments: Array<string | undefined>
+): string | null {
+  const products = getAllProducts();
+  for (const segment of segments) {
+    if (!segment) continue;
+    const match = products.find((p) => p.id === segment || p.seoSlug === segment);
+    if (match) return getCanonicalProductSlug(match);
+  }
+  return null;
+}
+
 export function getProductsByCategory(categorySlug: string): SnapshotProduct[] {
   const products = getAllProducts();
   return products.filter((p) => {
