@@ -774,8 +774,17 @@ const ProductsPage = React.memo(function ProductsPage({ categorySlugOverride }: 
         ? '/urunler/indirimli'
         : getCategoryPath(category);
 
+    // scroll: false -> kategori degisiminde sayfa en uste kaymasin. Kalici urun
+    // listesi (urunler/layout.tsx) remount olmadigindan konum korunur; kullanici
+    // kaldigi yerden filtreli sonuclari gorur. `scroll` react-router'in
+    // NavigateOptions tipinde yok; Next shim'i (react-router-next-shim) destekler,
+    // bu yuzden cast ile geciyoruz.
+    const navigateWithScroll = navigate as unknown as (
+      to: string,
+      options: { scroll?: boolean }
+    ) => void;
     startProductTransition(() => {
-      navigate(nextPath);
+      navigateWithScroll(nextPath, { scroll: false });
     });
   };
 

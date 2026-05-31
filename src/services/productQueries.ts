@@ -35,6 +35,7 @@ import {
   hasSnapshotHomeProducts,
   readCachedHomepageSnapshot,
 } from './homepageSnapshot';
+import type { HomepageSnapshot } from './homepageSnapshot';
 import {
   clearHomeProductsCache,
   clearProductQueryCaches,
@@ -114,8 +115,7 @@ const appendProductSortConstraints = (constraints: QueryConstraint[], sortBy: st
   constraints.push(orderBy('__name__', 'asc'));
 };
 
-const getSnapshotProductPool = () => {
-  const snapshot = readCachedHomepageSnapshot();
+const buildSnapshotProductPool = (snapshot: HomepageSnapshot | null | undefined) => {
   const productsById = new Map<string, Product>();
   const addProduct = (product: Product | undefined) => {
     if (!product?.id || product.isActive === false || productsById.has(product.id)) return;
@@ -129,6 +129,28 @@ const getSnapshotProductPool = () => {
 
   return Array.from(productsById.values());
 };
+
+const getSnapshotProductPool = () => buildSnapshotProductPool(readCachedHomepageSnapshot());
+
+// Yayinlanmis (snapshot) urun havuzunu DONDURUR; cache bossa public
+// /homepage-snapshot.json dosyasini bir kez yukleyip cache'e seed eder.
+// "Canliya Yayinla" tabanli yayin akisinin temeli: public sayfalar urunleri
+// ONCE buradan okur, Firestore sadece snapshot bos/eksikse yedek olur. Boylece
+// admin'de kaydedilen ama henuz yayinlanmamis degisiklikler canliya yansimaz.
+const ensureSnapshotProductPool = async (): Promise<Product[]> => {
+  const cachedPool = getSnapshotProductPool();
+  if (cachedPool.length > 0) return cachedPool;
+
+  try {
+    const snapshot = await fetchPublicHomepageSnapshot();
+    return buildSnapshotProductPool(snapshot);
+  } catch {
+    return cachedPool;
+  }
+};
+
+const findSnapshotProductById = (pool: Product[], id: string): Product | null =>
+  pool.find((p) => p.id === id || (p as { seoSlug?: string }).seoSlug === id) ?? null;
 
 const ACTIVE_PRODUCTS_PREVIEW_LIMIT = 80;
 const FIRESTORE_IN_QUERY_LIMIT = 10;
@@ -298,6 +320,14 @@ export const fetchActiveProductSearchResults = async (
   const searchToken = getProductSearchToken(normalizedSearchTerm);
   if (!searchToken) return [];
 
+  // Yayin akisi: ONCE yayinlanmis snapshot icinde ara. Yeterli sonuc varsa
+  // Firestore'a hic gidilmez; boylece arama da yayinlanmis veriyi yansitir.
+  const snapshotMatches = (await ensureSnapshotProductPool())
+    .filter((product) => productMatchesSearch(product, normalizedSearchTerm))
+    .slice(0, pageSize);
+  if (snapshotMatches.length >= pageSize) return snapshotMatches;
+  if (snapshotMatches.length > 0) return snapshotMatches;
+
   try {
     const indexedMatches = await readProducts([
       where('isActive', '==', true),
@@ -315,6 +345,13 @@ export const fetchActiveProductSearchResults = async (
 };
 
 export const fetchActiveProductById = async (id: string): Promise<Product | null> => {
+  // Yayin akisi: ONCE yayinlanmis snapshot'tan oku. Boylece henuz "Canliya
+  // Yayinla" yapilmamis admin degisiklikleri urun detayina yansimaz.
+  const snapshotPool = await ensureSnapshotProductPool();
+  const snapshotProduct = findSnapshotProductById(snapshotPool, id);
+  if (snapshotProduct) return snapshotProduct;
+
+  // Snapshot'ta yoksa (ilk yayindan once eklenmis urun vb.) Firestore'a yedek dus.
   await ensureAppCheck();
   const snapshot = await getDoc(doc(dbLite, 'products', id));
   if (!snapshot.exists()) return null;
@@ -327,23 +364,36 @@ export const fetchActiveProductsByIds = async (ids: string[]): Promise<Product[]
   const uniqueIds = Array.from(new Set(ids.filter(Boolean)));
   if (uniqueIds.length === 0) return [];
 
-  await ensureAppCheck();
-
-  const snapshots = await Promise.all(
-    chunkIds(uniqueIds).map((idBatch) =>
-      getDocs(query(collection(dbLite, 'products'), where(documentId(), 'in', idBatch)))
-    )
-  );
-
   const productsById = new Map<string, Product>();
-  snapshots.forEach((snapshot) => {
-    snapshot.docs.forEach((productDoc) => {
-      const product = parseProduct(productDoc.id, productDoc.data());
-      if (product && product.isActive === true) {
-        productsById.set(product.id, product);
-      }
+
+  // Yayin akisi: ONCE yayinlanmis snapshot'tan doldur. Snapshot'ta bulunmayan
+  // id'ler icin (yeni eklenip henuz yayinlanmamis vb.) Firestore'a yedek dus.
+  const snapshotPool = await ensureSnapshotProductPool();
+  const snapshotById = new Map(snapshotPool.map((product) => [product.id, product]));
+  for (const id of uniqueIds) {
+    const snapshotProduct = snapshotById.get(id);
+    if (snapshotProduct) productsById.set(id, snapshotProduct);
+  }
+
+  const missingIds = uniqueIds.filter((id) => !productsById.has(id));
+  if (missingIds.length > 0) {
+    await ensureAppCheck();
+
+    const snapshots = await Promise.all(
+      chunkIds(missingIds).map((idBatch) =>
+        getDocs(query(collection(dbLite, 'products'), where(documentId(), 'in', idBatch)))
+      )
+    );
+
+    snapshots.forEach((snapshot) => {
+      snapshot.docs.forEach((productDoc) => {
+        const product = parseProduct(productDoc.id, productDoc.data());
+        if (product && product.isActive === true) {
+          productsById.set(product.id, product);
+        }
+      });
     });
-  });
+  }
 
   return uniqueIds
     .map((id) => productsById.get(id))
@@ -358,14 +408,14 @@ export const fetchSimilarProducts = async (
   const currentCategoryNames = getProductCategoryNames(currentProduct);
   if (currentCategoryNames.length === 0) return [];
 
-  const cachedSimilarProducts = getSnapshotProductPool()
+  const snapshotSimilarProducts = (await ensureSnapshotProductPool())
     .filter((product) => (
       product.id !== currentProduct.id &&
       currentCategoryNames.some((categoryName) => productBelongsToCategory(product, categoryName))
     ));
 
-  if (cachedSimilarProducts.length >= pageSize) {
-    return sortByOrder(cachedSimilarProducts).slice(0, pageSize);
+  if (snapshotSimilarProducts.length >= pageSize) {
+    return sortByOrder(snapshotSimilarProducts).slice(0, pageSize);
   }
 
   const constraints: QueryConstraint[] = [
@@ -578,15 +628,13 @@ const fetchActiveProductPageFromFirestore = async ({
 };
 
 export const fetchActiveProductPage = async (options: ProductPageOptions = {}): Promise<ProductPageResult> => {
-  try {
-    return await fetchActiveProductPageFromFirestore(options);
-  } catch (err) {
-    const snapshotFallback = getSnapshotProductPageFallback(options);
-    if (snapshotFallback) {
-      warnInDev('Urunler Firestore yerine public snapshot uzerinden gosteriliyor:', err);
-      return snapshotFallback;
-    }
+  // Yayin akisi: ONCE yayinlanmis snapshot'tan goster. Snapshot tum aktif
+  // urunleri tasidigindan liste/kategori sayfalari Firestore'a gitmeden tam
+  // calisir; boylece henuz "Canliya Yayinla" yapilmamis degisiklikler listede
+  // gorunmez. Snapshot bos/eksikse (ilk yayindan once) Firestore'a yedek dusulur.
+  await ensureSnapshotProductPool();
+  const snapshotResult = getSnapshotProductPageFallback(options);
+  if (snapshotResult) return snapshotResult;
 
-    throw err;
-  }
+  return fetchActiveProductPageFromFirestore(options);
 };

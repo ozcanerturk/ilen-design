@@ -49,19 +49,23 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link(
   return <NextLink ref={ref} href={href} replace={replace} {...rest} />;
 });
 
-// React Router useNavigate -> Next router.push/replace
+// React Router useNavigate -> Next router.push/replace.
+// `scroll` react-router'da yok; Next'e ozel geriye-uyumlu bir ek. false verilirse
+// Next navigasyonda sayfayi en uste KAYDIRMAZ (orn. urunler kategori degisimi —
+// kalici liste korunurken scroll konumu da korunsun).
 export function useNavigate() {
   const router = useRouter();
   return React.useCallback(
-    (to: string | number, options?: { replace?: boolean }) => {
+    (to: string | number, options?: { replace?: boolean; scroll?: boolean }) => {
       if (typeof to === 'number') {
         // navigate(-1) / navigate(1) gibi history navigasyonu
         if (to < 0) router.back();
         else router.forward();
         return;
       }
-      if (options?.replace) router.replace(to);
-      else router.push(to);
+      const navOptions = options?.scroll === false ? { scroll: false } : undefined;
+      if (options?.replace) router.replace(to, navOptions);
+      else router.push(to, navOptions);
     },
     [router]
   );

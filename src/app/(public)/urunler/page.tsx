@@ -4,7 +4,6 @@ import { buildWebPageSchema, canonicalUrl } from '@/src/utils/seo';
 import { seoToMetadata } from '../../_lib/seoToMetadata';
 import StructuredData from '../../_lib/StructuredData';
 import { getAllProducts } from '../../_lib/productSnapshot';
-import ProductsClient from './ProductsClient';
 
 const seoDescription = 'Koleksiyonumuzdaki tüm el işçiliği ahşap saksı, bahçe çiti ve dekoratif tasarımları keşfedin.';
 const seoCanonicalUrl = canonicalUrl('/urunler');
@@ -51,11 +50,10 @@ export default function ProductsPage() {
     <>
       <StructuredData data={collectionSchema} />
 
-      {/* Gercek gorunur tasarim: legacy (Vite) urunler listesi, client'ta mount.
-          Kategori filtreleri, siralama, urun kartlari buradan gelir. */}
-      <ProductsClient />
+      {/* Interaktif urun listesi urunler/layout.tsx'te TEK SEFER mount edilir
+          (rota degisiminde remount olmasin diye). Burada sadece SEO blogu kalir.
 
-      {/* SEO blogu: Googlebot JS calistirmadan da urun listesini ve ic linkleri
+          SEO blogu: Googlebot JS calistirmadan da urun listesini ve ic linkleri
           HTML body'sinde gorsun diye. Gorsel olarak gizli (sr-only). */}
       <div className="sr-only">
         <h1>Tüm Ürünler</h1>

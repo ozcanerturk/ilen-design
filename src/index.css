@@ -777,6 +777,25 @@
 
 .home-hero-section {
   background: transparent;
+  /* CLS fix: hero alani ilk paint'ten itibaren sabit per-cihaz yuksekligi ayirir.
+     Degerler HeroBannersSection'in "initial-shell" kontrati ile BIREBIR ayni
+     (320/520/560 — bkz headerFallbackHeightClass ve slider min-h class'lari). Boylece
+     sunucu HTML -> JS mount -> banner verisi gecislerinde hero alani asagi dogru
+     "buyumez". min-height bir TABAN'dir: daha yuksek banner icerigi alani dogal olarak
+     buyutur; JS gercek bannerHeight'i biliyorsa inner header'a inline minHeight uygular. */
+  min-height: 320px;
+}
+
+@media (min-width: 768px) {
+  .home-hero-section {
+    min-height: 520px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .home-hero-section {
+    min-height: 560px;
+  }
 }
 
 .home-section-intro {

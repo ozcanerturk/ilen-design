@@ -1730,11 +1730,21 @@ export default function AdminProducts({
                             <label className="block text-xs font-semibold text-stone-600 uppercase tracking-wider mb-1.5">Sıra No</label>
                             <input
                               type="number"
-                              min="0"
+                              step="any"
                               value={formData.order === 9999 ? '' : formData.order}
-                              onChange={e => setFormData({ ...formData, order: e.target.value === '' ? 9999 : Number(e.target.value) })}
+                              onChange={e => {
+                                const raw = e.target.value;
+                                if (raw === '') {
+                                  setFormData({ ...formData, order: 9999 });
+                                  return;
+                                }
+                                const parsed = Number(raw);
+                                if (!Number.isNaN(parsed)) {
+                                  setFormData({ ...formData, order: parsed });
+                                }
+                              }}
                               placeholder="Varsayılan"
-                              title="Daha küçük sayı öne gelir"
+                              title="Daha küçük sayı öne gelir. Eksi ve virgüllü (ör. -1, 2.5) değerler kullanılabilir."
                               className="w-full border border-stone-200 px-3 py-2.5 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#0a261d]/20 focus:border-[#0a261d] transition"
                             />
                           </div>

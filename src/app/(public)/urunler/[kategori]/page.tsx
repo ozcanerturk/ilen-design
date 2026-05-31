@@ -9,7 +9,6 @@ import {
   getProductsByCategory,
   type SnapshotProduct,
 } from '../../../_lib/productSnapshot';
-import CategoryClient from './CategoryClient';
 
 interface CategoryPageProps {
   params: Promise<{ kategori: string }>;
@@ -81,11 +80,10 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
 
   return (
     <>
-      {/* Gercek gorunur tasarim: legacy (Vite) urunler listesi kategori filtreli,
-          client'ta mount. */}
-      <CategoryClient />
+      {/* Interaktif urun listesi urunler/layout.tsx'te TEK SEFER mount edilir
+          (kategori degisiminde remount olmasin diye). Burada sadece SEO blogu kalir.
 
-      {/* SEO blogu: Googlebot bu kategorinin urunlerini ve ic linkleri HTML
+          SEO blogu: Googlebot bu kategorinin urunlerini ve ic linkleri HTML
           body'sinde gorsun diye. Gorsel olarak gizli (sr-only). */}
       <div className="sr-only">
         <nav>

@@ -13,12 +13,16 @@ import { getProductBySlug } from '../../../_lib/productSnapshot';
 // ama legacy ProductDetail useProductDetailData(id) ile Firestore doc id'sini
 // bekler. Snapshot'tan slug'a karsilik gelen gercek id'yi bulup idOverride
 // olarak geciriyoruz.
+// Loading fallback, ProductDetail'in kendi isLoadingProduct durumuyla (ProductDetail.tsx)
+// AYNI dikey-ortali yerlesimi kullanir. Aksi halde once chunk indirilirken spinner
+// yukarida gozukup, ProductDetail mount olup veri yuklenirken ortaya "ziplama"
+// yapiyordu. Ayni konum -> kesintisiz, ziplamasiz yukleme.
 const ProductDetail = dynamic(() => import('@/src/legacy-pages/ProductDetail'), {
   ssr: false,
   loading: () => (
-    <div className="min-h-screen pt-[calc(var(--app-header-height,6rem)+2rem)] text-center">
+    <div className="pt-[calc(var(--app-header-height,6rem)+1rem)] sm:pt-[calc(var(--app-header-height,6rem)+1.5rem)] lg:pt-[calc(var(--app-header-height,6rem)+2.5rem)] pb-8 md:pb-10 lg:pb-12 min-h-screen bg-stone-50 flex flex-col items-center justify-center text-center px-4">
       <span
-        className="inline-block h-8 w-8 rounded-full border-4 border-[#D4AF37] border-t-transparent animate-spin"
+        className="inline-block h-10 w-10 rounded-full border-4 border-[#D4AF37] border-t-transparent animate-spin"
         aria-hidden="true"
       />
     </div>
