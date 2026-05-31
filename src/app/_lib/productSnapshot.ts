@@ -36,7 +36,30 @@ export interface SnapshotProduct {
   dimensions?: { width?: string | number; depth?: string | number; height?: string | number };
 }
 
-const snapshot = snapshotJson as { allProducts?: SnapshotProduct[] };
+export interface SnapshotAboutImage {
+  id: string;
+  imageUrl: string;
+  imageVariants?: Array<{ url: string; width: number }>;
+  alt: string;
+  order: number;
+  isActive: boolean;
+}
+
+const snapshot = snapshotJson as {
+  allProducts?: SnapshotProduct[];
+  aboutImages?: SnapshotAboutImage[];
+};
+
+// Hakkimizda gorselleri build sirasinda bundle'a gomulen snapshot'tan SENKRON
+// okunur. localStorage cache'i ilk ziyarette/temizlik sonrasi bos oldugu icin
+// (ve inline snapshot <script>'i bu sayfada yok) About bileseni ilk paint'te
+// yanlis fallback gorseli gosteriyordu; bu fonksiyon her ortamda (server/client,
+// soguk/sicak cache) dolu doner -> flash + CLS olmaz.
+export function getAboutImages(): SnapshotAboutImage[] {
+  return (snapshot?.aboutImages ?? [])
+    .filter((img) => img?.isActive !== false && Boolean(img?.imageUrl))
+    .sort((a, b) => (a.order ?? 9999) - (b.order ?? 9999));
+}
 
 // Kucuk 'order' ONCE (artan). order'i olmayan urunler en sona (9999).
 // Exporter (firebase-functions/exportHomepageSnapshot.js) allProducts'i zaten
@@ -78,6 +101,29 @@ export function getCanonicalProductSlugByAnySegment(
     if (match) return getCanonicalProductSlug(match);
   }
   return null;
+}
+
+// Benzer urunleri BUNDLE'a gomulu snapshot'tan SENKRON hesapla. Boylece urun
+// detay sayfasi "Ilginizi Cekebilecek Urunler"i ilk paint'te ag istegi beklemeden
+// gosterir (eski akis: urunu cek -> 120ms -> fetchSimilarProducts ->
+// ensureSnapshotProductPool soguk cache'te /homepage-snapshot.json'i fetch et ->
+// render; cok gec aciliyordu). Ayni kategoriden, kendisi haric, order'a gore.
+export function getSimilarProducts(slug: string, pageSize = 6): SnapshotProduct[] {
+  const current = getProductBySlug(slug);
+  if (!current) return [];
+
+  const currentCats = [current.category, current.categoryName, ...(current.categoryNames ?? [])]
+    .map(slugify)
+    .filter(Boolean);
+  if (currentCats.length === 0) return [];
+
+  return getAllProducts()
+    .filter((p) => {
+      if (p.id === current.id) return false;
+      const cats = [p.category, p.categoryName, ...(p.categoryNames ?? [])].map(slugify);
+      return cats.some((c) => currentCats.includes(c));
+    })
+    .slice(0, pageSize);
 }
 
 export function getProductsByCategory(categorySlug: string): SnapshotProduct[] {

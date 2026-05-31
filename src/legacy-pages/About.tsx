@@ -4,7 +4,8 @@ import {
 } from '../components/ui/InlineIcons';
 import Seo from '../components/Seo';
 import { canonicalUrl } from '../utils/seo';
-import { readCachedPublicAboutImages, type PublicAboutImage } from '../services/publicContentQueries';
+import type { PublicAboutImage } from '../services/publicContentQueries';
+import { getAboutImages } from '../app/_lib/productSnapshot';
 import { buildImageSrcSet, getSmallestImageVariantUrl, type ResponsiveImageVariant } from '../utils/imageVariants';
 
 const getAboutImageAttrs = (
@@ -23,16 +24,16 @@ const getAboutImageAttrs = (
 const ABOUT_IMAGE_AUTOPLAY_MS = 7000;
 const ABOUT_IMAGE_AUTOPLAY_RESUME_DELAY_MS = 20000;
 
-// Ilk paint'te snapshot cache'inden gercek about gorsellerini SENKRON oku.
-// Onceki kod aboutImages'i [] ile baslatip dinamik import().then() icinde cache
-// okudugu icin ilk paint HER ZAMAN /about_bg.webp (fide/toprak) fallback'ini
-// gosteriyor, sonra gercek atolye gorseli yukleyince "yanlis resim -> dogru resim"
-// flash + layout shift olusuyordu. Cache'i mount'tan once okuyunca dogru ilk
-// gorsel hemen render olur. Cache bossa fallback gosterilir (eski davranis).
+// Ilk paint'te gercek about gorsellerini BUNDLE'a gomulu snapshot'tan SENKRON oku.
+// Onceki kod aboutImages'i [] ile baslatip dinamik import().then() icinde
+// localStorage cache okudugu icin ilk paint HER ZAMAN /about_bg.webp (fide/toprak)
+// fallback'ini gosteriyor, sonra gercek atolye gorselini yukleyince "yanlis resim ->
+// dogru resim" flash + layout shift olusuyordu. localStorage ilk ziyarette/temizlik
+// sonrasi bos; bu yuzden cache yerine build'de bundle'a gomulen homepage-snapshot.json'i
+// (getAboutImages) okuyoruz -> her ortamda dolu doner, ilk paint dogru gorsel.
 const readInitialAboutImages = (): PublicAboutImage[] => {
   try {
-    const cached = readCachedPublicAboutImages();
-    return cached ? cached.filter((img) => img.isActive) : [];
+    return getAboutImages() as PublicAboutImage[];
   } catch {
     return [];
   }

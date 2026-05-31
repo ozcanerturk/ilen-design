@@ -68,9 +68,12 @@ const rotateSimilarProducts = (products: Product[], currentProductId: string) =>
   return [...products.slice(offset), ...products.slice(0, offset)];
 };
 
-export const useProductDetailData = (id?: string) => {
-  const [similarProducts, setSimilarProducts] = React.useState<Product[]>([]);
-  const [isLoadingSimilar, setIsLoadingSimilar] = React.useState(true);
+export const useProductDetailData = (id?: string, initialSimilarProducts?: Product[]) => {
+  // Bundle snapshot'tan gelen baslangic benzer urunleri (varsa) ilk render'da
+  // hemen goster; arka plandaki taze fetch gelene kadar bos/spinner gostermeyiz.
+  const hasInitialSimilar = (initialSimilarProducts?.length ?? 0) > 0;
+  const [similarProducts, setSimilarProducts] = React.useState<Product[]>(initialSimilarProducts ?? []);
+  const [isLoadingSimilar, setIsLoadingSimilar] = React.useState(!hasInitialSimilar);
   const [product, setProduct] = React.useState<Product | null>(null);
   const [isLoadingProduct, setIsLoadingProduct] = React.useState(true);
 
@@ -90,8 +93,12 @@ export const useProductDetailData = (id?: string) => {
 
     setIsLoadingProduct(true);
     setProduct(null);
-    setSimilarProducts([]);
-    setIsLoadingSimilar(true);
+    // Baslangic benzer urunleri varsa onlari koru (bos'a cekip flash yaratma);
+    // yoksa temizleyip yukleme durumuna gec.
+    if (!hasInitialSimilar) {
+      setSimilarProducts([]);
+      setIsLoadingSimilar(true);
+    }
 
     fetchActiveProductById(id)
       .then(async (foundProduct) => {
@@ -127,7 +134,8 @@ export const useProductDetailData = (id?: string) => {
             })
             .catch((err) => {
               console.error('Benzer urunler cekilirken hata:', err);
-              if (isMounted) setSimilarProducts([]);
+              // Baslangic urunleri varsa koru; yoksa bos birak.
+              if (isMounted && !hasInitialSimilar) setSimilarProducts([]);
             })
             .finally(() => {
               if (isMounted) setIsLoadingSimilar(false);
@@ -140,7 +148,11 @@ export const useProductDetailData = (id?: string) => {
         const fallbackProduct = await fetchProductFromSnapshot(id);
         if (!isMounted) return;
         setProduct(fallbackProduct);
-        setSimilarProducts([]);
+        // Bundle'dan gelen baslangic benzer urunleri varsa onlari KORU; gecici
+        // Firestore hatasinda zaten gosterilen vitrini silip bos birakmayalim.
+        if (!hasInitialSimilar) {
+          setSimilarProducts([]);
+        }
         setIsLoadingSimilar(false);
         setIsLoadingProduct(false);
         if (fallbackProduct) {
@@ -152,6 +164,9 @@ export const useProductDetailData = (id?: string) => {
       isMounted = false;
       cancelSimilarLoad?.();
     };
+    // id degisince calisir; hasInitialSimilar ayni slug icin sabit (bundle'dan
+    // senkron turetilir) oldugundan deps'e eklemeye gerek yok.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
   return {

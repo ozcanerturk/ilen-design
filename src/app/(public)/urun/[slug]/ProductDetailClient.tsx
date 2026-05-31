@@ -2,7 +2,9 @@
 
 import dynamic from 'next/dynamic';
 import { useParams } from 'next/navigation';
-import { getProductBySlug } from '../../../_lib/productSnapshot';
+import type { Product } from '@/src/types';
+import { getProductBySlug, getSimilarProducts } from '../../../_lib/productSnapshot';
+import { SIMILAR_PRODUCTS_DISPLAY_LIMIT } from '@/src/hooks/useProductDetailData';
 
 // Legacy (Vite) urun detay tasarimini Next icinde client-only mount eder.
 // SEO HTML'i server page.tsx'te (sr-only blok + JSON-LD) uretiliyor; bu bilesen
@@ -33,6 +35,12 @@ export default function ProductDetailClient() {
   const params = useParams<{ slug?: string }>();
   const slug = params?.slug ?? '';
   const productId = getProductBySlug(slug)?.id ?? slug;
+  // Benzer urunleri bundle'a gomulu snapshot'tan SENKRON sec; "Ilginizi
+  // Cekebilecek Urunler" ag istegi beklemeden ilk paint'te dolu gelir.
+  const initialSimilarProducts = getSimilarProducts(
+    slug,
+    SIMILAR_PRODUCTS_DISPLAY_LIMIT
+  ) as unknown as Product[];
 
-  return <ProductDetail idOverride={productId} />;
+  return <ProductDetail idOverride={productId} initialSimilarProducts={initialSimilarProducts} />;
 }
