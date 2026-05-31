@@ -27,7 +27,13 @@ const nextConfig = {
       // 'unsafe-inline': Next App Router inline hydration script'leri (self.__next_f.push)
       // ve JSON-LD enjekte ediyor; nonce middleware olmadan bunlar 'self' ile bloklanir
       // -> beyaz ekran. Vitrin sitesi icin denge: inline'a izin ama digerleri kapali.
-      "script-src 'self' 'unsafe-inline' https://www.google.com https://www.gstatic.com https://www.recaptcha.net https://apis.google.com https://accounts.google.com https://www.googletagmanager.com https://static.cloudflareinsights.com",
+      // 'wasm-unsafe-eval': admin gorsel yukleme akisi AVIF varyantlarini tarayicida
+      // @jsquash/avif (WebAssembly) ile uretir. Bu direktif olmadan tarayici WASM
+      // derlemesini (WebAssembly.compile/instantiate) bloklar -> AVIF encode patlar
+      // -> kod sessizce WebP fallback'e duser ve gorsellerin AVIF varyanti hic
+      // uretilmez. 'wasm-unsafe-eval' sadece WASM derlemesine izin verir (genel
+      // eval() acmaz), bu yuzden 'unsafe-eval'den cok daha dar/guvenli.
+      "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://www.google.com https://www.gstatic.com https://www.recaptcha.net https://apis.google.com https://accounts.google.com https://www.googletagmanager.com https://static.cloudflareinsights.com",
       "script-src-elem 'self' 'unsafe-inline' https://www.google.com https://www.gstatic.com https://www.recaptcha.net https://apis.google.com https://accounts.google.com https://www.googletagmanager.com https://static.cloudflareinsights.com",
       "script-src-attr 'none'",
       "style-src 'self' 'unsafe-inline'",
