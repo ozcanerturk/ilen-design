@@ -687,6 +687,11 @@ export default function AdminProducts({
       showAdminToast("Lütfen bir görsel yükleyin veya URL girin.");
       return;
     }
+    // SKU ZORUNLU: URL slug'in tek kaynagi SKU. Bos SKU -> slug uretilemez.
+    if (!formData.sku?.trim()) {
+      showAdminToast("SKU / Ürün Kodu zorunludur.");
+      return;
+    }
     const categorySelection = resolveProductCategorySelection(
       categories,
       formData.categoryIds,
@@ -731,7 +736,10 @@ export default function AdminProducts({
         formData.galleryObjectPositionsMobile?.[index] || ''
       );
 
-      const finalSeoSlug = normalizeProductSlug(formData.seoSlug || formData.name, formData.id);
+      // Slug TEK KAYNAGI SKU: formData.seoSlug'a guvenme (eski/elle bozulmus
+      // olabilir), SKU'dan yeniden turet. Boylece slug == slugify(sku) garanti.
+      const finalSku = (formData.sku || '').trim();
+      const finalSeoSlug = normalizeProductSlug(finalSku, formData.id);
       const categoryName = categorySelection.category;
       const docData: ProductWritePayload = {
         id: formData.id,
@@ -771,7 +779,7 @@ export default function AdminProducts({
         seoImageAlt: formData.seoImageAlt || "",
         seoKeywords: formData.seoKeywords || "",
         seoNoIndex: formData.seoNoIndex || false,
-        sku: formData.sku || formData.id,
+        sku: finalSku,
         brand: formData.brand || "İlen Design",
         isAvailable: formData.isAvailable !== false,
         dimensions: formData.dimensions || { width: "", depth: "", height: "" },
@@ -785,7 +793,7 @@ export default function AdminProducts({
         systemBadgeSettings: applyGlobalHiddenSystemBadges(formData.systemBadgeSettings, globalSystemBadgeSettings),
         customBadges: normalizeCustomBadges(formData.customBadges),
         cardMessages: normalizeProductCardMessages(formData.cardMessages),
-        order: typeof formData.order === 'number' ? formData.order : 9999,
+        order: Number.isFinite(formData.order) ? (formData.order as number) : 9999,
         updatedAt: serverTimestamp()
       };
 

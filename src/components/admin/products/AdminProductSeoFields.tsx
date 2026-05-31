@@ -32,37 +32,19 @@ function AdminProductSeoFieldsComponent({ formData, setFormData, isEditing }: Ad
         Bu alanlar urun detayinin canonical URL, Product schema, gorsel alt metni ve sitemap ciktisinda kullanilir. Bos birakilan alanlarda urun adi ve aciklamasi otomatik yedek olur.
       </div>
       <div>
-        <div className="flex items-center justify-between mb-1.5">
-          <label className="block text-xs font-semibold text-stone-600 uppercase tracking-wider">SEO URL Slug</label>
-          <button
-            type="button"
-            onClick={() => {
-              const newSlug = normalizeProductSlug(formData.name, formData.id || 'urun');
-              setFormData({ 
-                ...formData, 
-                seoSlug: newSlug,
-                ...( !isEditing ? { id: newSlug.slice(0, 50) } : {} )
-              });
-            }}
-            className="text-[10px] font-bold text-[#0a261d] hover:text-[#D4AF37] transition-colors"
-          >
-            Urun adindan olustur
-          </button>
-        </div>
+        <label className="block text-xs font-semibold text-stone-600 uppercase tracking-wider mb-1.5">
+          SEO URL Slug <span className="text-stone-400 normal-case font-normal">(SKU&apos;dan otomatik — kilitli)</span>
+        </label>
+        {/* Slug ELLE DUZENLENEMEZ: tek kaynak SKU. Asagidaki SKU input'u
+            degisince seoSlug otomatik slugify(SKU) olur. Boylece URL slug
+            ile urun kodu HER ZAMAN ayni kalir. */}
         <input
           type="text"
           value={formData.seoSlug || ''}
-          onChange={e => {
-            const newSlug = normalizeProductSlug(e.target.value, formData.id || 'urun');
-            setFormData({ 
-              ...formData, 
-              seoSlug: newSlug,
-              ...( !isEditing ? { id: newSlug.slice(0, 50) } : {} )
-            });
-          }}
-          placeholder="ahsap-bahce-saksisi"
-          maxLength={80}
-          className="w-full border border-stone-200 px-3 py-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#0a261d]/20 focus:border-[#0a261d] transition"
+          readOnly
+          tabIndex={-1}
+          placeholder="SKU girilince otomatik olusur"
+          className="w-full border border-stone-200 bg-stone-100 text-stone-500 px-3 py-2.5 rounded-lg text-sm cursor-not-allowed select-none focus:outline-none"
         />
         <p className="mt-1.5 text-[11px] text-stone-400 break-all">
           Canonical: {siteHost}{buildFormProductPath(formData)}
@@ -124,27 +106,66 @@ function AdminProductSeoFieldsComponent({ formData, setFormData, isEditing }: Ad
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label className="block text-xs font-semibold text-stone-600 uppercase tracking-wider mb-1.5">SKU / Urun Kodu</label>
+          <label className="block text-xs font-semibold text-stone-600 uppercase tracking-wider mb-1.5">
+            SKU / Urun Kodu <span className="text-red-500">*</span>
+          </label>
+          {/* SKU = tek kaynak. Degisince seoSlug otomatik slugify(SKU) olur;
+              yeni urunde id'yi de slug'dan tureterek /urun/{id} URL'ini hizalar
+              (mevcut !isEditing mantigi). SKU zorunludur (AdminProducts submit
+              validasyonu). */}
           <input
             type="text"
             value={formData.sku || ''}
-            onChange={e => setFormData({ ...formData, sku: e.target.value })}
-            placeholder={formData.id || 'urun-kodu'}
+            onChange={e => {
+              const sku = e.target.value;
+              const newSlug = normalizeProductSlug(sku, formData.id || 'urun');
+              setFormData({
+                ...formData,
+                sku,
+                seoSlug: newSlug,
+                ...(!isEditing ? { id: newSlug.slice(0, 50) } : {}),
+              });
+            }}
+            placeholder="AHS-100"
             maxLength={80}
             className="w-full border border-stone-200 px-3 py-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#0a261d]/20 focus:border-[#0a261d] transition"
           />
+          <p className="mt-1 text-[11px] text-stone-400">URL slug ile ayni olur. Zorunlu.</p>
         </div>
         <div>
-          <label className="block text-xs font-semibold text-stone-600 uppercase tracking-wider mb-1.5">Schema Marka</label>
+          <label className="block text-xs font-semibold text-stone-600 uppercase tracking-wider mb-1.5">Sıra No</label>
+          {/* Kucuk numara ONCE gosterilir (artan). Negatif ve ondalik kabul
+              eder: 4 ile 5 arasina urun eklemek icin 4.5 yazilabilir. Bos
+              birakilirsa urun en sona gider (kayitta 9999). */}
           <input
-            type="text"
-            value={formData.brand || ''}
-            onChange={e => setFormData({ ...formData, brand: e.target.value })}
-            placeholder="İlen Design"
-            maxLength={80}
+            type="number"
+            step="0.1"
+            value={typeof formData.order === 'number' ? formData.order : ''}
+            onChange={e => {
+              const raw = e.target.value;
+              if (raw === '') {
+                setFormData({ ...formData, order: undefined });
+                return;
+              }
+              const parsed = parseFloat(raw);
+              setFormData({ ...formData, order: Number.isFinite(parsed) ? parsed : undefined });
+            }}
+            placeholder="örn. 10"
             className="w-full border border-stone-200 px-3 py-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#0a261d]/20 focus:border-[#0a261d] transition"
           />
+          <p className="mt-1 text-[11px] text-stone-400">Küçük numara önce. Ondalık/negatif olabilir (4.5, -1).</p>
         </div>
+      </div>
+      <div>
+        <label className="block text-xs font-semibold text-stone-600 uppercase tracking-wider mb-1.5">Schema Marka</label>
+        <input
+          type="text"
+          value={formData.brand || ''}
+          onChange={e => setFormData({ ...formData, brand: e.target.value })}
+          placeholder="İlen Design"
+          maxLength={80}
+          className="w-full border border-stone-200 px-3 py-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#0a261d]/20 focus:border-[#0a261d] transition"
+        />
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <label className="flex items-center justify-between gap-3 rounded-xl border border-stone-200 bg-white p-3 cursor-pointer">

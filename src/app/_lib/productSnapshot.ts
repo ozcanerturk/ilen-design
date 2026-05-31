@@ -30,6 +30,7 @@ export interface SnapshotProduct {
   seoNoIndex?: boolean;
   sku?: string;
   brand?: string;
+  order?: number;
   isActive?: boolean;
   isAvailable?: boolean;
   dimensions?: { width?: string | number; depth?: string | number; height?: string | number };
@@ -37,8 +38,17 @@ export interface SnapshotProduct {
 
 const snapshot = snapshotJson as { allProducts?: SnapshotProduct[] };
 
+// Kucuk 'order' ONCE (artan). order'i olmayan urunler en sona (9999).
+// Exporter (firebase-functions/exportHomepageSnapshot.js) allProducts'i zaten
+// sirali yazar; bu re-sort SSR/SEO bloklarinin sirayi garanti etmesi icin.
+const byOrderAsc = (a: SnapshotProduct, b: SnapshotProduct) =>
+  (typeof a.order === 'number' ? a.order : 9999) -
+  (typeof b.order === 'number' ? b.order : 9999);
+
 export function getAllProducts(): SnapshotProduct[] {
-  return (snapshot?.allProducts ?? []).filter((p) => p?.isActive !== false);
+  return (snapshot?.allProducts ?? [])
+    .filter((p) => p?.isActive !== false)
+    .sort(byOrderAsc);
 }
 
 export function getProductBySlug(slug: string): SnapshotProduct | null {

@@ -670,6 +670,9 @@ const compactSeoProduct = (product) => stripUndefined({
   brand: product.brand,
   isActive: product.isActive !== false,
   isAvailable: product.isAvailable !== false,
+  // order: allProducts client tarafinda (legacy Products.tsx sortSnapshotProducts)
+  // 'order' ASC ile yeniden siralanabilsin diye tasinir. compactProduct ile tutarli.
+  order: typeof product.order === 'number' ? product.order : 9999,
   reviewAggregate: product.reviewAggregate,
 });
 
