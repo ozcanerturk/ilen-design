@@ -70,6 +70,7 @@ const rotateSimilarProducts = (products: Product[], currentProductId: string) =>
 
 export const useProductDetailData = (id?: string) => {
   const [similarProducts, setSimilarProducts] = React.useState<Product[]>([]);
+  const [isLoadingSimilar, setIsLoadingSimilar] = React.useState(true);
   const [product, setProduct] = React.useState<Product | null>(null);
   const [isLoadingProduct, setIsLoadingProduct] = React.useState(true);
 
@@ -80,6 +81,7 @@ export const useProductDetailData = (id?: string) => {
     if (!id) {
       setProduct(null);
       setSimilarProducts([]);
+      setIsLoadingSimilar(false);
       setIsLoadingProduct(false);
       return () => {
         isMounted = false;
@@ -89,6 +91,7 @@ export const useProductDetailData = (id?: string) => {
     setIsLoadingProduct(true);
     setProduct(null);
     setSimilarProducts([]);
+    setIsLoadingSimilar(true);
 
     fetchActiveProductById(id)
       .then(async (foundProduct) => {
@@ -102,9 +105,15 @@ export const useProductDetailData = (id?: string) => {
         setProduct(resolvedProduct);
         setIsLoadingProduct(false);
 
-        if (!resolvedProduct) return;
+        if (!resolvedProduct) {
+          setIsLoadingSimilar(false);
+          return;
+        }
         runAfterCriticalPaint(() => rememberRecentlyViewedProduct(resolvedProduct.id));
 
+        // "Ilginizi Cekebilecek Urunler" daha erken acilsin: 400ms -> 120ms.
+        // runAfterCriticalPaint zaten ilk paint'i bekledigi icin LCP'ye zarar
+        // vermeden, kullaniciya cok daha cabuk gosterilir.
         cancelSimilarLoad = runAfterCriticalPaint(() => {
           if (!isMounted) return;
 
@@ -119,8 +128,11 @@ export const useProductDetailData = (id?: string) => {
             .catch((err) => {
               console.error('Benzer urunler cekilirken hata:', err);
               if (isMounted) setSimilarProducts([]);
+            })
+            .finally(() => {
+              if (isMounted) setIsLoadingSimilar(false);
             });
-        }, 400);
+        }, 120);
       })
       .catch(async (err) => {
         console.error('Urun detay urunleri cekilirken hata:', err);
@@ -129,6 +141,7 @@ export const useProductDetailData = (id?: string) => {
         if (!isMounted) return;
         setProduct(fallbackProduct);
         setSimilarProducts([]);
+        setIsLoadingSimilar(false);
         setIsLoadingProduct(false);
         if (fallbackProduct) {
           runAfterCriticalPaint(() => rememberRecentlyViewedProduct(fallbackProduct.id));
@@ -145,5 +158,6 @@ export const useProductDetailData = (id?: string) => {
     isLoadingProduct,
     product,
     similarProducts,
+    isLoadingSimilar,
   };
 };

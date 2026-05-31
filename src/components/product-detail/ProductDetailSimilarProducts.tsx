@@ -10,6 +10,7 @@ type ProductDetailSimilarProductsProps = {
   addToCart: AddToCart;
   favorites: Set<string>;
   toggleFavorite: (id: string) => void;
+  isLoading?: boolean;
 };
 
 export default function ProductDetailSimilarProducts({
@@ -18,11 +19,30 @@ export default function ProductDetailSimilarProducts({
   addToCart,
   favorites,
   toggleFavorite,
+  isLoading = false,
 }: ProductDetailSimilarProductsProps) {
   const visibleProducts = React.useMemo(
     () => products.filter((product) => product.id !== currentProductId).slice(0, 8),
     [currentProductId, products]
   );
+
+  // Yukleme suresince alani REZERVE et: onceki kod bos durumda null donuyor,
+  // urunler gelince blok aniden aciliyor ve footer'i asagi itiyordu (kayma/CLS).
+  // Yuklenirken baslik + carousel yuksekligi kadar yer ayirip, urunler gelince
+  // ayni yuksekligi koruyarak sicrama olmadan icerigi yerlestiririz. Yukleme
+  // bittiyse ve gercekten urun yoksa hicbir sey gosterme.
+  if (isLoading && visibleProducts.length === 0) {
+    return (
+      <div className="mt-6 md:mt-8 lg:mt-10" aria-hidden="true">
+        <div className="mb-6 md:mb-7">
+          <div className="flex flex-row items-end justify-between gap-3">
+            <h2 className="home-section-heading text-stone-950">İlginizi Çekebilecek Ürünler</h2>
+          </div>
+        </div>
+        <div className="h-[266px] w-full md:h-[460px]" />
+      </div>
+    );
+  }
 
   if (visibleProducts.length === 0) return null;
 

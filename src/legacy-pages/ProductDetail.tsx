@@ -167,7 +167,7 @@ const ProductDetail = React.memo(function ProductDetail({ idOverride }: ProductD
   const id = idOverride ?? routeId;
   const location = useLocation();
   const navigate = useNavigate();
-  const { isLoadingProduct, product, similarProducts } = useProductDetailData(id);
+  const { isLoadingProduct, product, similarProducts, isLoadingSimilar } = useProductDetailData(id);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [quantityInput, setQuantityInput] = useState('1');
@@ -941,6 +941,7 @@ const ProductDetail = React.memo(function ProductDetail({ idOverride }: ProductD
           addToCart={addToCart}
           favorites={favorites}
           toggleFavorite={toggleFavorite}
+          isLoading={isLoadingSimilar}
         />
 
       </div>

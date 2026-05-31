@@ -137,7 +137,11 @@ const ProductCarousel = React.memo(function ProductCarousel({
   }, [cancelScrollAnimation]);
 
   if (products.length === 0) {
-    return <div className="h-[404px] md:h-[520px] w-full invisible"></div>;
+    // Bos-durum rezervi GERCEK kart yuksekligine esit olmali. Onceki 404/520px
+    // degerleri gercek kartlardan (mobil ~266px, md ~460px) yuksekti; urunler
+    // gelince carousel kuculuyor ve bolum "once buyuyup sonra kuculuyordu" (CLS).
+    // Kart: image aspect-square(mobil)/[5/6](md) + metin min-h + padding.
+    return <div className="h-[266px] md:h-[460px] w-full invisible"></div>;
   }
 
   return (

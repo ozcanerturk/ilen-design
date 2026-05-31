@@ -4,7 +4,7 @@ import {
 } from '../components/ui/InlineIcons';
 import Seo from '../components/Seo';
 import { canonicalUrl } from '../utils/seo';
-import type { PublicAboutImage } from '../services/publicContentQueries';
+import { readCachedPublicAboutImages, type PublicAboutImage } from '../services/publicContentQueries';
 import { buildImageSrcSet, getSmallestImageVariantUrl, type ResponsiveImageVariant } from '../utils/imageVariants';
 
 const getAboutImageAttrs = (
@@ -23,8 +23,23 @@ const getAboutImageAttrs = (
 const ABOUT_IMAGE_AUTOPLAY_MS = 7000;
 const ABOUT_IMAGE_AUTOPLAY_RESUME_DELAY_MS = 20000;
 
+// Ilk paint'te snapshot cache'inden gercek about gorsellerini SENKRON oku.
+// Onceki kod aboutImages'i [] ile baslatip dinamik import().then() icinde cache
+// okudugu icin ilk paint HER ZAMAN /about_bg.webp (fide/toprak) fallback'ini
+// gosteriyor, sonra gercek atolye gorseli yukleyince "yanlis resim -> dogru resim"
+// flash + layout shift olusuyordu. Cache'i mount'tan once okuyunca dogru ilk
+// gorsel hemen render olur. Cache bossa fallback gosterilir (eski davranis).
+const readInitialAboutImages = (): PublicAboutImage[] => {
+  try {
+    const cached = readCachedPublicAboutImages();
+    return cached ? cached.filter((img) => img.isActive) : [];
+  } catch {
+    return [];
+  }
+};
+
 export default function About() {
-  const [aboutImages, setAboutImages] = useState<PublicAboutImage[]>([]);
+  const [aboutImages, setAboutImages] = useState<PublicAboutImage[]>(readInitialAboutImages);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isAutoplayPaused, setIsAutoplayPaused] = useState(false);
   const [autoplayPauseNonce, setAutoplayPauseNonce] = useState(0);
@@ -37,19 +52,17 @@ export default function About() {
   useEffect(() => {
     let isMounted = true;
 
+    // Ilk gorseller render() oncesi cache'ten senkron geldi (readInitialAboutImages).
+    // Burada sadece guncel listeyi cekip varsa tazeleriz; cache zaten dolu oldugundan
+    // ilk paint'te flash olmaz.
     import('../services/publicContentQueries')
-      .then(({ fetchPublicAboutImages, readCachedPublicAboutImages }) => {
-        const cachedImages = readCachedPublicAboutImages();
-        if (isMounted && cachedImages) {
-          setAboutImages(cachedImages.filter(img => img.isActive));
-        }
-
-        return fetchPublicAboutImages().then(images => {
+      .then(({ fetchPublicAboutImages }) =>
+        fetchPublicAboutImages().then(images => {
           if (isMounted) {
             setAboutImages(images.filter(img => img.isActive));
           }
-        });
-      })
+        })
+      )
       .catch(err => console.error("Hakkımızda görselleri yüklenemedi:", err));
 
     return () => { isMounted = false; };
@@ -247,7 +260,7 @@ export default function About() {
         </div>
         
         <div className="max-w-7xl mx-auto px-3 sm:px-5 lg:px-8 xl:px-0 relative z-10">
-          <div className="text-center mb-10 md:mb-20">
+          <div className="text-center mb-8 sm:mb-10 lg:mb-12">
             <span className="text-[#D4AF37] text-[11px] font-bold tracking-[0.24em] uppercase block mb-3 sm:text-sm sm:tracking-[0.3em] sm:mb-4">Değerlerimiz</span>
             <h2 className="home-section-heading text-white">Neden İlen Design?</h2>
           </div>

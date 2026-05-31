@@ -84,13 +84,33 @@ export const useHeaderCategories = (disableRemoteFetch = false) => {
     !initialCategoryCache.isFresh ||
     initialSnapshotFreshness >= initialCategoryCache.savedAt
   );
-  const [navCategories, setNavCategories] = React.useState<string[]>(
-    shouldUseInitialSnapshotCategories
+
+  // KRITIK (React #418): ilk render SUNUCU ile birebir ayni olmali. Sunucuda
+  // localStorage YOK ve inline snapshot <script>'i document'ten okunur; SSR'da
+  // document yok -> readCachedHomepageSnapshot null -> sunucu kategori navigasyonunu
+  // BOS render eder (prerender HTML'inde kategori linki yok). Client'ta ise inline
+  // snapshot okunabildigi icin initialSnapshotCategories DOLU; ayrica localStorage
+  // cache de olabilir. Ilk client render'i dolu kategoriyle yaparsak server(bos) !=
+  // client(dolu) -> hydration mismatch (#418, anasayfada gorulen hata).
+  // Cozum: ilk state HER ZAMAN [] (SSR ile ayni); gercek kategoriler hydration
+  // SONRASI asagidaki effect ile uygulanir (banner/dark-tema hook'lariyla ayni desen).
+  const [navCategories, setNavCategories] = React.useState<string[]>([]);
+
+  React.useEffect(() => {
+    // Hydration sonrasi gercek kategorileri uygula: snapshot oncelikliyse snapshot,
+    // degilse localStorage cache. Mount'tan hemen sonra kostugu icin kullanici fark
+    // etmez; ilk paint SSR ile ayni (bos) oldugundan mismatch olmaz.
+    const initialCategories = shouldUseInitialSnapshotCategories
       ? initialSnapshotCategories
       : initialCategoryCache.items.length > 0
         ? initialCategoryCache.items
-        : initialSnapshotCategories
-  );
+        : initialSnapshotCategories;
+    if (initialCategories.length > 0) {
+      setNavCategories(initialCategories);
+    }
+    // Sadece mount'ta uygulanir; deps bos.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   React.useEffect(() => {
     const unsubscribeSnapshot = onHomepageSnapshotCached((snapshot) => {
