@@ -4,8 +4,9 @@ name: Deploy to Cloudflare Workers
 # elle tetikleme (workflow_dispatch) ile VEYA main'e push ile calisir.
 #
 # Akis: snapshot'i Firestore'dan tazele -> next build -> opennext build ->
-# wrangler deploy. Cloudflare'in kendi git-build'i KAPALI olmali (cift deploy
-# olmasin); deploy bu workflow'dan yapilir. Detay: docs/nextjs-deploy.md
+# opennextjs-cloudflare deploy (populateCache + wrangler deploy). Cloudflare'in
+# kendi git-build'i KAPALI olmali (cift deploy olmasin); deploy bu workflow'dan
+# yapilir. Detay: docs/nextjs-deploy.md
 #
 # Gerekli GitHub Secrets (Settings -> Secrets and variables -> Actions):
 #   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID
@@ -66,11 +67,18 @@ jobs:
           npx next build
           npx opennextjs-cloudflare build --skipNextBuild
 
+      # KRITIK: `wrangler deploy` DEGIL, `opennextjs-cloudflare deploy`.
+      # staticAssetsIncrementalCache (open-next.config.ts) prerender HTML'i
+      # .open-next/assets/cdn-cgi/_next_cache altina kopyalanmis halde bekler;
+      # bu kopyalamayi (populateCache) yapan adim `opennextjs-cloudflare deploy`'dur.
+      # Duz `wrangler deploy` bu adimi ATLAR -> cache assets bos -> her istek Worker'da
+      # yeniden SSR -> hizli gezinme/yenilemede Error 1102. deploy komutu populateCache
+      # + wrangler deploy'i tek seferde, ayni CLOUDFLARE_* kimlik bilgileriyle yapar.
       - name: Deploy to Cloudflare Workers
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: npx wrangler deploy
+        run: npx opennextjs-cloudflare deploy
 
       - name: Purge Cloudflare zone cache
         env:
