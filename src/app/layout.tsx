@@ -16,6 +16,11 @@ export const metadata: Metadata = {
   // Dosyalar public/favicon/ + public/site.webmanifest altinda.
   icons: {
     icon: [
+      // Gercek .ico dosyasi public/favicon.ico'da. /favicon.ico redirect route'u
+      // (src/app/favicon.ico/route.ts) kaldirildi: 308 -> /favicon/favicon.svg
+      // prerender'inda Cloudflare Worker host'u (localhost:3000) gomulup canlida
+      // ERR_CONNECTION_REFUSED veriyordu. Statik dosyayi dogrudan servis ediyoruz.
+      { url: '/favicon.ico', type: 'image/x-icon', sizes: '32x32' },
       { url: '/favicon/favicon.svg', type: 'image/svg+xml', sizes: 'any' },
       { url: '/favicon/favicon-16x16.png', type: 'image/png', sizes: '16x16' },
       { url: '/favicon/favicon-32x32.png', type: 'image/png', sizes: '32x32' },

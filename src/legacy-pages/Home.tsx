@@ -409,7 +409,14 @@ function Home() {
         const { fetchActiveProductsByIds } = await import('../services/productQueries');
         const activeProducts = await fetchActiveProductsByIds(productIds);
         if (!isMounted || requestId !== homeProductValidationRequestRef.current) return;
-        applyHomeProductLists(filterHomeProductsByActiveDocs(products, activeProducts), freshness);
+        const validated = filterHomeProductsByActiveDocs(products, activeProducts);
+        // KRITIK (kullanici bildirimi): 12sn'lik arka plan dogrulamasi gorunen
+        // urun vitrinini "urun yok" mesajina DUSURMESIN. fetchActiveProductsByIds
+        // gecici bir sebeple (AppCheck/permission, bos donen sorgu, flag uyumsuzlugu)
+        // hicbir aktif urun bulamazsa, zaten gosterilen snapshot urunlerini koruyoruz.
+        // Dogrulama yalnizca SUREKLI/RAFINE eder: en az 1 urun donduyse uygular.
+        if (!hasAnyHomeProduct(validated)) return;
+        applyHomeProductLists(validated, freshness);
       } catch (err) {
         console.warn('Ana sayfa snapshot urunleri dogrulanamadi:', err);
       }

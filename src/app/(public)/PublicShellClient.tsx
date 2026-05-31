@@ -7,6 +7,7 @@
 // sarmaya gerek yok, gercek navigasyon ve dogru hydration calisir.
 import React, { useEffect, useState, type ReactNode } from 'react';
 import type { AddToCart } from '@/src/types';
+import ChunkErrorGuard from '@/src/app/_lib/ChunkErrorGuard';
 import { AppHeader } from '@/src/components/layout/AppHeader';
 import { FavoriteToast } from '@/src/components/ui/FavoriteToast';
 import { CartToast } from '@/src/components/ui/CartToast';
@@ -173,6 +174,7 @@ export default function PublicShellClient({ children }: { children: ReactNode })
 
   return (
     <>
+      <ChunkErrorGuard />
       <AnalyticsPageViewTracker />
       <div className={`flex min-h-screen flex-col font-sans transition-colors duration-300 ${shouldUsePublicDarkTheme ? 'public-dark-theme bg-[#141414] text-white' : 'bg-stone-50 text-stone-800'}`}>
         {toastMessage && <FavoriteToast message={toastMessage} />}
