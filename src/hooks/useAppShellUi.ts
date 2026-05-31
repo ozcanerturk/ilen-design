@@ -17,9 +17,11 @@ export const useAppShellUi = () => {
   const headerRef = React.useRef<HTMLDivElement | null>(null);
   const [shouldLoadCookieConsent, setShouldLoadCookieConsent] = React.useState(false);
   const [shouldLoadPeripheralUi, setShouldLoadPeripheralUi] = React.useState(false);
-  const [isScrolled, setIsScrolled] = React.useState(() =>
-    typeof window !== 'undefined' ? window.scrollY > 50 : false
-  );
+  // Hydration: ilk render sunucu ile ayni olmali (window.scrollY initializer'da
+  // okunursa, scroll edilmis sayfa yenilenince client ilk render'i true olur ->
+  // server(false) != client(true) -> #418). Ilk deger sabit false; gercek scroll
+  // durumu asagidaki scroll effect'inde mount'ta handleScroll() ile set edilir.
+  const [isScrolled, setIsScrolled] = React.useState(false);
   const isScrolledRef = React.useRef(isScrolled);
 
   React.useEffect(() => {

@@ -30,10 +30,23 @@ export const __favoritesTestUtils = {
 };
 
 export const useFavorites = () => {
-  const [favorites, setFavorites] = React.useState<Set<string>>(readInitialFavorites);
+  // KRITIK (hydration): ilk render SUNUCU ile birebir ayni olmali. Sunucuda
+  // localStorage yok -> bos favoriler; initializer'da localStorage okursak
+  // client ilk render'i dolu favorilerle olusur -> mismatch -> React #418.
+  // Ilk deger HER ZAMAN bos; gercek favoriler hydration SONRASI yuklenir.
+  // `hasHydrated` persist effect'inin gercek favoriler yuklenmeden bos []
+  // yazip kullaniciyi silmesini engeller.
+  const [favorites, setFavorites] = React.useState<Set<string>>(() => new Set());
   const [toastMessage, setToastMessage] = React.useState<string | null>(null);
   const toastTimeoutRef = React.useRef<number | null>(null);
   const persistTimeoutRef = React.useRef<number | null>(null);
+  const hasHydratedRef = React.useRef(false);
+
+  React.useEffect(() => {
+    const stored = readInitialFavorites();
+    if (stored.size > 0) setFavorites(stored);
+    hasHydratedRef.current = true;
+  }, []);
 
   const showFavoriteToast = React.useCallback((message: string) => {
     if (toastTimeoutRef.current !== null) {
@@ -64,6 +77,10 @@ export const useFavorites = () => {
   }, [showFavoriteToast]);
 
   React.useEffect(() => {
+    // Hydration tamamlanmadan yazma: ilk render'in bos favorileri
+    // localStorage'daki gercek favorileri ezmesin.
+    if (!hasHydratedRef.current) return;
+
     if (persistTimeoutRef.current !== null) {
       window.clearTimeout(persistTimeoutRef.current);
     }

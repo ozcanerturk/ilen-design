@@ -79,10 +79,23 @@ export const __cartTestUtils = {
 };
 
 export const useCart = () => {
-  const [cart, setCart] = React.useState<CartItem[]>(readInitialCart);
+  // KRITIK (hydration): ilk render SUNUCU ile birebir ayni olmali. Sunucuda
+  // localStorage yok -> bos sepet; initializer'da localStorage okursak client
+  // ilk render'i dolu sepetle olusur -> server(0) != client(N) -> React #418.
+  // Bu yuzden ilk deger HER ZAMAN bos; gercek sepet hydration SONRASI asagidaki
+  // useEffect ile yuklenir. `hasHydrated` persist effect'inin, gercek sepet
+  // yuklenmeden ONCE localStorage'a bos [] yazip kullaniciyi silmesini engeller.
+  const [cart, setCart] = React.useState<CartItem[]>([]);
   const [isCartOpen, setIsCartOpen] = React.useState(false);
   const [cartToastMessage, setCartToastMessage] = React.useState<string | null>(null);
   const toastTimeoutRef = React.useRef<number | null>(null);
+  const hasHydratedRef = React.useRef(false);
+
+  React.useEffect(() => {
+    const stored = readInitialCart();
+    if (stored.length > 0) setCart(stored);
+    hasHydratedRef.current = true;
+  }, []);
 
   const showCartToast = React.useCallback((message: string) => {
     if (toastTimeoutRef.current !== null) {
@@ -152,6 +165,10 @@ export const useCart = () => {
   }, []);
 
   React.useEffect(() => {
+    // Hydration tamamlanmadan yazma: aksi halde ilk render'in bos [] sepeti,
+    // localStorage'daki gercek sepeti ezip kullanicinin urunlerini siler.
+    if (!hasHydratedRef.current) return;
+
     const timer = setTimeout(() => {
       try {
         writeJsonLocalStorageIfChanged(CART_STORAGE_KEY, cart);

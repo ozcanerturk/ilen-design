@@ -182,10 +182,31 @@ export const useAnnouncementBanners = (disableRemoteFetch = false) => {
     : initialBannerCacheIsFresh
       ? initialCachedBannerMessages.length > 0 || initialBannerCacheState === 'false'
       : initialSnapshotBannerMessages !== null;
-  const [bannerMessages, setBannerMessages] = React.useState<TopBannerMessage[]>(initialBannerMessages);
-  const [bannerLoaded, setBannerLoaded] = React.useState(
-    initialBannerMessages.length > 0 || initialBannerStateKnown
-  );
+  // KRITIK (hydration): ilk render SUNUCU ile birebir ayni olmali. initialBanner
+  // Messages localStorage cache'inden (cachedBannerMessages) + snapshot'tan turuyor;
+  // sunucuda localStorage yok -> bos, client'ta cache varsa -> dolu banner. Bu fark
+  // header ustundeki banner'i farkli render eder -> React #418. Bu yuzden initial
+  // state SUNUCU degeriyle (bos / yuklenmemis) baslar; gercek cache degeri hydration
+  // SONRASI asagidaki effect ile uygulanir. (CLS: banner alani rezervasyonu
+  // bannerLoaded ile yapiliyor; hydration effect'i mount'ta hemen kostugu icin
+  // rezervasyon ilk paint'ten cok kisa sonra geri gelir.)
+  const [bannerMessages, setBannerMessages] = React.useState<TopBannerMessage[]>([]);
+  const [bannerLoaded, setBannerLoaded] = React.useState(false);
+  const hasHydratedBannerRef = React.useRef(false);
+
+  React.useEffect(() => {
+    if (hasHydratedBannerRef.current) return;
+    hasHydratedBannerRef.current = true;
+    if (initialBannerMessages.length > 0) {
+      setBannerMessages(initialBannerMessages);
+    }
+    if (initialBannerMessages.length > 0 || initialBannerStateKnown) {
+      setBannerLoaded(true);
+    }
+    // initialBannerMessages/initialBannerStateKnown mount'taki cache snapshot'i;
+    // bilerek sadece mount'ta uygulanir (deps bos).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [bannerIndex, setBannerIndex] = React.useState(0);
   const [singleMarqueeCycle, setSingleMarqueeCycle] = React.useState(0);
   const [hadBannerLastSession] = React.useState<boolean>(initialBannerCacheState === 'true' && initialBannerCacheIsFresh);
