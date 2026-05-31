@@ -12,9 +12,9 @@ import type {
   ProductSystemBadgeSettings,
 } from '../../types';
 import { Plus, Image as ImageIcon, X, CheckCircle, ChevronDown, ChevronUp, Percent, GripVertical, RefreshCw, Loader2 } from 'lucide-react';
-import { uploadResponsiveImageToCloudflareR2, uploadToCloudflareR2 } from '../../utils/imageUpload';
+import { uploadResponsiveImageToCloudflareR2 } from '../../utils/imageUpload';
 import { DISCOUNTED_CATEGORY, RESERVED_PRODUCT_FILTER_CATEGORIES } from '../../constants/productCategories';
-import { PRODUCT_VARIANTS } from '../../utils/imageVariants';
+import { PRODUCT_VARIANTS, type ResponsiveImageVariant } from '../../utils/imageVariants';
 import {
   getProductCategoryIds,
   getProductCategoryNames,
@@ -384,8 +384,8 @@ const uploadGalleryFilesWithLimit = async (
   concurrency = 3,
   signal?: AbortSignal,
   nameHint?: string
-) => {
-  const results: string[] = [];
+): Promise<Array<{ url: string; variants: ResponsiveImageVariant[] }>> => {
+  const results: Array<{ url: string; variants: ResponsiveImageVariant[] }> = [];
   for (let i = 0; i < files.length; i += concurrency) {
     if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
     const chunk = files.slice(i, i + concurrency);
@@ -393,7 +393,11 @@ const uploadGalleryFilesWithLimit = async (
       chunk.map((file, chunkIdx) => {
         const galleryIndex = i + chunkIdx + 1;
         const hint = nameHint ? `${nameHint}-galeri-${galleryIndex}` : undefined;
-        return uploadToCloudflareR2(file, { variants: PRODUCT_VARIANTS, nameHint: hint }, signal);
+        // uploadResponsiveImageToCloudflareR2: ana gorsel gibi AVIF+WebP responsive
+        // varyant uretir ve {url, variants} doner. Onceki uploadToCloudflareR2 da
+        // varyant dosyalarini R2'ye yukluyordu ama sadece URL donduruyordu; variants
+        // kaybedildigi icin galeri gosteriminde responsive secim yapilamiyordu.
+        return uploadResponsiveImageToCloudflareR2(file, PRODUCT_VARIANTS, { nameHint: hint }, signal);
       })
     );
     results.push(...uploaded);
@@ -493,7 +497,7 @@ export default function AdminProducts({
   const [formTab, setFormTab] = useState<FormTab>('temel');
   const [formData, setFormData] = useState<AdminProductFormData>({
     id: '', name: '', description: '', price: 0, oldPrice: 0, discount: '', imageUrl: '', imageVariants: [],
-    imageObjectPosition: '50% 50%', imageObjectPositionMobile: '', category: '', categoryIds: [], categoryNames: [], gallery: [], galleryObjectPositions: [], galleryObjectPositionsMobile: [], isBestSeller: false, isNewArrival: false, isFeaturedDeal: false, youtubeUrl: '',
+    imageObjectPosition: '50% 50%', imageObjectPositionMobile: '', category: '', categoryIds: [], categoryNames: [], gallery: [], galleryImageVariants: {}, galleryObjectPositions: [], galleryObjectPositionsMobile: [], isBestSeller: false, isNewArrival: false, isFeaturedDeal: false, youtubeUrl: '',
     seoTitle: '', seoDescription: '', seoSlug: '', seoImageAlt: '', seoKeywords: '', seoNoIndex: false, sku: '', brand: 'İlen Design', isAvailable: true, dimensions: { width: '', depth: '', height: '' },
     isLowStock: false, isActive: true, isPriceDropped: false,
     cardBadgeVisibility: DEFAULT_CARD_BADGE_VISIBILITY,
@@ -726,8 +730,23 @@ export default function AdminProducts({
       }
 
       const finalGalleryUrls = [...(formData.gallery || [])];
+      // Yeni yuklenen galeri gorsellerinin varyantlarini URL-anahtarli map'e topla.
+      // Mevcut (daha once yuklenmis) galeri varyantlari formData.galleryImageVariants'ta.
+      const finalGalleryImageVariants: Record<string, ResponsiveImageVariant[]> = {
+        ...(formData.galleryImageVariants || {}),
+      };
       if (galleryFiles.length > 0) {
-        finalGalleryUrls.push(...await uploadGalleryFilesWithLimit(galleryFiles, 3, signal, imageNameHint));
+        const uploadedGallery = await uploadGalleryFilesWithLimit(galleryFiles, 3, signal, imageNameHint);
+        for (const { url, variants } of uploadedGallery) {
+          finalGalleryUrls.push(url);
+          if (variants.length > 0) finalGalleryImageVariants[url] = variants;
+        }
+      }
+      // Galeride artik bulunmayan URL'lerin varyant kayitlarini temizle (sisme onleme).
+      const galleryUrlSet = new Set(finalGalleryUrls);
+      const prunedGalleryImageVariants: Record<string, ResponsiveImageVariant[]> = {};
+      for (const [url, variants] of Object.entries(finalGalleryImageVariants)) {
+        if (galleryUrlSet.has(url)) prunedGalleryImageVariants[url] = variants;
       }
       const finalGalleryObjectPositions = finalGalleryUrls.map((_, index) =>
         formData.galleryObjectPositions?.[index] || '50% 50%'
@@ -753,6 +772,7 @@ export default function AdminProducts({
         imageObjectPosition: formData.imageObjectPosition || '50% 50%',
         imageObjectPositionMobile: formData.imageObjectPositionMobile || '',
         gallery: finalGalleryUrls,
+        galleryImageVariants: prunedGalleryImageVariants,
         galleryObjectPositions: finalGalleryObjectPositions,
         galleryObjectPositionsMobile: finalGalleryObjectPositionsMobile,
         category: categoryName,
@@ -842,6 +862,7 @@ export default function AdminProducts({
           imageObjectPosition: formData.imageObjectPosition || prev.imageObjectPosition,
           imageObjectPositionMobile: formData.imageObjectPositionMobile || prev.imageObjectPositionMobile,
           gallery: finalGalleryUrls,
+          galleryImageVariants: prunedGalleryImageVariants,
           galleryObjectPositions: finalGalleryObjectPositions,
           galleryObjectPositionsMobile: finalGalleryObjectPositionsMobile,
         }));
@@ -898,6 +919,7 @@ export default function AdminProducts({
       imageObjectPosition: p.imageObjectPosition || '50% 50%',
       imageObjectPositionMobile: p.imageObjectPositionMobile || '',
       gallery: p.gallery || [],
+      galleryImageVariants: p.galleryImageVariants || {},
       galleryObjectPositions: p.galleryObjectPositions || [],
       galleryObjectPositionsMobile: p.galleryObjectPositionsMobile || [],
       category: categorySelection.category,
@@ -1043,14 +1065,19 @@ export default function AdminProducts({
     setReplacingGalleryIdx(idx);
     try {
       const productSlug = normalizeProductSlug(formData.seoSlug || formData.name, formData.id);
-      const { url } = await uploadResponsiveImageToCloudflareR2(file, PRODUCT_VARIANTS, {
+      const { url, variants } = await uploadResponsiveImageToCloudflareR2(file, PRODUCT_VARIANTS, {
         nameHint: `${productSlug}-galeri-${idx + 1}`,
       });
       setFormData(prev => {
         const gallery = [...(prev.gallery || [])];
         if (idx < 0 || idx >= gallery.length) return prev;
+        const oldUrl = gallery[idx];
         gallery[idx] = url;
-        return { ...prev, gallery };
+        // URL-anahtarli varyant map'ini guncelle: eski URL kaydini sil, yenisini ekle.
+        const galleryImageVariants = { ...(prev.galleryImageVariants || {}) };
+        if (oldUrl) delete galleryImageVariants[oldUrl];
+        if (variants.length > 0) galleryImageVariants[url] = variants;
+        return { ...prev, gallery, galleryImageVariants };
       });
     } catch (err) {
       showAdminToast('Görsel değiştirilemedi: ' + (err instanceof Error ? err.message : 'Bilinmeyen hata'));

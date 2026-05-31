@@ -287,6 +287,9 @@ const ProductDetail = React.memo(function ProductDetail({ idOverride }: ProductD
         media.push({
           type: 'image',
           url: img,
+          // Galeri varyantlari URL-anahtarli map'te; varsa responsive (AVIF+WebP)
+          // secim icin gecilir, yoksa (eski urunler) tam boy URL'e fallback olur.
+          variants: product.galleryImageVariants?.[img],
           objectPosition: product.galleryObjectPositions?.[index] || '50% 50%',
           objectPositionMobile: product.galleryObjectPositionsMobile?.[index],
         });

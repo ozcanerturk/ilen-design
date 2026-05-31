@@ -24,6 +24,7 @@ export type AdminProductFormData = {
   categoryIds: string[];
   categoryNames: string[];
   gallery: string[];
+  galleryImageVariants?: Record<string, ResponsiveImageVariant[]>;
   galleryObjectPositions?: string[];
   galleryObjectPositionsMobile?: string[];
   isBestSeller: boolean;

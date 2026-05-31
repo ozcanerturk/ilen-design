@@ -105,6 +105,11 @@ export interface Product {
   imageObjectPosition?: string;
   imageObjectPositionMobile?: string;
   gallery?: string[];
+  // Galeri gorsellerinin responsive varyantlari, tam-boy URL'e gore anahtarlanir.
+  // PARALEL DIZI YERINE map: galeri reorder/remove yapilinca gallery[] sirasi
+  // degisir ama URL->variants eslemesi bozulmaz (indeks kaymasi bug'i onlenir).
+  // Eski urunlerde bu alan yok; o galeri gorselleri varyantsiz (tam boy) gosterilir.
+  galleryImageVariants?: Record<string, ResponsiveImageVariant[]>;
   galleryObjectPositions?: string[];
   galleryObjectPositionsMobile?: string[];
   category: string;

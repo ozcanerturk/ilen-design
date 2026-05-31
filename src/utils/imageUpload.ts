@@ -179,7 +179,10 @@ const canvasToAvifFile = async (canvas: HTMLCanvasElement, fileName: string, qua
   const { default: encode } = await import('@jsquash/avif/encode');
   const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
   const avifBuffer = await encode(imageData, {
-    quality: Math.round(Math.min(quality, 0.78) * 100),
+    // AVIF kalite tavani 0.80: 0.78'de detay/fullscreen'de hafif blok/yumusama
+    // goruluyordu. 0.80 belirgin daha net; ustu dosya boyutunu hizla sisirip 5MB
+    // upload limitine yaklastirdigi icin tavan burada tutuluyor.
+    quality: Math.round(Math.min(quality, 0.8) * 100),
     speed: 6,
   });
 
@@ -383,7 +386,7 @@ const createResponsiveVariantFiles = async (
   if (!canvas) return files;
 
   try {
-    const avifFile = await canvasToAvifFile(canvas, `${getImageBaseName(prepared.file)}-${width}w.avif`, Math.min(quality, 0.78));
+    const avifFile = await canvasToAvifFile(canvas, `${getImageBaseName(prepared.file)}-${width}w.avif`, Math.min(quality, 0.8));
     if (avifFile.size > 0) {
       files.unshift({ width, file: avifFile, format: 'avif' });
     }
@@ -472,7 +475,11 @@ export const uploadResponsiveImageToCloudflareR2 = async (
   }
 
   const maxVariantWidth = variants.reduce((maxWidth, variant) => Math.max(maxWidth, variant.width), 0);
-  const prepared = await prepareCompressedImage(file, 0.84, Math.max(1600, maxVariantWidth));
+  // Ara/kaynak gorsel kalitesi yuksek tutuluyor (0.90): bu dosya tum varyantlara
+  // (resize + AVIF/WebP) KAYNAK olur; dusuk tutulursa cift sikistirma artefakti
+  // her varyanta tasinir ve detay/fullscreen'de bulaniklik/blok artar. Nihai
+  // varyant boyutlari zaten PRODUCT_VARIANTS quality'leri ile kontrol ediliyor.
+  const prepared = await prepareCompressedImage(file, 0.9, Math.max(1600, maxVariantWidth));
   if (prepared.file.size > MAX_UPLOAD_IMAGE_SIZE_MB * 1024 * 1024) {
     prepared.cleanup();
     throw new Error(`Sikistirilmis gorsel ${MAX_UPLOAD_IMAGE_SIZE_MB} MB sinirini asiyor.`);

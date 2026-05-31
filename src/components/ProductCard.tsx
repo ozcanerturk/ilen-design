@@ -598,6 +598,12 @@ const ProductCard = memo(function ProductCard({
   // image props memo'sunun hover sirasinda her frame yeniden hesaplanmasini onluyoruz.
   // Defer'lenmis kartlarda (liste sayfasinda viewport dis) gorsel henuz render
   // edilmiyor — bu durumda srcSet string concat'lerini de hesaplama, bos array don.
+  // Bir galeri indeksinin varyantlarini cozer: index 0 = ana gorsel (imageVariants),
+  // digerleri = galleryImageVariants[url] (URL-anahtarli; eski urunlerde undefined).
+  const getGalleryVariantsForIndex = React.useCallback((imageUrl: string, galleryIndex: number) => (
+    galleryIndex === 0 ? product.imageVariants : product.galleryImageVariants?.[imageUrl]
+  ), [product.imageVariants, product.galleryImageVariants]);
+
   const galleryImagePropsByIndex = React.useMemo(() => (
     shouldLoadImages
       ? gallery.map((imageUrl, galleryIndex) => getResponsiveImageProps(
@@ -605,7 +611,7 @@ const ProductCard = memo(function ProductCard({
           'product',
           'img-focus-responsive absolute inset-0 h-full w-full object-cover transition-all duration-500 ease-out group-hover:scale-[1.035]',
           galleryImageObjectPositionStyle,
-          galleryIndex === 0 ? product.imageVariants : undefined,
+          getGalleryVariantsForIndex(imageUrl, galleryIndex),
           // imageSizes prop: caller (Products grid, Carousel, vb.) kendi layout genisligini gecer.
           // Default: carousel kart genisligi — mobile 164px, sm 208px, md/lg 256px, fallback 250px.
           // Products grid icin Products.tsx'ten daha buyuk degerler gecilir.
@@ -616,7 +622,7 @@ const ProductCard = memo(function ProductCard({
     shouldLoadImages,
     gallery,
     galleryImageObjectPositionStyle,
-    product.imageVariants,
+    getGalleryVariantsForIndex,
     imageSizes,
   ]);
 
@@ -754,7 +760,7 @@ const ProductCard = memo(function ProductCard({
                 const isActive = galleryIndex === activeIndex;
                 const visibilityClass = isActive ? ' opacity-100 z-10' : ' opacity-0 z-0';
 
-                const variants = isPrimaryGalleryImage ? product.imageVariants : undefined;
+                const variants = getGalleryVariantsForIndex(gallery[galleryIndex], galleryIndex);
                 const avifSource = variants ? getResponsiveImageSourceProps(variants, baseProps.sizes as string, 'avif') : null;
                 const webpSource = variants ? getResponsiveImageSourceProps(variants, baseProps.sizes as string, 'webp') : null;
 

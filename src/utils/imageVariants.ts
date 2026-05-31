@@ -50,10 +50,18 @@ export const HERO_BANNER_VARIANTS: VariantConfig[] = [
   { width: 1200, suffix: '1200w', quality: 0.85 },
 ];
 
+// Urun gorselleri: kart (kucuk genislikler) + detay sayfasi (orta) + fullscreen/zoom
+// (en buyuk) icin varyantlar. Onceki set en buyuk 750px'te bitiyordu; detay sayfasi
+// retina'da ~1120px, fullscreen ~3840px istedigi icin 750w gerilip BULANIK gozukuyordu.
+// 1200w detay+kart netligini, 1600w fullscreen/zoom netligini saglar. Kalite de
+// yukseltildi (artefakt azaltma). Kaynak gorsel daha kucukse o genislik atlanir
+// (resizePreparedImage prepared.width <= width ise uretmez) — gereksiz upsample yok.
 export const PRODUCT_VARIANTS: VariantConfig[] = [
-  { width: 250, suffix: '250w', quality: 0.82 },
-  { width: 500, suffix: '500w', quality: 0.82 },
-  { width: 750, suffix: '750w', quality: 0.85 },
+  { width: 300, suffix: '300w', quality: 0.84 },
+  { width: 600, suffix: '600w', quality: 0.85 },
+  { width: 900, suffix: '900w', quality: 0.86 },
+  { width: 1200, suffix: '1200w', quality: 0.87 },
+  { width: 1600, suffix: '1600w', quality: 0.87 },
 ];
 
 export const getResponsiveImageProps = (
