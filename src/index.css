@@ -67,7 +67,16 @@
 
 @layer base {
   html {
-    --app-header-height: 78px;
+    /* CLS guard: --app-header-height default'lari GERCEK render edilen sabit header
+       yuksekligine esit (duyuru bandi HER ZAMAN var -> shouldReserveAnnouncementSlot
+       her zaman true, metin yoksa bos band; bkz useAnnouncementBanners.ts). Olculen
+       gercek degerler: mobil 176 / tablet 180 / masaustu 183 px (logo+arama+nav + ~28-32px
+       band). Onceki 78/106 cok dusuktu; JS header'i olcup var'i guncelleyince
+       --app-header-height kullanan TUM padding/min-height'lar (ozellikle hero floor ve
+       mobil ilk ziyaret) kayiyordu. Dogru default'la ilk paint = final, shift yok.
+       Donen ziyaretci icin layout.tsx inline script cache'lenmis gercek degeri uygular;
+       bu default'lar ilk-ziyaret (cache yok) icin dogru taban. */
+    --app-header-height: 176px;
     overflow-y: scroll;
     overflow-x: hidden;
     scrollbar-gutter: stable;
@@ -83,7 +92,13 @@
 
   @media (min-width: 768px) {
     html {
-      --app-header-height: 106px;
+      --app-header-height: 180px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    html {
+      --app-header-height: 183px;
     }
   }
   
