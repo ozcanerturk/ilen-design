@@ -23,6 +23,14 @@ const Home = dynamic<HomeProps>(() => import('@/src/legacy-pages/Home'), {
   ),
 });
 
-export default function HomeClient({ skipDealsSection = false }: HomeProps) {
-  return <Home skipDealsSection={skipDealsSection} />;
+export default function HomeClient({
+  skipDealsSection = false,
+  skipBestSellersSection = false,
+}: HomeProps) {
+  return (
+    <Home
+      skipDealsSection={skipDealsSection}
+      skipBestSellersSection={skipBestSellersSection}
+    />
+  );
 }

@@ -19,6 +19,7 @@ import {
   getHeroBannersKnown,
 } from '../_lib/heroSnapshot';
 import HeroBannersSection from '@/src/components/home/HeroBannersSection';
+import HomeBestSellersSsrSection from '@/src/components/home/HomeBestSellersSsrSection';
 import HomeDealsSsrSection from '@/src/components/home/HomeDealsSsrSection';
 import HomeClient from './HomeClient';
 
@@ -49,6 +50,7 @@ export default function HomePage() {
   const products = getAllProducts();
   const homeProducts = getHomeProducts();
   const shouldRenderSsrDeals = homeProducts.deals.length > 0;
+  const shouldRenderSsrBestSellers = homeProducts.bestSellers.length > 0;
   const heroPreloads = getHeroPreloadLinks();
   // PERF: hero artik SERVER-render — gercek LCP gorseli + baslik ham HTML'de.
   // Veri build-time snapshot'tan; HeroBannersSection bunu initial state olarak
@@ -101,7 +103,14 @@ export default function HomePage() {
         <HomeDealsSsrSection initialProducts={homeProducts.deals as Product[]} />
       )}
 
-      <HomeClient skipDealsSection={shouldRenderSsrDeals} />
+      {shouldRenderSsrBestSellers && (
+        <HomeBestSellersSsrSection initialProducts={homeProducts.bestSellers as Product[]} />
+      )}
+
+      <HomeClient
+        skipDealsSection={shouldRenderSsrDeals}
+        skipBestSellersSection={shouldRenderSsrBestSellers}
+      />
 
       <div className="sr-only">
         <h1>İlen Design — Doğal ve Özgün Tasarımlı Ahşap Saksılar</h1>

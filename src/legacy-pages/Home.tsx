@@ -244,6 +244,7 @@ type HomeProductsState = HomeProductLists & {
 
 export type HomeProps = {
   skipDealsSection?: boolean;
+  skipBestSellersSection?: boolean;
 };
 
 const HOME_SEO_TITLE = 'Doğal ve Özgün Tasarımlı Ahşap Saksılar';
@@ -302,7 +303,7 @@ const filterHomeProductsByActiveDocs = (products: HomeProductLists, activeProduc
   };
 };
 
-function Home({ skipDealsSection = false }: HomeProps) {
+function Home({ skipDealsSection = false, skipBestSellersSection = false }: HomeProps) {
   const { addToCart, toggleFavorite } = useShopInteractionsApi();
   const { favorites } = useShopInteractionsState();
   const cachedSnapshot = React.useMemo(() => readCachedHomepageSnapshot(), []);
@@ -594,21 +595,23 @@ function Home({ skipDealsSection = false }: HomeProps) {
 
         {!shouldShowClientHomeProductsUnavailable && (
           <>
-            <div ref={bestSellersGateRef}>
-              {canLoadBestSellers ? (
-                <React.Suspense fallback={<DeferredHomeSectionFallback />}>
-                  <BestSellersSection
-                    products={bestSellerProducts}
-                    isLoading={isHomeProductsLoading}
-                    addToCart={addToCart}
-                    favorites={favorites}
-                    toggleFavorite={toggleFavorite}
-                  />
-                </React.Suspense>
-              ) : (
-                <DeferredHomeSectionFallback />
-              )}
-            </div>
+            {!skipBestSellersSection && (
+              <div ref={bestSellersGateRef}>
+                {canLoadBestSellers ? (
+                  <React.Suspense fallback={<DeferredHomeSectionFallback />}>
+                    <BestSellersSection
+                      products={bestSellerProducts}
+                      isLoading={isHomeProductsLoading}
+                      addToCart={addToCart}
+                      favorites={favorites}
+                      toggleFavorite={toggleFavorite}
+                    />
+                  </React.Suspense>
+                ) : (
+                  <DeferredHomeSectionFallback />
+                )}
+              </div>
+            )}
 
             <div ref={newArrivalsGateRef}>
               {canLoadNewArrivals ? (
