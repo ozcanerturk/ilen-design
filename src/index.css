@@ -468,6 +468,23 @@
   cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M6.4 1h3.2v1.3H8.55v11.4H9.6V15H6.4v-1.3h1.05V2.3H6.4V1Z' fill='%230a261d'/%3E%3C/svg%3E") 8 8, text !important;
 }
 
+/* Urun detay yorum formu input/textarea: acik temada metin imleci (diger
+   formlardaki ozel SVG caret ile ayni). <select> metin alani degil -> ona
+   isaretci verilir. */
+.review-form-input:where(input, textarea) {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M6.4 1h3.2v1.3H8.55v11.4H9.6V15H6.4v-1.3h1.05V2.3H6.4V1Z' fill='%230a261d'/%3E%3C/svg%3E") 8 8, text !important;
+}
+
+select.review-form-input {
+  cursor: pointer;
+}
+
+/* Yorum ozet seridi ("Ilk yorumu sen yaz" / ortalama puan). Acik temada eski
+   premium altin gradyani korunur; dark override darkTheme.css'te (siyah ton). */
+.review-summary-bar {
+  background-image: linear-gradient(to bottom right, rgba(212, 175, 55, 0.06), rgba(250, 250, 249, 0.4));
+}
+
 .whatsapp-chat-textarea {
   caret-color: #111;
   cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M6.4 1h3.2v1.3H8.55v11.4H9.6V15H6.4v-1.3h1.05V2.3H6.4V1Z' fill='%230a261d'/%3E%3C/svg%3E") 8 8, text !important;

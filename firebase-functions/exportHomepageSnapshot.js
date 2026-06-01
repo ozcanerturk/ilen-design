@@ -626,6 +626,31 @@ const preserveLocalProductAssets = (homeProducts, existingSnapshot) => {
   };
 };
 
+// Urun olculeri (En/Uzunluk/Yukseklik). Sadece dolu (string ya da pozitif sayi)
+// degerler tasinir; hicbir alan yoksa undefined doner ve stripUndefined alani
+// snapshot'tan tamamen cikarir. Bu alan eksik oldugunda urun detay sayfasinda
+// olcu kartlari hic gorunmuyordu (bkz src/legacy-pages/ProductDetail.tsx).
+const compactProductDimensions = (dimensions) => {
+  if (!isPlainObject(dimensions)) return undefined;
+
+  const normalizeValue = (value) => {
+    if (typeof value === 'number') return Number.isFinite(value) && value > 0 ? value : undefined;
+    if (typeof value === 'string') {
+      const trimmed = value.trim();
+      return trimmed.length > 0 ? trimmed : undefined;
+    }
+    return undefined;
+  };
+
+  const next = stripUndefined({
+    width: normalizeValue(dimensions.width),
+    depth: normalizeValue(dimensions.depth),
+    height: normalizeValue(dimensions.height),
+  });
+
+  return Object.keys(next).length > 0 ? next : undefined;
+};
+
 const compactProduct = (product) => stripUndefined({
   id: product.id,
   name: product.name,
@@ -657,6 +682,7 @@ const compactProduct = (product) => stripUndefined({
   seoNoIndex: product.seoNoIndex || false,
   sku: product.sku,
   brand: product.brand,
+  dimensions: compactProductDimensions(product.dimensions),
   isAvailable: product.isAvailable !== false,
   order: typeof product.order === 'number' ? product.order : 9999,
   reviewAggregate: product.reviewAggregate,

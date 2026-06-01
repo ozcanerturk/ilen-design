@@ -450,6 +450,83 @@
   padding: 0;
 }
 
+/* --- Urun detay yorum formu (dark) -------------------------------------
+ * Form .public-page-surface icinde oldugu icin genel kural .bg-white -> #1b1b1b
+ * ve .border-stone-200 -> transparent yapiyor; bu da input cercevesini
+ * kaybediyordu. Burada input/textarea/select'e net gri cerceve, koyu zemin,
+ * acik metin ve beyaz SVG metin imleci veriyoruz (.contact-form-input ile ayni
+ * his). */
+.public-dark-theme .review-form-input {
+  background-color: #141414 !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+  color: #fff !important;
+}
+
+.public-dark-theme .review-form-input:where(input, textarea) {
+  caret-color: #fff !important;
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M6.4 1h3.2v1.3H8.55v11.4H9.6V15H6.4v-1.3h1.05V2.3H6.4V1Z' fill='%23ffffff'/%3E%3C/svg%3E") 8 8, text !important;
+}
+
+.public-dark-theme select.review-form-input {
+  cursor: pointer;
+}
+
+.public-dark-theme .review-form-input:focus {
+  border-color: #D4AF37 !important;
+}
+
+.public-dark-theme .review-form-input::placeholder {
+  color: rgba(255, 255, 255, 0.42) !important;
+}
+
+/* Yorum kutusu kabarcigi (yildiz/ad bloklarini saran ust ozet) ve form
+ * govdesinin dis cercevesi dark'ta gorunur kalsin. */
+.public-dark-theme .product-detail-info-panel .review-form-shell {
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  background-color: #1b1b1b !important;
+}
+
+.public-dark-theme .review-form-divider {
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+/* KVKK onay etiketi: imlec isaretci + dark'ta okunur metin. */
+.public-dark-theme .review-form-kvkk {
+  color: rgba(255, 255, 255, 0.6) !important;
+}
+
+/* Yorum ozet seridi ("Ilk yorumu sen yaz"): genel .bg-gradient/.bg-stone
+ * override'lari yerine sade, siyah tonunda tek zemin. */
+.public-dark-theme .review-summary-bar {
+  background: #0f0f0f !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+/* Kapat (X) butonu: dark'ta hover'da acik/gold zemin -> ikon SIYAH olsun
+ * (kontrast). Normalde acik gri. */
+.public-dark-theme .review-form-close {
+  color: rgba(255, 255, 255, 0.55) !important;
+}
+
+.public-dark-theme .review-form-close:hover {
+  background-color: #D4AF37 !important;
+  color: #000 !important;
+}
+
+/* Iptal butonu: dark'ta .bg-stone-100 override'i form zeminiyle karisip
+ * okunmaz oluyordu; net cerceveli koyu yuzey + okunur metin. */
+.public-dark-theme .review-form-cancel {
+  background-color: #232323 !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: rgba(255, 255, 255, 0.82) !important;
+}
+
+.public-dark-theme .review-form-cancel:hover {
+  background-color: #2c2c2c !important;
+  border-color: rgba(212, 175, 55, 0.42) !important;
+  color: #fff !important;
+}
+
 .public-dark-theme .cart-sidebar-panel {
   background-color: #1b1b1b;
   border-left: 1px solid rgba(255, 255, 255, 0.1);

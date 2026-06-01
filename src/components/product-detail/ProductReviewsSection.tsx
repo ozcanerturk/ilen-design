@@ -53,11 +53,21 @@ export default function ProductReviewsSection({
   onToggle,
 }: ProductReviewsSectionProps) {
   const [isFormOpen, setIsFormOpen] = useState(false);
+  // "İlk yorumu sen yaz" satirindaki tiklanabilir yildizlar icin: kullanici bir
+  // yildiza tiklayinca form acilir ve secilen puan forma onceden gecer.
+  const [pendingRating, setPendingRating] = useState(5);
+  const [hoverRating, setHoverRating] = useState(0);
+
+  const openFormWithRating = (value: number) => {
+    setPendingRating(value);
+    setIsFormOpen(true);
+  };
 
   const showLoadingSkeleton = isLoading && reviews.length === 0 && !aggregate;
   const reviewCount = aggregate?.ratingCount ?? 0;
   const averageRating = aggregate?.ratingAverage ?? 0;
   const hasReviews = reviewCount > 0;
+  const promptRatingValue = hoverRating || pendingRating;
 
   return (
     <section
@@ -85,7 +95,7 @@ export default function ProductReviewsSection({
         <div className="overflow-hidden">
           <div className="px-3.5 pb-3.5 pt-0 md:px-0 md:pb-0 md:pt-5">
             {!isFormOpen && (
-              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5 rounded-lg border border-stone-100 bg-gradient-to-br from-[#D4AF37]/[0.06] to-stone-50/40 px-3.5 py-2.5 md:px-4 md:py-3">
+              <div className="review-summary-bar flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5 rounded-lg border border-stone-100 px-3.5 py-2.5 md:px-4 md:py-3">
                 {hasReviews ? (
                   <div className="flex items-center gap-3">
                     <div className="flex items-baseline gap-1 leading-none">
@@ -101,13 +111,34 @@ export default function ProductReviewsSection({
                   </div>
                 ) : (
                   <div className="flex items-center gap-2.5">
-                    <StarRow rating={0} size="sm" />
+                    {/* Tiklanabilir yildizlar: hover'da dolar, tiklayinca o puanla
+                        formu acar (puan forma onceden gecer). */}
+                    <div
+                      className="flex items-center"
+                      onMouseLeave={() => setHoverRating(0)}
+                    >
+                      {[1, 2, 3, 4, 5].map((value) => (
+                        <button
+                          key={value}
+                          type="button"
+                          onMouseEnter={() => setHoverRating(value)}
+                          onClick={() => openFormWithRating(value)}
+                          className="flex h-7 w-5 cursor-pointer items-center justify-center transition-transform hover:scale-110"
+                          aria-label={`${value} yıldız vererek yorum yaz`}
+                        >
+                          <Star
+                            className={`h-4 w-4 ${value <= promptRatingValue ? 'fill-[#D4AF37] text-[#D4AF37]' : 'text-stone-300'}`}
+                            strokeWidth={1.8}
+                          />
+                        </button>
+                      ))}
+                    </div>
                     <span className="text-[12px] text-stone-500">İlk yorumu sen yaz.</span>
                   </div>
                 )}
                 <button
                   type="button"
-                  onClick={() => setIsFormOpen(true)}
+                  onClick={() => openFormWithRating(pendingRating)}
                   className="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-[#0a261d] px-3.5 text-[12px] font-semibold text-white transition-colors hover:bg-[#D4AF37] hover:text-[#0a261d]"
                 >
                   <MessageSquare className="h-3.5 w-3.5" />
@@ -120,6 +151,7 @@ export default function ProductReviewsSection({
               <div className="mb-3">
                 <ProductReviewForm
                   product={product}
+                  initialRating={pendingRating}
                   onClose={() => setIsFormOpen(false)}
                   onSubmitSuccess={() => {}}
                 />

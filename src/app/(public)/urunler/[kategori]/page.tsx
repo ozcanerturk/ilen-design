@@ -5,6 +5,7 @@ import { canonicalUrl } from '@/src/utils/seo';
 import { seoToMetadata } from '../../../_lib/seoToMetadata';
 import {
   getAllProducts,
+  getCategoryDisplayName,
   getCategorySlugs,
   getProductsByCategory,
   type SnapshotProduct,
@@ -44,11 +45,12 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: CategoryPageProps): Promise<Metadata> {
   const { kategori } = await params;
   const special = SPECIAL_FILTERS[kategori];
-  const products = special
-    ? getAllProducts().filter(special.match)
-    : getProductsByCategory(kategori);
+  // KRITIK: products[0].categoryName DEGIL. Bir urun birden fazla kategoride
+  // olabildigi icin ilk urunun categoryName'i (orn. "35'lik Saksı") bu sayfanin
+  // slug'iyla (orn. "dis-mekan-ahsap-saksi") eslesmeyebilir. Slug'a gercekten
+  // uyan kategori adini cozeriz.
   const categoryDisplayName =
-    special?.title || products[0]?.categoryName || products[0]?.category || kategori;
+    special?.title || getCategoryDisplayName(kategori) || kategori;
   // title'a ` - İlen Design` eklemiyoruz; root layout template'i ekliyor.
   const description = `${categoryDisplayName} kategorisindeki el işçiliği ahşap saksı, bahçe çiti ve dekoratif dış mekan tasarımlarını keşfedin.`;
   const url = canonicalUrl(`/urunler/${kategori}`);
@@ -69,14 +71,19 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
     ? getAllProducts().filter(special.match)
     : getProductsByCategory(kategori);
 
-  // Ozel filtreler (indirimli/cok-satanlar) snapshot'ta bos olsa bile 404
-  // DONMEZ: legacy Products client'ta Firestore'dan canli veriyle doldurur.
-  // Sadece gercek bir kategori slug'i hic urun icermiyorsa 404.
-  if (!special && products.length === 0) {
+  // 404 SADECE slug ne bilinen bir kategori ne de ozel filtre ise (gercekten
+  // gecersiz URL). Bilinen bir kategori SLUG'i o an hic urun icermese bile
+  // (admin urunu kaldirmis ya da snapshot henuz tazelenmemis olabilir) sayfa
+  // GOSTERILIR: gorunur urun listesi client'ta (legacy Products) Firestore/
+  // snapshot canli veriyle doldurur; "bos kategori" 404 yerine bos liste +
+  // "urun yok" mesaji gostermek dogru davranis. Onceki kosul (products.length
+  // === 0 -> notFound) gecerli ama bos kategorileri de 404'e dusuruyordu.
+  const isKnownCategory = getCategorySlugs().includes(kategori);
+  if (!special && !isKnownCategory && products.length === 0) {
     notFound();
   }
   const categoryDisplayName =
-    special?.title || products[0]?.categoryName || products[0]?.category || kategori;
+    special?.title || getCategoryDisplayName(kategori) || kategori;
 
   return (
     <>

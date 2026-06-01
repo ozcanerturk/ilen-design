@@ -61,7 +61,7 @@ export default function CookieConsent() {
               <button
                 type="button"
                 onClick={() => handleConsentChoice(COOKIE_CONSENT_REJECTED_VALUE)}
-                className="min-h-8 cursor-pointer rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-[10px] font-semibold leading-tight text-stone-600 transition-colors hover:border-stone-300 hover:bg-stone-50 hover:text-stone-800 md:text-[11px]"
+                className="h-10 cursor-pointer rounded-xl border border-stone-200 bg-white px-4 text-xs font-bold text-stone-600 transition-colors hover:border-stone-300 hover:bg-stone-50 hover:text-stone-800 md:text-sm"
               >
                 Zorunlu Olanları Kabul Et
               </button>

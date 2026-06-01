@@ -133,6 +133,18 @@ export const useProductDetailData = (
         }
         runAfterCriticalPaint(() => rememberRecentlyViewedProduct(resolvedProduct.id));
 
+        // FLASH FIX: Bundle snapshot'tan gelen baslangic benzer urunleri zaten
+        // dolu ve TAZE (public/homepage-snapshot.json her yayinda yeniden uretilir)
+        // ise, Firestore'dan TEKRAR cekip listeyi degistirmeyiz. Aksi halde ilk
+        // paint'te snapshot listesi, ~120ms sonra Firestore listesi gosterilip
+        // "Ilginizi Cekebilecek" alani goz onunde hizlica degisiyordu (icerik
+        // kaymasi). Snapshot bos kaldiysa (urun snapshot'ta yok) eskisi gibi
+        // Firestore'dan doldururuz.
+        if (hasInitialSimilar) {
+          setIsLoadingSimilar(false);
+          return;
+        }
+
         // "Ilginizi Cekebilecek Urunler" daha erken acilsin: 400ms -> 120ms.
         // runAfterCriticalPaint zaten ilk paint'i bekledigi icin LCP'ye zarar
         // vermeden, kullaniciya cok daha cabuk gosterilir.

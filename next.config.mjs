@@ -22,6 +22,13 @@ const nextConfig = {
   // (clickjacking + XSS riski). headers() bunlari Worker response'una ekler.
   // CSP, _headers'taki ile ayni tutuldu (reCAPTCHA/Firebase/YouTube/image-uploader izinleri).
   async headers() {
+    // DEV: Next.js dev modu (React Fast Refresh + webpack HMR) script'leri
+    // tarayicida eval() ile degerlendirir; bu da CSP'de 'unsafe-eval' gerektirir.
+    // Production'da eval() yoktur -> 'unsafe-eval' SADECE dev'de eklenir, canli
+    // CSP siki kalir ('wasm-unsafe-eval' WASM icin yeterli, bkz. asagi).
+    const isDev = process.env.NODE_ENV !== 'production';
+    const devScriptEval = isDev ? " 'unsafe-eval'" : '';
+
     const csp = [
       "default-src 'none'",
       // 'unsafe-inline': Next App Router inline hydration script'leri (self.__next_f.push)
@@ -33,7 +40,7 @@ const nextConfig = {
       // -> kod sessizce WebP fallback'e duser ve gorsellerin AVIF varyanti hic
       // uretilmez. 'wasm-unsafe-eval' sadece WASM derlemesine izin verir (genel
       // eval() acmaz), bu yuzden 'unsafe-eval'den cok daha dar/guvenli.
-      "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://www.google.com https://www.gstatic.com https://www.recaptcha.net https://apis.google.com https://accounts.google.com https://www.googletagmanager.com https://static.cloudflareinsights.com",
+      `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${devScriptEval} https://www.google.com https://www.gstatic.com https://www.recaptcha.net https://apis.google.com https://accounts.google.com https://www.googletagmanager.com https://static.cloudflareinsights.com`,
       "script-src-elem 'self' 'unsafe-inline' https://www.google.com https://www.gstatic.com https://www.recaptcha.net https://apis.google.com https://accounts.google.com https://www.googletagmanager.com https://static.cloudflareinsights.com",
       "script-src-attr 'none'",
       "style-src 'self' 'unsafe-inline'",

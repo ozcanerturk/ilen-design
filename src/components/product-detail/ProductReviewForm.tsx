@@ -75,6 +75,7 @@ type SubmitStatus = 'idle' | 'sending' | 'success' | 'error';
 interface ProductReviewFormProps {
   product: Pick<Product, 'id' | 'name'>;
   productVariantOptions?: string[];
+  initialRating?: number;
   onClose: () => void;
   onSubmitSuccess?: () => void;
 }
@@ -82,6 +83,7 @@ interface ProductReviewFormProps {
 export default function ProductReviewForm({
   product,
   productVariantOptions,
+  initialRating = 5,
   onClose,
   onSubmitSuccess,
 }: ProductReviewFormProps) {
@@ -97,7 +99,7 @@ export default function ProductReviewForm({
   const [hasAlreadyReviewed, setHasAlreadyReviewed] = useState(initiallyReviewed);
   const [status, setStatus] = useState<SubmitStatus>('idle');
   const [errorMessage, setErrorMessage] = useState<string>('');
-  const [rating, setRating] = useState(5);
+  const [rating, setRating] = useState(initialRating);
   const [hoverRating, setHoverRating] = useState(0);
   const [authorName, setAuthorName] = useState('');
   const [authorEmail, setAuthorEmail] = useState('');
@@ -241,22 +243,22 @@ export default function ProductReviewForm({
   const ratingValue = hoverRating || rating;
 
   const labelClass = 'mb-1 block text-[12px] font-medium text-stone-600';
-  const inputClass = 'h-10 w-full rounded-lg border border-stone-200 bg-white px-3 text-[13px] text-stone-900 outline-none transition-colors placeholder:text-stone-400 focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/15';
+  const inputClass = 'review-form-input h-10 w-full rounded-lg border border-stone-200 bg-white px-3 text-[13px] text-stone-900 outline-none transition-colors placeholder:text-stone-400 focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/15';
 
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-xl border border-stone-200 bg-white p-4 md:p-5"
+      className="review-form-shell rounded-xl border border-stone-200 bg-white p-4 md:p-5"
       noValidate
     >
-      <div className="flex items-center justify-between gap-3 border-b border-stone-100 pb-3">
+      <div className="review-form-divider flex items-center justify-between gap-3 border-b border-stone-100 pb-3">
         <h3 className="font-sans text-[15px] font-semibold tracking-tight text-stone-950 md:text-base">
           Yorum Yaz
         </h3>
         <button
           type="button"
           onClick={onClose}
-          className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-stone-400 transition-colors hover:bg-stone-100 hover:text-stone-700"
+          className="review-form-close flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-stone-400 transition-colors hover:bg-stone-100 hover:text-stone-700"
           aria-label="Formu kapat"
         >
           <X className="h-4 w-4" />
@@ -384,7 +386,7 @@ export default function ProductReviewForm({
           id="review-comment"
           value={comment}
           onChange={(e) => setComment(e.target.value)}
-          className="min-h-[100px] w-full resize-y rounded-lg border border-stone-200 bg-white px-3 py-2 text-[13px] leading-[1.55] text-stone-900 outline-none transition-colors placeholder:text-stone-400 focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/15"
+          className="review-form-input min-h-[100px] w-full resize-y rounded-lg border border-stone-200 bg-white px-3 py-2 text-[13px] leading-[1.55] text-stone-900 outline-none transition-colors placeholder:text-stone-400 focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/15"
           placeholder="Ürünü kullanırken edindiğiniz deneyimi anlatın."
           maxLength={2000}
           required
@@ -399,12 +401,12 @@ export default function ProductReviewForm({
       )}
 
       <div className="mt-3 flex flex-wrap items-center justify-end gap-x-2 gap-y-1.5">
-        <label className="mr-auto flex items-center gap-1.5 text-[11px] leading-tight text-stone-500">
+        <label className="review-form-kvkk mr-auto flex cursor-pointer items-center gap-1.5 text-[11px] leading-tight text-stone-500">
           <input
             type="checkbox"
             checked={kvkkAccepted}
             onChange={(e) => setKvkkAccepted(e.target.checked)}
-            className="h-3.5 w-3.5 shrink-0 rounded border-stone-300 text-[#0A261D] focus:ring-[#D4AF37]"
+            className="h-3.5 w-3.5 shrink-0 cursor-pointer rounded border-stone-300 text-[#0A261D] focus:ring-[#D4AF37]"
             required
           />
           <span>
@@ -422,7 +424,7 @@ export default function ProductReviewForm({
         <button
           type="button"
           onClick={onClose}
-          className="inline-flex h-9 cursor-pointer items-center justify-center rounded-lg bg-stone-100 px-3.5 text-[12.5px] font-semibold text-stone-700 transition-colors hover:bg-stone-200"
+          className="review-form-cancel inline-flex h-9 cursor-pointer items-center justify-center rounded-lg bg-stone-100 px-3.5 text-[12.5px] font-semibold text-stone-700 transition-colors hover:bg-stone-200"
         >
           İptal
         </button>

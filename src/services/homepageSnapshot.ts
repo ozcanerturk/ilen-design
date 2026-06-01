@@ -645,7 +645,16 @@ const readInlineHomepageSnapshot = () => {
   return parseSnapshotJson(document.getElementById(INLINE_SNAPSHOT_ID)?.textContent);
 };
 
+// DEV: localStorage snapshot cache'ini YOKSAY. Onceki dev/canli ziyaretlerden
+// kalan bayat 'homepageSnapshot' anahtari, public/homepage-snapshot.json'dan
+// (SSG kaynagi) farkli/fazla urun icerip listeyi kirletiyor ve o urunlerde 404
+// uretiyordu. Dev'de tek dogruluk kaynagi inline + public JSON olsun. Production
+// (Cloudflare) etkilenmez; orada cache + Firestore akisi aynen calisir.
+const SKIP_LOCAL_SNAPSHOT_CACHE =
+  typeof process !== 'undefined' && process.env?.NODE_ENV === 'development';
+
 const readLocalHomepageSnapshot = () => {
+  if (SKIP_LOCAL_SNAPSHOT_CACHE) return null;
   if (typeof localStorage === 'undefined') return null;
   try {
     return parseSnapshotJson(localStorage.getItem(SNAPSHOT_CACHE_KEY));
@@ -1133,7 +1142,22 @@ export const fetchPublicHomepageSnapshotFile = () => {
     .catch(() => cachedSnapshot);
 };
 
+// DEV: Local dev'de Firestore canli tazelemesini KAPATIRIZ. Aksi halde canli
+// Firestore snapshot'i (layoutVerifiedAt: Date.now() ile her zaman "en taze")
+// localStorage cache'ini ezip, repodaki public/homepage-snapshot.json'dan (SSG
+// urun detay sayfalarinin uretildigi kaynak) FARKLI/FAZLA urun gosteriyordu.
+// Sonuc: liste fazla urun gosterir ama o urunlerin /urun/[slug] SSG sayfasi
+// olmadigi icin 404. Dev'de her sey public snapshot'a sadik kalsin diye no-op'a
+// duser (public/cache snapshot doner). Production (Cloudflare Worker) etkilenmez.
+const SKIP_FIRESTORE_SNAPSHOT_REFRESH =
+  typeof process !== 'undefined' && process.env?.NODE_ENV === 'development';
+
 export const fetchFirestoreHomepageSnapshot = (forceRefresh = false) => {
+  if (SKIP_FIRESTORE_SNAPSHOT_REFRESH) {
+    // Cache'lenmis (inline/public/localStorage) snapshot'a dus; Firestore'a gitme.
+    return Promise.resolve(readCachedHomepageSnapshot());
+  }
+
   if (forceRefresh) {
     firestoreSnapshotPromise = null;
   }

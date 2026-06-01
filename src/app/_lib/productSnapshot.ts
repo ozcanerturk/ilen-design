@@ -48,6 +48,7 @@ export interface SnapshotAboutImage {
 const snapshot = snapshotJson as {
   allProducts?: SnapshotProduct[];
   aboutImages?: SnapshotAboutImage[];
+  productCategories?: string[];
 };
 
 // Hakkimizda gorselleri build sirasinda bundle'a gomulen snapshot'tan SENKRON
@@ -134,15 +135,41 @@ export function getProductsByCategory(categorySlug: string): SnapshotProduct[] {
   });
 }
 
-export function getCategorySlugs(): string[] {
+// Bir kategori slug'inin GORUNEN adini dondurur (orn. "dis-mekan-ahsap-saksi"
+// -> "Dış Mekan Ahşap Saksı"). KRITIK: products[0].categoryName KULLANMA;
+// bir urun birden fazla kategoride olabildigi icin (orn. hem "35'lik Saksı"
+// hem "Dış Mekan Ahşap Saksı") ilk urunun categoryName'i yanlis kategori
+// basligi gosterir. Bunun yerine urunlerin kategori adlari icinde slug'a
+// gercekten uyan adi bulur.
+export function getCategoryDisplayName(categorySlug: string): string | null {
   const products = getAllProducts();
-  const slugs = new Set<string>();
   for (const p of products) {
+    const cats = [p.category, p.categoryName, ...(p.categoryNames ?? [])];
+    const match = cats.find((c) => slugify(c) === categorySlug);
+    if (match) return match;
+  }
+  // Urunu olmayan ama snapshot'ta tanimli kategoriler icin (bos kategori sayfasi)
+  // gorunen adi productCategories listesinden cozeriz; yoksa slug ham kalir.
+  const known = (snapshot?.productCategories ?? []).find((c) => slugify(c) === categorySlug);
+  return known ?? null;
+}
+
+export function getCategorySlugs(): string[] {
+  const slugs = new Set<string>();
+  // Urunlerden turetilen kategoriler.
+  for (const p of getAllProducts()) {
     const cats = [p.category, p.categoryName, ...(p.categoryNames ?? [])];
     for (const c of cats) {
       const s = slugify(c);
       if (s) slugs.add(s);
     }
+  }
+  // Snapshot'ta TANIMLI ama o an hic urunu olmayan kategoriler de gecerli sayilir
+  // (admin urunu kaldirmis olabilir). Boylece bos kategori sayfalari 404 yerine
+  // bos liste gosterir ve SSG'de uretilir.
+  for (const c of snapshot?.productCategories ?? []) {
+    const s = slugify(c);
+    if (s) slugs.add(s);
   }
   return Array.from(slugs);
 }
