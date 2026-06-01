@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Mail, MapPin, Phone } from '../ui/InlineIcons';
 import {
   CONTACT_ADDRESS_FULL,
+  CONTACT_ADDRESS_SHORT,
   CONTACT_EMAIL,
   CONTACT_EMAIL_HREF,
   CONTACT_INSTAGRAM_HANDLE,
@@ -12,6 +13,8 @@ import {
   CONTACT_PHONE_HREF,
 } from '../../constants/contact';
 import { BrandLogo, InstagramIcon, YoutubeIcon } from './BrandLogo';
+
+const footerAddressPrefix = CONTACT_ADDRESS_FULL.replace(`, ${CONTACT_ADDRESS_SHORT}`, '');
 
 const exploreLinks = [
   { to: '/', label: 'Ana Sayfa' },
@@ -129,10 +132,13 @@ export function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`Konumu Google Haritalar'da aç: ${CONTACT_ADDRESS_FULL}`}
-                  className="group inline-flex max-w-[19rem] flex-col items-center gap-2 text-center text-stone-200 transition-colors hover:text-[#D4AF37] sm:max-w-none sm:flex-row sm:items-start sm:gap-2.5 sm:text-left"
+                  className="group inline-flex max-w-[19rem] items-start gap-2.5 text-left text-stone-200 transition-colors hover:text-[#D4AF37] sm:max-w-none"
                 >
-                  <MapPin className="h-4 w-4 shrink-0 text-[#D4AF37] sm:mt-0.5" />
-                  <span className="font-medium leading-snug">{CONTACT_ADDRESS_FULL}</span>
+                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#D4AF37]" />
+                  <span className="block font-medium leading-snug">
+                    <span>{footerAddressPrefix},</span>
+                    <span className="block text-center sm:inline sm:text-left"> {CONTACT_ADDRESS_SHORT}</span>
+                  </span>
                 </a>
               </li>
             </ul>

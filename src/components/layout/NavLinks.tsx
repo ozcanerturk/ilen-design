@@ -2,6 +2,7 @@ import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ChevronDown, ChevronRight, Menu, Moon, Sun } from '../ui/InlineIcons';
 import { CONTACT_INSTAGRAM_URL } from '../../constants/contact';
+import { PRODUCTS_MOBILE_NAV_SCROLL_KEY } from '../../constants/storage';
 import { getCategoryPath } from '../../utils/seo';
 import { InstagramIcon } from './BrandLogo';
 
@@ -226,6 +227,24 @@ export const NavLinks = React.memo(ProjectNavLinks);
 export function MobileNavLinks({ onClose, categories = [] }: MobileNavLinksProps) {
   const location = useLocation();
   const [isProductsOpen, setIsProductsOpen] = React.useState(false);
+  const requestProductsScrollTop = React.useCallback(() => {
+    if (typeof window === 'undefined') return;
+
+    try {
+      window.sessionStorage.setItem(PRODUCTS_MOBILE_NAV_SCROLL_KEY, '1');
+    } catch {
+      // Best-effort scroll restoration hint.
+    }
+
+    const scrollTop = () => window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    scrollTop();
+    window.requestAnimationFrame(scrollTop);
+    window.setTimeout(scrollTop, 140);
+  }, []);
+  const handleProductsLinkClick = React.useCallback(() => {
+    requestProductsScrollTop();
+    onClose?.();
+  }, [onClose, requestProductsScrollTop]);
   const toggleProductsMenu = React.useCallback(() => {
     setIsProductsOpen((current) => !current);
   }, []);
@@ -234,13 +253,13 @@ export function MobileNavLinks({ onClose, categories = [] }: MobileNavLinksProps
       <Link
         key={category}
         to={getCategoryPath(category)}
-        onClick={onClose}
+        onClick={handleProductsLinkClick}
         className="block py-2.5 px-3 text-[12px] font-semibold normal-case tracking-normal text-stone-600 hover:text-[#c09d2f] transition-colors"
       >
         {category}
       </Link>
     ))
-  ), [categories, onClose]);
+  ), [categories, handleProductsLinkClick]);
 
   return (
     <>
@@ -275,7 +294,7 @@ export function MobileNavLinks({ onClose, categories = [] }: MobileNavLinksProps
                 <div className="flex flex-col pl-4 pr-2 pb-2">
                   <Link
                     to="/urunler"
-                    onClick={onClose}
+                    onClick={handleProductsLinkClick}
                     className="block py-2.5 px-3 text-[11px] font-bold uppercase tracking-[0.15em] text-stone-600 hover:text-[#c09d2f] transition-colors"
                   >
                     Tümünü Gör

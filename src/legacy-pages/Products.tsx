@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { type DocumentData, type QueryDocumentSnapshot } from 'firebase/firestore/lite';
 import { ArrowUpDown, ChevronDown, Menu } from '../components/ui/InlineIcons';
 import ProductCard from '../components/ProductCard';
@@ -20,6 +20,7 @@ import { runAfterPageSettled } from '../utils/runAfterCriticalPaint';
 import { buildWebPageSchema, canonicalUrl, getCategoryPath, getCategorySlug } from '../utils/seo';
 import { useShopInteractionsState, useShopInteractionsApi } from '../contexts/ShopInteractionsContext';
 import { readLocalStorage, writeJsonLocalStorageIfChanged } from '../utils/localStorage';
+import { PRODUCTS_MOBILE_NAV_SCROLL_KEY } from '../constants/storage';
 import { useWindowVirtualizer } from '@tanstack/react-virtual';
 
 const PAGE_SIZE = 24;
@@ -317,6 +318,7 @@ const ProductsPage = React.memo(function ProductsPage({ categorySlugOverride }: 
   const productGridRef = useRef<HTMLDivElement>(null);
   const isLoadingProductsRef = useRef(false);
   const productRequestIdRef = useRef(0);
+  const location = useLocation();
   const selectedSortLabel = SORT_OPTIONS.find((option) => option.value === sortBy)?.label || SORT_OPTIONS[0].label;
   const categoryParam = searchParams.get('kategori');
   const shouldShowInitialProductPlaceholders = !hasLiveProductsStarted && products.length === 0 && isSnapshotHydrating;
@@ -371,6 +373,30 @@ const ProductsPage = React.memo(function ProductsPage({ categorySlugOverride }: 
     const rafId = window.requestAnimationFrame(() => window.scrollTo(0, 0));
     return () => window.cancelAnimationFrame(rafId);
   }, []);
+
+  useEffect(() => {
+    const shouldScrollToTop = (() => {
+      try {
+        if (window.sessionStorage.getItem(PRODUCTS_MOBILE_NAV_SCROLL_KEY) !== '1') return false;
+        window.sessionStorage.removeItem(PRODUCTS_MOBILE_NAV_SCROLL_KEY);
+        return true;
+      } catch {
+        return false;
+      }
+    })();
+
+    if (!shouldScrollToTop) return;
+
+    const scrollTop = () => window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    scrollTop();
+    const rafId = window.requestAnimationFrame(scrollTop);
+    const timeoutId = window.setTimeout(scrollTop, 140);
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.clearTimeout(timeoutId);
+    };
+  }, [location.pathname, location.search]);
 
   const updateProductGridScrollMargin = React.useCallback(() => {
     const node = productGridRef.current;
@@ -1032,7 +1058,7 @@ const ProductsPage = React.memo(function ProductsPage({ categorySlugOverride }: 
                     )}
                   </div>
                 </div>
-                <div ref={sortMenuRef} className="products-sort-menu relative w-[144px] shrink-0 sm:w-52 md:w-56">
+                <div ref={sortMenuRef} className="products-sort-menu relative w-[136px] shrink-0 min-[380px]:w-36 sm:w-52 md:w-56">
                 <button
                   type="button"
                   onClick={() => setIsSortMenuOpen((isOpen) => !isOpen)}
@@ -1052,7 +1078,7 @@ const ProductsPage = React.memo(function ProductsPage({ categorySlugOverride }: 
                 {isSortMenuOpen && (
                   <div
                     role="listbox"
-                    className="products-sort-dropdown absolute right-0 z-30 mt-2 w-52 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-stone-200 bg-white p-1.5 shadow-xl shadow-stone-900/10 sm:w-full sm:min-w-52"
+                    className="products-sort-dropdown absolute right-0 z-30 mt-2 w-full min-w-full max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-xl border border-stone-200 bg-white p-1.5 shadow-xl shadow-stone-900/10 sm:min-w-52"
                   >
                     {SORT_OPTIONS.map((option) => {
                       const isSelected = sortBy === option.value;
@@ -1193,9 +1219,10 @@ const ProductsPage = React.memo(function ProductsPage({ categorySlugOverride }: 
                 <button
                   type="button"
                   onClick={handleShowMoreProducts}
-                  className="app-cta app-cta--primary"
+                  className="app-cta app-cta--primary group"
                 >
                   Daha fazla göster
+                  <ChevronDown className="h-4 w-4 transition-transform group-hover:translate-y-0.5" aria-hidden="true" />
                 </button>
               </div>
             )}

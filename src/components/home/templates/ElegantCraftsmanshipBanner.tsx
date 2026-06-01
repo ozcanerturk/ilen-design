@@ -89,13 +89,19 @@ const ElegantCraftsmanshipBanner = React.memo(({
           {/* Item 1 */}
           <div className="flex flex-col items-center justify-center px-1 py-1.5 md:p-3 lg:p-4 border-r border-white/5 text-center group">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#eab308" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="mb-1 md:mb-2 lg:mb-3 md:h-[22px] md:w-[22px] lg:h-6 lg:w-6 group-hover:scale-110 transition-transform"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-            <span className="flex min-h-[2.2em] items-center justify-center text-[8px] md:min-h-0 md:text-[10px] lg:text-[11px] font-bold text-white uppercase tracking-wider mb-0.5 md:mb-1 leading-tight line-clamp-2">UZUN YILLAR DAYANIM</span>
+            <span className="flex min-h-[2.2em] items-center justify-center text-[8px] md:min-h-0 md:text-[10px] lg:text-[11px] font-bold text-white uppercase tracking-wider mb-0.5 md:mb-1 leading-tight line-clamp-2">
+              <span className="md:hidden">UZUN<br />YILLAR DAYANIM</span>
+              <span className="hidden md:inline">UZUN YILLAR DAYANIM</span>
+            </span>
             <span className="hidden md:block text-[10px] text-stone-400">Dış mekan koşullarına dirençli</span>
           </div>
           {/* Item 2 */}
           <div className="flex flex-col items-center justify-center px-1 py-1.5 md:p-3 lg:p-4 border-r border-white/5 text-center group">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#eab308" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="mb-1 md:mb-2 lg:mb-3 md:h-[22px] md:w-[22px] lg:h-6 lg:w-6 group-hover:scale-110 transition-transform"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 1.5 8.3A11 11 0 0 1 11 20zM2 22s2-7 9-10"></path></svg>
-            <span className="flex min-h-[2.2em] items-center justify-center text-[8px] md:min-h-0 md:text-[10px] lg:text-[11px] font-bold text-white uppercase tracking-wider mb-0.5 md:mb-1 leading-tight line-clamp-2">%100 DOĞAL AHŞAP</span>
+            <span className="flex min-h-[2.2em] items-center justify-center text-[8px] md:min-h-0 md:text-[10px] lg:text-[11px] font-bold text-white uppercase tracking-wider mb-0.5 md:mb-1 leading-tight line-clamp-2">
+              <span className="md:hidden">%100<br />DOĞAL AHŞAP</span>
+              <span className="hidden md:inline">%100 DOĞAL AHŞAP</span>
+            </span>
             <span className="hidden md:block text-[10px] text-stone-400">Sertifikalı birinci malzeme</span>
           </div>
           {/* Item 3 */}

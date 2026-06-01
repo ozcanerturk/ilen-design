@@ -227,7 +227,7 @@ export default function Contact() {
             <div className="bg-white rounded-[1.35rem] shadow-xl overflow-hidden flex flex-col md:flex-row border border-stone-100 transition-colors duration-300 sm:rounded-3xl">
 
               {/* Contact Info Cards */}
-              <div className="flex-1 bg-[#0a261d] text-white px-5 py-7 sm:p-8 md:p-14 relative overflow-hidden">
+              <div className="flex-1 bg-[#0a261d] text-white px-6 py-8 sm:p-8 md:p-14 relative overflow-hidden">
                 <div className="absolute top-0 right-0 w-64 h-64 bg-white opacity-5 rounded-full blur-3xl transform translate-x-1/2 -translate-y-1/2"></div>
 
                 <h3 className="relative z-10 mb-5 font-sans text-2xl font-normal text-[#D4AF37] md:mb-8 md:text-3xl">Bize Ulaşın</h3>
@@ -236,9 +236,9 @@ export default function Contact() {
                 </p>
 
                 <div className="flex flex-col gap-5 relative z-10 md:gap-8">
-                  <a href={CONTACT_PHONE_HREF} className="flex items-center gap-4 hover:translate-x-1 transition-transform group md:gap-5 md:hover:translate-x-2">
-                    <div className="w-12 h-12 shrink-0 rounded-full bg-white/5 flex items-center justify-center border border-white/10 group-hover:bg-[#D4AF37]/20 group-hover:border-[#D4AF37]/50 transition-colors md:h-14 md:w-14">
-                      <Phone className="w-5 h-5 text-[#D4AF37] md:h-6 md:w-6" />
+                  <a href={CONTACT_PHONE_HREF} className="flex items-center gap-3 hover:translate-x-1 transition-transform group md:gap-5 md:hover:translate-x-2">
+                    <div className="w-10 h-10 shrink-0 rounded-full bg-white/5 flex items-center justify-center border border-white/10 group-hover:bg-[#D4AF37]/20 group-hover:border-[#D4AF37]/50 transition-colors md:h-14 md:w-14">
+                      <Phone className="w-4 h-4 text-[#D4AF37] md:h-6 md:w-6" />
                     </div>
                     <div className="min-w-0">
                       <span className="block text-[11px] uppercase tracking-wider text-stone-400 mb-1 md:text-xs">Telefon / WhatsApp</span>
@@ -246,19 +246,19 @@ export default function Contact() {
                     </div>
                   </a>
 
-                  <a href={CONTACT_EMAIL_HREF} className="flex items-center gap-4 hover:translate-x-1 transition-transform group md:gap-5 md:hover:translate-x-2">
-                    <div className="w-12 h-12 shrink-0 rounded-full bg-white/5 flex items-center justify-center border border-white/10 group-hover:bg-[#D4AF37]/20 group-hover:border-[#D4AF37]/50 transition-colors md:h-14 md:w-14">
-                      <Mail className="w-5 h-5 text-[#D4AF37] md:h-6 md:w-6" />
+                  <a href={CONTACT_EMAIL_HREF} className="flex items-center gap-3 hover:translate-x-1 transition-transform group md:gap-5 md:hover:translate-x-2">
+                    <div className="w-10 h-10 shrink-0 rounded-full bg-white/5 flex items-center justify-center border border-white/10 group-hover:bg-[#D4AF37]/20 group-hover:border-[#D4AF37]/50 transition-colors md:h-14 md:w-14">
+                      <Mail className="w-4 h-4 text-[#D4AF37] md:h-6 md:w-6" />
                     </div>
                     <div className="min-w-0">
                       <span className="block text-[11px] uppercase tracking-wider text-stone-400 mb-1 md:text-xs">E-Posta Adresi</span>
-                      <span className="font-medium text-base leading-tight break-words group-hover:text-[#D4AF37] transition-colors md:text-lg">{CONTACT_EMAIL}</span>
+                      <span className="block whitespace-nowrap text-[15px] font-medium leading-tight group-hover:text-[#D4AF37] transition-colors md:text-lg">{CONTACT_EMAIL}</span>
                     </div>
                   </a>
 
-                  <a href={CONTACT_INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="flex items-center gap-4 hover:translate-x-1 transition-transform group md:gap-5 md:hover:translate-x-2">
-                    <div className="w-12 h-12 shrink-0 rounded-full bg-white/5 flex items-center justify-center border border-white/10 group-hover:bg-[#D4AF37]/20 group-hover:border-[#D4AF37]/50 transition-colors md:h-14 md:w-14">
-                      <InstagramIcon className="w-5 h-5 text-[#D4AF37] md:h-6 md:w-6" />
+                  <a href={CONTACT_INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 hover:translate-x-1 transition-transform group md:gap-5 md:hover:translate-x-2">
+                    <div className="w-10 h-10 shrink-0 rounded-full bg-white/5 flex items-center justify-center border border-white/10 group-hover:bg-[#D4AF37]/20 group-hover:border-[#D4AF37]/50 transition-colors md:h-14 md:w-14">
+                      <InstagramIcon className="w-4 h-4 text-[#D4AF37] md:h-6 md:w-6" />
                     </div>
                     <div className="min-w-0">
                       <span className="block text-[11px] uppercase tracking-wider text-stone-400 mb-1 md:text-xs">Instagram</span>
@@ -270,11 +270,11 @@ export default function Contact() {
                     href={CONTACT_MAPS_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-1 pt-6 border-t border-white/10 flex items-start gap-4 group hover:translate-x-1 transition-transform hover:no-underline md:mt-4 md:gap-5 md:pt-8 md:hover:translate-x-2"
+                    className="mt-1 pt-6 border-t border-white/10 flex items-start gap-3 group hover:translate-x-1 transition-transform hover:no-underline md:mt-4 md:gap-5 md:pt-8 md:hover:translate-x-2"
                     aria-label="Atölye adresini haritada aç"
                   >
-                    <div className="w-12 h-12 shrink-0 rounded-full bg-white/5 flex items-center justify-center border border-white/10 group-hover:bg-[#D4AF37]/20 group-hover:border-[#D4AF37]/50 transition-colors text-[#D4AF37] md:h-14 md:w-14">
-                      <MapPin className="w-5 h-5 md:h-6 md:w-6" />
+                    <div className="w-10 h-10 shrink-0 rounded-full bg-white/5 flex items-center justify-center border border-white/10 group-hover:bg-[#D4AF37]/20 group-hover:border-[#D4AF37]/50 transition-colors text-[#D4AF37] md:h-14 md:w-14">
+                      <MapPin className="w-4 h-4 md:h-6 md:w-6" />
                     </div>
                     <div className="min-w-0">
                       <span className="block text-[11px] uppercase tracking-wider text-stone-400 mb-1 md:text-xs">Atölye Adresimiz</span>
@@ -287,7 +287,7 @@ export default function Contact() {
               </div>
 
               {/* Contact Form */}
-              <div className="flex-1 bg-white px-5 py-7 sm:p-8 md:p-14">
+              <div className="flex-1 bg-white px-6 py-8 sm:p-8 md:p-14">
                 <h3 className="mb-5 font-sans text-2xl font-normal text-[#D4AF37] md:mb-6 md:text-3xl">Mesaj Gönderin</h3>
 
                 {/* Başarı / Hata Mesajı */}
