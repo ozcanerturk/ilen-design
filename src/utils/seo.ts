@@ -99,6 +99,10 @@ const ORGANIZATION_SCHEMA = {
   '@type': 'Organization',
   '@id': `${SITE_URL}/#organization`,
   name: SITE_NAME,
+  // Google'in arama sonucunda gosterdigi site adi icin ek sinyal. Domain
+  // ("ilendesign.com") yerine marka adini ("İlen Design") tercih etmesi icin
+  // yaygin yazim varyantlarini da baglariz.
+  alternateName: ['İlen Design', 'İLEN DESIGN', 'ilendesign', 'ilendesign.com'],
   url: SITE_URL,
   logo: DEFAULT_OG_IMAGE,
   image: DEFAULT_OG_IMAGE,
@@ -138,6 +142,8 @@ const WEB_SITE_SCHEMA = {
   '@type': 'WebSite',
   '@id': `${SITE_URL}/#website`,
   name: SITE_NAME,
+  // Sonuc basligindaki site adi (domain degil) icin Google'a en guclu sinyal.
+  alternateName: ['İlen Design', 'İLEN DESIGN', 'ilendesign', 'ilendesign.com'],
   url: SITE_URL,
   inLanguage: 'tr-TR',
   publisher: {
@@ -406,7 +412,7 @@ type BlogListingItem = {
 export const buildBlogCollectionSchema = (items: BlogListingItem[]) => {
   const url = canonicalUrl('/blog');
   return buildWebPageSchema(
-    'Blog | İlen Design',
+    'Blog - İlen Design',
     'Ahşap saksı, bahçe çiti ve dış mekan tasarımı hakkında rehber yazılar.',
     '/blog',
     'CollectionPage',

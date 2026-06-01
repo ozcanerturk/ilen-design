@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import FavoritesClient from './FavoritesClient';
 
 export const metadata: Metadata = {
-  title: 'Favorilerim | İlen Design',
+  title: 'Favorilerim',
   robots: { index: false, follow: false },
 };
 

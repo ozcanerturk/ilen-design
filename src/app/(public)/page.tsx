@@ -13,21 +13,28 @@ import { getAllProducts } from '../_lib/productSnapshot';
 import { getHeroPreloadLinks } from '../_lib/heroPreload';
 import HomeClient from './HomeClient';
 
-const seoTitle = 'Doğal ve Özgün Tasarımlı Ahşap Saksılar';
+// Anasayfa basligi marka-once formatinda ve TEK parca olmali:
+// "İlen Design - Doğal ve Özgün Ahşap Saksılar". Root layout template'i
+// (%s - İlen Design) cocuk sayfalara son ek ekler; burada cift olmamasi icin
+// title'i `absolute` veriyoruz (template uygulanmaz).
+const seoTitle = 'İlen Design - Doğal ve Özgün Ahşap Saksılar';
 const seoDescription = 'Doğallığın ve tasarımın buluştuğu nokta. Yaşam alanlarınıza estetik, dayanıklılık ve doğallığı bir arada sunuyoruz. %100 el işçiliği saksı ve çit modelleri.';
 const seoCanonicalUrl = canonicalUrl('/');
 const ogImage = absoluteUrl('/favicon/favicon-512x512.png');
 
-export const metadata: Metadata = seoToMetadata({
-  title: seoTitle,
-  description: seoDescription,
-  canonical: seoCanonicalUrl,
-  ogTitle: `${seoTitle} | İlen Design`,
-  ogDescription: seoDescription,
-  ogImage,
-  ogImageAlt: 'İlen Design — el işçiliği ahşap saksılar',
-  ogUrl: seoCanonicalUrl,
-});
+export const metadata: Metadata = {
+  ...seoToMetadata({
+    title: seoTitle,
+    description: seoDescription,
+    canonical: seoCanonicalUrl,
+    ogTitle: seoTitle,
+    ogDescription: seoDescription,
+    ogImage,
+    ogImageAlt: 'İlen Design — el işçiliği ahşap saksılar',
+    ogUrl: seoCanonicalUrl,
+  }),
+  title: { absolute: seoTitle },
+};
 
 export default function HomePage() {
   const products = getAllProducts();

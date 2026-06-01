@@ -5,8 +5,8 @@ import './globals.css';
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.ilendesign.com'),
   title: {
-    default: 'Doğal ve Özgün Tasarımlı Ahşap Saksılar',
-    template: '%s | İlen Design',
+    default: 'İlen Design - Doğal ve Özgün Ahşap Saksılar',
+    template: '%s - İlen Design',
   },
   description:
     'İlen Design; el işçiliği ahşap saksı, bahçe çiti ve doğal dış mekan tasarımlarını özel ölçü seçenekleriyle sunar.',

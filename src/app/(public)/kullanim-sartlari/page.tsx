@@ -8,10 +8,10 @@ const seoDescription = 'İlen Design kullanım şartları; site kullanımı, ür
 const seoCanonicalUrl = canonicalUrl('/kullanim-sartlari');
 
 export const metadata: Metadata = seoToMetadata({
-  title: 'Kullanım Şartları | İlen Design',
+  title: 'Kullanım Şartları',
   description: seoDescription,
   canonical: seoCanonicalUrl,
-  ogTitle: 'Kullanım Şartları | İlen Design',
+  ogTitle: 'Kullanım Şartları - İlen Design',
   ogDescription: seoDescription,
   ogUrl: seoCanonicalUrl,
 });

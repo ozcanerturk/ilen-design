@@ -7,10 +7,10 @@ const seoDescription = 'Müşterilerimizin alanlarına özel olarak ürettiğimi
 const seoCanonicalUrl = canonicalUrl('/calismalarimiz');
 
 export const metadata: Metadata = seoToMetadata({
-  title: 'Çalışmalarımız | İlen Design',
+  title: 'Çalışmalarımız',
   description: seoDescription,
   canonical: seoCanonicalUrl,
-  ogTitle: 'Çalışmalarımız | İlen Design',
+  ogTitle: 'Çalışmalarımız - İlen Design',
   ogDescription: seoDescription,
   ogUrl: seoCanonicalUrl,
 });

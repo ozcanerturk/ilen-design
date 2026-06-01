@@ -30,12 +30,13 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   const { slug } = await params;
   const product = getProductBySlug(slug);
   if (!product) {
-    return { title: 'Ürün Bulunamadı | İlen Design', robots: { index: false } };
+    return { title: 'Ürün Bulunamadı', robots: { index: false } };
   }
-  // Root layout template'i (%s | İlen Design) zaten son eki ekliyor. seoTitle
-  // veya fallback bu eki icerirse cift olusur; onu temizliyoruz.
+  // Root layout template'i (%s - İlen Design) zaten son eki ekliyor. seoTitle
+  // veya fallback bu eki icerirse cift olusur; onu temizliyoruz (eski "|" ve
+  // yeni "-" ayiricilarinin ikisini de yakalar).
   const rawTitle = product.seoTitle || product.name;
-  const title = rawTitle.replace(/\s*\|\s*İlen Design\s*$/i, '').trim();
+  const title = rawTitle.replace(/\s*[|-]\s*İlen Design\s*$/i, '').trim();
   const description = truncateSeoDescription(
     product.seoDescription || product.description || product.name
   );
@@ -44,7 +45,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
     title,
     description,
     canonical: url,
-    ogTitle: `${title} | İlen Design`,
+    ogTitle: `${title} - İlen Design`,
     ogDescription: description,
     ogImage: product.imageUrl ? absoluteUrl(product.imageUrl) : undefined,
     ogImageAlt: product.seoImageAlt || `${product.name} - İlen Design`,

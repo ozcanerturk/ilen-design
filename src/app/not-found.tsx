@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
-  title: 'Sayfa Bulunamadı | İlen Design',
+  title: 'Sayfa Bulunamadı',
   description: 'Aradığınız sayfa bulunamadı. İlen Design ürünlerini ve tasarımlarını keşfetmek için ana sayfaya dönebilirsiniz.',
   robots: { index: false, follow: false },
 };

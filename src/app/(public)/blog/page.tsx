@@ -19,7 +19,7 @@ export const metadata: Metadata = seoToMetadata({
   title: 'Blog',
   description: seoDescription,
   canonical: seoCanonicalUrl,
-  ogTitle: 'Blog | İlen Design',
+  ogTitle: 'Blog - İlen Design',
   ogDescription: seoDescription,
   ogUrl: seoCanonicalUrl,
 });

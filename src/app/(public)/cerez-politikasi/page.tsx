@@ -8,10 +8,10 @@ const seoDescription = 'İlen Design çerez politikası, site deneyimi, güvenli
 const seoCanonicalUrl = canonicalUrl('/cerez-politikasi');
 
 export const metadata: Metadata = seoToMetadata({
-  title: 'Çerez Politikası | İlen Design',
+  title: 'Çerez Politikası',
   description: seoDescription,
   canonical: seoCanonicalUrl,
-  ogTitle: 'Çerez Politikası | İlen Design',
+  ogTitle: 'Çerez Politikası - İlen Design',
   ogDescription: seoDescription,
   ogUrl: seoCanonicalUrl,
 });

@@ -7,10 +7,10 @@ const seoDescription = 'İlen Design ile ahşap saksı, bahçe çiti, özel öl�
 const seoCanonicalUrl = canonicalUrl('/iletisim');
 
 export const metadata: Metadata = seoToMetadata({
-  title: 'İletişim | İlen Design',
+  title: 'İletişim',
   description: seoDescription,
   canonical: seoCanonicalUrl,
-  ogTitle: 'İletişim | İlen Design',
+  ogTitle: 'İletişim - İlen Design',
   ogDescription: seoDescription,
   ogUrl: seoCanonicalUrl,
 });

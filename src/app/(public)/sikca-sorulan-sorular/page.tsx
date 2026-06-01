@@ -7,10 +7,10 @@ const seoDescription = 'İlen Design ürünleri, özel ölçü üretim, teslimat
 const seoCanonicalUrl = canonicalUrl('/sikca-sorulan-sorular');
 
 export const metadata: Metadata = seoToMetadata({
-  title: 'Sıkça Sorulan Sorular | İlen Design',
+  title: 'Sıkça Sorulan Sorular',
   description: seoDescription,
   canonical: seoCanonicalUrl,
-  ogTitle: 'Sıkça Sorulan Sorular | İlen Design',
+  ogTitle: 'Sıkça Sorulan Sorular - İlen Design',
   ogDescription: seoDescription,
   ogUrl: seoCanonicalUrl,
 });

@@ -7,10 +7,10 @@ const seoDescription = 'İlen Design atolyesinde el iscligiyle uretilen ahsap sa
 const seoCanonicalUrl = canonicalUrl('/uretim-surecimiz');
 
 export const metadata: Metadata = seoToMetadata({
-  title: 'Üretim Sürecimiz | İlen Design',
+  title: 'Üretim Sürecimiz',
   description: seoDescription,
   canonical: seoCanonicalUrl,
-  ogTitle: 'Üretim Sürecimiz | İlen Design',
+  ogTitle: 'Üretim Sürecimiz - İlen Design',
   ogDescription: seoDescription,
   ogUrl: seoCanonicalUrl,
 });

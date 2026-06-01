@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
 
   if (!post) {
     return {
-      title: 'Yazı bulunamadı | İlen Design Blog',
+      title: 'Yazı bulunamadı',
       description: 'Aradığınız blog yazısı bulunamadı.',
       robots: { index: false, follow: true },
     };
@@ -46,12 +46,17 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
   const url = canonicalUrl(getBlogPostPath(post.slug));
   const ogImage = post.coverImageUrl ? absoluteUrl(post.coverImageUrl) : DEFAULT_OG_IMAGE;
 
+  // Root layout template'i (%s - İlen Design) son eki ekler; seoTitle veya
+  // post.title bu eki icerirse cift olusur, temizliyoruz (eski "|" + yeni "-").
+  const rawTitle = post.seoTitle || post.title;
+  const title = rawTitle.replace(/\s*[|-]\s*İlen Design\s*$/i, '').trim();
+
   return seoToMetadata({
-    title: post.seoTitle || post.title,
+    title,
     description,
     canonical: url,
     robots: post.seoNoIndex ? 'noindex,follow' : undefined,
-    ogTitle: post.seoTitle || `${post.title} | İlen Design`,
+    ogTitle: post.seoTitle || `${title} - İlen Design`,
     ogDescription: description,
     ogUrl: url,
     ogType: 'article',

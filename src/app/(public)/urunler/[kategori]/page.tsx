@@ -49,14 +49,14 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
     : getProductsByCategory(kategori);
   const categoryDisplayName =
     special?.title || products[0]?.categoryName || products[0]?.category || kategori;
-  // title'a ` | İlen Design` eklemiyoruz; root layout template'i ekliyor.
+  // title'a ` - İlen Design` eklemiyoruz; root layout template'i ekliyor.
   const description = `${categoryDisplayName} kategorisindeki el işçiliği ahşap saksı, bahçe çiti ve dekoratif dış mekan tasarımlarını keşfedin.`;
   const url = canonicalUrl(`/urunler/${kategori}`);
   return seoToMetadata({
     title: categoryDisplayName,
     description,
     canonical: url,
-    ogTitle: `${categoryDisplayName} | İlen Design`,
+    ogTitle: `${categoryDisplayName} - İlen Design`,
     ogDescription: description,
     ogUrl: url,
   });

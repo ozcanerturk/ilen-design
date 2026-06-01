@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 // Tum admin sayfalari client-side render, robots.txt'te zaten /admin disallow.
 
 export const metadata: Metadata = {
-  title: 'Yonetici Paneli | Ilen Design',
+  title: 'Yönetici Paneli',
   robots: { index: false, follow: false },
 };
 

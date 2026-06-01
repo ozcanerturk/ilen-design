@@ -8,13 +8,13 @@ import { getAllProducts } from '../../_lib/productSnapshot';
 const seoDescription = 'Koleksiyonumuzdaki tüm el işçiliği ahşap saksı, bahçe çiti ve dekoratif tasarımları keşfedin.';
 const seoCanonicalUrl = canonicalUrl('/urunler');
 
-// title'a ` | İlen Design` ekI eklemiyoruz; root layout template'i (%s | İlen
+// title'a ` - İlen Design` eki eklemiyoruz; root layout template'i (%s - İlen
 // Design) zaten ekliyor. Aksi halde cift "İlen Design" olusur.
 export const metadata: Metadata = seoToMetadata({
   title: 'Tüm Ürünler',
   description: seoDescription,
   canonical: seoCanonicalUrl,
-  ogTitle: 'Tüm Ürünler | İlen Design',
+  ogTitle: 'Tüm Ürünler - İlen Design',
   ogDescription: seoDescription,
   ogUrl: seoCanonicalUrl,
 });

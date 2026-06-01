@@ -7,10 +7,10 @@ const seoDescription = 'İlen Design müşterilerinin ahşap saksı, bahçe çit
 const seoCanonicalUrl = canonicalUrl('/musteri-yorumlari');
 
 export const metadata: Metadata = seoToMetadata({
-  title: 'Müşteri Yorumları | İlen Design',
+  title: 'Müşteri Yorumları',
   description: seoDescription,
   canonical: seoCanonicalUrl,
-  ogTitle: 'Müşteri Yorumları | İlen Design',
+  ogTitle: 'Müşteri Yorumları - İlen Design',
   ogDescription: seoDescription,
   ogUrl: seoCanonicalUrl,
 });
