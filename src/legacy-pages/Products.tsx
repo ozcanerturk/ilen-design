@@ -24,6 +24,19 @@ import { useWindowVirtualizer } from '@tanstack/react-virtual';
 
 const PAGE_SIZE = 24;
 const INITIAL_PRODUCT_PLACEHOLDER_COUNT = 6;
+const PRODUCT_REVEAL_BATCH_SIZES = {
+  mobile: 14,
+  tablet: 15,
+  desktop: 20,
+} as const;
+
+const resolveProductRevealBatchSize = () => {
+  if (typeof window === 'undefined') return PRODUCT_REVEAL_BATCH_SIZES.desktop;
+  if (window.matchMedia('(max-width: 767px)').matches) return PRODUCT_REVEAL_BATCH_SIZES.mobile;
+  if (window.matchMedia('(max-width: 1279px)').matches) return PRODUCT_REVEAL_BATCH_SIZES.tablet;
+  return PRODUCT_REVEAL_BATCH_SIZES.desktop;
+};
+
 // PERF: Urunler/kategoriler statik snapshot'tan (/homepage-snapshot.json +
 // localStorage) tam geliyor. Snapshot her admin degisiminde rebuild oluyor,
 // yani zaten taze. Firestore canli tazeleme (fetchActiveProductPage +
@@ -296,6 +309,8 @@ const ProductsPage = React.memo(function ProductsPage({ categorySlugOverride }: 
   const [hasLiveProductsStarted, setHasLiveProductsStarted] = useState(false);
   const [sortBy, setSortBy] = useState('default');
   const [isSortMenuOpen, setIsSortMenuOpen] = useState(false);
+  const [productRevealBatchSize, setProductRevealBatchSize] = useState<number>(() => resolveProductRevealBatchSize());
+  const [visibleProductLimit, setVisibleProductLimit] = useState<number>(() => resolveProductRevealBatchSize());
   const [isProductTransitionPending, startProductTransition] = React.useTransition();
   const observerTarget = useRef<HTMLDivElement>(null);
   const sortMenuRef = useRef<HTMLDivElement>(null);
@@ -309,8 +324,18 @@ const ProductsPage = React.memo(function ProductsPage({ categorySlugOverride }: 
   const shouldSettleProductGrid = isProductTransitionPending;
   const productsRef = useRef(products);
   const hasMoreProductsRef = useRef(hasMoreProducts);
+  const productRevealBatchSizeRef = useRef(productRevealBatchSize);
   const [productGridScrollMargin, setProductGridScrollMargin] = useState(0);
   const [productGridWidth, setProductGridWidth] = useState(0);
+  const visibleProducts = React.useMemo(
+    () => shouldShowInitialProductPlaceholders ? products : products.slice(0, visibleProductLimit),
+    [products, shouldShowInitialProductPlaceholders, visibleProductLimit]
+  );
+  const visibleProductCount = shouldShowInitialProductPlaceholders ? products.length : visibleProducts.length;
+  const hiddenProductCount = shouldShowInitialProductPlaceholders
+    ? 0
+    : Math.max(0, products.length - visibleProductLimit);
+  const shouldShowManualProductReveal = hiddenProductCount > 0;
 
   const [columns, setColumns] = useState(2);
 
@@ -385,7 +410,7 @@ const ProductsPage = React.memo(function ProductsPage({ categorySlugOverride }: 
     };
   }, [updateProductGridScrollMargin]);
 
-  const rowCount = Math.ceil(products.length / columns);
+  const rowCount = Math.ceil(visibleProducts.length / columns);
   // Ilk iki satirdaki kartlar (ilk ekran) gorseli hemen yuklesin; gerisi defer
   // edilip kaydirinca yuklenir. columns'a bagli: mobil(2)->4, tablet(3)->6, masaustu(4)->8.
   const eagerImageCount = columns * 2;
@@ -402,8 +427,8 @@ const ProductsPage = React.memo(function ProductsPage({ categorySlugOverride }: 
   const productGridMeasurementKey = React.useMemo(() => (
     shouldShowInitialProductPlaceholders
       ? `placeholders:${columns}:${INITIAL_PRODUCT_PLACEHOLDER_COUNT}`
-      : `${columns}:${products.map(getProductVirtualLayoutSignature).join('|')}`
-  ), [columns, products, shouldShowInitialProductPlaceholders]);
+      : `${columns}:${visibleProducts.map(getProductVirtualLayoutSignature).join('|')}`
+  ), [columns, visibleProducts, shouldShowInitialProductPlaceholders]);
   const rowVirtualizer = useWindowVirtualizer({
     count: shouldShowInitialProductPlaceholders ? Math.ceil(INITIAL_PRODUCT_PLACEHOLDER_COUNT / columns) : rowCount,
     estimateSize: estimateProductRowSize,
@@ -414,7 +439,7 @@ const ProductsPage = React.memo(function ProductsPage({ categorySlugOverride }: 
         return `placeholder-row:${columns}:${index}`;
       }
 
-      const rowProducts = products.slice(index * columns, index * columns + columns);
+      const rowProducts = visibleProducts.slice(index * columns, index * columns + columns);
       return rowProducts.length > 0
         ? `${columns}:${rowProducts.map(getProductVirtualLayoutSignature).join('|')}`
         : `${columns}:row-${index}`;
@@ -433,7 +458,7 @@ const ProductsPage = React.memo(function ProductsPage({ categorySlugOverride }: 
     !PREFER_SNAPSHOT_ONLY &&
     columns >= 3 &&
     !shouldShowInitialProductPlaceholders &&
-    products.length > PAGE_SIZE;
+    visibleProducts.length > PAGE_SIZE;
   const measureProductVirtualRow = React.useCallback((node: HTMLDivElement | null) => {
     rowVirtualizer.measureElement(node);
   }, [rowVirtualizer]);
@@ -488,7 +513,7 @@ const ProductsPage = React.memo(function ProductsPage({ categorySlugOverride }: 
   const resolveCategoryFromUrlRef = useRef(resolveCategoryFromUrl);
   const activeSnapshotCategoryCount = categoryCounts.get(activeCategory);
   const activeProductTotal = hasLiveProductsStarted ? liveProductTotal : activeSnapshotCategoryCount;
-  const shouldShowProductTotal = typeof activeProductTotal === 'number' && activeProductTotal !== products.length;
+  const shouldShowProductTotal = typeof activeProductTotal === 'number' && activeProductTotal !== visibleProductCount;
   const getCategoryDisplayCount = React.useCallback((category: string) => {
     if (category !== activeCategory) return null;
 
@@ -554,6 +579,40 @@ const ProductsPage = React.memo(function ProductsPage({ categorySlugOverride }: 
   useEffect(() => {
     hasMoreProductsRef.current = hasMoreProducts;
   }, [hasMoreProducts]);
+
+  useEffect(() => {
+    productRevealBatchSizeRef.current = productRevealBatchSize;
+  }, [productRevealBatchSize]);
+
+  useEffect(() => {
+    setVisibleProductLimit(productRevealBatchSizeRef.current);
+  }, [activeCategory, sortBy]);
+
+  useEffect(() => {
+    const mobileQuery = window.matchMedia('(max-width: 767px)');
+    const tabletQuery = window.matchMedia('(min-width: 768px) and (max-width: 1279px)');
+
+    const syncRevealBatchSize = () => {
+      const nextBatchSize = resolveProductRevealBatchSize();
+      const previousBatchSize = productRevealBatchSizeRef.current;
+      productRevealBatchSizeRef.current = nextBatchSize;
+      setProductRevealBatchSize(nextBatchSize);
+      setVisibleProductLimit((currentLimit) => {
+        if (currentLimit === previousBatchSize || currentLimit < nextBatchSize) {
+          return nextBatchSize;
+        }
+        return currentLimit;
+      });
+    };
+
+    syncRevealBatchSize();
+    mobileQuery.addEventListener('change', syncRevealBatchSize);
+    tabletQuery.addEventListener('change', syncRevealBatchSize);
+    return () => {
+      mobileQuery.removeEventListener('change', syncRevealBatchSize);
+      tabletQuery.removeEventListener('change', syncRevealBatchSize);
+    };
+  }, []);
 
   useEffect(() => {
     sortByRef.current = sortBy;
@@ -824,6 +883,10 @@ const ProductsPage = React.memo(function ProductsPage({ categorySlugOverride }: 
     });
   };
 
+  const handleShowMoreProducts = () => {
+    setVisibleProductLimit((currentLimit) => Math.min(products.length, currentLimit + productRevealBatchSize));
+  };
+
   return (
     <div className="pt-[calc(var(--app-header-height,6rem)+0.75rem)] sm:pt-[calc(var(--app-header-height,6rem)+1.25rem)] lg:pt-[calc(var(--app-header-height,6rem)+12px)] min-h-screen bg-stone-50 transition-colors duration-300 pb-3 sm:pb-5 lg:pb-6">
       <Seo
@@ -963,23 +1026,23 @@ const ProductsPage = React.memo(function ProductsPage({ categorySlugOverride }: 
                 <div className="min-w-0">
                   <h1 className="truncate text-xl font-medium leading-tight text-stone-950 md:text-2xl">{activeCategory}</h1>
                   <div className="mt-1 flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5 text-xs font-medium text-stone-500 md:text-sm">
-                    <span>{products.length} ürün gösteriliyor</span>
+                    <span>{visibleProductCount} ürün gösteriliyor</span>
                     {shouldShowProductTotal && (
                       <span className="text-stone-400">/ {activeProductTotal} toplam</span>
                     )}
                   </div>
                 </div>
-                <div ref={sortMenuRef} className="products-sort-menu relative w-[118px] shrink-0 sm:w-52">
+                <div ref={sortMenuRef} className="products-sort-menu relative w-[144px] shrink-0 sm:w-52 md:w-56">
                 <button
                   type="button"
                   onClick={() => setIsSortMenuOpen((isOpen) => !isOpen)}
-                  className="products-sort-button flex w-full cursor-pointer items-center justify-start gap-1 rounded-xl border border-stone-200 bg-white px-1 py-2 text-left transition-colors hover:border-stone-300 hover:bg-stone-50 focus:outline-none sm:justify-between sm:gap-2 sm:px-3.5 sm:py-2.5"
+                  className="products-sort-button flex min-h-10 w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-stone-200 bg-white px-2.5 py-2 text-left shadow-sm shadow-stone-900/[0.03] transition-colors hover:border-stone-300 hover:bg-stone-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]/70 focus-visible:ring-offset-2 sm:min-h-11 sm:gap-2.5 sm:px-3.5 sm:py-2.5"
                   aria-haspopup="listbox"
                   aria-expanded={isSortMenuOpen}
                 >
-                  <span className="flex min-w-0 items-center gap-1 sm:gap-2">
+                  <span className="flex min-w-0 items-center gap-1.5 sm:gap-2">
                     <ArrowUpDown className="h-4 w-4 shrink-0 text-[#D4AF37]" />
-                    <span className="products-sort-label min-w-0 truncate text-[13px] font-normal text-stone-800 sm:text-sm">
+                    <span className="products-sort-label min-w-0 truncate text-[13px] font-medium text-stone-800 sm:text-sm">
                       {selectedSortLabel}
                     </span>
                   </span>
@@ -989,7 +1052,7 @@ const ProductsPage = React.memo(function ProductsPage({ categorySlugOverride }: 
                 {isSortMenuOpen && (
                   <div
                     role="listbox"
-                    className="products-sort-dropdown absolute right-0 z-30 mt-2 w-full min-w-52 overflow-hidden rounded-2xl border border-stone-200 bg-white p-1.5 shadow-xl shadow-stone-900/10"
+                    className="products-sort-dropdown absolute right-0 z-30 mt-2 w-52 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-stone-200 bg-white p-1.5 shadow-xl shadow-stone-900/10 sm:w-full sm:min-w-52"
                   >
                     {SORT_OPTIONS.map((option) => {
                       const isSelected = sortBy === option.value;
@@ -1006,13 +1069,13 @@ const ProductsPage = React.memo(function ProductsPage({ categorySlugOverride }: 
                             });
                             setIsSortMenuOpen(false);
                           }}
-                          className={`products-sort-option flex w-full cursor-pointer items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-sm font-medium transition-colors ${
+                          className={`products-sort-option flex min-h-10 w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-[13px] font-medium transition-colors sm:px-3.5 sm:py-2.5 sm:text-sm ${
                             isSelected
                               ? 'bg-[#D4AF37]/12 text-[#0a261d]'
                               : 'text-stone-600 hover:bg-stone-100'
                           }`}
                         >
-                          <span>{option.label}</span>
+                          <span className="min-w-0 truncate">{option.label}</span>
                           {isSelected && <span className="products-sort-dot h-1.5 w-1.5 rounded-full bg-[#D4AF37]" />}
                         </button>
                       );
@@ -1058,7 +1121,7 @@ const ProductsPage = React.memo(function ProductsPage({ categorySlugOverride }: 
                   ? Array.from({ length: INITIAL_PRODUCT_PLACEHOLDER_COUNT }, (_, idx) => (
                       <ProductCardPlaceholder key={`product-placeholder-${idx}`} />
                     ))
-                  : products.map((product, idx) => (
+                  : visibleProducts.map((product, idx) => (
                       <div key={product.id} className="h-full">
                         <ProductCard
                           product={product}
@@ -1083,7 +1146,7 @@ const ProductsPage = React.memo(function ProductsPage({ categorySlugOverride }: 
               >
                 {rowVirtualizer.getVirtualItems().map((virtualRow) => {
                   const fromIndex = virtualRow.index * columns;
-                  const toIndex = Math.min(fromIndex + columns, shouldShowInitialProductPlaceholders ? INITIAL_PRODUCT_PLACEHOLDER_COUNT : products.length);
+                  const toIndex = Math.min(fromIndex + columns, shouldShowInitialProductPlaceholders ? INITIAL_PRODUCT_PLACEHOLDER_COUNT : visibleProducts.length);
 
                   return (
                     <div
@@ -1103,7 +1166,7 @@ const ProductsPage = React.memo(function ProductsPage({ categorySlugOverride }: 
                         ? Array.from({ length: toIndex - fromIndex }, (_, idx) => (
                             <ProductCardPlaceholder key={`product-placeholder-${fromIndex + idx}`} />
                           ))
-                        : products.slice(fromIndex, toIndex).map((product, idx) => {
+                        : visibleProducts.slice(fromIndex, toIndex).map((product, idx) => {
                             const absoluteIdx = fromIndex + idx;
                             return (
                               <div key={product.id} className="h-full">
@@ -1122,6 +1185,18 @@ const ProductsPage = React.memo(function ProductsPage({ categorySlugOverride }: 
                     </div>
                   );
                 })}
+              </div>
+            )}
+
+            {shouldShowManualProductReveal && (
+              <div className="mt-1 flex justify-center pb-4 sm:mt-2 sm:pb-5 lg:pb-6">
+                <button
+                  type="button"
+                  onClick={handleShowMoreProducts}
+                  className="app-cta app-cta--primary"
+                >
+                  Daha fazla göster
+                </button>
               </div>
             )}
 

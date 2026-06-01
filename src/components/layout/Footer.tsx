@@ -129,9 +129,9 @@ export function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`Konumu Google Haritalar'da aç: ${CONTACT_ADDRESS_FULL}`}
-                  className="group inline-flex items-start gap-2.5 text-stone-200 transition-colors hover:text-[#D4AF37]"
+                  className="group inline-flex max-w-[19rem] flex-col items-center gap-2 text-center text-stone-200 transition-colors hover:text-[#D4AF37] sm:max-w-none sm:flex-row sm:items-start sm:gap-2.5 sm:text-left"
                 >
-                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#D4AF37]" />
+                  <MapPin className="h-4 w-4 shrink-0 text-[#D4AF37] sm:mt-0.5" />
                   <span className="font-medium leading-snug">{CONTACT_ADDRESS_FULL}</span>
                 </a>
               </li>

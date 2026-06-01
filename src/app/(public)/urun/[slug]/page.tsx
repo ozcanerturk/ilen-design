@@ -7,6 +7,7 @@ import {
   canonicalUrl,
   truncateSeoDescription,
 } from '@/src/utils/seo';
+import { getSmallestImageVariantUrl } from '@/src/utils/imageVariants';
 import StructuredData from '../../../_lib/StructuredData';
 import { seoToMetadata } from '../../../_lib/seoToMetadata';
 import {
@@ -41,16 +42,20 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
     product.seoDescription || product.description || product.name
   );
   const url = canonicalUrl(`/urun/${slug}`);
+  const image = product.imageUrl ? absoluteUrl(product.imageUrl) : undefined;
+  const imageAlt = product.seoImageAlt || `${product.name} - İlen Design`;
   const meta = seoToMetadata({
     title,
     description,
     canonical: url,
     ogTitle: `${title} - İlen Design`,
     ogDescription: description,
-    ogImage: product.imageUrl ? absoluteUrl(product.imageUrl) : undefined,
-    ogImageAlt: product.seoImageAlt || `${product.name} - İlen Design`,
+    ogImage: image,
+    ogImageAlt: imageAlt,
     ogType: 'website',
     ogUrl: url,
+    twitterImage: image,
+    twitterImageAlt: imageAlt,
     robots: product.seoNoIndex ? 'noindex,nofollow' : undefined,
   });
   return meta;
@@ -85,6 +90,10 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
   });
 
   const categoryDisplayName = product.categoryName || product.category;
+  const productImageAlt = product.seoImageAlt || `${product.name} - İlen Design`;
+  const seoImageSrc = product.imageUrl
+    ? absoluteUrl(getSmallestImageVariantUrl(product.imageVariants) || product.imageUrl)
+    : '';
 
   return (
     <article>
@@ -95,11 +104,10 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
       <ProductDetailClient />
 
       {/* SEO blogu: Googlebot JS calistirmadan da urun ad/fiyat/aciklama/
-          breadcrumb'i HTML body'sinde gorsun diye (sr-only, gorsel olarak gizli).
-          PERF: GORSEL KOYMUYORUZ. sr-only <img> gizli olsa bile tarayici indirir;
-          ozellikle fetchPriority=high LCP'yi caliyordu. Gorsel SEO'su zaten
-          og:image meta + JSON-LD image ile sagleniyor; legacy ProductDetail
-          gercek gorseli (galeri/zoom) client'ta render ediyor. */}
+          breadcrumb ve bir crawl edilebilir urun gorselini HTML body'sinde
+          gorsun diye (sr-only, gorsel olarak gizli). Kucuk varyant + lazy/low
+          priority ile LCP'yi calmayacak sekilde tutulur; asil galeri client'ta
+          legacy ProductDetail tarafindan render edilir. */}
       <div className="sr-only">
         <nav>
           <Link href="/">Ana Sayfa</Link>
@@ -114,6 +122,21 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
         </nav>
         {categoryDisplayName && <p>{categoryDisplayName}</p>}
         <h1>{product.name}</h1>
+        {seoImageSrc && (
+          <figure>
+            <img
+              src={seoImageSrc}
+              alt={productImageAlt}
+              width={300}
+              height={300}
+              loading="lazy"
+              decoding="async"
+              fetchPriority="low"
+              referrerPolicy="no-referrer"
+            />
+            <figcaption>{productImageAlt}</figcaption>
+          </figure>
+        )}
         {typeof product.price === 'number' && (
           <p>{product.price.toLocaleString('tr-TR')} ₺</p>
         )}

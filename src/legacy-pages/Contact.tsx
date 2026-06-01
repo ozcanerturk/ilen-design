@@ -220,49 +220,49 @@ export default function Contact() {
         </div>
       </section>
 
-      <section className="pt-3 pb-3 sm:pt-5 sm:pb-5 lg:pt-6 lg:pb-6">
+      <section className="pt-3 pb-4 sm:pt-5 sm:pb-5 lg:pt-6 lg:pb-6">
         <div className="max-w-7xl mx-auto px-3 sm:px-5 lg:px-8 xl:px-0">
 
           <div className="mx-auto max-w-5xl">
-            <div className="bg-white rounded-3xl shadow-xl overflow-hidden flex flex-col md:flex-row border border-stone-100 transition-colors duration-300">
+            <div className="bg-white rounded-[1.35rem] shadow-xl overflow-hidden flex flex-col md:flex-row border border-stone-100 transition-colors duration-300 sm:rounded-3xl">
 
               {/* Contact Info Cards */}
-              <div className="flex-1 bg-[#0a261d] text-white p-10 md:p-14 relative overflow-hidden">
+              <div className="flex-1 bg-[#0a261d] text-white px-5 py-7 sm:p-8 md:p-14 relative overflow-hidden">
                 <div className="absolute top-0 right-0 w-64 h-64 bg-white opacity-5 rounded-full blur-3xl transform translate-x-1/2 -translate-y-1/2"></div>
 
-                <h3 className="relative z-10 mb-8 font-sans text-2xl font-normal text-[#D4AF37] md:text-3xl">Bize Ulaşın</h3>
-                <p className="text-stone-300 font-sans mb-12 relative z-10">
+                <h3 className="relative z-10 mb-5 font-sans text-2xl font-normal text-[#D4AF37] md:mb-8 md:text-3xl">Bize Ulaşın</h3>
+                <p className="text-stone-300 font-sans mb-8 relative z-10 text-[15px] leading-7 md:mb-12 md:text-base md:leading-normal">
                   Projeleriniz, sipariş durumları veya özel tasarım saksı/çit ölçüleri için bizimle her zaman iletişime geçebilirsiniz. Size en hızlı şekilde dönüş yapacağız.
                 </p>
 
-                <div className="flex flex-col gap-8 relative z-10">
-                  <a href={CONTACT_PHONE_HREF} className="flex items-center gap-5 hover:translate-x-2 transition-transform group">
-                    <div className="w-14 h-14 rounded-full bg-white/5 flex items-center justify-center border border-white/10 group-hover:bg-[#D4AF37]/20 group-hover:border-[#D4AF37]/50 transition-colors">
-                      <Phone className="w-6 h-6 text-[#D4AF37]" />
+                <div className="flex flex-col gap-5 relative z-10 md:gap-8">
+                  <a href={CONTACT_PHONE_HREF} className="flex items-center gap-4 hover:translate-x-1 transition-transform group md:gap-5 md:hover:translate-x-2">
+                    <div className="w-12 h-12 shrink-0 rounded-full bg-white/5 flex items-center justify-center border border-white/10 group-hover:bg-[#D4AF37]/20 group-hover:border-[#D4AF37]/50 transition-colors md:h-14 md:w-14">
+                      <Phone className="w-5 h-5 text-[#D4AF37] md:h-6 md:w-6" />
                     </div>
-                    <div>
-                      <span className="block text-xs uppercase tracking-wider text-stone-400 mb-1">Telefon / WhatsApp</span>
-                      <span className="font-medium text-lg tracking-wide group-hover:text-[#D4AF37] transition-colors">{CONTACT_PHONE_DISPLAY}</span>
-                    </div>
-                  </a>
-
-                  <a href={CONTACT_EMAIL_HREF} className="flex items-center gap-5 hover:translate-x-2 transition-transform group">
-                    <div className="w-14 h-14 rounded-full bg-white/5 flex items-center justify-center border border-white/10 group-hover:bg-[#D4AF37]/20 group-hover:border-[#D4AF37]/50 transition-colors">
-                      <Mail className="w-6 h-6 text-[#D4AF37]" />
-                    </div>
-                    <div>
-                      <span className="block text-xs uppercase tracking-wider text-stone-400 mb-1">E-Posta Adresi</span>
-                      <span className="font-medium text-lg leading-none group-hover:text-[#D4AF37] transition-colors">{CONTACT_EMAIL}</span>
+                    <div className="min-w-0">
+                      <span className="block text-[11px] uppercase tracking-wider text-stone-400 mb-1 md:text-xs">Telefon / WhatsApp</span>
+                      <span className="font-medium text-base tracking-wide group-hover:text-[#D4AF37] transition-colors md:text-lg">{CONTACT_PHONE_DISPLAY}</span>
                     </div>
                   </a>
 
-                  <a href={CONTACT_INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="flex items-center gap-5 hover:translate-x-2 transition-transform group">
-                    <div className="w-14 h-14 rounded-full bg-white/5 flex items-center justify-center border border-white/10 group-hover:bg-[#D4AF37]/20 group-hover:border-[#D4AF37]/50 transition-colors">
-                      <InstagramIcon className="w-6 h-6 text-[#D4AF37]" />
+                  <a href={CONTACT_EMAIL_HREF} className="flex items-center gap-4 hover:translate-x-1 transition-transform group md:gap-5 md:hover:translate-x-2">
+                    <div className="w-12 h-12 shrink-0 rounded-full bg-white/5 flex items-center justify-center border border-white/10 group-hover:bg-[#D4AF37]/20 group-hover:border-[#D4AF37]/50 transition-colors md:h-14 md:w-14">
+                      <Mail className="w-5 h-5 text-[#D4AF37] md:h-6 md:w-6" />
                     </div>
-                    <div>
-                      <span className="block text-xs uppercase tracking-wider text-stone-400 mb-1">Instagram</span>
-                      <span className="font-medium text-lg group-hover:text-[#D4AF37] transition-colors">{CONTACT_INSTAGRAM_HANDLE}</span>
+                    <div className="min-w-0">
+                      <span className="block text-[11px] uppercase tracking-wider text-stone-400 mb-1 md:text-xs">E-Posta Adresi</span>
+                      <span className="font-medium text-base leading-tight break-words group-hover:text-[#D4AF37] transition-colors md:text-lg">{CONTACT_EMAIL}</span>
+                    </div>
+                  </a>
+
+                  <a href={CONTACT_INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="flex items-center gap-4 hover:translate-x-1 transition-transform group md:gap-5 md:hover:translate-x-2">
+                    <div className="w-12 h-12 shrink-0 rounded-full bg-white/5 flex items-center justify-center border border-white/10 group-hover:bg-[#D4AF37]/20 group-hover:border-[#D4AF37]/50 transition-colors md:h-14 md:w-14">
+                      <InstagramIcon className="w-5 h-5 text-[#D4AF37] md:h-6 md:w-6" />
+                    </div>
+                    <div className="min-w-0">
+                      <span className="block text-[11px] uppercase tracking-wider text-stone-400 mb-1 md:text-xs">Instagram</span>
+                      <span className="font-medium text-base group-hover:text-[#D4AF37] transition-colors md:text-lg">{CONTACT_INSTAGRAM_HANDLE}</span>
                     </div>
                   </a>
 
@@ -270,15 +270,15 @@ export default function Contact() {
                     href={CONTACT_MAPS_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-4 pt-8 border-t border-white/10 flex items-center gap-5 group hover:translate-x-2 transition-transform hover:no-underline"
+                    className="mt-1 pt-6 border-t border-white/10 flex items-start gap-4 group hover:translate-x-1 transition-transform hover:no-underline md:mt-4 md:gap-5 md:pt-8 md:hover:translate-x-2"
                     aria-label="Atölye adresini haritada aç"
                   >
-                    <div className="w-14 h-14 shrink-0 rounded-full bg-white/5 flex items-center justify-center border border-white/10 group-hover:bg-[#D4AF37]/20 group-hover:border-[#D4AF37]/50 transition-colors text-[#D4AF37]">
-                      <MapPin className="w-6 h-6" />
+                    <div className="w-12 h-12 shrink-0 rounded-full bg-white/5 flex items-center justify-center border border-white/10 group-hover:bg-[#D4AF37]/20 group-hover:border-[#D4AF37]/50 transition-colors text-[#D4AF37] md:h-14 md:w-14">
+                      <MapPin className="w-5 h-5 md:h-6 md:w-6" />
                     </div>
                     <div className="min-w-0">
-                      <span className="block text-xs uppercase tracking-wider text-stone-400 mb-1">Atölye Adresimiz</span>
-                      <span className="font-medium text-white/90 group-hover:text-[#D4AF37] leading-snug text-sm block transition-colors">
+                      <span className="block text-[11px] uppercase tracking-wider text-stone-400 mb-1 md:text-xs">Atölye Adresimiz</span>
+                      <span className="font-medium text-white/90 group-hover:text-[#D4AF37] leading-snug text-sm block transition-colors md:text-base">
                         {CONTACT_ADDRESS_FULL}
                       </span>
                     </div>
@@ -287,14 +287,14 @@ export default function Contact() {
               </div>
 
               {/* Contact Form */}
-              <div className="flex-1 p-10 md:p-14 bg-white">
-                <h3 className="mb-6 font-sans text-2xl font-normal text-[#D4AF37] md:text-3xl">Mesaj Gönderin</h3>
+              <div className="flex-1 bg-white px-5 py-7 sm:p-8 md:p-14">
+                <h3 className="mb-5 font-sans text-2xl font-normal text-[#D4AF37] md:mb-6 md:text-3xl">Mesaj Gönderin</h3>
 
                 {/* Başarı / Hata Mesajı */}
                 <>
                   {status === 'success' && (
                     <div
-                      className="flex items-center gap-3 bg-green-50 border border-green-200 text-green-700 rounded-xl px-5 py-4 mb-6 text-sm font-medium"
+                      className="flex items-center gap-3 bg-green-50 border border-green-200 text-green-700 rounded-xl px-4 py-3 mb-5 text-sm font-medium sm:px-5 sm:py-4 sm:mb-6"
                     >
                       <CheckCircle className="w-5 h-5 shrink-0" />
                       Mesajınız başarıyla iletildi! En kısa sürede size dönüş yapacağız.
@@ -302,7 +302,7 @@ export default function Contact() {
                   )}
                   {status === 'error' && (
                     <div
-                      className="flex items-center gap-3 bg-red-50 border border-red-200 text-red-700 rounded-xl px-5 py-4 mb-6 text-sm font-medium"
+                      className="flex items-center gap-3 bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-3 mb-5 text-sm font-medium sm:px-5 sm:py-4 sm:mb-6"
                     >
                       <AlertCircle className="w-5 h-5 shrink-0" />
                       {statusMessage ?? CONTACT_FORM_SUBMIT_ERROR_MESSAGE}
@@ -310,7 +310,7 @@ export default function Contact() {
                   )}
                   {!hasRecaptchaConfig && status !== 'error' && (
                     <div
-                      className="flex items-center gap-3 bg-amber-50 border border-amber-200 text-amber-800 rounded-xl px-5 py-4 mb-6 text-sm font-medium"
+                      className="flex items-center gap-3 bg-amber-50 border border-amber-200 text-amber-800 rounded-xl px-4 py-3 mb-5 text-sm font-medium sm:px-5 sm:py-4 sm:mb-6"
                     >
                       <AlertCircle className="w-5 h-5 shrink-0" />
                       {CONTACT_FORM_CONFIG_ERROR_MESSAGE}
@@ -320,7 +320,7 @@ export default function Contact() {
 
                 <form
                   ref={formRef}
-                  className="space-y-4"
+                  className="space-y-3.5 sm:space-y-4"
                   onSubmit={handleSubmit}
                   onChange={() => {
                     if (status === 'success' || status === 'error') {
@@ -329,7 +329,7 @@ export default function Contact() {
                     }
                   }}
                 >
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
                     <div>
                       <label htmlFor="from_name" className="block text-[10px] uppercase tracking-widest font-bold text-stone-400 mb-2">Adınız Soyadınız</label>
                       <input
@@ -337,7 +337,7 @@ export default function Contact() {
                         id="from_name"
                         name="from_name"
                         required
-                        className="contact-form-input w-full px-5 py-3 bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37] transition-colors duration-300 font-sans text-stone-800"
+                        className="contact-form-input w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37] transition-colors duration-300 font-sans text-stone-800 sm:px-5"
                         placeholder=""
                       />
                     </div>
@@ -351,7 +351,7 @@ export default function Contact() {
                         required
                         pattern="[\+]?[0-9\s\-\(\)]+"
                         title="Geçerli bir telefon numarası giriniz."
-                        className="contact-form-input w-full px-5 py-3 bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37] transition-colors duration-300 font-sans text-stone-800"
+                        className="contact-form-input w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37] transition-colors duration-300 font-sans text-stone-800 sm:px-5"
                         placeholder=""
                       />
                     </div>
@@ -366,7 +366,7 @@ export default function Contact() {
                       required
                       pattern="[a-z0-9._%+\-]+@[a-z0-9.\-]+\.[a-z]{2,}$"
                       title="Geçerli bir e-posta adresi giriniz."
-                      className="contact-form-input w-full px-5 py-3 bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37] transition-colors duration-300 font-sans text-stone-800"
+                      className="contact-form-input w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37] transition-colors duration-300 font-sans text-stone-800 sm:px-5"
                       placeholder=""
                     />
                   </div>
@@ -378,13 +378,13 @@ export default function Contact() {
                       name="message"
                       required
                       rows={3}
-                      className="contact-form-input w-full px-5 py-3 bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37] transition-colors duration-300 font-sans text-stone-800 resize-none"
+                      className="contact-form-input w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37] transition-colors duration-300 font-sans text-stone-800 resize-none sm:px-5"
                       placeholder=""
                     ></textarea>
                   </div>
 
                   {/* KVKK Onay Kutusu */}
-                  <div className={`contact-kvkk-consent flex items-start gap-3 rounded-xl border p-4 transition-colors ${kvkkError ? 'contact-kvkk-consent--error border-red-300 bg-red-50' : 'border-stone-200 bg-stone-50'}`}>
+                  <div className={`contact-kvkk-consent flex items-start gap-3 rounded-xl border p-3.5 transition-colors sm:p-4 ${kvkkError ? 'contact-kvkk-consent--error border-red-300 bg-red-50' : 'border-stone-200 bg-stone-50'}`}>
                     <div className="flex-shrink-0 mt-0.5">
                       <input
                         type="checkbox"
@@ -410,7 +410,7 @@ export default function Contact() {
                     <button
                       type="submit"
                       disabled={status === 'sending'}
-                      className="w-full cursor-pointer py-4 bg-[#0a261d] hover:bg-[#123b2f] disabled:opacity-70 disabled:cursor-not-allowed text-white rounded-xl font-bold tracking-widest uppercase text-xs transition-all duration-300 shadow-lg flex items-center justify-center gap-2"
+                      className="w-full cursor-pointer py-3.5 bg-[#0a261d] hover:bg-[#123b2f] disabled:opacity-70 disabled:cursor-not-allowed text-white rounded-xl font-bold tracking-widest uppercase text-xs transition-all duration-300 shadow-lg flex items-center justify-center gap-2 sm:py-4"
                     >
                       {status === 'sending' ? (
                         <>
@@ -442,7 +442,7 @@ export default function Contact() {
                         event.preventDefault();
                         showWhatsAppUnavailableMessage();
                       }}
-                      className={`w-full py-4 rounded-xl font-bold tracking-widest uppercase text-xs transition-all duration-300 shadow-lg shadow-green-500/10 flex items-center justify-center gap-2 group ${
+                      className={`w-full py-3.5 rounded-xl font-bold tracking-widest uppercase text-xs transition-all duration-300 shadow-lg shadow-green-500/10 flex items-center justify-center gap-2 group sm:py-4 ${
                         contactWhatsAppHref
                           ? 'bg-[#25D366] hover:bg-[#20b958] text-white'
                           : 'bg-stone-200 text-stone-500 cursor-not-allowed'

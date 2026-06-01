@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { canonicalUrl } from '@/src/utils/seo';
+import { absoluteUrl, canonicalUrl } from '@/src/utils/seo';
 import { getAllProducts, getCategorySlugs } from './_lib/productSnapshot';
 
 // Sitemap build-time'da uretilir; Next /sitemap.xml endpoint'i olarak servis eder.
@@ -20,6 +20,17 @@ const STATIC_ROUTES = [
   '/kullanim-sartlari',
   '/cerez-politikasi',
 ] as const;
+
+const collectProductImageUrls = (product: { imageUrl?: string; gallery?: string[] }) => {
+  const urls = new Set<string>();
+
+  [product.imageUrl, ...(product.gallery ?? [])].forEach((url) => {
+    const trimmedUrl = typeof url === 'string' ? url.trim() : '';
+    if (trimmedUrl) urls.add(absoluteUrl(trimmedUrl));
+  });
+
+  return Array.from(urls);
+};
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
@@ -43,13 +54,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     });
   }
 
-  for (const product of getAllProducts()) {
+  for (const product of getAllProducts().filter((p) => p.seoNoIndex !== true)) {
     const slug = product.seoSlug || product.id;
     entries.push({
       url: canonicalUrl(`/urun/${slug}`),
       lastModified: now,
       changeFrequency: 'monthly',
       priority: 0.8,
+      images: collectProductImageUrls(product),
     });
   }
 

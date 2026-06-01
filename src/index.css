@@ -973,11 +973,11 @@ select.review-form-input {
 }
 
 .home-testimonials-section-reserve {
-  min-height: 580px;
+  min-height: 410px;
 }
 
 .home-faq-section-reserve {
-  min-height: 410px;
+  min-height: 360px;
 }
 
 @media (min-width: 768px) {
@@ -987,11 +987,11 @@ select.review-form-input {
   }
 
   .home-testimonials-section-reserve {
-    min-height: 1000px;
+    min-height: 660px;
   }
 
   .home-faq-section-reserve {
-    min-height: 660px;
+    min-height: 600px;
   }
 }
 
@@ -1002,11 +1002,11 @@ select.review-form-input {
   }
 
   .home-testimonials-section-reserve {
-    min-height: 880px;
+    min-height: 690px;
   }
 
   .home-faq-section-reserve {
-    min-height: 690px;
+    min-height: 620px;
   }
 }
 
