@@ -386,6 +386,9 @@ const ProductsPage = React.memo(function ProductsPage({ categorySlugOverride }: 
   }, [updateProductGridScrollMargin]);
 
   const rowCount = Math.ceil(products.length / columns);
+  // Ilk iki satirdaki kartlar (ilk ekran) gorseli hemen yuklesin; gerisi defer
+  // edilip kaydirinca yuklenir. columns'a bagli: mobil(2)->4, tablet(3)->6, masaustu(4)->8.
+  const eagerImageCount = columns * 2;
   const estimateProductRowSize = React.useCallback(() => {
     if (columns === 2) return 380;
     if (productGridWidth <= 0) return columns >= 4 ? 480 : 520;
@@ -1062,8 +1065,11 @@ const ProductsPage = React.memo(function ProductsPage({ categorySlugOverride }: 
                           addToCart={addToCart}
                           isFavorite={favorites.has(product.id)}
                           toggleFavorite={toggleFavorite}
-                          deferImages={idx > 3}
-                          prioritizeImage={idx < 2}
+                          // Ilk ekran (ilk iki satir = columns*2) hemen yuklenir;
+                          // ilk satir (columns) oncelikli. Sabit idx>3/idx<2 yerine
+                          // sutun sayisina gore -> masaustunde de ilk ekran dolar.
+                          deferImages={idx >= eagerImageCount}
+                          prioritizeImage={idx < columns}
                           imageSizes="(max-width: 639px) calc(50vw - 22px), (max-width: 767px) calc(50vw - 24px), (max-width: 1279px) calc(33vw - 24px), calc(25vw - 28px)"
                         />
                       </div>
@@ -1106,8 +1112,8 @@ const ProductsPage = React.memo(function ProductsPage({ categorySlugOverride }: 
                                   addToCart={addToCart}
                                   isFavorite={favorites.has(product.id)}
                                   toggleFavorite={toggleFavorite}
-                                  deferImages={absoluteIdx > 3}
-                                  prioritizeImage={absoluteIdx < 2}
+                                  deferImages={absoluteIdx >= eagerImageCount}
+                                  prioritizeImage={absoluteIdx < columns}
                                   imageSizes="(max-width: 639px) calc(50vw - 22px), (max-width: 767px) calc(50vw - 24px), (max-width: 1279px) calc(33vw - 24px), calc(25vw - 28px)"
                                 />
                               </div>

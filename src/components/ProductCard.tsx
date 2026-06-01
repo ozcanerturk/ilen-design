@@ -423,6 +423,11 @@ const ProductCard = memo(function ProductCard({
   const [shouldLoadImages, setShouldLoadImages] = useState(!deferImages);
   const [hoverImageIndexes, setHoverImageIndexes] = useState<number[]>([]);
   const [failedImageIndexes, setFailedImageIndexes] = useState<number[]>([]);
+  // Gec gelen gorseller bos gri kart birakiyordu; aktif gorsel decode edilene
+  // kadar shimmer placeholder gosterip onLoad'da kaldiririz (bos gri -> yumusak
+  // yukleniyor hissi). Yuklenen indeksleri saklariz (galeri/kategori degisiminde
+  // dogru kalsin).
+  const [loadedImageIndexes, setLoadedImageIndexes] = useState<number[]>([]);
   const shouldUseGalleryPreviewHandlers = React.useMemo(() => {
     if (typeof window === 'undefined') return false;
 
@@ -539,6 +544,12 @@ const ProductCard = memo(function ProductCard({
   const markImageAsFailed = React.useCallback((galleryIndex: number) => {
     setFailedImageIndexes((prev) => (
       prev.includes(galleryIndex) ? prev : [...prev, galleryIndex].sort((a, b) => a - b)
+    ));
+  }, []);
+
+  const markImageAsLoaded = React.useCallback((galleryIndex: number) => {
+    setLoadedImageIndexes((prev) => (
+      prev.includes(galleryIndex) ? prev : [...prev, galleryIndex]
     ));
   }, []);
 
@@ -708,6 +719,7 @@ const ProductCard = memo(function ProductCard({
 
   useEffect(() => {
     setFailedImageIndexes([]);
+    setLoadedImageIndexes([]);
   }, [product.id]);
 
   useEffect(() => {
@@ -749,6 +761,15 @@ const ProductCard = memo(function ProductCard({
         >
           {shouldLoadImages ? (
             <>
+              {/* Aktif gorsel henuz decode edilmediyse (ve hata almadiysa) shimmer
+                  placeholder: bos gri yerine yumusak 'yukleniyor' efekti, gorsel
+                  gelince fade-in ile yer degistirir. Kart boyutu degismez (CLS yok). */}
+              {!loadedImageIndexes.includes(activeIndex) && !failedImageIndexes.includes(activeIndex) && (
+                <div
+                  className="absolute inset-0 z-0 animate-pulse bg-gradient-to-br from-stone-200 via-stone-100 to-stone-200"
+                  aria-hidden="true"
+                />
+              )}
               {failedImageIndexes.includes(activeIndex) && (
                 <div className="absolute inset-0 z-10 flex items-center justify-center bg-[#f4f1eb] px-4 text-center text-xs font-semibold text-stone-400">
                   Görsel yüklenemedi
@@ -770,6 +791,13 @@ const ProductCard = memo(function ProductCard({
                     {webpSource && <source {...webpSource} />}
                     <img
                       {...baseProps}
+                      // Cache'ten gelen gorsel onLoad'dan ONCE tamamlanmis olabilir;
+                      // ref'te img.complete kontrolu ile shimmer takili kalmaz.
+                      ref={(node) => {
+                        if (node?.complete && node.naturalWidth > 0) {
+                          markImageAsLoaded(galleryIndex);
+                        }
+                      }}
                       className={`${baseProps.className || ''}${visibilityClass}`}
                       alt={isPrimaryGalleryImage ? productImageAlt : `${product.name} - ${galleryIndex + 1}`}
                       width={500}
@@ -778,6 +806,7 @@ const ProductCard = memo(function ProductCard({
                       loading={isPrimaryGalleryImage ? 'eager' : 'lazy'}
                       fetchPriority={isPrimaryGalleryImage && prioritizeImage ? 'high' : 'auto'}
                       decoding="async"
+                      onLoad={() => markImageAsLoaded(galleryIndex)}
                       onError={(event) => {
                         event.currentTarget.style.visibility = 'hidden';
                         markImageAsFailed(galleryIndex);

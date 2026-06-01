@@ -110,10 +110,29 @@ export function getCanonicalProductSlugByAnySegment(
 // ensureSnapshotProductPool soguk cache'te /homepage-snapshot.json'i fetch et ->
 // render; cok gec aciliyordu).
 //
+// Urune-bagli KARARLI offset: ayni urun her zaman ayni sonucu verir (flash yok),
+// ama FARKLI urunler farkli baslangic noktasi alir. Boylece "hep ayni urunler"
+// olmaz; her urun farkli komsular gosterir.
+function stableOffset(productId: string, count: number): number {
+  if (count <= 1) return 0;
+  let hash = 0;
+  for (let i = 0; i < productId.length; i += 1) {
+    hash = (hash * 31 + productId.charCodeAt(i)) >>> 0;
+  }
+  return hash % count;
+}
+
+function rotate<T>(items: T[], offset: number): T[] {
+  if (items.length <= 1 || offset <= 0) return items;
+  const o = offset % items.length;
+  return [...items.slice(o), ...items.slice(0, o)];
+}
+
 // Doldurma onceligi: ONCE urunun KENDI kategorisindeki urunler (kendisi haric);
 // alan (pageSize) dolmazsa DIGER kategorilerden urunlerle tamamlanir (tekrarsiz).
 // Boylece "ilginizi cekebilecek" alani her zaman dolu olur, ayni kategori yetmezse
-// vitrin bos kalmaz.
+// vitrin bos kalmaz. Her iki kume de urune-bagli kararli offset ile DONDURULUR;
+// kucuk katalogda (cogu urun ayni kategori) hep ayni 6 urunun gozukmesini onler.
 export function getSimilarProducts(slug: string, pageSize = 6): SnapshotProduct[] {
   const current = getProductBySlug(slug);
   if (!current) return [];
@@ -127,18 +146,24 @@ export function getSimilarProducts(slug: string, pageSize = 6): SnapshotProduct[
   const productCats = (p: SnapshotProduct) =>
     [p.category, p.categoryName, ...(p.categoryNames ?? [])].map(slugify);
 
-  // 1. asama: ayni kategori.
-  const sameCategory = currentCats.length > 0
-    ? all.filter((p) => productCats(p).some((c) => currentCats.includes(c)))
-    : [];
+  // 1. asama: ayni kategori (kararli offset ile dondurulur -> cesitlilik).
+  const sameCategory = rotate(
+    currentCats.length > 0
+      ? all.filter((p) => productCats(p).some((c) => currentCats.includes(c)))
+      : [],
+    stableOffset(current.id, all.length)
+  );
 
   if (sameCategory.length >= pageSize) {
     return sameCategory.slice(0, pageSize);
   }
 
-  // 2. asama: alan dolmadi -> diger kategorilerden tamamla (tekrarsiz, order'a gore).
+  // 2. asama: alan dolmadi -> diger kategorilerden tamamla (tekrarsiz, kararli offset).
   const usedIds = new Set(sameCategory.map((p) => p.id));
-  const others = all.filter((p) => !usedIds.has(p.id));
+  const others = rotate(
+    all.filter((p) => !usedIds.has(p.id)),
+    stableOffset(current.id, all.length)
+  );
 
   return [...sameCategory, ...others].slice(0, pageSize);
 }
