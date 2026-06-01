@@ -32,6 +32,7 @@ import {
   orderProductCardMessagesByIconSequence,
 } from '../utils/productCardMessages';
 import { getProductPrimaryCategoryName } from '../utils/productCategoryFields';
+import { getProductColorDisplay } from '../utils/productColor';
 import { getProductPath } from '../utils/seo';
 
 interface ProductCardProps {
@@ -348,6 +349,8 @@ const PRODUCT_CARD_PRIMITIVE_FIELDS: ReadonlyArray<keyof Product> = [
   'category',
   'categoryName',
   'categoryNames',
+  'colorName',
+  'colorHex',
   'isBestSeller',
   'isNewArrival',
   'isFeaturedDeal',
@@ -437,6 +440,7 @@ const ProductCard = memo(function ProductCard({
   const productPath = getProductPath(product);
   const productImageAlt = product.seoImageAlt || `${product.name} - İlen Design`;
   const productCategoryLabel = getProductPrimaryCategoryName(product);
+  const productColor = getProductColorDisplay(product.colorName, product.colorHex);
   const visibleCardMessages = React.useMemo(
     () => orderProductCardMessagesByIconSequence(getVisibleProductCardMessages(product.cardMessages)),
     [product.cardMessages]
@@ -859,9 +863,21 @@ const ProductCard = memo(function ProductCard({
 
       <div className="flex min-h-[88px] flex-1 flex-col px-2.5 pb-2 pt-1.5 md:min-h-[120px] md:px-4 md:pb-3 md:pt-2.5">
         <Link to={productPath} className="block min-w-0">
-          <p className="product-card-category mb-1 line-clamp-1 text-[10px] font-normal leading-none tracking-normal text-[#937200] md:mb-2 md:text-[12px] md:font-medium">
-            {productCategoryLabel}
-          </p>
+          <div className="mb-1 flex min-w-0 items-center justify-between gap-2 md:mb-2">
+            <p className="product-card-category min-w-0 truncate text-[10px] font-normal leading-none tracking-normal text-[#937200] md:text-[12px] md:font-medium">
+              {productCategoryLabel}
+            </p>
+            {productColor && (
+              <span className="inline-flex min-w-0 max-w-[48%] shrink-0 items-center gap-1 text-[9px] font-medium leading-none text-stone-500 md:gap-1.5 md:text-[11px]" title={productColor.name}>
+                <span
+                  className="h-2.5 w-2.5 shrink-0 rounded-full border border-stone-200 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.35)] md:h-3 md:w-3"
+                  style={{ backgroundColor: productColor.hex }}
+                  aria-hidden="true"
+                />
+                <span className="min-w-0 truncate">{productColor.name}</span>
+              </span>
+            )}
+          </div>
           <h3 className="mb-0 line-clamp-2 font-['Inter'] text-[13px] font-medium leading-[1.35] tracking-[-0.02em] text-stone-950 transition-colors duration-200 md:text-[17px] md:leading-[1.35] lg:min-h-[48px]">
           {product.name}
           </h3>

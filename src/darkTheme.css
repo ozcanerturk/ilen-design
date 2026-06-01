@@ -498,7 +498,7 @@
 /* Yorum ozet seridi ("Ilk yorumu sen yaz"): genel .bg-gradient/.bg-stone
  * override'lari yerine sade, siyah tonunda tek zemin. */
 .public-dark-theme .review-summary-bar {
-  background: #0f0f0f !important;
+  background: #141414 !important;
   border-color: rgba(255, 255, 255, 0.08) !important;
 }
 

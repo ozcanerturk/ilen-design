@@ -23,6 +23,9 @@ export type AdminProductFormData = {
   category: string;
   categoryIds: string[];
   categoryNames: string[];
+  colorId?: string;
+  colorName?: string;
+  colorHex?: string;
   gallery: string[];
   galleryImageVariants?: Record<string, ResponsiveImageVariant[]>;
   galleryObjectPositions?: string[];

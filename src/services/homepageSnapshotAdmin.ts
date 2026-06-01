@@ -4,6 +4,7 @@ import type { NavbarTheme, TopBannerMessage } from '../components/layout/appHead
 import type { Product, ProductCategory } from '../types';
 import { RESERVED_PRODUCT_FILTER_CATEGORIES } from '../constants/productCategories';
 import { getProductCategoryIds, getProductCategoryNames, getProductPrimaryCategoryName } from '../utils/productCategoryFields';
+import { getProductColorDisplay } from '../utils/productColor';
 import { normalizeProductCardMessages } from '../utils/productCardMessages';
 import { db } from './firebaseDb';
 import {
@@ -97,6 +98,7 @@ const compactProductCardMessages = (messages: Product['cardMessages']): Product[
 
 const compactProduct = (product: Product): Product => {
   const categoryName = getProductPrimaryCategoryName(product);
+  const productColor = getProductColorDisplay(product.colorName, product.colorHex);
   return stripUndefined({
   id: product.id,
   name: product.name,
@@ -116,6 +118,9 @@ const compactProduct = (product: Product): Product => {
   categoryName,
   categoryIds: getProductCategoryIds(product),
   categoryNames: getProductCategoryNames(product),
+  colorId: product.colorId,
+  colorName: productColor?.name,
+  colorHex: productColor?.hex,
   isBestSeller: product.isBestSeller || false,
   isNewArrival: product.isNewArrival || false,
   isFeaturedDeal: typeof product.isFeaturedDeal === 'boolean' ? product.isFeaturedDeal : undefined,

@@ -263,6 +263,8 @@ const getProductVirtualLayoutSignature = (product: Product) => [
   product.isPriceDropped ? 'price-drop' : '',
   product.cardMessages?.length || 0,
   product.customBadges?.length || 0,
+  product.colorName || '',
+  product.colorHex || '',
   getProductCategoryNames(product).join(','),
 ].join(':');
 

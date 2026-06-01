@@ -4,6 +4,7 @@ import { collection, getDoc, getDocs, deleteDoc, doc, setDoc, serverTimestamp, a
 import type {
   Product,
   ProductCardMessage,
+  ProductColor,
   ProductCategory,
   ProductCustomBadge,
   ProductCustomBadgeCardPlacement,
@@ -21,6 +22,7 @@ import {
   getProductPrimaryCategoryName,
   productBelongsToCategory,
 } from '../../utils/productCategoryFields';
+import { getProductColorDisplay, normalizeProductColorHex, normalizeProductColorName } from '../../utils/productColor';
 import { buildProductSearchTerms } from '../../utils/productSearch';
 import { slugifySeo } from '../../utils/seo';
 import { writeHomepageCategorySnapshot, writeHomepageProductSnapshot } from '../../services/homepageSnapshotAdmin';
@@ -51,6 +53,7 @@ import {
   normalizeProductCardMessages,
 } from '../../utils/productCardMessages';
 import AdminProductCategoryManager from './products/AdminProductCategoryManager';
+import AdminProductColorManager from './products/AdminProductColorManager';
 import AdminProductListPanel from './products/AdminProductListPanel';
 import AdminProductSeoFields from './products/AdminProductSeoFields';
 import { showAdminToast } from '../ui/AdminToast';
@@ -364,6 +367,13 @@ const getNextCategoryOrder = (items: ProductCategory[]) =>
       : maxOrder
   ), -1) + 1;
 
+const getNextColorOrder = (items: ProductColor[]) =>
+  items.reduce((maxOrder, color) => (
+    typeof color.order === 'number' && Number.isFinite(color.order)
+      ? Math.max(maxOrder, color.order)
+      : maxOrder
+  ), -1) + 1;
+
 const createLocalTimestampLike = (): NonNullable<Product['createdAt']> => ({
   seconds: Math.floor(Date.now() / 1000),
   nanoseconds: 0,
@@ -486,6 +496,7 @@ export default function AdminProducts({
 
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<ProductCategory[]>([]);
+  const [productColors, setProductColors] = useState<ProductColor[]>([]);
   const [isEditing, setIsEditing] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [adminFilter, setAdminFilter] = useState('');
@@ -494,10 +505,12 @@ export default function AdminProducts({
   const [draggedGalleryIdx, setDraggedGalleryIdx] = useState<number | null>(null);
   const [imagePreviewUrl, setImagePreviewUrl] = useState('');
   const [newCategoryName, setNewCategoryName] = useState('');
+  const [newColorName, setNewColorName] = useState('');
+  const [newColorHex, setNewColorHex] = useState('#D4AF37');
   const [formTab, setFormTab] = useState<FormTab>('temel');
   const [formData, setFormData] = useState<AdminProductFormData>({
     id: '', name: '', description: '', price: 0, oldPrice: 0, discount: '', imageUrl: '', imageVariants: [],
-    imageObjectPosition: '50% 50%', imageObjectPositionMobile: '', category: '', categoryIds: [], categoryNames: [], gallery: [], galleryImageVariants: {}, galleryObjectPositions: [], galleryObjectPositionsMobile: [], isBestSeller: false, isNewArrival: false, isFeaturedDeal: false, youtubeUrl: '',
+    imageObjectPosition: '50% 50%', imageObjectPositionMobile: '', category: '', categoryIds: [], categoryNames: [], colorId: '', colorName: '', colorHex: '', gallery: [], galleryImageVariants: {}, galleryObjectPositions: [], galleryObjectPositionsMobile: [], isBestSeller: false, isNewArrival: false, isFeaturedDeal: false, youtubeUrl: '',
     seoTitle: '', seoDescription: '', seoSlug: '', seoImageAlt: '', seoKeywords: '', seoNoIndex: false, sku: '', brand: 'İlen Design', isAvailable: true, dimensions: { width: '', depth: '', height: '' },
     isLowStock: false, isActive: true, isPriceDropped: false,
     cardBadgeVisibility: DEFAULT_CARD_BADGE_VISIBILITY,
@@ -597,6 +610,30 @@ export default function AdminProducts({
     }
   }, []);
 
+  const loadProductColors = React.useCallback(async () => {
+    try {
+      const querySnapshot = await getDocs(collection(db, 'productColors'));
+      const colors: ProductColor[] = [];
+      querySnapshot.forEach((docSnap) => {
+        const data = docSnap.data();
+        const name = normalizeProductColorName(data.name);
+        const hex = normalizeProductColorHex(data.hex);
+        if (!name || !hex) return;
+        colors.push({
+          id: docSnap.id,
+          name,
+          hex,
+          order: typeof data.order === 'number' ? data.order : 9999,
+          isActive: data.isActive !== false,
+        });
+      });
+      colors.sort((a, b) => a.order - b.order);
+      setProductColors(colors);
+    } catch (err: unknown) {
+      console.error(err);
+    }
+  }, []);
+
   const loadProductBadgeSettings = React.useCallback(async () => {
     try {
       const snapshot = await getDoc(doc(db, 'settings', 'productBadges'));
@@ -648,9 +685,10 @@ export default function AdminProducts({
   useEffect(() => {
     loadProducts();
     loadCategories();
+    loadProductColors();
     loadProductBadgeSettings();
     loadProductCardMessages();
-  }, [loadCategories, loadProductBadgeSettings, loadProductCardMessages, loadProducts]);
+  }, [loadCategories, loadProductBadgeSettings, loadProductCardMessages, loadProductColors, loadProducts]);
 
   useEffect(() => {
     const handleProductBadgesUpdated = () => {
@@ -704,6 +742,15 @@ export default function AdminProducts({
     );
     if (categorySelection.categoryNames.length === 0) {
       showAdminToast('Lutfen en az bir kategori secin.');
+      return;
+    }
+    const selectedManagedColor = productColors.find((color) => color.id === formData.colorId);
+    const productColorName = normalizeProductColorName(selectedManagedColor?.name || formData.colorName);
+    const productColorHex = normalizeProductColorHex(selectedManagedColor?.hex || formData.colorHex);
+    const productColorId = selectedManagedColor && productColorName && productColorHex ? selectedManagedColor.id : '';
+    const rawProductColorHex = typeof formData.colorHex === 'string' ? formData.colorHex.trim() : '';
+    if ((productColorName || rawProductColorHex) && (!productColorName || !productColorHex)) {
+      showAdminToast('Renk icin ad ve gecerli HEX kodu birlikte girilmeli. Ornek: Ceviz / #8B5E34');
       return;
     }
     setUploading(true);
@@ -780,11 +827,15 @@ export default function AdminProducts({
         categoryName,
         categoryIds: categorySelection.categoryIds,
         categoryNames: categorySelection.categoryNames,
+        colorId: productColorId,
+        colorName: productColorName || '',
+        colorHex: productColorHex || '',
         searchTerms: buildProductSearchTerms({
           name: formData.name,
           category: categoryName,
           categoryName,
           categoryNames: categorySelection.categoryNames,
+          colorName: productColorName,
           description: formData.description,
           seoKeywords: formData.seoKeywords,
         }),
@@ -844,7 +895,7 @@ export default function AdminProducts({
       if (!isEditing) {
         setFormData({
           id: '', name: '', description: '', price: 0, oldPrice: 0, discount: '', imageUrl: '',
-          imageVariants: [], imageObjectPosition: '50% 50%', imageObjectPositionMobile: '', category: '', categoryIds: [], categoryNames: [], gallery: [], galleryObjectPositions: [], galleryObjectPositionsMobile: [], isBestSeller: false, isNewArrival: false, isFeaturedDeal: false,
+          imageVariants: [], imageObjectPosition: '50% 50%', imageObjectPositionMobile: '', category: '', categoryIds: [], categoryNames: [], colorId: '', colorName: '', colorHex: '', gallery: [], galleryObjectPositions: [], galleryObjectPositionsMobile: [], isBestSeller: false, isNewArrival: false, isFeaturedDeal: false,
           youtubeUrl: '', seoTitle: '', seoDescription: '', seoSlug: '', seoImageAlt: '', seoKeywords: '', seoNoIndex: false, sku: '', brand: 'İlen Design', isAvailable: true,
           dimensions: { width: '', depth: '', height: '' },
           isLowStock: false, isActive: true, isPriceDropped: false,
@@ -907,6 +958,11 @@ export default function AdminProducts({
       productCategoryNames,
       getProductPrimaryCategoryName(p)
     );
+    const productColor = getProductColorDisplay(p.colorName, p.colorHex);
+    const matchedProductColor = productColors.find((color) => (
+      color.id === p.colorId ||
+      (productColor && color.name === productColor.name && color.hex === productColor.hex)
+    ));
     setFormData({
       id: p.id,
       name: p.name,
@@ -925,6 +981,9 @@ export default function AdminProducts({
       category: categorySelection.category,
       categoryIds: categorySelection.categoryIds,
       categoryNames: categorySelection.categoryNames,
+      colorId: matchedProductColor?.id || p.colorId || '',
+      colorName: matchedProductColor?.name || p.colorName || '',
+      colorHex: matchedProductColor?.hex || p.colorHex || '',
       isBestSeller: p.isBestSeller || false,
       isNewArrival: p.isNewArrival || false,
       isFeaturedDeal: typeof p.isFeaturedDeal === 'boolean'
@@ -958,7 +1017,7 @@ export default function AdminProducts({
     setImageFile(null);
     setGalleryFiles([]);
     setFormTab('temel');
-  }, [categories, globalSystemBadgeSettings]);
+  }, [categories, globalSystemBadgeSettings, productColors]);
 
   const handleEditProductFromList = React.useCallback((product: Product) => {
     editProduct(product);
@@ -1110,6 +1169,7 @@ export default function AdminProducts({
           category: copiedPrimaryCategoryName,
           categoryName: copiedPrimaryCategoryName,
           categoryNames: copiedCategoryNames,
+          colorName: p.colorName,
           description: p.description,
           seoKeywords: p.seoKeywords,
         }),
@@ -1150,7 +1210,7 @@ export default function AdminProducts({
     setFormTab('temel');
     setFormData({
       id: '', name: '', description: '', price: 0, oldPrice: 0, discount: '', imageUrl: '',
-      imageVariants: [], imageObjectPosition: '50% 50%', imageObjectPositionMobile: '', category: '', categoryIds: [], categoryNames: [], gallery: [], galleryObjectPositions: [], galleryObjectPositionsMobile: [], isBestSeller: false, isNewArrival: false, isFeaturedDeal: false,
+      imageVariants: [], imageObjectPosition: '50% 50%', imageObjectPositionMobile: '', category: '', categoryIds: [], categoryNames: [], colorId: '', colorName: '', colorHex: '', gallery: [], galleryObjectPositions: [], galleryObjectPositionsMobile: [], isBestSeller: false, isNewArrival: false, isFeaturedDeal: false,
       youtubeUrl: '', seoTitle: '', seoDescription: '', seoSlug: '', seoImageAlt: '', seoKeywords: '', seoNoIndex: false, sku: '', brand: 'İlen Design', isAvailable: true,
       dimensions: { width: '', depth: '', height: '' },
       isLowStock: false, isActive: true, isPriceDropped: false,
@@ -1166,6 +1226,16 @@ export default function AdminProducts({
     () => getSelectableProductCategories(categories),
     [categories]
   );
+
+  const setProductColorFromManagedColor = React.useCallback((colorId: string) => {
+    const selectedColor = productColors.find((color) => color.id === colorId);
+    setFormData((prev) => ({
+      ...prev,
+      colorId: selectedColor?.id || '',
+      colorName: selectedColor?.name || '',
+      colorHex: selectedColor?.hex || '',
+    }));
+  }, [productColors]);
 
   const setProductCategoryChecked = React.useCallback((category: ProductCategory, checked: boolean) => {
     setFormData((prev) => {
@@ -1408,6 +1478,74 @@ export default function AdminProducts({
       showAdminToast('Sıralama güncellenemedi: ' + getErrorMessage(err));
     }
   }, [categories, loadCategories, syncPublicCategoryNavigation]);
+
+  const handleAddColor = React.useCallback(async (e: React.FormEvent) => {
+    e.preventDefault();
+    const colorName = normalizeProductColorName(newColorName);
+    const colorHex = normalizeProductColorHex(newColorHex);
+    if (!colorName || !colorHex) {
+      showAdminToast('Renk adı ve geçerli HEX kodu girin. Örn: Ceviz / #8B5E34');
+      return;
+    }
+
+    const normalizedColorName = normalizeCategoryNameForCompare(colorName);
+    if (productColors.some((color) => normalizeCategoryNameForCompare(color.name) === normalizedColorName)) {
+      showAdminToast('Bu renk adı zaten var.');
+      return;
+    }
+
+    try {
+      const order = getNextColorOrder(productColors);
+      const colorRef = await addDoc(collection(db, 'productColors'), {
+        name: colorName,
+        hex: colorHex,
+        order,
+        isActive: true,
+      });
+      const nextColors = [...productColors, { id: colorRef.id, name: colorName, hex: colorHex, order, isActive: true }];
+      nextColors.sort((a, b) => a.order - b.order);
+      setProductColors(nextColors);
+      setNewColorName('');
+      setNewColorHex('#D4AF37');
+      loadProductColors();
+    } catch (err: unknown) {
+      showAdminToast('Renk eklenemedi: ' + getErrorMessage(err));
+    }
+  }, [loadProductColors, newColorHex, newColorName, productColors]);
+
+  const handleMoveColor = React.useCallback(async (index: number, direction: 'up' | 'down') => {
+    if ((direction === 'up' && index === 0) || (direction === 'down' && index === productColors.length - 1)) return;
+    const swapIndex = direction === 'up' ? index - 1 : index + 1;
+    try {
+      const nextColors = [...productColors];
+      const batch = writeBatch(db);
+      const currentColor = nextColors[index];
+      const swapColor = nextColors[swapIndex];
+      nextColors[index] = { ...swapColor, order: index };
+      nextColors[swapIndex] = { ...currentColor, order: swapIndex };
+      batch.set(doc(db, 'productColors', currentColor.id), { order: swapIndex }, { merge: true });
+      batch.set(doc(db, 'productColors', swapColor.id), { order: index }, { merge: true });
+      await batch.commit();
+      setProductColors(nextColors);
+      loadProductColors();
+    } catch (err: unknown) {
+      showAdminToast('Renk sıralaması güncellenemedi: ' + getErrorMessage(err));
+    }
+  }, [loadProductColors, productColors]);
+
+  const handleDeleteColor = React.useCallback(async (color: ProductColor) => {
+    if (!confirm(`"${color.name}" rengini silmek istiyor musunuz?`)) return;
+    try {
+      await deleteDoc(doc(db, 'productColors', color.id));
+      setProductColors((items) => items.filter((item) => item.id !== color.id).map((item, index) => ({ ...item, order: index })));
+      if (formData.colorId === color.id) {
+        setFormData((prev) => ({ ...prev, colorId: '', colorName: color.name, colorHex: color.hex }));
+      }
+      loadProductColors();
+    } catch (err: unknown) {
+      showAdminToast('Renk silinemedi: ' + getErrorMessage(err));
+    }
+  }, [formData.colorId, loadProductColors]);
 
   const handleDeleteCategory = React.useCallback(async (category: ProductCategory) => {
     if (confirm(`"${category.name}" kategorisini silmek istiyor musunuz?`)) {
@@ -1675,6 +1813,58 @@ export default function AdminProducts({
                               className="w-full border border-stone-200 px-3 py-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#0a261d]/20 focus:border-[#0a261d] transition"
                             />
                           </div>
+                        </div>
+                        <div className="rounded-xl border border-stone-100 bg-stone-50/70 p-3">
+                          <div>
+                            <label className="block text-xs font-semibold text-stone-600 uppercase tracking-wider mb-1.5">Hazır Renklerden Seç</label>
+                            <select
+                              value={formData.colorId || ''}
+                              onChange={e => setProductColorFromManagedColor(e.target.value)}
+                              className="w-full rounded-lg border border-stone-200 bg-white px-3 py-2.5 text-sm transition focus:border-[#0a261d] focus:outline-none focus:ring-2 focus:ring-[#0a261d]/20"
+                            >
+                              <option value="">Renk yok / manuel gir</option>
+                              {productColors.map((color) => (
+                                <option key={color.id} value={color.id}>
+                                  {color.name} ({color.hex})
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_12rem]">
+                            <div>
+                              <label className="block text-xs font-semibold text-stone-600 uppercase tracking-wider mb-1.5">Renk Adı</label>
+                              <input
+                                type="text"
+                                value={formData.colorName || ''}
+                                onChange={e => setFormData({ ...formData, colorId: '', colorName: e.target.value })}
+                                placeholder="Örn. Ceviz"
+                                className="w-full border border-stone-200 px-3 py-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#0a261d]/20 focus:border-[#0a261d] transition"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-xs font-semibold text-stone-600 uppercase tracking-wider mb-1.5">HEX Kodu</label>
+                              <div className="flex items-center gap-2">
+                                <input
+                                  type="color"
+                                  value={normalizeProductColorHex(formData.colorHex) || '#D4AF37'}
+                                  onChange={e => setFormData({ ...formData, colorId: '', colorHex: e.target.value })}
+                                  aria-label="Ürün rengi seç"
+                                  className="h-10 w-11 shrink-0 cursor-pointer rounded-lg border border-stone-200 bg-white p-1"
+                                />
+                                <input
+                                  type="text"
+                                  value={formData.colorHex || ''}
+                                  onChange={e => setFormData({ ...formData, colorId: '', colorHex: e.target.value })}
+                                  placeholder="#8B5E34"
+                                  maxLength={7}
+                                  className="min-w-0 flex-1 border border-stone-200 px-3 py-2.5 rounded-lg text-sm uppercase focus:outline-none focus:ring-2 focus:ring-[#0a261d]/20 focus:border-[#0a261d] transition"
+                                />
+                              </div>
+                            </div>
+                          </div>
+                          <p className="mt-2 text-[11px] leading-relaxed text-stone-400">
+                            Boş bırakılabilir. Girilirse ürün kartında ve detay sayfasında renk yuvarlağıyla birlikte görünür.
+                          </p>
                         </div>
                         <div className="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1fr)_12rem]">
                           <div>
@@ -2097,6 +2287,7 @@ export default function AdminProducts({
                       const productCardMessages = getVisibleProductCardMessages(formData.cardMessages || []);
                       const selectedProductCardMessageIds = new Set(productCardMessages.map(getProductCardMessageKey));
                       const selectableProductCardMessages = getVisibleProductCardMessages(globalProductCardMessages);
+                      const previewProductColor = getProductColorDisplay(formData.colorName, formData.colorHex);
                       const renderPreviewCustomBadge = (
                         badge: ProductCustomBadge,
                         options: { compact?: boolean; floating?: boolean } = {}
@@ -2312,7 +2503,19 @@ export default function AdminProducts({
                                 )}
                               </div>
                               <div className="space-y-2.5 p-4">
-                                <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-stone-400">{formData.category || 'Kategori'}</p>
+                                <div className="flex min-w-0 items-center justify-between gap-2">
+                                  <p className="min-w-0 truncate text-[9px] font-bold uppercase tracking-[0.2em] text-stone-400">{formData.category || 'Kategori'}</p>
+                                  {previewProductColor && (
+                                    <span className="inline-flex min-w-0 shrink-0 items-center gap-1.5 text-[10px] font-semibold text-stone-500" title={previewProductColor.name}>
+                                      <span
+                                        className="h-2.5 w-2.5 shrink-0 rounded-full border border-stone-200 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.35)]"
+                                        style={{ backgroundColor: previewProductColor.hex }}
+                                        aria-hidden="true"
+                                      />
+                                      <span className="max-w-[76px] truncate">{previewProductColor.name}</span>
+                                    </span>
+                                  )}
+                                </div>
                                 <p className="text-base font-bold leading-snug text-stone-950">{formData.name || 'Ürün adı'}</p>
                                 {(cardUnderTitleBadges.length > 0 || customCardUnderTitleBadges.length > 0) && (
                                   <div className="flex min-h-6 gap-1.5 overflow-x-auto pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -2429,6 +2632,18 @@ export default function AdminProducts({
                 onDropItem={handleCategoryDropItem}
                 onMoveCategory={handleMoveCategory}
                 onDeleteCategory={handleDeleteCategory}
+              />
+
+              <AdminProductColorManager
+                colors={productColors}
+                products={products}
+                newColorName={newColorName}
+                newColorHex={newColorHex}
+                onNewColorNameChange={setNewColorName}
+                onNewColorHexChange={setNewColorHex}
+                onAddColor={handleAddColor}
+                onMoveColor={handleMoveColor}
+                onDeleteColor={handleDeleteColor}
               />
             </div>
 

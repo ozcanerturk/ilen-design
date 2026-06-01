@@ -38,6 +38,16 @@ service cloud.firestore {
               (!('height' in data.dimensions) || isValidProductDimensionValue(data.dimensions.height)));
     }
 
+    function isValidProductColorData(data) {
+      return data.name is string &&
+             data.name.size() > 0 &&
+             data.name.size() <= 64 &&
+             data.hex is string &&
+             data.hex.matches('^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$') &&
+             (!('order' in data) || data.order is number) &&
+             (!('isActive' in data) || data.isActive is bool);
+    }
+
     function isValidCustomBadgeList10(values) {
       return values is list &&
              values.size() <= 10;
@@ -171,6 +181,14 @@ service cloud.firestore {
       allow create, update: if isAdmin() &&
                             isReasonableSize() &&
                             request.resource.data.name is string;
+      allow delete: if isAdmin();
+    }
+
+    match /productColors/{colorId} {
+      allow read: if isAdmin();
+      allow create, update: if isAdmin() &&
+                            isReasonableSize() &&
+                            isValidProductColorData(request.resource.data);
       allow delete: if isAdmin();
     }
 

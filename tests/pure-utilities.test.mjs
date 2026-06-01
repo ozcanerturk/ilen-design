@@ -15,6 +15,7 @@ import { getFilteredPageWindow } from '../src/utils/paginationWindow.ts';
 import { getAdminAccessState } from '../src/utils/adminAccessState.ts';
 import { formatProductDimension, hasProductDimensionValue } from '../src/utils/productDimensions.ts';
 import { HERO_BANNER_VARIANTS, getBannerImageSizes } from '../src/utils/imageVariants.ts';
+import { getProductColorDisplay, normalizeProductColorHex } from '../src/utils/productColor.ts';
 
 const tests = [];
 
@@ -36,17 +37,30 @@ const runTests = async () => {
         name: 'Ahşap Balkon Saksısı',
         category: 'Dış Mekan',
         categoryName: 'Bahçe Ürünleri',
+        colorName: 'Ceviz',
         description: 'Çam ağacından el yapımı dekoratif ürün',
         seoKeywords: 'rustik, balkon',
       };
 
       assert.equal(productMatchesSearch(product, 'bahce saksi'), true);
+      assert.equal(productMatchesSearch(product, 'ceviz'), true);
       assert.equal(productMatchesSearch(product, 'metal'), false);
       assert.deepEqual(
         buildProductSearchTerms(product).filter((term) => ['sa', 'sak', 'saks', 'saksisi'].includes(term)),
         ['sa', 'sak', 'saks', 'saksisi'],
       );
       assert.ok(buildProductSearchTerms(product).length <= 48);
+    });
+
+    test('product color helpers normalize display values', () => {
+      assert.equal(normalizeProductColorHex('8b5'), '#88BB55');
+      assert.equal(normalizeProductColorHex('#8b5e34'), '#8B5E34');
+      assert.equal(normalizeProductColorHex('not-a-color'), '');
+      assert.deepEqual(
+        getProductColorDisplay(' Ceviz ', '8b5e34'),
+        { name: 'Ceviz', hex: '#8B5E34' },
+      );
+      assert.equal(getProductColorDisplay('', '#8B5E34'), null);
     });
 
     test('SEO helpers produce canonical absolute URLs and slugged category paths', () => {

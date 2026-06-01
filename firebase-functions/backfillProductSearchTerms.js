@@ -19,7 +19,7 @@ const PRODUCT_SEARCH_TERM_LIMIT = 48;
 
 const buildProductSearchTerms = (product) => {
   const terms = new Set();
-  const text = [product.name, product.categoryName || product.category, product.description, product.seoKeywords].filter(Boolean).join(' ');
+  const text = [product.name, product.categoryName || product.category, product.colorName, product.description, product.seoKeywords].filter(Boolean).join(' ');
   const tokens = normalizeProductSearchQuery(text)
     .split(/[\s-]+/)
     .filter((token) => token.length >= TOKEN_MIN_LENGTH);

@@ -30,6 +30,9 @@ export interface SnapshotProduct {
   categoryName?: string;
   categoryIds?: string[];
   categoryNames?: string[];
+  colorId?: string;
+  colorName?: string;
+  colorHex?: string;
   isBestSeller?: boolean;
   isNewArrival?: boolean;
   isFeaturedDeal?: boolean;

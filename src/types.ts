@@ -93,6 +93,14 @@ export interface ProductCategory {
   isActive?: boolean;
 }
 
+export interface ProductColor {
+  id: string;
+  name: string;
+  hex: string;
+  order: number;
+  isActive?: boolean;
+}
+
 export interface Product {
   id: string;
   name: string;
@@ -117,6 +125,9 @@ export interface Product {
   categoryName?: string;
   categoryIds?: string[];
   categoryNames?: string[];
+  colorId?: string;
+  colorName?: string;
+  colorHex?: string;
   searchTerms?: string[];
   isBestSeller?: boolean;
   isNewArrival?: boolean;

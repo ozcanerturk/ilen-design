@@ -651,42 +651,74 @@ const compactProductDimensions = (dimensions) => {
   return Object.keys(next).length > 0 ? next : undefined;
 };
 
-const compactProduct = (product) => stripUndefined({
-  id: product.id,
-  name: product.name,
-  description: product.description || '',
-  price: Number(product.price || 0),
-  oldPrice: product.oldPrice,
-  discount: product.discount,
-  imageUrl: product.imageUrl,
-  imageVariants: product.imageVariants || [],
-  gallery: product.gallery || [],
-  category: product.category || '',
-  categoryId: product.categoryId,
-  categoryName: product.categoryName || product.category || '',
-  categoryNames: Array.isArray(product.categoryNames) ? product.categoryNames : undefined,
-  isBestSeller: product.isBestSeller || false,
-  isNewArrival: product.isNewArrival || false,
-  isLowStock: product.isLowStock || false,
-  isActive: product.isActive !== false,
-  isPriceDropped: product.isPriceDropped || false,
-  cardBadgeVisibility: product.cardBadgeVisibility,
-  systemBadgeSettings: product.systemBadgeSettings,
-  customBadges: product.customBadges,
-  cardMessages: compactProductCardMessages(product.cardMessages),
-  seoTitle: product.seoTitle,
-  seoDescription: product.seoDescription,
-  seoSlug: product.seoSlug,
-  seoImageAlt: normalizeProductSeoImageAlt(product),
-  seoKeywords: product.seoKeywords,
-  seoNoIndex: product.seoNoIndex || false,
-  sku: product.sku,
-  brand: product.brand,
-  dimensions: compactProductDimensions(product.dimensions),
-  isAvailable: product.isAvailable !== false,
-  order: typeof product.order === 'number' ? product.order : 9999,
-  reviewAggregate: product.reviewAggregate,
-});
+const normalizeProductColorName = (value) =>
+  typeof value === 'string' ? value.trim() : '';
+
+const normalizeProductColorHex = (value) => {
+  const raw = typeof value === 'string' ? value.trim() : '';
+  if (!raw) return '';
+
+  const withHash = raw.startsWith('#') ? raw : `#${raw}`;
+  const match = /^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/.test(withHash);
+  if (!match) return '';
+
+  if (withHash.length === 4) {
+    const [, r, g, b] = withHash;
+    return `#${r}${r}${g}${g}${b}${b}`.toUpperCase();
+  }
+
+  return withHash.toUpperCase();
+};
+
+const getProductColorDisplay = (product) => {
+  const name = normalizeProductColorName(product.colorName);
+  const hex = normalizeProductColorHex(product.colorHex);
+
+  return name && hex ? { name, hex } : null;
+};
+
+const compactProduct = (product) => {
+  const productColor = getProductColorDisplay(product);
+  return stripUndefined({
+    id: product.id,
+    name: product.name,
+    description: product.description || '',
+    price: Number(product.price || 0),
+    oldPrice: product.oldPrice,
+    discount: product.discount,
+    imageUrl: product.imageUrl,
+    imageVariants: product.imageVariants || [],
+    gallery: product.gallery || [],
+    category: product.category || '',
+    categoryId: product.categoryId,
+    categoryName: product.categoryName || product.category || '',
+    categoryNames: Array.isArray(product.categoryNames) ? product.categoryNames : undefined,
+    colorId: product.colorId,
+    colorName: productColor?.name,
+    colorHex: productColor?.hex,
+    isBestSeller: product.isBestSeller || false,
+    isNewArrival: product.isNewArrival || false,
+    isLowStock: product.isLowStock || false,
+    isActive: product.isActive !== false,
+    isPriceDropped: product.isPriceDropped || false,
+    cardBadgeVisibility: product.cardBadgeVisibility,
+    systemBadgeSettings: product.systemBadgeSettings,
+    customBadges: product.customBadges,
+    cardMessages: compactProductCardMessages(product.cardMessages),
+    seoTitle: product.seoTitle,
+    seoDescription: product.seoDescription,
+    seoSlug: product.seoSlug,
+    seoImageAlt: normalizeProductSeoImageAlt(product),
+    seoKeywords: product.seoKeywords,
+    seoNoIndex: product.seoNoIndex || false,
+    sku: product.sku,
+    brand: product.brand,
+    dimensions: compactProductDimensions(product.dimensions),
+    isAvailable: product.isAvailable !== false,
+    order: typeof product.order === 'number' ? product.order : 9999,
+    reviewAggregate: product.reviewAggregate,
+  });
+};
 
 // NOT: compactSeoProduct (slim, SEO-only) KALDIRILDI. allProducts artik compactProduct
 // (tam veri) kullaniyor cunku public sayfalar snapshot-oncelikli okuyor ve eski

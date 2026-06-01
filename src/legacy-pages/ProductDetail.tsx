@@ -32,6 +32,7 @@ import {
   getVisibleProductCardMessages,
 } from '../utils/productCardMessages';
 import { getProductPrimaryCategoryName } from '../utils/productCategoryFields';
+import { getProductColorDisplay } from '../utils/productColor';
 import {
   absoluteUrl,
   buildBreadcrumbSchema,
@@ -391,6 +392,7 @@ const ProductDetail = React.memo(function ProductDetail({ idOverride, initialSim
   const productCanonicalUrl = canonicalUrl(productCanonicalPath);
   const productImageAlt = product.seoImageAlt || `${product.name} - İlen Design`;
   const productCategoryName = getProductPrimaryCategoryName(product);
+  const productColor = getProductColorDisplay(product.colorName, product.colorHex);
   const customMeasureWhatsAppHref = getWhatsAppHref(`Merhaba, "${product.name}" ürünü için özel ölçü talebi oluşturmak istiyorum. Ölçülerimi ve proje detaylarımı paylaşacağım.`);
   const descriptionVideoId = product.youtubeUrl && (!product.youtubePosition || product.youtubePosition === 'description')
     ? extractYoutubeId(product.youtubeUrl)
@@ -627,6 +629,16 @@ const ProductDetail = React.memo(function ProductDetail({ idOverride, initialSim
                 </a>
               );
             })()}
+            {productColor && (
+              <div className="mb-2.5 flex items-center gap-2 text-[12px] font-medium text-stone-600 md:mb-3 md:text-[13px]">
+                <span
+                  className="h-3.5 w-3.5 shrink-0 rounded-full border border-stone-200 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.35)] md:h-4 md:w-4"
+                  style={{ backgroundColor: productColor.hex }}
+                  aria-hidden="true"
+                />
+                <span className="min-w-0 truncate">{productColor.name}</span>
+              </div>
+            )}
             {(detailSystemTitleUnderBadges.length > 0 || detailTitleUnderBadges.length > 0) && (
               <div className="pointer-events-none mb-2.5 flex flex-wrap gap-2 md:mb-4 lg:mb-5">
                 {detailSystemTitleUnderBadges.map((badge) => renderSystemBadge(badge))}

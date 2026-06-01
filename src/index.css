@@ -4,6 +4,7 @@
 @source "./main.tsx";
 @source "./components/cart";
 @source "./components/announcement";
+@source "./components/admin";
 @source "./components/home";
 @source "./components/layout";
 @source "./components/product-detail";

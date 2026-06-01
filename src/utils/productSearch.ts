@@ -22,10 +22,10 @@ export const getProductSearchToken = (query: string) => {
   return tokens[tokens.length - 1] || '';
 };
 
-type SearchableProductFields = Pick<Product, 'name' | 'category' | 'description' | 'seoKeywords' | 'categoryName' | 'categoryNames'>;
+type SearchableProductFields = Pick<Product, 'name' | 'category' | 'description' | 'seoKeywords' | 'categoryName' | 'categoryNames' | 'colorName'>;
 
 export const getProductSearchText = (product: SearchableProductFields) =>
-  normalizeProductSearchQuery([product.name, getProductCategorySearchText(product), product.description, product.seoKeywords].filter(Boolean).join(' '));
+  normalizeProductSearchQuery([product.name, getProductCategorySearchText(product), product.colorName, product.description, product.seoKeywords].filter(Boolean).join(' '));
 
 export const productMatchesSearch = (
   product: SearchableProductFields,
@@ -45,7 +45,7 @@ export const buildProductSearchTerms = (
 ) => {
   const terms = new Set<string>();
 
-  tokenizeSearchText([product.name, getProductCategorySearchText(product), product.description, product.seoKeywords].filter(Boolean).join(' ')).forEach((token) => {
+  tokenizeSearchText([product.name, getProductCategorySearchText(product), product.colorName, product.description, product.seoKeywords].filter(Boolean).join(' ')).forEach((token) => {
     const maxPrefixLength = Math.min(token.length, TOKEN_PREFIX_MAX_LENGTH);
     for (let length = TOKEN_MIN_LENGTH; length <= maxPrefixLength; length += 1) {
       terms.add(token.slice(0, length));
