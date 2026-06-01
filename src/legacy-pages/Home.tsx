@@ -242,6 +242,10 @@ type HomeProductsState = HomeProductLists & {
   error: string | null;
 };
 
+export type HomeProps = {
+  skipDealsSection?: boolean;
+};
+
 const HOME_SEO_TITLE = 'Doğal ve Özgün Tasarımlı Ahşap Saksılar';
 const HOME_SEO_DESCRIPTION = 'Doğallığın ve tasarımın buluştuğu nokta. Yaşam alanlarınıza estetik, dayanıklılık ve doğallığı bir arada sunuyoruz. %100 el işçiliği saksı ve çit modelleri.';
 const HOME_CANONICAL_URL = canonicalUrl('/');
@@ -298,7 +302,7 @@ const filterHomeProductsByActiveDocs = (products: HomeProductLists, activeProduc
   };
 };
 
-function Home() {
+function Home({ skipDealsSection = false }: HomeProps) {
   const { addToCart, toggleFavorite } = useShopInteractionsApi();
   const { favorites } = useShopInteractionsState();
   const cachedSnapshot = React.useMemo(() => readCachedHomepageSnapshot(), []);
@@ -333,6 +337,7 @@ function Home() {
   const canLoadNewArrivals = shouldLoadNewArrivals;
   const hasVisibleHomeProducts = dealsProducts.length > 0 || bestSellerProducts.length > 0 || newArrivalProducts.length > 0;
   const shouldShowHomeProductsUnavailable = !isHomeProductsLoading && !hasVisibleHomeProducts && !!homeProductsLoadError;
+  const shouldShowClientHomeProductsUnavailable = !skipDealsSection && shouldShowHomeProductsUnavailable;
   const latestAppliedSnapshotFreshnessRef = React.useRef(
     initialHomeProducts ? getHomepageSnapshotFreshness(cachedSnapshot) : 0
   );
@@ -570,7 +575,7 @@ function Home() {
             (LCP gorseli + baslik ham HTML'de). Burada tekrar render EDILMEZ
             (cift hero / cift yer-ayirma olmasin). */}
 
-        {shouldShowHomeProductsUnavailable ? (
+        {!skipDealsSection && (shouldShowClientHomeProductsUnavailable ? (
           <HomeProductsUnavailable
             message={homeProductsLoadError || EMPTY_HOME_PRODUCTS_MESSAGE}
           />
@@ -585,9 +590,9 @@ function Home() {
               eagerImagesCount={shouldPrioritizeDealImages ? 1 : 0}
             />
           </React.Suspense>
-        )}
+        ))}
 
-        {!shouldShowHomeProductsUnavailable && (
+        {!shouldShowClientHomeProductsUnavailable && (
           <>
             <div ref={bestSellersGateRef}>
               {canLoadBestSellers ? (

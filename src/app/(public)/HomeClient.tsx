@@ -1,6 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
+import type { HomeProps } from '@/src/legacy-pages/Home';
 
 // Loading fallback, mount sonrasi Home'un urun bolumleriyle AYNI dikey alani ayirir
 // (home-product-section-reserve). HERO ARTIK BURADA DEGIL: hero page.tsx'te
@@ -8,7 +9,7 @@ import dynamic from 'next/dynamic';
 // sınırının USTUNDE duruyor. Bu yuzden skeleton sadece urun bolumleri icin yer
 // ayirir; aksi halde hero yukseligi iki kez ayrilip buyuk bosluk olusurdu.
 // Spinner ilk urun bolumu alaninda gosterilir.
-const Home = dynamic(() => import('@/src/legacy-pages/Home'), {
+const Home = dynamic<HomeProps>(() => import('@/src/legacy-pages/Home'), {
   ssr: false,
   loading: () => (
     <div className="home-page-surface" aria-hidden="true">
@@ -22,6 +23,6 @@ const Home = dynamic(() => import('@/src/legacy-pages/Home'), {
   ),
 });
 
-export default function HomeClient() {
-  return <Home />;
+export default function HomeClient({ skipDealsSection = false }: HomeProps) {
+  return <Home skipDealsSection={skipDealsSection} />;
 }

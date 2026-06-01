@@ -8,6 +8,7 @@
 // SSG sayfalari runtime'da crash edip 404 donuyordu.
 // Cozum: JSON'u dogrudan import ediyoruz; webpack build sirasinda icerigi
 // bundle'a gomer, hem build-time (generateStaticParams) hem runtime calisir.
+import type { Product } from '@/src/types';
 import snapshotJson from '../../../public/homepage-snapshot.json';
 
 export interface SnapshotProduct {
@@ -17,11 +18,27 @@ export interface SnapshotProduct {
   price?: number;
   oldPrice?: number;
   imageUrl?: string;
-  imageVariants?: Array<{ url: string; width: number }>;
+  imageVariants?: Product['imageVariants'];
+  imageObjectPosition?: string;
+  imageObjectPositionMobile?: string;
   gallery?: string[];
+  galleryImageVariants?: Product['galleryImageVariants'];
+  galleryObjectPositions?: string[];
+  galleryObjectPositionsMobile?: string[];
   category?: string;
+  categoryId?: string;
   categoryName?: string;
+  categoryIds?: string[];
   categoryNames?: string[];
+  isBestSeller?: boolean;
+  isNewArrival?: boolean;
+  isFeaturedDeal?: boolean;
+  isLowStock?: boolean;
+  isPriceDropped?: boolean;
+  cardBadgeVisibility?: Product['cardBadgeVisibility'];
+  systemBadgeSettings?: Product['systemBadgeSettings'];
+  customBadges?: Product['customBadges'];
+  cardMessages?: Product['cardMessages'];
   seoTitle?: string;
   seoDescription?: string;
   seoSlug?: string;
@@ -34,6 +51,15 @@ export interface SnapshotProduct {
   isActive?: boolean;
   isAvailable?: boolean;
   dimensions?: { width?: string | number; depth?: string | number; height?: string | number };
+  youtubeUrl?: string;
+  youtubePosition?: Product['youtubePosition'];
+  reviewAggregate?: Product['reviewAggregate'];
+}
+
+export interface SnapshotHomeProducts {
+  deals: SnapshotProduct[];
+  bestSellers: SnapshotProduct[];
+  newArrivals: SnapshotProduct[];
 }
 
 export interface SnapshotAboutImage {
@@ -47,6 +73,7 @@ export interface SnapshotAboutImage {
 
 const snapshot = snapshotJson as {
   allProducts?: SnapshotProduct[];
+  homeProducts?: Partial<SnapshotHomeProducts>;
   aboutImages?: SnapshotAboutImage[];
   productCategories?: string[];
 };
@@ -69,10 +96,28 @@ const byOrderAsc = (a: SnapshotProduct, b: SnapshotProduct) =>
   (typeof a.order === 'number' ? a.order : 9999) -
   (typeof b.order === 'number' ? b.order : 9999);
 
+const getRenderableProductList = (products: SnapshotProduct[] | undefined): SnapshotProduct[] =>
+  (products ?? []).filter((p) =>
+    p?.isActive !== false &&
+    typeof p?.id === 'string' &&
+    typeof p?.name === 'string' &&
+    typeof p?.price === 'number' &&
+    typeof p?.imageUrl === 'string' &&
+    p.imageUrl.length > 0
+  );
+
 export function getAllProducts(): SnapshotProduct[] {
   return (snapshot?.allProducts ?? [])
     .filter((p) => p?.isActive !== false)
     .sort(byOrderAsc);
+}
+
+export function getHomeProducts(): SnapshotHomeProducts {
+  return {
+    deals: getRenderableProductList(snapshot?.homeProducts?.deals),
+    bestSellers: getRenderableProductList(snapshot?.homeProducts?.bestSellers),
+    newArrivals: getRenderableProductList(snapshot?.homeProducts?.newArrivals),
+  };
 }
 
 export function getProductBySlug(slug: string): SnapshotProduct | null {

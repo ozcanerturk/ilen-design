@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import type { Product } from '@/src/types';
 import {
   absoluteUrl,
   buildOrganizationSchema,
@@ -9,7 +10,7 @@ import {
 } from '@/src/utils/seo';
 import { seoToMetadata } from '../_lib/seoToMetadata';
 import StructuredData from '../_lib/StructuredData';
-import { getAllProducts } from '../_lib/productSnapshot';
+import { getAllProducts, getHomeProducts } from '../_lib/productSnapshot';
 import { getHeroPreloadLinks } from '../_lib/heroPreload';
 import {
   getHeroBanners,
@@ -18,6 +19,7 @@ import {
   getHeroBannersKnown,
 } from '../_lib/heroSnapshot';
 import HeroBannersSection from '@/src/components/home/HeroBannersSection';
+import HomeDealsSsrSection from '@/src/components/home/HomeDealsSsrSection';
 import HomeClient from './HomeClient';
 
 // Anasayfa basligi marka-once formatinda ve TEK parca olmali:
@@ -45,6 +47,8 @@ export const metadata: Metadata = {
 
 export default function HomePage() {
   const products = getAllProducts();
+  const homeProducts = getHomeProducts();
+  const shouldRenderSsrDeals = homeProducts.deals.length > 0;
   const heroPreloads = getHeroPreloadLinks();
   // PERF: hero artik SERVER-render — gercek LCP gorseli + baslik ham HTML'de.
   // Veri build-time snapshot'tan; HeroBannersSection bunu initial state olarak
@@ -93,7 +97,11 @@ export default function HomePage() {
         initialHeroBannersKnown={heroBannersKnown}
       />
 
-      <HomeClient />
+      {shouldRenderSsrDeals && (
+        <HomeDealsSsrSection initialProducts={homeProducts.deals as Product[]} />
+      )}
+
+      <HomeClient skipDealsSection={shouldRenderSsrDeals} />
 
       <div className="sr-only">
         <h1>İlen Design — Doğal ve Özgün Tasarımlı Ahşap Saksılar</h1>
