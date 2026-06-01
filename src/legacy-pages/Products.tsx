@@ -706,7 +706,12 @@ const ProductsPage = React.memo(function ProductsPage({ categorySlugOverride }: 
 
   useEffect(() => {
     if (hasLiveProductsStarted) return;
-    const nextProducts = filterSnapshotProducts(snapshotProducts, activeCategory, sortBy).slice(0, PAGE_SIZE);
+    // Snapshot-only modda (PREFER_SNAPSHOT_ONLY) TUM filtrelenmis urunler bundle'da
+    // hazir; sayfalama Firestore'a bagli oldugu icin slice(0, PAGE_SIZE) ile 24'e
+    // kirpinca kalan urunler ("daha fazla yukle" calismadigindan) hic gorunmuyordu
+    // (orn. 24/28). Snapshot tam oldugu icin hepsini gosteririz; gorunur satirlari
+    // virtualizer yonettigi icin performans sorunu olmaz.
+    const nextProducts = filterSnapshotProducts(snapshotProducts, activeCategory, sortBy);
     startProductTransition(() => {
       setProducts((prev) => areProductListsShallowEqual(prev, nextProducts) ? prev : nextProducts);
     });
@@ -714,7 +719,7 @@ const ProductsPage = React.memo(function ProductsPage({ categorySlugOverride }: 
     setHasMoreProducts(false);
     setIsLoadingProducts(false);
     setProductLoadError(null);
-    setLiveProductTotal(null);
+    setLiveProductTotal(nextProducts.length);
   }, [activeCategory, hasLiveProductsStarted, snapshotProducts, sortBy, startProductTransition]);
 
   useEffect(() => {
