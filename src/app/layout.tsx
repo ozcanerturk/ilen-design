@@ -70,6 +70,19 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     // Vite tarafinda data-next yoktur, Seo eski sekilde DOM'a meta yazar.
     <html lang="tr" data-next="1" suppressHydrationWarning>
       <head>
+        {/* PERF: Tum urun/banner gorselleri ayri bir origin'den
+            (image-uploader.ilendesignn.workers.dev) geliyor. preconnect olmadan
+            tarayici ilk <img> HTML'de gorunene kadar bu origin'e baglanmiyor;
+            DNS + TCP + TLS handshake gorsel indirmesinden ONCE seri yasaniyor ve
+            ozellikle mobil/yavas baglantida gorseller gec aciliyordu. preconnect
+            ile baglanti HTML parse edilirken paralel kurulur -> ilk gorsel hazir
+            baglantiyi bulur. crossOrigin: <img> istekleri anonim CORS modunda. */}
+        <link
+          rel="preconnect"
+          href="https://image-uploader.ilendesignn.workers.dev"
+          crossOrigin="anonymous"
+        />
+        <link rel="dns-prefetch" href="https://image-uploader.ilendesignn.workers.dev" />
         <script dangerouslySetInnerHTML={{ __html: HEADER_HEIGHT_INIT_SCRIPT }} />
       </head>
       <body suppressHydrationWarning>{children}</body>

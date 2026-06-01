@@ -417,7 +417,20 @@ const ProductsPage = React.memo(function ProductsPage({ categorySlugOverride }: 
         : `${columns}:row-${index}`;
     },
   });
-  const shouldUseProductVirtualizer = columns >= 3 && !shouldShowInitialProductPlaceholders && products.length > PAGE_SIZE;
+  // CLS FIX: Snapshot-only modda (PREFER_SNAPSHOT_ONLY) katalog sinirli ve bundle'da
+  // hazir (~28 urun). Virtualizer kategori degisiminde iki soruna yol aciyordu:
+  // (1) products.length PAGE_SIZE esigini gecince grid implementasyonu (virtualizer
+  // <-> duz grid) takas oluyor, (2) getTotalSize() tahminle baslayip olcumden sonra
+  // oturunca yukseklik zipliyor -> alttaki kartlar yukaridan asagi kayiyordu.
+  // Kucuk katalog icin virtualizer'i kapatip her zaman duz CSS grid (dogal akis
+  // yuksekligi) kullaniriz; implementasyon takasi ve tahmin/olcum dongusu olmaz.
+  // Buyuk Firestore-sayfalamali katalog gerekirse (PREFER_SNAPSHOT_ONLY=false)
+  // virtualizer eski kosulla tekrar devreye girer.
+  const shouldUseProductVirtualizer =
+    !PREFER_SNAPSHOT_ONLY &&
+    columns >= 3 &&
+    !shouldShowInitialProductPlaceholders &&
+    products.length > PAGE_SIZE;
   const measureProductVirtualRow = React.useCallback((node: HTMLDivElement | null) => {
     rowVirtualizer.measureElement(node);
   }, [rowVirtualizer]);

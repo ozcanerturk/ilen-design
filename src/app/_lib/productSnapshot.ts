@@ -108,7 +108,12 @@ export function getCanonicalProductSlugByAnySegment(
 // detay sayfasi "Ilginizi Cekebilecek Urunler"i ilk paint'te ag istegi beklemeden
 // gosterir (eski akis: urunu cek -> 120ms -> fetchSimilarProducts ->
 // ensureSnapshotProductPool soguk cache'te /homepage-snapshot.json'i fetch et ->
-// render; cok gec aciliyordu). Ayni kategoriden, kendisi haric, order'a gore.
+// render; cok gec aciliyordu).
+//
+// Doldurma onceligi: ONCE urunun KENDI kategorisindeki urunler (kendisi haric);
+// alan (pageSize) dolmazsa DIGER kategorilerden urunlerle tamamlanir (tekrarsiz).
+// Boylece "ilginizi cekebilecek" alani her zaman dolu olur, ayni kategori yetmezse
+// vitrin bos kalmaz.
 export function getSimilarProducts(slug: string, pageSize = 6): SnapshotProduct[] {
   const current = getProductBySlug(slug);
   if (!current) return [];
@@ -116,15 +121,26 @@ export function getSimilarProducts(slug: string, pageSize = 6): SnapshotProduct[
   const currentCats = [current.category, current.categoryName, ...(current.categoryNames ?? [])]
     .map(slugify)
     .filter(Boolean);
-  if (currentCats.length === 0) return [];
 
-  return getAllProducts()
-    .filter((p) => {
-      if (p.id === current.id) return false;
-      const cats = [p.category, p.categoryName, ...(p.categoryNames ?? [])].map(slugify);
-      return cats.some((c) => currentCats.includes(c));
-    })
-    .slice(0, pageSize);
+  const all = getAllProducts().filter((p) => p.id !== current.id);
+
+  const productCats = (p: SnapshotProduct) =>
+    [p.category, p.categoryName, ...(p.categoryNames ?? [])].map(slugify);
+
+  // 1. asama: ayni kategori.
+  const sameCategory = currentCats.length > 0
+    ? all.filter((p) => productCats(p).some((c) => currentCats.includes(c)))
+    : [];
+
+  if (sameCategory.length >= pageSize) {
+    return sameCategory.slice(0, pageSize);
+  }
+
+  // 2. asama: alan dolmadi -> diger kategorilerden tamamla (tekrarsiz, order'a gore).
+  const usedIds = new Set(sameCategory.map((p) => p.id));
+  const others = all.filter((p) => !usedIds.has(p.id));
+
+  return [...sameCategory, ...others].slice(0, pageSize);
 }
 
 export function getProductsByCategory(categorySlug: string): SnapshotProduct[] {
