@@ -24,9 +24,9 @@ import {
 import { db } from '../../services/firebaseDb';
 import { invalidatePublicProductionProcessCache } from '../../services/publicContentQueries';
 import { useObjectUrls } from '../../hooks/useObjectUrls';
-import { uploadResponsiveImageToCloudflareR2 } from '../../utils/imageUpload';
+import { uploadResponsiveImagesToCloudflareR2 } from '../../utils/imageUpload';
 import { extractYoutubeId } from '../../utils/youtube';
-import type { ResponsiveImageVariant, VariantConfig } from '../../utils/imageVariants';
+import { CONTENT_IMAGE_VARIANTS, type ResponsiveImageVariant } from '../../utils/imageVariants';
 import { showAdminToast } from '../ui/AdminToast';
 
 type ProductionProcessImage = {
@@ -48,12 +48,6 @@ interface AdminProductionProcessProps {
   openSections: { [key: string]: boolean };
   toggleSection: (section: string) => void;
 }
-
-const PROCESS_IMAGE_VARIANTS: VariantConfig[] = [
-  { width: 400, suffix: '400w', quality: 0.82 },
-  { width: 800, suffix: '800w', quality: 0.84 },
-  { width: 1200, suffix: '1200w', quality: 0.84 },
-];
 
 const EMPTY_SETTINGS: ProductionProcessSettings = { youtubeUrl: '', videoTitle: '', intro: '' };
 
@@ -157,10 +151,17 @@ export default function AdminProductionProcess({ openSections, toggleSection }: 
     setIsUploading(true);
     try {
       const startOrder = getNextOrder(images);
+      const uploadedImages = await uploadResponsiveImagesToCloudflareR2(
+        selectedFiles,
+        CONTENT_IMAGE_VARIANTS,
+        {
+          concurrency: 2,
+          nameHintForFile: (_file, index) => `uretim-sureci-${startOrder + index + 1}`,
+        }
+      );
 
-      for (const [index, file] of selectedFiles.entries()) {
-        const uploaded = await uploadResponsiveImageToCloudflareR2(file, PROCESS_IMAGE_VARIANTS);
-        await addDoc(collection(db, 'productionProcessImages'), {
+      await Promise.all(uploadedImages.map((uploaded, index) =>
+        addDoc(collection(db, 'productionProcessImages'), {
           imageUrl: uploaded.url,
           imageVariants: uploaded.variants,
           alt: `İlen Design atolye gorseli ${startOrder + index + 1}`,
@@ -169,8 +170,8 @@ export default function AdminProductionProcess({ openSections, toggleSection }: 
           isActive: true,
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp(),
-        });
-      }
+        })
+      ));
 
       setSelectedFiles([]);
       invalidatePublicProductionProcessCache();

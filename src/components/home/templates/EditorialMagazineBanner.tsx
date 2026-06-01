@@ -4,6 +4,8 @@ import type { HeroBanner } from '../../admin/AdminHeroBanners';
 import type { HeroBannerThemeTokens } from '../heroBannerThemes';
 import {
   TITLE_STYLE,
+  HeroMotionImage,
+  SPLIT_HERO_MEDIA_IMAGE_SIZES,
   heroContentClass,
   justifyClass,
   renderHighlightedTitle,
@@ -138,12 +140,13 @@ const EditorialMagazineBanner = React.memo(({
         <div className="relative order-1 h-[126px] w-full shrink-0 sm:h-[170px] md:order-2 md:h-auto md:min-h-0 md:w-[45%] md:flex-1">
           <div className="group relative h-full w-full overflow-hidden rounded-sm bg-[#0a261d]/10 shadow-[0_24px_60px_rgba(10,38,29,0.25)]">
             {heroImage && (
-              <img
-                src={heroImage}
+              <HeroMotionImage
+                imageUrl={heroImage}
+                banner={banner}
+                imageSizes={SPLIT_HERO_MEDIA_IMAGE_SIZES}
                 alt={banner.title || 'Editorial'}
                 className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-[1.06]"
-                loading="lazy"
-                decoding="async"
+                isPriorityImage={isSliderActive === true}
               />
             )}
             <span aria-hidden className="editorial-image-ring pointer-events-none absolute inset-0 rounded-sm ring-1 ring-inset ring-[#0a261d]/10" />
@@ -165,12 +168,13 @@ const EditorialMagazineBanner = React.memo(({
           {/* Accent thumbnail */}
           {accentImage && (
             <div className="editorial-accent-thumb absolute -bottom-3 -left-3 hidden h-20 w-20 overflow-hidden rounded-sm border-4 border-[#f7f3ea] shadow-2xl md:block lg:-bottom-5 lg:-left-5 lg:h-28 lg:w-28">
-              <img
-                src={accentImage}
+              <HeroMotionImage
+                imageUrl={accentImage}
+                banner={banner}
+                imageSizes="112px"
                 alt=""
                 className="h-full w-full object-cover"
-                loading="lazy"
-                decoding="async"
+                isPriorityImage={false}
               />
             </div>
           )}

@@ -2,8 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { db } from '../../services/firebaseDb';
 import { collection, getDocs, deleteDoc, doc, setDoc, addDoc, serverTimestamp, writeBatch } from 'firebase/firestore/lite';
 import { Plus, Trash2, Image as ImageIcon, X, ChevronDown, ChevronUp, BriefcaseBusiness, GripVertical, Pencil, Images, PlayCircle } from 'lucide-react';
-import { uploadResponsiveImageToCloudflareR2, uploadToCloudflareR2 } from '../../utils/imageUpload';
-import { BANNER_VARIANTS, type ResponsiveImageVariant } from '../../utils/imageVariants';
+import { uploadResponsiveImageToCloudflareR2, uploadResponsiveImagesToCloudflareR2 } from '../../utils/imageUpload';
+import { CONTENT_IMAGE_VARIANTS, type ResponsiveImageVariant } from '../../utils/imageVariants';
 import { extractYoutubeId } from '../../utils/youtube';
 import { useObjectUrl, useObjectUrls } from '../../hooks/useObjectUrls';
 import { invalidatePublicPortfolioCache } from '../../services/publicContentQueries';
@@ -14,6 +14,7 @@ interface PortfolioImage {
   imageUrl: string;
   imageVariants?: ResponsiveImageVariant[];
   gallery?: string[];
+  galleryImageVariants?: Record<string, ResponsiveImageVariant[]>;
   projectName?: string;
   category?: string;
   location?: string;
@@ -31,6 +32,25 @@ interface AdminPortfolioProps {
 
 const getErrorMessage = (error: unknown) =>
   error instanceof Error ? error.message : typeof error === 'string' ? error : 'Bilinmeyen hata';
+
+const readImageVariants = (value: unknown): ResponsiveImageVariant[] =>
+  Array.isArray(value)
+    ? value.filter((variant): variant is ResponsiveImageVariant => (
+      typeof variant?.url === 'string' &&
+      typeof variant?.width === 'number' &&
+      variant.width > 0
+    ))
+    : [];
+
+const readGalleryImageVariants = (value: unknown): Record<string, ResponsiveImageVariant[]> => {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
+
+  return Object.fromEntries(
+    Object.entries(value as Record<string, unknown>)
+      .map(([url, variants]) => [url, readImageVariants(variants)] as const)
+      .filter(([url, variants]) => url.trim().length > 0 && variants.length > 0)
+  );
+};
 
 export default function AdminPortfolio({
   openSections,
@@ -75,7 +95,7 @@ export default function AdminPortfolio({
   const [portfolioImages, setPortfolioImages] = useState<PortfolioImage[]>([]);
   const [editingPortfolioId, setEditingPortfolioId] = useState<string | null>(null);
   const [portfolioFormData, setPortfolioFormData] = useState({
-    imageUrl: '', imageVariants: [] as ResponsiveImageVariant[], gallery: [] as string[], projectName: '', category: '',
+    imageUrl: '', imageVariants: [] as ResponsiveImageVariant[], gallery: [] as string[], galleryImageVariants: {} as Record<string, ResponsiveImageVariant[]>, projectName: '', category: '',
     location: '', year: '', youtubeUrl: '', description: ''
   });
   const [portfolioImageFile, setPortfolioImageFile] = useState<File | null>(null);
@@ -96,8 +116,9 @@ export default function AdminPortfolio({
         imgs.push({
           id: d.id,
           imageUrl: data.imageUrl,
-          imageVariants: Array.isArray(data.imageVariants) ? data.imageVariants : [],
-          gallery: data.gallery || [],
+          imageVariants: readImageVariants(data.imageVariants),
+          gallery: Array.isArray(data.gallery) ? data.gallery.filter((item): item is string => typeof item === 'string') : [],
+          galleryImageVariants: readGalleryImageVariants(data.galleryImageVariants),
           projectName: data.projectName || '',
           category: data.category || '',
           location: data.location || '',
@@ -122,18 +143,34 @@ export default function AdminPortfolio({
     try {
       let finalImageUrl = portfolioFormData.imageUrl;
       let finalImageVariants = portfolioFormData.imageVariants || [];
+      const finalGalleryImageVariants = { ...(portfolioFormData.galleryImageVariants || {}) };
       if (portfolioImageFile) {
-        const uploadedImage = await uploadResponsiveImageToCloudflareR2(portfolioImageFile, BANNER_VARIANTS);
+        const uploadedImage = await uploadResponsiveImageToCloudflareR2(
+          portfolioImageFile,
+          CONTENT_IMAGE_VARIANTS,
+          { nameHint: portfolioFormData.projectName || portfolioFormData.category || 'portfolyo' }
+        );
         finalImageUrl = uploadedImage.url;
         finalImageVariants = uploadedImage.variants;
       }
 
       const finalGalleryUrls = [...(portfolioFormData.gallery || [])];
       if (portfolioGalleryFiles.length > 0) {
-        for (const file of portfolioGalleryFiles) {
-          const gUrl = await uploadToCloudflareR2(file);
-          finalGalleryUrls.push(gUrl);
-        }
+        const uploadedGallery = await uploadResponsiveImagesToCloudflareR2(
+          portfolioGalleryFiles,
+          CONTENT_IMAGE_VARIANTS,
+          {
+            concurrency: 2,
+            nameHintForFile: (_file, index) =>
+              `${portfolioFormData.projectName || portfolioFormData.category || 'portfolyo'}-galeri-${finalGalleryUrls.length + index + 1}`,
+          }
+        );
+        uploadedGallery.forEach((uploaded) => {
+          finalGalleryUrls.push(uploaded.url);
+          if (uploaded.variants.length > 0) {
+            finalGalleryImageVariants[uploaded.url] = uploaded.variants;
+          }
+        });
       }
 
       if (!finalImageUrl && !portfolioFormData.youtubeUrl) {
@@ -151,6 +188,11 @@ export default function AdminPortfolio({
         imageUrl: finalImageUrl || "",
         imageVariants: finalImageVariants,
         gallery: finalGalleryUrls,
+        galleryImageVariants: Object.fromEntries(
+          finalGalleryUrls
+            .map((url) => [url, finalGalleryImageVariants[url]] as const)
+            .filter(([, variants]) => Array.isArray(variants) && variants.length > 0)
+        ),
         updatedAt: serverTimestamp()
       };
 
@@ -247,7 +289,7 @@ export default function AdminPortfolio({
             <button
               onClick={() => {
                 setEditingPortfolioId('new');
-                setPortfolioFormData({ imageUrl: '', imageVariants: [], gallery: [], projectName: '', category: '', location: '', year: '', youtubeUrl: '', description: '' });
+                setPortfolioFormData({ imageUrl: '', imageVariants: [], gallery: [], galleryImageVariants: {}, projectName: '', category: '', location: '', year: '', youtubeUrl: '', description: '' });
                 setPortfolioImageFile(null);
               }}
               className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#0A261D] px-4 text-sm font-bold text-white transition-colors hover:bg-[#D4AF37] hover:text-[#0A261D]"
@@ -327,6 +369,7 @@ export default function AdminPortfolio({
                             imageUrl: img.imageUrl,
                             imageVariants: img.imageVariants || [],
                             gallery: img.gallery || [],
+                            galleryImageVariants: img.galleryImageVariants || {},
                             projectName: img.projectName || '',
                             category: img.category || '',
                             location: img.location || '',
@@ -505,8 +548,10 @@ export default function AdminPortfolio({
                                   type="button"
                                   onClick={() => {
                                     const newG = [...portfolioFormData.gallery!];
-                                    newG.splice(i, 1);
-                                    setPortfolioFormData({ ...portfolioFormData, gallery: newG });
+                                    const [removedUrl] = newG.splice(i, 1);
+                                    const galleryImageVariants = { ...(portfolioFormData.galleryImageVariants || {}) };
+                                    if (removedUrl) delete galleryImageVariants[removedUrl];
+                                    setPortfolioFormData({ ...portfolioFormData, gallery: newG, galleryImageVariants });
                                   }}
                                   className="absolute -top-1.5 -right-1.5 bg-red-500 text-white rounded-full p-0.5 shadow opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-600"
                                 >

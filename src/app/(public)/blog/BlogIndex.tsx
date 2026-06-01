@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, BookOpen, Clock, Search, Sparkles, X } from 'lucide-react';
 import type { SnapshotBlogPost } from '../../_lib/blogSnapshot';
+import { ResponsivePicture } from '@/src/components/ui/ResponsivePicture';
 import { getBlogPostPath } from '@/src/utils/seo';
 
 const ALL = '__all__';
@@ -43,8 +44,10 @@ const FeaturedPost: React.FC<{ post: SnapshotBlogPost }> = ({ post }) => (
     {/* Görsel */}
     <div className="relative aspect-[16/10] overflow-hidden bg-stone-900 md:aspect-auto md:min-h-[340px]">
       {post.coverImageUrl ? (
-        <img
+        <ResponsivePicture
           src={post.coverImageUrl}
+          variants={post.coverImageVariants}
+          sizes="(max-width: 767px) 100vw, 50vw"
           alt={post.coverImageAlt || post.title}
           loading="eager"
           fetchPriority="high"
@@ -97,8 +100,10 @@ const PostCard: React.FC<{ post: SnapshotBlogPost; eager?: boolean }> = ({ post,
   >
     <div className="relative aspect-[16/10] overflow-hidden bg-stone-900">
       {post.coverImageUrl ? (
-        <img
+        <ResponsivePicture
           src={post.coverImageUrl}
+          variants={post.coverImageVariants}
+          sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw"
           alt={post.coverImageAlt || post.title}
           loading={eager ? 'eager' : 'lazy'}
           decoding="async"

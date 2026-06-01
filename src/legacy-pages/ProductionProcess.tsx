@@ -4,11 +4,7 @@ import LiteYouTube from '../components/LiteYouTube';
 import { PublicPageHero } from '../components/layout/PublicPageHero';
 import { canonicalUrl } from '../utils/seo';
 import { extractYoutubeId } from '../utils/youtube';
-import {
-  buildImageSrcSet,
-  getSmallestImageVariantUrl,
-  type ResponsiveImageVariant,
-} from '../utils/imageVariants';
+import { ResponsivePicture } from '../components/ui/ResponsivePicture';
 import type {
   PublicProductionProcessImage,
   PublicProductionProcessSettings,
@@ -16,19 +12,6 @@ import type {
 
 const DEFAULT_INTRO =
   'Her parçayı kendi atölyemizde, deneyimli zanaatkarlarımızla el işçiliğiyle üretiyoruz. Doğru ahşabı seçmekten son kat verniği geçirmeye kadar üretim sürecimizin her aşamasına yakından bakın.';
-
-const getImageAttrs = (
-  url: string,
-  variants: ResponsiveImageVariant[] | undefined,
-  sizes: string,
-) => {
-  const srcSet = buildImageSrcSet(variants);
-
-  return {
-    src: getSmallestImageVariantUrl(variants) || url,
-    ...(srcSet ? { srcSet, sizes } : {}),
-  };
-};
 
 export default function ProductionProcess() {
   const [images, setImages] = useState<PublicProductionProcessImage[]>([]);
@@ -156,8 +139,10 @@ export default function ProductionProcess() {
                   className="group relative aspect-[4/5] overflow-hidden rounded-xl border border-stone-200/60 bg-stone-100 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-[#D4AF37]/60 hover:shadow-lg"
                   aria-label={image.caption || image.alt || `Atölye fotoğrafı ${index + 1}`}
                 >
-                  <img
-                    {...getImageAttrs(image.imageUrl, image.imageVariants, '(max-width: 640px) 50vw, (max-width: 1023px) 33vw, 25vw')}
+                  <ResponsivePicture
+                    src={image.imageUrl}
+                    variants={image.imageVariants}
+                    sizes="(max-width: 640px) 50vw, (max-width: 1023px) 33vw, 25vw"
                     alt={image.alt || `Atölye fotoğrafı ${index + 1}`}
                     loading={index < 4 ? 'eager' : 'lazy'}
                     decoding="async"
@@ -186,8 +171,10 @@ export default function ProductionProcess() {
           onClick={closeLightbox}
         >
           <div className="relative max-h-full max-w-5xl" onClick={(event) => event.stopPropagation()}>
-            <img
-              {...getImageAttrs(images[activeIndex].imageUrl, images[activeIndex].imageVariants, '(max-width: 1023px) 100vw, 900px')}
+            <ResponsivePicture
+              src={images[activeIndex].imageUrl}
+              variants={images[activeIndex].imageVariants}
+              sizes="(max-width: 1023px) 100vw, 900px"
               alt={images[activeIndex].alt || ''}
               className="block max-h-[88vh] w-auto max-w-full object-contain"
             />

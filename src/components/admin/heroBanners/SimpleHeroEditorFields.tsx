@@ -307,8 +307,10 @@ export const SimpleHeroMediaFields = React.memo(function SimpleHeroMediaFields(p
                       type="button"
                       onClick={() => {
                         const newG = [...(bannerFormData.gallery || [])];
-                        newG.splice(gIdx, 1);
-                        set({ gallery: newG });
+                        const [removedUrl] = newG.splice(gIdx, 1);
+                        const galleryImageVariants = { ...(bannerFormData.galleryImageVariants || {}) };
+                        if (removedUrl) delete galleryImageVariants[removedUrl];
+                        set({ gallery: newG, galleryImageVariants });
                       }}
                       className="absolute -right-1.5 -top-1.5 rounded-full bg-red-500 p-0.5 text-white opacity-0 shadow transition-opacity group-hover:opacity-100"
                     >

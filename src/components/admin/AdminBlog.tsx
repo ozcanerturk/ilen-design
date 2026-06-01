@@ -43,7 +43,7 @@ import {
   type BlogPostStatus,
 } from '../../services/blogQueries';
 import { uploadResponsiveImageToCloudflareR2 } from '../../utils/imageUpload';
-import { BANNER_VARIANTS, type ResponsiveImageVariant } from '../../utils/imageVariants';
+import { CONTENT_IMAGE_VARIANTS, type ResponsiveImageVariant } from '../../utils/imageVariants';
 import { useObjectUrl } from '../../hooks/useObjectUrls';
 import { showAdminToast } from '../ui/AdminToast';
 import { slugifySeo } from '../../utils/seoPath.js';
@@ -314,7 +314,7 @@ export default function AdminBlog({ openSections, toggleSection }: AdminBlogProp
       if (coverImageFile) {
         const uploaded = await uploadResponsiveImageToCloudflareR2(
           coverImageFile,
-          BANNER_VARIANTS,
+          CONTENT_IMAGE_VARIANTS,
           { nameHint: `blog-${slug}` }
         );
         coverImageUrl = uploaded.url;

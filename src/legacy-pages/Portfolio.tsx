@@ -3,6 +3,7 @@ import { Images, Instagram, X } from '../components/ui/InlineIcons';
 import LiteYouTube from '../components/LiteYouTube';
 import Seo from '../components/Seo';
 import { PublicPageHero } from '../components/layout/PublicPageHero';
+import { ResponsivePicture } from '../components/ui/ResponsivePicture';
 import type { PublicPortfolioItem } from '../services/publicContentQueries';
 import { useModalAccessibility } from '../hooks/useModalAccessibility';
 import { CONTACT_INSTAGRAM_URL } from '../constants/contact';
@@ -26,7 +27,7 @@ const PORTFOLIO_DEFERRED_IMAGE_OBSERVER_OPTIONS: IntersectionObserverInit = {
 
 type SelectedPortfolioImage = Pick<
   PortfolioItem,
-  'imageUrl' | 'imageVariants' | 'gallery' | 'projectName' | 'description' | 'caption' | 'category' | 'location' | 'year'
+  'imageUrl' | 'imageVariants' | 'gallery' | 'galleryImageVariants' | 'projectName' | 'description' | 'caption' | 'category' | 'location' | 'year'
 >;
 
 interface PortfolioCardProps {
@@ -54,6 +55,7 @@ const toSelectedPortfolioImage = (
 ): SelectedPortfolioImage => ({
   imageUrl: imageUrls[0] || '',
   imageVariants: imageUrls[0] === item.imageUrl && isUsablePortfolioImageUrl(item.imageUrl) ? item.imageVariants : undefined,
+  galleryImageVariants: item.galleryImageVariants,
   gallery: imageUrls.slice(1),
   projectName: item.projectName,
   description: item.description,
@@ -62,6 +64,16 @@ const toSelectedPortfolioImage = (
   location: item.location,
   year: item.year,
 });
+
+const getPortfolioVariantsForUrl = (item: PortfolioItem, imageUrl: string) =>
+  imageUrl === item.imageUrl && isUsablePortfolioImageUrl(item.imageUrl)
+    ? item.imageVariants
+    : item.galleryImageVariants?.[imageUrl];
+
+const getSelectedPortfolioVariantsForUrl = (item: SelectedPortfolioImage, imageUrl: string) =>
+  imageUrl === item.imageUrl && isUsablePortfolioImageUrl(item.imageUrl)
+    ? item.imageVariants
+    : item.galleryImageVariants?.[imageUrl];
 
 const getPortfolioImageAttrs = (
   url: string,
@@ -91,9 +103,7 @@ const preloadInitialPortfolioImages = (items: PortfolioItem[]) => {
     const imageUrl = imageUrls[0];
     if (!imageUrl) return;
 
-    const variants = imageUrl === item.imageUrl && isUsablePortfolioImageUrl(item.imageUrl)
-      ? item.imageVariants
-      : undefined;
+    const variants = getPortfolioVariantsForUrl(item, imageUrl);
     const attrs = getPortfolioImageAttrs(imageUrl, variants, getPortfolioCardImageSizes(index));
     const preloadKey = `portfolio-card-${index}`;
     const href = new URL(attrs.src, window.location.href).href;
@@ -286,7 +296,7 @@ const PortfolioCard = React.memo(function PortfolioCard({
 }: PortfolioCardProps) {
   const [currentHoverIndex, setCurrentHoverIndex] = useState(0);
   const [failedImageUrls, setFailedImageUrls] = useState<string[]>([]);
-  const allImages = React.useMemo(() => getPortfolioImageUrls(item), [item.gallery, item.imageUrl]);
+  const allImages = React.useMemo(() => getPortfolioImageUrls(item), [item]);
   const visibleImages = React.useMemo(
     () => allImages.filter((imageUrl) => !failedImageUrls.includes(imageUrl)),
     [allImages, failedImageUrls]
@@ -358,13 +368,11 @@ const PortfolioCard = React.memo(function PortfolioCard({
         ) : (
           <>
             {shouldLoadImage && currentImageUrl ? (
-              <img
+              <ResponsivePicture
                 key={currentHoverIndex}
-                {...getPortfolioImageAttrs(
-                  currentImageUrl,
-                  currentImageUrl === item.imageUrl && isUsablePortfolioImageUrl(item.imageUrl) ? item.imageVariants : undefined,
-                  imageSizes
-                )}
+                src={currentImageUrl}
+                variants={getPortfolioVariantsForUrl(item, currentImageUrl)}
+                sizes={imageSizes}
                 alt={item.projectName || `Çalışma ${index + 1}`}
                 width={400}
                 height={500}
@@ -520,6 +528,12 @@ const Portfolio = React.memo(function Portfolio() {
   const boundedGalleryIndex = selectedImage
     ? Math.min(Math.max(currentGalleryIndex, 0), maxGalleryIndex)
     : 0;
+  const selectedPortfolioModalImageUrl = selectedImage
+    ? (boundedGalleryIndex === 0 ? selectedImage.imageUrl : selectedImage.gallery?.[boundedGalleryIndex - 1] || '')
+    : '';
+  const selectedPortfolioModalImageVariants = selectedImage && selectedPortfolioModalImageUrl
+    ? getSelectedPortfolioVariantsForUrl(selectedImage, selectedPortfolioModalImageUrl)
+    : undefined;
 
   useEffect(() => {
     if (!selectedImage) return;
@@ -641,12 +655,10 @@ const Portfolio = React.memo(function Portfolio() {
               {selectedImage.gallery && selectedImage.gallery.length > 0 ? (
                 <>
                   <div className="relative flex h-full w-full items-center justify-center">
-                    <img 
-                      {...getPortfolioImageAttrs(
-                        boundedGalleryIndex === 0 ? selectedImage.imageUrl : selectedImage.gallery[boundedGalleryIndex - 1],
-                        boundedGalleryIndex === 0 ? selectedImage.imageVariants : undefined,
-                        '(max-width: 1023px) 100vw, (max-width: 1279px) 70vw, 900px'
-                      )}
+                    <ResponsivePicture
+                      src={selectedPortfolioModalImageUrl}
+                      variants={selectedPortfolioModalImageVariants}
+                      sizes="(max-width: 1023px) 100vw, (max-width: 1279px) 70vw, 900px"
                       className="h-full max-h-full max-w-full object-contain transition-opacity duration-300" 
                       alt={selectedImage.projectName || "Tam Ekran Çalışma"} 
                     />
@@ -681,8 +693,10 @@ const Portfolio = React.memo(function Portfolio() {
                       aria-label="Ana görseli göster"
                       className={`relative h-10 w-10 shrink-0 cursor-pointer overflow-hidden rounded border-2 transition-colors sm:h-12 sm:w-12 ${boundedGalleryIndex === 0 ? 'border-[#D4AF37]' : 'border-transparent opacity-50 hover:opacity-100'}`}
                     >
-                      <img
-                        {...getPortfolioImageAttrs(selectedImage.imageUrl, selectedImage.imageVariants, '48px')}
+                      <ResponsivePicture
+                        src={selectedImage.imageUrl}
+                        variants={selectedImage.imageVariants}
+                        sizes="48px"
                         className="w-full h-full object-cover"
                         alt="thumb-0"
                         loading="lazy"
@@ -695,18 +709,22 @@ const Portfolio = React.memo(function Portfolio() {
                         aria-label={`${idx + 2}. görseli göster`}
                         className={`relative h-10 w-10 shrink-0 cursor-pointer overflow-hidden rounded border-2 transition-colors sm:h-12 sm:w-12 ${boundedGalleryIndex === idx + 1 ? 'border-[#D4AF37]' : 'border-transparent opacity-50 hover:opacity-100'}`}
                       >
-                        <img src={gUrl} className="w-full h-full object-cover" alt={`thumb-${idx+1}`} />
+                        <ResponsivePicture
+                          src={gUrl}
+                          variants={getSelectedPortfolioVariantsForUrl(selectedImage, gUrl)}
+                          sizes="48px"
+                          className="w-full h-full object-cover"
+                          alt={`thumb-${idx+1}`}
+                        />
                       </button>
                     ))}
                   </div>
                 </>
               ) : (
-                <img 
-                  {...getPortfolioImageAttrs(
-                    selectedImage.imageUrl,
-                    selectedImage.imageVariants,
-                    '(max-width: 1023px) 100vw, (max-width: 1279px) 70vw, 900px'
-                  )}
+                <ResponsivePicture
+                  src={selectedImage.imageUrl}
+                  variants={selectedImage.imageVariants}
+                  sizes="(max-width: 1023px) 100vw, (max-width: 1279px) 70vw, 900px"
                   className="h-full max-h-full max-w-full object-contain" 
                   alt={selectedImage.projectName || "Tam Ekran Çalışma"} 
                 />

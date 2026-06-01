@@ -12,6 +12,7 @@
 // productSnapshot.ts ile ayni desen: JSON'u dogrudan import ediyoruz; webpack
 // build sirasinda icerigi bundle'a gomer, hem build-time hem runtime calisir.
 import blogPostsJson from '../../../public/blog-posts.json';
+import type { ResponsiveImageVariant } from '../../utils/imageVariants';
 
 export interface SnapshotBlogPost {
   id: string;
@@ -19,6 +20,7 @@ export interface SnapshotBlogPost {
   title: string;
   excerpt: string;
   coverImageUrl: string;
+  coverImageVariants?: ResponsiveImageVariant[];
   coverImageAlt: string;
   category: string;
   tags: string[];
@@ -41,6 +43,13 @@ const normalize = (post: Partial<SnapshotBlogPost>): SnapshotBlogPost => ({
   title: post.title ?? '',
   excerpt: post.excerpt ?? '',
   coverImageUrl: post.coverImageUrl ?? '',
+  coverImageVariants: Array.isArray(post.coverImageVariants)
+    ? post.coverImageVariants.filter((variant): variant is ResponsiveImageVariant => (
+      typeof variant?.url === 'string' &&
+      typeof variant?.width === 'number' &&
+      variant.width > 0
+    ))
+    : undefined,
   coverImageAlt: post.coverImageAlt || post.title || '',
   category: (post.category ?? '').trim(),
   tags: Array.isArray(post.tags) ? post.tags.filter((t) => typeof t === 'string') : [],

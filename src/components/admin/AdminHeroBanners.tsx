@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { db } from '../../services/firebaseDb';
 import { collection, getDoc, getDocs, deleteDoc, doc, setDoc, serverTimestamp, writeBatch } from 'firebase/firestore/lite';
 import { Plus, Image as ImageIcon, X, CheckCircle, ChevronDown, ChevronUp, Eye } from 'lucide-react';
-import { uploadResponsiveImageToCloudflareR2, uploadToCloudflareR2 } from '../../utils/imageUpload';
+import { uploadResponsiveImageToCloudflareR2, uploadResponsiveImagesToCloudflareR2 } from '../../utils/imageUpload';
 import { HERO_BANNER_VARIANTS, type ResponsiveImageVariant } from '../../utils/imageVariants';
 import { writeHomepageHeroSnapshot } from '../../services/homepageSnapshotAdmin';
 import AdminHeroBannerListPanel from './heroBanners/AdminHeroBannerListPanel';
@@ -64,6 +64,7 @@ interface HeroBannerMediaFields {
   imageUrl: string;
   imageVariants?: ResponsiveImageVariant[];
   gallery?: string[];
+  galleryImageVariants?: Record<string, ResponsiveImageVariant[]>;
   galleryShowArrows?: boolean;
   galleryShowDots?: boolean;
   youtubeUrl?: string;
@@ -205,6 +206,7 @@ interface HeroBannerDesignFields {
   splitProductObjectPosition?: string;
   splitMediaObjectPosition?: string;
   splitContentBgImageUrl?: string;
+  splitContentBgImageVariants?: ResponsiveImageVariant[];
   splitContentBgObjectPosition?: string;
   splitContentBgOverlayOpacity?: string;
   splitContentPadding?: string;
@@ -245,7 +247,7 @@ const clampHeroBannerHeightValue = (value: unknown) => {
 };
 
 const defaultFormData = {
-  imageUrl: '', imageVariants: [] as ResponsiveImageVariant[], gallery: [] as string[], title: '', subtitle: '', badge: '', link: '',
+  imageUrl: '', imageVariants: [] as ResponsiveImageVariant[], gallery: [] as string[], galleryImageVariants: {} as Record<string, ResponsiveImageVariant[]>, title: '', subtitle: '', badge: '', link: '',
   galleryShowArrows: true, galleryShowDots: true,
   youtubeUrl: '', textAlign: 'center' as 'left' | 'center' | 'right',
   videoTitle: '',
@@ -321,6 +323,7 @@ const defaultFormData = {
   splitProductObjectPosition: 'center',
   splitMediaObjectPosition: 'center',
   splitContentBgImageUrl: '',
+  splitContentBgImageVariants: [] as ResponsiveImageVariant[],
   splitContentBgObjectPosition: 'center',
   splitContentBgOverlayOpacity: '30',
   splitContentPadding: '64',
@@ -1027,23 +1030,46 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
       let finalImageUrl = bannerFormData.imageUrl;
       let finalImageVariants = bannerFormData.imageVariants || [];
       let finalSplitContentBgImageUrl = bannerFormData.splitContentBgImageUrl || '';
+      let finalSplitContentBgImageVariants = bannerFormData.splitContentBgImageVariants || [];
       const finalGalleryUrls = [...(bannerFormData.gallery || [])];
+      const finalGalleryImageVariants = { ...(bannerFormData.galleryImageVariants || {}) };
       
       if (bannerMediaType === 'image' || bannerMediaType === 'text') {
         if (bannerImageFile) {
-          const uploadedImage = await uploadResponsiveImageToCloudflareR2(bannerImageFile, HERO_BANNER_VARIANTS);
+          const uploadedImage = await uploadResponsiveImageToCloudflareR2(
+            bannerImageFile,
+            HERO_BANNER_VARIANTS,
+            { nameHint: bannerFormData.title || bannerFormData.badge || 'hero-banner' }
+          );
           finalImageUrl = uploadedImage.url;
           finalImageVariants = uploadedImage.variants;
         }
         if (bannerMediaType === 'image' && bannerGalleryFiles.length > 0) {
-          const uploadedGalleryUrls = await Promise.all(
-            bannerGalleryFiles.map(file => uploadToCloudflareR2(file))
+          const uploadedGallery = await uploadResponsiveImagesToCloudflareR2(
+            bannerGalleryFiles,
+            HERO_BANNER_VARIANTS,
+            {
+              concurrency: 2,
+              nameHintForFile: (_file, index) =>
+                `${bannerFormData.title || bannerFormData.badge || 'hero-banner'}-galeri-${finalGalleryUrls.length + index + 1}`,
+            }
           );
-          finalGalleryUrls.push(...uploadedGalleryUrls);
+          uploadedGallery.forEach((uploaded) => {
+            finalGalleryUrls.push(uploaded.url);
+            if (uploaded.variants.length > 0) {
+              finalGalleryImageVariants[uploaded.url] = uploaded.variants;
+            }
+          });
         }
       }
       if (splitContentBgFile) {
-        finalSplitContentBgImageUrl = await uploadToCloudflareR2(splitContentBgFile);
+        const uploadedSplitContentBg = await uploadResponsiveImageToCloudflareR2(
+          splitContentBgFile,
+          HERO_BANNER_VARIANTS,
+          { nameHint: `${bannerFormData.title || bannerFormData.badge || 'hero-banner'}-icerik-arka-plan` }
+        );
+        finalSplitContentBgImageUrl = uploadedSplitContentBg.url;
+        finalSplitContentBgImageVariants = uploadedSplitContentBg.variants;
       }
       if (bannerMediaType === 'image' && !finalImageUrl && finalGalleryUrls.length === 0)
         throw new Error('Lütfen en az bir görsel seçin.');
@@ -1077,7 +1103,15 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
         imageUrl: (bannerMediaType === 'image' || bannerMediaType === 'text') ? (finalImageUrl || '') : '',
         imageVariants: (bannerMediaType === 'image' || bannerMediaType === 'text') ? finalImageVariants : [],
         gallery: bannerMediaType === 'image' ? finalGalleryUrls : [],
+        galleryImageVariants: bannerMediaType === 'image'
+          ? Object.fromEntries(
+            finalGalleryUrls
+              .map((url) => [url, finalGalleryImageVariants[url]] as const)
+              .filter(([, variants]) => Array.isArray(variants) && variants.length > 0)
+          )
+          : {},
         splitContentBgImageUrl: finalSplitContentBgImageUrl,
+        splitContentBgImageVariants: finalSplitContentBgImageVariants,
         youtubeUrl:
           bannerMediaType === 'video' || templateAllowsVideoAlongsideImage
             ? (bannerFormData.youtubeUrl || '')
@@ -1737,7 +1771,13 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
                                   {bannerFormData.gallery?.map((gUrl, gIdx) => (
                                     <div key={`old-${gIdx}`} className="relative group">
                                       <img src={gUrl} alt="gallery" className="h-16 w-16 object-cover rounded-xl border-2 border-stone-200" />
-                                      <button type="button" onClick={() => { const newG = [...bannerFormData.gallery!]; newG.splice(gIdx, 1); set({ gallery: newG }); }}
+                                      <button type="button" onClick={() => {
+                                        const newG = [...bannerFormData.gallery!];
+                                        const [removedUrl] = newG.splice(gIdx, 1);
+                                        const galleryImageVariants = { ...(bannerFormData.galleryImageVariants || {}) };
+                                        if (removedUrl) delete galleryImageVariants[removedUrl];
+                                        set({ gallery: newG, galleryImageVariants });
+                                      }}
                                         className="absolute -top-1.5 -right-1.5 bg-red-500 text-white rounded-full p-0.5 opacity-0 group-hover:opacity-100 transition-opacity shadow"><X className="w-3 h-3" /></button>
                                     </div>
                                   ))}

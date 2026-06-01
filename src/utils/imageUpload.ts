@@ -85,9 +85,44 @@ const canEncodeImageType = (mimeType: string) => {
   }
 };
 
-const canEncodeWebp = () => canEncodeImageType('image/webp');
+let canEncodeWebpCache: boolean | null = null;
+
+const canEncodeWebp = () => {
+  if (canEncodeWebpCache !== null) return canEncodeWebpCache;
+  canEncodeWebpCache = canEncodeImageType('image/webp');
+  return canEncodeWebpCache;
+};
 
 const getImageBaseName = (file: File) => file.name.replace(/\.[^/.]+$/, '') || 'image';
+
+let avifEncoderPromise: Promise<(imageData: ImageData, options: { quality: number; speed: number }) => Promise<ArrayBuffer>> | null = null;
+
+const getAvifEncoder = () => {
+  avifEncoderPromise ??= import('@jsquash/avif/encode').then((module) => module.default);
+  return avifEncoderPromise;
+};
+
+const mapWithConcurrency = async <T, R>(
+  items: T[],
+  concurrency: number,
+  mapper: (item: T, index: number) => Promise<R>
+): Promise<R[]> => {
+  if (items.length === 0) return [];
+
+  const results = new Array<R>(items.length);
+  let nextIndex = 0;
+  const workerCount = Math.min(Math.max(1, Math.floor(concurrency)), items.length);
+
+  await Promise.all(Array.from({ length: workerCount }, async () => {
+    while (nextIndex < items.length) {
+      const index = nextIndex;
+      nextIndex += 1;
+      results[index] = await mapper(items[index], index);
+    }
+  }));
+
+  return results;
+};
 
 const resetCanvas = (canvas: HTMLCanvasElement) => {
   canvas.width = 0;
@@ -180,7 +215,7 @@ const canvasToAvifFile = async (canvas: HTMLCanvasElement, fileName: string, qua
     throw new Error('Canvas 2D context olusturulamadi.');
   }
 
-  const { default: encode } = await import('@jsquash/avif/encode');
+  const encode = await getAvifEncoder();
   const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
   const avifBuffer = await encode(imageData, {
     // AVIF kalite tavani 0.88: onceki 0.80 detay/fullscreen'de hafif yumusama
@@ -188,7 +223,7 @@ const canvasToAvifFile = async (canvas: HTMLCanvasElement, fileName: string, qua
     // basina) tek bir 1600w AVIF bu kalitede limite yaklasmiyor; bu yuzden tavan
     // netlik lehine yukseltildi. AVIF_QUALITY_CAP tek noktadan kontrol edilir.
     quality: Math.round(Math.min(quality, AVIF_QUALITY_CAP) * 100),
-    speed: 6,
+    speed: 7,
   });
 
   return new File([avifBuffer], fileName, { type: 'image/avif' });
@@ -226,7 +261,7 @@ const isUnsupportedAvifUploadError = (error: unknown) =>
 
 const getFirebaseIdToken = async () => {
   const { auth } = await import('../services/firebaseAuth');
-  const token = await auth.currentUser?.getIdToken(true);
+  const token = await auth.currentUser?.getIdToken();
   if (!token) {
     throw new Error('Oturum suresi dolmus. Lutfen tekrar giris yapin.');
   }
@@ -352,46 +387,31 @@ const createVariantCanvas = (
   return canvas;
 };
 
-const resizePreparedImage = (
-  prepared: PreparedImage,
-  width: number,
-  quality = 0.82
-): Promise<File> => {
-  if (prepared.width <= width || prepared.width === 0) {
-    return Promise.resolve(prepared.file);
-  }
-
-  const canvas = createVariantCanvas(prepared, width);
-  if (!canvas) return Promise.resolve(prepared.file);
-
-  return canvasToWebpFile(canvas, `${getImageBaseName(prepared.file)}-${width}w.webp`, quality)
-    .catch((error) => {
-      warnImageProcessingFallback(`${width}w WebP varyant uretilemedi. Ana gorsel kullaniliyor.`, error);
-      return prepared.file;
-    })
-    .finally(() => {
-      resetCanvas(canvas);
-    });
-};
-
 const createResponsiveVariantFiles = async (
   prepared: PreparedImage,
   width: number,
   quality = 0.82
 ): Promise<Array<{ width: number; file: File; format: ImageVariantFormat }>> => {
-  const webpFile = await resizePreparedImage(prepared, width, quality);
-  const files: Array<{ width: number; file: File; format: ImageVariantFormat }> = [
-    { width, file: webpFile, format: 'webp' },
-  ];
+  if (prepared.width <= 0 || width <= 0 || width > prepared.width) {
+    return [];
+  }
 
-  const canvasWidth = prepared.width <= width || prepared.width === 0 ? prepared.width : width;
-  if (canvasWidth <= 0) return files;
-
-  const canvas = createVariantCanvas(prepared, canvasWidth);
+  const canvas = createVariantCanvas(prepared, width);
+  const files: Array<{ width: number; file: File; format: ImageVariantFormat }> = [];
   if (!canvas) return files;
+  const baseName = getImageBaseName(prepared.file);
 
   try {
-    const avifFile = await canvasToAvifFile(canvas, `${getImageBaseName(prepared.file)}-${width}w.avif`, Math.min(quality, AVIF_QUALITY_CAP));
+    const webpFile = await canvasToWebpFile(canvas, `${baseName}-${width}w.webp`, quality);
+    if (webpFile.size > 0) {
+      files.push({ width, file: webpFile, format: 'webp' });
+    }
+  } catch (error) {
+    warnImageProcessingFallback(`${width}w WebP varyant uretilemedi. Ana gorsel fallback kullanilacak.`, error);
+  }
+
+  try {
+    const avifFile = await canvasToAvifFile(canvas, `${baseName}-${width}w.avif`, Math.min(quality, AVIF_QUALITY_CAP));
     if (avifFile.size > 0) {
       files.unshift({ width, file: avifFile, format: 'avif' });
     }
@@ -404,12 +424,42 @@ const createResponsiveVariantFiles = async (
   return files;
 };
 
-const uploadFileToCloudflareR2 = async (file: File, signal?: AbortSignal): Promise<string> => {
+const getEffectiveVariantConfigs = (variants: VariantConfig[], sourceWidth: number): VariantConfig[] => {
+  if (sourceWidth <= 0) return [];
+
+  const sortedVariants = [...variants]
+    .filter((variant) => variant.width > 0)
+    .sort((a, b) => a.width - b.width);
+  const uniqueVariants = new Map<number, VariantConfig>();
+
+  sortedVariants
+    .filter((variant) => variant.width <= sourceWidth)
+    .forEach((variant) => {
+      uniqueVariants.set(variant.width, variant);
+    });
+
+  const maxRequestedWidth = sortedVariants.reduce((maxWidth, variant) => Math.max(maxWidth, variant.width), 0);
+  const roundedSourceWidth = Math.round(sourceWidth);
+  if (roundedSourceWidth > 0 && roundedSourceWidth < maxRequestedWidth && !uniqueVariants.has(roundedSourceWidth)) {
+    const closestVariant =
+      sortedVariants.find((variant) => variant.width >= roundedSourceWidth) ||
+      sortedVariants[sortedVariants.length - 1];
+    uniqueVariants.set(roundedSourceWidth, {
+      width: roundedSourceWidth,
+      suffix: `${roundedSourceWidth}w`,
+      quality: closestVariant?.quality,
+    });
+  }
+
+  return [...uniqueVariants.values()].sort((a, b) => a.width - b.width);
+};
+
+const uploadFileToCloudflareR2 = async (file: File, signal?: AbortSignal, token?: string): Promise<string> => {
   if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
     throw new Error('Sadece JPEG, PNG, WebP ve AVIF gorseller desteklenir.');
   }
 
-  const token = await getFirebaseIdToken();
+  const uploadToken = token || await getFirebaseIdToken();
 
   const uploaderUrl = import.meta.env.VITE_IMAGE_UPLOADER_URL;
   if (!uploaderUrl) {
@@ -425,7 +475,7 @@ const uploadFileToCloudflareR2 = async (file: File, signal?: AbortSignal): Promi
   try {
     res = await fetch(uploaderUrl, {
       method: 'POST',
-      headers: { Authorization: `Bearer ${token}` },
+      headers: { Authorization: `Bearer ${uploadToken}` },
       body: uploadForm,
       signal: fetchSignal,
     });
@@ -497,20 +547,24 @@ export const uploadResponsiveImageToCloudflareR2 = async (
 
   const variantFiles: Array<{ width: number; file: File; format: ImageVariantFormat }> = [];
   try {
-    for (const variant of variants) {
-      const variantFilesForWidth = await createResponsiveVariantFiles(renamedPrepared, variant.width, variant.quality ?? 0.82);
-      variantFiles.push(...variantFilesForWidth);
-    }
+    const effectiveVariants = getEffectiveVariantConfigs(variants, renamedPrepared.width);
+    const variantFileGroups = await mapWithConcurrency(
+      effectiveVariants,
+      2,
+      (variant) => createResponsiveVariantFiles(renamedPrepared, variant.width, variant.quality ?? 0.82)
+    );
+    variantFiles.push(...variantFileGroups.flat());
   } finally {
     prepared.cleanup();
   }
 
+  const token = await getFirebaseIdToken();
   const uploadRequests = new Map<File, Promise<string>>();
   const uploadFileOnce = (nextFile: File) => {
     const existingRequest = uploadRequests.get(nextFile);
     if (existingRequest) return existingRequest;
 
-    const nextRequest = uploadFileToCloudflareR2(nextFile, signal);
+    const nextRequest = uploadFileToCloudflareR2(nextFile, signal, token);
     uploadRequests.set(nextFile, nextRequest);
     return nextRequest;
   };
@@ -537,4 +591,25 @@ export const uploadResponsiveImageToCloudflareR2 = async (
   ]);
 
   return { url, variants: uploadedVariants.filter((variant): variant is ResponsiveImageVariant => variant !== null) };
+};
+
+export const uploadResponsiveImagesToCloudflareR2 = async (
+  files: File[],
+  variants: VariantConfig[],
+  options?: UploadOptions & {
+    concurrency?: number;
+    nameHintForFile?: (file: File, index: number) => string | undefined;
+  },
+  signal?: AbortSignal
+): Promise<Array<{ url: string; variants: ResponsiveImageVariant[] }>> => {
+  const concurrency = options?.concurrency ?? 2;
+
+  return mapWithConcurrency(files, concurrency, (file, index) =>
+    uploadResponsiveImageToCloudflareR2(
+      file,
+      variants,
+      { nameHint: options?.nameHintForFile?.(file, index) ?? options?.nameHint },
+      signal
+    )
+  );
 };

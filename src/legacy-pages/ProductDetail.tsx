@@ -161,16 +161,19 @@ interface ProductDetailProps {
   // Bundle'a gomulu snapshot'tan SENKRON hesaplanan benzer urunler; "Ilginizi
   // Cekebilecek Urunler" ilk paint'te ag istegi beklemeden dolu gelsin diye.
   initialSimilarProducts?: Product[];
+  // Bundle snapshot'tan SENKRON gelen urunun kendisi; ilk paint'te spinner
+  // yerine urun gosterilsin, Firestore tazelemesi arka planda yapilsin diye.
+  initialProduct?: Product | null;
 }
 
-const ProductDetail = React.memo(function ProductDetail({ idOverride, initialSimilarProducts }: ProductDetailProps = {}) {
+const ProductDetail = React.memo(function ProductDetail({ idOverride, initialSimilarProducts, initialProduct }: ProductDetailProps = {}) {
   const { addToCart, toggleFavorite } = useShopInteractionsApi();
   const { favorites } = useShopInteractionsState();
   const { id: routeId } = useParams<{ id: string; slug?: string }>();
   const id = idOverride ?? routeId;
   const location = useLocation();
   const navigate = useNavigate();
-  const { isLoadingProduct, product, similarProducts, isLoadingSimilar } = useProductDetailData(id, initialSimilarProducts);
+  const { isLoadingProduct, product, similarProducts, isLoadingSimilar } = useProductDetailData(id, initialSimilarProducts, initialProduct);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [quantityInput, setQuantityInput] = useState('1');

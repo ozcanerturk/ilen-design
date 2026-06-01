@@ -84,7 +84,7 @@ const runTests = async () => {
         getBannerImageSizes('full'),
         '(max-width: 768px) 400px, (max-width: 1280px) 800px, 1200px',
       );
-      assert.deepEqual(HERO_BANNER_VARIANTS.map((variant) => variant.width), [400, 600, 800, 1200]);
+      assert.deepEqual(HERO_BANNER_VARIANTS.map((variant) => variant.width), [400, 800, 1200, 1600]);
     });
 
     test('normalizeHomepageSnapshot sanitizes known lists and homepage products', () => {

@@ -144,12 +144,18 @@ export const getHeroImageFitStyle = (objectPosition?: string, objectPositionMobi
   ['--obj-pos-mobile' as string]: objectPositionMobile || objectPosition || 'center',
 } as React.CSSProperties);
 
+export const getHeroImageVariantsForUrl = (banner: HeroBanner, imageUrl: string) =>
+  imageUrl === banner.imageUrl
+    ? banner.imageVariants
+    : banner.galleryImageVariants?.[imageUrl];
+
 type HeroMotionImageProps = {
   imageUrl: string;
   banner: HeroBanner;
   imageSizes: string;
   className: string;
   isPriorityImage: boolean;
+  alt?: string;
   isVisibleSlide?: boolean;
   motionKey?: string;
 };
@@ -160,10 +166,12 @@ const HeroMotionImage = React.forwardRef<HTMLImageElement, HeroMotionImageProps>
   imageSizes,
   className,
   isPriorityImage,
+  alt,
   isVisibleSlide = true,
   motionKey,
 }, ref) => {
-  const avifSource = getResponsiveImageSourceProps(banner.imageVariants, imageSizes, 'avif');
+  const imageVariants = getHeroImageVariantsForUrl(banner, imageUrl);
+  const avifSource = getResponsiveImageSourceProps(imageVariants, imageSizes, 'avif');
   const image = (
     <img
       key={motionKey}
@@ -173,10 +181,10 @@ const HeroMotionImage = React.forwardRef<HTMLImageElement, HeroMotionImageProps>
         'banner',
         undefined,
         getHeroImageFitStyle(banner.imageObjectPosition, banner.imageObjectPositionMobile),
-        imageUrl === banner.imageUrl ? banner.imageVariants : undefined,
+        imageVariants,
         imageSizes
       )}
-      alt={banner.title}
+      alt={alt ?? banner.title}
       width={1200}
       height={675}
       className={className}
@@ -186,7 +194,7 @@ const HeroMotionImage = React.forwardRef<HTMLImageElement, HeroMotionImageProps>
     />
   );
 
-  if (!avifSource || imageUrl !== banner.imageUrl) return image;
+  if (!avifSource) return image;
 
   return (
     <picture key={motionKey} aria-hidden={!isVisibleSlide}>

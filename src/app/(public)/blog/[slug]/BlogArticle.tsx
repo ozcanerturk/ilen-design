@@ -17,6 +17,7 @@ import {
   User,
 } from 'lucide-react';
 import type { SnapshotBlogPost } from '../../../_lib/blogSnapshot';
+import { ResponsivePicture } from '@/src/components/ui/ResponsivePicture';
 import {
   fetchPublishedBlogPostBySlug,
   type BlogPost as FirestoreBlogPost,
@@ -122,6 +123,7 @@ export default function BlogArticle({ slug, initialPost, relatedPosts }: BlogArt
         title: initialPost.title,
         excerpt: initialPost.excerpt,
         coverImageUrl: initialPost.coverImageUrl,
+        coverImageVariants: initialPost.coverImageVariants,
         coverImageAlt: initialPost.coverImageAlt || initialPost.title,
         category: initialPost.category,
         author: initialPost.author,
@@ -136,6 +138,7 @@ export default function BlogArticle({ slug, initialPost, relatedPosts }: BlogArt
         title: fullPost.title,
         excerpt: fullPost.excerpt,
         coverImageUrl: fullPost.coverImageUrl,
+        coverImageVariants: fullPost.coverImageVariants,
         coverImageAlt: fullPost.coverImageAlt || fullPost.title,
         category: fullPost.category || '',
         author: fullPost.author || 'İlen Design',
@@ -259,8 +262,10 @@ export default function BlogArticle({ slug, initialPost, relatedPosts }: BlogArt
           {/* Kapak görseli — SSG ile anında (LCP) */}
           {meta?.coverImageUrl && (
             <figure className="mb-7 overflow-hidden rounded-2xl border border-stone-200 shadow-sm">
-              <img
+              <ResponsivePicture
                 src={meta.coverImageUrl}
+                variants={meta.coverImageVariants}
+                sizes="(max-width: 1023px) 100vw, 900px"
                 alt={meta.coverImageAlt}
                 loading="eager"
                 fetchPriority="high"
@@ -390,8 +395,10 @@ export default function BlogArticle({ slug, initialPost, relatedPosts }: BlogArt
                   >
                     <div className="relative aspect-[16/10] w-full overflow-hidden bg-stone-900">
                       {related.coverImageUrl ? (
-                        <img
+                        <ResponsivePicture
                           src={related.coverImageUrl}
+                          variants={related.coverImageVariants}
+                          sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw"
                           alt={related.coverImageAlt || related.title}
                           loading="lazy"
                           decoding="async"

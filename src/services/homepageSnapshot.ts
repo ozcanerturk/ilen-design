@@ -110,6 +110,7 @@ export interface HomepagePortfolioItem {
   imageUrl: string;
   imageVariants?: ResponsiveImageVariant[];
   gallery?: string[];
+  galleryImageVariants?: Record<string, ResponsiveImageVariant[]>;
   projectName?: string;
   category?: string;
   location?: string;
@@ -218,6 +219,26 @@ const sanitizeImageVariants = (value: unknown): ResponsiveImageVariant[] | undef
   return variants.length > 0 ? variants : undefined;
 };
 
+const sanitizeImageVariantMap = (
+  value: unknown,
+  allowedUrls?: string[]
+): Record<string, ResponsiveImageVariant[]> | undefined => {
+  if (!isRecord(value)) return undefined;
+  const allowedUrlSet = allowedUrls ? new Set(allowedUrls.filter(Boolean)) : null;
+  const variantsByUrl: Record<string, ResponsiveImageVariant[]> = {};
+
+  Object.entries(value).forEach(([url, variants]) => {
+    const normalizedUrl = url.trim();
+    if (!normalizedUrl || (allowedUrlSet && !allowedUrlSet.has(normalizedUrl))) return;
+    const sanitizedVariants = sanitizeImageVariants(variants);
+    if (sanitizedVariants?.length) {
+      variantsByUrl[normalizedUrl] = sanitizedVariants;
+    }
+  });
+
+  return Object.keys(variantsByUrl).length > 0 ? variantsByUrl : undefined;
+};
+
 const sanitizeHeroBanners = (value: unknown): HeroBanner[] => {
   if (!Array.isArray(value)) return [];
 
@@ -288,20 +309,28 @@ const sanitizePortfolioItems = (value: unknown): HomepagePortfolioItem[] => {
       typeof item.id === 'string' &&
       (typeof item.imageUrl === 'string' || typeof item.youtubeUrl === 'string')
     )
-    .map((item, index) => ({
-      id: item.id as string,
-      imageUrl: typeof item.imageUrl === 'string' ? item.imageUrl : '',
-      imageVariants: sanitizeImageVariants(item.imageVariants),
-      gallery: Array.isArray(item.gallery) ? item.gallery.filter((url): url is string => typeof url === 'string' && url.trim().length > 0) : [],
-      projectName: typeof item.projectName === 'string' ? item.projectName : '',
-      category: typeof item.category === 'string' ? item.category : typeof item.caption === 'string' ? item.caption : '',
-      location: typeof item.location === 'string' ? item.location : typeof item.clientLocation === 'string' ? item.clientLocation : '',
-      year: typeof item.year === 'string' ? item.year : '',
-      description: typeof item.description === 'string' ? item.description : '',
-      caption: typeof item.caption === 'string' ? item.caption : typeof item.category === 'string' ? item.category : '',
-      order: typeof item.order === 'number' ? item.order : index,
-      youtubeUrl: typeof item.youtubeUrl === 'string' ? item.youtubeUrl : '',
-    }))
+    .map((item, index) => {
+      const imageUrl = typeof item.imageUrl === 'string' ? item.imageUrl : '';
+      const gallery = Array.isArray(item.gallery)
+        ? item.gallery.filter((url): url is string => typeof url === 'string' && url.trim().length > 0)
+        : [];
+
+      return {
+        id: item.id as string,
+        imageUrl,
+        imageVariants: sanitizeImageVariants(item.imageVariants),
+        gallery,
+        galleryImageVariants: sanitizeImageVariantMap(item.galleryImageVariants, gallery),
+        projectName: typeof item.projectName === 'string' ? item.projectName : '',
+        category: typeof item.category === 'string' ? item.category : typeof item.caption === 'string' ? item.caption : '',
+        location: typeof item.location === 'string' ? item.location : typeof item.clientLocation === 'string' ? item.clientLocation : '',
+        year: typeof item.year === 'string' ? item.year : '',
+        description: typeof item.description === 'string' ? item.description : '',
+        caption: typeof item.caption === 'string' ? item.caption : typeof item.category === 'string' ? item.category : '',
+        order: typeof item.order === 'number' ? item.order : index,
+        youtubeUrl: typeof item.youtubeUrl === 'string' ? item.youtubeUrl : '',
+      };
+    })
     .sort((a, b) => (a.order || 0) - (b.order || 0));
 };
 

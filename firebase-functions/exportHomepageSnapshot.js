@@ -260,6 +260,7 @@ const compactBlogPost = (post) => {
     title: typeof post.title === 'string' ? post.title : '',
     excerpt: typeof post.excerpt === 'string' ? post.excerpt : '',
     coverImageUrl: typeof post.coverImageUrl === 'string' ? post.coverImageUrl : '',
+    coverImageVariants: keepImageVariants(post.coverImageVariants),
     coverImageAlt: typeof post.coverImageAlt === 'string' ? post.coverImageAlt : '',
     category: typeof post.category === 'string' ? post.category : '',
     tags: Array.isArray(post.tags) ? post.tags.filter((tag) => typeof tag === 'string') : [],
@@ -381,6 +382,16 @@ const keepImageVariants = (variants) => {
     .sort((a, b) => a.width - b.width);
 
   return nextVariants.length > 0 ? nextVariants : undefined;
+};
+
+const keepImageVariantMap = (variantMap, allowedUrls) => {
+  if (!variantMap || typeof variantMap !== 'object' || Array.isArray(variantMap)) return undefined;
+  const allowedUrlSet = new Set((allowedUrls || []).filter(Boolean));
+  const entries = Object.entries(variantMap)
+    .map(([url, variants]) => [url, keepImageVariants(variants)])
+    .filter(([url, variants]) => allowedUrlSet.has(url) && Array.isArray(variants) && variants.length > 0);
+
+  return entries.length > 0 ? Object.fromEntries(entries) : undefined;
 };
 
 const LOCAL_HERO_ASSET_OVERRIDES = [
@@ -704,20 +715,24 @@ const compactTestimonial = (testimonial) => stripUndefined({
   date: testimonial.date || '',
 });
 
-const compactPortfolioItem = (item) => stripUndefined({
-  id: item.id,
-  imageUrl: item.imageUrl || '',
-  imageVariants: keepImageVariants(item.imageVariants),
-  gallery: Array.isArray(item.gallery) ? item.gallery.filter(Boolean) : [],
-  projectName: item.projectName || '',
-  category: item.category || item.caption || '',
-  location: item.location || item.clientLocation || '',
-  year: item.year || '',
-  description: item.description || '',
-  caption: item.caption || item.category || '',
-  order: typeof item.order === 'number' ? item.order : 9999,
-  youtubeUrl: item.youtubeUrl || '',
-});
+const compactPortfolioItem = (item) => {
+  const gallery = Array.isArray(item.gallery) ? item.gallery.filter(Boolean) : [];
+  return stripUndefined({
+    id: item.id,
+    imageUrl: item.imageUrl || '',
+    imageVariants: keepImageVariants(item.imageVariants),
+    gallery,
+    galleryImageVariants: keepImageVariantMap(item.galleryImageVariants, gallery),
+    projectName: item.projectName || '',
+    category: item.category || item.caption || '',
+    location: item.location || item.clientLocation || '',
+    year: item.year || '',
+    description: item.description || '',
+    caption: item.caption || item.category || '',
+    order: typeof item.order === 'number' ? item.order : 9999,
+    youtubeUrl: item.youtubeUrl || '',
+  });
+};
 
 const compactAboutImage = (item) => stripUndefined({
   id: item.id,

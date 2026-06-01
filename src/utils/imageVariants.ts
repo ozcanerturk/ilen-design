@@ -37,17 +37,24 @@ export const getBannerImageSizes = (width?: string) => {
 };
 
 export const BANNER_VARIANTS: VariantConfig[] = [
-  { width: 400, suffix: '400w', quality: 0.82 },
-  { width: 800, suffix: '800w', quality: 0.82 },
-  { width: 1200, suffix: '1200w', quality: 0.85 },
-  { width: 1600, suffix: '1600w', quality: 0.84 },
+  { width: 400, suffix: '400w', quality: 0.84 },
+  { width: 800, suffix: '800w', quality: 0.85 },
+  { width: 1200, suffix: '1200w', quality: 0.87 },
+  { width: 1600, suffix: '1600w', quality: 0.88 },
 ];
 
 export const HERO_BANNER_VARIANTS: VariantConfig[] = [
-  { width: 400, suffix: '400w', quality: 0.82 },
-  { width: 600, suffix: '600w', quality: 0.82 },
-  { width: 800, suffix: '800w', quality: 0.82 },
-  { width: 1200, suffix: '1200w', quality: 0.85 },
+  { width: 400, suffix: '400w', quality: 0.84 },
+  { width: 800, suffix: '800w', quality: 0.85 },
+  { width: 1200, suffix: '1200w', quality: 0.87 },
+  { width: 1600, suffix: '1600w', quality: 0.88 },
+];
+
+export const CONTENT_IMAGE_VARIANTS: VariantConfig[] = [
+  { width: 400, suffix: '400w', quality: 0.84 },
+  { width: 800, suffix: '800w', quality: 0.86 },
+  { width: 1200, suffix: '1200w', quality: 0.88 },
+  { width: 1600, suffix: '1600w', quality: 0.88 },
 ];
 
 // Urun gorselleri: kart (kucuk genislikler) + detay sayfasi (orta) + fullscreen/zoom
@@ -55,7 +62,7 @@ export const HERO_BANNER_VARIANTS: VariantConfig[] = [
 // retina'da ~1120px, fullscreen ~3840px istedigi icin 750w gerilip BULANIK gozukuyordu.
 // 1200w detay+kart netligini, 1600w fullscreen/zoom netligini saglar. Kalite de
 // yukseltildi (artefakt azaltma). Kaynak gorsel daha kucukse o genislik atlanir
-// (resizePreparedImage prepared.width <= width ise uretmez) — gereksiz upsample yok.
+// (upload akisi kaynak genislikten buyuk varyanti atlar) - gereksiz upsample yok.
 // Kalite yukseltildi (WebP ~0.88-0.90, AVIF tavani imageUpload AVIF_QUALITY_CAP=0.88
 // ile sinirlanir). Detay/fullscreen netligi onceki 0.84-0.87 setine gore belirgin
 // artar; her varyant ayri dosya yuklendiginden 5MB/dosya limitine takilma riski dusuk.

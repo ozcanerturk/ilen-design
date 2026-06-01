@@ -311,6 +311,25 @@ const readImageVariants = (value: unknown): ResponsiveImageVariant[] =>
       }))
     : [];
 
+const readImageVariantMap = (
+  value: unknown,
+  allowedUrls: string[]
+): Record<string, ResponsiveImageVariant[]> | undefined => {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined;
+  const allowedUrlSet = new Set(allowedUrls.filter(Boolean));
+  const variantsByUrl: Record<string, ResponsiveImageVariant[]> = {};
+
+  Object.entries(value as Record<string, unknown>).forEach(([url, variants]) => {
+    if (!allowedUrlSet.has(url)) return;
+    const imageVariants = readImageVariants(variants);
+    if (imageVariants.length > 0) {
+      variantsByUrl[url] = imageVariants;
+    }
+  });
+
+  return Object.keys(variantsByUrl).length > 0 ? variantsByUrl : undefined;
+};
+
 const loadPortfolioItems = async () => {
   const [{ collection, getDocs, orderBy, query }, { dbLite }, { ensureAppCheck }] = await Promise.all([
     import('firebase/firestore/lite'),
@@ -325,11 +344,14 @@ const loadPortfolioItems = async () => {
 
   snapshot.forEach((docSnap) => {
     const data = docSnap.data();
+    const gallery = Array.isArray(data.gallery) ? data.gallery.filter((item): item is string => typeof item === 'string') : [];
+
     items.push({
       id: docSnap.id,
       imageUrl: typeof data.imageUrl === 'string' ? data.imageUrl : '',
       imageVariants: readImageVariants(data.imageVariants),
-      gallery: Array.isArray(data.gallery) ? data.gallery.filter((item): item is string => typeof item === 'string') : [],
+      gallery,
+      galleryImageVariants: readImageVariantMap(data.galleryImageVariants, gallery),
       projectName: typeof data.projectName === 'string' ? data.projectName : '',
       location:
         typeof data.location === 'string'

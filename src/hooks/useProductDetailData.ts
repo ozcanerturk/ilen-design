@@ -68,14 +68,22 @@ const rotateSimilarProducts = (products: Product[], currentProductId: string) =>
   return [...products.slice(offset), ...products.slice(0, offset)];
 };
 
-export const useProductDetailData = (id?: string, initialSimilarProducts?: Product[]) => {
+export const useProductDetailData = (
+  id?: string,
+  initialSimilarProducts?: Product[],
+  initialProduct?: Product | null
+) => {
   // Bundle snapshot'tan gelen baslangic benzer urunleri (varsa) ilk render'da
   // hemen goster; arka plandaki taze fetch gelene kadar bos/spinner gostermeyiz.
   const hasInitialSimilar = (initialSimilarProducts?.length ?? 0) > 0;
+  // Server, bu slug/id icin urunu snapshot'tan zaten biliyorsa onu ilk render'da
+  // hemen goster (spinner yerine). Firestore'dan gelen taze veri arka planda
+  // urunu gunceller. initialSimilarProducts deseninin urunun kendisine genisi.
+  const hasInitialProduct = !!initialProduct && (initialProduct.id === id || initialProduct.seoSlug === id);
   const [similarProducts, setSimilarProducts] = React.useState<Product[]>(initialSimilarProducts ?? []);
   const [isLoadingSimilar, setIsLoadingSimilar] = React.useState(!hasInitialSimilar);
-  const [product, setProduct] = React.useState<Product | null>(null);
-  const [isLoadingProduct, setIsLoadingProduct] = React.useState(true);
+  const [product, setProduct] = React.useState<Product | null>(hasInitialProduct ? initialProduct! : null);
+  const [isLoadingProduct, setIsLoadingProduct] = React.useState(!hasInitialProduct);
 
   React.useEffect(() => {
     let isMounted = true;
@@ -91,8 +99,15 @@ export const useProductDetailData = (id?: string, initialSimilarProducts?: Produ
       };
     }
 
-    setIsLoadingProduct(true);
-    setProduct(null);
+    // Baslangic urunu varsa spinner gosterme; arka planda Firestore ile tazele.
+    // Yoksa yukleme durumuna gecip urunu temizle.
+    if (hasInitialProduct) {
+      setProduct(initialProduct!);
+      setIsLoadingProduct(false);
+    } else {
+      setIsLoadingProduct(true);
+      setProduct(null);
+    }
     // Baslangic benzer urunleri varsa onlari koru (bos'a cekip flash yaratma);
     // yoksa temizleyip yukleme durumuna gec.
     if (!hasInitialSimilar) {

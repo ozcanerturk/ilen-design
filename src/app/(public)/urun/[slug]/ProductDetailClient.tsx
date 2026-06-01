@@ -34,7 +34,8 @@ const ProductDetail = dynamic(() => import('@/src/legacy-pages/ProductDetail'), 
 export default function ProductDetailClient() {
   const params = useParams<{ slug?: string }>();
   const slug = params?.slug ?? '';
-  const productId = getProductBySlug(slug)?.id ?? slug;
+  const initialProduct = (getProductBySlug(slug) ?? null) as Product | null;
+  const productId = initialProduct?.id ?? slug;
   // Benzer urunleri bundle'a gomulu snapshot'tan SENKRON sec; "Ilginizi
   // Cekebilecek Urunler" ag istegi beklemeden ilk paint'te dolu gelir.
   const initialSimilarProducts = getSimilarProducts(
@@ -42,5 +43,11 @@ export default function ProductDetailClient() {
     SIMILAR_PRODUCTS_DISPLAY_LIMIT
   ) as unknown as Product[];
 
-  return <ProductDetail idOverride={productId} initialSimilarProducts={initialSimilarProducts} />;
+  return (
+    <ProductDetail
+      idOverride={productId}
+      initialSimilarProducts={initialSimilarProducts}
+      initialProduct={initialProduct}
+    />
+  );
 }

@@ -81,12 +81,13 @@ const CraftsmanshipGridBanner = React.memo(({
             {[0, 1].map((imageIndex) => (
               <div key={`craft-mobile-small-${imageIndex}`} className="relative overflow-hidden rounded-xl border border-white/10 bg-[#0a1c12] shadow-[0_12px_24px_rgba(0,0,0,0.24)]">
                 {mobilePanelImages[imageIndex] && (
-                  <img
-                    src={mobilePanelImages[imageIndex]}
+                  <HeroMotionImage
+                    imageUrl={mobilePanelImages[imageIndex]}
+                    banner={banner}
+                    imageSizes="(max-width: 768px) 21vw, 190px"
                     alt={imageIndex === 0 ? 'Atölye görseli' : 'Doku görseli'}
                     className="absolute inset-0 h-full w-full object-cover"
-                    loading="lazy"
-                    decoding="async"
+                    isPriorityImage={false}
                   />
                 )}
               </div>
@@ -94,12 +95,13 @@ const CraftsmanshipGridBanner = React.memo(({
           </div>
           <div className="relative min-h-[62px] flex-1 overflow-hidden rounded-xl border border-white/10 bg-[#10271b] shadow-[0_12px_24px_rgba(0,0,0,0.24)]">
             {mobilePanelImages[2] && (
-              <img
-                src={mobilePanelImages[2]}
+              <HeroMotionImage
+                imageUrl={mobilePanelImages[2]}
+                banner={banner}
+                imageSizes="(max-width: 768px) 42vw, 190px"
                 alt="Atölye notu"
                 className="absolute inset-0 h-full w-full object-cover"
-                loading="lazy"
-                decoding="async"
+                isPriorityImage={false}
               />
             )}
           </div>
@@ -136,12 +138,12 @@ const CraftsmanshipGridBanner = React.memo(({
             <div className="flex w-[120px] shrink-0 flex-col gap-2 lg:w-[190px] lg:gap-3">
               <div className="flex-1 relative rounded-2xl overflow-hidden border border-white/5 bg-[#0a1c12] p-3 lg:p-4">
                 {detailPanelImages[0] && (
-                  <img src={detailPanelImages[0]} alt="Doku görseli" className="absolute inset-0 h-full w-full object-cover" />
+                  <HeroMotionImage imageUrl={detailPanelImages[0]} banner={banner} imageSizes="190px" alt="Doku görseli" className="absolute inset-0 h-full w-full object-cover" isPriorityImage={false} />
                 )}
               </div>
               <div className="flex-1 relative rounded-2xl overflow-hidden border border-white/5 bg-[#0f281b] p-3 lg:p-4">
                 {detailPanelImages[1] ? (
-                  <img src={detailPanelImages[1]} alt="Atölye detayı" className="absolute inset-0 h-full w-full object-cover" />
+                  <HeroMotionImage imageUrl={detailPanelImages[1]} banner={banner} imageSizes="190px" alt="Atölye detayı" className="absolute inset-0 h-full w-full object-cover" isPriorityImage={false} />
                 ) : (
                   <div className="h-full rounded-xl bg-white/[0.03]" aria-hidden />
                 )}
@@ -151,7 +153,7 @@ const CraftsmanshipGridBanner = React.memo(({
 
           <div className="relative min-h-[78px] lg:min-h-[92px] flex-1 overflow-hidden rounded-2xl border border-white/5 bg-[#10271b] p-3 lg:p-4">
             {detailPanelImages[2] && (
-              <img src={detailPanelImages[2]} alt="Atölye notu" className="absolute inset-0 h-full w-full object-cover" />
+              <HeroMotionImage imageUrl={detailPanelImages[2]} banner={banner} imageSizes="(max-width: 768px) 42vw, 380px" alt="Atölye notu" className="absolute inset-0 h-full w-full object-cover" isPriorityImage={false} />
             )}
           </div>
         </div>

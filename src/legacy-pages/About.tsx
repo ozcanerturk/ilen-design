@@ -6,20 +6,7 @@ import Seo from '../components/Seo';
 import { canonicalUrl } from '../utils/seo';
 import type { PublicAboutImage } from '../services/publicContentQueries';
 import { getAboutImages } from '../app/_lib/productSnapshot';
-import { buildImageSrcSet, getSmallestImageVariantUrl, type ResponsiveImageVariant } from '../utils/imageVariants';
-
-const getAboutImageAttrs = (
-  url: string,
-  variants: ResponsiveImageVariant[] | undefined,
-  sizes: string
-) => {
-  const srcSet = buildImageSrcSet(variants);
-
-  return {
-    src: getSmallestImageVariantUrl(variants) || url,
-    ...(srcSet ? { srcSet, sizes } : {}),
-  };
-};
+import { ResponsivePicture } from '../components/ui/ResponsivePicture';
 
 const ABOUT_IMAGE_AUTOPLAY_MS = 7000;
 const ABOUT_IMAGE_AUTOPLAY_RESUME_DELAY_MS = 20000;
@@ -140,9 +127,11 @@ export default function About() {
               <div className="about-image-inner relative aspect-[3/4] overflow-hidden rounded-[1.1rem] bg-stone-100 ring-1 ring-stone-950/5 sm:aspect-[4/5] sm:rounded-[1.6rem] md:aspect-[3/4]">
                 {aboutImages.length > 0 ? (
                 aboutImages.map((img, index) => (
-                  <img
+                  <ResponsivePicture
                     key={img.id}
-                    {...getAboutImageAttrs(img.imageUrl, img.imageVariants, "(max-width: 768px) 100vw, 50vw")}
+                    src={img.imageUrl}
+                    variants={img.imageVariants}
+                    sizes="(max-width: 768px) 100vw, 50vw"
                     alt={img.alt || "Ahşap İşçiliği"}
                     className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ${
                       index === currentImageIndex ? 'opacity-100' : 'opacity-0'
@@ -182,8 +171,10 @@ export default function About() {
                       }`}
                       aria-label={`Hikaye görseli ${index + 1}`}
                     >
-                      <img
-                        {...getAboutImageAttrs(img.imageUrl, img.imageVariants, "(max-width: 768px) 80px, 80px")}
+                      <ResponsivePicture
+                        src={img.imageUrl}
+                        variants={img.imageVariants}
+                        sizes="(max-width: 768px) 80px, 80px"
                         alt=""
                         className="h-full w-full object-cover"
                       />
@@ -319,4 +310,3 @@ export default function About() {
     </div>
   );
 }
-

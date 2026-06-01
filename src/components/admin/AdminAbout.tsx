@@ -4,8 +4,8 @@ import { ArrowDown, ArrowUp, ChevronDown, ChevronUp, ImagePlus, Images, Loader2,
 import { db } from '../../services/firebaseDb';
 import { invalidatePublicAboutImagesCache } from '../../services/publicContentQueries';
 import { useObjectUrls } from '../../hooks/useObjectUrls';
-import { uploadResponsiveImageToCloudflareR2 } from '../../utils/imageUpload';
-import type { ResponsiveImageVariant, VariantConfig } from '../../utils/imageVariants';
+import { uploadResponsiveImagesToCloudflareR2 } from '../../utils/imageUpload';
+import { CONTENT_IMAGE_VARIANTS, type ResponsiveImageVariant } from '../../utils/imageVariants';
 import { showAdminToast } from '../ui/AdminToast';
 
 type AboutImage = {
@@ -20,12 +20,6 @@ interface AdminAboutProps {
   openSections: { [key: string]: boolean };
   toggleSection: (section: string) => void;
 }
-
-const ABOUT_IMAGE_VARIANTS: VariantConfig[] = [
-  { width: 400, suffix: '400w', quality: 0.82 },
-  { width: 800, suffix: '800w', quality: 0.84 },
-  { width: 1200, suffix: '1200w', quality: 0.84 },
-];
 
 const normalizeOrder = (value: unknown, fallback: number) =>
   typeof value === 'number' && Number.isFinite(value) ? value : fallback;
@@ -100,10 +94,17 @@ export default function AdminAbout({ openSections, toggleSection }: AdminAboutPr
     setIsUploading(true);
     try {
       const startOrder = getNextOrder(aboutImages);
+      const uploadedImages = await uploadResponsiveImagesToCloudflareR2(
+        selectedFiles,
+        CONTENT_IMAGE_VARIANTS,
+        {
+          concurrency: 2,
+          nameHintForFile: (_file, index) => `hakkimizda-${startOrder + index + 1}`,
+        }
+      );
 
-      for (const [index, file] of selectedFiles.entries()) {
-        const uploaded = await uploadResponsiveImageToCloudflareR2(file, ABOUT_IMAGE_VARIANTS);
-        await addDoc(collection(db, 'aboutImages'), {
+      await Promise.all(uploadedImages.map((uploaded, index) =>
+        addDoc(collection(db, 'aboutImages'), {
           imageUrl: uploaded.url,
           imageVariants: uploaded.variants,
           alt: `İlen Design hakkımızda görseli ${startOrder + index + 1}`,
@@ -111,8 +112,8 @@ export default function AdminAbout({ openSections, toggleSection }: AdminAboutPr
           isActive: true,
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp(),
-        });
-      }
+        })
+      ));
 
       setSelectedFiles([]);
       invalidatePublicAboutImagesCache();

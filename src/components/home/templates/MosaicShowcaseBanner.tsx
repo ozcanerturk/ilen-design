@@ -4,6 +4,8 @@ import type { HeroBanner } from '../../admin/AdminHeroBanners';
 import type { HeroBannerThemeTokens } from '../heroBannerThemes';
 import {
   TITLE_STYLE,
+  HeroMotionImage,
+  SPLIT_HERO_MEDIA_IMAGE_SIZES,
   heroContentClass,
   justifyClass,
   renderHighlightedTitle,
@@ -168,12 +170,13 @@ const MosaicShowcaseBanner = React.memo(({
         <div className="hero-mosaic-media-grid relative w-full md:flex-1 md:w-[52%] h-[150px] sm:h-[200px] md:h-auto md:min-h-0 grid grid-cols-5 grid-rows-2 gap-2 sm:gap-2.5 md:gap-3 order-1 md:order-2 shrink-0">
           <div className="group relative col-span-3 row-span-2 overflow-hidden rounded-2xl border border-white/10 bg-stone-900 shadow-[0_20px_60px_rgba(0,0,0,0.45)]">
             {heroImage && (
-              <img
-                src={heroImage}
+              <HeroMotionImage
+                imageUrl={heroImage}
+                banner={banner}
+                imageSizes={SPLIT_HERO_MEDIA_IMAGE_SIZES}
                 alt={banner.title || 'Mozaik ana görsel'}
                 className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-[1.06]"
-                loading="lazy"
-                decoding="async"
+                isPriorityImage={isSliderActive === true}
               />
             )}
             {/* Inner border highlight */}
@@ -192,12 +195,13 @@ const MosaicShowcaseBanner = React.memo(({
 
           <div className="group relative col-span-2 row-span-1 overflow-hidden rounded-2xl border border-white/10 bg-stone-900 shadow-[0_12px_40px_rgba(0,0,0,0.4)]">
             {tileA && (
-              <img
-                src={tileA}
+              <HeroMotionImage
+                imageUrl={tileA}
+                banner={banner}
+                imageSizes={SPLIT_HERO_MEDIA_IMAGE_SIZES}
                 alt=""
                 className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-[1.08]"
-                loading="lazy"
-                decoding="async"
+                isPriorityImage={false}
               />
             )}
             <span aria-hidden className="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/8" />
@@ -210,12 +214,13 @@ const MosaicShowcaseBanner = React.memo(({
 
           <div className="group relative col-span-2 row-span-1 overflow-hidden rounded-2xl border border-white/10 bg-stone-900 shadow-[0_12px_40px_rgba(0,0,0,0.4)]">
             {tileB && (
-              <img
-                src={tileB}
+              <HeroMotionImage
+                imageUrl={tileB}
+                banner={banner}
+                imageSizes={SPLIT_HERO_MEDIA_IMAGE_SIZES}
                 alt=""
                 className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-[1.08]"
-                loading="lazy"
-                decoding="async"
+                isPriorityImage={false}
               />
             )}
             <span aria-hidden className="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/8" />
