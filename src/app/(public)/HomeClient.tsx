@@ -2,23 +2,22 @@
 
 import dynamic from 'next/dynamic';
 
-// Loading fallback, mount sonrasi gercek Home layout'unun ust kismiyla AYNI dikey
-// alani ayirir: hero alani (home-hero-section, sabit 320/520/560 per-cihaz yukseklik)
-// + ilk urun bolumu reserve'u (home-product-section-reserve). ssr:false oldugu icin
-// sunucu HTML'inde sadece bu iskelet vardir; Home chunk'i inip mount olunca hero ve
-// bolumler ayni yuksekligi bulur — spinner -> mount gecisinde "yukari/asagi ziplama"
-// (CLS) olmaz. Spinner hero alaninin ortasinda gosterilir.
+// Loading fallback, mount sonrasi Home'un urun bolumleriyle AYNI dikey alani ayirir
+// (home-product-section-reserve). HERO ARTIK BURADA DEGIL: hero page.tsx'te
+// SERVER-render ediliyor (LCP gorseli ham HTML'de) ve bu dynamic ssr:false
+// sınırının USTUNDE duruyor. Bu yuzden skeleton sadece urun bolumleri icin yer
+// ayirir; aksi halde hero yukseligi iki kez ayrilip buyuk bosluk olusurdu.
+// Spinner ilk urun bolumu alaninda gosterilir.
 const Home = dynamic(() => import('@/src/legacy-pages/Home'), {
   ssr: false,
   loading: () => (
     <div className="home-page-surface" aria-hidden="true">
-      <section className="home-hero-section flex items-center justify-center">
+      <div className="home-product-section-reserve flex items-center justify-center">
         <span
           className="inline-block h-10 w-10 rounded-full border-4 border-[#D4AF37] border-t-transparent animate-spin"
           aria-hidden="true"
         />
-      </section>
-      <div className="home-product-section-reserve" />
+      </div>
     </div>
   ),
 });

@@ -11,6 +11,13 @@ import { seoToMetadata } from '../_lib/seoToMetadata';
 import StructuredData from '../_lib/StructuredData';
 import { getAllProducts } from '../_lib/productSnapshot';
 import { getHeroPreloadLinks } from '../_lib/heroPreload';
+import {
+  getHeroBanners,
+  getHeroLayout,
+  getHeroSliderSettings,
+  getHeroBannersKnown,
+} from '../_lib/heroSnapshot';
+import HeroBannersSection from '@/src/components/home/HeroBannersSection';
 import HomeClient from './HomeClient';
 
 // Anasayfa basligi marka-once formatinda ve TEK parca olmali:
@@ -39,6 +46,13 @@ export const metadata: Metadata = {
 export default function HomePage() {
   const products = getAllProducts();
   const heroPreloads = getHeroPreloadLinks();
+  // PERF: hero artik SERVER-render — gercek LCP gorseli + baslik ham HTML'de.
+  // Veri build-time snapshot'tan; HeroBannersSection bunu initial state olarak
+  // alir, client-ilk-render ayni veriyle seed'lenir (hydration mismatch yok).
+  const heroBanners = getHeroBanners();
+  const heroLayout = getHeroLayout();
+  const heroSliderSettings = getHeroSliderSettings();
+  const heroBannersKnown = getHeroBannersKnown();
 
   // SEO: anasayfanin ham HTML'inde gorunur baslik + marka aciklamasi + urun
   // ic linkleri bulunmali (Googlebot JS calistirmadan da indeksleyebilsin).
@@ -68,6 +82,15 @@ export default function HomePage() {
           buildWebSiteSchema(),
           buildWebPageSchema(seoTitle, seoDescription, '/', 'WebPage'),
         ]}
+      />
+
+      {/* PERF: hero server-render — LCP gorseli + baslik ham HTML'de, JS beklemez.
+          HomeClient (legacy Home) bunun ALTINDAKI urun bolumlerini client'ta mount eder. */}
+      <HeroBannersSection
+        initialBanners={heroBanners}
+        initialHeroLayout={heroLayout}
+        initialHeroSliderSettings={heroSliderSettings}
+        initialHeroBannersKnown={heroBannersKnown}
       />
 
       <HomeClient />

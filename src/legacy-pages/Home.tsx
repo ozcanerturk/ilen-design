@@ -19,7 +19,6 @@ import {
 import { useShopInteractionsState, useShopInteractionsApi } from '../contexts/ShopInteractionsContext';
 
 import Seo from '../components/Seo';
-import HeroBannersSection from '../components/home/HeroBannersSection';
 import { ArrowRight, Flame } from '../components/ui/InlineIcons';
 import {
   DEFAULT_OG_IMAGE,
@@ -567,7 +566,9 @@ function Home() {
       />
 
       <div className="home-page-surface transition-colors duration-300">
-        <HeroBannersSection />
+        {/* PERF: HeroBannersSection artik page.tsx'te SERVER-render ediliyor
+            (LCP gorseli + baslik ham HTML'de). Burada tekrar render EDILMEZ
+            (cift hero / cift yer-ayirma olmasin). */}
 
         {shouldShowHomeProductsUnavailable ? (
           <HomeProductsUnavailable

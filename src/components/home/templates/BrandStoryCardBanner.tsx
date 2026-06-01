@@ -7,6 +7,7 @@ import type { HeroBanner } from '../../admin/AdminHeroBanners';
 import type { HeroBannerThemeTokens } from '../heroBannerThemes';
 import {
   HeroContentBlock,
+  HeroDeferImagesContext,
   SPLIT_HERO_MEDIA_IMAGE_SIZES,
   heroContentClass,
   type SliderAnimationProps,
@@ -18,6 +19,9 @@ const BrandStoryCardBanner = React.memo(({
   sliderAnimationKey,
   theme,
 }: { banner: HeroBanner; idx: number; theme: HeroBannerThemeTokens } & SliderAnimationProps) => {
+  // Gizli set (CSS display:none) gorseli indirmesin diye priority'yi bastir (lazy).
+  const deferImages = React.useContext(HeroDeferImagesContext);
+  const imageIsPriority = isSliderActive && !deferImages;
   const videoId = extractYoutubeId(banner.youtubeUrl);
   const hasVideo = !!videoId && banner.type !== 'text';
   const [isVideoPlaying, setIsVideoPlaying] = useState(false);
@@ -51,9 +55,9 @@ const BrandStoryCardBanner = React.memo(({
             sizesOverride={SPLIT_HERO_MEDIA_IMAGE_SIZES}
             alt={banner.title || 'Brand Story'}
             className="img-focus-responsive absolute inset-0 w-full h-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.05]"
-            loading={isSliderActive ? 'eager' : 'lazy'}
-            decoding={isSliderActive ? 'sync' : 'async'}
-            fetchPriority={isSliderActive ? 'high' : 'auto'}
+            loading={imageIsPriority ? 'eager' : 'lazy'}
+            decoding={imageIsPriority ? 'sync' : 'async'}
+            fetchPriority={imageIsPriority ? 'high' : 'auto'}
           />
         ) : null}
 

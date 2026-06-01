@@ -70,6 +70,21 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     // Vite tarafinda data-next yoktur, Seo eski sekilde DOM'a meta yazar.
     <html lang="tr" data-next="1" suppressHydrationWarning>
       <head>
+        {/* PERF: Inter (latin-ext) fontunu erken preload et. index.css'teki
+            @font-face self-host woff2 + font-display:swap kullaniyor (iyi), ama
+            preload olmadan tarayici fonti ancak CSS indirilip parse edilince
+            kesfediyor -> metin once fallback fontla cizilip sonra Inter'e geciyor
+            (FOUT + kucuk metin kaymasi). latin-ext varyantini onceliyoruz cunku
+            Turkce karakterler (s/g/i/o/u/c) orada; latin-ext gelince Turkce
+            metin tek seferde dogru fontla boyanir. crossOrigin: woff2 istekleri
+            CORS-anonim modunda cekilir (font fetch zorunlulugu). */}
+        <link
+          rel="preload"
+          href="/fonts/static/inter-latin-ext-wght-normal.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
         {/* PERF: Tum urun/banner gorselleri ayri bir origin'den
             (image-uploader.ilendesignn.workers.dev) geliyor. preconnect olmadan
             tarayici ilk <img> HTML'de gorunene kadar bu origin'e baglanmiyor;

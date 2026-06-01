@@ -5,6 +5,7 @@ import type { HeroBanner } from '../../admin/AdminHeroBanners';
 import type { HeroBannerThemeTokens } from '../heroBannerThemes';
 import {
   POLAROID_HERO_IMAGE_SIZES,
+  HeroDeferImagesContext,
   TITLE_STYLE,
   getHeroImageFitStyle,
   heroContentClass,
@@ -21,6 +22,8 @@ const PolaroidStickerMobileBanner = React.memo(({
   theme,
   idx,
 }: { banner: HeroBanner; theme: HeroBannerThemeTokens; idx: number } & SliderAnimationProps) => {
+  // Gizli set (CSS display:none) gorseli indirmesin diye priority'yi bastir (lazy).
+  const deferImages = React.useContext(HeroDeferImagesContext);
   const align = resolveAlign(banner);
   const rowJustifyClass =
     align === 'center' ? 'justify-center' : align === 'right' ? 'justify-end' : 'justify-start';
@@ -65,9 +68,9 @@ const PolaroidStickerMobileBanner = React.memo(({
                 sizesOverride={POLAROID_HERO_IMAGE_SIZES}
                 alt={banner.title || 'Polaroid'}
                 className="img-focus-responsive absolute inset-0 h-full w-full object-cover"
-                loading="eager"
+                loading={deferImages ? 'lazy' : 'eager'}
                 decoding="async"
-                fetchPriority="high"
+                fetchPriority={deferImages ? 'auto' : 'high'}
               />
             )}
             <span aria-hidden className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-black/5" />

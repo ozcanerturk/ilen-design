@@ -19,6 +19,16 @@ import { FeatureCell } from './HeroFeatureCell';
 
 export const TITLE_STYLE: React.CSSProperties = { fontFamily: HERO_TITLE_FONT_FAMILY };
 
+// SSR hero artik mobil + desktop banner setlerini AYNI ANDA render edip CSS
+// (hidden md:block / block md:hidden) ile gorunurlugu secer. Sorun: tarayici
+// display:none icindeki loading=eager gorselleri YINE indirir (deneyle dogrulandi),
+// loading=lazy olanlari indirmez. Bu context true oldugunda hero gorselleri lazy
+// olur -> GIZLI set (display:none) hic indirilmez, GORUNUR set viewport'ta oldugu
+// icin hemen yuklenir + LCP gorseli media-scoped <link rel=preload> ile zaten
+// yuksek oncelikli gelir. Default false: eski (priority/eager) davranis korunur,
+// hicbir mevcut kullanim etkilenmez.
+export const HeroDeferImagesContext = React.createContext(false);
+
 export const heroContentClass = (isSliderActive?: boolean) =>
   isSliderActive === false ? 'hero-content-hidden' : 'hero-content-fade';
 
@@ -170,6 +180,12 @@ const HeroMotionImage = React.forwardRef<HTMLImageElement, HeroMotionImageProps>
   isVisibleSlide = true,
   motionKey,
 }, ref) => {
+  // deferImages: bu set CSS ile gizlenebilir (mobil/desktop SSR cift-render).
+  // Gizli set display:none olur; lazy gorsel indirilmez. Bu yuzden priority'yi
+  // bastirir -> lazy. Gorunur sette img viewport'ta oldugu icin yine hemen yuklenir,
+  // LCP'yi media-scoped preload garanti eder.
+  const deferImages = React.useContext(HeroDeferImagesContext);
+  const effectivePriority = isPriorityImage && !deferImages;
   const imageVariants = getHeroImageVariantsForUrl(banner, imageUrl);
   const avifSource = getResponsiveImageSourceProps(imageVariants, imageSizes, 'avif');
   const image = (
@@ -188,9 +204,9 @@ const HeroMotionImage = React.forwardRef<HTMLImageElement, HeroMotionImageProps>
       width={1200}
       height={675}
       className={className}
-      loading={isPriorityImage ? 'eager' : 'lazy'}
-      fetchPriority={isPriorityImage ? 'high' : 'auto'}
-      decoding={isPriorityImage ? 'sync' : 'async'}
+      loading={effectivePriority ? 'eager' : 'lazy'}
+      fetchPriority={effectivePriority ? 'high' : 'auto'}
+      decoding={effectivePriority ? 'sync' : 'async'}
     />
   );
 

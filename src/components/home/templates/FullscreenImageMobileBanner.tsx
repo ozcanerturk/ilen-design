@@ -5,6 +5,7 @@ import type { HeroBanner } from '../../admin/AdminHeroBanners';
 import type { HeroBannerThemeTokens } from '../heroBannerThemes';
 import {
   FULL_HERO_IMAGE_SIZES,
+  HeroDeferImagesContext,
   TITLE_STYLE,
   getHeroImageFitStyle,
   heroContentClass,
@@ -22,6 +23,8 @@ const FullscreenImageMobileBanner = React.memo(({
   sliderAnimationKey,
   theme,
 }: { banner: HeroBanner; theme: HeroBannerThemeTokens } & SliderAnimationProps) => {
+  // Gizli set (CSS display:none) gorseli indirmesin diye priority'yi bastir (lazy).
+  const deferImages = React.useContext(HeroDeferImagesContext);
   const align = resolveAlign(banner);
   const vertical = resolveVertical(banner);
   const rowJustifyClass =
@@ -45,9 +48,9 @@ const FullscreenImageMobileBanner = React.memo(({
           sizesOverride={FULL_HERO_IMAGE_SIZES}
           alt={banner.title || 'Mobil'}
           className="absolute inset-0 h-full w-full object-cover"
-          loading="eager"
+          loading={deferImages ? 'lazy' : 'eager'}
           decoding="async"
-          fetchPriority="high"
+          fetchPriority={deferImages ? 'auto' : 'high'}
         />
       )}
 

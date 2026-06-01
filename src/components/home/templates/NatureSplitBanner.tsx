@@ -6,6 +6,7 @@ import { extractYoutubeId } from '../../../utils/youtube';
 import type { HeroBanner } from '../../admin/AdminHeroBanners';
 import type { HeroBannerThemeTokens } from '../heroBannerThemes';
 import {
+  HeroDeferImagesContext,
   SPLIT_HERO_MEDIA_IMAGE_SIZES,
   TITLE_STYLE,
   heroContentClass,
@@ -22,6 +23,9 @@ const NatureSplitBanner = React.memo(({
   sliderAnimationKey,
   theme,
 }: { banner: HeroBanner; theme: HeroBannerThemeTokens } & SliderAnimationProps) => {
+  // Gizli set (CSS display:none) gorseli indirmesin diye priority'yi bastir (lazy).
+  const deferImages = React.useContext(HeroDeferImagesContext);
+  const imageIsPriority = isSliderActive && !deferImages;
   const videoFirst = banner.splitMediaSide === 'left';
   const videoId = extractYoutubeId(banner.youtubeUrl);
   const hasVideo = isUsableYoutubeId(videoId) && banner.type !== 'text';
@@ -136,9 +140,9 @@ const NatureSplitBanner = React.memo(({
             sizesOverride={SPLIT_HERO_MEDIA_IMAGE_SIZES}
             alt={banner.title || 'Nature Split'}
             className="img-focus-responsive absolute inset-0 w-full h-full object-cover"
-            loading={isSliderActive ? 'eager' : 'lazy'}
-            decoding={isSliderActive ? 'sync' : 'async'}
-            fetchPriority={isSliderActive ? 'high' : 'auto'}
+            loading={imageIsPriority ? 'eager' : 'lazy'}
+            decoding={imageIsPriority ? 'sync' : 'async'}
+            fetchPriority={imageIsPriority ? 'high' : 'auto'}
           />
         ) : (
           <div className="absolute inset-0 bg-stone-800" />
