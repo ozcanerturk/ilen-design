@@ -9,6 +9,7 @@
 // Cozum: JSON'u dogrudan import ediyoruz; webpack build sirasinda icerigi
 // bundle'a gomer, hem build-time (generateStaticParams) hem runtime calisir.
 import type { Product } from '@/src/types';
+import type { ResponsiveImageVariant } from '@/src/utils/imageVariants';
 import snapshotJson from '../../../public/homepage-snapshot.json';
 
 export interface SnapshotProduct {
@@ -74,10 +75,30 @@ export interface SnapshotAboutImage {
   isActive: boolean;
 }
 
+// Portfolyo (calismalarimiz) ogesi. src/services/homepageSnapshot.ts'teki
+// HomepagePortfolioItem ile AYNI sekil; burada lokal tutariz (bu dosya
+// client servis import etmez, mevcut SnapshotProduct/SnapshotAboutImage gibi).
+export interface SnapshotPortfolioItem {
+  id: string;
+  imageUrl: string;
+  imageVariants?: ResponsiveImageVariant[];
+  gallery?: string[];
+  galleryImageVariants?: Record<string, ResponsiveImageVariant[]>;
+  projectName?: string;
+  category?: string;
+  location?: string;
+  year?: string;
+  description?: string;
+  caption?: string;
+  order: number;
+  youtubeUrl?: string;
+}
+
 const snapshot = snapshotJson as {
   allProducts?: SnapshotProduct[];
   homeProducts?: Partial<SnapshotHomeProducts>;
   aboutImages?: SnapshotAboutImage[];
+  portfolioItems?: SnapshotPortfolioItem[];
   productCategories?: string[];
 };
 
@@ -89,6 +110,16 @@ const snapshot = snapshotJson as {
 export function getAboutImages(): SnapshotAboutImage[] {
   return (snapshot?.aboutImages ?? [])
     .filter((img) => img?.isActive !== false && Boolean(img?.imageUrl))
+    .sort((a, b) => (a.order ?? 9999) - (b.order ?? 9999));
+}
+
+// Portfolyo ogeleri build sirasinda bundle'a gomulu snapshot'tan SENKRON okunur
+// (getAboutImages ile ayni mantik). /calismalarimiz sayfasinin ilk-ekran SSR
+// blogu bunu kullanir -> cold cache'te client fetch round-trip'i beklenmez,
+// ilk paint'te hazirdir. order artan; imageUrl bos olanlar elenir.
+export function getPortfolioItems(): SnapshotPortfolioItem[] {
+  return (snapshot?.portfolioItems ?? [])
+    .filter((item) => Boolean(item?.imageUrl))
     .sort((a, b) => (a.order ?? 9999) - (b.order ?? 9999));
 }
 
