@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { getAllProducts, type SnapshotProduct } from './productSnapshot';
+import type { SnapshotProduct } from './productSnapshot';
 import {
   buildImageSrcSet,
   getResponsiveImageSourceProps,
@@ -7,30 +7,28 @@ import {
 } from '@/src/utils/imageVariants';
 import { getProductPath } from '@/src/utils/seo';
 
-// Server-render edilen STATIK ilk-ekran urun kartlari. PersistentProductsClient'in
-// dynamic(ssr:false) loading fallback'i olarak kullanilir: interaktif legacy liste
-// (Products.tsx) JS inip mount olana kadar kullanici BOS SPINNER yerine gercek
-// urunleri (gorsel + isim + fiyat + tiklanabilir link) gorur.
+// Server-render edilen STATIK ilk-ekran blogu. PersistentProductsClient'in
+// interaktif legacy listesi (Products.tsx) JS inip mount olana kadar gosterilir:
+// kullanici BOS SPINNER yerine gercek urunleri (gorsel + isim + fiyat + tiklanabilir
+// link) gorur. Mount tamamlaninca StaticFirstRowGate bu blogu gizler, interaktif
+// liste devralir.
 //
-// KRITIK: bu blok JS calistirmadan, build-time bundle'a gomulu getAllProducts()
-// verisinden uretilir (bkz productSnapshot.ts) -> cold cache'te 437KB snapshot
-// agdan inene kadar beklenmez; ilk paint'te kartlar hazirdir.
+// KRITIK: build-time bundle'a gomulu urun verisinden uretilir (props ile gelir) ->
+// cold cache'te 437KB snapshot agdan inene kadar beklenmez; ilk paint'te hazirdir.
 //
-// Layout, ProductCard'in gorsel idiom'unu (aspect 5/6 desktop / square mobile,
-// AVIF/WebP <picture>, ayni grid sutunlari ve sizes) birebir taklit eder ki
-// interaktif liste ustune mount olunca gorsel ziplama (CLS) olmasin.
+// CLS: blok, interaktif listenin (Products.tsx) TAM iskeletini taklit eder:
+// ust pad, mobil kategori paneli, baslik (kategori adi + 'X urun gosteriliyor'),
+// sort menüsü placeholder'i ve AYNI grid sutunlari/gap. Boylece interaktif liste
+// devralinca dikey/yatay ZIPLAMA (CLS) olmaz. Kategori sayfasinda da DOGRU urunler
+// gosterilir (products prop'u kategoriye gore filtreli gelir) -> "once farkli urun
+// sonra degisir" sorunu da biter.
 
-// ProductCard ile AYNI sizes degeri (Products.tsx grid'i bunu geciyor).
 const PRODUCT_GRID_IMAGE_SIZES =
   '(max-width: 639px) calc(50vw - 22px), (max-width: 767px) calc(50vw - 24px), (max-width: 1279px) calc(33vw - 24px), calc(25vw - 28px)';
 
-// Masaustunde ilk satir = 4 kart. Tabletde 3, mobilde 2 sutun grid oldugu icin
-// 4 kart render etmek her kirilimda ilk ekrani (en azindan ilk satiri) doldurur.
-// 6'ya cikarmiyoruz: SSR HTML'i hafif kalsin, gerisini interaktif liste yukler.
+// Masaustunde ilk satir = 4 kart (xl grid 4 sutun). Mobil 2, tablet 3 sutun
+// oldugu icin 4 kart her kirilimda en az ilk satiri doldurur.
 const FIRST_ROW_COUNT = 4;
-
-// ProductCard'daki prioritizeImage (idx < columns) mantigi: ilk satirin LCP
-// adayi gorselleri yuksek oncelikle indirilsin. Masaustu ilk satir = 4.
 const EAGER_PRIORITY_COUNT = 4;
 
 const hasPriceDrop = (product: SnapshotProduct) =>
@@ -115,40 +113,94 @@ function FirstRowProductCard({
   );
 }
 
-// Interaktif liste mount olana kadar gosterilen statik ilk-ekran gridi.
-// Products.tsx grid'iyle AYNI sutun/gap siniflari kullanilir; ust pad de
-// Products.tsx kok kapsayicisiyla ayni (header yuksekligi) ki interaktif liste
-// devraldiginda dikey ziplama olmasin.
-export default function ProductsFirstRowSSR() {
-  const products = getAllProducts()
+interface ProductsFirstRowSSRProps {
+  // Bu sayfanin (kategori veya tum urunler) ilk-ekran urunleri. Kategori
+  // sayfasinda kategoriye gore filtreli gelir -> dogru urunler gosterilir.
+  products: SnapshotProduct[];
+  // H1 basligi: 'Tüm Ürünler' veya kategori adi. Interaktif listeyle (Products.tsx
+  // activeCategory) AYNI metin -> baslik degisince bile yatay/dikey kayma olmaz.
+  heading: string;
+  // Toplam urun sayisi ('X ürün gösteriliyor'). Interaktif liste mount olunca
+  // ayni sayiyi gosterir; placeholder olarak verilen sayi yaklasik kalsa da
+  // baslik yuksekligi sabit oldugu icin CLS yaratmaz.
+  totalCount: number;
+}
+
+// Interaktif liste (Products.tsx) mount olana kadar gosterilen statik ilk-ekran.
+// Products.tsx kok iskeletiyle (ust pad, mobil kategori paneli, baslik + sort,
+// grid sutunlari) AYNI -> devralinca CLS olmaz.
+export default function ProductsFirstRowSSR({
+  products,
+  heading,
+  totalCount,
+}: ProductsFirstRowSSRProps) {
+  const firstRow = products
     .filter((p) => typeof p.price === 'number' && Boolean(p.imageUrl))
     .slice(0, FIRST_ROW_COUNT);
 
-  if (products.length === 0) {
-    return (
-      <div className="min-h-screen pt-[calc(var(--app-header-height,6rem)+2rem)]" aria-hidden="true" />
-    );
-  }
-
   return (
-    <div className="min-h-screen bg-stone-50 pt-[calc(var(--app-header-height,6rem)+0.75rem)] sm:pt-[calc(var(--app-header-height,6rem)+1.25rem)] lg:pt-[calc(var(--app-header-height,6rem)+12px)]">
+    <div
+      className="min-h-screen bg-stone-50 pb-3 pt-[calc(var(--app-header-height,6rem)+0.75rem)] sm:pb-5 sm:pt-[calc(var(--app-header-height,6rem)+1.25rem)] lg:pb-6 lg:pt-[calc(var(--app-header-height,6rem)+12px)]"
+      aria-label="Ürünler yükleniyor"
+    >
       <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-8 xl:px-0">
-        {/* lg sol kategori kolonunun yerini bos birakir; grid hizalamasi
-            interaktif listeyle ayni kalsin diye. */}
-        <div className="grid lg:grid-cols-[230px_minmax(0,1fr)] lg:gap-6 xl:grid-cols-[250px_minmax(0,1fr)]">
-          <div className="hidden lg:block" aria-hidden="true" />
-          <div
-            className="grid w-full grid-cols-2 items-stretch gap-3 pb-3 sm:gap-4 sm:pb-4 md:grid-cols-3 md:gap-5 md:pb-5 xl:grid-cols-4 xl:gap-6 xl:pb-6"
-            aria-label="Ürünler yükleniyor"
-          >
-            {products.map((product, idx) => (
-              <FirstRowProductCard
-                key={product.id}
-                product={product}
-                prioritize={idx < EAGER_PRIORITY_COUNT}
-              />
-            ))}
+        {/* Mobil kategori paneli placeholder'i (Products.tsx lg:hidden paneliyle
+            ayni yukseklik) -> mobilde baslik altinda kayma olmasin. */}
+        <div className="mb-3 sm:mb-5 lg:hidden" aria-hidden="true">
+          <div className="products-category-panel relative overflow-hidden rounded-2xl border border-stone-200/80 bg-white p-2 shadow-sm shadow-stone-900/[0.04]">
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-[4px] bg-gradient-to-r from-[#0a261d] via-[#D4AF37] to-[#0a261d] opacity-95" />
+            <div className="mb-2 flex items-center justify-between gap-3 px-1.5 pt-1">
+              <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-stone-500 sm:text-[11px] sm:tracking-[0.16em]">
+                KATEGORİLER
+              </span>
+            </div>
+            <div className="flex w-max items-center gap-1.5 pb-0.5 sm:gap-2 sm:pb-1">
+              {Array.from({ length: 5 }, (_, idx) => (
+                <span
+                  key={idx}
+                  className="h-9 w-24 shrink-0 rounded-full bg-stone-100 sm:h-10 sm:w-28"
+                />
+              ))}
+            </div>
           </div>
+        </div>
+
+        <div className="grid lg:grid-cols-[230px_minmax(0,1fr)] lg:gap-6 xl:grid-cols-[250px_minmax(0,1fr)]">
+          {/* lg sol kategori kolonu placeholder'i (Products.tsx aside ile ayni
+              genislik) -> masaustunde grid hizalamasi sabit kalsin. */}
+          <div className="hidden lg:block" aria-hidden="true" />
+
+          <section className="min-w-0">
+            {/* Baslik satiri: Products.tsx ile ayni yukseklik/yapida. */}
+            <div className="mb-3 sm:mb-5 lg:mb-6">
+              <div className="flex w-full items-center justify-between gap-2 sm:items-end sm:gap-4">
+                <div className="min-w-0">
+                  <h1 className="truncate text-xl font-medium leading-tight text-stone-950 md:text-2xl">
+                    {heading}
+                  </h1>
+                  <div className="mt-1 flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5 text-xs font-medium text-stone-500 md:text-sm">
+                    <span>{totalCount} ürün gösteriliyor</span>
+                  </div>
+                </div>
+                {/* Sort menüsü placeholder'i (Products.tsx sort butonuyla ayni boyut). */}
+                <div
+                  className="h-10 w-[136px] shrink-0 rounded-xl border border-stone-200 bg-white shadow-sm shadow-stone-900/[0.03] min-[380px]:w-36 sm:h-11 sm:w-52 md:w-56"
+                  aria-hidden="true"
+                />
+              </div>
+            </div>
+
+            {/* Urun gridi: Products.tsx ile AYNI sutun/gap siniflari. */}
+            <div className="grid w-full grid-cols-2 items-stretch gap-3 pb-3 sm:gap-4 sm:pb-4 md:grid-cols-3 md:gap-5 md:pb-5 xl:grid-cols-4 xl:gap-6 xl:pb-6">
+              {firstRow.map((product, idx) => (
+                <FirstRowProductCard
+                  key={product.id}
+                  product={product}
+                  prioritize={idx < EAGER_PRIORITY_COUNT}
+                />
+              ))}
+            </div>
+          </section>
         </div>
       </div>
     </div>

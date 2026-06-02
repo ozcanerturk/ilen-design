@@ -136,7 +136,10 @@ const warnImageProcessingFallback = (message: string, error?: unknown) => {
 const loadImage = async (file: File): Promise<LoadedImage | null> => {
   try {
     if (typeof createImageBitmap !== 'undefined') {
-      const bitmap = await createImageBitmap(file);
+      // imageOrientation: 'from-image' -> telefon fotograflarinin EXIF yonelimini
+      // piksellere uygular. Boylece yan/ters donmus gorseller crop + upload sirasinda
+      // dik islenir; cikti WebP/AVIF'te EXIF tasinmadigi icin cift donme olmaz.
+      const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
       return {
         image: bitmap as unknown as HTMLImageElement, // Mock to satisfy signature where used with drawImage
         width: bitmap.width,
@@ -365,6 +368,88 @@ export const compressImage = (
     prepared.cleanup();
     return prepared.file;
   });
+};
+
+const canvasToPngFile = (canvas: HTMLCanvasElement, fileName: string): Promise<File> =>
+  new Promise((resolve, reject) => {
+    try {
+      canvas.toBlob(
+        (blob) => {
+          if (!blob) {
+            reject(new Error('Canvas PNG ciktisi uretilemedi.'));
+            return;
+          }
+          resolve(new File([blob], fileName, { type: 'image/png' }));
+        },
+        'image/png'
+      );
+    } catch (error) {
+      reject(new Error('Canvas PNG ciktisi uretilemedi.', { cause: error }));
+    }
+  });
+
+export interface CropRect {
+  sx: number;
+  sy: number;
+  sWidth: number;
+  sHeight: number;
+}
+
+// Crop adimi: ImageCropModal'in sectigi kaynak dikdortgenini (CropRect) verilen cikti
+// boyutuna canvas'a cizip yeni bir File uretir. Cikti, downstream upload hattina (yine
+// burada 0.92 ile yeniden sikistiran prepareCompressedImage) KAYNAK olur; bu yuzden
+// near-lossless WebP (~0.95) ile yazilir ve KUCULTULMEZ (max varyant 1600w'in altina
+// inilmez) - aksi halde cift sikistirma artefakti olusur. WebP encode edilemezse PNG
+// fallback (ikisi de ALLOWED_IMAGE_TYPES icinde).
+export const cropImageToFile = async (
+  file: File,
+  crop: CropRect,
+  outputWidth: number,
+  outputHeight: number
+): Promise<File> => {
+  const safeWidth = Math.max(1, Math.round(outputWidth));
+  const safeHeight = Math.max(1, Math.round(outputHeight));
+
+  const loaded = await loadImage(file);
+  if (!loaded) {
+    throw new Error(IMAGE_DECODE_ERROR_MESSAGE);
+  }
+
+  const canvas = document.createElement('canvas');
+  canvas.width = safeWidth;
+  canvas.height = safeHeight;
+
+  try {
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      throw new Error('Canvas 2D context olusturulamadi.');
+    }
+
+    ctx.drawImage(
+      loaded.image,
+      crop.sx,
+      crop.sy,
+      crop.sWidth,
+      crop.sHeight,
+      0,
+      0,
+      safeWidth,
+      safeHeight
+    );
+
+    const baseName = getImageBaseName(file);
+    if (canEncodeWebp()) {
+      try {
+        return await canvasToWebpFile(canvas, `${baseName}.webp`, 0.95);
+      } catch (error) {
+        warnImageProcessingFallback('Crop WebP encode basarisiz. PNG fallback kullaniliyor.', error);
+      }
+    }
+    return await canvasToPngFile(canvas, `${baseName}.png`);
+  } finally {
+    loaded.cleanup();
+    resetCanvas(canvas);
+  }
 };
 
 const createVariantCanvas = (

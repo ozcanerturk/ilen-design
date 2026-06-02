@@ -6,6 +6,7 @@ import { uploadResponsiveImageToCloudflareR2, uploadResponsiveImagesToCloudflare
 import { CONTENT_IMAGE_VARIANTS, type ResponsiveImageVariant } from '../../utils/imageVariants';
 import { extractYoutubeId } from '../../utils/youtube';
 import { useObjectUrl, useObjectUrls } from '../../hooks/useObjectUrls';
+import { useImageCropQueue } from '../../hooks/useImageCropQueue';
 import { invalidatePublicPortfolioCache } from '../../services/publicContentQueries';
 import { showAdminToast } from '../ui/AdminToast';
 
@@ -103,6 +104,19 @@ export default function AdminPortfolio({
   const [portfolioUploading, setPortfolioUploading] = useState(false);
   const portfolioImagePreviewUrl = useObjectUrl(portfolioImageFile);
   const portfolioGalleryPreviewUrls = useObjectUrls(portfolioGalleryFiles);
+  // Portfolyo gorselleri 4:5 (dikey portre) orana kirpilir (Portfolio.tsx aspect-[4/5]).
+  const portfolioImageCrop = useImageCropQueue({
+    aspectRatio: 4 / 5,
+    title: 'Ana Görseli Kırp',
+    onComplete: (files) => {
+      if (files[0]) setPortfolioImageFile(files[0]);
+    },
+  });
+  const portfolioGalleryCrop = useImageCropQueue({
+    aspectRatio: 4 / 5,
+    title: 'Galeri Görselini Kırp',
+    onComplete: (files) => setPortfolioGalleryFiles((prev) => [...prev, ...files]),
+  });
   const portfolioMainPreview = portfolioImagePreviewUrl || portfolioFormData.imageUrl;
   const portfolioPreviewYoutubeId = extractYoutubeId(portfolioFormData.youtubeUrl || '');
   const portfolioPreviewCount = (portfolioFormData.gallery?.length || 0) + portfolioGalleryFiles.length + (portfolioMainPreview ? 1 : 0);
@@ -507,10 +521,12 @@ export default function AdminPortfolio({
                             accept="image/*"
                             className="hidden"
                             onChange={(e) => {
-                              if (e.target.files && e.target.files[0]) setPortfolioImageFile(e.target.files[0]);
+                              portfolioImageCrop.enqueueFiles(e.target.files);
+                              e.target.value = '';
                             }}
                           />
                         </label>
+                        {portfolioImageCrop.modal}
                         <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50/60 px-3 py-2 text-[11px] leading-relaxed text-stone-600">
                           <div className="mb-1 font-bold uppercase tracking-wider text-stone-700">Önerilen ölçüler</div>
                           <ul className="list-disc pl-4 space-y-0.5">
@@ -589,12 +605,12 @@ export default function AdminPortfolio({
                             multiple
                             className="hidden"
                             onChange={(e) => {
-                              if (e.target.files) {
-                                setPortfolioGalleryFiles(prev => [...prev, ...Array.from(e.target.files!)]);
-                              }
+                              portfolioGalleryCrop.enqueueFiles(e.target.files);
+                              e.target.value = '';
                             }}
                           />
                         </label>
+                        {portfolioGalleryCrop.modal}
                         <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50/60 px-3 py-2 text-[11px] leading-relaxed text-stone-600">
                           <div className="mb-1 font-bold uppercase tracking-wider text-stone-700">Galeri görselleri için öneri</div>
                           <ul className="list-disc pl-4 space-y-0.5">

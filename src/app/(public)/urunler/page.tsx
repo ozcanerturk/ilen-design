@@ -4,6 +4,8 @@ import { buildWebPageSchema, canonicalUrl } from '@/src/utils/seo';
 import { seoToMetadata } from '../../_lib/seoToMetadata';
 import StructuredData from '../../_lib/StructuredData';
 import { getAllProducts } from '../../_lib/productSnapshot';
+import ProductsFirstRowSSR from '../../_lib/ProductsFirstRowSSR';
+import { StaticFirstRowGate } from './ProductsInteractiveReadyContext';
 
 const seoDescription = 'Koleksiyonumuzdaki tüm el işçiliği ahşap saksı, bahçe çiti ve dekoratif tasarımları keşfedin.';
 const seoCanonicalUrl = canonicalUrl('/urunler');
@@ -48,6 +50,16 @@ export default function ProductsPage() {
 
   return (
     <>
+      {/* Statik ilk-ekran kartlari: interaktif liste JS inip mount olana kadar
+          gercek urunleri (gorsel + isim + fiyat) gosterir. Mount sonrasi gizlenir. */}
+      <StaticFirstRowGate>
+        <ProductsFirstRowSSR
+          products={products}
+          heading="Tüm Ürünler"
+          totalCount={products.length}
+        />
+      </StaticFirstRowGate>
+
       <StructuredData data={collectionSchema} />
 
       {/* Interaktif urun listesi urunler/layout.tsx'te TEK SEFER mount edilir

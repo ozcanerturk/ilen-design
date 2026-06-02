@@ -58,6 +58,7 @@ import AdminProductListPanel from './products/AdminProductListPanel';
 import AdminProductSeoFields from './products/AdminProductSeoFields';
 import { showAdminToast } from '../ui/AdminToast';
 import ImageFocusPicker from './ImageFocusPicker';
+import { useImageCropQueue } from '../../hooks/useImageCropQueue';
 import type {
   AdminProductCardBadgeVisibility,
   AdminProductFormData,
@@ -502,6 +503,21 @@ export default function AdminProducts({
   const [adminFilter, setAdminFilter] = useState('');
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [galleryFiles, setGalleryFiles] = useState<File[]>([]);
+  // Ana gorsel: secilince once 5:6 orana kirpilir (ImageCropModal), sonra mevcut
+  // ImageFocusPicker ile odak ince ayari yapilir. Kirpilmis dosya setImageFile'a girer.
+  const mainImageCrop = useImageCropQueue({
+    aspectRatio: 5 / 6,
+    title: 'Ana Görseli Kırp',
+    onComplete: (files) => {
+      if (files[0]) setImageFile(files[0]);
+    },
+  });
+  // Galeri gorselleri: her biri sirayla 1:1 orana kirpilir, sonra mevcut listeye eklenir.
+  const galleryCrop = useImageCropQueue({
+    aspectRatio: 1,
+    title: 'Galeri Görselini Kırp',
+    onComplete: (files) => setGalleryFiles((prev) => [...prev, ...files]),
+  });
   const [draggedGalleryIdx, setDraggedGalleryIdx] = useState<number | null>(null);
   const [imagePreviewUrl, setImagePreviewUrl] = useState('');
   const [newCategoryName, setNewCategoryName] = useState('');
@@ -2047,7 +2063,7 @@ export default function AdminProducts({
                                 <label className="flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-dashed border-stone-300 bg-stone-50 px-2 py-1.5 text-[11px] font-bold text-stone-500 transition-colors hover:border-[#c09d2f] hover:text-[#c09d2f]">
                                   <ImageIcon className="h-3.5 w-3.5" />
                                   Değiştir
-                                  <input type="file" accept="image/*" className="hidden" onChange={e => { if (e.target.files && e.target.files[0]) setImageFile(e.target.files[0]); }} />
+                                  <input type="file" accept="image/*" className="hidden" onChange={e => { mainImageCrop.enqueueFiles(e.target.files); e.target.value = ''; }} />
                                 </label>
                               </div>
 
@@ -2083,6 +2099,7 @@ export default function AdminProducts({
                               <li><span className="font-semibold">İpucu:</span> ürünü ortalayın; üst/alt %10 boşluk bırakın (mobilde 1:1'e kırpılır).</li>
                             </ul>
                           </details>
+                          {mainImageCrop.modal}
                         </div>
 
                         <div className="rounded-xl border border-stone-200 bg-white p-3">
@@ -2200,9 +2217,11 @@ export default function AdminProducts({
                             <ImageIcon className="h-4 w-4" />
                             Galeri Görseli Ekle (Çoklu)
                             <input type="file" accept="image/*" multiple className="hidden" onChange={e => {
-                              if (e.target.files) setGalleryFiles(prev => [...prev, ...Array.from(e.target.files!)]);
+                              galleryCrop.enqueueFiles(e.target.files);
+                              e.target.value = '';
                             }} />
                           </label>
+                          {galleryCrop.modal}
 
                           {galleryPreviewUrls.length > 0 && (
                             <div className="mt-3 space-y-2">

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import ProductsHydrationBoundary from './ProductsHydrationBoundary';
-import ProductsFirstRowSSR from '../../_lib/ProductsFirstRowSSR';
+import PersistentProductsClient from './PersistentProductsClient';
+import { ProductsInteractiveReadyProvider } from './ProductsInteractiveReadyContext';
 
 // urunler bolumu ortak layout'u. KRITIK: interaktif urun listesi (legacy Products)
 // burada TEK SEFER mount edilir; /urunler ve /urunler/[kategori] arasinda gezinirken
@@ -8,20 +8,19 @@ import ProductsFirstRowSSR from '../../_lib/ProductsFirstRowSSR';
 // Kategori degistirince tam remount (spinner + bastan yukleme) yerine ayni instance
 // URL'den kategoriyi okuyup yerinde filtreler.
 //
-// SSR ILK-EKRAN: ProductsFirstRowSSR server component'i, build-time bundle'a gomulu
-// urun verisinden statik ilk-ekran kartlarini uretir (gorsel + isim + fiyat + link).
-// ProductsHydrationBoundary bunlari interaktif liste JS inip mount olana kadar
-// gosterir; boylece cold cache'te 437KB snapshot agdan inene kadar BOS EKRAN/spinner
-// yerine gercek urunler gorunur. Mount sonrasi statik blok gizlenir, interaktif liste
-// devralir (CLS'siz takas).
+// SSR ILK-EKRAN: statik kartlar artik PAGE seviyesinde uretilir (page.tsx +
+// [kategori]/page.tsx icindeki ProductsFirstRowSSR) cunku kategori bilgisi page'de.
+// Boylece kategori sayfasi DOGRU urunleri gosterir. Interaktif liste burada (layout)
+// kalici durur; mount olunca context flag'i (ProductsInteractiveReadyProvider) ile
+// tum statik bloklar gizlenir (CLS'siz takas).
 //
-// {children}: her page.tsx'in SADECE SEO blogu (sr-only urun listesi + JSON-LD).
-// Rota degisince yalnizca bu SEO HTML degisir; interaktif liste korunur.
+// {children}: her page.tsx'in statik ilk-ekran blogu + SEO blogu (sr-only liste +
+// JSON-LD). Rota degisince yalnizca bunlar degisir; interaktif liste korunur.
 export default function UrunlerLayout({ children }: { children: ReactNode }) {
   return (
-    <>
-      <ProductsHydrationBoundary staticFirstRow={<ProductsFirstRowSSR />} />
+    <ProductsInteractiveReadyProvider>
+      <PersistentProductsClient />
       {children}
-    </>
+    </ProductsInteractiveReadyProvider>
   );
 }

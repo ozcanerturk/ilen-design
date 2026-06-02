@@ -45,6 +45,7 @@ import {
 import { uploadResponsiveImageToCloudflareR2 } from '../../utils/imageUpload';
 import { CONTENT_IMAGE_VARIANTS, type ResponsiveImageVariant } from '../../utils/imageVariants';
 import { useObjectUrl } from '../../hooks/useObjectUrls';
+import { useImageCropQueue } from '../../hooks/useImageCropQueue';
 import { showAdminToast } from '../ui/AdminToast';
 import { slugifySeo } from '../../utils/seoPath.js';
 import { renderBlogContent } from '../../utils/blogContent';
@@ -142,6 +143,12 @@ export default function AdminBlog({ openSections, toggleSection }: AdminBlogProp
   const [editingPostId, setEditingPostId] = useState<string | null>(null);
   const [formData, setFormData] = useState<BlogFormState>(DEFAULT_FORM);
   const [coverImageFile, setCoverImageFile] = useState<File | null>(null);
+  // Kapak gorseli: secilince 16:9 orana kirpilir, sonra mevcut yukleme hattina girer.
+  const coverCrop = useImageCropQueue({
+    aspectRatio: 16 / 9,
+    title: 'Kapak Görselini Kırp',
+    onComplete: (files) => setCoverImageFile(files[0] || null),
+  });
   const [isUploading, setIsUploading] = useState(false);
   const [autoSlug, setAutoSlug] = useState(true);
   const [page, setPage] = useState(1);
@@ -668,7 +675,7 @@ export default function AdminBlog({ openSections, toggleSection }: AdminBlogProp
                           type="file"
                           accept="image/*"
                           className="hidden"
-                          onChange={(e) => setCoverImageFile(e.target.files?.[0] || null)}
+                          onChange={(e) => { coverCrop.enqueueFiles(e.target.files); e.target.value = ''; }}
                         />
                       </label>
                     )}
@@ -676,8 +683,9 @@ export default function AdminBlog({ openSections, toggleSection }: AdminBlogProp
                       type="file"
                       accept="image/*"
                       className="mt-2 block w-full text-xs text-stone-500"
-                      onChange={(e) => setCoverImageFile(e.target.files?.[0] || null)}
+                      onChange={(e) => { coverCrop.enqueueFiles(e.target.files); e.target.value = ''; }}
                     />
+                    {coverCrop.modal}
                   </div>
 
                   <div>

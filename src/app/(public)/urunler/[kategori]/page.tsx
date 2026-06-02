@@ -10,6 +10,8 @@ import {
   getProductsByCategory,
   type SnapshotProduct,
 } from '../../../_lib/productSnapshot';
+import ProductsFirstRowSSR from '../../../_lib/ProductsFirstRowSSR';
+import { StaticFirstRowGate } from '../ProductsInteractiveReadyContext';
 
 interface CategoryPageProps {
   params: Promise<{ kategori: string }>;
@@ -87,6 +89,18 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
 
   return (
     <>
+      {/* Statik ilk-ekran kartlari: bu KATEGORIYE ait dogru urunleri (gorsel +
+          isim + fiyat) interaktif liste mount olana kadar gosterir. Boylece
+          kategori sayfasinda once genel urunler gozukup sonra degisme sorunu
+          olmaz; mount sonrasi gizlenir (CLS'siz takas). */}
+      <StaticFirstRowGate>
+        <ProductsFirstRowSSR
+          products={products}
+          heading={categoryDisplayName}
+          totalCount={products.length}
+        />
+      </StaticFirstRowGate>
+
       {/* Interaktif urun listesi urunler/layout.tsx'te TEK SEFER mount edilir
           (kategori degisiminde remount olmasin diye). Burada sadece SEO blogu kalir.
 

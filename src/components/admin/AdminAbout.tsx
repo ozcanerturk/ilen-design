@@ -4,6 +4,7 @@ import { ArrowDown, ArrowUp, ChevronDown, ChevronUp, ImagePlus, Images, Loader2,
 import { db } from '../../services/firebaseDb';
 import { invalidatePublicAboutImagesCache } from '../../services/publicContentQueries';
 import { useObjectUrls } from '../../hooks/useObjectUrls';
+import { useImageCropQueue } from '../../hooks/useImageCropQueue';
 import { uploadResponsiveImagesToCloudflareR2 } from '../../utils/imageUpload';
 import { CONTENT_IMAGE_VARIANTS, type ResponsiveImageVariant } from '../../utils/imageVariants';
 import { showAdminToast } from '../ui/AdminToast';
@@ -52,6 +53,12 @@ const moveItem = (items: AboutImage[], fromIndex: number, toIndex: number) => {
 export default function AdminAbout({ openSections, toggleSection }: AdminAboutProps) {
   const [aboutImages, setAboutImages] = useState<AboutImage[]>([]);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+  // Hakkimizda galerisi 4:5 (dikey portre) orana kirpilir; secim mevcut listeyi degistirir.
+  const galleryCrop = useImageCropQueue({
+    aspectRatio: 4 / 5,
+    title: 'Görseli Kırp',
+    onComplete: (files) => setSelectedFiles(files),
+  });
   const [isLoading, setIsLoading] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const previewUrls = useObjectUrls(selectedFiles);
@@ -210,9 +217,10 @@ export default function AdminAbout({ openSections, toggleSection }: AdminAboutPr
                     type="file"
                     accept="image/*"
                     multiple
-                    onChange={(event) => setSelectedFiles(Array.from(event.target.files || []))}
+                    onChange={(event) => { galleryCrop.enqueueFiles(event.target.files); event.target.value = ''; }}
                     className="block w-full text-xs text-stone-500 file:mr-3 file:rounded-lg file:border-0 file:bg-stone-100 file:px-3 file:py-2 file:text-xs file:font-bold file:text-stone-700"
                   />
+                  {galleryCrop.modal}
                   <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50/60 px-3 py-2 text-[11px] leading-relaxed text-stone-600">
                     <div className="mb-1 font-bold uppercase tracking-wider text-stone-700">Önerilen ölçüler</div>
                     <ul className="list-disc pl-4 space-y-0.5">

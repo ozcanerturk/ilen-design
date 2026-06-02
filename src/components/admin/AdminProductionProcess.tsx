@@ -24,6 +24,7 @@ import {
 import { db } from '../../services/firebaseDb';
 import { invalidatePublicProductionProcessCache } from '../../services/publicContentQueries';
 import { useObjectUrls } from '../../hooks/useObjectUrls';
+import { useImageCropQueue } from '../../hooks/useImageCropQueue';
 import { uploadResponsiveImagesToCloudflareR2 } from '../../utils/imageUpload';
 import { extractYoutubeId } from '../../utils/youtube';
 import { CONTENT_IMAGE_VARIANTS, type ResponsiveImageVariant } from '../../utils/imageVariants';
@@ -84,6 +85,12 @@ export default function AdminProductionProcess({ openSections, toggleSection }: 
   const [settings, setSettings] = useState<ProductionProcessSettings>(EMPTY_SETTINGS);
   const [settingsDraft, setSettingsDraft] = useState<ProductionProcessSettings>(EMPTY_SETTINGS);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+  // Uretim sureci galerisi 4:5 (dikey) orana kirpilir; secim mevcut listeyi degistirir.
+  const galleryCrop = useImageCropQueue({
+    aspectRatio: 4 / 5,
+    title: 'Fotoğrafı Kırp',
+    onComplete: (files) => setSelectedFiles(files),
+  });
   const [isLoading, setIsLoading] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [isSavingSettings, setIsSavingSettings] = useState(false);
@@ -408,9 +415,10 @@ export default function AdminProductionProcess({ openSections, toggleSection }: 
                     type="file"
                     accept="image/*"
                     multiple
-                    onChange={(event) => setSelectedFiles(Array.from(event.target.files || []))}
+                    onChange={(event) => { galleryCrop.enqueueFiles(event.target.files); event.target.value = ''; }}
                     className="block w-full text-xs text-stone-500 file:mr-3 file:rounded-lg file:border-0 file:bg-stone-100 file:px-3 file:py-2 file:text-xs file:font-bold file:text-stone-700"
                   />
+                  {galleryCrop.modal}
                   <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50/60 px-3 py-2 text-[11px] leading-relaxed text-stone-600">
                     <div className="mb-1 font-bold uppercase tracking-wider text-stone-700">Önerilen ölçüler</div>
                     <ul className="list-disc space-y-0.5 pl-4">
