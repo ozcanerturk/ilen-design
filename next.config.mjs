@@ -47,7 +47,7 @@ const nextConfig = {
       "style-src-elem 'self' 'unsafe-inline'",
       "style-src-attr 'unsafe-inline'",
       "img-src 'self' data: blob: https:",
-      "connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://firebasestorage.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://content-firebaseappcheck.googleapis.com https://image-uploader.ilendesignn.workers.dev https://www.google.com https://apis.google.com https://accounts.google.com https://*.recaptcha.net https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://stats.g.doubleclick.net https://cloudflareinsights.com https://*.cloudflareinsights.com",
+      "connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://firebasestorage.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://content-firebaseappcheck.googleapis.com https://images.ilendesign.com https://image-uploader.ilendesignn.workers.dev https://www.google.com https://apis.google.com https://accounts.google.com https://*.recaptcha.net https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://stats.g.doubleclick.net https://cloudflareinsights.com https://*.cloudflareinsights.com",
       "frame-src https://www.google.com https://accounts.google.com https://apis.google.com https://*.firebaseapp.com https://www.youtube.com https://www.youtube-nocookie.com https://www.recaptcha.net",
       "font-src 'self' data:",
       "manifest-src 'self'",
@@ -95,6 +95,13 @@ const nextConfig = {
   images: {
     unoptimized: true,
     remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: 'images.ilendesign.com',
+      },
+      // Eski R2 worker domaini: mevcut Firestore/snapshot verilerinde gomulu eski
+      // gorsel URL'leri hala bu host'tan servis ediliyor (custom domain eklenince
+      // .workers.dev kapanmaz). Yeni yuklemeler images.ilendesign.com'a gider.
       {
         protocol: 'https',
         hostname: 'image-uploader.ilendesignn.workers.dev',

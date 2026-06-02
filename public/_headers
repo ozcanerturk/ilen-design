@@ -19,8 +19,9 @@
   # Firebase App Check (reCAPTCHA v3) için google.com/gstatic.com gerekli.
   # İletişim formu Cloudflare Pages Function (/api/contact) üzerinden Resend'e
   # server-side gönderildiği için connect-src'de mail servisi host'u yer almaz.
-  # Cloudflare R2 image worker için ilendesignn.workers.dev gerekli.
-  Content-Security-Policy: default-src 'none'; script-src 'self' https://www.google.com https://www.gstatic.com https://www.recaptcha.net; script-src-attr 'none'; style-src 'self'; style-src-elem 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://firebasestorage.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://image-uploader.ilendesignn.workers.dev https://www.google.com https://*.recaptcha.net; frame-src https://www.google.com https://www.youtube.com https://www.youtube-nocookie.com https://www.recaptcha.net; font-src 'self' data:; media-src 'self' https: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests; report-uri /csp-report
+  # Cloudflare R2 image worker için images.ilendesign.com (yeni custom domain) +
+  # image-uploader.ilendesignn.workers.dev (eski, mevcut verilerde gomulu) gerekli.
+  Content-Security-Policy: default-src 'none'; script-src 'self' https://www.google.com https://www.gstatic.com https://www.recaptcha.net; script-src-attr 'none'; style-src 'self'; style-src-elem 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://firebasestorage.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://images.ilendesign.com https://image-uploader.ilendesignn.workers.dev https://www.google.com https://*.recaptcha.net; frame-src https://www.google.com https://www.youtube.com https://www.youtube-nocookie.com https://www.recaptcha.net; font-src 'self' data:; media-src 'self' https: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests; report-uri /csp-report
 
 /
   Cache-Control: public, max-age=0, s-maxage=300, stale-while-revalidate=86400
