@@ -362,7 +362,7 @@ const ProductsPage = React.memo(function ProductsPage({ categorySlugOverride }: 
   }, []);
 
   // Fresh arrival -> en uste kaydir. Anasayfadaki "Tumunu Incele/Gor" / FIRSATLAR
-  // linkleri /urunler veya /urunler?kategori=indirimli'ye gider; kullanici anasayfada
+  // linkleri /urunler veya /urunler/indirimli'ye gider; kullanici anasayfada
   // asagi kaydirmisken tiklayinca bu sayfa MOUNT olur ve window scroll konumu (ile
   // window virtualizer'in scrollMargin'i) devralinip sayfanin en altina (footer'a)
   // dusuyordu. Mount'ta en uste alip virtualizer'i dogru konumdan baslatiriz; bir de

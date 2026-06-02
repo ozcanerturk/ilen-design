@@ -47,7 +47,7 @@ const DealsSection: React.FC<DealsSectionProps> = ({ products, isLoading = false
               <span className="hidden md:inline">Öne Çıkan Fırsatlar</span>
             </h2>
             <Link
-              to="/urunler?kategori=indirimli"
+              to="/urunler/indirimli"
               className="home-product-section-see-all group"
             >
               Tümünü İncele
@@ -61,7 +61,7 @@ const DealsSection: React.FC<DealsSectionProps> = ({ products, isLoading = false
           addToCart={addToCart}
           favorites={favorites}
           toggleFavorite={toggleFavorite}
-          seeAllLink="/urunler?kategori=indirimli"
+          seeAllLink="/urunler/indirimli"
           seeAllLabel="Tüm Fırsatları Gör"
           eagerImagesCount={eagerImagesCount}
           keyPrefix="deal"

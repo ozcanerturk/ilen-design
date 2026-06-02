@@ -513,7 +513,7 @@ export const AppHeader = React.memo(function AppHeader({
                 </a>
 
                 <DealButton
-                  to="/urunler?kategori=indirimli"
+                  to="/urunler/indirimli"
                   label="FIRSATLAR"
                   className="hidden shrink-0 transition-transform duration-500 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]/45 min-[767px]:inline-flex"
                 />
@@ -593,7 +593,7 @@ export const AppHeader = React.memo(function AppHeader({
                 </div>
 
                 <DealButton
-                  to="/urunler?kategori=indirimli"
+                  to="/urunler/indirimli"
                   label="FIRSATLAR"
                   mobileLabel="FIRSATLAR"
                   className="inline-flex shrink-0 transition-transform duration-500 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]/45"
