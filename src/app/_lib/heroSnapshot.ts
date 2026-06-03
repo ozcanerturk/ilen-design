@@ -24,7 +24,7 @@ import homepageSnapshot from '../../../public/homepage-snapshot.json';
 export type { HomepageHeroLayout, HomepageHeroSliderSettings };
 export { DEFAULT_HOMEPAGE_HERO_SLIDER_SETTINGS };
 
-const snapshot = homepageSnapshot as {
+const snapshot = homepageSnapshot as unknown as {
   heroBanners?: HeroBanner[];
   heroLayout?: HomepageHeroLayout;
   heroSliderSettings?: HomepageHeroSliderSettings;
