@@ -44,7 +44,7 @@ type HeroBannerButtonStyle = 'filled' | 'outline' | 'ghost';
 type HeroBannerAnimationType = 'none' | 'fade' | 'slide-left' | 'slide-up' | 'zoom';
 type HeroBannerTextTransform = 'none' | 'uppercase' | 'lowercase' | 'capitalize';
 type HeroBannerButtonPosition = 'after-subtitle' | 'after-title' | 'bottom-fixed';
-type HeroBannerDesignTemplate = 'video-split' | 'brand-story-card' | 'nature-card' | 'nature-split' | 'elegant-craftsmanship' | 'craftsmanship-grid' | 'editorial-magazine' | 'mosaic-showcase' | 'mobile-fullscreen' | 'mobile-polaroid';
+type HeroBannerDesignTemplate = 'video-split' | 'brand-story-card' | 'nature-card' | 'nature-split' | 'elegant-craftsmanship' | 'craftsmanship-grid' | 'editorial-magazine' | 'mosaic-showcase' | 'mobile-fullscreen' | 'mobile-polaroid' | 'mobile-diagonal' | 'mobile-stacked-card' | 'mobile-spotlight-arch';
 export type HeroBannerTitleHighlightMode = 'template' | 'none' | 'first-line' | 'last-line' | 'all' | 'custom';
 type HeroBannerSplitMediaSide = 'right' | 'left';
 type HeroBannerSplitMediaWidth = '45' | '50' | '55' | '60';
@@ -803,6 +803,96 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
     set,
   ]);
 
+  const applyMobileDiagonalTemplate = useCallback(() => {
+    setBannerMediaType('image');
+    setPreviewMode(false);
+    setBannerEditTab('design');
+    set({
+      designTemplate: 'mobile-diagonal',
+      width: 'full',
+      showOnlyOnMobile: true,
+      textAlign: bannerFormData.textAlign || 'left',
+      textPosition: bannerFormData.textPosition || 'bottom',
+      badge: bannerFormData.badge || 'YENİ SEZON',
+      title: bannerFormData.title || 'Zamansız\ntasarım.',
+      subtitle:
+        bannerFormData.subtitle ||
+        'Doğal ahşap ve usta el işçiliği bir arada; yaşam alanlarınız için karakterli parçalar.',
+      buttonText: bannerFormData.buttonText || 'Koleksiyonu Keşfet',
+      showSecondButton: false,
+      titleHighlightMode: 'template',
+      titleHighlightText: '',
+    });
+  }, [
+    bannerFormData.badge,
+    bannerFormData.buttonText,
+    bannerFormData.subtitle,
+    bannerFormData.textAlign,
+    bannerFormData.textPosition,
+    bannerFormData.title,
+    set,
+  ]);
+
+  const applyMobileStackedCardTemplate = useCallback(() => {
+    setBannerMediaType('image');
+    setPreviewMode(false);
+    setBannerEditTab('design');
+    set({
+      designTemplate: 'mobile-stacked-card',
+      width: 'full',
+      showOnlyOnMobile: true,
+      textAlign: bannerFormData.textAlign || 'left',
+      textPosition: bannerFormData.textPosition || 'center',
+      badge: bannerFormData.badge || 'KOLEKSİYON',
+      title: bannerFormData.title || 'El emeği\nkareler.',
+      subtitle:
+        bannerFormData.subtitle ||
+        'İlen atölyesinden seçilmiş parçalar; her biri kendi hikâyesini taşıyan zarif dokunuşlar.',
+      buttonText: bannerFormData.buttonText || 'Hepsini Gör',
+      showSecondButton: false,
+      titleHighlightMode: 'template',
+      titleHighlightText: '',
+    });
+  }, [
+    bannerFormData.badge,
+    bannerFormData.buttonText,
+    bannerFormData.subtitle,
+    bannerFormData.textAlign,
+    bannerFormData.textPosition,
+    bannerFormData.title,
+    set,
+  ]);
+
+  const applyMobileSpotlightArchTemplate = useCallback(() => {
+    setBannerMediaType('image');
+    setPreviewMode(false);
+    setBannerEditTab('design');
+    set({
+      designTemplate: 'mobile-spotlight-arch',
+      width: 'full',
+      showOnlyOnMobile: true,
+      textAlign: bannerFormData.textAlign || 'center',
+      textPosition: bannerFormData.textPosition || 'center',
+      badge: bannerFormData.badge || 'VİTRİN',
+      title: bannerFormData.title || 'Sahnede\nustalık.',
+      subtitle:
+        bannerFormData.subtitle ||
+        'Özenle seçilmiş bir parça, ışığın altında; ahşabın doğal dokusu tüm zarafetiyle.',
+      buttonText: bannerFormData.buttonText || 'İncele',
+      showSecondButton: false,
+      titleHighlightMode: 'template',
+      titleHighlightText: '',
+    });
+  }, [
+    bannerFormData.badge,
+    bannerFormData.buttonText,
+    bannerFormData.subtitle,
+    bannerFormData.textAlign,
+    bannerFormData.textPosition,
+    bannerFormData.title,
+    set,
+  ]);
+
   const closeBannerForm = useCallback(() => {
     setEditingBannerId(null);
     setBannerImageFile(null);
@@ -953,7 +1043,10 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
       banner.designTemplate === 'editorial-magazine' ||
       banner.designTemplate === 'mosaic-showcase' ||
       banner.designTemplate === 'mobile-fullscreen' ||
-      banner.designTemplate === 'mobile-polaroid'
+      banner.designTemplate === 'mobile-polaroid' ||
+      banner.designTemplate === 'mobile-diagonal' ||
+      banner.designTemplate === 'mobile-stacked-card' ||
+      banner.designTemplate === 'mobile-spotlight-arch'
         ? banner.designTemplate
         : 'brand-story-card';
     setHeroDeviceTab(mobileBanner ? 'mobile' : 'desktop');
@@ -1443,6 +1536,9 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
                             applyMosaicShowcaseTemplate={applyMosaicShowcaseTemplate}
                             applyMobileFullscreenTemplate={applyMobileFullscreenTemplate}
                             applyMobilePolaroidTemplate={applyMobilePolaroidTemplate}
+                            applyMobileDiagonalTemplate={applyMobileDiagonalTemplate}
+                            applyMobileStackedCardTemplate={applyMobileStackedCardTemplate}
+                            applyMobileSpotlightArchTemplate={applyMobileSpotlightArchTemplate}
                           />
 
                           <SimpleHeroContentFields

@@ -59,8 +59,8 @@ function PanelLoadingFallback({ label, side }: { label: string; side: 'left' | '
   // Bos beyaz blok yerine asil panel boyutunu (w-[min(88vw,360px)]) ve koyu ust
   // serit hissini taklit eden hafif bir iskelet -> "sayfa beyaz oldu" hissi olmaz.
   return (
-    <div className="fixed inset-0 z-[60] bg-stone-950/35 backdrop-blur-sm" role="status" aria-live="polite" aria-label={label}>
-      <div className={`absolute inset-y-0 ${panelPositionClass} flex w-[min(88vw,360px)] max-w-sm flex-col bg-white shadow-2xl shadow-stone-950/15`}>
+    <div className={`fixed inset-0 z-[60] bg-stone-950/35 backdrop-blur-sm${side === 'left' ? ' mobile-drawer-backdrop' : ''}`} role="status" aria-live="polite" aria-label={label}>
+      <div className={`absolute inset-y-0 ${panelPositionClass} flex w-[min(88vw,360px)] max-w-sm flex-col bg-white shadow-2xl shadow-stone-950/15${side === 'left' ? ' mobile-drawer-panel' : ''}`}>
         <div className="flex items-center justify-between bg-[#0a261d] px-4 py-4">
           <span className="h-5 w-28 rounded bg-white/15" aria-hidden="true" />
           <span className="h-10 w-10 shrink-0 rounded-full bg-white/10" aria-hidden="true" />

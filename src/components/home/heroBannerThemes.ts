@@ -10,7 +10,10 @@ export type HeroBannerDesignTemplateKey =
   | 'editorial-magazine'
   | 'mosaic-showcase'
   | 'mobile-fullscreen'
-  | 'mobile-polaroid';
+  | 'mobile-polaroid'
+  | 'mobile-diagonal'
+  | 'mobile-stacked-card'
+  | 'mobile-spotlight-arch';
 
 export interface HeroBannerThemeTokens {
   rootBgClass: string;
@@ -179,6 +182,48 @@ const MOBILE_POLAROID: HeroBannerThemeTokens = {
   accentTextClass: 'text-[#D4AF37]',
 };
 
+// Mobil · Diyagonal Katman — koyu yesil cam panel uzerinde beyaz/altin metin.
+const MOBILE_DIAGONAL: HeroBannerThemeTokens = {
+  rootBgClass: 'bg-[#0a261d]',
+  contentBgClass: 'bg-[#0a261d]',
+  titleClass: `${baseTitle} text-white sm:font-serif drop-shadow-[0_2px_8px_rgba(0,0,0,0.55)]`,
+  subtitleClass: `${baseSubtitle} text-white/85 drop-shadow-[0_1px_4px_rgba(0,0,0,0.5)]`,
+  badgeClass: 'inline-flex items-center gap-2 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-[0.26em] leading-none text-[#0a261d] bg-[#D4AF37] shadow-[0_4px_14px_rgba(212,175,55,0.45)]',
+  buttonClass: `${baseButton} app-cta--gold`,
+  secondaryButtonClass: `${baseSecondary} app-cta--ghost-light border-white/60 text-white hover:bg-white hover:text-[#0a261d] backdrop-blur-md`,
+  overlayClass: '',
+  accentDotClass: 'bg-[#D4AF37]',
+  accentTextClass: 'text-[#D4AF37]',
+};
+
+// Mobil · Katli Kart Yigini — krem zemin, koyu yesil baslik, altin aksan.
+const MOBILE_STACKED_CARD: HeroBannerThemeTokens = {
+  rootBgClass: 'bg-[#f3ede0]',
+  contentBgClass: 'bg-[#f3ede0]',
+  titleClass: `${baseTitle} text-[#0a261d] sm:font-serif tracking-tight`,
+  subtitleClass: `${baseSubtitle} text-[#3a4a40]`,
+  badgeClass: 'inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.28em] leading-none text-[#0a261d] bg-transparent',
+  buttonClass: `${baseButton} app-cta--gold`,
+  secondaryButtonClass: `${baseSecondary} app-cta--outline-gold`,
+  overlayClass: '',
+  accentDotClass: 'bg-[#0a261d]',
+  accentTextClass: 'text-[#D4AF37]',
+};
+
+// Mobil · Spot Kemer — koyu yesil sahne uzerinde beyaz/altin metin.
+const MOBILE_SPOTLIGHT_ARCH: HeroBannerThemeTokens = {
+  rootBgClass: 'bg-[#06140f]',
+  contentBgClass: 'bg-[#06140f]',
+  titleClass: `${baseTitle} text-white sm:font-serif drop-shadow-[0_2px_10px_rgba(0,0,0,0.6)]`,
+  subtitleClass: `${baseSubtitle} text-white/82 drop-shadow-[0_1px_4px_rgba(0,0,0,0.5)]`,
+  badgeClass: 'inline-flex items-center gap-2 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-[0.26em] leading-none text-[#D4AF37] bg-[#D4AF37]/12 border border-[#D4AF37]/45 backdrop-blur-sm',
+  buttonClass: `${baseButton} app-cta--gold`,
+  secondaryButtonClass: `${baseSecondary} app-cta--ghost-light border-white/55 text-white hover:bg-white hover:text-[#0a261d] backdrop-blur-md`,
+  overlayClass: '',
+  accentDotClass: 'bg-[#D4AF37]',
+  accentTextClass: 'text-[#D4AF37]',
+};
+
 const THEME_REGISTRY: Record<HeroBannerDesignTemplateKey, HeroBannerThemeTokens> = {
   'video-split': VIDEO_SPLIT,
   'brand-story-card': BRAND_STORY,
@@ -190,6 +235,9 @@ const THEME_REGISTRY: Record<HeroBannerDesignTemplateKey, HeroBannerThemeTokens>
   'mosaic-showcase': MOSAIC_SHOWCASE,
   'mobile-fullscreen': MOBILE_FULLSCREEN,
   'mobile-polaroid': MOBILE_POLAROID,
+  'mobile-diagonal': MOBILE_DIAGONAL,
+  'mobile-stacked-card': MOBILE_STACKED_CARD,
+  'mobile-spotlight-arch': MOBILE_SPOTLIGHT_ARCH,
 };
 
 export const HERO_BANNER_TEMPLATES: Array<{
@@ -207,6 +255,9 @@ export const HERO_BANNER_TEMPLATES: Array<{
   { value: 'mosaic-showcase', label: 'Mozaik Vitrin', description: 'Koyu zemin üzerinde 3 parçalı görsel mozaiği ile sol/yan başlık paneli.' },
   { value: 'mobile-fullscreen', label: 'Mobil · Tam Ekran', description: 'Mobil için kenardan kenara görsel, alt overlay yazı ve CTA.' },
   { value: 'mobile-polaroid', label: 'Mobil · Polaroid', description: 'Mobil için krem zemin üzerinde beyaz çerçeveli, hafif eğik polaroid görsel.' },
+  { value: 'mobile-diagonal', label: 'Mobil · Diyagonal Katman', description: 'Mobil için tam ekran görsel; alt yarıyı çapraz kesilen koyu yeşil cam panel ve altın seam kaplar.' },
+  { value: 'mobile-stacked-card', label: 'Mobil · Katlı Kart', description: 'Mobil için krem zemin; ana görsel kartının arkasında hafif kaymış dekoratif kartlar (derinlik) ve yan metin.' },
+  { value: 'mobile-spotlight-arch', label: 'Mobil · Spot Kemer', description: 'Mobil için koyu yeşil sahne; görsel altın çerçeveli kemerli vitrinde, spot ışığı ve zemin yansımasıyla sergilenir.' },
 ];
 
 export const getHeroBannerTheme = (
@@ -232,7 +283,10 @@ export const resolveBannerTemplate = (
     t === 'editorial-magazine' ||
     t === 'mosaic-showcase' ||
     t === 'mobile-fullscreen' ||
-    t === 'mobile-polaroid'
+    t === 'mobile-polaroid' ||
+    t === 'mobile-diagonal' ||
+    t === 'mobile-stacked-card' ||
+    t === 'mobile-spotlight-arch'
   ) {
     return t;
   }

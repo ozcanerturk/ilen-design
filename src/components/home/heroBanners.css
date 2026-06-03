@@ -372,6 +372,110 @@
   }
 }
 
+/* ==================================================================
+ * Mobil · Diyagonal Katman (mobile-diagonal)
+ * Alt yariyi capraz kesilen koyu yesil cam panel + altin seam.
+ * clip-path yuzde tabanli -> her mobil genislikte oranli, CLS yok.
+ * ================================================================== */
+.hero-template-diagonal-layer {
+  --hero-title-size: 27px;
+  --hero-title-line-height: 1.12;
+  --hero-subtitle-size: 13.5px;
+  --hero-subtitle-line-height: 1.4;
+}
+
+/* Capraz panel: sag-ust ~%40 yukseklikten sol-alt ~%72'ye iner.
+   Iki katman (koyu blok + ust yumusak gecis) ile cam hissi. */
+.hero-template-diagonal-layer .hero-diagonal-panel {
+  background:
+    linear-gradient(180deg, rgba(6, 20, 15, 0) 0%, rgba(6, 20, 15, 0.55) 38%, rgba(8, 32, 26, 0.94) 100%);
+  -webkit-clip-path: polygon(0 72%, 100% 40%, 100% 100%, 0 100%);
+  clip-path: polygon(0 72%, 100% 40%, 100% 100%, 0 100%);
+}
+
+/* Altin seam: panelin ust kenari boyunca ince parlak cizgi (ayni egim). */
+.hero-template-diagonal-layer .hero-diagonal-seam {
+  background: linear-gradient(105deg, rgba(212, 175, 55, 0.95) 0%, rgba(212, 175, 55, 0.55) 50%, rgba(212, 175, 55, 0.95) 100%);
+  -webkit-clip-path: polygon(0 71.4%, 100% 39.4%, 100% 40.6%, 0 72.6%);
+  clip-path: polygon(0 71.4%, 100% 39.4%, 100% 40.6%, 0 72.6%);
+  opacity: 0.9;
+}
+
+@media (max-width: 380px) {
+  .hero-template-diagonal-layer {
+    --hero-title-size: 24px;
+    --hero-subtitle-size: 12.5px;
+  }
+}
+
+/* ==================================================================
+ * Mobil · Katli Kart Yigini (mobile-stacked-card)
+ * Krem zemin, yan yana gorsel destesi + metin.
+ * ================================================================== */
+.hero-template-stacked-card {
+  --hero-title-size: 26px;
+  --hero-title-line-height: 1.1;
+  --hero-subtitle-size: 13px;
+  --hero-subtitle-line-height: 1.38;
+}
+
+.hero-template-stacked-card .hero-banner-subtitle {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+@media (max-width: 380px) {
+  .hero-template-stacked-card {
+    --hero-title-size: 23px;
+    --hero-subtitle-size: 12px;
+  }
+}
+
+/* ==================================================================
+ * Mobil · Spot Kemer (mobile-spotlight-arch)
+ * Koyu sahne, altin cerceveli kemerli vitrin + spot + yansima.
+ * ================================================================== */
+.hero-template-spotlight-arch {
+  --hero-title-size: 26px;
+  --hero-title-line-height: 1.1;
+  --hero-subtitle-size: 13px;
+  --hero-subtitle-line-height: 1.38;
+}
+
+/* Kemer formu: ust kosheler tam yuvarlak (mimari kemer), alt duz. */
+.hero-template-spotlight-arch .hero-arch-window {
+  border-radius: 999px 999px 14px 14px;
+}
+
+/* Altin cerceve halo ayni kemer formunu izler. */
+.hero-template-spotlight-arch .hero-arch-frame {
+  border-radius: 999px 999px 16px 16px;
+}
+
+/* Spot konisi: yukaridan inen ucgen isik huzmesi (mask ile yumusak). */
+.hero-template-spotlight-arch .hero-arch-spotbeam {
+  background: linear-gradient(180deg, rgba(212, 175, 55, 0.16) 0%, rgba(212, 175, 55, 0.05) 40%, transparent 66%);
+  -webkit-clip-path: polygon(38% 0, 62% 0, 88% 62%, 12% 62%);
+  clip-path: polygon(38% 0, 62% 0, 88% 62%, 12% 62%);
+  opacity: 0.9;
+}
+
+/* Zemin yansimasi: alta dogru kaybolan mask. */
+.hero-template-spotlight-arch .hero-arch-reflection {
+  border-radius: 0 0 14px 14px;
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0%, transparent 88%);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0%, transparent 88%);
+}
+
+@media (max-width: 380px) {
+  .hero-template-spotlight-arch {
+    --hero-title-size: 23px;
+    --hero-subtitle-size: 12px;
+  }
+}
+
 @media (max-width: 380px) {
   .hero-template-mosaic-showcase {
     --hero-title-size: 22px;

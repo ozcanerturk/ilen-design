@@ -32,6 +32,9 @@ import EditorialMagazineBanner from './templates/EditorialMagazineBanner';
 import MosaicShowcaseBanner from './templates/MosaicShowcaseBanner';
 import FullscreenImageMobileBanner from './templates/FullscreenImageMobileBanner';
 import PolaroidStickerMobileBanner from './templates/PolaroidStickerMobileBanner';
+import DiagonalLayerMobileBanner from './templates/DiagonalLayerMobileBanner';
+import StackedCardMobileBanner from './templates/StackedCardMobileBanner';
+import SpotlightArchMobileBanner from './templates/SpotlightArchMobileBanner';
 
 
 const StandardBannerFallback: React.FC<{
@@ -112,6 +115,9 @@ const HeroTemplateSwitch = React.memo(({
   const isMosaicShowcaseTemplate = template === 'mosaic-showcase';
   const isMobileFullscreenTemplate = template === 'mobile-fullscreen';
   const isMobilePolaroidTemplate = template === 'mobile-polaroid';
+  const isMobileDiagonalTemplate = template === 'mobile-diagonal';
+  const isMobileStackedCardTemplate = template === 'mobile-stacked-card';
+  const isMobileSpotlightArchTemplate = template === 'mobile-spotlight-arch';
   const isMobileOnly = banner.showOnlyOnMobile === true || banner.showOnlyOnMobile === 'true';
   const effectiveShowSliderDots = showSliderDots ?? banner.galleryShowDots ?? true;
 
@@ -143,7 +149,9 @@ const HeroTemplateSwitch = React.memo(({
             ? 'h-[320px] md:h-[520px] lg:h-[var(--hero-desktop-height)]'
             : isMobilePolaroidTemplate
               ? 'h-[320px] md:h-[520px] lg:h-[var(--hero-desktop-height)]'
-              : isSplitLikeTemplate
+              : isMobileDiagonalTemplate || isMobileStackedCardTemplate || isMobileSpotlightArchTemplate
+                ? 'h-[320px] md:h-[520px] lg:h-[var(--hero-desktop-height)]'
+                : isSplitLikeTemplate
                   ? 'h-[320px] md:h-[520px] lg:h-[var(--hero-desktop-height)]'
                   : 'h-[320px] md:h-[520px] lg:h-[var(--hero-desktop-height)]';
   const desktopHeightValue = resolveBannerHeightValue(banner.bannerHeight, 560) || '560px';
@@ -239,6 +247,31 @@ const HeroTemplateSwitch = React.memo(({
             <PolaroidStickerMobileBanner
               banner={banner}
               idx={idx}
+              isSliderActive={isSliderActive}
+              sliderAnimationKey={sliderAnimationKey}
+              theme={theme}
+            />
+          )}
+          {template === 'mobile-diagonal' && (
+            <DiagonalLayerMobileBanner
+              banner={banner}
+              isSliderActive={isSliderActive}
+              sliderAnimationKey={sliderAnimationKey}
+              theme={theme}
+            />
+          )}
+          {template === 'mobile-stacked-card' && (
+            <StackedCardMobileBanner
+              banner={banner}
+              idx={idx}
+              isSliderActive={isSliderActive}
+              sliderAnimationKey={sliderAnimationKey}
+              theme={theme}
+            />
+          )}
+          {template === 'mobile-spotlight-arch' && (
+            <SpotlightArchMobileBanner
+              banner={banner}
               isSliderActive={isSliderActive}
               sliderAnimationKey={sliderAnimationKey}
               theme={theme}

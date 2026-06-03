@@ -36,6 +36,9 @@ const TEMPLATE_BADGES: Record<string, { label: string; className: string }> = {
   'mosaic-showcase': { label: 'Mozaik Vitrin', className: 'bg-stone-900 text-[#D4AF37]' },
   'mobile-fullscreen': { label: 'Mobil Tam', className: 'bg-sky-100 text-sky-800' },
   'mobile-polaroid': { label: 'Mobil Polaroid', className: 'bg-rose-100 text-rose-800' },
+  'mobile-diagonal': { label: 'Mobil Diyagonal', className: 'bg-lime-100 text-lime-800' },
+  'mobile-stacked-card': { label: 'Mobil Kart', className: 'bg-amber-100 text-amber-800' },
+  'mobile-spotlight-arch': { label: 'Mobil Kemer', className: 'bg-teal-100 text-teal-800' },
 };
 
 function AdminHeroBannerListPanelComponent({

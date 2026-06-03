@@ -72,13 +72,32 @@ if(n>=48&&n<=220){d.style.setProperty('--app-header-height',n+'px');}
 // client(dark) -> React #418 hydration mismatch yaratirdi). React ilk render'i
 // yine light cikar ama gorsel zaten dark oldugundan fark edilmez; hydration sonrasi
 // state senkronlanir. Anahtar publicDarkThemeStyles.ts ile ayni ('homeDarkTheme').
+// KRITIK arka plan stili: SADECE html/body/app-shell zemini degil, ekranin USTUNDE
+// (above-the-fold) gorunup acik renk FLASH'i yaratan tum buyuk yuzeyleri de kapsar.
+// Onceki surum yalnizca app-shell zeminini koyu yapiyordu; ANCAK urun kartlari
+// (.product-card .bg-white), kategori paneli (.products-category-panel), .bg-stone-50/
+// .bg-white section'lari ve .public-page-surface darkTheme.css (lazy, React mount'tan
+// SONRA dinamik import) gelene kadar ACIK kaliyordu -> kullanicinin gordugu "once acik
+// sonra koyu" flash'i. Bu yuzeyleri de pre-paint inline stille koyulastirip flash'i
+// tamamen kaldiriyoruz. darkTheme.css gelince detaylari (kenarlik/golge/metin) inceltir.
+const DARK_CRITICAL_CSS = [
+  'html.public-dark-theme,html.public-dark-theme body,html.public-dark-theme .app-shell-root{background-color:#141414 !important;color:#fff !important;}',
+  'html.public-dark-theme .public-page-surface{background-color:#141414 !important;}',
+  'html.public-dark-theme .public-page-surface .bg-white,html.public-dark-theme .public-page-surface .bg-stone-50,html.public-dark-theme .public-page-surface .bg-stone-100{background-color:#1b1b1b !important;}',
+  'html.public-dark-theme .public-page-surface>.bg-white,html.public-dark-theme .public-page-surface>.bg-stone-50,html.public-dark-theme .public-page-surface>.bg-stone-100,html.public-dark-theme .public-page-surface section.bg-white,html.public-dark-theme .public-page-surface section.bg-stone-50{background-color:#141414 !important;}',
+  'html.public-dark-theme .product-card{background-color:#1b1b1b !important;border-color:rgba(255,255,255,0.08) !important;}',
+  'html.public-dark-theme .product-card .bg-\\[\\#f4f1eb\\]{background-color:#232323 !important;}',
+  'html.public-dark-theme .products-category-panel{background-color:#1b1b1b !important;border-color:rgba(255,255,255,0.1) !important;}',
+  'html.public-dark-theme .product-card-category{color:#D4AF37 !important;}',
+].join('');
+
 const DARK_THEME_INIT_SCRIPT = `(function(){try{
 if(localStorage.getItem('homeDarkTheme')!=='true')return;
 var d=document.documentElement;
 d.classList.add('public-dark-theme');
 var s=document.createElement('style');
 s.id='ilen-dark-critical';
-s.textContent='html.public-dark-theme,html.public-dark-theme body,html.public-dark-theme .app-shell-root{background-color:#141414 !important;color:#fff !important;}';
+s.textContent=${JSON.stringify(DARK_CRITICAL_CSS)};
 document.head.appendChild(s);
 }catch(e){}})();`;
 

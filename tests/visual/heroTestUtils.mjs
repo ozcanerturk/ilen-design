@@ -12,6 +12,9 @@ export const HERO_TEMPLATES = [
   'mosaic-showcase',
   'mobile-fullscreen',
   'mobile-polaroid',
+  'mobile-diagonal',
+  'mobile-stacked-card',
+  'mobile-spotlight-arch',
 ];
 
 const HERO_HEIGHT_BY_PROJECT = {

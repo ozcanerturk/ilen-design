@@ -113,6 +113,44 @@
     transition-duration: 0ms !important;
   }
 
+  /* Mobil menu acilis animasyonu: panel soldan kayar (transform), backdrop
+     fade-in olur. Panel position:fixed oldugu icin transform layout'u etkilemez
+     -> CLS yaratmaz. Drawer conditional mount edildiginden enter durumu yoktu
+     (aninda beliriyordu); bu keyframe'ler ile yumusak/smooth acilir. */
+  @keyframes ilen-drawer-slide-in {
+    from {
+      transform: translate3d(-100%, 0, 0);
+    }
+    to {
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @keyframes ilen-drawer-backdrop-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  .mobile-drawer-panel {
+    will-change: transform;
+    animation: ilen-drawer-slide-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .mobile-drawer-backdrop {
+    animation: ilen-drawer-backdrop-in 280ms ease-out both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mobile-drawer-panel,
+    .mobile-drawer-backdrop {
+      animation-duration: 1ms;
+    }
+  }
+
   .ilen-brand-logo {
     font-synthesis: none;
     --ilen-logo-word: #D4AF37;

@@ -5,6 +5,12 @@ import {
   getResponsiveImageSourceProps,
   getSmallestImageVariantUrl,
 } from '@/src/utils/imageVariants';
+import {
+  getProductCardMessageIcon,
+  getProductCardMessageStyle,
+  getVisibleProductCardMessages,
+  orderProductCardMessagesByIconSequence,
+} from '@/src/utils/productCardMessages';
 import { getProductPath } from '@/src/utils/seo';
 
 // Server-render edilen STATIK ilk-ekran blogu. PersistentProductsClient'in
@@ -85,6 +91,15 @@ function FirstRowProductCard({
   const alt = product.seoImageAlt || `${product.name} - İlen Design`;
   const categoryLabel = product.categoryName || product.category || 'Ürün';
   const priceDrop = hasPriceDrop(product);
+  // CLS: interaktif ProductCard, urunun gorunur kart mesaji varsa fiyatin uzerine
+  // sabit yukseklikte (min-h-[22px] md:min-h-[26px]) bir mesaj satiri ekliyor.
+  // SSR bu satiri hic basmazsa, interaktif liste mount olunca mesajli kartlar
+  // YUKSELIP altindaki her seyi asagi itiyor (kullanicinin bildirdigi ilk-an CLS).
+  // SSR'da AYNI mesaj satirini (ilk gorunur mesaj) basip ziplamayi onleriz.
+  const cardMessages = orderProductCardMessagesByIconSequence(
+    getVisibleProductCardMessages(product.cardMessages)
+  );
+  const firstCardMessage = cardMessages.length > 0 ? cardMessages[0] : null;
 
   return (
     <div className={`h-full${wrapperClassName ? ` ${wrapperClassName}` : ''}`}>
@@ -127,6 +142,32 @@ function FirstRowProductCard({
           </Link>
 
           <div className="mt-auto pt-0.5 md:pt-1">
+            {firstCardMessage && (() => {
+              const CardMessageIcon = getProductCardMessageIcon(firstCardMessage.icon);
+              return (
+                <div className="mb-0 flex min-h-[22px] items-center md:mb-0.5 md:min-h-[26px]">
+                  <div
+                    className="product-card-message inline-flex max-w-full items-center gap-[3px] text-[10px] font-semibold leading-[1.3] tracking-[0.01em] md:gap-1 md:text-[12px]"
+                    style={getProductCardMessageStyle(firstCardMessage)}
+                    title={firstCardMessage.text}
+                  >
+                    {CardMessageIcon && (
+                      <span
+                        className="product-card-message__icon inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full md:h-[18px] md:w-[18px]"
+                        aria-hidden
+                      >
+                        <CardMessageIcon
+                          className="h-[11px] w-[11px] md:h-[12px] md:w-[12px]"
+                          strokeWidth={2.75}
+                        />
+                      </span>
+                    )}
+                    <span className="min-w-0 truncate">{firstCardMessage.text}</span>
+                  </div>
+                </div>
+              );
+            })()}
+
             <div className="flex min-w-0 items-end justify-between gap-1.5 border-t border-stone-100 pt-1 md:gap-2 md:pt-1">
               <div className="min-w-0">
                 <div
@@ -141,6 +182,16 @@ function FirstRowProductCard({
                   {product.price?.toLocaleString('tr-TR')} ₺
                 </div>
               </div>
+
+              {/* Sepete-ekle butonu YER TUTUCUSU: interaktif ProductCard'in
+                  sag alttaki sepet butonuyla (h-8 w-8 sm:h-9 md:h-10) AYNI boyut.
+                  items-end satirinda buton fiyat metninden uzun oldugu icin SSR'da
+                  bos birakilirsa interaktif liste mount olunca kart YUKSELIYOR (CLS).
+                  Ayni boyutta yer ayirip takasta ziplamayi onleriz. */}
+              <span
+                className="inline-flex h-8 w-8 shrink-0 rounded-lg bg-[#0A261D] sm:h-9 sm:w-9 md:h-10 md:w-10"
+                aria-hidden="true"
+              />
             </div>
           </div>
         </div>
@@ -181,6 +232,18 @@ export default function ProductsFirstRowSSR({
   // "Daha fazla goster" butonu cikarir. Butona yer ayirmak icin SSR'da da
   // placeholder gosteririz (alt bosluk takasta ziplamasin).
   const hasMoreThanSsrShows = renderable.length > SSR_CARD_COUNT;
+
+  // "X ürün gösteriliyor" sayisi: interaktif liste (Products.tsx) reveal-batch'i
+  // kadar gosterir (mobil 14 / tablet 15 / masaustu 20). SSR'da kirilima gore
+  // dogru sayiyi gosteririz ki takasta "28 -> 20" gibi degisim olmasin. Urun
+  // batch'ten azsa hepsi gosterilir (min). Toplam, gosterilenden fazlaysa
+  // "/ N toplam" eklenir (Products.tsx shouldShowProductTotal ile ayni mantik).
+  const shownMobile = Math.min(totalCount, REVEAL_BATCH_MOBILE);
+  const shownTablet = Math.min(totalCount, REVEAL_BATCH_TABLET);
+  const shownDesktop = Math.min(totalCount, REVEAL_BATCH_DESKTOP);
+  const showTotalMobile = totalCount > shownMobile;
+  const showTotalTablet = totalCount > shownTablet;
+  const showTotalDesktop = totalCount > shownDesktop;
 
   return (
     <div
@@ -223,7 +286,29 @@ export default function ProductsFirstRowSSR({
                     {heading}
                   </h1>
                   <div className="mt-1 flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5 text-xs font-medium text-stone-500 md:text-sm">
-                    <span>{totalCount} ürün gösteriliyor</span>
+                    {/* "X ürün gösteriliyor" sayisi interaktif listeyle (Products.tsx
+                        visibleProductCount) BIREBIR ayni olmali; yoksa "28 -> 20"
+                        gibi takasta sayi degisir. Interaktif liste reveal-batch'i
+                        kadar gosterir (mobil 14 / tablet 15 / masaustu 20), bu
+                        yuzden gosterilen sayi kirilima gore degisir; CSS ile dogru
+                        olani gosteririz. Toplam farkliysa "/ N toplam" eklenir
+                        (Products.tsx shouldShowProductTotal ile ayni). */}
+                    <span>
+                      <span className="md:hidden">{shownMobile}</span>
+                      <span className="hidden md:inline xl:hidden">{shownTablet}</span>
+                      <span className="hidden xl:inline">{shownDesktop}</span>
+                      {' ürün gösteriliyor'}
+                    </span>
+                    {/* "/ N toplam": yalnizca o kirilimda gosterilen, toplamdan azsa. */}
+                    {showTotalMobile && (
+                      <span className="text-stone-400 md:hidden">/ {totalCount} toplam</span>
+                    )}
+                    {showTotalTablet && (
+                      <span className="hidden text-stone-400 md:inline xl:hidden">/ {totalCount} toplam</span>
+                    )}
+                    {showTotalDesktop && (
+                      <span className="hidden text-stone-400 xl:inline">/ {totalCount} toplam</span>
+                    )}
                   </div>
                 </div>
                 {/* Sort menüsü placeholder'i (Products.tsx sort butonuyla ayni boyut). */}

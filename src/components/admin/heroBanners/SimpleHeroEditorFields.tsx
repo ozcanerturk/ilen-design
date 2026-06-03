@@ -40,6 +40,9 @@ interface SimpleHeroMediaFieldsProps {
   applyMosaicShowcaseTemplate: () => void;
   applyMobileFullscreenTemplate: () => void;
   applyMobilePolaroidTemplate: () => void;
+  applyMobileDiagonalTemplate: () => void;
+  applyMobileStackedCardTemplate: () => void;
+  applyMobileSpotlightArchTemplate: () => void;
 }
 
 const APPLY_FNS_BY_TEMPLATE: Array<{
@@ -56,6 +59,9 @@ const APPLY_FNS_BY_TEMPLATE: Array<{
     | 'applyMosaicShowcaseTemplate'
     | 'applyMobileFullscreenTemplate'
     | 'applyMobilePolaroidTemplate'
+    | 'applyMobileDiagonalTemplate'
+    | 'applyMobileStackedCardTemplate'
+    | 'applyMobileSpotlightArchTemplate'
   >;
 }> = [
   { value: 'video-split', fnKey: 'applyVideoSplitTemplate' },
@@ -68,6 +74,9 @@ const APPLY_FNS_BY_TEMPLATE: Array<{
   { value: 'mosaic-showcase', fnKey: 'applyMosaicShowcaseTemplate' },
   { value: 'mobile-fullscreen', fnKey: 'applyMobileFullscreenTemplate' },
   { value: 'mobile-polaroid', fnKey: 'applyMobilePolaroidTemplate' },
+  { value: 'mobile-diagonal', fnKey: 'applyMobileDiagonalTemplate' },
+  { value: 'mobile-stacked-card', fnKey: 'applyMobileStackedCardTemplate' },
+  { value: 'mobile-spotlight-arch', fnKey: 'applyMobileSpotlightArchTemplate' },
 ];
 
 const TITLE_HIGHLIGHT_OPTIONS: Array<{ value: HeroBannerTitleHighlightMode; label: string }> = [
@@ -618,13 +627,15 @@ export const SimpleHeroPreviewPanel = React.memo(function SimpleHeroPreviewPanel
       ? 620
       : tpl === 'mobile-fullscreen'
         ? 560
-        : tpl === 'elegant-craftsmanship' || tpl === 'craftsmanship-grid'
-          ? 560
-          : tpl === 'editorial-magazine' || tpl === 'mosaic-showcase'
-            ? 480
-            : tpl === 'brand-story-card'
-              ? 440
-              : 320;
+        : tpl === 'mobile-diagonal' || tpl === 'mobile-stacked-card' || tpl === 'mobile-spotlight-arch'
+          ? 360
+          : tpl === 'elegant-craftsmanship' || tpl === 'craftsmanship-grid'
+            ? 560
+            : tpl === 'editorial-magazine' || tpl === 'mosaic-showcase'
+              ? 480
+              : tpl === 'brand-story-card'
+                ? 440
+                : 320;
   const previewHeight = isEditingMobileHero
     ? resolvePreviewHeight(livePreviewBanner.mobileHeight, 720, mobilePreviewFallback)
     : resolvePreviewHeight(livePreviewBanner.bannerHeight, 560, 560);
