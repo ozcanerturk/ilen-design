@@ -1,6 +1,6 @@
 import React from 'react';
 import type { Product, ProductCategory } from '../../../types';
-import { CheckCircle, Edit2, Plus, Trash2, X } from 'lucide-react';
+import { CheckCircle, ChevronLeft, ChevronRight, Edit2, Plus, Trash2, X } from 'lucide-react';
 import { DISCOUNTED_CATEGORY } from '../../../constants/productCategories';
 import {
   getProductCategoryNames,
@@ -18,6 +18,8 @@ type AdminProductListPanelProps = {
   onDeleteProduct: (id: string) => void;
   onToggleProductActive: (product: Product) => void;
 };
+
+const PRODUCTS_PER_PAGE = 20;
 
 const getFilteredProducts = (products: Product[], adminFilter: string) =>
   products.filter((product) => {
@@ -60,6 +62,38 @@ function AdminProductListPanelComponent({
     () => getFilteredProducts(products, adminFilter),
     [adminFilter, products]
   );
+
+  const [page, setPage] = React.useState(1);
+  const pageCount = Math.max(1, Math.ceil(filtered.length / PRODUCTS_PER_PAGE));
+
+  // Filtre/arama degisince veya silme sonrasi liste kisalinca gecerli sayfa
+  // disinda kalmamak icin sayfayi sinir icine cek.
+  React.useEffect(() => {
+    setPage((prev) => Math.min(prev, pageCount));
+  }, [pageCount]);
+  React.useEffect(() => {
+    setPage(1);
+  }, [adminFilter]);
+
+  const pageStart = (page - 1) * PRODUCTS_PER_PAGE;
+  const paginated = React.useMemo(
+    () => filtered.slice(pageStart, pageStart + PRODUCTS_PER_PAGE),
+    [filtered, pageStart]
+  );
+
+  // Cok sayfa olunca tum numaralari basmak yerine: ilk, son, aktif +/-1 ve aralarda
+  // bosluk (ellipsis) goster.
+  const pageItems = React.useMemo<Array<number | 'ellipsis'>>(() => {
+    if (pageCount <= 7) return Array.from({ length: pageCount }, (_, i) => i + 1);
+    const items = new Set<number>([1, pageCount, page, page - 1, page + 1]);
+    const sorted = [...items].filter((n) => n >= 1 && n <= pageCount).sort((a, b) => a - b);
+    const result: Array<number | 'ellipsis'> = [];
+    sorted.forEach((n, i) => {
+      if (i > 0 && n - sorted[i - 1] > 1) result.push('ellipsis');
+      result.push(n);
+    });
+    return result;
+  }, [page, pageCount]);
 
   return (
     <div className="xl:col-span-3 space-y-4">
@@ -127,7 +161,14 @@ function AdminProductListPanelComponent({
       {products.length > 0 && filtered.length > 0 && (
         <div className="bg-white rounded-xl border border-stone-200 shadow-sm overflow-hidden">
           <div className="flex items-center justify-between px-5 py-3 border-b border-stone-100 bg-stone-50">
-            <p className="text-sm font-bold text-stone-700">{filtered.length} ürün</p>
+            <p className="text-sm font-bold text-stone-700">
+              {filtered.length} ürün
+              {pageCount > 1 && (
+                <span className="ml-2 font-medium text-stone-400">
+                  ({pageStart + 1}–{Math.min(pageStart + PRODUCTS_PER_PAGE, filtered.length)} arası)
+                </span>
+              )}
+            </p>
             {adminFilter && <span className="text-xs text-[#0a261d] bg-[#0a261d]/10 px-2.5 py-1 rounded-full font-medium">Filtreli</span>}
           </div>
           <div className="overflow-x-auto">
@@ -141,7 +182,7 @@ function AdminProductListPanelComponent({
                 </tr>
               </thead>
               <tbody className="divide-y divide-stone-50">
-                {filtered.map((product) => {
+                {paginated.map((product) => {
                   const hasDiscount = !!product.oldPrice && product.oldPrice > product.price;
                   const discountPercent = hasDiscount
                     ? Math.round(((product.oldPrice! - product.price) / product.oldPrice!) * 100)
@@ -228,6 +269,50 @@ function AdminProductListPanelComponent({
               </tbody>
             </table>
           </div>
+
+          {pageCount > 1 && (
+            <div className="flex items-center justify-between gap-3 border-t border-stone-100 bg-stone-50 px-5 py-3">
+              <button
+                type="button"
+                onClick={() => setPage((prev) => Math.max(1, prev - 1))}
+                disabled={page === 1}
+                className="inline-flex items-center gap-1 rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs font-bold text-stone-600 transition-colors hover:border-stone-300 hover:text-[#0a261d] disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <ChevronLeft className="h-3.5 w-3.5" />
+                Önceki
+              </button>
+              <div className="flex items-center gap-1.5">
+                {pageItems.map((item, idx) =>
+                  item === 'ellipsis' ? (
+                    <span key={`ellipsis-${idx}`} className="px-1 text-xs font-bold text-stone-300">…</span>
+                  ) : (
+                    <button
+                      key={item}
+                      type="button"
+                      onClick={() => setPage(item)}
+                      aria-current={item === page ? 'page' : undefined}
+                      className={`min-w-[2rem] rounded-lg px-2 py-1.5 text-xs font-bold transition-colors ${
+                        item === page
+                          ? 'bg-[#0a261d] text-white'
+                          : 'border border-stone-200 bg-white text-stone-600 hover:border-stone-300 hover:text-[#0a261d]'
+                      }`}
+                    >
+                      {item}
+                    </button>
+                  )
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => setPage((prev) => Math.min(pageCount, prev + 1))}
+                disabled={page === pageCount}
+                className="inline-flex items-center gap-1 rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs font-bold text-stone-600 transition-colors hover:border-stone-300 hover:text-[#0a261d] disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Sonraki
+                <ChevronRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          )}
         </div>
       )}
     </div>

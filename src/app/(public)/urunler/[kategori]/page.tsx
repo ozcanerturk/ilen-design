@@ -5,6 +5,7 @@ import { canonicalUrl } from '@/src/utils/seo';
 import { seoToMetadata } from '../../../_lib/seoToMetadata';
 import {
   getAllProducts,
+  getCategoryDescription,
   getCategoryDisplayName,
   getCategorySlugs,
   getProductsByCategory,
@@ -54,7 +55,12 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
   const categoryDisplayName =
     special?.title || getCategoryDisplayName(kategori) || kategori;
   // title'a ` - İlen Design` eklemiyoruz; root layout template'i ekliyor.
-  const description = `${categoryDisplayName} kategorisindeki el işçiliği ahşap saksı, bahçe çiti ve dekoratif dış mekan tasarımlarını keşfedin.`;
+  // Admin'de bu kategori icin ozel meta description girilmisse onu kullan;
+  // yoksa otomatik sablona dus (getCategoryDescription, productCategoryMeta'dan
+  // okur -> aciklama girilmemisse null doner). bkz src/app/_lib/productSnapshot.ts
+  const description =
+    getCategoryDescription(kategori) ||
+    `${categoryDisplayName} kategorisindeki el işçiliği ahşap saksı, bahçe çiti ve dekoratif dış mekan tasarımlarını keşfedin.`;
   const url = canonicalUrl(`/urunler/${kategori}`);
   return seoToMetadata({
     title: categoryDisplayName,

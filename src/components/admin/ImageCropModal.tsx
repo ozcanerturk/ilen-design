@@ -200,7 +200,7 @@ export default function ImageCropModal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[95] flex items-center justify-center bg-stone-950/50 px-4 py-6 backdrop-blur-sm"
+      className="fixed inset-0 z-[110] flex items-center justify-center bg-stone-950/50 px-4 py-6 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-label={title}

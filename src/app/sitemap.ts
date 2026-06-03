@@ -1,6 +1,10 @@
 import type { MetadataRoute } from 'next';
 import { absoluteUrl, canonicalUrl } from '@/src/utils/seo';
-import { getAllProducts, getCategorySlugs } from './_lib/productSnapshot';
+import {
+  getAllProducts,
+  getCategorySlugs,
+  getSnapshotGeneratedAt,
+} from './_lib/productSnapshot';
 
 // Sitemap build-time'da uretilir; Next /sitemap.xml endpoint'i olarak servis eder.
 // Eski public/sitemap.xml elle bakimliydi - Faz 9'da silindi.
@@ -33,13 +37,18 @@ const collectProductImageUrls = (product: { imageUrl?: string; gallery?: string[
 };
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date();
+  // lastModified = snapshot'in uretildigi an (admin son "Canliya Yayinla").
+  // Tum icerik tek snapshot'tan geldigi icin (ürünlerin tekil updatedAt'i yok)
+  // tum URL'ler ayni tazelik tarihini paylasir. Her build'de `new Date()` vermek
+  // tum sayfalari "bugun degisti" gosterip Googlebot'u gereksiz tam yeniden
+  // taramaya itiyordu; snapshot tarihi degismedikce lastModified de degismez.
+  const lastModified = getSnapshotGeneratedAt() ?? new Date();
   const entries: MetadataRoute.Sitemap = [];
 
   for (const path of STATIC_ROUTES) {
     entries.push({
       url: canonicalUrl(path),
-      lastModified: now,
+      lastModified,
       changeFrequency: path === '/' ? 'weekly' : 'monthly',
       priority: path === '/' ? 1 : 0.7,
     });
@@ -48,7 +57,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   for (const kategori of getCategorySlugs()) {
     entries.push({
       url: canonicalUrl(`/urunler/${kategori}`),
-      lastModified: now,
+      lastModified,
       changeFrequency: 'weekly',
       priority: 0.7,
     });
@@ -58,7 +67,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     const slug = product.seoSlug || product.id;
     entries.push({
       url: canonicalUrl(`/urun/${slug}`),
-      lastModified: now,
+      lastModified,
       changeFrequency: 'monthly',
       priority: 0.8,
       images: collectProductImageUrls(product),

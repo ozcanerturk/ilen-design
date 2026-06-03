@@ -92,44 +92,26 @@ const BrandStoryCardBanner = React.memo(({
       </div>
 
       <div className={`relative flex flex-col overflow-hidden ${contentSizing}`}>
-        <div className="relative flex flex-1 min-h-0 items-center justify-center px-3 py-3 sm:px-5 sm:py-6 md:px-6 md:py-6 lg:px-14 lg:py-12">
+        <div className="relative flex flex-1 min-h-0 items-center justify-center px-4 py-4 sm:px-6 sm:py-7 md:px-8 md:py-8 lg:px-16 lg:py-14">
+          {/* Soft ambient glow — koseden gelen tek, dengeli isik (eski dagonik daire/nokta yiginini sadelestirir) */}
           <span
             aria-hidden
-            className="hero-brand-story-decor hero-brand-story-decor--top-right pointer-events-none absolute -top-8 -right-8 h-28 w-28 rounded-full bg-[#D4AF37]/12 sm:-top-10 sm:-right-10 sm:h-40 sm:w-40 md:-top-12 md:-right-12 md:h-60 md:w-60"
+            className="hero-brand-story-decor hero-brand-story-decor--top-right pointer-events-none absolute -top-16 -right-16 h-56 w-56 rounded-full bg-[radial-gradient(circle,rgba(212,175,55,0.18),transparent_70%)] blur-2xl sm:-top-20 sm:-right-20 sm:h-72 sm:w-72 md:h-96 md:w-96"
           />
           <span
             aria-hidden
-            className="hero-brand-story-decor hero-brand-story-decor--bottom-left pointer-events-none absolute -bottom-8 -left-8 h-24 w-24 rounded-full bg-[#D4AF37]/10 sm:-bottom-10 sm:-left-10 sm:h-36 sm:w-36 md:h-52 md:w-52"
+            className="hero-brand-story-decor hero-brand-story-decor--bottom-left pointer-events-none absolute -bottom-16 -left-16 h-48 w-48 rounded-full bg-[radial-gradient(circle,rgba(10,38,29,0.10),transparent_70%)] blur-2xl sm:-bottom-20 sm:-left-20 sm:h-64 sm:w-64 md:h-80 md:w-80"
+          />
+          {/* Ince kose cizgisi — editorial cerceve hissi, tek ve niyetli */}
+          <span
+            aria-hidden
+            className="pointer-events-none absolute right-4 top-4 hidden h-8 w-8 border-r border-t border-[#D4AF37]/40 sm:block sm:right-6 sm:top-6 md:right-8 md:top-8 md:h-12 md:w-12"
           />
           <span
             aria-hidden
-            className="pointer-events-none absolute left-3 top-5 h-9 w-9 rounded-full border border-[#D4AF37]/35 bg-white/20 sm:left-6 sm:top-10 sm:h-16 sm:w-16 md:left-8 md:top-14 md:h-20 md:w-20"
+            className="pointer-events-none absolute left-4 bottom-4 hidden h-8 w-8 border-b border-l border-[#D4AF37]/40 sm:block sm:left-6 sm:bottom-6 md:left-8 md:bottom-8 md:h-12 md:w-12"
           />
-          <span
-            aria-hidden
-            className="pointer-events-none absolute bottom-10 right-6 h-1.5 w-1.5 rounded-full bg-[#D4AF37]/45 sm:bottom-14 sm:right-10 sm:h-2 sm:w-2 md:bottom-16 md:right-14 md:h-2.5 md:w-2.5"
-          />
-          <span
-            aria-hidden
-            className="pointer-events-none absolute top-1/2 right-3 h-1 w-1 -translate-y-1/2 rounded-full bg-[#D4AF37]/50 sm:right-5 sm:h-1.5 sm:w-1.5 md:right-7"
-          />
-          <span
-            aria-hidden
-            className="pointer-events-none absolute top-3 right-1/3 h-1 w-1 rounded-full bg-[#D4AF37]/40 sm:top-6 sm:h-1.5 sm:w-1.5"
-          />
-          <span
-            aria-hidden
-            className="pointer-events-none absolute bottom-6 left-1/3 hidden h-px w-8 -rotate-12 bg-gradient-to-r from-transparent via-[#D4AF37]/50 to-transparent sm:block sm:w-12 md:w-16"
-          />
-          <svg
-            aria-hidden
-            viewBox="0 0 80 80"
-            className="pointer-events-none absolute -bottom-2 -right-2 h-16 w-16 text-[#D4AF37]/15 sm:-bottom-3 sm:-right-3 sm:h-24 sm:w-24 md:h-32 md:w-32"
-          >
-            <path d="M0 80 Q 40 40 80 0" fill="none" stroke="currentColor" strokeWidth="1.2" />
-            <path d="M10 80 Q 50 40 80 10" fill="none" stroke="currentColor" strokeWidth="1" />
-          </svg>
-          <div className="relative z-10 w-full max-w-lg rounded-[18px] border border-[#D4AF37]/10 bg-white/[0.26] p-2.5 shadow-[0_18px_45px_rgba(10,38,29,0.08)] backdrop-blur-[2px] sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none sm:backdrop-blur-0">
+          <div className="relative z-10 w-full max-w-lg rounded-[18px] border border-[#D4AF37]/15 bg-white/[0.30] p-3.5 shadow-[0_18px_45px_rgba(10,38,29,0.10)] backdrop-blur-[3px] sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none sm:backdrop-blur-0">
             <HeroContentBlock
               banner={banner}
               theme={theme}
@@ -146,20 +128,28 @@ const BrandStoryCardBanner = React.memo(({
         <div
           className={`${heroContentClass(isSliderActive)} relative z-20 w-full`}
         >
-          <div className="grid grid-cols-3 gap-1.5 border-t border-[#0a261d]/5 bg-white/35 px-3 py-2 shadow-[0_-10px_28px_rgba(10,38,29,0.06)] sm:gap-2 sm:bg-transparent sm:px-4 sm:py-3 sm:shadow-none md:px-5 md:py-3.5 lg:gap-4 lg:px-6 lg:py-4">
-            <FeatureCell icon="leaf" label="DOĞAL YAPI" value="100% Ahşap" accentClass={theme.accentTextClass} />
-            <FeatureCell icon="shield" label="DAYANIKLI" value="Membran Koruma" accentClass={theme.accentTextClass} />
-            <FeatureCell
-              icon="award"
-              label="KALİTE"
-              value={(
-                <>
-                  El <br className="sm:hidden" />
-                  İşçiliği
-                </>
-              )}
-              accentClass={theme.accentTextClass}
-            />
+          {/* Ust ince altin ayrac — serit ile icerigi zarif sekilde ayirir */}
+          <span aria-hidden className="block h-px w-full bg-gradient-to-r from-transparent via-[#D4AF37]/45 to-transparent" />
+          <div className="grid grid-cols-3 items-stretch divide-x divide-[#0a261d]/10 border-t border-[#0a261d]/5 bg-white/40 px-2 py-2.5 shadow-[0_-10px_28px_rgba(10,38,29,0.06)] backdrop-blur-[2px] sm:bg-white/25 sm:px-4 sm:py-3.5 sm:shadow-none md:px-6 md:py-4 lg:px-8 lg:py-5">
+            <div className="flex items-center justify-center px-1.5 sm:px-3">
+              <FeatureCell icon="leaf" label="DOĞAL YAPI" value="100% Ahşap" accentClass={theme.accentTextClass} />
+            </div>
+            <div className="flex items-center justify-center px-1.5 sm:px-3">
+              <FeatureCell icon="shield" label="DAYANIKLI" value="Membran Koruma" accentClass={theme.accentTextClass} />
+            </div>
+            <div className="flex items-center justify-center px-1.5 sm:px-3">
+              <FeatureCell
+                icon="award"
+                label="KALİTE"
+                value={(
+                  <>
+                    El <br className="sm:hidden" />
+                    İşçiliği
+                  </>
+                )}
+                accentClass={theme.accentTextClass}
+              />
+            </div>
           </div>
         </div>
       </div>

@@ -544,6 +544,20 @@
   background-color: rgba(245, 239, 225, 0.18) !important;
 }
 
+/* Brand story alt ozellik seridi: koyu temada ayrac + arka plan tonlari */
+.public-dark-theme .hero-template-brand-story .divide-\[\#0a261d\]\/10 > * + * {
+  border-color: rgba(245, 239, 225, 0.14) !important;
+}
+
+.public-dark-theme .hero-template-brand-story .bg-white\/40,
+.public-dark-theme .hero-template-brand-story .bg-white\/25 {
+  background-color: rgba(255, 255, 255, 0.05) !important;
+}
+
+.public-dark-theme .hero-template-brand-story .border-\[\#0a261d\]\/5 {
+  border-color: rgba(245, 239, 225, 0.1) !important;
+}
+
 .hero-template .app-cta--gold,
 .hero-template .app-cta--gold:hover,
 .public-dark-theme .hero-template .app-cta--gold,

@@ -67,23 +67,39 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
     notFound();
   }
 
-  const productSchema = buildProductStructuredData({
-    id: product.id,
-    name: product.name,
-    category: product.category,
-    description: product.description,
-    imageUrl: product.imageUrl,
-    gallery: product.gallery,
-    price: product.price,
-    seoSlug: product.seoSlug,
-    seoTitle: product.seoTitle,
-    seoDescription: product.seoDescription,
-    seoImageAlt: product.seoImageAlt,
-    sku: product.sku,
-    brand: product.brand,
-    isAvailable: product.isAvailable,
-    dimensions: product.dimensions,
-  });
+  // aggregateRating: SADECE gercek, onaylanmis yorumlardan turetilen
+  // reviewAggregate snapshot'ta varsa bagla. Veri productReviews koleksiyonundan
+  // (isPublished=true) exporter ile snapshot'a yazilir -> sahte/uydurma rating
+  // YOK (Google uydurma rating'e manuel ceza verir). Yoksa undefined birakilir,
+  // sema aggregateRating dugumunu hic uretmez (bkz productSchema.js
+  // buildAggregateRatingNode null -> atlanir).
+  const aggregateRating =
+    product.reviewAggregate &&
+    product.reviewAggregate.ratingCount > 0 &&
+    product.reviewAggregate.ratingAverage > 0
+      ? product.reviewAggregate
+      : null;
+
+  const productSchema = buildProductStructuredData(
+    {
+      id: product.id,
+      name: product.name,
+      category: product.category,
+      description: product.description,
+      imageUrl: product.imageUrl,
+      gallery: product.gallery,
+      price: product.price,
+      seoSlug: product.seoSlug,
+      seoTitle: product.seoTitle,
+      seoDescription: product.seoDescription,
+      seoImageAlt: product.seoImageAlt,
+      sku: product.sku,
+      brand: product.brand,
+      isAvailable: product.isAvailable,
+      dimensions: product.dimensions,
+    },
+    { aggregateRating }
+  );
 
   return (
     <article>

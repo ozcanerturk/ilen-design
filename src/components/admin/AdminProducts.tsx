@@ -1865,53 +1865,30 @@ export default function AdminProducts({
                         <div className="rounded-xl border border-stone-100 bg-stone-50/70 p-3">
                           <div>
                             <label className="block text-xs font-semibold text-stone-600 uppercase tracking-wider mb-1.5">Hazır Renklerden Seç</label>
-                            <select
-                              value={formData.colorId || ''}
-                              onChange={e => setProductColorFromManagedColor(e.target.value)}
-                              className="w-full rounded-lg border border-stone-200 bg-white px-3 py-2.5 text-sm transition focus:border-[#0a261d] focus:outline-none focus:ring-2 focus:ring-[#0a261d]/20"
-                            >
-                              <option value="">Renk yok / manuel gir</option>
-                              {productColors.map((color) => (
-                                <option key={color.id} value={color.id}>
-                                  {color.name} ({color.hex})
-                                </option>
-                              ))}
-                            </select>
-                          </div>
-                          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_12rem]">
-                            <div>
-                              <label className="block text-xs font-semibold text-stone-600 uppercase tracking-wider mb-1.5">Renk Adı</label>
-                              <input
-                                type="text"
-                                value={formData.colorName || ''}
-                                onChange={e => setFormData({ ...formData, colorId: '', colorName: e.target.value })}
-                                placeholder="Örn. Ceviz"
-                                className="w-full border border-stone-200 px-3 py-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#0a261d]/20 focus:border-[#0a261d] transition"
-                              />
-                            </div>
-                            <div>
-                              <label className="block text-xs font-semibold text-stone-600 uppercase tracking-wider mb-1.5">HEX Kodu</label>
-                              <div className="flex items-center gap-2">
-                                <input
-                                  type="color"
-                                  value={normalizeProductColorHex(formData.colorHex) || '#D4AF37'}
-                                  onChange={e => setFormData({ ...formData, colorId: '', colorHex: e.target.value })}
-                                  aria-label="Ürün rengi seç"
-                                  className="h-10 w-11 shrink-0 cursor-pointer rounded-lg border border-stone-200 bg-white p-1"
+                            <div className="flex items-center gap-2">
+                              {formData.colorHex && (
+                                <span
+                                  className="h-9 w-9 shrink-0 rounded-lg border border-stone-200 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.35)]"
+                                  style={{ backgroundColor: formData.colorHex }}
+                                  aria-hidden="true"
                                 />
-                                <input
-                                  type="text"
-                                  value={formData.colorHex || ''}
-                                  onChange={e => setFormData({ ...formData, colorId: '', colorHex: e.target.value })}
-                                  placeholder="#8B5E34"
-                                  maxLength={7}
-                                  className="min-w-0 flex-1 border border-stone-200 px-3 py-2.5 rounded-lg text-sm uppercase focus:outline-none focus:ring-2 focus:ring-[#0a261d]/20 focus:border-[#0a261d] transition"
-                                />
-                              </div>
+                              )}
+                              <select
+                                value={formData.colorId || ''}
+                                onChange={e => setProductColorFromManagedColor(e.target.value)}
+                                className="min-w-0 flex-1 rounded-lg border border-stone-200 bg-white px-3 py-2.5 text-sm transition focus:border-[#0a261d] focus:outline-none focus:ring-2 focus:ring-[#0a261d]/20"
+                              >
+                                <option value="">Renk yok</option>
+                                {productColors.map((color) => (
+                                  <option key={color.id} value={color.id}>
+                                    {color.name} ({color.hex})
+                                  </option>
+                                ))}
+                              </select>
                             </div>
                           </div>
                           <p className="mt-2 text-[11px] leading-relaxed text-stone-400">
-                            Boş bırakılabilir. Girilirse ürün kartında ve detay sayfasında renk yuvarlağıyla birlikte görünür.
+                            Boş bırakılabilir. Yalnızca aşağıdaki Renk Yönetimi listesinde tanımlı renklerden seçilebilir. Yeni bir renk eklemek için Renk Yönetimi bölümünü kullanın.
                           </p>
                         </div>
                         <div className="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1fr)_12rem]">
@@ -2118,7 +2095,7 @@ export default function AdminProducts({
                             <label className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-stone-300 bg-stone-50 px-4 py-6 text-sm text-stone-500 transition-colors hover:border-[#c09d2f] hover:bg-amber-50/30 hover:text-[#c09d2f]">
                               <ImageIcon className="h-4 w-4" />
                               Ana Görsel Seç
-                              <input type="file" accept="image/*" className="hidden" onChange={e => { if (e.target.files && e.target.files[0]) setImageFile(e.target.files[0]); }} />
+                              <input type="file" accept="image/*" className="hidden" onChange={e => { mainImageCrop.enqueueFiles(e.target.files); e.target.value = ''; }} />
                             </label>
                           )}
 

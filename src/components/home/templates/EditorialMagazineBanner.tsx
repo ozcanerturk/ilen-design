@@ -126,7 +126,7 @@ const EditorialMagazineBanner = React.memo(({
               <div className="editorial-stat-label text-[10px] uppercase tracking-[0.22em] text-[#0a261d]/55 mt-0.5">Ölçü</div>
             </div>
             <div className="editorial-stat border-l border-[#D4AF37]/40 pl-3">
-              <div className="editorial-stat-num font-serif text-lg text-[#0a261d]" style={{ fontFamily: '"Times New Roman", Times, serif' }}>İroko</div>
+              <div className="editorial-stat-num font-serif text-lg text-[#0a261d]" style={{ fontFamily: '"Times New Roman", Times, serif' }}>Doğal Ahşap</div>
               <div className="editorial-stat-label text-[10px] uppercase tracking-[0.22em] text-[#0a261d]/55 mt-0.5">Malzeme</div>
             </div>
             <div className="editorial-stat border-l border-[#D4AF37]/40 pl-3">

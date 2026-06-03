@@ -24,6 +24,7 @@ const ALLOWED_SNAPSHOT_KEYS = new Set([
   'promoPosters',
   'promoPostersKnown',
   'productCategories',
+  'productCategoryMeta',
   'homeProducts',
   'stories',
   'storiesKnown',

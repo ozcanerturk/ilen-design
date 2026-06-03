@@ -95,12 +95,30 @@ export interface SnapshotPortfolioItem {
 }
 
 const snapshot = snapshotJson as {
+  // Snapshot'in uretildigi (admin'in son "Canliya Yayinla" yaptigi) an.
+  // ISO 8601. Icerik tazeligi sinyali olarak sitemap lastModified'da kullanilir.
+  generatedAt?: string;
   allProducts?: SnapshotProduct[];
   homeProducts?: Partial<SnapshotHomeProducts>;
   aboutImages?: SnapshotAboutImage[];
   portfolioItems?: SnapshotPortfolioItem[];
   productCategories?: string[];
+  // slug -> { description }. Admin'de girilen kategori meta description'lari.
+  // Aciklamasi olmayan kategoriler burada YOKTUR (otomatik sablona duser).
+  productCategoryMeta?: Record<string, { description?: string }>;
 };
+
+// Snapshot'in uretildigi an (ISO). Sitemap lastModified bunu kullanir: her
+// build'de `new Date()` vermek tum URL'leri "bugun degisti" gosterip Googlebot'u
+// gereksiz yere her seyi yeniden taramaya itiyordu. Gercek icerik degisimi ancak
+// yeni snapshot uretildiginde olur. Snapshot'ta tarih yoksa cagiran taraf kendi
+// fallback'ine (build ani) duser.
+export function getSnapshotGeneratedAt(): Date | null {
+  const raw = snapshot?.generatedAt;
+  if (typeof raw !== 'string') return null;
+  const date = new Date(raw);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
 
 // Hakkimizda gorselleri build sirasinda bundle'a gomulen snapshot'tan SENKRON
 // okunur. localStorage cache'i ilk ziyarette/temizlik sonrasi bos oldugu icin
@@ -272,6 +290,17 @@ export function getCategoryDisplayName(categorySlug: string): string | null {
   // gorunen adi productCategories listesinden cozeriz; yoksa slug ham kalir.
   const known = (snapshot?.productCategories ?? []).find((c) => slugify(c) === categorySlug);
   return known ?? null;
+}
+
+// Admin'de girilen kategori meta description'i (Google arama aciklamasi). Slug
+// dogrudan productCategoryMeta sozlugunden okunur (exporter slugifySeo ile yazar;
+// bu modulun slugify'i ile ayni cikti). Aciklama girilmemisse null -> kategori
+// sayfasi otomatik sablona duser. bkz [kategori]/page.tsx generateMetadata.
+export function getCategoryDescription(categorySlug: string): string | null {
+  const description = snapshot?.productCategoryMeta?.[categorySlug]?.description;
+  if (typeof description !== 'string') return null;
+  const trimmed = description.trim();
+  return trimmed.length > 0 ? trimmed : null;
 }
 
 export function getCategorySlugs(): string[] {

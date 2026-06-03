@@ -1,21 +1,24 @@
 # Product ID typo cleanup (2026-05-28): old typo'd product URLs -> canonical slugs.
-/urun/ahsap-dis-mekan-saaksi-70x30x100/* /urun/ahsap-dis-mekan-saksi-beyaz-70x30x100/ 301
-/urun/ahsap-dis-mekan-saaksi-70x30x100 /urun/ahsap-dis-mekan-saksi-beyaz-70x30x100/ 301
-/urun/ahsap-dis-mekan-sakksi-35x30x100/* /urun/ahsap-dis-mekan-saksi-beyaz-50x30x100/ 301
-/urun/ahsap-dis-mekan-sakksi-35x30x100 /urun/ahsap-dis-mekan-saksi-beyaz-50x30x100/ 301
+# Hedefler SLASH'SIZ: trailingSlash:false (next.config.mjs) oldugu icin slash'li
+# hedef ekstra bir 308 redirect (301 -> 308) zinciri yaratiyordu. Slash'siz hedef
+# tek atlamali (301) temiz yonlendirme verir -> SEO link-equity kaybi olmaz.
+/urun/ahsap-dis-mekan-saaksi-70x30x100/* /urun/ahsap-dis-mekan-saksi-beyaz-70x30x100 301
+/urun/ahsap-dis-mekan-saaksi-70x30x100 /urun/ahsap-dis-mekan-saksi-beyaz-70x30x100 301
+/urun/ahsap-dis-mekan-sakksi-35x30x100/* /urun/ahsap-dis-mekan-saksi-beyaz-50x30x100 301
+/urun/ahsap-dis-mekan-sakksi-35x30x100 /urun/ahsap-dis-mekan-saksi-beyaz-50x30x100 301
 /urun/ahsap-dis-mekan-saksi-35x30x100 /urun/ahsap-dis-mekan-saksi-beyaz-35x30x100 301
 /urun/ahsap-dis-mekan-saksi-60x30x100 /urun/ahsap-dis-mekan-saksi-beyaz-60x30x100 301
 /urun/ahsap-dis-mekan-saksi-gri-70x30x100 /urun/ahsap-dis-mekan-saksi-beyaz-70x30x100 301
-/urun/ahsap-dis-mekann-saksi-35x30x100/* /urun/ahsap-dis-mekan-saksi-gri-35x30x100/ 301
-/urun/ahsap-dis-mekann-saksi-35x30x100 /urun/ahsap-dis-mekan-saksi-gri-35x30x100/ 301
-/urun/ahsap-dis-mekann-saksi-50x30x100/* /urun/ahsap-dis-mekan-saksi-gri-50x30x100/ 301
-/urun/ahsap-dis-mekann-saksi-50x30x100 /urun/ahsap-dis-mekan-saksi-gri-50x30x100/ 301
-/urun/ahsap-dis-mekann-saksi-60x30x100/* /urun/ahsap-dis-mekan-saksi-beyaz-60x30x100/ 301
-/urun/ahsap-dis-mekann-saksi-60x30x100 /urun/ahsap-dis-mekan-saksi-beyaz-60x30x100/ 301
-/urun/ahsapp-dis-mekan-saksi-60x30x100/* /urun/ahsap-dis-mekan-saksi-gri-60x30x100/ 301
-/urun/ahsapp-dis-mekan-saksi-60x30x100 /urun/ahsap-dis-mekan-saksi-gri-60x30x100/ 301
-/urun/ahsapp-dis-mekan-saksi-70x30x100/* /urun/ahsap-dis-mekan-saksi-gri-70x30x100/ 301
-/urun/ahsapp-dis-mekan-saksi-70x30x100 /urun/ahsap-dis-mekan-saksi-gri-70x30x100/ 301
+/urun/ahsap-dis-mekann-saksi-35x30x100/* /urun/ahsap-dis-mekan-saksi-gri-35x30x100 301
+/urun/ahsap-dis-mekann-saksi-35x30x100 /urun/ahsap-dis-mekan-saksi-gri-35x30x100 301
+/urun/ahsap-dis-mekann-saksi-50x30x100/* /urun/ahsap-dis-mekan-saksi-gri-50x30x100 301
+/urun/ahsap-dis-mekann-saksi-50x30x100 /urun/ahsap-dis-mekan-saksi-gri-50x30x100 301
+/urun/ahsap-dis-mekann-saksi-60x30x100/* /urun/ahsap-dis-mekan-saksi-beyaz-60x30x100 301
+/urun/ahsap-dis-mekann-saksi-60x30x100 /urun/ahsap-dis-mekan-saksi-beyaz-60x30x100 301
+/urun/ahsapp-dis-mekan-saksi-60x30x100/* /urun/ahsap-dis-mekan-saksi-gri-60x30x100 301
+/urun/ahsapp-dis-mekan-saksi-60x30x100 /urun/ahsap-dis-mekan-saksi-gri-60x30x100 301
+/urun/ahsapp-dis-mekan-saksi-70x30x100/* /urun/ahsap-dis-mekan-saksi-gri-70x30x100 301
+/urun/ahsapp-dis-mekan-saksi-70x30x100 /urun/ahsap-dis-mekan-saksi-gri-70x30x100 301
 
 # Not: Eski Vite Pages deploy'unda burada `/* /404.html 404` kurali vardi
 # (bilinmeyen URL'ler icin hard 404). Cloudflare Workers (OpenNext) bu kurali
