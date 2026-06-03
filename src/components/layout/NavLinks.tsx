@@ -110,7 +110,7 @@ export function ProjectNavLinks({
       <Link
         key={category}
         to={getCategoryPath(category)}
-        onClick={requestProductsScrollTop}
+        onClick={() => requestProductsScrollTop(getCategoryPath(category))}
         className={`group/item flex items-center justify-between rounded-xl px-3.5 py-3 transition-all duration-300 ${dropdownItemClass}`}
       >
         <span className={`w-full truncate text-left text-[12px] font-semibold normal-case tracking-normal transition-colors duration-300 ${dropdownItemTextClass}`}>
@@ -174,7 +174,7 @@ export function ProjectNavLinks({
                   <div className={`border-b px-3 py-3 text-center ${dropdownDividerClass}`}>
                     <Link
                       to="/urunler"
-                      onClick={requestProductsScrollTop}
+                      onClick={() => requestProductsScrollTop('/urunler')}
                       className={`inline-block text-[11px] font-bold uppercase tracking-[0.18em] transition-colors duration-300 ${dropdownHeaderLinkClass}`}
                     >
                       Tümünü Gör
@@ -229,8 +229,8 @@ export const NavLinks = React.memo(ProjectNavLinks);
 export function MobileNavLinks({ onClose, categories = [] }: MobileNavLinksProps) {
   const location = useLocation();
   const [isProductsOpen, setIsProductsOpen] = React.useState(false);
-  const handleProductsLinkClick = React.useCallback(() => {
-    requestProductsScrollTop();
+  const handleProductsLinkClick = React.useCallback((to: string) => {
+    requestProductsScrollTop(to);
     onClose?.();
   }, [onClose]);
   const toggleProductsMenu = React.useCallback(() => {
@@ -241,7 +241,7 @@ export function MobileNavLinks({ onClose, categories = [] }: MobileNavLinksProps
       <Link
         key={category}
         to={getCategoryPath(category)}
-        onClick={handleProductsLinkClick}
+        onClick={() => handleProductsLinkClick(getCategoryPath(category))}
         className="block py-2.5 px-3 text-[12px] font-semibold normal-case tracking-normal text-stone-600 hover:text-[#c09d2f] transition-colors"
       >
         {category}
@@ -282,7 +282,7 @@ export function MobileNavLinks({ onClose, categories = [] }: MobileNavLinksProps
                 <div className="flex flex-col pl-4 pr-2 pb-2">
                   <Link
                     to="/urunler"
-                    onClick={handleProductsLinkClick}
+                    onClick={() => handleProductsLinkClick('/urunler')}
                     className="block py-2.5 px-3 text-[11px] font-bold uppercase tracking-[0.15em] text-stone-600 hover:text-[#c09d2f] transition-colors"
                   >
                     Tümünü Gör

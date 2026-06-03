@@ -70,14 +70,18 @@
   html {
     /* CLS guard: --app-header-height default'lari GERCEK render edilen sabit header
        yuksekligine esit (duyuru bandi HER ZAMAN var -> shouldReserveAnnouncementSlot
-       her zaman true, metin yoksa bos band; bkz useAnnouncementBanners.ts). Olculen
-       gercek degerler: mobil 176 / tablet 180 / masaustu 183 px (logo+arama+nav + ~28-32px
-       band). Onceki 78/106 cok dusuktu; JS header'i olcup var'i guncelleyince
-       --app-header-height kullanan TUM padding/min-height'lar (ozellikle hero floor ve
-       mobil ilk ziyaret) kayiyordu. Dogru default'la ilk paint = final, shift yok.
-       Donen ziyaretci icin layout.tsx inline script cache'lenmis gercek degeri uygular;
-       bu default'lar ilk-ziyaret (cache yok) icin dogru taban. */
-    --app-header-height: 176px;
+       her zaman true, metin yoksa bos band; bkz useAnnouncementBanners.ts).
+       Duyuru bandi artik SABIT 32px (onceden clamp+vw idi, header yuksekligi viewport
+       genisligiyle oynuyordu -> hero'da "cok cok az" CLS). Sabit band ile olculen
+       degerler artik DETERMINISTIK (Playwright ile dogrulandi):
+         mobil (390-766px, cogu telefon): 180px
+         masaustu/tablet (>=768px):        183px
+       (cok dar <=375px telefonda 177px; tek default ile ~3px sapma kabul edilebilir.)
+       Onceki default'lar (176/180/183) yanlisti: JS header'i olcup var'i guncelleyince
+       --app-header-height kullanan hero ust padding'i mobilde 4px, tablette 3px
+       kayiyordu. Dogru default ile ilk paint = hydration -> shift yok. Donen
+       ziyaretci icin layout.tsx inline script cache'lenmis gercek degeri uygular. */
+    --app-header-height: 180px;
     overflow-y: scroll;
     overflow-x: hidden;
     scrollbar-gutter: stable;
@@ -93,16 +97,11 @@
 
   @media (min-width: 768px) {
     html {
-      --app-header-height: 180px;
-    }
-  }
-
-  @media (min-width: 1024px) {
-    html {
+      /* tablet + masaustu olculen sabit deger ayni: 183px */
       --app-header-height: 183px;
     }
   }
-  
+
   body {
     @apply transition-colors duration-300;
   }
@@ -113,10 +112,10 @@
     transition-duration: 0ms !important;
   }
 
-  /* Mobil menu acilis animasyonu: panel soldan kayar (transform), backdrop
-     fade-in olur. Panel position:fixed oldugu icin transform layout'u etkilemez
-     -> CLS yaratmaz. Drawer conditional mount edildiginden enter durumu yoktu
-     (aninda beliriyordu); bu keyframe'ler ile yumusak/smooth acilir. */
+  /* Mobil menu acilis animasyonu: panel soldan KAYARAK girer (transform),
+     backdrop fade-in olur. Panel position:fixed oldugu icin transform layout'u
+     etkilemez -> CLS yaratmaz. Kullanici "daha yavas, yandan slider gibi" istedi:
+     sure 280ms -> 420ms, yumusak ease-out egri. */
   @keyframes ilen-drawer-slide-in {
     from {
       transform: translate3d(-100%, 0, 0);
@@ -135,18 +134,49 @@
     }
   }
 
+  /* Kapanis: panel soldan disari kayar, backdrop solar. MobileDrawer kapanis
+     istegini (backdrop/X/Esc) once bu animasyonla oynatip sonra gercekten unmount
+     eder (DRAWER_ANIMATION_MS ile ayni sure). */
+  @keyframes ilen-drawer-slide-out {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(-100%, 0, 0);
+    }
+  }
+
+  @keyframes ilen-drawer-backdrop-out {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+
   .mobile-drawer-panel {
     will-change: transform;
-    animation: ilen-drawer-slide-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: ilen-drawer-slide-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   .mobile-drawer-backdrop {
-    animation: ilen-drawer-backdrop-in 280ms ease-out both;
+    animation: ilen-drawer-backdrop-in 420ms ease-out both;
+  }
+
+  .mobile-drawer-panel--closing {
+    animation: ilen-drawer-slide-out 420ms cubic-bezier(0.4, 0, 1, 1) both;
+  }
+
+  .mobile-drawer-backdrop--closing {
+    animation: ilen-drawer-backdrop-out 420ms ease-in both;
   }
 
   @media (prefers-reduced-motion: reduce) {
     .mobile-drawer-panel,
-    .mobile-drawer-backdrop {
+    .mobile-drawer-backdrop,
+    .mobile-drawer-panel--closing,
+    .mobile-drawer-backdrop--closing {
       animation-duration: 1ms;
     }
   }

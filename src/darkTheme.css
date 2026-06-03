@@ -1,4 +1,21 @@
-/* Loaded only when the public dark theme is active. */
+/* Loaded as part of the main CSS bundle; only matches when .public-dark-theme
+   is present on <html> (added pre-paint by layout.tsx inline script for returning
+   dark-theme visitors). */
+
+/* KRITIK (flash fix): app-shell kokunun ilk render'i React state'i (light) ile
+   bg-stone-50/text-stone-800 Tailwind utility'leriyle boyaniyor; hydration sonrasi
+   state dark'a donunce bg-[#141414] uygulaniyor. Inline script <html>'e
+   .public-dark-theme eklese de bu utility'ler html zeminini ortuyordu. Burada
+   .public-dark-theme aktifken html/body/app-shell zeminini ve metni ILK PAINT'te
+   koyuya zorluyoruz (Tailwind utility'lerini !important ile geceriz) -> acik flash
+   yok. React state donunce ayni renkler kaldigi icin gorsel degisim olmaz. */
+html.public-dark-theme,
+html.public-dark-theme body,
+html.public-dark-theme .app-shell-root {
+  background-color: #141414 !important;
+  color: #fff !important;
+}
+
 .public-dark-theme,
 .public-dark-theme .public-page-surface,
 .public-dark-theme .public-page-surface section {

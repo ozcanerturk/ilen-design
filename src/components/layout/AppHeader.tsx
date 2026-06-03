@@ -82,7 +82,14 @@ const AppHeaderBanner = React.memo(function AppHeaderBanner({ isDarkTheme }: { i
   return (
     <div
       style={{
-        height: 'clamp(28px, calc(26px + 0.4vw), 36px)',
+        // SABIT yukseklik (onceden clamp(28px, calc(26px + 0.4vw), 36px) idi).
+        // vw terimi banner yuksekligini her viewport genisliginde SUREKLI degistirip
+        // header toplam yuksekligini (ve --app-header-height'i) oynatiyordu; bu da
+        // hero ust padding'inde "cok cok az" CLS yaratiyordu (ilk paint CSS default
+        // ile, hydration sonrasi olculen vw'li gercek deger ile -> 1-2px kayma).
+        // Breakpoint basina sabit px ile header yuksekligi DETERMINISTIK olur,
+        // index.css --app-header-height default'lari ile birebir eslesir -> shift yok.
+        height: '32px',
         ...activeBannerStyle,
         ...themeStyle,
       }}
@@ -316,7 +323,7 @@ export const AppHeader = React.memo(function AppHeader({
                 <span className={`text-[11px] font-bold uppercase tracking-[0.18em] ${mutedTextClass}`}>Popüler aramalar</span>
                 <Link
                   to="/urunler"
-                  onClick={() => { onCloseSearch(); requestProductsScrollTop(); }}
+                  onClick={() => { onCloseSearch(); requestProductsScrollTop('/urunler'); }}
                   className={`shrink-0 text-xs font-semibold transition-colors ${quickLinkClass}`}
                 >
                   Tüm ürünler
@@ -412,7 +419,7 @@ export const AppHeader = React.memo(function AppHeader({
           )}
         </div>
         <div className={`border-t px-4 py-3 text-center transition-colors duration-300 ${footerClass}`}>
-          <Link to="/urunler" onClick={() => { onCloseSearch(); requestProductsScrollTop(); }} className={`text-[11px] font-bold uppercase tracking-[0.18em] transition-colors ${footerLinkClass}`}>
+          <Link to="/urunler" onClick={() => { onCloseSearch(); requestProductsScrollTop('/urunler'); }} className={`text-[11px] font-bold uppercase tracking-[0.18em] transition-colors ${footerLinkClass}`}>
             Tüm Ürünleri Gör
           </Link>
         </div>

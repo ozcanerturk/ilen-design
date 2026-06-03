@@ -9,10 +9,15 @@ import {
   getCategoryDisplayName,
   getCategorySeoTitle,
   getCategorySlugs,
+  getProductFilterCategories,
   getProductsByCategory,
   type SnapshotProduct,
 } from '../../../_lib/productSnapshot';
 import ProductsFirstRowSSR from '../../../_lib/ProductsFirstRowSSR';
+import {
+  ALL_PRODUCTS_CATEGORY,
+  DISCOUNTED_CATEGORY,
+} from '@/src/constants/productCategories';
 import { StaticFirstRowGate } from '../ProductsInteractiveReadyContext';
 
 interface CategoryPageProps {
@@ -98,6 +103,17 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
   }
   const categoryDisplayName =
     special?.title || getCategoryDisplayName(kategori) || kategori;
+  const filterCategories = getProductFilterCategories();
+  // Kategori panelinde isaretlenecek aktif pill (interaktif Products.tsx
+  // resolveNamedCategory ile ayni): indirimli -> "İndirimli Ürünler";
+  // cok-satanlar bir SIRALAMA oldugu icin aktif kategori "Tüm Ürünler"e duser;
+  // gercek kategori -> slug'a uyan gorunen ad.
+  const activeCategory =
+    kategori === 'indirimli'
+      ? DISCOUNTED_CATEGORY
+      : kategori === 'cok-satanlar'
+        ? ALL_PRODUCTS_CATEGORY
+        : (getCategoryDisplayName(kategori) || ALL_PRODUCTS_CATEGORY);
 
   return (
     <>
@@ -110,6 +126,8 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
           products={products}
           heading={categoryDisplayName}
           totalCount={products.length}
+          categories={filterCategories}
+          activeCategory={activeCategory}
         />
       </StaticFirstRowGate>
 

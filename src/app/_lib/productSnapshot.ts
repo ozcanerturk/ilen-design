@@ -10,6 +10,11 @@
 // bundle'a gomer, hem build-time (generateStaticParams) hem runtime calisir.
 import type { Product } from '@/src/types';
 import type { ResponsiveImageVariant } from '@/src/utils/imageVariants';
+import {
+  ALL_PRODUCTS_CATEGORY,
+  DISCOUNTED_CATEGORY,
+} from '@/src/constants/productCategories';
+import { getProductCategoryNames } from '@/src/utils/productCategoryFields';
 import snapshotJson from '../../../public/homepage-snapshot.json';
 
 export interface SnapshotProduct {
@@ -171,6 +176,68 @@ export function getHomeProducts(): SnapshotHomeProducts {
     bestSellers: getRenderableProductList(snapshot?.homeProducts?.bestSellers),
     newArrivals: getRenderableProductList(snapshot?.homeProducts?.newArrivals),
   };
+}
+
+// SSR kategori paneli: interaktif liste (legacy-pages/Products.tsx) ile AYNI
+// kategori dizisini build-time snapshot'tan uretir. Boylece /urunler ilk-ekran
+// SSR'inda GRI placeholder yerine GERCEK kategori isimleri gorunur ve interaktif
+// liste mount olunca takasta degisim/CLS olmaz. Mantik Products.tsx ile birebir:
+//   1) "Tüm Ürünler"
+//   2) "İndirimli Ürünler" (indirimli urun varsa)
+//   3) snapshot.productCategories + urun kategori adlari (tekrarsiz, kaldirilan
+//      varsayilan kategoriler haric).
+// KRITIK: Products.tsx'teki REMOVED_DEFAULT_PRODUCT_CATEGORIES / isDiscountedProduct
+// ile senkron kalmali.
+const SSR_REMOVED_DEFAULT_PRODUCT_CATEGORIES = new Set(['Saksı']);
+
+const isDiscountedSnapshotProduct = (product: SnapshotProduct): boolean => {
+  if (product.isPriceDropped) return true;
+  if (product.oldPrice && product.price && product.oldPrice > product.price) return true;
+  return false;
+};
+
+// getProductCategoryNames Product (category: string ZORUNLU) bekler; SnapshotProduct'ta
+// category opsiyonel. Helper undefined'i runtime'da zaten tolere ediyor, sadece
+// imza dar; bos string'e normalize edip cagiriyoruz.
+const snapshotProductCategoryNames = (product: SnapshotProduct): string[] =>
+  getProductCategoryNames({
+    category: product.category ?? '',
+    categoryName: product.categoryName,
+    categoryNames: product.categoryNames,
+  });
+
+export interface ProductFilterCategory {
+  name: string;
+  count: number;
+}
+
+// Bir kategorinin urun sayisi (interaktif categoryCounts ile ayni):
+//   "Tüm Ürünler" -> tum urunler; "İndirimli Ürünler" -> indirimliler;
+//   diger -> o kategori adina sahip urunler.
+const countProductsInCategory = (products: SnapshotProduct[], category: string): number => {
+  if (category === ALL_PRODUCTS_CATEGORY) return products.length;
+  if (category === DISCOUNTED_CATEGORY) return products.filter(isDiscountedSnapshotProduct).length;
+  return products.filter((p) => snapshotProductCategoryNames(p).includes(category)).length;
+};
+
+export function getProductFilterCategories(): ProductFilterCategory[] {
+  const products = getAllProducts();
+
+  const names: string[] = [ALL_PRODUCTS_CATEGORY];
+  if (products.some(isDiscountedSnapshotProduct)) names.push(DISCOUNTED_CATEGORY);
+
+  const seen = new Set(names);
+  const pushUnique = (raw: string | undefined) => {
+    const name = (raw || '').trim();
+    if (!name || SSR_REMOVED_DEFAULT_PRODUCT_CATEGORIES.has(name) || seen.has(name)) return;
+    seen.add(name);
+    names.push(name);
+  };
+
+  (snapshot?.productCategories ?? []).forEach(pushUnique);
+  products.forEach((product) => snapshotProductCategoryNames(product).forEach(pushUnique));
+
+  return names.map((name) => ({ name, count: countProductsInCategory(products, name) }));
 }
 
 export function getProductBySlug(slug: string): SnapshotProduct | null {

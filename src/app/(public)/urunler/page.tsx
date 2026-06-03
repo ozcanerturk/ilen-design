@@ -3,8 +3,9 @@ import Link from 'next/link';
 import { buildWebPageSchema, canonicalUrl } from '@/src/utils/seo';
 import { seoToMetadata } from '../../_lib/seoToMetadata';
 import StructuredData from '../../_lib/StructuredData';
-import { getAllProducts } from '../../_lib/productSnapshot';
+import { getAllProducts, getProductFilterCategories } from '../../_lib/productSnapshot';
 import ProductsFirstRowSSR from '../../_lib/ProductsFirstRowSSR';
+import { ALL_PRODUCTS_CATEGORY } from '@/src/constants/productCategories';
 import { StaticFirstRowGate } from './ProductsInteractiveReadyContext';
 
 const seoDescription = 'El işçiliği dış mekan ahşap saksı modelleri, bahçe çiti, ahşap pervazlı saksı ve deck döşeme ürünlerini keşfedin. Dayanıklı ahşap tasarımları güncel fiyat seçenekleriyle inceleyin.';
@@ -26,6 +27,7 @@ export const metadata: Metadata = seoToMetadata({
 // HTML'inde tek bir urun linki yoktu, hepsi JS ile gelirdi.
 export default function ProductsPage() {
   const products = getAllProducts();
+  const filterCategories = getProductFilterCategories();
 
   // CollectionPage + ItemList JSON-LD: Google urun listesini yapilandirilmis
   // veri olarak gorsun (zengin sonuc / urun karuseli sansi).
@@ -57,6 +59,8 @@ export default function ProductsPage() {
           products={products}
           heading="Tüm Ürünler"
           totalCount={products.length}
+          categories={filterCategories}
+          activeCategory={ALL_PRODUCTS_CATEGORY}
         />
       </StaticFirstRowGate>
 

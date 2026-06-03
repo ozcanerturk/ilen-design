@@ -9,6 +9,7 @@ import React, { useEffect, useState, type ReactNode } from 'react';
 import type { AddToCart } from '@/src/types';
 import ChunkErrorGuard from '@/src/app/_lib/ChunkErrorGuard';
 import { AppHeader } from '@/src/components/layout/AppHeader';
+import { MobileDrawer } from '@/src/components/layout/MobileDrawer';
 import { FavoriteToast } from '@/src/components/ui/FavoriteToast';
 import { CartToast } from '@/src/components/ui/CartToast';
 import { COOKIE_CONSENT_KEY, COOKIE_CONSENT_ACCEPTED_VALUE } from '@/src/constants/storage';
@@ -25,42 +26,38 @@ import { writeLocalStorageIfChanged } from '@/src/utils/localStorage';
 import { loadPublicDarkThemeStyles, PUBLIC_DARK_THEME_STORAGE_KEY } from '@/src/utils/publicDarkThemeStyles';
 
 // import factory'leri ayri tutuluyor ki hem React.lazy hem de kullanici acmadan
-// ONCE prefetch (chunk'i onceden indir) icin kullanilabilsin. MobileDrawer ve
-// CartSidebar acilirken Suspense fallback'i (neredeyse tam genislikte beyaz panel +
-// spinner) gosteriyordu; chunk onceden indirilince fallback hic gorunmeden aninda acilir.
+// ONCE prefetch (chunk'i onceden indir) icin kullanilabilsin.
 const importCookieConsent = () => import('@/src/components/CookieConsent');
 const importCartSidebar = () => import('@/src/components/cart/CartSidebar').then((m) => ({ default: m.CartSidebar }));
 const importFooter = () => import('@/src/components/layout/Footer').then((m) => ({ default: m.Footer }));
 const importFloatingWhatsAppButton = () => import('@/src/components/layout/FloatingWhatsAppButton').then((m) => ({ default: m.FloatingWhatsAppButton }));
-const importMobileDrawer = () => import('@/src/components/layout/MobileDrawer').then((m) => ({ default: m.MobileDrawer }));
 
 const CookieConsent = React.lazy(importCookieConsent);
 const CartSidebar = React.lazy(importCartSidebar);
 const Footer = React.lazy(importFooter);
 const FloatingWhatsAppButton = React.lazy(importFloatingWhatsAppButton);
-const MobileDrawer = React.lazy(importMobileDrawer);
 
-// Prefetch yalnizca bir kez tetiklensin diye basit guard. import() zaten cache'li
-// ama gereksiz cagriyi da onleriz.
-let mobileDrawerPrefetched = false;
-const prefetchMobileDrawer = () => {
-  if (mobileDrawerPrefetched) return;
-  mobileDrawerPrefetched = true;
-  void importMobileDrawer().catch(() => {
-    mobileDrawerPrefetched = false;
-  });
-};
+// MobileDrawer EAGER (lazy degil): onceden React.lazy + Suspense fallback idi.
+// Hamburger'a basinca chunk inene kadar fallback iskeleti (koyu ust + gri barlar)
+// gosterilip sonra GERCEK drawer ile takas ediliyordu; bu takas drawer ICINDE
+// gorsel ziplama ("CLS") gibi gorunuyordu (kullanici bildirdi + 3. ekran goruntusu).
+// Drawer'in tum bagimliliklari (useModalAccessibility, BrandLogo, MobileNavLinks,
+// InlineIcons) zaten AppHeader/NavLinks ile ana pakette; eager almak bundle'a
+// neredeyse hicbir ek agirlik getirmez ama fallback/takas'i TAMAMEN kaldirir ->
+// her acilista dogrudan gercek drawer soldan kayar, ic ziplama yok. Drawer artik
+// eager oldugu icin prefetch'e gerek yok; AppHeader onPrefetchMobileMenu prop'u
+// kirilmasin diye no-op birakildi.
+const prefetchMobileDrawer = () => {};
 
 const ANALYTICS_BOOTSTRAP_DELAY_MS = 8000;
 
-function PanelLoadingFallback({ label, side }: { label: string; side: 'left' | 'right' }) {
-  const panelPositionClass = side === 'right' ? 'right-0' : 'left-0';
-  // Panel acilirken chunk henuz inmediyse gosterilir (prefetch sayesinde nadiren).
-  // Bos beyaz blok yerine asil panel boyutunu (w-[min(88vw,360px)]) ve koyu ust
-  // serit hissini taklit eden hafif bir iskelet -> "sayfa beyaz oldu" hissi olmaz.
+// Sepet (CartSidebar) chunk'i inene kadar gosterilen sag panel iskeleti. (Sol
+// drawer artik eager; bu fallback yalnizca sag/sepet icin kullanilir.) Bos beyaz
+// blok yerine asil panel boyutunu + koyu ust serit hissini taklit eder.
+function PanelLoadingFallback({ label }: { label: string }) {
   return (
-    <div className={`fixed inset-0 z-[60] bg-stone-950/35 backdrop-blur-sm${side === 'left' ? ' mobile-drawer-backdrop' : ''}`} role="status" aria-live="polite" aria-label={label}>
-      <div className={`absolute inset-y-0 ${panelPositionClass} flex w-[min(88vw,360px)] max-w-sm flex-col bg-white shadow-2xl shadow-stone-950/15${side === 'left' ? ' mobile-drawer-panel' : ''}`}>
+    <div className="fixed inset-0 z-[60] bg-stone-950/35 backdrop-blur-sm" role="status" aria-live="polite" aria-label={label}>
+      <div className="absolute inset-y-0 right-0 flex w-[min(88vw,360px)] max-w-sm flex-col bg-white shadow-2xl shadow-stone-950/15">
         <div className="flex items-center justify-between bg-[#0a261d] px-4 py-4">
           <span className="h-5 w-28 rounded bg-white/15" aria-hidden="true" />
           <span className="h-10 w-10 shrink-0 rounded-full bg-white/10" aria-hidden="true" />
@@ -84,17 +81,13 @@ const readPublicDarkThemePreference = () => {
   }
 };
 
-// <html> uzerindeki dark tema isaretini (FOUC fix icin inline script'in ekledigi
-// 'public-dark-theme' class'i + kritik inline <style>) React state'iyle senkron
-// tutar. Dark kapatilinca temizlenmezse inline kritik stilin html'e koydugu
-// !important arka plan, light temada da sayfayi koyu birakir.
+// <html> uzerindeki dark tema isaretini (FOUC fix icin inline script'in pre-paint
+// ekledigi 'public-dark-theme' class'i) React state'iyle senkron tutar. Dark
+// stiller artik ana pakette statik ve bu class ile kapili; class kaldirilinca
+// dark kurallar otomatik devre disi kalir (eski inline <style> temizligine gerek yok).
 const syncDocumentDarkTheme = (isDark: boolean) => {
   if (typeof document === 'undefined') return;
-  const root = document.documentElement;
-  root.classList.toggle('public-dark-theme', isDark);
-  if (!isDark) {
-    document.getElementById('ilen-dark-critical')?.remove();
-  }
+  document.documentElement.classList.toggle('public-dark-theme', isDark);
 };
 
 function AnalyticsPageViewTracker() {
@@ -270,15 +263,15 @@ export default function PublicShellClient({ children }: { children: ReactNode })
         </AnnouncementProvider>
 
         {isMobileMenuOpen && (
-          <React.Suspense fallback={<PanelLoadingFallback side="left" label="Menü yükleniyor..." />}>
-            <MobileDrawer
-              categories={navCategories}
-              onClose={() => setIsMobileMenuOpen(false)}
-              showThemeToggle
-              isDarkTheme={shouldUsePublicDarkTheme}
-              onToggleDarkTheme={togglePublicDarkTheme}
-            />
-          </React.Suspense>
+          // EAGER drawer: Suspense/fallback YOK -> hamburger'a basinca gercek drawer
+          // dogrudan soldan kayar (ic takas/ziplama yok).
+          <MobileDrawer
+            categories={navCategories}
+            onClose={() => setIsMobileMenuOpen(false)}
+            showThemeToggle
+            isDarkTheme={shouldUsePublicDarkTheme}
+            onToggleDarkTheme={togglePublicDarkTheme}
+          />
         )}
 
         <main id="main-content" className="public-page-surface flex-1 transition-colors duration-300">
@@ -300,7 +293,7 @@ export default function PublicShellClient({ children }: { children: ReactNode })
         )}
 
         {isCartOpen && (
-          <React.Suspense fallback={<PanelLoadingFallback side="right" label="Sepet yükleniyor..." />}>
+          <React.Suspense fallback={<PanelLoadingFallback label="Sepet yükleniyor..." />}>
             <CartSidebar
               cart={cart}
               totalItems={totalItems}

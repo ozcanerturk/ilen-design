@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import type { SnapshotProduct } from './productSnapshot';
+import type { ProductFilterCategory, SnapshotProduct } from './productSnapshot';
 import {
   buildImageSrcSet,
   getResponsiveImageSourceProps,
@@ -11,7 +11,11 @@ import {
   getVisibleProductCardMessages,
   orderProductCardMessagesByIconSequence,
 } from '@/src/utils/productCardMessages';
-import { getProductPath } from '@/src/utils/seo';
+import { getCategoryPath, getProductPath } from '@/src/utils/seo';
+import {
+  ALL_PRODUCTS_CATEGORY,
+  DISCOUNTED_CATEGORY,
+} from '@/src/constants/productCategories';
 
 // Server-render edilen STATIK ilk-ekran blogu. PersistentProductsClient'in
 // interaktif legacy listesi (Products.tsx) JS inip mount olana kadar gosterilir:
@@ -68,6 +72,15 @@ const cardVisibilityClass = (index: number): string => {
 
 const hasPriceDrop = (product: SnapshotProduct) =>
   Boolean(product.oldPrice && product.price && product.oldPrice > product.price);
+
+// Kategori adindan hedef URL (interaktif Products.tsx handleCategoryChange ile ayni):
+//   "Tüm Ürünler" -> /urunler; "İndirimli Ürünler" -> /urunler/indirimli;
+//   diger -> /urunler/{slug}.
+const categoryHref = (category: string): string => {
+  if (category === ALL_PRODUCTS_CATEGORY) return '/urunler';
+  if (category === DISCOUNTED_CATEGORY) return '/urunler/indirimli';
+  return getCategoryPath(category);
+};
 
 function FirstRowProductCard({
   product,
@@ -136,7 +149,7 @@ function FirstRowProductCard({
             <p className="product-card-category mb-1 min-w-0 truncate text-[10px] font-normal leading-none tracking-normal text-[#937200] md:mb-2 md:text-[12px] md:font-medium">
               {categoryLabel}
             </p>
-            <h3 className="mb-0 line-clamp-2 font-['Inter'] text-[13px] font-medium leading-[1.35] tracking-[-0.02em] text-stone-950 md:text-[17px] md:leading-[1.35] lg:min-h-[48px]">
+            <h3 className="mb-0 line-clamp-2 font-['Inter',sans-serif] text-[13px] font-medium leading-[1.35] tracking-[-0.02em] text-stone-950 md:text-[17px] md:leading-[1.35] lg:min-h-[48px]">
               {product.name}
             </h3>
           </Link>
@@ -211,6 +224,13 @@ interface ProductsFirstRowSSRProps {
   // ayni sayiyi gosterir; placeholder olarak verilen sayi yaklasik kalsa da
   // baslik yuksekligi sabit oldugu icin CLS yaratmaz.
   totalCount: number;
+  // Kategori filtre listesi (snapshot'tan, interaktif liste ile AYNI siralama/
+  // sayilar). SSR'da GRI placeholder yerine GERCEK kategori pill'leri gosterilir.
+  categories: ProductFilterCategory[];
+  // Aktif kategori adi: /urunler'de 'Tüm Ürünler', /urunler/[kategori]'de o
+  // kategori. Interaktif liste yalnizca aktif kategorinin pill'inde sayi gosterir
+  // (getCategoryDisplayCount) -> SSR'da da ayni davranis.
+  activeCategory: string;
 }
 
 // Interaktif liste (Products.tsx) mount olana kadar gosterilen statik ilk-ekran.
@@ -220,6 +240,8 @@ export default function ProductsFirstRowSSR({
   products,
   heading,
   totalCount,
+  categories,
+  activeCategory,
 }: ProductsFirstRowSSRProps) {
   const renderable = products.filter(
     (p) => typeof p.price === 'number' && Boolean(p.imageUrl)
@@ -251,31 +273,94 @@ export default function ProductsFirstRowSSR({
       aria-label="Ürünler yükleniyor"
     >
       <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-8 xl:px-0">
-        {/* Mobil kategori paneli placeholder'i (Products.tsx lg:hidden paneliyle
-            ayni yukseklik) -> mobilde baslik altinda kayma olmasin. */}
-        <div className="mb-3 sm:mb-5 lg:hidden" aria-hidden="true">
-          <div className="products-category-panel relative overflow-hidden rounded-2xl border border-stone-200/80 bg-white p-2 shadow-sm shadow-stone-900/[0.04]">
+        {/* Mobil kategori paneli (Products.tsx lg:hidden paneliyle AYNI yapi/markup).
+            GERCEK kategori pill'leri (link) -> ilk paint'te gri placeholder yerine
+            okunabilir kategoriler; interaktif liste mount olunca takasta degisim yok.
+            Yalnizca aktif kategori sayisini gosterir (Products.tsx getCategoryDisplayCount). */}
+        <div className="mb-3 sm:mb-5 lg:hidden">
+          <div className="products-category-panel relative max-w-full overflow-hidden rounded-2xl border border-stone-200/80 bg-white p-2 shadow-sm shadow-stone-900/[0.04]">
             <div className="pointer-events-none absolute inset-x-0 top-0 h-[4px] bg-gradient-to-r from-[#0a261d] via-[#D4AF37] to-[#0a261d] opacity-95" />
             <div className="mb-2 flex items-center justify-between gap-3 px-1.5 pt-1">
               <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-stone-500 sm:text-[11px] sm:tracking-[0.16em]">
                 KATEGORİLER
               </span>
             </div>
-            <div className="flex w-max items-center gap-1.5 pb-0.5 sm:gap-2 sm:pb-1">
-              {Array.from({ length: 5 }, (_, idx) => (
-                <span
-                  key={idx}
-                  className="h-9 w-24 shrink-0 rounded-full bg-stone-100 sm:h-10 sm:w-28"
-                />
-              ))}
-            </div>
+            <nav aria-label="Ürün kategorileri" className="max-w-full min-w-0 snap-x overflow-x-auto overscroll-x-contain pb-0.5 [scrollbar-width:none] sm:pb-1 [&::-webkit-scrollbar]:hidden">
+              <div className="flex w-max items-center gap-1.5 sm:gap-2">
+                {categories.map((category) => {
+                  const isActive = category.name === activeCategory;
+                  return (
+                    <Link
+                      key={category.name}
+                      href={categoryHref(category.name)}
+                      aria-current={isActive ? 'true' : undefined}
+                      className={`products-category-option group inline-flex h-9 max-w-[138px] shrink-0 snap-start items-center justify-center gap-1.5 rounded-full border px-2.5 text-[10px] font-medium leading-tight tracking-normal transition-all duration-200 ease-out sm:h-10 sm:max-w-[190px] sm:gap-2 sm:px-3 sm:text-[12px] sm:font-semibold ${
+                        isActive
+                          ? 'border-black bg-black text-white shadow-md shadow-black/10'
+                          : 'border-stone-200 bg-stone-50 text-stone-600 hover:border-[#D4AF37]/45 hover:bg-[#D4AF37]/10 hover:text-black'
+                      }`}
+                    >
+                      <span className="min-w-0 truncate whitespace-nowrap">{category.name}</span>
+                      {isActive && (
+                        <span className="products-category-count flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#D4AF37] text-[9px] font-bold tracking-normal text-black sm:h-5 sm:w-5 sm:text-[10px]">
+                          {category.count}
+                        </span>
+                      )}
+                    </Link>
+                  );
+                })}
+              </div>
+            </nav>
           </div>
         </div>
 
         <div className="grid lg:grid-cols-[230px_minmax(0,1fr)] lg:gap-6 xl:grid-cols-[250px_minmax(0,1fr)]">
-          {/* lg sol kategori kolonu placeholder'i (Products.tsx aside ile ayni
-              genislik) -> masaustunde grid hizalamasi sabit kalsin. */}
-          <div className="hidden lg:block" aria-hidden="true" />
+          {/* lg sol kategori kolonu (Products.tsx aside ile AYNI markup): GERCEK
+              kategori listesi (link). Onceden bos placeholder idi; artik masaustu
+              ilk paint'te de gercek kategoriler gorunur, mount'ta CLS yok. */}
+          <aside className="hidden lg:block lg:self-start">
+            <div
+              className="sticky transition-[top] duration-300 ease-out"
+              style={{ top: 'calc(var(--app-header-height, 6rem) + 0.75rem)' }}
+            >
+              <div className="products-category-panel relative overflow-hidden rounded-2xl border border-stone-200/80 bg-white shadow-sm shadow-stone-900/[0.04]">
+                <div className="pointer-events-none absolute inset-x-0 top-0 h-[4px] bg-gradient-to-r from-[#0a261d] via-[#D4AF37] to-[#0a261d] opacity-95" />
+                <div className="products-category-header border-b border-stone-100 bg-gradient-to-b from-white to-stone-50 px-4 py-4">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#D4AF37]">Filtrele</span>
+                      <h2 className="mt-1 text-sm font-bold uppercase leading-none tracking-[0.14em] text-stone-950">KATEGORİLER</h2>
+                    </div>
+                  </div>
+                </div>
+                <nav aria-label="Ürün kategorileri" className="max-h-[calc(100vh-var(--app-header-height,6rem)-4rem)] overflow-y-auto p-2">
+                  {categories.map((category) => {
+                    const isActive = category.name === activeCategory;
+                    return (
+                      <Link
+                        key={category.name}
+                        href={categoryHref(category.name)}
+                        aria-current={isActive ? 'true' : undefined}
+                        className={`products-category-option group mb-1.5 flex w-full min-w-0 items-center justify-between gap-3 rounded-xl border px-3 py-3 text-left text-[13px] font-semibold tracking-normal transition-all duration-200 ${
+                          isActive
+                            ? 'border-black bg-black text-white shadow-md shadow-black/12'
+                            : 'border-transparent text-stone-600 hover:border-[#D4AF37]/40 hover:bg-[#D4AF37]/10 hover:text-black'
+                        }`}
+                      >
+                        <span className={`h-2 w-2 shrink-0 rounded-full transition-colors duration-200 ${isActive ? 'bg-[#D4AF37]' : 'bg-stone-200 group-hover:bg-[#D4AF37]'}`} />
+                        <span className="min-w-0 flex-1 truncate">{category.name}</span>
+                        {isActive && (
+                          <span className="products-category-count flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#D4AF37] text-[11px] font-bold tracking-normal text-black">
+                            {category.count}
+                          </span>
+                        )}
+                      </Link>
+                    );
+                  })}
+                </nav>
+              </div>
+            </div>
+          </aside>
 
           <section className="min-w-0">
             {/* Baslik satiri: Products.tsx ile ayni yukseklik/yapida. */}

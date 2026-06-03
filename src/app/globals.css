@@ -5,4 +5,13 @@
 
    Next icin ek olarak src/app/ kapsamini Tailwind'e bildiriyoruz. */
 @import "../index.css";
+/* Karanlik tema stilleri ANA pakette (bloklayan CSS), .public-dark-theme ile
+   kapili. Onceden lazy import('../darkTheme.css') ile React mount SONRASI
+   yukleniyordu; o gelene kadar hero/home section/kart yuzeyleri ACIK kalip
+   "once acik sonra dark" flash'i yaratiyordu. Statik import + layout.tsx'teki
+   pre-paint inline script'in <html>'e ekledigi .public-dark-theme ile dark
+   kurallar ILK PAINT'te hazir -> flash tamamen biter. Acik tema kullanicisi
+   icin kurallar eslesmedigi (parse edilir ama uygulanmaz) icin ~6.6KB gzip
+   olu agirlik; gorsel/performans etkisi ihmal edilebilir. */
+@import "../darkTheme.css";
 @source "./**/*.{ts,tsx}";

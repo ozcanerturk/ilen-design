@@ -12,6 +12,11 @@ type MobileDrawerProps = {
   onToggleDarkTheme?: () => void;
 };
 
+// Acilis/kapanis animasyon suresi (index.css .mobile-drawer-panel animation ile
+// AYNI olmali). Kapanista panel once soldan disari kayar, sonra gercek onClose
+// cagrilir -> simetrik "slider" hissi (aninda yok olmaz).
+const DRAWER_ANIMATION_MS = 420;
+
 export function MobileDrawer({
   categories,
   onClose,
@@ -19,13 +24,33 @@ export function MobileDrawer({
   isDarkTheme = false,
   onToggleDarkTheme,
 }: MobileDrawerProps) {
-  const drawerRef = useModalAccessibility<HTMLDivElement>({ onClose });
+  const [isClosing, setIsClosing] = useState(false);
+  const closeTimeoutRef = useRef<number | null>(null);
+
+  // Kapanis: slide-out animasyonunu oynat, bitince gercek onClose. Birden fazla
+  // tetiklenmeyi (backdrop + X + Esc) guard'la (isClosing).
+  const requestClose = useCallback(() => {
+    setIsClosing((alreadyClosing) => {
+      if (alreadyClosing) return true;
+      if (closeTimeoutRef.current !== null) window.clearTimeout(closeTimeoutRef.current);
+      closeTimeoutRef.current = window.setTimeout(() => {
+        closeTimeoutRef.current = null;
+        onClose();
+      }, DRAWER_ANIMATION_MS);
+      return true;
+    });
+  }, [onClose]);
+
+  const drawerRef = useModalAccessibility<HTMLDivElement>({ onClose: requestClose });
   const [isThemeSyncing, setIsThemeSyncing] = useState(false);
   const themeSyncTimeoutRef = useRef<number | null>(null);
 
   useEffect(() => () => {
     if (themeSyncTimeoutRef.current !== null) {
       window.clearTimeout(themeSyncTimeoutRef.current);
+    }
+    if (closeTimeoutRef.current !== null) {
+      window.clearTimeout(closeTimeoutRef.current);
     }
   }, []);
 
@@ -46,13 +71,13 @@ export function MobileDrawer({
   return (
     <>
       <div
-        onClick={onClose}
+        onClick={requestClose}
         aria-hidden="true"
-        className="mobile-drawer-backdrop fixed inset-0 z-50 bg-stone-950/35 backdrop-blur-sm lg:hidden"
+        className={`mobile-drawer-backdrop fixed inset-0 z-50 bg-stone-950/35 backdrop-blur-sm lg:hidden ${isClosing ? 'mobile-drawer-backdrop--closing' : ''}`}
       />
       <div
         ref={drawerRef}
-        className={`mobile-drawer-panel fixed inset-y-0 left-0 z-50 flex w-[min(88vw,360px)] flex-col overflow-hidden bg-white shadow-2xl shadow-stone-950/15 transition-colors duration-300 lg:hidden ${isThemeSyncing ? 'mobile-drawer-panel--theme-syncing' : ''}`}
+        className={`mobile-drawer-panel fixed inset-y-0 left-0 z-50 flex w-[min(88vw,360px)] flex-col overflow-hidden bg-white shadow-2xl shadow-stone-950/15 transition-colors duration-300 lg:hidden ${isThemeSyncing ? 'mobile-drawer-panel--theme-syncing' : ''} ${isClosing ? 'mobile-drawer-panel--closing' : ''}`}
         role="dialog"
         aria-modal="true"
         aria-label="Mobil menü"
@@ -64,7 +89,7 @@ export function MobileDrawer({
           </div>
           <button
             type="button"
-            onClick={onClose}
+            onClick={requestClose}
             className="mobile-drawer-close ml-3 inline-flex h-10 w-10 flex-shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/10 bg-white/10 text-stone-200 shadow-sm transition-all duration-200 hover:border-[#D4AF37]/40 hover:text-[#c09d2f] hover:bg-white/15 active:scale-95"
             aria-label="Menuyu kapat"
           >

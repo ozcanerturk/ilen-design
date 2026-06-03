@@ -16,7 +16,7 @@ export function DealButton({ to, label, mobileLabel, icon, className = '' }: Dea
   // zaten bir /urunler sayfasindayken REMOUNT OLMAZ; mount'taki scroll-to-top
   // tetiklenmez ve kullanici asagida kalir. Hedef bir urunler sayfasiysa en uste alir.
   const handleClick = () => {
-    if (to.startsWith('/urunler')) requestProductsScrollTop();
+    if (to.startsWith('/urunler')) requestProductsScrollTop(to);
   };
 
   return (

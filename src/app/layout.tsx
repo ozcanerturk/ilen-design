@@ -65,40 +65,22 @@ if(n>=48&&n<=220){d.style.setProperty('--app-header-height',n+'px');}
 }catch(e){}})();`;
 
 // DARK TEMA FOUC FIX (paint'ten ONCE calisir): dark tercih localStorage'da varsa
-// <html>'e 'public-dark-theme' class'ini ve KRITIK arka plan/metin rengini ANINDA
-// uygular. Asil dark stil (darkTheme.css) React mount'unda lazy yuklenir; o gelene
-// kadarki bosluğu bu kucuk inline <style> doldurur -> acik tema flash'i olmaz.
-// React DISI calisir (state'i render'da localStorage'dan okumak server(light) !=
-// client(dark) -> React #418 hydration mismatch yaratirdi). React ilk render'i
-// yine light cikar ama gorsel zaten dark oldugundan fark edilmez; hydration sonrasi
-// state senkronlanir. Anahtar publicDarkThemeStyles.ts ile ayni ('homeDarkTheme').
-// KRITIK arka plan stili: SADECE html/body/app-shell zemini degil, ekranin USTUNDE
-// (above-the-fold) gorunup acik renk FLASH'i yaratan tum buyuk yuzeyleri de kapsar.
-// Onceki surum yalnizca app-shell zeminini koyu yapiyordu; ANCAK urun kartlari
-// (.product-card .bg-white), kategori paneli (.products-category-panel), .bg-stone-50/
-// .bg-white section'lari ve .public-page-surface darkTheme.css (lazy, React mount'tan
-// SONRA dinamik import) gelene kadar ACIK kaliyordu -> kullanicinin gordugu "once acik
-// sonra koyu" flash'i. Bu yuzeyleri de pre-paint inline stille koyulastirip flash'i
-// tamamen kaldiriyoruz. darkTheme.css gelince detaylari (kenarlik/golge/metin) inceltir.
-const DARK_CRITICAL_CSS = [
-  'html.public-dark-theme,html.public-dark-theme body,html.public-dark-theme .app-shell-root{background-color:#141414 !important;color:#fff !important;}',
-  'html.public-dark-theme .public-page-surface{background-color:#141414 !important;}',
-  'html.public-dark-theme .public-page-surface .bg-white,html.public-dark-theme .public-page-surface .bg-stone-50,html.public-dark-theme .public-page-surface .bg-stone-100{background-color:#1b1b1b !important;}',
-  'html.public-dark-theme .public-page-surface>.bg-white,html.public-dark-theme .public-page-surface>.bg-stone-50,html.public-dark-theme .public-page-surface>.bg-stone-100,html.public-dark-theme .public-page-surface section.bg-white,html.public-dark-theme .public-page-surface section.bg-stone-50{background-color:#141414 !important;}',
-  'html.public-dark-theme .product-card{background-color:#1b1b1b !important;border-color:rgba(255,255,255,0.08) !important;}',
-  'html.public-dark-theme .product-card .bg-\\[\\#f4f1eb\\]{background-color:#232323 !important;}',
-  'html.public-dark-theme .products-category-panel{background-color:#1b1b1b !important;border-color:rgba(255,255,255,0.1) !important;}',
-  'html.public-dark-theme .product-card-category{color:#D4AF37 !important;}',
-].join('');
-
+// <html>'e 'public-dark-theme' class'ini ANINDA ekler. Asil dark stiller artik
+// ANA CSS paketinde (globals.css -> @import "../darkTheme.css"), .public-dark-theme
+// ile kapili ve BLOKLAYAN; bu class ilk paint'ten once eklendigi icin dark kurallar
+// daha ilk boyamada uygulanir -> acik tema flash'i tamamen yok olur (eski inline
+// kritik <style> band-aid'ine gerek kalmadi). React DISI calisir (state'i render'da
+// localStorage'dan okumak server(light) != client(dark) -> React #418 hydration
+// mismatch yaratirdi). React ilk render'i yine light cikar ama DOM'daki class +
+// bloklayan CSS sayesinde gorsel zaten dark; hydration sonrasi state senkronlanir.
+// Anahtar publicDarkThemeStyles.ts ile ayni ('homeDarkTheme').
+// NOT: Admin paneli (/admin*) HER ZAMAN acik tema. Dark tercih localStorage'da
+// olsa bile admin rotasinda class EKLENMEZ; aksi halde darkTheme.css'in
+// html.public-dark-theme body kurallari admin zeminini karartip yazilari
+// beyaza ceviriyordu. Public rotalarda eski davranis aynen surer.
 const DARK_THEME_INIT_SCRIPT = `(function(){try{
-if(localStorage.getItem('homeDarkTheme')!=='true')return;
-var d=document.documentElement;
-d.classList.add('public-dark-theme');
-var s=document.createElement('style');
-s.id='ilen-dark-critical';
-s.textContent=${JSON.stringify(DARK_CRITICAL_CSS)};
-document.head.appendChild(s);
+if(location.pathname.indexOf('/admin')===0)return;
+if(localStorage.getItem('homeDarkTheme')==='true'){document.documentElement.classList.add('public-dark-theme');}
 }catch(e){}})();`;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -115,6 +97,20 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             Turkce karakterler (s/g/i/o/u/c) orada; latin-ext gelince Turkce
             metin tek seferde dogru fontla boyanir. crossOrigin: woff2 istekleri
             CORS-anonim modunda cekilir (font fetch zorunlulugu). */}
+        {/* PERF: Inter latin (ana subset: A-Z, rakamlar, noktalama) preload.
+            Onceden SADECE latin-ext preload ediliyordu; oysa urun isimleri,
+            basliklar ve fiyatlarin cogu latin subset'inde. O subset CSS parse
+            edilene kadar kesfedilmeyince metin once generic fallback (tarayici
+            varsayilani; bazi sistemlerde serif gorunur) ile cizilip sonra
+            Inter'e geciyordu -> /urunler'e ilk girişte "serif flash". Iki
+            subset'i de onceleyince ilk paint dogrudan Inter ile gelir. */}
+        <link
+          rel="preload"
+          href="/fonts/static/inter-latin-wght-normal.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
         <link
           rel="preload"
           href="/fonts/static/inter-latin-ext-wght-normal.woff2"
