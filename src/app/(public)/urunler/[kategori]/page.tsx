@@ -7,6 +7,7 @@ import {
   getAllProducts,
   getCategoryDescription,
   getCategoryDisplayName,
+  getCategorySeoTitle,
   getCategorySlugs,
   getProductsByCategory,
   type SnapshotProduct,
@@ -54,7 +55,12 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
   // uyan kategori adini cozeriz.
   const categoryDisplayName =
     special?.title || getCategoryDisplayName(kategori) || kategori;
-  // title'a ` - İlen Design` eklemiyoruz; root layout template'i ekliyor.
+  // Admin'de bu kategori icin ozel SEO basligi girilmisse onu kullan; yoksa
+  // kategori adina dus. title'a ` - İlen Design` EKLEMIYORUZ; root layout
+  // template'i (%s - İlen Design) ekliyor. Ozel filtrelerde (cok-satanlar)
+  // admin basligi yok -> her zaman filtre adi.
+  const seoTitle =
+    (!special && getCategorySeoTitle(kategori)) || categoryDisplayName;
   // Admin'de bu kategori icin ozel meta description girilmisse onu kullan;
   // yoksa otomatik sablona dus (getCategoryDescription, productCategoryMeta'dan
   // okur -> aciklama girilmemisse null doner). bkz src/app/_lib/productSnapshot.ts
@@ -63,10 +69,10 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
     `${categoryDisplayName} kategorisindeki el işçiliği ahşap saksı, bahçe çiti ve dekoratif dış mekan tasarımlarını keşfedin.`;
   const url = canonicalUrl(`/urunler/${kategori}`);
   return seoToMetadata({
-    title: categoryDisplayName,
+    title: seoTitle,
     description,
     canonical: url,
-    ogTitle: `${categoryDisplayName} - İlen Design`,
+    ogTitle: `${seoTitle} - İlen Design`,
     ogDescription: description,
     ogUrl: url,
   });
@@ -127,7 +133,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
             const slug = product.seoSlug || product.id;
             return (
               <li key={product.id}>
-                <Link href={`/urun/${slug}/`}>
+                <Link href={`/urun/${slug}`}>
                   <span>{product.name}</span>
                   {typeof product.price === 'number' && (
                     <span>{product.price.toLocaleString('tr-TR')} ₺</span>

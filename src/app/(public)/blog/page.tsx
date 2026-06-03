@@ -63,7 +63,7 @@ export default function BlogPage() {
           <ul>
             {posts.map((post) => (
               <li key={post.id}>
-                <Link href={`${getBlogPostPath(post.slug)}/`}>
+                <Link href={getBlogPostPath(post.slug)}>
                   {post.category && <span>{post.category}</span>}
                   <span>{post.title}</span>
                   {post.excerpt && <span>{post.excerpt}</span>}

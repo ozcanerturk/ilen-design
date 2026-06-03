@@ -64,6 +64,24 @@ var n=v?parseInt(v,10):0;
 if(n>=48&&n<=220){d.style.setProperty('--app-header-height',n+'px');}
 }catch(e){}})();`;
 
+// DARK TEMA FOUC FIX (paint'ten ONCE calisir): dark tercih localStorage'da varsa
+// <html>'e 'public-dark-theme' class'ini ve KRITIK arka plan/metin rengini ANINDA
+// uygular. Asil dark stil (darkTheme.css) React mount'unda lazy yuklenir; o gelene
+// kadarki bosluğu bu kucuk inline <style> doldurur -> acik tema flash'i olmaz.
+// React DISI calisir (state'i render'da localStorage'dan okumak server(light) !=
+// client(dark) -> React #418 hydration mismatch yaratirdi). React ilk render'i
+// yine light cikar ama gorsel zaten dark oldugundan fark edilmez; hydration sonrasi
+// state senkronlanir. Anahtar publicDarkThemeStyles.ts ile ayni ('homeDarkTheme').
+const DARK_THEME_INIT_SCRIPT = `(function(){try{
+if(localStorage.getItem('homeDarkTheme')!=='true')return;
+var d=document.documentElement;
+d.classList.add('public-dark-theme');
+var s=document.createElement('style');
+s.id='ilen-dark-critical';
+s.textContent='html.public-dark-theme,html.public-dark-theme body,html.public-dark-theme .app-shell-root{background-color:#141414 !important;color:#fff !important;}';
+document.head.appendChild(s);
+}catch(e){}})();`;
+
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     // data-next: legacy <Seo> komponenti bu attribute'u gorunce no-op'a gecer.
@@ -99,6 +117,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         />
         <link rel="dns-prefetch" href="https://image-uploader.ilendesignn.workers.dev" />
         <script dangerouslySetInnerHTML={{ __html: HEADER_HEIGHT_INIT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: DARK_THEME_INIT_SCRIPT }} />
       </head>
       <body suppressHydrationWarning>{children}</body>
     </html>

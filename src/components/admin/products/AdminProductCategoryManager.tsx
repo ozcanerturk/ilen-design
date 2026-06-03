@@ -16,10 +16,12 @@ type AdminProductCategoryManagerProps = {
   onDropItem: (event: React.DragEvent, index: number) => void;
   onMoveCategory: (index: number, direction: 'up' | 'down') => void;
   onDeleteCategory: (category: ProductCategory) => void;
-  onUpdateCategory: (categoryId: string, patch: { description?: string }) => void;
+  onUpdateCategory: (categoryId: string, patch: { seoTitle?: string; description?: string }) => void;
 };
 
-// Google arama sonucu aciklamasi (meta description) icin onerilen ust sinir.
+// Google arama sonucu basligi (<title>) ve aciklamasi (meta description) icin
+// onerilen ust sinirlar. Asilirsa Google kirpabilir; uyari (sari) gosterilir.
+const CATEGORY_TITLE_HINT_LIMIT = 60;
 const CATEGORY_DESCRIPTION_HINT_LIMIT = 155;
 
 function AdminProductCategoryManagerComponent({
@@ -36,25 +38,29 @@ function AdminProductCategoryManagerComponent({
   onDeleteCategory,
   onUpdateCategory,
 }: AdminProductCategoryManagerProps) {
-  // Hangi kategorinin aciklamasi duzenleniyor + taslak metin.
+  // Hangi kategorinin SEO bilgileri duzenleniyor + taslak metinler (baslik + aciklama).
   const [editingId, setEditingId] = React.useState<string | null>(null);
+  const [draftTitle, setDraftTitle] = React.useState('');
   const [draftDescription, setDraftDescription] = React.useState('');
 
   const startEditing = React.useCallback((category: ProductCategory) => {
     setEditingId(category.id);
+    setDraftTitle(category.seoTitle ?? '');
     setDraftDescription(category.description ?? '');
   }, []);
 
   const cancelEditing = React.useCallback(() => {
     setEditingId(null);
+    setDraftTitle('');
     setDraftDescription('');
   }, []);
 
   const saveEditing = React.useCallback((categoryId: string) => {
-    onUpdateCategory(categoryId, { description: draftDescription });
+    onUpdateCategory(categoryId, { seoTitle: draftTitle, description: draftDescription });
     setEditingId(null);
+    setDraftTitle('');
     setDraftDescription('');
-  }, [draftDescription, onUpdateCategory]);
+  }, [draftTitle, draftDescription, onUpdateCategory]);
 
   const visibleCategories = React.useMemo(
     () => categories.filter((category) => category.name !== DISCOUNTED_CATEGORY),
@@ -96,7 +102,8 @@ function AdminProductCategoryManagerComponent({
               productCountsByCategory.get(category.name) || 0
             );
             const isEditing = editingId === category.id;
-            const hasDescription = Boolean(category.description?.trim());
+            // SEO rozeti: baslik VEYA aciklamadan en az biri girilmisse "dolu" sayilir.
+            const hasSeoData = Boolean(category.seoTitle?.trim() || category.description?.trim());
             return (
               <div key={category.id} className="flex flex-col gap-1.5">
                 <div
@@ -119,8 +126,8 @@ function AdminProductCategoryManagerComponent({
                     <span className="truncate text-sm text-stone-700 font-medium">{category.name}</span>
                     {/* Aciklama girilmisse SEO rozeti goster. */}
                     <span
-                      className={`shrink-0 rounded-full px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider ${hasDescription ? 'bg-emerald-50 text-emerald-600' : 'bg-stone-100 text-stone-400'}`}
-                      title={hasDescription ? 'SEO açıklaması girildi' : 'SEO açıklaması yok (otomatik metin kullanılır)'}
+                      className={`shrink-0 rounded-full px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider ${hasSeoData ? 'bg-emerald-50 text-emerald-600' : 'bg-stone-100 text-stone-400'}`}
+                      title={hasSeoData ? 'SEO başlığı/açıklaması girildi' : 'SEO bilgisi yok (otomatik metin kullanılır)'}
                     >
                       SEO
                     </span>
@@ -130,7 +137,7 @@ function AdminProductCategoryManagerComponent({
                     type="button"
                     onClick={() => (isEditing ? cancelEditing() : startEditing(category))}
                     className={`shrink-0 p-1 transition-colors ${isEditing ? 'text-[#0a261d]' : 'text-stone-300 hover:text-[#0a261d]'}`}
-                    title="SEO açıklamasını düzenle"
+                    title="SEO başlığı ve açıklamasını düzenle"
                   >
                     <Pencil className="w-3.5 h-3.5" />
                   </button>
@@ -145,6 +152,22 @@ function AdminProductCategoryManagerComponent({
 
                 {isEditing && (
                   <div className="rounded-lg border border-[#0a261d]/15 bg-white p-3 shadow-sm">
+                    <label className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-stone-500">
+                      Google arama başlığı (SEO title)
+                    </label>
+                    <input
+                      type="text"
+                      value={draftTitle}
+                      onChange={(event) => setDraftTitle(event.target.value)}
+                      placeholder={`Örn: ${category.name} Modelleri | El İşçiliği`}
+                      className="w-full rounded-lg border border-stone-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0a261d]/20 focus:border-[#0a261d] transition"
+                    />
+                    <div className="mb-3 mt-1.5 flex items-center justify-between gap-2">
+                      <span className={`text-[10px] ${draftTitle.trim().length > CATEGORY_TITLE_HINT_LIMIT ? 'text-amber-600' : 'text-stone-400'}`}>
+                        {draftTitle.trim().length}/{CATEGORY_TITLE_HINT_LIMIT} karakter (önerilen)
+                      </span>
+                      <span className="text-[10px] text-stone-400">&quot; - İlen Design&quot; eki otomatik eklenir</span>
+                    </div>
                     <label className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-stone-500">
                       Google arama açıklaması (meta description)
                     </label>
@@ -178,8 +201,8 @@ function AdminProductCategoryManagerComponent({
                       </div>
                     </div>
                     <p className="mt-2 text-[10px] leading-relaxed text-stone-400">
-                      Boş bırakırsanız otomatik açıklama kullanılır. Değişikliğin Google'da görünmesi için
-                      &quot;Canlıya Yayınla&quot; gerekir; yansıması birkaç hafta sürebilir.
+                      Başlık boş bırakılırsa kategori adı, açıklama boş bırakılırsa otomatik metin kullanılır.
+                      Değişikliğin Google'da görünmesi için &quot;Canlıya Yayınla&quot; gerekir; yansıması birkaç hafta sürebilir.
                     </p>
                   </div>
                 )}

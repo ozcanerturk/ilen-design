@@ -52,10 +52,19 @@ const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : Re
 const REMOVED_DEFAULT_PRODUCT_CATEGORIES = new Set(['Saksı']);
 const SORT_OPTIONS = [
   { value: 'default', label: 'Varsayılan' },
+  // "Çok Satanlar" artik kategori (filtre) DEGIL, bir SIRALAMA secenegi: tum
+  // urunler listede kalir, isBestSeller olanlar uste alinir. Eski /urunler/cok-satanlar
+  // URL'i (SSG) geriye uyumlu calismaya devam eder; resolveSortFromUrl bu slug'i
+  // bu siralamaya cevirir.
+  { value: 'best-sellers', label: 'Çok Satanlar' },
   { value: 'newest', label: 'En Yeniler' },
   { value: 'price-asc', label: 'En Düşük Fiyat' },
   { value: 'price-desc', label: 'En Yüksek Fiyat' },
 ];
+
+// "cok-satanlar" URL slug'i -> 'best-sellers' siralamasi. Eski kategori-stili
+// /urunler/cok-satanlar linkleri (ve SSG sayfasi) artik bu siralamayi acar.
+const BEST_SELLERS_SORT_SLUG = 'cok-satanlar';
 
 const formatCategoryLabel = (category: string) => category.toLocaleUpperCase('tr-TR');
 
@@ -67,6 +76,9 @@ const resolveNamedCategory = (categoryNames: string[], rawValue: string | null |
 
   const valueSlug = getCategorySlug(value);
   if (valueSlug === 'indirimli') return DISCOUNTED_CATEGORY;
+  // "cok-satanlar" artik bir KATEGORI degil siralama; URL gelse de aktif kategori
+  // "Tüm Ürünler" olur (siralama resolveSortFromUrl ile ayarlanir).
+  if (valueSlug === BEST_SELLERS_SORT_SLUG) return ALL_PRODUCTS_CATEGORY;
 
   const valueLabel = formatCategoryLabel(value);
   return categoryNames.find((category) => {
@@ -74,6 +86,21 @@ const resolveNamedCategory = (categoryNames: string[], rawValue: string | null |
     if (formatCategoryLabel(category) === valueLabel) return true;
     return getCategorySlug(category) === valueSlug;
   }) || value;
+};
+
+// URL'den baslangic siralamasini cozer. Eski /urunler/cok-satanlar linkleri (ve
+// SSG sayfasi) artik "Çok Satanlar" siralamasini ('best-sellers') acar; diger
+// tum durumlarda varsayilan siralama.
+const resolveSortFromUrl = (
+  rawSlug: string | null | undefined,
+  rawParam: string | null | undefined
+) => {
+  const slug = getCategorySlug(normalizeCategoryInput(rawSlug));
+  const param = getCategorySlug(normalizeCategoryInput(rawParam));
+  if (slug === BEST_SELLERS_SORT_SLUG || param === BEST_SELLERS_SORT_SLUG) {
+    return 'best-sellers';
+  }
+  return 'default';
 };
 
 const mergeUniqueProducts = (existing: Product[], incoming: Product[]) => {
@@ -166,6 +193,10 @@ const timestampToMillis = (value: unknown): number => {
   return seconds > 0 ? seconds * 1000 + Math.floor(nanoseconds / 1_000_000) : 0;
 };
 
+const compareByOrder = (a: Product, b: Product) =>
+  (typeof a.order === 'number' ? a.order : 9999) -
+  (typeof b.order === 'number' ? b.order : 9999);
+
 const sortSnapshotProducts = (items: Product[], sortBy: string) => {
   const products = [...items];
   if (sortBy === 'price-asc') return products.sort((a, b) => a.price - b.price);
@@ -173,11 +204,18 @@ const sortSnapshotProducts = (items: Product[], sortBy: string) => {
   if (sortBy === 'newest') {
     return products.sort((a, b) => timestampToMillis(b.createdAt) - timestampToMillis(a.createdAt));
   }
+  // "Çok Satanlar" siralamasi: isBestSeller olanlar USTE (kendi aralarinda
+  // order'a gore), digerleri altta. Filtre DEGIL -> tum urunler listede kalir.
+  if (sortBy === 'best-sellers') {
+    return products.sort((a, b) => {
+      const aBest = a.isBestSeller ? 0 : 1;
+      const bBest = b.isBestSeller ? 0 : 1;
+      if (aBest !== bBest) return aBest - bBest;
+      return compareByOrder(a, b);
+    });
+  }
 
-  return products.sort((a, b) =>
-    (typeof a.order === 'number' ? a.order : 9999) -
-    (typeof b.order === 'number' ? b.order : 9999)
-  );
+  return products.sort(compareByOrder);
 };
 
 const filterSnapshotProducts = (items: Product[], category: string, sortBy: string) => {
@@ -234,8 +272,9 @@ const getSnapshotCategories = (
   snapshot: HomepageSnapshot | null | undefined,
   items: Product[]
 ) => {
+  // NOT: BEST_SELLERS_CATEGORY artik kategori pill'i DEGIL (siralama secenegine
+  // tasindi); bu yuzden filtre listesine eklenmez.
   const baseCategories = [ALL_PRODUCTS_CATEGORY];
-  if (items.some((product) => product.isBestSeller)) baseCategories.push(BEST_SELLERS_CATEGORY);
   if (items.some(isDiscountedProduct)) baseCategories.push(DISCOUNTED_CATEGORY);
 
   const productCategories = items.flatMap((product) => getProductCategoryNames(product));
@@ -310,7 +349,11 @@ const ProductsPage = React.memo(function ProductsPage({ categorySlugOverride }: 
   const [isLoadingCategories, setIsLoadingCategories] = useState(initialSnapshotCategories.length <= 1);
   const [categoryLoadError, setCategoryLoadError] = useState<string | null>(null);
   const [hasLiveProductsStarted, setHasLiveProductsStarted] = useState(false);
-  const [sortBy, setSortBy] = useState('default');
+  // Eski /urunler/cok-satanlar URL'i ile gelinirse baslangic siralamasi
+  // "Çok Satanlar" ('best-sellers') olur; diger her durumda varsayilan.
+  const [sortBy, setSortBy] = useState(() =>
+    resolveSortFromUrl(categorySlug, searchParams.get('kategori'))
+  );
   const [isSortMenuOpen, setIsSortMenuOpen] = useState(false);
   const [productRevealBatchSize, setProductRevealBatchSize] = useState<number>(() => resolveProductRevealBatchSize());
   const [visibleProductLimit, setVisibleProductLimit] = useState<number>(() => resolveProductRevealBatchSize());
@@ -371,9 +414,21 @@ const ProductsPage = React.memo(function ProductsPage({ categorySlugOverride }: 
   // REMOUNT ETMEZ (urunler/layout.tsx kalici), bu yuzden bu effect orada tetiklenmez
   // -> handleCategoryChange'in scroll:false konum korumasi bozulmaz.
   useEffect(() => {
-    window.scrollTo(0, 0);
-    const rafId = window.requestAnimationFrame(() => window.scrollTo(0, 0));
-    return () => window.cancelAnimationFrame(rafId);
+    const scrollTop = () => window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    scrollTop();
+    // Bu bilesen dynamic(ssr:false) ile ASENKRON yuklenir; mount aninda window
+    // scroll konumu onceki sayfadan (orn. urun detay ya da anasayfada asagi
+    // kaydirilmis) devralinir ve window virtualizer scrollMargin'i ile birlesince
+    // sayfanin altina (footer'a) dusebiliyor. Tek rAF, async chunk + virtualizer
+    // yukseklik oturma yarisini her zaman kazanmiyordu (orn. FIRSATLAR ->
+    // /urunler/indirimli). Bir rAF + kisa gecikmeli tekrar ile tarayicinin/virtualizer'in
+    // konum geri yuklemesini guvenilir sekilde ezeriz.
+    const rafId = window.requestAnimationFrame(scrollTop);
+    const timeoutId = window.setTimeout(scrollTop, 140);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.clearTimeout(timeoutId);
+    };
   }, []);
 
   useEffect(() => {

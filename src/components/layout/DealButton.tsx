@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Tag } from '../ui/InlineIcons';
+import { requestProductsScrollTop } from '../../utils/productsScroll';
 
 interface DealButtonProps {
   to: string;
@@ -11,9 +12,17 @@ interface DealButtonProps {
 }
 
 export function DealButton({ to, label, mobileLabel, icon, className = '' }: DealButtonProps) {
+  // FIRSATLAR /urunler/indirimli'ye gider. Kalici urun listesi (urunler/layout.tsx)
+  // zaten bir /urunler sayfasindayken REMOUNT OLMAZ; mount'taki scroll-to-top
+  // tetiklenmez ve kullanici asagida kalir. Hedef bir urunler sayfasiysa en uste alir.
+  const handleClick = () => {
+    if (to.startsWith('/urunler')) requestProductsScrollTop();
+  };
+
   return (
     <Link
       to={to}
+      onClick={handleClick}
       className={`relative group items-center justify-center px-1 transition-transform hover:scale-[1.045] ${className || 'inline-flex'}`}
       aria-label={label}
     >

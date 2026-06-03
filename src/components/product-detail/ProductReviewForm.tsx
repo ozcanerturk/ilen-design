@@ -118,6 +118,12 @@ export default function ProductReviewForm({
     });
   }, [hasAlreadyReviewed]);
 
+  // Form zaten acikken baslik altindaki farkli bir yildiza tiklanirsa initialRating
+  // degisir; secilen puan formdaki yildizlara yansisin diye senkronla.
+  useEffect(() => {
+    setRating(initialRating);
+  }, [initialRating]);
+
   if (hasAlreadyReviewed) {
     return (
       <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-4 text-center">

@@ -24,22 +24,51 @@ import { useSnapshotSync } from '@/src/hooks/useSnapshotSync';
 import { writeLocalStorageIfChanged } from '@/src/utils/localStorage';
 import { loadPublicDarkThemeStyles, PUBLIC_DARK_THEME_STORAGE_KEY } from '@/src/utils/publicDarkThemeStyles';
 
-const CookieConsent = React.lazy(() => import('@/src/components/CookieConsent'));
-const CartSidebar = React.lazy(() => import('@/src/components/cart/CartSidebar').then((m) => ({ default: m.CartSidebar })));
-const Footer = React.lazy(() => import('@/src/components/layout/Footer').then((m) => ({ default: m.Footer })));
-const FloatingWhatsAppButton = React.lazy(() => import('@/src/components/layout/FloatingWhatsAppButton').then((m) => ({ default: m.FloatingWhatsAppButton })));
-const MobileDrawer = React.lazy(() => import('@/src/components/layout/MobileDrawer').then((m) => ({ default: m.MobileDrawer })));
+// import factory'leri ayri tutuluyor ki hem React.lazy hem de kullanici acmadan
+// ONCE prefetch (chunk'i onceden indir) icin kullanilabilsin. MobileDrawer ve
+// CartSidebar acilirken Suspense fallback'i (neredeyse tam genislikte beyaz panel +
+// spinner) gosteriyordu; chunk onceden indirilince fallback hic gorunmeden aninda acilir.
+const importCookieConsent = () => import('@/src/components/CookieConsent');
+const importCartSidebar = () => import('@/src/components/cart/CartSidebar').then((m) => ({ default: m.CartSidebar }));
+const importFooter = () => import('@/src/components/layout/Footer').then((m) => ({ default: m.Footer }));
+const importFloatingWhatsAppButton = () => import('@/src/components/layout/FloatingWhatsAppButton').then((m) => ({ default: m.FloatingWhatsAppButton }));
+const importMobileDrawer = () => import('@/src/components/layout/MobileDrawer').then((m) => ({ default: m.MobileDrawer }));
+
+const CookieConsent = React.lazy(importCookieConsent);
+const CartSidebar = React.lazy(importCartSidebar);
+const Footer = React.lazy(importFooter);
+const FloatingWhatsAppButton = React.lazy(importFloatingWhatsAppButton);
+const MobileDrawer = React.lazy(importMobileDrawer);
+
+// Prefetch yalnizca bir kez tetiklensin diye basit guard. import() zaten cache'li
+// ama gereksiz cagriyi da onleriz.
+let mobileDrawerPrefetched = false;
+const prefetchMobileDrawer = () => {
+  if (mobileDrawerPrefetched) return;
+  mobileDrawerPrefetched = true;
+  void importMobileDrawer().catch(() => {
+    mobileDrawerPrefetched = false;
+  });
+};
 
 const ANALYTICS_BOOTSTRAP_DELAY_MS = 8000;
 
 function PanelLoadingFallback({ label, side }: { label: string; side: 'left' | 'right' }) {
   const panelPositionClass = side === 'right' ? 'right-0' : 'left-0';
+  // Panel acilirken chunk henuz inmediyse gosterilir (prefetch sayesinde nadiren).
+  // Bos beyaz blok yerine asil panel boyutunu (w-[min(88vw,360px)]) ve koyu ust
+  // serit hissini taklit eden hafif bir iskelet -> "sayfa beyaz oldu" hissi olmaz.
   return (
-    <div className="fixed inset-0 z-[60] bg-stone-950/25 backdrop-blur-[2px]" role="status" aria-live="polite">
-      <div className={`absolute inset-y-0 ${panelPositionClass} flex w-full max-w-sm items-center justify-center bg-white shadow-2xl`}>
-        <div className="flex flex-col items-center gap-3 text-sm font-semibold text-stone-600">
-          <span className="h-8 w-8 rounded-full border-4 border-[#D4AF37] border-t-transparent animate-spin" aria-hidden="true" />
-          {label}
+    <div className="fixed inset-0 z-[60] bg-stone-950/35 backdrop-blur-sm" role="status" aria-live="polite" aria-label={label}>
+      <div className={`absolute inset-y-0 ${panelPositionClass} flex w-[min(88vw,360px)] max-w-sm flex-col bg-white shadow-2xl shadow-stone-950/15`}>
+        <div className="flex items-center justify-between bg-[#0a261d] px-4 py-4">
+          <span className="h-5 w-28 rounded bg-white/15" aria-hidden="true" />
+          <span className="h-10 w-10 shrink-0 rounded-full bg-white/10" aria-hidden="true" />
+        </div>
+        <div className="flex flex-1 flex-col gap-3 px-4 py-5">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <span key={i} className="h-9 w-full animate-pulse rounded-xl bg-stone-100" aria-hidden="true" />
+          ))}
         </div>
       </div>
     </div>
@@ -52,6 +81,19 @@ const readPublicDarkThemePreference = () => {
     return localStorage.getItem(PUBLIC_DARK_THEME_STORAGE_KEY) === 'true';
   } catch {
     return false;
+  }
+};
+
+// <html> uzerindeki dark tema isaretini (FOUC fix icin inline script'in ekledigi
+// 'public-dark-theme' class'i + kritik inline <style>) React state'iyle senkron
+// tutar. Dark kapatilinca temizlenmezse inline kritik stilin html'e koydugu
+// !important arka plan, light temada da sayfayi koyu birakir.
+const syncDocumentDarkTheme = (isDark: boolean) => {
+  if (typeof document === 'undefined') return;
+  const root = document.documentElement;
+  root.classList.toggle('public-dark-theme', isDark);
+  if (!isDark) {
+    document.getElementById('ilen-dark-critical')?.remove();
   }
 };
 
@@ -94,6 +136,7 @@ export default function PublicShellClient({ children }: { children: ReactNode })
     headerRef,
     isScrolled,
     shouldLoadCookieConsent,
+    shouldLoadFooter,
     shouldLoadPeripheralUi,
   } = useAppShellUi();
   const announcementValue = useAnnouncementBanners(disablePublicShellRemoteFetch);
@@ -157,6 +200,20 @@ export default function PublicShellClient({ children }: { children: ReactNode })
     });
   }, []);
 
+  // PERF: Mobil menu chunk'ini bos zamanda (idle) onceden indir. Boylece kullanici
+  // hamburger'a bastiginda Suspense fallback'i (beyaz panel + spinner) hic gorunmeden
+  // menu aninda acilir. requestIdleCallback ile ilk yukleme/etkilesimi yavaslatmaz.
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const ric = window.requestIdleCallback;
+    if (typeof ric === 'function') {
+      const id = ric(() => prefetchMobileDrawer(), { timeout: 3000 });
+      return () => window.cancelIdleCallback?.(id);
+    }
+    const timeoutId = window.setTimeout(prefetchMobileDrawer, 1800);
+    return () => window.clearTimeout(timeoutId);
+  }, []);
+
   // Hydration SONRASI: localStorage'daki dark tema tercihini oku ve uygula.
   // Mount'tan sonra calistigi icin (ilk render artik tamamlanmis) hydration
   // mismatch yaratmaz. Tercih dark ise state guncellenir, asagidaki stil
@@ -168,6 +225,9 @@ export default function PublicShellClient({ children }: { children: ReactNode })
   }, []);
 
   useEffect(() => {
+    // <html> isaretini state ile senkronla (toggle ile acma/kapama + inline
+    // script'in pre-paint uyguladigi durumu React'in kontrolune al).
+    syncDocumentDarkTheme(shouldUsePublicDarkTheme);
     if (!shouldUsePublicDarkTheme) return;
     void loadPublicDarkThemeStyles().catch(() => {});
   }, [shouldUsePublicDarkTheme]);
@@ -176,7 +236,7 @@ export default function PublicShellClient({ children }: { children: ReactNode })
     <>
       <ChunkErrorGuard />
       <AnalyticsPageViewTracker />
-      <div className={`flex min-h-screen flex-col font-sans transition-colors duration-300 ${shouldUsePublicDarkTheme ? 'public-dark-theme bg-[#141414] text-white' : 'bg-stone-50 text-stone-800'}`}>
+      <div className={`app-shell-root flex min-h-screen flex-col font-sans transition-colors duration-300 ${shouldUsePublicDarkTheme ? 'public-dark-theme bg-[#141414] text-white' : 'bg-stone-50 text-stone-800'}`}>
         {toastMessage && <FavoriteToast message={toastMessage} />}
         {cartToastMessage && <CartToast message={cartToastMessage} />}
 
@@ -187,6 +247,7 @@ export default function PublicShellClient({ children }: { children: ReactNode })
             isScrolled={isScrolled}
             navCategories={navCategories}
             onOpenMobileMenu={() => setIsMobileMenuOpen(true)}
+            onPrefetchMobileMenu={prefetchMobileDrawer}
             searchPanelRef={searchPanelRef}
             isSearchOpen={isSearchOpen}
             onToggleSearch={() => setIsSearchOpen((open) => !open)}
@@ -232,7 +293,7 @@ export default function PublicShellClient({ children }: { children: ReactNode })
           </React.Suspense>
         )}
 
-        {shouldLoadPeripheralUi && (
+        {shouldLoadFooter && (
           <React.Suspense fallback={null}>
             <Footer />
           </React.Suspense>

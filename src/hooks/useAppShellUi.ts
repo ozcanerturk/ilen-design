@@ -3,6 +3,8 @@ import { COOKIE_CONSENT_KEY } from '../constants/storage';
 import { runAfterCriticalPaint, runAfterPageSettled } from '../utils/runAfterCriticalPaint';
 
 const COOKIE_CONSENT_IDLE_DELAY_MS = 18000;
+const FOOTER_IDLE_DELAY_MS = 1200;
+const PERIPHERAL_UI_IDLE_DELAY_MS = 2600;
 const APP_HEADER_HEIGHT_CACHE_PREFIX = 'ilen:app-header-height';
 
 const hasCookieConsentChoice = () => {
@@ -16,6 +18,7 @@ const hasCookieConsentChoice = () => {
 export const useAppShellUi = () => {
   const headerRef = React.useRef<HTMLDivElement | null>(null);
   const [shouldLoadCookieConsent, setShouldLoadCookieConsent] = React.useState(false);
+  const [shouldLoadFooter, setShouldLoadFooter] = React.useState(false);
   const [shouldLoadPeripheralUi, setShouldLoadPeripheralUi] = React.useState(false);
   // Hydration: ilk render sunucu ile ayni olmali (window.scrollY initializer'da
   // okunursa, scroll edilmis sayfa yenilenince client ilk render'i true olur ->
@@ -58,7 +61,11 @@ export const useAppShellUi = () => {
   }, []);
 
   React.useEffect(() => {
-    return runAfterCriticalPaint(() => setShouldLoadPeripheralUi(true), 2600);
+    return runAfterCriticalPaint(() => setShouldLoadFooter(true), FOOTER_IDLE_DELAY_MS);
+  }, []);
+
+  React.useEffect(() => {
+    return runAfterCriticalPaint(() => setShouldLoadPeripheralUi(true), PERIPHERAL_UI_IDLE_DELAY_MS);
   }, []);
 
   React.useEffect(() => {
@@ -135,6 +142,7 @@ export const useAppShellUi = () => {
     headerRef,
     isScrolled,
     shouldLoadCookieConsent,
+    shouldLoadFooter,
     shouldLoadPeripheralUi,
   };
 };

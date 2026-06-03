@@ -2,8 +2,8 @@ import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ChevronDown, ChevronRight, Menu, Moon, Sun } from '../ui/InlineIcons';
 import { CONTACT_INSTAGRAM_URL } from '../../constants/contact';
-import { PRODUCTS_MOBILE_NAV_SCROLL_KEY } from '../../constants/storage';
 import { getCategoryPath } from '../../utils/seo';
+import { requestProductsScrollTop } from '../../utils/productsScroll';
 import { InstagramIcon } from './BrandLogo';
 
 export type NavLinksProps = {
@@ -110,6 +110,7 @@ export function ProjectNavLinks({
       <Link
         key={category}
         to={getCategoryPath(category)}
+        onClick={requestProductsScrollTop}
         className={`group/item flex items-center justify-between rounded-xl px-3.5 py-3 transition-all duration-300 ${dropdownItemClass}`}
       >
         <span className={`w-full truncate text-left text-[12px] font-semibold normal-case tracking-normal transition-colors duration-300 ${dropdownItemTextClass}`}>
@@ -173,6 +174,7 @@ export function ProjectNavLinks({
                   <div className={`border-b px-3 py-3 text-center ${dropdownDividerClass}`}>
                     <Link
                       to="/urunler"
+                      onClick={requestProductsScrollTop}
                       className={`inline-block text-[11px] font-bold uppercase tracking-[0.18em] transition-colors duration-300 ${dropdownHeaderLinkClass}`}
                     >
                       Tümünü Gör
@@ -227,24 +229,10 @@ export const NavLinks = React.memo(ProjectNavLinks);
 export function MobileNavLinks({ onClose, categories = [] }: MobileNavLinksProps) {
   const location = useLocation();
   const [isProductsOpen, setIsProductsOpen] = React.useState(false);
-  const requestProductsScrollTop = React.useCallback(() => {
-    if (typeof window === 'undefined') return;
-
-    try {
-      window.sessionStorage.setItem(PRODUCTS_MOBILE_NAV_SCROLL_KEY, '1');
-    } catch {
-      // Best-effort scroll restoration hint.
-    }
-
-    const scrollTop = () => window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
-    scrollTop();
-    window.requestAnimationFrame(scrollTop);
-    window.setTimeout(scrollTop, 140);
-  }, []);
   const handleProductsLinkClick = React.useCallback(() => {
     requestProductsScrollTop();
     onClose?.();
-  }, [onClose, requestProductsScrollTop]);
+  }, [onClose]);
   const toggleProductsMenu = React.useCallback(() => {
     setIsProductsOpen((current) => !current);
   }, []);

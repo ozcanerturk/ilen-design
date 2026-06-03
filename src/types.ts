@@ -91,6 +91,10 @@ export interface ProductCategory {
   name: string;
   order: number;
   isActive?: boolean;
+  // Kategori sayfasinin (/urunler/[kategori]) Google arama basligi (<title>).
+  // Admin'den girilir; bos ise public taraf kategori adini kullanir (root
+  // layout template'i " - İlen Design" ekini ekler).
+  seoTitle?: string;
   // Kategori sayfasinin (/urunler/[kategori]) Google meta description'i.
   // Admin'den girilir; bos ise public taraf otomatik sablona duser.
   description?: string;

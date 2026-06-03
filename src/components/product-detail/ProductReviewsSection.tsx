@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { MessageSquare } from 'lucide-react';
 import { ChevronDown, Quote, ShieldCheck, Star } from '../ui/InlineIcons';
 import type { ProductReview, ProductReviewAggregate } from '../../services/reviewQueries';
@@ -12,6 +12,10 @@ type ProductReviewsSectionProps = {
   product: Pick<Product, 'id' | 'name'>;
   isOpen: boolean;
   onToggle: () => void;
+  // Baslik altindaki yildizlardan gelen "formu su puanla ac" istegi. token her
+  // tiklamada degisir; ayni puana tekrar tiklaninca da formu yeniden acabilmek
+  // icin deger degil token izlenir.
+  openFormRequest?: { value: number; token: number } | null;
 };
 
 const formatReviewDate = (value: string | undefined): string => {
@@ -51,6 +55,7 @@ export default function ProductReviewsSection({
   product,
   isOpen,
   onToggle,
+  openFormRequest,
 }: ProductReviewsSectionProps) {
   const [isFormOpen, setIsFormOpen] = useState(false);
   // "İlk yorumu sen yaz" satirindaki tiklanabilir yildizlar icin: kullanici bir
@@ -62,6 +67,16 @@ export default function ProductReviewsSection({
     setPendingRating(value);
     setIsFormOpen(true);
   };
+
+  // Baslik altindaki yildizdan gelen istek: secilen puanla formu ac. token
+  // degisimini izleriz (ayni puana tekrar tiklaninca da yeniden tetiklenir).
+  const requestToken = openFormRequest?.token;
+  useEffect(() => {
+    if (!openFormRequest) return;
+    const clamped = Math.min(5, Math.max(1, Math.round(openFormRequest.value)));
+    openFormWithRating(clamped);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [requestToken]);
 
   const showLoadingSkeleton = isLoading && reviews.length === 0 && !aggregate;
   const reviewCount = aggregate?.ratingCount ?? 0;

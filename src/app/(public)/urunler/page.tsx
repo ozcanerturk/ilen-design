@@ -77,7 +77,7 @@ export default function ProductsPage() {
               const slug = product.seoSlug || product.id;
               return (
                 <li key={product.id}>
-                  <Link href={`/urun/${slug}/`}>
+                  <Link href={`/urun/${slug}`}>
                     <span>{product.categoryName || product.category || 'Ürün'}</span>
                     <span>{product.name}</span>
                     {typeof product.price === 'number' && (

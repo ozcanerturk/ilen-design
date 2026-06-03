@@ -20,8 +20,7 @@ const escapeXml = (value) =>
 
 const normalizeRoutePath = (path = '/') => {
   const normalizedPath = `${path}`.startsWith('/') ? `${path}` : `/${path}`;
-  const withoutTrailingSlash = normalizedPath.replace(/\/+$/, '') || '/';
-  return withoutTrailingSlash === '/' ? '/' : `${withoutTrailingSlash}/`;
+  return normalizedPath.replace(/\/+$/, '') || '/';
 };
 
 const normalizeUrl = (path) => `${siteUrl}${normalizeRoutePath(path)}`;

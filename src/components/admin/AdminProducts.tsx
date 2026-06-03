@@ -621,6 +621,7 @@ export default function AdminProducts({
           id: docSnap.id,
           name: d.name,
           order: typeof d.order === 'number' ? d.order : 9999,
+          seoTitle: typeof d.seoTitle === 'string' ? d.seoTitle : '',
           description: typeof d.description === 'string' ? d.description : '',
         });
       });
@@ -1473,21 +1474,30 @@ export default function AdminProducts({
   // tazelenip yeni build/deploy gerekir (admin "Canliya Yayinla").
   const handleUpdateCategory = React.useCallback(async (
     categoryId: string,
-    patch: { description?: string }
+    patch: { seoTitle?: string; description?: string }
   ) => {
     const target = categories.find((category) => category.id === categoryId);
     if (!target) return;
 
-    const nextDescription = (patch.description ?? '').trim();
+    // Yalnizca verilen alanlari guncelle (kismi patch). seoTitle ve description
+    // ayni formda birlikte kaydedilir; biri verilmezse mevcut deger korunur.
+    const nextSeoTitle = patch.seoTitle !== undefined ? patch.seoTitle.trim() : (target.seoTitle ?? '');
+    const nextDescription = patch.description !== undefined ? patch.description.trim() : (target.description ?? '');
     try {
-      await setDoc(doc(db, 'categories', categoryId), { description: nextDescription }, { merge: true });
+      await setDoc(
+        doc(db, 'categories', categoryId),
+        { seoTitle: nextSeoTitle, description: nextDescription },
+        { merge: true }
+      );
       setCategories((items) =>
         items.map((category) =>
-          category.id === categoryId ? { ...category, description: nextDescription } : category
+          category.id === categoryId
+            ? { ...category, seoTitle: nextSeoTitle, description: nextDescription }
+            : category
         )
       );
       invalidateCategoryCache();
-      showAdminToast('Kategori açıklaması kaydedildi. Yayına yansıması için "Canlıya Yayınla" gerekir.');
+      showAdminToast('Kategori SEO bilgileri kaydedildi. Yayına yansıması için "Canlıya Yayınla" gerekir.');
       loadCategories();
     } catch (err: unknown) {
       showAdminToast('Kategori güncellenemedi: ' + getErrorMessage(err));

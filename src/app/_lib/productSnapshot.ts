@@ -103,9 +103,10 @@ const snapshot = snapshotJson as {
   aboutImages?: SnapshotAboutImage[];
   portfolioItems?: SnapshotPortfolioItem[];
   productCategories?: string[];
-  // slug -> { description }. Admin'de girilen kategori meta description'lari.
-  // Aciklamasi olmayan kategoriler burada YOKTUR (otomatik sablona duser).
-  productCategoryMeta?: Record<string, { description?: string }>;
+  // slug -> { title?, description? }. Admin'de girilen kategori SEO basligi
+  // (<title>) ve meta description'lari. Ikisi de bos olan kategoriler burada
+  // YOKTUR (otomatik metne duser).
+  productCategoryMeta?: Record<string, { title?: string; description?: string }>;
 };
 
 // Snapshot'in uretildigi an (ISO). Sitemap lastModified bunu kullanir: her
@@ -300,6 +301,16 @@ export function getCategoryDescription(categorySlug: string): string | null {
   const description = snapshot?.productCategoryMeta?.[categorySlug]?.description;
   if (typeof description !== 'string') return null;
   const trimmed = description.trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
+
+// Admin'de girilen kategori SEO basligi (<title>). getCategoryDescription ile
+// ayni mantik: slug productCategoryMeta'dan okunur. Girilmemisse null ->
+// kategori sayfasi adi/otomatik basliga duser. bkz [kategori]/page.tsx.
+export function getCategorySeoTitle(categorySlug: string): string | null {
+  const title = snapshot?.productCategoryMeta?.[categorySlug]?.title;
+  if (typeof title !== 'string') return null;
+  const trimmed = title.trim();
   return trimmed.length > 0 ? trimmed : null;
 }
 

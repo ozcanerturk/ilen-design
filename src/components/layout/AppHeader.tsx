@@ -16,6 +16,7 @@ import type { NavbarTheme } from './appHeaderTypes';
 import { useAnnouncementContext } from '../../contexts/AnnouncementContext';
 import { renderAnnouncementRichText } from '../announcement/AnnouncementRichText';
 import { getProductPath } from '../../utils/seo';
+import { requestProductsScrollTop } from '../../utils/productsScroll';
 
 type AppHeaderProps = {
   headerRef: React.RefObject<HTMLDivElement | null>;
@@ -23,6 +24,7 @@ type AppHeaderProps = {
   isScrolled: boolean;
   navCategories: string[];
   onOpenMobileMenu: () => void;
+  onPrefetchMobileMenu?: () => void;
   searchPanelRef: React.RefObject<HTMLDivElement | null>;
   isSearchOpen: boolean;
   onToggleSearch: () => void;
@@ -171,6 +173,7 @@ export const AppHeader = React.memo(function AppHeader({
   isScrolled,
   navCategories,
   onOpenMobileMenu,
+  onPrefetchMobileMenu,
   searchPanelRef,
   isSearchOpen,
   onToggleSearch,
@@ -313,7 +316,7 @@ export const AppHeader = React.memo(function AppHeader({
                 <span className={`text-[11px] font-bold uppercase tracking-[0.18em] ${mutedTextClass}`}>Popüler aramalar</span>
                 <Link
                   to="/urunler"
-                  onClick={onCloseSearch}
+                  onClick={() => { onCloseSearch(); requestProductsScrollTop(); }}
                   className={`shrink-0 text-xs font-semibold transition-colors ${quickLinkClass}`}
                 >
                   Tüm ürünler
@@ -409,7 +412,7 @@ export const AppHeader = React.memo(function AppHeader({
           )}
         </div>
         <div className={`border-t px-4 py-3 text-center transition-colors duration-300 ${footerClass}`}>
-          <Link to="/urunler" onClick={onCloseSearch} className={`text-[11px] font-bold uppercase tracking-[0.18em] transition-colors ${footerLinkClass}`}>
+          <Link to="/urunler" onClick={() => { onCloseSearch(); requestProductsScrollTop(); }} className={`text-[11px] font-bold uppercase tracking-[0.18em] transition-colors ${footerLinkClass}`}>
             Tüm Ürünleri Gör
           </Link>
         </div>
@@ -439,6 +442,8 @@ export const AppHeader = React.memo(function AppHeader({
                 <button
                   type="button"
                   onClick={onOpenMobileMenu}
+                  onPointerEnter={onPrefetchMobileMenu}
+                  onTouchStart={onPrefetchMobileMenu}
                   className={`app-header-mobile-menu-button inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border shadow-sm transition-all duration-200 active:scale-95 min-[767px]:hidden ${isDarkNavbarSurface
                     ? 'border-white/10 bg-white/10 text-stone-100 hover:bg-white/15 hover:text-[#D4AF37]'
                     : 'border-stone-200 bg-white/90 text-stone-800 hover:border-[#D4AF37]/35 hover:text-black'

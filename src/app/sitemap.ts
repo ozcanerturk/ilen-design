@@ -1,10 +1,11 @@
 import type { MetadataRoute } from 'next';
-import { absoluteUrl, canonicalUrl } from '@/src/utils/seo';
+import { absoluteUrl, canonicalUrl, getBlogPostPath } from '@/src/utils/seo';
 import {
   getAllProducts,
   getCategorySlugs,
   getSnapshotGeneratedAt,
 } from './_lib/productSnapshot';
+import { getAllBlogPosts } from './_lib/blogSnapshot';
 
 // Sitemap build-time'da uretilir; Next /sitemap.xml endpoint'i olarak servis eder.
 // Eski public/sitemap.xml elle bakimliydi - Faz 9'da silindi.
@@ -36,6 +37,12 @@ const collectProductImageUrls = (product: { imageUrl?: string; gallery?: string[
   return Array.from(urls);
 };
 
+const resolveLastModified = (value: string | undefined, fallback: Date) => {
+  if (!value) return fallback;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? fallback : date;
+};
+
 export default function sitemap(): MetadataRoute.Sitemap {
   // lastModified = snapshot'in uretildigi an (admin son "Canliya Yayinla").
   // Tum icerik tek snapshot'tan geldigi icin (ürünlerin tekil updatedAt'i yok)
@@ -60,6 +67,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified,
       changeFrequency: 'weekly',
       priority: 0.7,
+    });
+  }
+
+  for (const post of getAllBlogPosts().filter((p) => p.seoNoIndex !== true)) {
+    const images = post.coverImageUrl ? [absoluteUrl(post.coverImageUrl)] : undefined;
+    entries.push({
+      url: canonicalUrl(getBlogPostPath(post.slug)),
+      lastModified: resolveLastModified(post.updatedAt || post.publishedAt, lastModified),
+      changeFrequency: 'monthly',
+      priority: 0.75,
+      images,
     });
   }
 

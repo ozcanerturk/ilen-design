@@ -26,10 +26,39 @@ import { getProductPath } from '@/src/utils/seo';
 const PRODUCT_GRID_IMAGE_SIZES =
   '(max-width: 639px) calc(50vw - 22px), (max-width: 767px) calc(50vw - 24px), (max-width: 1279px) calc(33vw - 24px), calc(25vw - 28px)';
 
-// Masaustunde ilk satir = 4 kart (xl grid 4 sutun). Mobil 2, tablet 3 sutun
-// oldugu icin 4 kart her kirilimda en az ilk satiri doldurur.
-const FIRST_ROW_COUNT = 4;
+// SSR ilk-ekran kart sayilari kirilima gore (interaktif listenin "Daha fazla
+// goster" ESIGI = PRODUCT_REVEAL_BATCH_SIZES ile BIREBIR ayni olmali):
+//   mobil  (2 sutun): 14 kart -> 7 tam satir
+//   tablet (3 sutun): 15 kart -> 5 tam satir
+//   masaustu (4 sutun): 20 kart -> 5 tam satir
+// Boylece interaktif liste mount olunca SADECE bu esige kadar gosterir; SSR ile
+// AYNI kart sayisi -> takasta dikey ziplama (CLS) olmaz. Kritik: bu sabitler
+// legacy-pages/Products.tsx PRODUCT_REVEAL_BATCH_SIZES ile senkron kalmali.
+const REVEAL_BATCH_MOBILE = 14;
+const REVEAL_BATCH_TABLET = 15;
+const REVEAL_BATCH_DESKTOP = 20;
+// SSR'da TUM kirilimlarin en buyugu (masaustu) kadar kart basariz; fazlasi her
+// kirilimda CSS (display:none) ile gizlenir. JS gerekmez -> server'da dogru
+// sayida kart gorunur. Urun yetmezse (kategori kucuk) eldeki kadar gosterilir.
+const SSR_CARD_COUNT = REVEAL_BATCH_DESKTOP;
+// Ilk satir kadar kart gorseli yuksek oncelikli yuklenir (LCP). Masaustu ilk
+// satir = 4; mobil/tablet de ilk satiri kapsar.
 const EAGER_PRIORITY_COUNT = 4;
+// Ilk ekran (~ilk 2 satir) eager yuklenir; gerisi lazy (kaydirinca). Interaktif
+// listedeki eagerImageCount (columns*2) mantigiyla uyumlu; en buyuk = 4 sutun*2.
+const EAGER_IMAGE_COUNT = 8;
+
+// Index'e gore gorunurluk sinifi: SSR 20 kart basar ama her kirilim kendi
+// reveal-batch'i kadarini gosterir (fazlasi gizli) -> interaktif listeyle AYNI
+// kart sayisi, CLS yok. md = tablet (>=768), xl = masaustu (>=1280).
+//   index < 14            : her kirilimda gorunur
+//   index 14 (15.)        : tablet+masaustu (mobilde gizli)  -> hidden md:block
+//   index 15..19 (16-20.) : sadece masaustu (mobil+tablette gizli) -> hidden xl:block
+const cardVisibilityClass = (index: number): string => {
+  if (index < REVEAL_BATCH_MOBILE) return '';
+  if (index < REVEAL_BATCH_TABLET) return 'hidden md:block';
+  return 'hidden xl:block';
+};
 
 const hasPriceDrop = (product: SnapshotProduct) =>
   Boolean(product.oldPrice && product.price && product.oldPrice > product.price);
@@ -37,9 +66,16 @@ const hasPriceDrop = (product: SnapshotProduct) =>
 function FirstRowProductCard({
   product,
   prioritize,
+  eager,
+  wrapperClassName = '',
 }: {
   product: SnapshotProduct;
+  // LCP icin yuksek oncelik (fetchPriority=high) — yalnizca ilk satir.
   prioritize: boolean;
+  // Ilk ekran kartlari hemen (loading=eager) yuklenir; altakiler lazy.
+  eager: boolean;
+  // Kirilima gore gorunurluk (display:none) sinifi. Bos = her zaman gorunur.
+  wrapperClassName?: string;
 }) {
   const variants = product.imageVariants;
   const fallbackSrc = getSmallestImageVariantUrl(variants) || product.imageUrl || '';
@@ -51,7 +87,7 @@ function FirstRowProductCard({
   const priceDrop = hasPriceDrop(product);
 
   return (
-    <div className="h-full">
+    <div className={`h-full${wrapperClassName ? ` ${wrapperClassName}` : ''}`}>
       <article className="product-card group flex h-full flex-col overflow-hidden rounded-[10px] border border-stone-100 bg-white shadow-[0_8px_20px_rgba(28,25,23,0.07)] md:rounded-lg md:border-stone-200 md:shadow-[0_10px_28px_rgba(28,25,23,0.06)]">
         <Link
           href={getProductPath(product)}
@@ -69,7 +105,7 @@ function FirstRowProductCard({
                 width={500}
                 height={625}
                 className="absolute inset-0 h-full w-full object-cover"
-                loading="eager"
+                loading={eager ? 'eager' : 'lazy'}
                 fetchPriority={prioritize ? 'high' : 'auto'}
                 decoding="async"
                 referrerPolicy="no-referrer"
@@ -134,9 +170,17 @@ export default function ProductsFirstRowSSR({
   heading,
   totalCount,
 }: ProductsFirstRowSSRProps) {
-  const firstRow = products
-    .filter((p) => typeof p.price === 'number' && Boolean(p.imageUrl))
-    .slice(0, FIRST_ROW_COUNT);
+  const renderable = products.filter(
+    (p) => typeof p.price === 'number' && Boolean(p.imageUrl)
+  );
+  // SSR'da en fazla SSR_CARD_COUNT (masaustu reveal-batch'i) kadar kart; fazlasi
+  // her kirilimda CSS ile gizlenir. Boylece interaktif liste mount olunca ayni
+  // sayida kart gosterir -> takasta CLS olmaz.
+  const ssrCards = renderable.slice(0, SSR_CARD_COUNT);
+  // Toplam (filtrelenebilir) urun, SSR'da gosterilenden fazlaysa interaktif liste
+  // "Daha fazla goster" butonu cikarir. Butona yer ayirmak icin SSR'da da
+  // placeholder gosteririz (alt bosluk takasta ziplamasin).
+  const hasMoreThanSsrShows = renderable.length > SSR_CARD_COUNT;
 
   return (
     <div
@@ -190,16 +234,28 @@ export default function ProductsFirstRowSSR({
               </div>
             </div>
 
-            {/* Urun gridi: Products.tsx ile AYNI sutun/gap siniflari. */}
+            {/* Urun gridi: Products.tsx ile AYNI sutun/gap siniflari. Index'e gore
+                gorunurluk sinifi her kirilimda dogru sayida kart birakir. */}
             <div className="grid w-full grid-cols-2 items-stretch gap-3 pb-3 sm:gap-4 sm:pb-4 md:grid-cols-3 md:gap-5 md:pb-5 xl:grid-cols-4 xl:gap-6 xl:pb-6">
-              {firstRow.map((product, idx) => (
+              {ssrCards.map((product, idx) => (
                 <FirstRowProductCard
                   key={product.id}
                   product={product}
                   prioritize={idx < EAGER_PRIORITY_COUNT}
+                  eager={idx < EAGER_IMAGE_COUNT}
+                  wrapperClassName={cardVisibilityClass(idx)}
                 />
               ))}
             </div>
+
+            {/* "Daha fazla goster" buton placeholder'i: interaktif liste mount
+                olunca bu buton (app-cta) cikar; SSR'da ayni yukseklikte yer
+                ayirip alt boslugun takasta ziplamasini onleriz. */}
+            {hasMoreThanSsrShows && (
+              <div className="mt-1 flex justify-center pb-4 sm:mt-2 sm:pb-5 lg:pb-6" aria-hidden="true">
+                <span className="inline-flex h-11 w-44 items-center justify-center rounded-full bg-stone-100" />
+              </div>
+            )}
           </section>
         </div>
       </div>

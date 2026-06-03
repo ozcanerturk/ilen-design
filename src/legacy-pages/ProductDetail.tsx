@@ -183,6 +183,13 @@ const ProductDetail = React.memo(function ProductDetail({ idOverride, initialSim
   const [isQualityPanelOpen, setIsQualityPanelOpen] = useState(false);
   const [isDeliveryPanelOpen, setIsDeliveryPanelOpen] = useState(false);
   const [isReviewsPanelOpen, setIsReviewsPanelOpen] = useState(false);
+  // Baslik altindaki yildizlara tiklayinca yorum formunu o puanla actirmak icin
+  // istek tokeni: { value: secilen yildiz, token: her tiklamada artan sayac }.
+  // Token degisimi ProductReviewsSection'da effect tetikler (ayni puana tekrar
+  // tiklaninca da formu yeniden acabilmek icin deger degil token izlenir).
+  const [reviewFormRequest, setReviewFormRequest] = useState<{ value: number; token: number } | null>(null);
+  // Yildiz uzerinde hover'da kac yildizin dolacagini gosterir (0 = hover yok).
+  const [titleRatingHover, setTitleRatingHover] = useState(0);
 
   const [productReviews, setProductReviews] = useState<ProductReview[]>([]);
   const [productReviewAggregate, setProductReviewAggregate] = useState<ProductReviewAggregate | null>(null);
@@ -256,7 +263,26 @@ const ProductDetail = React.memo(function ProductDetail({ idOverride, initialSim
     setIsQualityPanelOpen(false);
     setIsDeliveryPanelOpen(false);
     setIsReviewsPanelOpen(false);
+    setReviewFormRequest(null);
+    setTitleRatingHover(0);
   }, [product?.id, setQuantityValue]);
+
+  // Yorumlar bolumunu acip #reviews'a kaydirir. Ortak yardimci (hem yildizlar
+  // hem "yorumlara git" metni kullanir).
+  const scrollToReviews = React.useCallback(() => {
+    setIsReviewsPanelOpen(true);
+    requestAnimationFrame(() => {
+      document.getElementById('reviews')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }, []);
+
+  // Baslik altindaki bir yildiza tiklayinca: yorumlar bolumunu ac, yorum formunu
+  // secilen puanla actir (token ile) ve forma kaydir.
+  const handleTitleRatingSelect = React.useCallback((value: number) => {
+    setReviewFormRequest((prev) => ({ value, token: (prev?.token ?? 0) + 1 }));
+    setTitleRatingHover(0);
+    scrollToReviews();
+  }, [scrollToReviews]);
 
   React.useEffect(() => {
     if (!product) return;
@@ -585,48 +611,60 @@ const ProductDetail = React.memo(function ProductDetail({ idOverride, initialSim
               const reviewCount = productReviewAggregate?.ratingCount ?? 0;
               const averageRating = productReviewAggregate?.ratingAverage ?? 0;
               const hasReviews = reviewCount > 0;
+              // Hover varsa o kadar yildiz dolu gosterilir (tiklayinca hangi puanin
+              // secilecegini onizler); hover yokken mevcut ortalama gosterilir.
+              const filledStars = titleRatingHover || (hasReviews ? Math.round(averageRating) : 0);
               return (
-                <a
-                  href="#reviews"
-                  onClick={(event) => {
-                    event.preventDefault();
-                    setIsReviewsPanelOpen(true);
-                    requestAnimationFrame(() => {
-                      document.getElementById('reviews')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                    });
-                  }}
-                  className="mb-2 inline-flex items-center gap-1.5 text-[12px] text-stone-600 transition-colors hover:text-[#0a261d] md:mb-2.5 md:text-[13px]"
-                  aria-label={
-                    hasReviews
-                      ? `${averageRating.toFixed(1)} yıldız, ${reviewCount} yorum — yorumlara git`
-                      : 'Henüz yorum yok — ilk yorumu siz yazın'
-                  }
-                >
-                  <span className="flex items-center gap-0.5" aria-hidden="true">
-                    {[0, 1, 2, 3, 4].map((i) => (
-                      <Star
-                        key={i}
-                        className={`h-3.5 w-3.5 md:h-4 md:w-4 ${
-                          hasReviews && i < Math.round(averageRating)
-                            ? 'fill-[#D4AF37] text-[#D4AF37]'
-                            : 'text-stone-300'
-                        }`}
-                        strokeWidth={1.8}
-                      />
+                <div className="mb-2 flex items-center gap-1.5 text-[12px] text-stone-600 md:mb-2.5 md:text-[13px]">
+                  {/* Tiklanabilir yildizlar: hover'da dolar, tiklayinca o puanla
+                      yorum formunu acar (puan forma onceden gecer) ve forma kaydirir. */}
+                  <span
+                    className="flex items-center"
+                    onMouseLeave={() => setTitleRatingHover(0)}
+                  >
+                    {[1, 2, 3, 4, 5].map((value) => (
+                      <button
+                        key={value}
+                        type="button"
+                        onMouseEnter={() => setTitleRatingHover(value)}
+                        onClick={() => handleTitleRatingSelect(value)}
+                        className="flex h-6 w-[18px] cursor-pointer items-center justify-center transition-transform hover:scale-125 md:h-7 md:w-5"
+                        aria-label={`${value} yıldız vererek yorum yaz`}
+                      >
+                        <Star
+                          className={`h-3.5 w-3.5 transition-colors md:h-4 md:w-4 ${
+                            value <= filledStars
+                              ? 'fill-[#D4AF37] text-[#D4AF37]'
+                              : 'text-stone-300'
+                          }`}
+                          strokeWidth={1.8}
+                        />
+                      </button>
                     ))}
                   </span>
-                  {hasReviews ? (
-                    <>
-                      <span className="font-semibold text-stone-900">{averageRating.toFixed(1)}</span>
-                      <span className="text-stone-400">·</span>
-                      <span className="underline-offset-2 hover:underline">{reviewCount} yorum</span>
-                    </>
-                  ) : (
-                    <span className="text-stone-500 underline-offset-2 hover:underline">
-                      Henüz yorum yok
-                    </span>
-                  )}
-                </a>
+                  <button
+                    type="button"
+                    onClick={scrollToReviews}
+                    className="inline-flex items-center gap-1.5 text-left transition-colors hover:text-[#0a261d]"
+                    aria-label={
+                      hasReviews
+                        ? `${averageRating.toFixed(1)} yıldız, ${reviewCount} yorum — yorumlara git`
+                        : 'Henüz yorum yok — ilk yorumu siz yazın'
+                    }
+                  >
+                    {hasReviews ? (
+                      <>
+                        <span className="font-semibold text-stone-900">{averageRating.toFixed(1)}</span>
+                        <span className="text-stone-400">·</span>
+                        <span className="underline-offset-2 hover:underline">{reviewCount} yorum</span>
+                      </>
+                    ) : (
+                      <span className="text-stone-500 underline-offset-2 hover:underline">
+                        Henüz yorum yok
+                      </span>
+                    )}
+                  </button>
+                </div>
               );
             })()}
             {productColor && (
@@ -951,6 +989,7 @@ const ProductDetail = React.memo(function ProductDetail({ idOverride, initialSim
           product={{ id: product.id, name: product.name }}
           isOpen={isReviewsPanelOpen}
           onToggle={() => setIsReviewsPanelOpen((current) => !current)}
+          openFormRequest={reviewFormRequest}
         />
 
         <ProductDetailSimilarProducts

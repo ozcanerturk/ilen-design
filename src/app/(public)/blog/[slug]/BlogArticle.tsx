@@ -390,7 +390,7 @@ export default function BlogArticle({ slug, initialPost, relatedPosts }: BlogArt
                 {relatedPosts.map((related) => (
                   <Link
                     key={related.id}
-                    href={`${getBlogPostPath(related.slug)}/`}
+                    href={getBlogPostPath(related.slug)}
                     className="group/rel flex h-full flex-col overflow-hidden rounded-xl border border-stone-200 bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:ring-1 hover:ring-[#D4AF37]/40"
                   >
                     <div className="relative aspect-[16/10] w-full overflow-hidden bg-stone-900">

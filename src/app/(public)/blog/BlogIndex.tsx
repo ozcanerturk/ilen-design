@@ -38,7 +38,7 @@ const Meta: React.FC<{ date?: string; minutes?: number; className?: string }> = 
 /* Hero — büyük öne çıkan yazı (yatay split kart) */
 const FeaturedPost: React.FC<{ post: SnapshotBlogPost }> = ({ post }) => (
   <Link
-    href={`${getBlogPostPath(post.slug)}/`}
+    href={getBlogPostPath(post.slug)}
     className="group relative grid overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:ring-1 hover:ring-[#D4AF37]/40 md:grid-cols-2"
   >
     {/* Görsel */}
@@ -95,7 +95,7 @@ const FeaturedPost: React.FC<{ post: SnapshotBlogPost }> = ({ post }) => (
 /* Standart editöryel kart — görsel üstte, metin altta */
 const PostCard: React.FC<{ post: SnapshotBlogPost; eager?: boolean }> = ({ post, eager }) => (
   <Link
-    href={`${getBlogPostPath(post.slug)}/`}
+    href={getBlogPostPath(post.slug)}
     className="group flex h-full flex-col overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:ring-1 hover:ring-[#D4AF37]/40"
   >
     <div className="relative aspect-[16/10] overflow-hidden bg-stone-900">
