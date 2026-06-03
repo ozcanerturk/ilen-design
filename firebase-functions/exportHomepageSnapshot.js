@@ -853,6 +853,26 @@ const buildCategorySnapshot = (categories, products) => {
   return categoryNames;
 };
 
+// Kategori slug'i -> { description } eslemesi. Public /urunler/[kategori]
+// sayfasi bu sozlukten meta description okur. Anahtarlar slugifySeo ile
+// uretilir (public navigasyon URL'leri ve productSnapshot.slugify ile ayni
+// cikti). Aciklamasi olmayan kategoriler eklenmez (public taraf otomatik
+// sablona duser). productCategories (isim listesi) AYRI/geriye-uyumlu kalir.
+const buildCategoryMetaSnapshot = (categories) => {
+  const meta = {};
+  sortByOrder(categories || [])
+    .filter((category) => category?.isActive !== false)
+    .forEach((category) => {
+      const name = typeof category?.name === 'string' ? category.name.trim() : '';
+      const description = typeof category?.description === 'string' ? category.description.trim() : '';
+      if (!name || !description) return;
+      const slug = slugifySeo(name, 'kategori');
+      if (!slug || meta[slug]) return;
+      meta[slug] = { description };
+    });
+  return meta;
+};
+
 const decodeFirestoreValue = (value) => {
   if (!value || typeof value !== 'object') return undefined;
   if ('stringValue' in value) return value.stringValue;
@@ -1116,6 +1136,7 @@ async function main() {
   const productsWithAggregates = (source.products || []).map((product) => attachAggregateToProduct(product, aggregateMap));
   const productSnapshot = buildProductSnapshot(productsWithAggregates);
   const productCategories = buildCategorySnapshot(source.categories, source.products);
+  const productCategoryMeta = buildCategoryMetaSnapshot(source.categories);
   const homeProducts = preserveLocalProductAssets(productSnapshot.homeProducts, existingSnapshot);
   const promoPosters = sortByOrder(source.promoPosters || [])
     .filter((poster) => poster?.isActive !== false)
@@ -1167,6 +1188,7 @@ async function main() {
     aboutImages,
     aboutImagesKnown: true,
     productCategories,
+    productCategoryMeta,
     allProducts: productSnapshot.allProducts,
     homeProducts,
   };
@@ -1207,6 +1229,7 @@ async function main() {
       aboutImages: snapshot.aboutImages,
       aboutImagesKnown: snapshot.aboutImagesKnown,
       productCategories: snapshot.productCategories,
+      productCategoryMeta: snapshot.productCategoryMeta,
       allProducts: FieldValue.delete(),
       homeProducts: snapshot.homeProducts,
       updatedAt: FieldValue.serverTimestamp(),

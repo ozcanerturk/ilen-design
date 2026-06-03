@@ -12,7 +12,7 @@ import { getAllBlogPosts } from '../../_lib/blogSnapshot';
 import BlogIndex from './BlogIndex';
 
 const seoDescription =
-  'Ahşap saksı seçimi, bahçe çiti bakımı, dış mekan ahşap tasarımları ve daha fazlası — İlen Design rehber yazıları.';
+  'Ahşap saksı seçimi, bahçe çiti bakımı, dış mekan ahşap tasarımları ve deck döşeme — İlen Design rehber yazıları.';
 const seoCanonicalUrl = canonicalUrl('/blog');
 
 export const metadata: Metadata = seoToMetadata({

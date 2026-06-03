@@ -28,7 +28,7 @@ import HomeClient from './HomeClient';
 // (%s - İlen Design) cocuk sayfalara son ek ekler; burada cift olmamasi icin
 // title'i `absolute` veriyoruz (template uygulanmaz).
 const seoTitle = 'İlen Design - Doğal ve Özgün Ahşap Saksılar';
-const seoDescription = 'Doğallığın ve tasarımın buluştuğu nokta. Yaşam alanlarınıza estetik, dayanıklılık ve doğallığı bir arada sunuyoruz. %100 el işçiliği saksı ve çit modelleri.';
+const seoDescription = 'Dış mekan ahşap saksı, bahçe çiti, ahşap pervazlı saksı ve deck döşeme ürünlerini keşfedin. El işçiliği dayanıklı ahşap tasarımları güncel fiyatlarla inceleyin.';
 const seoCanonicalUrl = canonicalUrl('/');
 const ogImage = absoluteUrl('/favicon/favicon-512x512.png');
 

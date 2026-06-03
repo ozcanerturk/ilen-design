@@ -91,6 +91,9 @@ export interface ProductCategory {
   name: string;
   order: number;
   isActive?: boolean;
+  // Kategori sayfasinin (/urunler/[kategori]) Google meta description'i.
+  // Admin'den girilir; bos ise public taraf otomatik sablona duser.
+  description?: string;
 }
 
 export interface ProductColor {

@@ -7,7 +7,7 @@ import { getAllProducts } from '../../_lib/productSnapshot';
 import ProductsFirstRowSSR from '../../_lib/ProductsFirstRowSSR';
 import { StaticFirstRowGate } from './ProductsInteractiveReadyContext';
 
-const seoDescription = 'Koleksiyonumuzdaki tüm el işçiliği ahşap saksı, bahçe çiti ve dekoratif tasarımları keşfedin.';
+const seoDescription = 'El işçiliği dış mekan ahşap saksı modelleri, bahçe çiti, ahşap pervazlı saksı ve deck döşeme ürünlerini keşfedin. Dayanıklı ahşap tasarımları güncel fiyat seçenekleriyle inceleyin.';
 const seoCanonicalUrl = canonicalUrl('/urunler');
 
 // title'a ` - İlen Design` eki eklemiyoruz; root layout template'i (%s - İlen

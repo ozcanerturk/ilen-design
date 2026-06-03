@@ -1,6 +1,6 @@
 import React from 'react';
 import type { Product, ProductCategory } from '../../../types';
-import { ArrowDown, ArrowUp, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Check, Pencil, X } from 'lucide-react';
 import { DISCOUNTED_CATEGORY } from '../../../constants/productCategories';
 import { getProductCategoryIds, getProductCategoryNames } from '../../../utils/productCategoryFields';
 
@@ -16,7 +16,11 @@ type AdminProductCategoryManagerProps = {
   onDropItem: (event: React.DragEvent, index: number) => void;
   onMoveCategory: (index: number, direction: 'up' | 'down') => void;
   onDeleteCategory: (category: ProductCategory) => void;
+  onUpdateCategory: (categoryId: string, patch: { description?: string }) => void;
 };
+
+// Google arama sonucu aciklamasi (meta description) icin onerilen ust sinir.
+const CATEGORY_DESCRIPTION_HINT_LIMIT = 155;
 
 function AdminProductCategoryManagerComponent({
   categories,
@@ -30,7 +34,28 @@ function AdminProductCategoryManagerComponent({
   onDropItem,
   onMoveCategory,
   onDeleteCategory,
+  onUpdateCategory,
 }: AdminProductCategoryManagerProps) {
+  // Hangi kategorinin aciklamasi duzenleniyor + taslak metin.
+  const [editingId, setEditingId] = React.useState<string | null>(null);
+  const [draftDescription, setDraftDescription] = React.useState('');
+
+  const startEditing = React.useCallback((category: ProductCategory) => {
+    setEditingId(category.id);
+    setDraftDescription(category.description ?? '');
+  }, []);
+
+  const cancelEditing = React.useCallback(() => {
+    setEditingId(null);
+    setDraftDescription('');
+  }, []);
+
+  const saveEditing = React.useCallback((categoryId: string) => {
+    onUpdateCategory(categoryId, { description: draftDescription });
+    setEditingId(null);
+    setDraftDescription('');
+  }, [draftDescription, onUpdateCategory]);
+
   const visibleCategories = React.useMemo(
     () => categories.filter((category) => category.name !== DISCOUNTED_CATEGORY),
     [categories]
@@ -70,32 +95,94 @@ function AdminProductCategoryManagerComponent({
               productCountsByCategory.get(category.id) || 0,
               productCountsByCategory.get(category.name) || 0
             );
+            const isEditing = editingId === category.id;
+            const hasDescription = Boolean(category.description?.trim());
             return (
-              <div
-                key={category.id}
-                draggable
-                onDragStart={(event) => onDragStart(event, visibleIdx)}
-                onDragOver={onDragOver}
-                onDrop={(event) => onDropItem(event, visibleIdx)}
-                className={`flex items-center gap-2 bg-stone-50 border border-stone-200 rounded-lg px-3 py-2 cursor-grab active:cursor-grabbing hover:border-stone-300 transition-colors ${draggedCategoryIdx === visibleIdx ? 'opacity-50 scale-95' : ''}`}
-              >
-                <div className="flex flex-col gap-0.5 shrink-0">
-                  <button type="button" onClick={() => onMoveCategory(idx, 'up')} disabled={visibleIdx === 0} className="text-stone-300 hover:text-stone-700 disabled:opacity-20 transition-colors">
-                    <ArrowUp className="w-3 h-3" />
+              <div key={category.id} className="flex flex-col gap-1.5">
+                <div
+                  // Duzenleme acikken drag'i kapatiriz (textarea secimi ile cakismasin).
+                  draggable={!isEditing}
+                  onDragStart={(event) => onDragStart(event, visibleIdx)}
+                  onDragOver={onDragOver}
+                  onDrop={(event) => onDropItem(event, visibleIdx)}
+                  className={`flex items-center gap-2 bg-stone-50 border border-stone-200 rounded-lg px-3 py-2 hover:border-stone-300 transition-colors ${isEditing ? '' : 'cursor-grab active:cursor-grabbing'} ${draggedCategoryIdx === visibleIdx ? 'opacity-50 scale-95' : ''}`}
+                >
+                  <div className="flex flex-col gap-0.5 shrink-0">
+                    <button type="button" onClick={() => onMoveCategory(idx, 'up')} disabled={visibleIdx === 0} className="text-stone-300 hover:text-stone-700 disabled:opacity-20 transition-colors">
+                      <ArrowUp className="w-3 h-3" />
+                    </button>
+                    <button type="button" onClick={() => onMoveCategory(idx, 'down')} disabled={visibleIdx === visibleCategories.length - 1} className="text-stone-300 hover:text-stone-700 disabled:opacity-20 transition-colors">
+                      <ArrowDown className="w-3 h-3" />
+                    </button>
+                  </div>
+                  <div className="flex min-w-0 flex-1 items-center gap-2">
+                    <span className="truncate text-sm text-stone-700 font-medium">{category.name}</span>
+                    {/* Aciklama girilmisse SEO rozeti goster. */}
+                    <span
+                      className={`shrink-0 rounded-full px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider ${hasDescription ? 'bg-emerald-50 text-emerald-600' : 'bg-stone-100 text-stone-400'}`}
+                      title={hasDescription ? 'SEO açıklaması girildi' : 'SEO açıklaması yok (otomatik metin kullanılır)'}
+                    >
+                      SEO
+                    </span>
+                  </div>
+                  <span className="text-[10px] text-stone-400 shrink-0">{productCount} ürün</span>
+                  <button
+                    type="button"
+                    onClick={() => (isEditing ? cancelEditing() : startEditing(category))}
+                    className={`shrink-0 p-1 transition-colors ${isEditing ? 'text-[#0a261d]' : 'text-stone-300 hover:text-[#0a261d]'}`}
+                    title="SEO açıklamasını düzenle"
+                  >
+                    <Pencil className="w-3.5 h-3.5" />
                   </button>
-                  <button type="button" onClick={() => onMoveCategory(idx, 'down')} disabled={visibleIdx === visibleCategories.length - 1} className="text-stone-300 hover:text-stone-700 disabled:opacity-20 transition-colors">
-                    <ArrowDown className="w-3 h-3" />
+                  <button
+                    type="button"
+                    onClick={() => onDeleteCategory(category)}
+                    className="text-stone-300 hover:text-red-500 transition-colors shrink-0 p-1"
+                  >
+                    <X className="w-3.5 h-3.5" />
                   </button>
                 </div>
-                <span className="flex-1 text-sm text-stone-700 font-medium truncate">{category.name}</span>
-                <span className="text-[10px] text-stone-400 shrink-0">{productCount} ürün</span>
-                <button
-                  type="button"
-                  onClick={() => onDeleteCategory(category)}
-                  className="text-stone-300 hover:text-red-500 transition-colors shrink-0 p-1"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
+
+                {isEditing && (
+                  <div className="rounded-lg border border-[#0a261d]/15 bg-white p-3 shadow-sm">
+                    <label className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-stone-500">
+                      Google arama açıklaması (meta description)
+                    </label>
+                    <textarea
+                      value={draftDescription}
+                      onChange={(event) => setDraftDescription(event.target.value)}
+                      rows={3}
+                      autoFocus
+                      placeholder={`Örn: ${category.name} kategorisindeki el işçiliği ürünleri keşfedin...`}
+                      className="w-full resize-y rounded-lg border border-stone-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0a261d]/20 focus:border-[#0a261d] transition"
+                    />
+                    <div className="mt-1.5 flex items-center justify-between gap-2">
+                      <span className={`text-[10px] ${draftDescription.trim().length > CATEGORY_DESCRIPTION_HINT_LIMIT ? 'text-amber-600' : 'text-stone-400'}`}>
+                        {draftDescription.trim().length}/{CATEGORY_DESCRIPTION_HINT_LIMIT} karakter (önerilen)
+                      </span>
+                      <div className="flex gap-2">
+                        <button
+                          type="button"
+                          onClick={cancelEditing}
+                          className="rounded-lg bg-stone-100 px-3 py-1.5 text-xs font-bold text-stone-600 hover:bg-stone-200 transition-colors"
+                        >
+                          İptal
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => saveEditing(category.id)}
+                          className="inline-flex items-center gap-1 rounded-lg bg-[#0a261d] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#D4AF37] hover:text-[#0a261d] transition-colors"
+                        >
+                          <Check className="w-3.5 h-3.5" /> Kaydet
+                        </button>
+                      </div>
+                    </div>
+                    <p className="mt-2 text-[10px] leading-relaxed text-stone-400">
+                      Boş bırakırsanız otomatik açıklama kullanılır. Değişikliğin Google'da görünmesi için
+                      &quot;Canlıya Yayınla&quot; gerekir; yansıması birkaç hafta sürebilir.
+                    </p>
+                  </div>
+                )}
               </div>
             );
           })}

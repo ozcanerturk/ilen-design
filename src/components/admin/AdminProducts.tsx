@@ -617,7 +617,12 @@ export default function AdminProducts({
       const cats: ProductCategory[] = [];
       querySnapshot.forEach((docSnap) => {
         const d = docSnap.data();
-        cats.push({ id: docSnap.id, name: d.name, order: typeof d.order === 'number' ? d.order : 9999 });
+        cats.push({
+          id: docSnap.id,
+          name: d.name,
+          order: typeof d.order === 'number' ? d.order : 9999,
+          description: typeof d.description === 'string' ? d.description : '',
+        });
       });
       cats.sort((a, b) => a.order - b.order);
       setCategories(cats);
@@ -1461,6 +1466,33 @@ export default function AdminProducts({
       showAdminToast("Kategori eklenemedi: " + getErrorMessage(err));
     }
   }, [categories, loadCategories, newCategoryName, syncPublicCategoryNavigation]);
+
+  // Kategori meta description'i (Google arama sonucu aciklamasi) kaydeder.
+  // handleAddColor/handleAddCategory kalibi: Firestore'a yaz (merge) -> local
+  // state guncelle -> yeniden cek. Public sayfaya yansimasi icin snapshot
+  // tazelenip yeni build/deploy gerekir (admin "Canliya Yayinla").
+  const handleUpdateCategory = React.useCallback(async (
+    categoryId: string,
+    patch: { description?: string }
+  ) => {
+    const target = categories.find((category) => category.id === categoryId);
+    if (!target) return;
+
+    const nextDescription = (patch.description ?? '').trim();
+    try {
+      await setDoc(doc(db, 'categories', categoryId), { description: nextDescription }, { merge: true });
+      setCategories((items) =>
+        items.map((category) =>
+          category.id === categoryId ? { ...category, description: nextDescription } : category
+        )
+      );
+      invalidateCategoryCache();
+      showAdminToast('Kategori açıklaması kaydedildi. Yayına yansıması için "Canlıya Yayınla" gerekir.');
+      loadCategories();
+    } catch (err: unknown) {
+      showAdminToast('Kategori güncellenemedi: ' + getErrorMessage(err));
+    }
+  }, [categories, loadCategories]);
 
   const handleMoveCategory = React.useCallback(async (index: number, direction: 'up' | 'down') => {
     if ((direction === 'up' && index === 0) || (direction === 'down' && index === categories.length - 1)) return;
@@ -2651,6 +2683,7 @@ export default function AdminProducts({
                 onDropItem={handleCategoryDropItem}
                 onMoveCategory={handleMoveCategory}
                 onDeleteCategory={handleDeleteCategory}
+                onUpdateCategory={handleUpdateCategory}
               />
 
               <AdminProductColorManager
