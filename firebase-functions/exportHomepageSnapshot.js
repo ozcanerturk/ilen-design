@@ -98,7 +98,8 @@ const PRODUCT_CARD_MESSAGE_ICON_IDS = new Set([
   'heart',
   'users',
 ]);
-const MAX_PRODUCT_CARD_MESSAGES = 20;
+// src/utils/productCardMessages.ts MAX_PRODUCT_CARD_MESSAGES ile AYNI tutulmali.
+const MAX_PRODUCT_CARD_MESSAGES = 30;
 
 const isPlainObject = (value) =>
   value !== null && typeof value === 'object' && !Array.isArray(value);

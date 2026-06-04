@@ -23,7 +23,12 @@ import {
 } from '../components/ui/InlineIcons';
 import type { ProductCardMessage } from '../types';
 
-export const MAX_PRODUCT_CARD_MESSAGES = 20;
+// Bir urune/kutuphaneye normalize edilirken tutulacak azami kart mesaji sayisi.
+// DEFAULT_PRODUCT_CARD_MESSAGES'tan BUYUK olmali; aksi halde varsayilan
+// kutuphanenin son mesajlari .slice ile kirpilir ve Rozet sekmesindeki secici
+// listede HIC gorunmez (orn. "Özel Ölçüye Üretim", "Dilediğiniz Renkte"). Bu
+// deger firebase-functions/exportHomepageSnapshot.js ile AYNI tutulmali.
+export const MAX_PRODUCT_CARD_MESSAGES = 30;
 
 export interface ProductCardMessageIconOption {
   id: string;

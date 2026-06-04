@@ -822,10 +822,12 @@ const ProductDetail = React.memo(function ProductDetail({ idOverride, initialSim
                   event.preventDefault();
                   showWhatsAppUnavailableMessage();
                 }}
-                className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 self-end rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-[12px] font-semibold text-stone-600 transition-colors hover:border-[#D4AF37] hover:text-[#0a261d] md:text-[13px]"
+                className="inline-flex shrink-0 cursor-pointer items-center gap-1 self-end rounded-lg border border-stone-200 bg-white px-2 py-1.5 text-[11px] font-semibold text-stone-600 transition-colors hover:border-[#D4AF37] hover:text-[#0a261d] sm:gap-1.5 sm:px-3 sm:text-[13px]"
               >
                 <MessageCircle className="h-3.5 w-3.5 shrink-0 text-[#b9892f]" strokeWidth={2.2} />
-                <span>Bu ürün için soru sor</span>
+                {/* Mobilde kisa metin (yatayda az yer); sm+ tam metin. */}
+                <span className="sm:hidden">Soru sor</span>
+                <span className="hidden sm:inline">Bu ürün için soru sor</span>
               </a>
             </div>
 
