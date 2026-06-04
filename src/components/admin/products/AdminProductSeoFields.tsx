@@ -23,6 +23,19 @@ const buildFormProductPath = (product: { id: string; name: string; seoSlug?: str
 const getSeoDescriptionPreview = (description?: string, fallback?: string) =>
   description || truncateSeoDescription(fallback || '');
 
+// Canli sayfa (urun/[slug]/page.tsx generateMetadata) ile AYNI mantik: ham
+// basliktan mevcut "- İlen Design" / "| İlen Design" ekini sok, sonra root
+// layout template'i (%s - İlen Design) gibi tekrar ekle. Google'da gorunen
+// gercek <title> budur.
+const SITE_NAME = 'İlen Design';
+
+const buildGoogleTitlePreview = (seoTitle?: string, productName?: string) => {
+  const rawTitle = (seoTitle || productName || '').trim();
+  const baseTitle = rawTitle.replace(/\s*[|-]\s*İlen Design\s*$/i, '').trim();
+  if (!baseTitle) return SITE_NAME;
+  return `${baseTitle} - ${SITE_NAME}`;
+};
+
 function AdminProductSeoFieldsComponent({ formData, setFormData, isEditing }: AdminProductSeoFieldsProps) {
   const siteHost = SITE_URL.replace(/^https?:\/\//, '');
 
@@ -104,57 +117,35 @@ function AdminProductSeoFieldsComponent({ formData, setFormData, isEditing }: Ad
         />
         <p className="mt-1 text-[11px] text-stone-400">Google meta keywords icin degil, urun ic aramasi ve editor notu icin kullanilir.</p>
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div>
-          <label className="block text-xs font-semibold text-stone-600 uppercase tracking-wider mb-1.5">
-            SKU / Urun Kodu <span className="text-red-500">*</span>
-          </label>
-          {/* SKU = tek kaynak. Degisince seoSlug otomatik slugify(SKU) olur;
-              yeni urunde id'yi de slug'dan tureterek /urun/{id} URL'ini hizalar
-              (mevcut !isEditing mantigi). SKU zorunludur (AdminProducts submit
-              validasyonu). */}
-          <input
-            type="text"
-            value={formData.sku || ''}
-            onChange={e => {
-              const sku = e.target.value;
-              const newSlug = normalizeProductSlug(sku, formData.id || 'urun');
-              setFormData({
-                ...formData,
-                sku,
-                seoSlug: newSlug,
-                ...(!isEditing ? { id: newSlug.slice(0, 50) } : {}),
-              });
-            }}
-            placeholder="AHS-100"
-            maxLength={80}
-            className="w-full border border-stone-200 px-3 py-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#0a261d]/20 focus:border-[#0a261d] transition"
-          />
-          <p className="mt-1 text-[11px] text-stone-400">URL slug ile ayni olur. Zorunlu.</p>
-        </div>
-        <div>
-          <label className="block text-xs font-semibold text-stone-600 uppercase tracking-wider mb-1.5">Sıra No</label>
-          {/* Kucuk numara ONCE gosterilir (artan). Negatif ve ondalik kabul
-              eder: 4 ile 5 arasina urun eklemek icin 4.5 yazilabilir. Bos
-              birakilirsa urun en sona gider (kayitta 9999). */}
-          <input
-            type="number"
-            step="0.1"
-            value={typeof formData.order === 'number' ? formData.order : ''}
-            onChange={e => {
-              const raw = e.target.value;
-              if (raw === '') {
-                setFormData({ ...formData, order: undefined });
-                return;
-              }
-              const parsed = parseFloat(raw);
-              setFormData({ ...formData, order: Number.isFinite(parsed) ? parsed : undefined });
-            }}
-            placeholder="örn. 10"
-            className="w-full border border-stone-200 px-3 py-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#0a261d]/20 focus:border-[#0a261d] transition"
-          />
-          <p className="mt-1 text-[11px] text-stone-400">Küçük numara önce. Ondalık/negatif olabilir (4.5, -1).</p>
-        </div>
+      <div>
+        <label className="block text-xs font-semibold text-stone-600 uppercase tracking-wider mb-1.5">
+          SKU / Urun Kodu <span className="text-red-500">*</span>
+        </label>
+        {/* SKU = tek kaynak. Degisince seoSlug otomatik slugify(SKU) olur;
+            yeni urunde id'yi de slug'dan tureterek /urun/{id} URL'ini hizalar
+            (mevcut !isEditing mantigi). SKU zorunludur (AdminProducts submit
+            validasyonu). */}
+        <input
+          type="text"
+          value={formData.sku || ''}
+          onChange={e => {
+            const sku = e.target.value;
+            const newSlug = normalizeProductSlug(sku, formData.id || 'urun');
+            setFormData({
+              ...formData,
+              sku,
+              seoSlug: newSlug,
+              ...(!isEditing ? { id: newSlug.slice(0, 50) } : {}),
+            });
+          }}
+          placeholder="AHS-100"
+          maxLength={80}
+          className="w-full border border-stone-200 px-3 py-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#0a261d]/20 focus:border-[#0a261d] transition"
+        />
+        {/* Siralama artik "Anasayfa Vitrin & Urun Siralamasi" panelinde surukle-
+            birak ile yapiliyor; ayri Sira No input'u kaldirildi. order alani
+            kayitta yine yazilir (varsayilan 9999, panelden guncellenir). */}
+        <p className="mt-1 text-[11px] text-stone-400">URL slug ile ayni olur. Zorunlu.</p>
       </div>
       <div>
         <label className="block text-xs font-semibold text-stone-600 uppercase tracking-wider mb-1.5">Schema Marka</label>
@@ -196,7 +187,7 @@ function AdminProductSeoFieldsComponent({ formData, setFormData, isEditing }: Ad
       {formData.name && (
         <div className="bg-white border border-stone-200 rounded-xl p-3">
           <p className="text-[10px] font-bold text-stone-400 uppercase tracking-wider mb-2">Google Onizlemesi</p>
-          <p className="text-[#1a0dab] text-sm font-medium leading-tight truncate">{formData.seoTitle || formData.name}</p>
+          <p className="text-[#1a0dab] text-sm font-medium leading-tight truncate">{buildGoogleTitlePreview(formData.seoTitle, formData.name)}</p>
           <p className="text-[#006621] text-xs mt-0.5 break-all">{siteHost}{buildFormProductPath(formData)}</p>
           <p className="text-stone-500 text-xs mt-1 line-clamp-2 leading-relaxed">{getSeoDescriptionPreview(formData.seoDescription, formData.description)}</p>
         </div>

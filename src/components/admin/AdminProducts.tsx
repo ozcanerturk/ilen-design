@@ -2579,12 +2579,17 @@ export default function AdminProducts({
                                     const SelectorIcon = getProductCardMessageIcon(cardMessage.icon);
                                     return (
                                       <span
-                                        className="inline-flex max-w-full items-center gap-1.5 text-xs font-semibold leading-none"
+                                        className="product-card-message inline-flex max-w-full items-center gap-1 text-xs font-semibold leading-none"
                                         style={getProductCardMessageStyle(cardMessage)}
                                         title={cardMessage.text}
                                       >
                                         {SelectorIcon && (
-                                          <SelectorIcon className="h-3.5 w-3.5 shrink-0" strokeWidth={2.5} aria-hidden />
+                                          <span
+                                            className="product-card-message__icon inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full"
+                                            aria-hidden
+                                          >
+                                            <SelectorIcon className="h-[10px] w-[10px]" strokeWidth={2.75} />
+                                          </span>
                                         )}
                                         <span className="truncate">{cardMessage.text}</span>
                                       </span>

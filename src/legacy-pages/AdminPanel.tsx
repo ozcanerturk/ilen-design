@@ -10,7 +10,6 @@ import { AdminToastViewport } from '../components/ui/AdminToast';
 import { getAdminAccessState } from '../utils/adminAccessState';
 
 type AdminSectionKey =
-  | 'productCardMessages'
   | 'products'
   | 'productReviews'
   | 'customerRegistry'
@@ -40,7 +39,6 @@ const getSettledErrorMessage = (reason: unknown) =>
   reason instanceof Error ? reason.message : 'Bilinmeyen hata';
 
 const AdminSettings = React.lazy(() => import('../components/admin/AdminSettings'));
-const AdminProductCardMessages = React.lazy(() => import('../components/admin/AdminProductCardMessages'));
 const AdminProducts = React.lazy(() => import('../components/admin/AdminProducts'));
 const AdminProductReviews = React.lazy(() => import('../components/admin/AdminProductReviews'));
 const AdminCustomerRegistry = React.lazy(() => import('../components/admin/AdminCustomerRegistry'));
@@ -54,13 +52,6 @@ const AdminFaq = React.lazy(() => import('../components/admin/AdminFaq'));
 const AdminTestimonials = React.lazy(() => import('../components/admin/AdminTestimonials'));
 
 const ADMIN_SECTIONS: AdminSectionConfig[] = [
-  {
-    key: 'productCardMessages',
-    title: 'Ürün Kart Yazıları',
-    description: 'Fiyat üstünde görünen uyarı yazılarını yönetin',
-    accentClassName: 'bg-red-50 text-red-600',
-    component: AdminProductCardMessages,
-  },
   {
     key: 'products',
     title: 'Ürün Yönetimi',
