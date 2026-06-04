@@ -15,7 +15,6 @@ import {
   buildImageSrcSet,
   getBannerImageSizes,
   getImageVariantFormat,
-  SPLIT_BANNER_IMAGE_SIZES,
   type ResponsiveImageVariant,
 } from '@/src/utils/imageVariants';
 import homepageSnapshot from '../../../public/homepage-snapshot.json';
@@ -23,37 +22,13 @@ import homepageSnapshot from '../../../public/homepage-snapshot.json';
 const HERO_MOBILE_MEDIA = '(max-width: 767px)';
 const HERO_DESKTOP_MEDIA = '(min-width: 768px)';
 
-// craftsmanship-grid sablonu banner.imageUrl'i mobilde kucuk kolaj panelinde
-// (21vw / 190px), desktop'ta ise yarim-genislik medya panelinde (SPLIT, 624px)
-// gosterir — FULL (1200px) DEGIL. Preload imageSizes'i bu gercek <img sizes> ile
-// birebir esitlenmeli; aksi halde tarayici preload'da buyuk varyanti cekip
-// render'da farkli (kucuk) varyanti secer -> preload BOSA gider + cift indirme
-// (Lighthouse "preloaded but not used"). bkz. CraftsmanshipGridBanner.tsx.
-const CRAFTSMANSHIP_GRID_MOBILE_IMAGE_SIZES = '(max-width: 768px) 21vw, 190px';
-
 interface HeroBannerLike {
   imageUrl?: string;
   imageVariants?: ResponsiveImageVariant[];
   width?: string;
   type?: string;
   showOnlyOnMobile?: boolean | string;
-  designTemplate?: string;
 }
-
-// banner.imageUrl'in ilgili viewport'ta GERCEKTEN render edildigi sizes degeri.
-// Cogu sablon BannerImageSlider uzerinden getBannerImageSizes(width) kullanir;
-// craftsmanship-grid main gorseli farkli panel boyutlari kullanir (yukari bkz.).
-const resolveImageUrlSizes = (
-  b: HeroBannerLike,
-  viewport: 'mobile' | 'desktop'
-): string => {
-  if (b.designTemplate === 'craftsmanship-grid') {
-    return viewport === 'mobile'
-      ? CRAFTSMANSHIP_GRID_MOBILE_IMAGE_SIZES
-      : SPLIT_BANNER_IMAGE_SIZES;
-  }
-  return getBannerImageSizes(b.width);
-};
 
 export interface HeroPreloadLink {
   href: string;
@@ -77,8 +52,7 @@ const sortedVariants = (b: HeroBannerLike | undefined, format?: 'avif') =>
 
 const buildPreload = (
   b: HeroBannerLike | undefined,
-  media: string | undefined,
-  viewport: 'mobile' | 'desktop'
+  media: string | undefined
 ): HeroPreloadLink | null => {
   if (!b?.imageUrl || b.type === 'video' || b.type === 'text') return null;
   const avif = sortedVariants(b, 'avif');
@@ -90,9 +64,7 @@ const buildPreload = (
   return {
     href,
     imageSrcSet: srcSet || undefined,
-    // KRITIK: preload imageSizes, banner.imageUrl'in render edildigi GERCEK
-    // <img sizes> ile esit olmali (yoksa preload bosa gider). bkz resolveImageUrlSizes.
-    imageSizes: srcSet ? resolveImageUrlSizes(b, viewport) : undefined,
+    imageSizes: srcSet ? getBannerImageSizes(b.width) : undefined,
     type: format ? `image/${format}` : undefined,
     media,
   };
@@ -107,12 +79,14 @@ export function getHeroPreloadLinks(): HeroPreloadLink[] {
   const mobileBanner = banners.find(isMobileOnly) || banners.find((b) => !isMobileOnly(b));
   const desktopBanner = banners.find((b) => !isMobileOnly(b));
 
+  if (mobileBanner && mobileBanner === desktopBanner) {
+    const link = buildPreload(mobileBanner, undefined);
+    return link ? [link] : [];
+  }
+
   const links: HeroPreloadLink[] = [];
-  // Ayni banner her iki viewport'a hizmet etse bile mobil/desktop sizes farkli
-  // olabilir (craftsmanship-grid). Bu yuzden her zaman media-scoped iki ayri
-  // preload uretiyoruz; tarayici yalniz eslesen media'nin varyantini ceker.
-  const m = buildPreload(mobileBanner, HERO_MOBILE_MEDIA, 'mobile');
-  const d = buildPreload(desktopBanner, HERO_DESKTOP_MEDIA, 'desktop');
+  const m = buildPreload(mobileBanner, HERO_MOBILE_MEDIA);
+  const d = buildPreload(desktopBanner, HERO_DESKTOP_MEDIA);
   if (m) links.push(m);
   if (d) links.push(d);
   return links;
