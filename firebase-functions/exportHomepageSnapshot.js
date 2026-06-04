@@ -48,6 +48,18 @@ let getSeoProductPath;
 const sortByOrder = (items) =>
   [...items].sort((a, b) => (typeof a.order === 'number' ? a.order : 9999) - (typeof b.order === 'number' ? b.order : 9999));
 
+// Anasayfa vitrin bolumu siralamasi: BOLUM-BAZLI order alani (dealsOrder /
+// bestSellersOrder / newArrivalsOrder) varsa onu, yoksa genel `order`a duser.
+// src/services/homepageSnapshotAdmin.ts:sortBySectionOrder ile AYNI mantik.
+const sectionOrderValue = (product, key) => {
+  const sectionOrder = product[key];
+  if (typeof sectionOrder === 'number' && Number.isFinite(sectionOrder)) return sectionOrder;
+  return typeof product.order === 'number' ? product.order : 9999;
+};
+
+const sortBySectionOrder = (products, key) =>
+  [...products].sort((a, b) => sectionOrderValue(a, key) - sectionOrderValue(b, key));
+
 const RESERVED_PRODUCT_FILTER_CATEGORIES = new Set([
   'T\u00fcm \u00dcr\u00fcnler',
   '\u00c7ok Satanlar',
@@ -716,6 +728,9 @@ const compactProduct = (product) => {
     dimensions: compactProductDimensions(product.dimensions),
     isAvailable: product.isAvailable !== false,
     order: typeof product.order === 'number' ? product.order : 9999,
+    dealsOrder: typeof product.dealsOrder === 'number' ? product.dealsOrder : undefined,
+    bestSellersOrder: typeof product.bestSellersOrder === 'number' ? product.bestSellersOrder : undefined,
+    newArrivalsOrder: typeof product.newArrivalsOrder === 'number' ? product.newArrivalsOrder : undefined,
     reviewAggregate: product.reviewAggregate,
   });
 };
@@ -814,20 +829,30 @@ const buildProductSnapshot = (products) => {
     // compactSeoProduct ile bu alanlar dustugu icin urun detayinda eski fiyat/indirim/
     // mesaj gorunmuyordu. compactProduct hem bu alanlari hem de tum SEO alanlarini icerir.
     allProducts: orderedProducts.map(compactProduct),
+    // Her vitrin bolumu KENDI siralama alaniyla siralanir (sortBySectionOrder,
+    // yoksa genel order'a duser). src/services/homepageSnapshotAdmin.ts:
+    // buildHomepageProductSnapshot ile AYNI davranis.
     homeProducts: {
-      deals: orderedProducts
-        .filter(isDiscountedProduct)
+      deals: sortBySectionOrder(activeProducts.filter(isDiscountedProduct), 'dealsOrder')
         .slice(0, SNAPSHOT_PRODUCT_LIMIT)
         .map(compactProduct),
-      bestSellers: orderedProducts
-        .filter((product) => product.isBestSeller)
+      bestSellers: sortBySectionOrder(activeProducts.filter((product) => product.isBestSeller), 'bestSellersOrder')
         .slice(0, SNAPSHOT_PRODUCT_LIMIT)
         .map(compactProduct),
-      newArrivals: [...activeProducts]
-        .filter((product) => product.isNewArrival)
-        .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0))
-        .slice(0, SNAPSHOT_PRODUCT_LIMIT)
-        .map(compactProduct),
+      // Yeni Gelenler: admin bolum-siralamasi yaptiysa (en az bir urunde
+      // newArrivalsOrder tanimli) ona uyulur; yoksa eski varsayilan (createdAt
+      // en yeni once) korunur.
+      newArrivals: (() => {
+        const newArrivalProducts = activeProducts.filter((product) => product.isNewArrival);
+        const hasManualNewArrivalsOrder = newArrivalProducts.some(
+          (product) => typeof product.newArrivalsOrder === 'number'
+        );
+        return (hasManualNewArrivalsOrder
+          ? sortBySectionOrder(newArrivalProducts, 'newArrivalsOrder')
+          : [...newArrivalProducts].sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)))
+          .slice(0, SNAPSHOT_PRODUCT_LIMIT)
+          .map(compactProduct);
+      })(),
     },
   };
 };

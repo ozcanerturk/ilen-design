@@ -54,6 +54,7 @@ import {
 } from '../../utils/productCardMessages';
 import AdminProductCategoryManager from './products/AdminProductCategoryManager';
 import AdminProductColorManager from './products/AdminProductColorManager';
+import AdminHomeSectionOrder from './products/AdminHomeSectionOrder';
 import AdminProductListPanel from './products/AdminProductListPanel';
 import AdminProductSeoFields from './products/AdminProductSeoFields';
 import { showAdminToast } from '../ui/AdminToast';
@@ -2683,6 +2684,13 @@ export default function AdminProducts({
                 onAddColor={handleAddColor}
                 onMoveColor={handleMoveColor}
                 onDeleteColor={handleDeleteColor}
+              />
+            </div>
+
+            <div className="xl:col-span-5">
+              <AdminHomeSectionOrder
+                products={products}
+                onPersisted={syncHomepageProductSnapshot}
               />
             </div>
 

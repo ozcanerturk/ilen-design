@@ -368,20 +368,37 @@ const PortfolioCard = React.memo(function PortfolioCard({
         ) : (
           <>
             {shouldLoadImage && currentImageUrl ? (
-              <ResponsivePicture
-                key={currentHoverIndex}
-                src={currentImageUrl}
-                variants={getPortfolioVariantsForUrl(item, currentImageUrl)}
-                sizes={imageSizes}
-                alt={item.projectName || `Çalışma ${index + 1}`}
-                width={400}
-                height={500}
-                className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-in-out lg:group-hover:scale-105"
-                loading={index < PORTFOLIO_INITIAL_IMAGE_COUNT ? "eager" : "lazy"}
-                fetchPriority={index < PORTFOLIO_INITIAL_IMAGE_COUNT ? "high" : "low"}
-                decoding={index < PORTFOLIO_INITIAL_IMAGE_COUNT ? "sync" : "async"}
-                onError={markCurrentImageAsFailed}
-              />
+              // HOVER FLASH FIX: Eskiden tek <img key={currentHoverIndex}> vardi;
+              // key degisince React img'i UNMOUNT + yeniden MOUNT ediyordu -> yeni
+              // gorsel decode olana kadar altta bos bg-stone-100 (beyaz) bir an
+              // gorunuyordu (kullanicinin bildirdigi "once beyaz sonra resim").
+              // Cozum: tum galeri gorsellerini ust uste (absolute) yiginla; gorsel
+              // hic remount olmaz, bir kez yuklenen img DOM'da kalir. Aktif olan
+              // EN USTE (z-index) ve opaque cizilir; digerleri altinda opaque kalir.
+              // Boylece aktif gorsel HENUZ inmemis olsa bile (ilk hover) altindaki
+              // birincil/onceki gorsel gorunur -> beyaz bosluk asla olmaz. Aktif-disi
+              // gorseller loading="lazy" oldugu icin ilk yuklemede hepsi birden inmez.
+              visibleImages.map((imageUrl, imageIndex) => {
+                const isActiveImage = imageIndex === Math.min(currentHoverIndex, Math.max(visibleImages.length - 1, 0));
+                const isPrimaryImage = imageIndex === 0;
+                return (
+                  <ResponsivePicture
+                    key={imageUrl}
+                    src={imageUrl}
+                    variants={getPortfolioVariantsForUrl(item, imageUrl)}
+                    sizes={imageSizes}
+                    alt={isPrimaryImage ? (item.projectName || `Çalışma ${index + 1}`) : ''}
+                    width={400}
+                    height={500}
+                    className={`absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-in-out lg:group-hover:scale-105 ${isActiveImage ? 'z-[2]' : isPrimaryImage ? 'z-[1]' : 'z-0'}`}
+                    loading={isPrimaryImage && index < PORTFOLIO_INITIAL_IMAGE_COUNT ? "eager" : "lazy"}
+                    fetchPriority={isPrimaryImage && index < PORTFOLIO_INITIAL_IMAGE_COUNT ? "high" : "low"}
+                    decoding={isPrimaryImage && index < PORTFOLIO_INITIAL_IMAGE_COUNT ? "sync" : "async"}
+                    onError={isActiveImage ? markCurrentImageAsFailed : undefined}
+                    aria-hidden={isPrimaryImage ? undefined : true}
+                  />
+                );
+              })
             ) : (
               <div className="absolute inset-0 bg-stone-100" aria-hidden="true" />
             )}

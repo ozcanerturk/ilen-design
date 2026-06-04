@@ -26,6 +26,19 @@ const SNAPSHOT_ANNOUNCEMENT_LIMIT = 8;
 const sortByOrder = <T extends { order?: number }>(items: T[]) =>
   [...items].sort((a, b) => (typeof a.order === 'number' ? a.order : 9999) - (typeof b.order === 'number' ? b.order : 9999));
 
+// Anasayfa vitrin bolumu siralamasi: BOLUM-BAZLI order alani (dealsOrder /
+// bestSellersOrder / newArrivalsOrder) varsa onu, yoksa genel `order`a duser.
+// Boylece her bolum bagimsiz siralanir ama hicbir bolum-order tanimlanmamissa
+// eski (genel order) davranis aynen surer.
+const sectionOrderValue = (product: Product, key: keyof Product) => {
+  const sectionOrder = product[key];
+  if (typeof sectionOrder === 'number' && Number.isFinite(sectionOrder)) return sectionOrder;
+  return typeof product.order === 'number' ? product.order : 9999;
+};
+
+const sortBySectionOrder = (products: Product[], key: keyof Product) =>
+  [...products].sort((a, b) => sectionOrderValue(a, key) - sectionOrderValue(b, key));
+
 const timestampToMillis = (value: Product['createdAt']) => {
   if (!value) return 0;
   if (typeof value.toMillis === 'function') return value.toMillis();
@@ -141,6 +154,9 @@ const compactProduct = (product: Product): Product => {
   brand: product.brand,
   isAvailable: product.isAvailable !== false,
   order: typeof product.order === 'number' ? product.order : 9999,
+  dealsOrder: typeof product.dealsOrder === 'number' ? product.dealsOrder : undefined,
+  bestSellersOrder: typeof product.bestSellersOrder === 'number' ? product.bestSellersOrder : undefined,
+  newArrivalsOrder: typeof product.newArrivalsOrder === 'number' ? product.newArrivalsOrder : undefined,
   });
 };
 
@@ -213,21 +229,27 @@ export const writeHomepageSnapshotPatch = async (
 
 export const buildHomepageProductSnapshot = (products: Product[]): Partial<HomepageSnapshot> => {
   const activeProducts = products.filter((product) => product.isActive !== false);
-  const orderedProducts = sortByOrder(activeProducts);
 
-  const deals = orderedProducts
-    .filter(isFeaturedDealProduct)
+  // Her bolum KENDI siralama alaniyla siralanir (sortBySectionOrder, yoksa genel
+  // order'a duser) -> admin'de bolumler bagimsiz surukle-birak ile siralanabilir.
+  const deals = sortBySectionOrder(activeProducts.filter(isFeaturedDealProduct), 'dealsOrder')
     .slice(0, SNAPSHOT_PRODUCT_LIMIT)
     .map(compactProduct);
 
-  const bestSellers = orderedProducts
-    .filter((product) => product.isBestSeller)
+  const bestSellers = sortBySectionOrder(activeProducts.filter((product) => product.isBestSeller), 'bestSellersOrder')
     .slice(0, SNAPSHOT_PRODUCT_LIMIT)
     .map(compactProduct);
 
-  const newArrivals = [...activeProducts]
-    .filter((product) => product.isNewArrival)
-    .sort((a, b) => timestampToMillis(b.createdAt) - timestampToMillis(a.createdAt))
+  // Yeni Gelenler: admin BIR kez bile bolum-siralamasi yaptiysa (en az bir urunde
+  // newArrivalsOrder tanimli) o siralamaya uyulur; aksi halde eski varsayilan
+  // (createdAt'e gore en yeni once) korunur.
+  const newArrivalProducts = activeProducts.filter((product) => product.isNewArrival);
+  const hasManualNewArrivalsOrder = newArrivalProducts.some(
+    (product) => typeof product.newArrivalsOrder === 'number'
+  );
+  const newArrivals = (hasManualNewArrivalsOrder
+    ? sortBySectionOrder(newArrivalProducts, 'newArrivalsOrder')
+    : [...newArrivalProducts].sort((a, b) => timestampToMillis(b.createdAt) - timestampToMillis(a.createdAt)))
     .slice(0, SNAPSHOT_PRODUCT_LIMIT)
     .map(compactProduct);
 

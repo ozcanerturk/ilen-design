@@ -170,6 +170,13 @@ export interface Product {
   cardMessages?: ProductCardMessage[];
   youtubePosition?: 'gallery' | 'description';
   order?: number;
+  // Anasayfa vitrin bolumleri icin BOLUM-BAZLI siralama. Genel `order` tum
+  // listelerde ortak siralamayi belirliyordu; bu alanlar her bolumu BAGIMSIZ
+  // siralamayi saglar (admin'de surukle-birak ile yazilir). Tanimsizsa ilgili
+  // bolum genel `order`a duser (geriye uyumlu).
+  dealsOrder?: number;
+  bestSellersOrder?: number;
+  newArrivalsOrder?: number;
   reviewAggregate?: {
     ratingCount: number;
     ratingAverage: number;

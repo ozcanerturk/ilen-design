@@ -6,7 +6,7 @@ type PublicPageHeroProps = {
 
 export function PublicPageHero({ eyebrow, title, imageBase }: PublicPageHeroProps) {
   return (
-    <section className="relative w-full overflow-hidden bg-[#0a261d] pt-[calc(var(--app-header-height,6rem)+0.75rem)] pb-3 sm:pt-[calc(var(--app-header-height,6rem)+1.25rem)] sm:pb-5 lg:pt-[calc(var(--app-header-height,6rem)+1.5rem)] lg:pb-6 dark-theme-hero">
+    <section className="public-page-hero relative flex w-full flex-col justify-end overflow-hidden bg-[#0a261d] pt-[calc(var(--app-header-height,6rem)+0.75rem)] pb-3 sm:pt-[calc(var(--app-header-height,6rem)+1.25rem)] sm:pb-5 lg:pt-[calc(var(--app-header-height,6rem)+1.5rem)] lg:pb-6 dark-theme-hero">
       <div className="absolute inset-0 w-full">
         <picture>
           <source type="image/avif" srcSet={`${imageBase}.avif`} />

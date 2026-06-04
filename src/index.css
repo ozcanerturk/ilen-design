@@ -991,6 +991,34 @@ select.review-form-input {
   }
 }
 
+/* CLS + odak ziplama fix (KRITIK): PublicPageHero (Portfolyo/SSS/Yorumlar/
+   Uretim Sureci/Favoriler ust gorseli). Hero yuksekligi SADECE
+   pt-[calc(var(--app-header-height)+...)] ust padding'inden geliyordu; arka plan
+   gorseli (.absolute inset-0) bu kutuyu kapliyor. Inline script donen ziyaretcide
+   --app-header-height'i cache'lenmis gercek degere (orn 176) guncelleyince padding
+   -> kutu yuksekligi -> object-cover gorunen dikey kesiti DEGISIYOR: gorsel "zipliyor,
+   odak kayiyor" + altindaki icerik kayiyor (CLS). Cozum: hero'ya SABIT (var'dan
+   BAGIMSIZ) min-height vererek gorsel kutusunu kararli kil. Degerler en yuksek
+   --app-header-height (mobil 180 / masaustu 183) + icerik + alt padding'i karsilar;
+   var birkac px oynasa da icerik+padding bu taban'in ALTINDA kaldigi icin kutu boyu
+   sabit kalir -> gorsel odagi sabit, layout shift yok. justify-end + flex-col ile
+   icerik alt-hizali kalir (eski gorunum korunur). */
+.public-page-hero {
+  min-height: 304px;
+}
+
+@media (min-width: 640px) {
+  .public-page-hero {
+    min-height: 320px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .public-page-hero {
+    min-height: 340px;
+  }
+}
+
 .home-section-intro {
   margin-inline: auto;
   margin-bottom: 2rem;

@@ -28,6 +28,18 @@ html.public-dark-theme .app-header-nav {
   background-color: #0c0a09 !important;
 }
 
+/* KRITIK (alt-nav flash fix): Ana sayfa/Portfolyo/... linklerinin oldugu alt
+   navigasyon seridi (.app-header-sub-nav) arka plani da React state'ine
+   (navbarTheme/isDarkNavbar) bagliydi; ilk render light cikip hydration sonrasi
+   dark'a doniyordu -> kullanicinin en cok fark ettigi "once yesil (#0a261d)
+   sonra siyah" flash'i. Pre-paint eklenen .public-dark-theme ile bg + cerceveyi
+   !important override edip ilk boyamada koyu yapiyoruz. (.app-header-nav ile ayni
+   teknik; bg-stone-950 = #0c0a09 ile gorsel olarak ozdes.) */
+html.public-dark-theme .app-header-sub-nav {
+  background-color: #0c0a09 !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
 html.public-dark-theme .app-header-announcement {
   --announcement-bar-bg: #1b1b1b;
 }
