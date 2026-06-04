@@ -76,6 +76,18 @@
 /homepage-assets/*
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
 
+/header-bg-1.avif
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/header-bg-1.webp
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/header-bg-2.avif
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/header-bg-2.webp
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
 /homepage-snapshot.json
   Cache-Control: public, max-age=0, s-maxage=60, stale-while-revalidate=86400
 

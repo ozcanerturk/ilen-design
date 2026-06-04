@@ -329,7 +329,10 @@ const readExistingSnapshot = () => {
 };
 
 const isLocalHomepageAssetUrl = (url) =>
-  typeof url === 'string' && url.startsWith('/homepage-assets/');
+  typeof url === 'string' && (
+    url.startsWith('/homepage-assets/') ||
+    /^\/header-bg-\d+\.(?:avif|webp)$/i.test(url)
+  );
 
 const fileExistsForPublicUrl = (url) => {
   if (!isLocalHomepageAssetUrl(url)) return false;
@@ -414,20 +417,40 @@ const keepImageVariantMap = (variantMap, allowedUrls) => {
 const LOCAL_HERO_ASSET_OVERRIDES = [
   {
     sourceUrls: new Set([
-      'https://image-uploader.ilendesignn.workers.dev/91bb43ff-38da-4346-8a42-1639ae8772c6-whatsapp-image-2026-04-30-at-19-18-13-1.webp',
-      'https://image-uploader.ilendesignn.workers.dev/bf276f26-e1ba-46a4-95ae-74ce7585a603-whatsapp-image-2026-04-30-at-19-18-13-1-400w.webp',
-      'https://image-uploader.ilendesignn.workers.dev/380ab478-1675-449b-9d7c-16a7fa1d81fe-whatsapp-image-2026-04-30-at-19-18-13-1-800w.webp',
-      'https://image-uploader.ilendesignn.workers.dev/6f1b7b50-956d-4238-95d9-e124d7748ea5-whatsapp-image-2026-04-30-at-19-18-13-1.webp',
+      'https://image-uploader.ilendesignn.workers.dev/b1b20d26-a563-4b7c-a9e6-cc7a9a26bab4-0.webp',
+      'https://image-uploader.ilendesignn.workers.dev/e265ce46-f281-4d84-977c-14a006aadc4c-0-400w.avif',
+      'https://image-uploader.ilendesignn.workers.dev/f70ae21a-104a-46f9-bffc-04ec8958b706-0-400w.webp',
+      'https://image-uploader.ilendesignn.workers.dev/9936b81a-77a2-4b84-8270-2fca89e2afa9-0-600w.avif',
+      'https://image-uploader.ilendesignn.workers.dev/eebcb5ee-2c94-4c16-a072-e5e34118d270-0-600w.webp',
+      'https://image-uploader.ilendesignn.workers.dev/e5c2322d-aba6-4a13-ab8d-03f55d6bccba-0-800w.avif',
+      'https://image-uploader.ilendesignn.workers.dev/5fb5af71-52de-4f67-9b64-23b7ae182120-0-800w.webp',
+      'https://image-uploader.ilendesignn.workers.dev/32285974-cea7-4bef-a71a-cbe87bff0d95-0-1200w.avif',
+      'https://image-uploader.ilendesignn.workers.dev/56e25f34-2bc0-4080-8465-9e0605f8466f-0-1200w.webp',
     ]),
     sourceUrlIncludes: [
-      'whatsapp-image-2026-04-30-at-19-18-13-1',
+      'b1b20d26-a563-4b7c-a9e6-cc7a9a26bab4-0',
     ],
-    imageUrl: '/homepage-assets/home-hero-lcp.webp',
+    imageUrl: '/header-bg-1.webp',
     imageVariants: [
-      { width: 400, url: '/homepage-assets/home-hero-lcp-400w.webp' },
-      { width: 768, url: '/homepage-assets/home-hero-lcp-768w.webp' },
-      { width: 800, url: '/homepage-assets/home-hero-lcp-800w.webp' },
-      { width: 900, url: '/homepage-assets/home-hero-lcp.webp' },
+      { width: 2172, url: '/header-bg-1.avif', format: 'avif' },
+      { width: 2172, url: '/header-bg-1.webp', format: 'webp' },
+    ],
+  },
+  {
+    sourceUrls: new Set([
+      'https://image-uploader.ilendesignn.workers.dev/443478e7-e5cb-4445-b85c-1732728ecdc4-chatgpt-image-16-may-2026-11_11_31.webp',
+      'https://image-uploader.ilendesignn.workers.dev/4edd2d4c-c7bf-4623-813d-9ffb491f6d84-chatgpt-image-16-may-2026-11_11_31-400w.webp',
+      'https://image-uploader.ilendesignn.workers.dev/a75beaaa-5f8d-4228-bd43-36d729463a15-chatgpt-image-16-may-2026-11_11_31-800w.webp',
+      'https://image-uploader.ilendesignn.workers.dev/e7ec0515-138f-4eca-8534-04bae8017813-chatgpt-image-16-may-2026-11_11_31-1200w.webp',
+      'https://image-uploader.ilendesignn.workers.dev/9f921a24-57c4-41ee-9889-1e7d465e216e-chatgpt-image-16-may-2026-11_11_31-1600w.webp',
+    ]),
+    sourceUrlIncludes: [
+      '443478e7-e5cb-4445-b85c-1732728ecdc4-chatgpt-image-16-may-2026-11_11_31',
+    ],
+    imageUrl: '/header-bg-2.webp',
+    imageVariants: [
+      { width: 2120, url: '/header-bg-2.avif', format: 'avif' },
+      { width: 2120, url: '/header-bg-2.webp', format: 'webp' },
     ],
   },
 ];

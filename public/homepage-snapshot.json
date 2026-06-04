@@ -170,46 +170,16 @@
       "titleHighlightMode": "last-line",
       "titleHighlightText": "",
       "order": 0,
-      "imageUrl": "https://image-uploader.ilendesignn.workers.dev/b1b20d26-a563-4b7c-a9e6-cc7a9a26bab4-0.webp",
+      "imageUrl": "/header-bg-1.webp",
       "imageVariants": [
         {
-          "url": "https://image-uploader.ilendesignn.workers.dev/e265ce46-f281-4d84-977c-14a006aadc4c-0-400w.avif",
-          "width": 400,
+          "url": "/header-bg-1.avif",
+          "width": 2172,
           "format": "avif"
         },
         {
-          "url": "https://image-uploader.ilendesignn.workers.dev/f70ae21a-104a-46f9-bffc-04ec8958b706-0-400w.webp",
-          "width": 400,
-          "format": "webp"
-        },
-        {
-          "url": "https://image-uploader.ilendesignn.workers.dev/9936b81a-77a2-4b84-8270-2fca89e2afa9-0-600w.avif",
-          "width": 600,
-          "format": "avif"
-        },
-        {
-          "url": "https://image-uploader.ilendesignn.workers.dev/eebcb5ee-2c94-4c16-a072-e5e34118d270-0-600w.webp",
-          "width": 600,
-          "format": "webp"
-        },
-        {
-          "format": "avif",
-          "url": "https://image-uploader.ilendesignn.workers.dev/e5c2322d-aba6-4a13-ab8d-03f55d6bccba-0-800w.avif",
-          "width": 800
-        },
-        {
-          "url": "https://image-uploader.ilendesignn.workers.dev/5fb5af71-52de-4f67-9b64-23b7ae182120-0-800w.webp",
-          "width": 800,
-          "format": "webp"
-        },
-        {
-          "url": "https://image-uploader.ilendesignn.workers.dev/32285974-cea7-4bef-a71a-cbe87bff0d95-0-1200w.avif",
-          "width": 1200,
-          "format": "avif"
-        },
-        {
-          "url": "https://image-uploader.ilendesignn.workers.dev/56e25f34-2bc0-4080-8465-9e0605f8466f-0-1200w.webp",
-          "width": 1200,
+          "url": "/header-bg-1.webp",
+          "width": 2172,
           "format": "webp"
         }
       ],
@@ -354,27 +324,17 @@
       "fontFamily": "Georgia, \"Times New Roman\", serif",
       "secondButtonStyle": "outline",
       "secondButtonBgColor": "#FFFFFF",
-      "imageUrl": "https://image-uploader.ilendesignn.workers.dev/443478e7-e5cb-4445-b85c-1732728ecdc4-chatgpt-image-16-may-2026-11_11_31.webp",
+      "imageUrl": "/header-bg-2.webp",
       "imageVariants": [
         {
-          "width": 400,
-          "url": "https://image-uploader.ilendesignn.workers.dev/4edd2d4c-c7bf-4623-813d-9ffb491f6d84-chatgpt-image-16-may-2026-11_11_31-400w.webp"
+          "url": "/header-bg-2.avif",
+          "width": 2120,
+          "format": "avif"
         },
         {
-          "width": 800,
-          "url": "https://image-uploader.ilendesignn.workers.dev/a75beaaa-5f8d-4228-bd43-36d729463a15-chatgpt-image-16-may-2026-11_11_31-800w.webp"
-        },
-        {
-          "width": 1200,
-          "url": "https://image-uploader.ilendesignn.workers.dev/e7ec0515-138f-4eca-8534-04bae8017813-chatgpt-image-16-may-2026-11_11_31-1200w.webp"
-        },
-        {
-          "width": 1600,
-          "url": "https://image-uploader.ilendesignn.workers.dev/9f921a24-57c4-41ee-9889-1e7d465e216e-chatgpt-image-16-may-2026-11_11_31-1600w.webp"
-        },
-        {
-          "width": 1920,
-          "url": "https://image-uploader.ilendesignn.workers.dev/443478e7-e5cb-4445-b85c-1732728ecdc4-chatgpt-image-16-may-2026-11_11_31.webp"
+          "url": "/header-bg-2.webp",
+          "width": 2120,
+          "format": "webp"
         }
       ],
       "order": 2,
