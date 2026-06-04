@@ -19,6 +19,10 @@
 /urun/ahsapp-dis-mekan-saksi-60x30x100 /urun/ahsap-dis-mekan-saksi-gri-60x30x100 301
 /urun/ahsapp-dis-mekan-saksi-70x30x100/* /urun/ahsap-dis-mekan-saksi-gri-70x30x100 301
 /urun/ahsapp-dis-mekan-saksi-70x30x100 /urun/ahsap-dis-mekan-saksi-gri-70x30x100 301
+/urunler/35-lik-saksi /urunler/35-lik-ahsap-saksi 301
+/urunler/50-lik-saksi /urunler/50-lik-ahsap-saksi 301
+/urunler/60-lik-saksi /urunler/60-lik-ahsap-saksi 301
+/urunler/70-lik-saksi /urunler/70-lik-ahsap-saksi 301
 
 # Not: Eski Vite Pages deploy'unda burada `/* /404.html 404` kurali vardi
 # (bilinmeyen URL'ler icin hard 404). Cloudflare Workers (OpenNext) bu kurali
