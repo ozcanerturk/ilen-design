@@ -17,6 +17,8 @@ type AdminProductCategoryManagerProps = {
   onMoveCategory: (index: number, direction: 'up' | 'down') => void;
   onDeleteCategory: (category: ProductCategory) => void;
   onUpdateCategory: (categoryId: string, patch: { seoTitle?: string; description?: string }) => void;
+  // Kategori adini degistirir ve eski ada bagli urunleri yeni ada baglar.
+  onRenameCategory: (categoryId: string, name: string) => void;
 };
 
 // Google arama sonucu basligi (<title>) ve aciklamasi (meta description) icin
@@ -37,32 +39,41 @@ function AdminProductCategoryManagerComponent({
   onMoveCategory,
   onDeleteCategory,
   onUpdateCategory,
+  onRenameCategory,
 }: AdminProductCategoryManagerProps) {
   // Panel ilk acilista kapali (akordeon).
   const [isOpen, setIsOpen] = React.useState(false);
-  // Hangi kategorinin SEO bilgileri duzenleniyor + taslak metinler (baslik + aciklama).
+  // Hangi kategorinin bilgileri duzenleniyor + taslak metinler (ad + baslik + aciklama).
   const [editingId, setEditingId] = React.useState<string | null>(null);
+  const [draftName, setDraftName] = React.useState('');
   const [draftTitle, setDraftTitle] = React.useState('');
   const [draftDescription, setDraftDescription] = React.useState('');
 
   const startEditing = React.useCallback((category: ProductCategory) => {
     setEditingId(category.id);
+    setDraftName(category.name ?? '');
     setDraftTitle(category.seoTitle ?? '');
     setDraftDescription(category.description ?? '');
   }, []);
 
   const cancelEditing = React.useCallback(() => {
     setEditingId(null);
+    setDraftName('');
     setDraftTitle('');
     setDraftDescription('');
   }, []);
 
-  const saveEditing = React.useCallback((categoryId: string) => {
-    onUpdateCategory(categoryId, { seoTitle: draftTitle, description: draftDescription });
+  const saveEditing = React.useCallback((category: ProductCategory) => {
+    // Ad degismisse once urunleri de kapsayan yeniden adlandirmayi tetikle.
+    if (draftName.trim() && draftName.trim() !== category.name) {
+      onRenameCategory(category.id, draftName.trim());
+    }
+    onUpdateCategory(category.id, { seoTitle: draftTitle, description: draftDescription });
     setEditingId(null);
+    setDraftName('');
     setDraftTitle('');
     setDraftDescription('');
-  }, [draftTitle, draftDescription, onUpdateCategory]);
+  }, [draftName, draftTitle, draftDescription, onRenameCategory, onUpdateCategory]);
 
   const visibleCategories = React.useMemo(
     () => categories.filter((category) => category.name !== DISCOUNTED_CATEGORY),
@@ -151,7 +162,7 @@ function AdminProductCategoryManagerComponent({
                     type="button"
                     onClick={() => (isEditing ? cancelEditing() : startEditing(category))}
                     className={`shrink-0 p-1 transition-colors ${isEditing ? 'text-[#0a261d]' : 'text-stone-300 hover:text-[#0a261d]'}`}
-                    title="SEO başlığı ve açıklamasını düzenle"
+                    title="Kategori adını ve SEO bilgilerini düzenle"
                   >
                     <Pencil className="w-3.5 h-3.5" />
                   </button>
@@ -166,6 +177,20 @@ function AdminProductCategoryManagerComponent({
 
                 {isEditing && (
                   <div className="rounded-lg border border-[#0a261d]/15 bg-white p-3 shadow-sm">
+                    <label className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-stone-500">
+                      Kategori adı
+                    </label>
+                    <input
+                      type="text"
+                      value={draftName}
+                      onChange={(event) => setDraftName(event.target.value)}
+                      placeholder="Kategori adı"
+                      autoFocus
+                      className="w-full rounded-lg border border-stone-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0a261d]/20 focus:border-[#0a261d] transition"
+                    />
+                    <p className="mb-3 mt-1.5 text-[10px] leading-relaxed text-stone-400">
+                      Ad değiştirilirse bu kategoriye bağlı ürünler de otomatik olarak yeni ada bağlanır.
+                    </p>
                     <label className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-stone-500">
                       Google arama başlığı (SEO title)
                     </label>
@@ -189,7 +214,6 @@ function AdminProductCategoryManagerComponent({
                       value={draftDescription}
                       onChange={(event) => setDraftDescription(event.target.value)}
                       rows={3}
-                      autoFocus
                       placeholder={`Örn: ${category.name} kategorisindeki el işçiliği ürünleri keşfedin...`}
                       className="w-full resize-y rounded-lg border border-stone-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0a261d]/20 focus:border-[#0a261d] transition"
                     />
@@ -207,7 +231,7 @@ function AdminProductCategoryManagerComponent({
                         </button>
                         <button
                           type="button"
-                          onClick={() => saveEditing(category.id)}
+                          onClick={() => saveEditing(category)}
                           className="inline-flex items-center gap-1 rounded-lg bg-[#0a261d] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#D4AF37] hover:text-[#0a261d] transition-colors"
                         >
                           <Check className="w-3.5 h-3.5" /> Kaydet

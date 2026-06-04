@@ -1505,6 +1505,122 @@ export default function AdminProducts({
     }
   }, [categories, loadCategories]);
 
+  // Kategori adini degistirir VE eski ada bagli tum urunleri yeni ada baglar.
+  // Urunler kategoriyi denormalize string olarak tutar (category / categoryName /
+  // categoryNames); kategori doc id'si sabit kaldigi icin id-bazli referanslar
+  // korunur ama bu string alanlarin yeniden yazilmasi gerekir. Hem Firestore
+  // (batch) hem local state + snapshot + navbar guncellenir.
+  const handleRenameCategory = React.useCallback(async (categoryId: string, rawName: string) => {
+    const target = categories.find((category) => category.id === categoryId);
+    if (!target) return;
+
+    const nextName = rawName.trim();
+    if (!nextName) {
+      showAdminToast('Kategori adı boş olamaz.');
+      return;
+    }
+    if (nextName === target.name) return;
+
+    const nextNameLower = normalizeCategoryNameForCompare(nextName);
+    if (RESERVED_PRODUCT_FILTER_CATEGORY_NAMES.has(nextNameLower)) {
+      showAdminToast('Bu isim ürün filtreleri tarafından kullanılıyor. Lütfen farklı bir kategori adı girin.');
+      return;
+    }
+    if (
+      categories.some(
+        (category) => category.id !== categoryId && normalizeCategoryNameForCompare(category.name) === nextNameLower
+      )
+    ) {
+      showAdminToast('Bu kategori adı zaten kullanılıyor.');
+      return;
+    }
+
+    const oldNameLower = normalizeCategoryNameForCompare(target.name);
+    // Bu kategoriye (id veya eski ada gore) bagli urunler.
+    const productsToUpdate = products.filter(
+      (product) =>
+        getProductCategoryIds(product).includes(categoryId) ||
+        productBelongsToCategory(product, target.name)
+    );
+
+    // Bir urunun kategori string alanlarinda eski adi yenisiyle degistir.
+    const renameProductCategory = (product: Product) => {
+      const replaceName = (name: string) =>
+        normalizeCategoryNameForCompare(name) === oldNameLower ? nextName : name;
+      const nextCategoryNames = uniqueAdminStrings(getProductCategoryNames(product).map(replaceName));
+      const nextPrimaryName = replaceName(getProductPrimaryCategoryName(product));
+      // Kategori listesinde adi degismis hali (resolve dogru id/ad eslemesi yapsin).
+      const renamedCategories = categories.map((category) =>
+        category.id === categoryId ? { ...category, name: nextName } : category
+      );
+      const categorySelection = resolveProductCategorySelection(
+        renamedCategories,
+        getProductCategoryIds(product),
+        nextCategoryNames,
+        nextPrimaryName
+      );
+      return {
+        ...product,
+        categoryId: categorySelection.categoryId || undefined,
+        category: categorySelection.category,
+        categoryName: categorySelection.category,
+        categoryIds: categorySelection.categoryIds,
+        categoryNames: categorySelection.categoryNames,
+        searchTerms: buildProductSearchTerms({
+          ...product,
+          category: categorySelection.category,
+          categoryName: categorySelection.category,
+          categoryNames: categorySelection.categoryNames,
+          colorName: product.colorName,
+          seoKeywords: product.seoKeywords,
+          description: product.description,
+        }),
+      };
+    };
+
+    try {
+      const batch = writeBatch(db);
+      batch.set(doc(db, 'categories', categoryId), { name: nextName }, { merge: true });
+
+      const updatedById = new Map<string, Product>();
+      productsToUpdate.forEach((product) => {
+        const updated = renameProductCategory(product);
+        updatedById.set(product.id, updated);
+        batch.update(doc(db, 'products', product.id), {
+          categoryId: updated.categoryId ?? null,
+          category: updated.category,
+          categoryName: updated.categoryName,
+          categoryIds: updated.categoryIds,
+          categoryNames: updated.categoryNames,
+          searchTerms: updated.searchTerms,
+        });
+      });
+
+      await batch.commit();
+
+      invalidateCategoryCache();
+      const nextCategories = categories.map((category) =>
+        category.id === categoryId ? { ...category, name: nextName } : category
+      );
+      setCategories(nextCategories);
+      syncPublicCategoryNavigation(nextCategories);
+
+      if (updatedById.size > 0) {
+        const nextProducts = products.map((product) => updatedById.get(product.id) || product);
+        await syncHomepageProductSnapshot(nextProducts);
+      }
+
+      showAdminToast(
+        updatedById.size > 0
+          ? `Kategori adı güncellendi; ${updatedById.size} ürün yeni ada bağlandı. Yayına yansıması için "Canlıya Yayınla" gerekir.`
+          : 'Kategori adı güncellendi. Yayına yansıması için "Canlıya Yayınla" gerekir.'
+      );
+      loadCategories();
+    } catch (err: unknown) {
+      showAdminToast('Kategori adı güncellenemedi: ' + getErrorMessage(err));
+    }
+  }, [categories, loadCategories, products, syncHomepageProductSnapshot, syncPublicCategoryNavigation]);
+
   const handleMoveCategory = React.useCallback(async (index: number, direction: 'up' | 'down') => {
     if ((direction === 'up' && index === 0) || (direction === 'down' && index === categories.length - 1)) return;
     const swapIndex = direction === 'up' ? index - 1 : index + 1;
@@ -2679,6 +2795,7 @@ export default function AdminProducts({
                 onMoveCategory={handleMoveCategory}
                 onDeleteCategory={handleDeleteCategory}
                 onUpdateCategory={handleUpdateCategory}
+                onRenameCategory={handleRenameCategory}
               />
 
               <AdminProductColorManager
@@ -2694,15 +2811,8 @@ export default function AdminProducts({
               />
             </div>
 
-            {/* Sağ sütun: vitrin & ürün sıralaması (katlanabilir akordeon). */}
-            <div className="xl:col-span-3 space-y-4">
-              <AdminHomeSectionOrder
-                products={products}
-                onPersisted={syncHomepageProductSnapshot}
-              />
-            </div>
-
-            <div className="xl:col-span-5">
+            {/* Sağ sütun: ürün listesi (yeni ürün ekleme formunun yanında). */}
+            <div className="xl:col-span-3">
               <AdminProductListPanel
                 products={products}
                 categories={categories}
@@ -2712,6 +2822,14 @@ export default function AdminProducts({
                 onDuplicateProduct={handleDuplicate}
                 onDeleteProduct={handleDelete}
                 onToggleProductActive={handleToggleProductActive}
+              />
+            </div>
+
+            {/* Alt: anasayfa vitrin & ürün sıralaması (katlanabilir akordeon). */}
+            <div className="xl:col-span-5">
+              <AdminHomeSectionOrder
+                products={products}
+                onPersisted={syncHomepageProductSnapshot}
               />
             </div>
 
