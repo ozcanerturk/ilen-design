@@ -10,7 +10,7 @@ export function CartToast({ message }: { message: string }) {
       <span className="cart-toast__icon-wrap flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#D4AF37] text-stone-950 sm:h-8 sm:w-8">
         <Check className="h-3.5 w-3.5 sm:h-4 sm:w-4" strokeWidth={3} />
       </span>
-      <span className="cart-toast__text min-w-0 line-clamp-2 pr-1 text-[13px] font-semibold leading-snug sm:text-sm">{message}</span>
+      <span className="cart-toast__text min-w-0 line-clamp-2 pr-1 text-center text-[13px] font-semibold leading-snug sm:text-sm">{message}</span>
     </div>
   );
 }

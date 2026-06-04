@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link, useLocation, useNavigate } from 'react-router-dom';
-import { Check, ShieldCheck, Truck, ShoppingCart, Ruler, ChevronRight, ChevronDown, Heart, Minus, Plus, Percent, FileText, Star } from '../components/ui/InlineIcons';
+import { Check, ShieldCheck, Truck, ShoppingCart, Ruler, ChevronRight, ChevronDown, Heart, Minus, Plus, Percent, FileText, Star, MessageCircle, Share2 } from '../components/ui/InlineIcons';
 import Seo from '../components/Seo';
 import LiteYouTube from '../components/LiteYouTube';
 import type { Product, ProductSystemBadgeKey, ProductSystemBadgeSettings } from '../types';
@@ -190,6 +190,9 @@ const ProductDetail = React.memo(function ProductDetail({ idOverride, initialSim
   const [reviewFormRequest, setReviewFormRequest] = useState<{ value: number; token: number } | null>(null);
   // Yildiz uzerinde hover'da kac yildizin dolacagini gosterir (0 = hover yok).
   const [titleRatingHover, setTitleRatingHover] = useState(0);
+  // Paylas butonu geri bildirimi: native paylasim yoksa link panoya kopyalanir,
+  // "Bağlantı kopyalandı" kisa sure gosterilir.
+  const [shareCopied, setShareCopied] = useState(false);
 
   const [productReviews, setProductReviews] = useState<ProductReview[]>([]);
   const [productReviewAggregate, setProductReviewAggregate] = useState<ProductReviewAggregate | null>(null);
@@ -420,6 +423,31 @@ const ProductDetail = React.memo(function ProductDetail({ idOverride, initialSim
   const productCategoryName = getProductPrimaryCategoryName(product);
   const productColor = getProductColorDisplay(product.colorName, product.colorHex);
   const customMeasureWhatsAppHref = getWhatsAppHref(`Merhaba, "${product.name}" ürünü için özel ölçü talebi oluşturmak istiyorum. Ölçülerimi ve proje detaylarımı paylaşacağım.`);
+  const productQuestionWhatsAppHref = getWhatsAppHref(`Merhaba, "${product.name}" ürünü hakkında bir sorum var.`);
+
+  // Paylas: mobilde native paylasim menusu (navigator.share), yoksa/masaustunde
+  // link panoya kopyalanir + kisa "kopyalandi" geri bildirimi. Plain fonksiyon
+  // (hook degil) cunku erken return guard'inin altinda tanimli.
+  const handleShareProduct = async () => {
+    const shareData = {
+      title: product.name,
+      text: `${product.name} - İlen Design`,
+      url: productCanonicalUrl,
+    };
+    try {
+      if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+        await navigator.share(shareData);
+        return;
+      }
+      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(productCanonicalUrl);
+        setShareCopied(true);
+        window.setTimeout(() => setShareCopied(false), 2000);
+      }
+    } catch {
+      // Kullanici paylasimi iptal etti veya izin yok: sessizce gec.
+    }
+  };
   const descriptionVideoId = product.youtubeUrl && (!product.youtubePosition || product.youtubePosition === 'description')
     ? extractYoutubeId(product.youtubeUrl)
     : null;
@@ -548,32 +576,53 @@ const ProductDetail = React.memo(function ProductDetail({ idOverride, initialSim
 
       <div className="mx-auto w-full max-w-7xl px-3 pt-3 sm:px-5 sm:pt-2 md:pt-2 lg:px-8 lg:pt-3 xl:px-0">
 
-        {/* Breadcrumb */}
-        <nav className="hide-scrollbar hidden text-xs font-medium text-stone-500 md:mb-3 md:flex md:text-sm lg:mb-4">
-          <ol className="flex flex-wrap items-center gap-y-1 space-x-1.5 pb-0.5 md:space-x-2">
-            <li className="flex items-center">
-              <Link to="/" className="hover:text-[#0a261d] transition-colors whitespace-nowrap">Ana Sayfa</Link>
-            </li>
-            <li className="flex items-center">
-              <ChevronRight className="w-4 h-4 text-stone-400 mx-1" />
-              <Link to="/urunler" className="hover:text-[#0a261d] transition-colors whitespace-nowrap">Ürünler</Link>
-            </li>
-            {productCategoryName && (
+        {/* Breadcrumb + Paylas (tablet/masaustu: ayni satir, paylas en sagda) */}
+        <div className="hidden md:mb-3 md:flex md:items-center md:justify-between md:gap-4 lg:mb-4">
+          <nav className="hide-scrollbar min-w-0 flex-1 text-xs font-medium text-stone-500 md:text-sm">
+            <ol className="flex flex-wrap items-center gap-y-1 space-x-1.5 pb-0.5 md:space-x-2">
+              <li className="flex items-center">
+                <Link to="/" className="hover:text-[#0a261d] transition-colors whitespace-nowrap">Ana Sayfa</Link>
+              </li>
               <li className="flex items-center">
                 <ChevronRight className="w-4 h-4 text-stone-400 mx-1" />
-                <Link to={getCategoryPath(productCategoryName)} className="hover:text-[#0a261d] transition-colors whitespace-nowrap">
-                  {productCategoryName}
-                </Link>
+                <Link to="/urunler" className="hover:text-[#0a261d] transition-colors whitespace-nowrap">Ürünler</Link>
               </li>
+              {productCategoryName && (
+                <li className="flex items-center">
+                  <ChevronRight className="w-4 h-4 text-stone-400 mx-1" />
+                  <Link to={getCategoryPath(productCategoryName)} className="hover:text-[#0a261d] transition-colors whitespace-nowrap">
+                    {productCategoryName}
+                  </Link>
+                </li>
+              )}
+              <li className="flex min-w-0 items-center">
+                <ChevronRight className="mx-1 h-4 w-4 shrink-0 text-stone-400" />
+                <span className="min-w-0 text-[#D4AF37]" title={product.name}>
+                  {product.name}
+                </span>
+              </li>
+            </ol>
+          </nav>
+          <button
+            type="button"
+            onClick={handleShareProduct}
+            className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-stone-200 bg-white px-3 py-1.5 text-[13px] font-semibold text-stone-600 transition-colors hover:border-[#D4AF37] hover:text-[#0a261d]"
+            title="Bu ürünü paylaş"
+            aria-label="Bu ürünü paylaş"
+          >
+            {shareCopied ? (
+              <>
+                <Check className="h-3.5 w-3.5 shrink-0 text-emerald-600" strokeWidth={2.6} />
+                <span>Bağlantı kopyalandı</span>
+              </>
+            ) : (
+              <>
+                <Share2 className="h-3.5 w-3.5 shrink-0 text-[#b9892f]" strokeWidth={2} />
+                <span>Paylaş</span>
+              </>
             )}
-            <li className="flex min-w-0 items-center">
-              <ChevronRight className="mx-1 h-4 w-4 shrink-0 text-stone-400" />
-              <span className="min-w-0 text-[#D4AF37]" title={product.name}>
-                {product.name}
-              </span>
-            </li>
-          </ol>
-        </nav>
+          </button>
+        </div>
 
         {/* Product Top Section */}
         <div className="mx-auto mb-0 flex w-full flex-col gap-3 md:mx-0 md:mb-0 md:max-w-none md:flex-row md:items-start md:gap-8 lg:mb-10 lg:gap-12">
@@ -604,9 +653,26 @@ const ProductDetail = React.memo(function ProductDetail({ idOverride, initialSim
                 {detailTitleAboveBadges.map((badge) => renderCustomBadge(badge))}
               </div>
             )}
-            <h1 className="mb-1 font-sans text-[22px] font-medium leading-[1.25] tracking-tight text-stone-950 [font-variant-numeric:lining-nums] sm:text-[26px] sm:leading-[1.2] md:mb-1.5 md:text-[30px] md:leading-[1.2] lg:text-[34px] lg:leading-[1.15]">
-              {product.name}
-            </h1>
+            {/* Mobilde breadcrumb gizli oldugu icin paylas butonu basligin yaninda
+                (sag ust); md+ icin breadcrumb satirindaki paylas butonu kullanilir. */}
+            <div className="flex items-start justify-between gap-2 md:block">
+              <h1 className="mb-1 font-sans text-[22px] font-medium leading-[1.25] tracking-tight text-stone-950 [font-variant-numeric:lining-nums] sm:text-[26px] sm:leading-[1.2] md:mb-1.5 md:text-[30px] md:leading-[1.2] lg:text-[34px] lg:leading-[1.15]">
+                {product.name}
+              </h1>
+              <button
+                type="button"
+                onClick={handleShareProduct}
+                className="mt-0.5 inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-stone-200 bg-white text-stone-500 transition-colors hover:border-[#D4AF37] hover:text-[#0a261d] active:scale-95 md:hidden"
+                title="Bu ürünü paylaş"
+                aria-label="Bu ürünü paylaş"
+              >
+                {shareCopied ? (
+                  <Check className="h-4 w-4 text-emerald-600" strokeWidth={2.6} />
+                ) : (
+                  <Share2 className="h-4 w-4 text-[#b9892f]" strokeWidth={2} />
+                )}
+              </button>
+            </div>
             {(() => {
               const reviewCount = productReviewAggregate?.ratingCount ?? 0;
               const averageRating = productReviewAggregate?.ratingAverage ?? 0;
@@ -888,6 +954,24 @@ const ProductDetail = React.memo(function ProductDetail({ idOverride, initialSim
                   <Heart className={`h-5 w-5 ${isProductFavorite ? 'fill-current' : ''}`} />
                 </button>
               </div>
+
+              {/* Kucuk "Soru Sor" baglantisi: urun hakkinda hizli WhatsApp sorusu.
+                  WhatsApp yapilandirilmamissa uyari gosterir (ozel olcu CTA'si ile ayni desen). */}
+              <a
+                href={productQuestionWhatsAppHref ?? undefined}
+                target={productQuestionWhatsAppHref ? '_blank' : undefined}
+                rel="noopener noreferrer"
+                aria-disabled={!productQuestionWhatsAppHref}
+                onClick={(event) => {
+                  if (productQuestionWhatsAppHref) return;
+                  event.preventDefault();
+                  showWhatsAppUnavailableMessage();
+                }}
+                className="mt-2 inline-flex w-fit cursor-pointer items-center gap-1.5 self-center rounded-full border border-stone-200 bg-white px-3 py-1.5 text-[12px] font-semibold text-stone-600 transition-colors hover:border-[#D4AF37] hover:text-[#0a261d] sm:self-start md:text-[13px]"
+              >
+                <MessageCircle className="h-3.5 w-3.5 shrink-0 text-[#b9892f]" strokeWidth={2.2} />
+                <span>Bu ürün hakkında soru sor</span>
+              </a>
 
             </div>
           </div>

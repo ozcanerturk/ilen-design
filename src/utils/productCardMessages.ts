@@ -242,6 +242,20 @@ export const DEFAULT_PRODUCT_CARD_MESSAGES: ProductCardMessage[] = [
     textColor: '#854D0E',
     icon: 'sparkles',
   },
+  {
+    id: 'default-custom-size',
+    text: 'Özel Ölçüye Üretim',
+    enabled: true,
+    textColor: '#0D9488',
+    icon: 'gem',
+  },
+  {
+    id: 'default-custom-color',
+    text: 'Dilediğiniz Renkte',
+    enabled: true,
+    textColor: '#16A34A',
+    icon: 'leaf',
+  },
 ];
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>

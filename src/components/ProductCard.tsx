@@ -868,13 +868,13 @@ const ProductCard = memo(function ProductCard({
               {productCategoryLabel}
             </p>
             {productColor && (
-              <span className="inline-flex min-w-0 max-w-[48%] shrink-0 items-center gap-1 text-[9px] font-medium leading-none text-stone-500 md:gap-1.5 md:text-[11px]" title={productColor.name}>
+              <span className="inline-flex min-w-0 max-w-[48%] shrink-0 items-center gap-[3px] text-[9px] font-medium leading-none text-stone-600 md:gap-1 md:text-[11px]" title={productColor.name}>
                 <span
-                  className="h-2.5 w-2.5 shrink-0 rounded-full border border-stone-200 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.35)] md:h-3 md:w-3"
+                  className="-mt-px h-3 w-3 shrink-0 rounded-full border border-stone-200 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.35)] md:h-[15px] md:w-[15px]"
                   style={{ backgroundColor: productColor.hex }}
                   aria-hidden="true"
                 />
-                <span className="min-w-0 truncate">{productColor.name}</span>
+                <span className="min-w-0 truncate leading-none">{productColor.name}</span>
               </span>
             )}
           </div>

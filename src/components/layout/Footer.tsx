@@ -53,12 +53,13 @@ export function Footer() {
             <div className="w-[7.6rem] self-center lg:self-start">
               <BrandLogo variant="footer" darkSurface className="w-full" />
             </div>
-            <p className="mt-3 font-serif text-lg italic leading-snug text-[#D4AF37]">
-              "Doğal Dokunuş, Özgün Tasarım"
+            <p className="mt-3 font-serif text-lg leading-snug text-[#D4AF37]">
+              Doğal ve Özgün Ahşap Saksılar
             </p>
             <p className="mt-3 max-w-sm text-[14px] leading-relaxed text-stone-300/75">
-              Yaşam alanlarınıza estetik, dayanıklılık ve doğallığı bir arada
-              sunan butik bir tasarım atölyesi.
+              El işçiliği dış mekan ahşap saksı, bahçe çiti ve ahşap dekorasyon
+              ürünleriyle bahçe, balkon, teras, işletme ve dükkan girişlerine
+              dayanıklılık ve doğal bir görünüm kazandıran tasarım atölyesi.
             </p>
           </div>
 

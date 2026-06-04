@@ -5,8 +5,15 @@ type PublicPageHeroProps = {
 };
 
 export function PublicPageHero({ eyebrow, title, imageBase }: PublicPageHeroProps) {
+  // Yukseklik SADECE var-bagimsiz min-height'tan gelir (index.css). Onceki
+  // pt-[calc(var(--app-header-height)+...)] padding'i kaldirildi: o padding
+  // kutuyu sabit header yuksekligine gore buyutuyordu, --app-header-height
+  // mount'ta birkac px guncellenince kutu boyu -> object-cover dikey kesiti
+  // DEGISIP gorsel "zipliyor, odak kayiyor"du. Artik kutu boyu sabit; icerik
+  // justify-end ile altta, min-height header'i her zaman temizledigi icin
+  // baslik sabit header'in altinda kalir.
   return (
-    <section className="public-page-hero relative flex w-full flex-col justify-end overflow-hidden bg-[#0a261d] pt-[calc(var(--app-header-height,6rem)+0.75rem)] pb-3 sm:pt-[calc(var(--app-header-height,6rem)+1.25rem)] sm:pb-5 lg:pt-[calc(var(--app-header-height,6rem)+1.5rem)] lg:pb-6 dark-theme-hero">
+    <section className="public-page-hero relative flex w-full flex-col justify-end overflow-hidden bg-[#0a261d] pb-3 pt-3 sm:pb-5 sm:pt-5 lg:pb-6 lg:pt-6 dark-theme-hero">
       <div className="absolute inset-0 w-full">
         <picture>
           <source type="image/avif" srcSet={`${imageBase}.avif`} />

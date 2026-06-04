@@ -2667,13 +2667,13 @@ export default function AdminProducts({
                                 <div className="mb-2 flex min-w-0 items-center justify-between gap-2">
                                   <p className="min-w-0 truncate text-[12px] font-medium leading-none text-[#937200]">{formData.category || 'Kategori'}</p>
                                   {previewProductColor && (
-                                    <span className="inline-flex min-w-0 max-w-[48%] shrink-0 items-center gap-1.5 text-[11px] font-medium leading-none text-stone-500" title={previewProductColor.name}>
+                                    <span className="inline-flex min-w-0 max-w-[48%] shrink-0 items-center gap-1 text-[11px] font-medium leading-none text-stone-600" title={previewProductColor.name}>
                                       <span
-                                        className="h-3 w-3 shrink-0 rounded-full border border-stone-200 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.35)]"
+                                        className="-mt-px h-[15px] w-[15px] shrink-0 rounded-full border border-stone-200 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.35)]"
                                         style={{ backgroundColor: previewProductColor.hex }}
                                         aria-hidden="true"
                                       />
-                                      <span className="min-w-0 truncate">{previewProductColor.name}</span>
+                                      <span className="min-w-0 truncate leading-none">{previewProductColor.name}</span>
                                     </span>
                                   )}
                                 </div>
