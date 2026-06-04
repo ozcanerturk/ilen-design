@@ -7,7 +7,6 @@ import type { HeroBanner } from '../../admin/AdminHeroBanners';
 import type { HeroBannerThemeTokens } from '../heroBannerThemes';
 import {
   HeroDeferImagesContext,
-  shouldEagerLoadHeroImage,
   SPLIT_HERO_MEDIA_IMAGE_SIZES,
   TITLE_STYLE,
   heroContentClass,
@@ -24,10 +23,9 @@ const NatureSplitBanner = React.memo(({
   sliderAnimationKey,
   theme,
 }: { banner: HeroBanner; theme: HeroBannerThemeTokens } & SliderAnimationProps) => {
-  // Masaustu-set (mobilde display:none) gorseli lazy kalir; mobil set eager ->
-  // mobil LCP gorseli hemen iner (bkz shouldEagerLoadHeroImage).
-  const setVisibility = React.useContext(HeroDeferImagesContext);
-  const imageIsPriority = isSliderActive && shouldEagerLoadHeroImage(setVisibility);
+  // Gizli set (CSS display:none) gorseli indirmesin diye priority'yi bastir (lazy).
+  const deferImages = React.useContext(HeroDeferImagesContext);
+  const imageIsPriority = isSliderActive && !deferImages;
   const videoFirst = banner.splitMediaSide === 'left';
   const videoId = extractYoutubeId(banner.youtubeUrl);
   const hasVideo = isUsableYoutubeId(videoId) && banner.type !== 'text';

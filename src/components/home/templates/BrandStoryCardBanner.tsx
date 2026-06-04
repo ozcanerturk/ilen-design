@@ -8,7 +8,6 @@ import type { HeroBannerThemeTokens } from '../heroBannerThemes';
 import {
   HeroContentBlock,
   HeroDeferImagesContext,
-  shouldEagerLoadHeroImage,
   SPLIT_HERO_MEDIA_IMAGE_SIZES,
   heroContentClass,
   type SliderAnimationProps,
@@ -20,10 +19,9 @@ const BrandStoryCardBanner = React.memo(({
   sliderAnimationKey,
   theme,
 }: { banner: HeroBanner; idx: number; theme: HeroBannerThemeTokens } & SliderAnimationProps) => {
-  // Masaustu-set (mobilde display:none) gorseli lazy kalir; mobil set eager ->
-  // mobil LCP gorseli hemen iner (bkz shouldEagerLoadHeroImage).
-  const setVisibility = React.useContext(HeroDeferImagesContext);
-  const imageIsPriority = isSliderActive && shouldEagerLoadHeroImage(setVisibility);
+  // Gizli set (CSS display:none) gorseli indirmesin diye priority'yi bastir (lazy).
+  const deferImages = React.useContext(HeroDeferImagesContext);
+  const imageIsPriority = isSliderActive && !deferImages;
   const videoId = extractYoutubeId(banner.youtubeUrl);
   const hasVideo = !!videoId && banner.type !== 'text';
   const [isVideoPlaying, setIsVideoPlaying] = useState(false);
