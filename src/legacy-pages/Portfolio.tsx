@@ -4,7 +4,7 @@ import LiteYouTube from '../components/LiteYouTube';
 import Seo from '../components/Seo';
 import { PublicPageHero } from '../components/layout/PublicPageHero';
 import { ResponsivePicture } from '../components/ui/ResponsivePicture';
-import type { PublicPortfolioItem } from '../services/publicContentQueries';
+import { readCachedPublicPortfolioItems, type PublicPortfolioItem } from '../services/publicContentQueries';
 import { useModalAccessibility } from '../hooks/useModalAccessibility';
 import { CONTACT_INSTAGRAM_URL } from '../constants/contact';
 import { canonicalUrl } from '../utils/seo';
@@ -477,8 +477,24 @@ const PortfolioCard = React.memo(function PortfolioCard({
 });
 
 const Portfolio = React.memo(function Portfolio() {
-  const [portfolioImages, setPortfolioImages] = useState<PortfolioItem[]>([]);
-  const [loading, setLoading] = useState(true);
+  // CLS FIX: ilk render'da kartlar HEMEN hazir olsun diye baslangic state'i
+  // bundle'a gomulu snapshot'tan SENKRON okunur (readCachedPublicPortfolioItems).
+  // Onceden [] + loading=true ile baslayip veriyi async dynamic import effect'inde
+  // cekiyorduk; o sirada StaticPortfolioGate statik SSR kartlarini kaldirinca
+  // interaktif liste "Yukleniyor..." (kisa, yuksekligi ~0) gosteriyor, footer YUKARI
+  // ziplayip veri gelince tekrar ASAGI iniyordu. Snapshot ilk render'da varsa
+  // loading=false baslar; kartlar aninda cizilir -> footer sabit kalir.
+  // (Products.tsx ile ayni kalip: initialSnapshotProducts ile seed.)
+  const initialPortfolioImages = React.useMemo<PortfolioItem[]>(() => {
+    const cached = readCachedPublicPortfolioItems();
+    if (cached && cached.length > 0) {
+      preloadInitialPortfolioImages(cached);
+      return cached;
+    }
+    return [];
+  }, []);
+  const [portfolioImages, setPortfolioImages] = useState<PortfolioItem[]>(initialPortfolioImages);
+  const [loading, setLoading] = useState(initialPortfolioImages.length === 0);
   const [loadError, setLoadError] = useState(false);
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [selectedImage, setSelectedImage] = useState<SelectedPortfolioImage | null>(null);
