@@ -1,16 +1,13 @@
 'use client';
 
-import dynamic from 'next/dynamic';
+import Contact from '@/src/legacy-pages/Contact';
 
-const Contact = dynamic(() => import('@/src/legacy-pages/Contact'), {
-  ssr: false,
-  loading: () => (
-    <div className="min-h-screen pt-[calc(var(--app-header-height,6rem)+2rem)] text-center">
-      <span className="inline-block h-8 w-8 rounded-full border-4 border-[#D4AF37] border-t-transparent animate-spin" aria-hidden="true" />
-    </div>
-  ),
-});
-
+// SSR ETKIN: onceden dynamic(..., { ssr: false }) idi. Contact'in ilk render'i
+// DETERMINISTIK (status='idle', kvkkAccepted=false; window/reCAPTCHA erisimi
+// SADECE event handler/async submit icinde, render'da degil) -> hydration-safe.
+// ssr:false kaldirilinca 'use client' bilesen SSR edilir; iletisim formu +
+// iletisim bilgileri ham HTML'de gelir (page.tsx'teki sr-only blok + JSON-LD'ye
+// ek olarak gercek gorunur form da). Form gonderimi mount sonrasi calismaya devam eder.
 export default function ContactClient() {
   return <Contact />;
 }

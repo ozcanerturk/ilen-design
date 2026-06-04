@@ -45,11 +45,13 @@ type AppHeaderProps = {
   onToggleDarkTheme?: () => void;
 };
 
-const ANNOUNCEMENT_LIGHT_BACKGROUND = '#103b2d';
-const ANNOUNCEMENT_DARK_BACKGROUND = '#1b1b1b';
+// Duyuru cubugu arka plani artik index.css'te .app-header-announcement
+// uzerinden (acik: #103b2d) ve darkTheme.css'te .public-dark-theme override'i
+// (koyu: #1b1b1b) ile yonetilir. Renkler React state yerine pre-paint eklenen
+// .public-dark-theme class'ina bagli oldugu icin ilk boyamada dogru gelir.
 const ANNOUNCEMENT_TEXT_COLOR = '#ffffff';
 
-const AppHeaderBanner = React.memo(function AppHeaderBanner({ isDarkTheme }: { isDarkTheme: boolean }) {
+const AppHeaderBanner = React.memo(function AppHeaderBanner() {
   const {
     bannerLoaded,
     bannerMessages,
@@ -73,9 +75,13 @@ const AppHeaderBanner = React.memo(function AppHeaderBanner({ isDarkTheme }: { i
 
   if (!shouldReserveAnnouncementSlot) return null;
 
-  // Bg ve text rengi tema-bilincli sabit; admin override edemez.
+  // Text rengi sabit; admin override edemez. Arka plan ise React state yerine
+  // CSS degiskeninden (--announcement-bar-bg) okunur: acik default index.css'te,
+  // koyu override darkTheme.css'te .public-dark-theme ile tanimli. Class paint'ten
+  // ONCE eklendigi icin banner ilk boyamada dogru renkle gelir -> "once yesil
+  // sonra siyah" flash'i biter (eskiden bg isDarkTheme React state'ine bagliydi).
   const themeStyle = {
-    backgroundColor: isDarkTheme ? ANNOUNCEMENT_DARK_BACKGROUND : ANNOUNCEMENT_LIGHT_BACKGROUND,
+    backgroundColor: 'var(--announcement-bar-bg)',
     color: ANNOUNCEMENT_TEXT_COLOR,
   };
 
@@ -93,7 +99,7 @@ const AppHeaderBanner = React.memo(function AppHeaderBanner({ isDarkTheme }: { i
         ...activeBannerStyle,
         ...themeStyle,
       }}
-      className="relative flex items-center justify-center overflow-hidden text-center font-medium leading-none"
+      className="app-header-announcement relative flex items-center justify-center overflow-hidden text-center font-medium leading-none"
     >
       {shouldUseSingleMarqueeBanner ? (
         <div
@@ -436,12 +442,12 @@ export const AppHeader = React.memo(function AppHeader({
       style={{ contain: 'layout style' }}
       data-has-banner-reserve={shouldReserveAnnouncementSlot ? 'true' : 'false'}
     >
-      <AppHeaderBanner isDarkTheme={isDarkTheme} />
+      <AppHeaderBanner />
 
       <div className="relative w-full">
         <nav
           ref={searchPanelRef}
-          className={`relative transition-[background-color,background,box-shadow] duration-300 ${navSurfaceClass} ${navBackgroundClass}`}
+          className={`app-header-nav relative transition-[background-color,background,box-shadow] duration-300 ${navSurfaceClass} ${navBackgroundClass}`}
         >
           <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-8 xl:px-0">
             <div className="app-header-main-row flex items-center justify-between gap-2 py-3 min-[767px]:gap-7">

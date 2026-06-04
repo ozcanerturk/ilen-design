@@ -181,6 +181,56 @@
     }
   }
 
+  /* Sepet paneli acilis/kapanis: panel SAGDAN kayarak girer (transform), backdrop
+     fade-in olur. MobileDrawer ile ayni "slider" hissi ama sag taraf. position:fixed
+     + sadece transform animasyonu oldugu icin layout'u etkilemez -> CLS yok.
+     Kullanici "daha smooth, slider gibi acilsin" + "ic CLS olmasin" istedi: panel
+     artik eager mount (lazy fallback iskeleti -> gercek panel takasi kaldirildi) ve
+     soldan/sagdan kayan animasyonla gelir. */
+  @keyframes ilen-cart-slide-in {
+    from {
+      transform: translate3d(100%, 0, 0);
+    }
+    to {
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @keyframes ilen-cart-slide-out {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(100%, 0, 0);
+    }
+  }
+
+  .cart-sidebar-panel {
+    will-change: transform;
+    animation: ilen-cart-slide-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .cart-sidebar-backdrop {
+    animation: ilen-drawer-backdrop-in 420ms ease-out both;
+  }
+
+  .cart-sidebar-panel--closing {
+    animation: ilen-cart-slide-out 420ms cubic-bezier(0.4, 0, 1, 1) both;
+  }
+
+  .cart-sidebar-backdrop--closing {
+    animation: ilen-drawer-backdrop-out 420ms ease-in both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cart-sidebar-panel,
+    .cart-sidebar-backdrop,
+    .cart-sidebar-panel--closing,
+    .cart-sidebar-backdrop--closing {
+      animation-duration: 1ms;
+    }
+  }
+
   .ilen-brand-logo {
     font-synthesis: none;
     --ilen-logo-word: #D4AF37;
@@ -636,6 +686,15 @@ select.review-form-input {
   .app-header-desktop-logo {
     display: flex !important;
   }
+}
+
+/* Duyuru cubugu arka plani: acik tema default'u. AppHeaderBanner inline
+   `background: var(--announcement-bar-bg)` okur; bu degisken React state'ine
+   DEGIL CSS'e bagli oldugu icin koyu tema override'i (darkTheme.css'te
+   .public-dark-theme .app-header-announcement) pre-paint class ile ILK boyamada
+   uygulanir -> refresh'te "once yesil sonra siyah" flash'i olmaz. */
+.app-header-announcement {
+  --announcement-bar-bg: #103b2d;
 }
 
 .mobile-header-grid {

@@ -16,6 +16,22 @@ html.public-dark-theme .app-shell-root {
   color: #fff !important;
 }
 
+/* KRITIK (navbar + duyuru cubugu flash fix): Bu iki yuzeyin rengi React state'i
+   (navbarTheme prop'u / isDarkTheme) ile suruluyordu; ilk render light cikip
+   hydration sonrasi dark'a doniyordu (acik yesil #0a261d / #103b2d "once yesil
+   sonra siyah" flash'i). Inline script <html>'e pre-paint .public-dark-theme
+   eklese de Tailwind utility bg'leri React'e bagliydi. Burada o utility'leri
+   .public-dark-theme aktifken !important ile geceriz -> ilk boyama dogrudan koyu
+   gelir. React state donunce ayni renk kaldigindan gorsel degisim olmaz.
+   (app-shell-root yukaridaki blokta zaten ayni teknikle koyuya zorlaniyor.) */
+html.public-dark-theme .app-header-nav {
+  background-color: #0c0a09 !important;
+}
+
+html.public-dark-theme .app-header-announcement {
+  --announcement-bar-bg: #1b1b1b;
+}
+
 .public-dark-theme,
 .public-dark-theme .public-page-surface,
 .public-dark-theme .public-page-surface section {

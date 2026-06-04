@@ -1,16 +1,12 @@
 'use client';
 
-import dynamic from 'next/dynamic';
+import type { PublicTestimonial } from '@/src/services/publicContentQueries';
+import Testimonials from '@/src/legacy-pages/Testimonials';
 
-const Testimonials = dynamic(() => import('@/src/legacy-pages/Testimonials'), {
-  ssr: false,
-  loading: () => (
-    <div className="min-h-screen pt-[calc(var(--app-header-height,6rem)+2rem)] text-center">
-      <span className="inline-block h-8 w-8 rounded-full border-4 border-[#D4AF37] border-t-transparent animate-spin" aria-hidden="true" />
-    </div>
-  ),
-});
-
-export default function TestimonialsClient() {
-  return <Testimonials />;
+// SSR ETKIN: onceden dynamic(..., { ssr: false }) idi (yorumlar HTML'de
+// gelmiyordu). Artik page.tsx (server) build snapshot'tan yorumlari okuyup
+// initialTestimonials ile besler; bu 'use client' bileseni SSR edilir -> yorum
+// kartlari ham HTML'de gelir (SEO + LCP), hydration sonrasi canli tazeleme devam eder.
+export default function TestimonialsClient({ initialTestimonials }: { initialTestimonials?: PublicTestimonial[] | null }) {
+  return <Testimonials initialTestimonials={initialTestimonials} />;
 }

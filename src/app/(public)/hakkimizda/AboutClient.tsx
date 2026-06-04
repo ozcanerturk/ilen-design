@@ -1,18 +1,13 @@
 'use client';
 
-import dynamic from 'next/dynamic';
+import About from '@/src/legacy-pages/About';
 
-// Legacy About componenti client-side Firestore fetch + carousel kullaniyor.
-// ssr: false sadece client component icinde calisir (Next 15 kurali).
-const About = dynamic(() => import('@/src/legacy-pages/About'), {
-  ssr: false,
-  loading: () => (
-    <div className="min-h-screen pt-[calc(var(--app-header-height,6rem)+2rem)] text-center">
-      <span className="inline-block h-8 w-8 rounded-full border-4 border-[#D4AF37] border-t-transparent animate-spin" aria-hidden="true" />
-    </div>
-  ),
-});
-
+// SSR ETKIN: onceden dynamic(..., { ssr: false }) idi. About zaten ilk render'i
+// build snapshot'tan SENKRON okuyor (getAboutImages) -> deterministik; ayrica
+// icerigin buyuk kismi statik metin. Bu yuzden ssr:false'a gerek yok: 'use client'
+// bilesen Next tarafindan SSR edilir -> tum hikaye/degerler metni + ilk gorsel ham
+// HTML'de gelir, hydration sonrasi carousel autoplay + canli tazeleme calisir.
+// (Carousel/autoplay zaten useEffect icinde, mount sonrasi -> hydration-safe.)
 export default function AboutClient() {
   return <About />;
 }

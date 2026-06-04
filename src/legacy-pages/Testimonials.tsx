@@ -14,11 +14,21 @@ import { buildTestimonialsCollectionSchema, canonicalUrl } from '../utils/seo';
 const resolvePublishedTestimonials = (items: PublicTestimonial[] | null | undefined) =>
   items && items.length > 0 ? items : FALLBACK_PUBLIC_TESTIMONIALS;
 
-const Testimonials = () => {
+type TestimonialsProps = {
+  // SSR seed: page.tsx (server) build snapshot'tan yorumlari gecirir. Verildiginde
+  // ilk render (server + client hydration) SADECE bu veriyi kullanir; readCached
+  // ilk render'da okunmaz -> hydration mismatch (#418) yok. Prop yoksa eski
+  // client-only davranis korunur.
+  initialTestimonials?: PublicTestimonial[] | null;
+};
+
+const Testimonials = ({ initialTestimonials: seededTestimonials }: TestimonialsProps = {}) => {
   const initialTestimonials = React.useMemo(() => {
+    if (seededTestimonials && seededTestimonials.length > 0) return seededTestimonials;
+    if (seededTestimonials) return null;
     const items = readCachedPublicTestimonials();
     return items && items.length > 0 ? items : null;
-  }, []);
+  }, [seededTestimonials]);
   const [testimonials, setTestimonials] = useState<PublicTestimonial[]>(() => initialTestimonials ?? []);
   const [isLoading, setIsLoading] = useState(() => !initialTestimonials);
   const [hasError, setHasError] = useState(false);

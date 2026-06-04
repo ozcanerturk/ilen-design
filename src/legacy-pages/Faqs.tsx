@@ -14,11 +14,25 @@ import { buildFaqPageSchema, canonicalUrl } from '../utils/seo';
 const resolvePublishedFaqs = (items: PublicFaq[] | null | undefined) =>
   items && items.length > 0 ? items : FALLBACK_PUBLIC_FAQS;
 
-const Faqs = () => {
+type FaqsProps = {
+  // SSR seed: page.tsx (server) build snapshot'tan yayinlanmis SSS'leri gecirir.
+  // KRITIK (#418): bu prop verildiginde ilk render (server + client hydration)
+  // SADECE bu veriyi kullanir; readCached (localStorage/inline DOM) ilk render'da
+  // OKUNMAZ -> server ile client-ilk-render birebir esit, hydration mismatch yok.
+  // Prop yoksa eski client-only davranis (readCached) korunur.
+  initialFaqs?: PublicFaq[] | null;
+};
+
+const Faqs = ({ initialFaqs: seededFaqs }: FaqsProps = {}) => {
+  // Server seed varsa onu kullan; yoksa (eski yol) client cache'inden oku.
+  // readCached SADECE prop yoksa cagrilir; SSR'da prop her zaman gelecegi icin
+  // ilk render deterministik kalir.
   const initialFaqs = React.useMemo(() => {
+    if (seededFaqs && seededFaqs.length > 0) return seededFaqs;
+    if (seededFaqs) return null;
     const items = readCachedPublicFaqs();
     return items && items.length > 0 ? items : null;
-  }, []);
+  }, [seededFaqs]);
   const [faqs, setFaqs] = useState<PublicFaq[]>(() => initialFaqs ?? []);
   const [openFaqId, setOpenFaqId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(() => !initialFaqs);

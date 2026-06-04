@@ -1,16 +1,14 @@
 'use client';
 
-import dynamic from 'next/dynamic';
+import type { PublicFaq } from '@/src/services/publicContentQueries';
+import Faqs from '@/src/legacy-pages/Faqs';
 
-const Faqs = dynamic(() => import('@/src/legacy-pages/Faqs'), {
-  ssr: false,
-  loading: () => (
-    <div className="min-h-screen pt-[calc(var(--app-header-height,6rem)+2rem)] text-center">
-      <span className="inline-block h-8 w-8 rounded-full border-4 border-[#D4AF37] border-t-transparent animate-spin" aria-hidden="true" />
-    </div>
-  ),
-});
-
-export default function FaqsClient() {
-  return <Faqs />;
+// SSR ETKIN: onceden dynamic(..., { ssr: false }) ile client-only mount
+// ediliyordu (icerik HTML'de gelmiyordu). Artik page.tsx (server) build
+// snapshot'tan SSS'leri okuyup initialFaqs ile besler; bu 'use client' bileseni
+// Next tarafindan SSR edilir -> sorular/cevaplar ham HTML'de gelir (SEO + LCP),
+// hydration sonrasi ayni instance interaktif olur (acilir-kapanir + canli tazeleme).
+// initialFaqs ilk render'i deterministik kildigi icin hydration mismatch yok.
+export default function FaqsClient({ initialFaqs }: { initialFaqs?: PublicFaq[] | null }) {
+  return <Faqs initialFaqs={initialFaqs} />;
 }

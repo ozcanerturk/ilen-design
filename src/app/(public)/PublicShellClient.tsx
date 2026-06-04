@@ -10,6 +10,7 @@ import type { AddToCart } from '@/src/types';
 import ChunkErrorGuard from '@/src/app/_lib/ChunkErrorGuard';
 import { AppHeader } from '@/src/components/layout/AppHeader';
 import { MobileDrawer } from '@/src/components/layout/MobileDrawer';
+import { CartSidebar } from '@/src/components/cart/CartSidebar';
 import { FavoriteToast } from '@/src/components/ui/FavoriteToast';
 import { CartToast } from '@/src/components/ui/CartToast';
 import { COOKIE_CONSENT_KEY, COOKIE_CONSENT_ACCEPTED_VALUE } from '@/src/constants/storage';
@@ -28,12 +29,18 @@ import { loadPublicDarkThemeStyles, PUBLIC_DARK_THEME_STORAGE_KEY } from '@/src/
 // import factory'leri ayri tutuluyor ki hem React.lazy hem de kullanici acmadan
 // ONCE prefetch (chunk'i onceden indir) icin kullanilabilsin.
 const importCookieConsent = () => import('@/src/components/CookieConsent');
-const importCartSidebar = () => import('@/src/components/cart/CartSidebar').then((m) => ({ default: m.CartSidebar }));
 const importFooter = () => import('@/src/components/layout/Footer').then((m) => ({ default: m.Footer }));
 const importFloatingWhatsAppButton = () => import('@/src/components/layout/FloatingWhatsAppButton').then((m) => ({ default: m.FloatingWhatsAppButton }));
 
 const CookieConsent = React.lazy(importCookieConsent);
-const CartSidebar = React.lazy(importCartSidebar);
+// CartSidebar EAGER (lazy degil): onceden React.lazy + Suspense fallback (sag panel
+// iskeleti) idi. Sepete basinca chunk inene kadar iskelet gosterilip sonra GERCEK
+// panel ile takas ediliyordu; iskelet (6 jenerik bar) ile gercek panel (urun
+// satirlari + footer) yapisi farkli oldugu icin takas an'inda ic ICERIK ZIPLIYORDU
+// (kullanicinin bildirdigi "menu icinde CLS"). CartSidebar'in tum bagimliliklari
+// (useModalAccessibility, InlineIcons) zaten eager MobileDrawer/AppHeader ile ana
+// pakette; eager almak bundle'a neredeyse hic agirlik katmaz ama fallback/takas'i
+// TAMAMEN kaldirir -> sepet dogrudan sagdan kayar, ic ziplama yok.
 const Footer = React.lazy(importFooter);
 const FloatingWhatsAppButton = React.lazy(importFloatingWhatsAppButton);
 
@@ -50,27 +57,6 @@ const FloatingWhatsAppButton = React.lazy(importFloatingWhatsAppButton);
 const prefetchMobileDrawer = () => {};
 
 const ANALYTICS_BOOTSTRAP_DELAY_MS = 8000;
-
-// Sepet (CartSidebar) chunk'i inene kadar gosterilen sag panel iskeleti. (Sol
-// drawer artik eager; bu fallback yalnizca sag/sepet icin kullanilir.) Bos beyaz
-// blok yerine asil panel boyutunu + koyu ust serit hissini taklit eder.
-function PanelLoadingFallback({ label }: { label: string }) {
-  return (
-    <div className="fixed inset-0 z-[60] bg-stone-950/35 backdrop-blur-sm" role="status" aria-live="polite" aria-label={label}>
-      <div className="absolute inset-y-0 right-0 flex w-[min(88vw,360px)] max-w-sm flex-col bg-white shadow-2xl shadow-stone-950/15">
-        <div className="flex items-center justify-between bg-[#0a261d] px-4 py-4">
-          <span className="h-5 w-28 rounded bg-white/15" aria-hidden="true" />
-          <span className="h-10 w-10 shrink-0 rounded-full bg-white/10" aria-hidden="true" />
-        </div>
-        <div className="flex flex-1 flex-col gap-3 px-4 py-5">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <span key={i} className="h-9 w-full animate-pulse rounded-xl bg-stone-100" aria-hidden="true" />
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
 
 const readPublicDarkThemePreference = () => {
   if (typeof window === 'undefined') return false;
@@ -293,18 +279,18 @@ export default function PublicShellClient({ children }: { children: ReactNode })
         )}
 
         {isCartOpen && (
-          <React.Suspense fallback={<PanelLoadingFallback label="Sepet yükleniyor..." />}>
-            <CartSidebar
-              cart={cart}
-              totalItems={totalItems}
-              totalPrice={totalPrice}
-              totalSavings={totalSavings}
-              onClose={() => setIsCartOpen(false)}
-              onCheckout={handleCheckout}
-              onRemove={removeFromCart}
-              onUpdateQuantity={updateQuantity}
-            />
-          </React.Suspense>
+          // EAGER cart: Suspense/fallback YOK -> sepete basinca gercek panel
+          // dogrudan sagdan kayar (ic takas/ziplama yok).
+          <CartSidebar
+            cart={cart}
+            totalItems={totalItems}
+            totalPrice={totalPrice}
+            totalSavings={totalSavings}
+            onClose={() => setIsCartOpen(false)}
+            onCheckout={handleCheckout}
+            onRemove={removeFromCart}
+            onUpdateQuantity={updateQuantity}
+          />
         )}
 
         {shouldLoadCookieConsent && (

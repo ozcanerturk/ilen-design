@@ -108,6 +108,19 @@ const copyParentStylesToFrame = (frameDocument: Document) => {
 
   const baseStyle = frameDocument.createElement('style');
   baseStyle.textContent = `
+    /* KRITIK (onizleme yuksekligi): Gercek anasayfada .home-hero-section
+       min-height = calc(var(--app-header-height) + bannerHeight); bu, hero'nun
+       USTUNDEKI fixed header (duyuru cubugu dahil ~180px) icin yer ayiran bir CLS
+       guard'i. Onizleme iframe'inde ust header YOK ama parent stylesheet'leri
+       kopyalandigindan bu kural da geliyor ve --app-header-height (kopyalanan
+       :root'tan ~183px) bannerHeight'in ALTINA bos bosluk ekliyordu (onizleme
+       560px banner + 183px bos = 743px). Iframe icinde --app-header-height'i
+       sifirlayinca section min-height'i tam bannerHeight'e iner -> bos alan biter,
+       onizleme gercek banner'i birebir cerceveler. */
+    :root {
+      --app-header-height: 0px;
+    }
+
     html,
     body,
     #hero-preview-root {

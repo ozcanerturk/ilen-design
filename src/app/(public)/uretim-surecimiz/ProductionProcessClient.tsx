@@ -1,16 +1,13 @@
 'use client';
 
-import dynamic from 'next/dynamic';
+import ProductionProcess from '@/src/legacy-pages/ProductionProcess';
 
-const ProductionProcess = dynamic(() => import('@/src/legacy-pages/ProductionProcess'), {
-  ssr: false,
-  loading: () => (
-    <div className="min-h-screen pt-[calc(var(--app-header-height,6rem)+2rem)] text-center">
-      <span className="inline-block h-8 w-8 rounded-full border-4 border-[#D4AF37] border-t-transparent animate-spin" aria-hidden="true" />
-    </div>
-  ),
-});
-
+// SSR ETKIN: onceden dynamic(..., { ssr: false }) idi. ProductionProcess'in ilk
+// render'i zaten DETERMINISTIK (images=[], settings bos, loading=true; veri
+// useEffect'te mount sonrasi cekiliyor) -> hydration-safe. ssr:false'i kaldirinca
+// 'use client' bilesen SSR edilir; hero + tanitim metni (DEFAULT_INTRO) ham
+// HTML'de gelir. Atolye fotograflari/video build snapshot'ta YOK, bu yuzden eskisi
+// gibi mount sonrasi client fetch ile gelir (galeri, ekran alti).
 export default function ProductionProcessClient() {
   return <ProductionProcess />;
 }

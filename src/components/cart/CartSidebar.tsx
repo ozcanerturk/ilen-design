@@ -1,3 +1,4 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Minus, Phone, Plus, ShoppingBag, Trash2, X } from '../ui/InlineIcons';
 import { useModalAccessibility } from '../../hooks/useModalAccessibility';
 import type { CartItem } from '../../types';
@@ -13,6 +14,11 @@ type CartSidebarProps = {
   onUpdateQuantity: (id: string, delta: number) => void;
 };
 
+// Acilis/kapanis animasyon suresi (index.css .cart-sidebar-panel animation ile
+// AYNI olmali). Kapanista panel once SAGA disari kayar, sonra gercek onClose
+// cagrilir -> simetrik "slider" hissi (MobileDrawer ile ayni desen).
+const CART_ANIMATION_MS = 420;
+
 export function CartSidebar({
   cart,
   totalItems,
@@ -23,17 +29,39 @@ export function CartSidebar({
   onRemove,
   onUpdateQuantity,
 }: CartSidebarProps) {
-  const sidebarRef = useModalAccessibility<HTMLDivElement>({ onClose });
+  const [isClosing, setIsClosing] = useState(false);
+  const closeTimeoutRef = useRef<number | null>(null);
+
+  // Kapanis: slide-out animasyonunu oynat, bitince gercek onClose. Birden fazla
+  // tetiklenmeyi (backdrop + X + Esc + checkout) guard'la (isClosing).
+  const requestClose = useCallback(() => {
+    setIsClosing((alreadyClosing) => {
+      if (alreadyClosing) return true;
+      if (closeTimeoutRef.current !== null) window.clearTimeout(closeTimeoutRef.current);
+      closeTimeoutRef.current = window.setTimeout(() => {
+        closeTimeoutRef.current = null;
+        onClose();
+      }, CART_ANIMATION_MS);
+      return true;
+    });
+  }, [onClose]);
+
+  useEffect(() => () => {
+    if (closeTimeoutRef.current !== null) window.clearTimeout(closeTimeoutRef.current);
+  }, []);
+
+  const sidebarRef = useModalAccessibility<HTMLDivElement>({ onClose: requestClose });
 
   return (
     <>
       <div
-        onClick={onClose}
-        className="fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-sm"
+        onClick={requestClose}
+        aria-hidden="true"
+        className={`cart-sidebar-backdrop fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-sm ${isClosing ? 'cart-sidebar-backdrop--closing' : ''}`}
       />
       <div
         ref={sidebarRef}
-        className="cart-sidebar-panel fixed inset-y-0 right-0 z-50 flex w-[88%] max-w-md flex-col bg-white shadow-2xl transition-colors duration-300 sm:w-full"
+        className={`cart-sidebar-panel fixed inset-y-0 right-0 z-50 flex w-[88%] max-w-md flex-col bg-white shadow-2xl transition-colors duration-300 sm:w-full ${isClosing ? 'cart-sidebar-panel--closing' : ''}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby="cart-sidebar-title"
@@ -50,7 +78,7 @@ export function CartSidebar({
             </span>
           </h2>
           <button
-            onClick={onClose}
+            onClick={requestClose}
             className="cart-sidebar-close -mr-1 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-stone-400 transition-colors hover:bg-stone-100 hover:text-stone-800 sm:-mr-1.5 sm:h-10 sm:w-10"
             aria-label="Sepeti kapat"
           >
@@ -65,7 +93,7 @@ export function CartSidebar({
               <p className="mb-1.5 text-base font-medium text-stone-600 sm:text-lg">Sepetiniz şu an boş.</p>
               <p className="text-[13px] text-stone-500 sm:text-sm">Doğal tasarımlarımızı hemen keşfedin.</p>
               <button
-                onClick={onClose}
+                onClick={requestClose}
                 className="mt-6 font-medium text-[#0a261d] underline underline-offset-4 transition-colors hover:text-[#c09d2f]"
               >
                 Alışverişe Devam Et
