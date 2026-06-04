@@ -395,6 +395,20 @@ export interface CropRect {
   sHeight: number;
 }
 
+// Kaynak dikdortgenin nereye cizilecegini (cikti canvas'i icindeki hedef
+// dikdortgen) ve cizimden once doldurulacak arka plani belirleyen opsiyonel ek.
+// Uzaklastirma (zoom-out) modunda gorsel cerceveyi tam kaplamayinca, gorsel daha
+// kucuk bir hedef dikdortgene cizilir ve etrafta `background` ile letterbox
+// (bar) olusur. Verilmezse gorsel tum canvas'i kaplar (eski cover davranisi).
+export interface CropDestination {
+  dx: number;
+  dy: number;
+  dWidth: number;
+  dHeight: number;
+  /** Letterbox bar rengi. Orn. '#ffffff'. Verilmezse seffaf (alpha) kalir. */
+  background?: string;
+}
+
 // Crop adimi: ImageCropModal'in sectigi kaynak dikdortgenini (CropRect) verilen cikti
 // boyutuna canvas'a cizip yeni bir File uretir. Cikti, downstream upload hattina (yine
 // burada 0.92 ile yeniden sikistiran prepareCompressedImage) KAYNAK olur; bu yuzden
@@ -405,7 +419,8 @@ export const cropImageToFile = async (
   file: File,
   crop: CropRect,
   outputWidth: number,
-  outputHeight: number
+  outputHeight: number,
+  destination?: CropDestination
 ): Promise<File> => {
   const safeWidth = Math.max(1, Math.round(outputWidth));
   const safeHeight = Math.max(1, Math.round(outputHeight));
@@ -425,17 +440,36 @@ export const cropImageToFile = async (
       throw new Error('Canvas 2D context olusturulamadi.');
     }
 
-    ctx.drawImage(
-      loaded.image,
-      crop.sx,
-      crop.sy,
-      crop.sWidth,
-      crop.sHeight,
-      0,
-      0,
-      safeWidth,
-      safeHeight
-    );
+    if (destination) {
+      // Letterbox modu: once arka plani doldur, sonra gorseli hedef dikdortgene ciz.
+      if (destination.background) {
+        ctx.fillStyle = destination.background;
+        ctx.fillRect(0, 0, safeWidth, safeHeight);
+      }
+      ctx.drawImage(
+        loaded.image,
+        crop.sx,
+        crop.sy,
+        crop.sWidth,
+        crop.sHeight,
+        destination.dx,
+        destination.dy,
+        destination.dWidth,
+        destination.dHeight
+      );
+    } else {
+      ctx.drawImage(
+        loaded.image,
+        crop.sx,
+        crop.sy,
+        crop.sWidth,
+        crop.sHeight,
+        0,
+        0,
+        safeWidth,
+        safeHeight
+      );
+    }
 
     const baseName = getImageBaseName(file);
     if (canEncodeWebp()) {

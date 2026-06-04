@@ -195,17 +195,32 @@ export default function PublicShellClient({ children }: { children: ReactNode })
 
   // Hydration SONRASI: localStorage'daki dark tema tercihini oku ve uygula.
   // Mount'tan sonra calistigi icin (ilk render artik tamamlanmis) hydration
-  // mismatch yaratmaz. Tercih dark ise state guncellenir, asagidaki stil
-  // yukleme effect'i de tetiklenir.
+  // mismatch yaratmaz. Tercih dark ise state guncellenir, asagidaki sync
+  // effect'i bu yeni state ile tekrar tetiklenip <html>'i koyu birakir.
   useEffect(() => {
     if (readPublicDarkThemePreference()) {
       setIsPublicDarkTheme(true);
     }
   }, []);
 
+  // KRITIK (flash fix): isPublicDarkTheme ilk render'da hydration guvenligi icin
+  // HER ZAMAN false. Bu sync effect'i ILK mount'ta false ile calisip <html>'den
+  // pre-paint script'in ekledigi .public-dark-theme class'ini bir frame
+  // KALDIRIYORDU (donen dark-tema ziyaretcide duyuru bandi + nav "siyah -> bir an
+  // yesil -> tekrar siyah" flash'i). Cozum: ILK calistirmada (mount) <html>
+  // isaretine HIC dokunma; pre-paint durumu oldugu gibi korunur. Asil tercih
+  // yukaridaki effect ile okununca: dark ise state degisip bu effect TEKRAR
+  // tetiklenir ve class'i korur; light ise state degismez, effect tetiklenmez ama
+  // pre-paint script zaten class eklememistir (dogru). Sonraki tetiklemeler
+  // (kullanici toggle'i) her zaman gercek state'i uygular.
+  const isFirstThemeSyncRef = React.useRef(true);
   useEffect(() => {
-    // <html> isaretini state ile senkronla (toggle ile acma/kapama + inline
-    // script'in pre-paint uyguladigi durumu React'in kontrolune al).
+    if (isFirstThemeSyncRef.current) {
+      isFirstThemeSyncRef.current = false;
+      // Dark ise stilleri yine de hazirla (no-op loader); class'a dokunma.
+      if (shouldUsePublicDarkTheme) void loadPublicDarkThemeStyles().catch(() => {});
+      return;
+    }
     syncDocumentDarkTheme(shouldUsePublicDarkTheme);
     if (!shouldUsePublicDarkTheme) return;
     void loadPublicDarkThemeStyles().catch(() => {});

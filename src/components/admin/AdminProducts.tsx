@@ -12,7 +12,7 @@ import type {
   ProductSystemBadgeKey,
   ProductSystemBadgeSettings,
 } from '../../types';
-import { Plus, Image as ImageIcon, X, CheckCircle, ChevronDown, ChevronUp, Percent, GripVertical, RefreshCw, Loader2 } from 'lucide-react';
+import { Plus, Image as ImageIcon, X, CheckCircle, ChevronDown, ChevronUp, Percent, GripVertical, RefreshCw, Loader2, ShoppingBag } from 'lucide-react';
 import { uploadResponsiveImageToCloudflareR2 } from '../../utils/imageUpload';
 import { DISCOUNTED_CATEGORY, RESERVED_PRODUCT_FILTER_CATEGORIES } from '../../constants/productCategories';
 import { PRODUCT_VARIANTS, type ResponsiveImageVariant } from '../../utils/imageVariants';
@@ -2508,8 +2508,8 @@ export default function AdminProducts({
                               </span>
                             </div>
 
-                            <div className="overflow-hidden rounded-2xl border border-stone-100 bg-white shadow-sm">
-                              <div className="relative aspect-[5/4] bg-stone-100">
+                            <div className="mx-auto max-w-[260px] overflow-hidden rounded-lg border border-stone-200 bg-white shadow-[0_10px_28px_rgba(28,25,23,0.06)]">
+                              <div className="relative aspect-[5/6] bg-[#f4f1eb]">
                                 {(imagePreviewUrl || formData.imageUrl) ? (
                                   <img
                                     src={imagePreviewUrl || formData.imageUrl}
@@ -2523,6 +2523,7 @@ export default function AdminProducts({
                                     <span className="text-xs font-semibold">Kapak görseli</span>
                                   </div>
                                 )}
+                                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-stone-950/30 via-transparent to-stone-950/8 opacity-90" aria-hidden="true" />
                                 {imageFile && (
                                   <span className="absolute bottom-3 left-3 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-[#0A261D] shadow">
                                     Yeni görsel seçildi
@@ -2535,75 +2536,81 @@ export default function AdminProducts({
                                   </div>
                                 )}
                                 {(cardImageRightBadges.length > 0 || customCardImageRightBadges.length > 0) && (
-                                  <div className="absolute right-3 top-12 flex max-w-[calc(100%-5rem)] flex-col items-end gap-1.5">
+                                  <div className="absolute right-3 top-3 flex max-w-[calc(100%-5rem)] flex-col items-end gap-1.5">
                                     {cardImageRightBadges.map((badge) => renderPreviewSystemBadge(badge, { compact: true, floating: true }))}
                                     {customCardImageRightBadges.map((badge) => renderPreviewCustomBadge(badge, { compact: true, floating: true }))}
                                   </div>
                                 )}
                               </div>
-                              <div className="space-y-2.5 p-4">
-                                <div className="flex min-w-0 items-center justify-between gap-2">
-                                  <p className="min-w-0 truncate text-[9px] font-bold uppercase tracking-[0.2em] text-stone-400">{formData.category || 'Kategori'}</p>
+                              <div className="flex min-h-[120px] flex-col px-4 pb-3 pt-2.5">
+                                <div className="mb-2 flex min-w-0 items-center justify-between gap-2">
+                                  <p className="min-w-0 truncate text-[12px] font-medium leading-none text-[#937200]">{formData.category || 'Kategori'}</p>
                                   {previewProductColor && (
-                                    <span className="inline-flex min-w-0 shrink-0 items-center gap-1.5 text-[10px] font-semibold text-stone-500" title={previewProductColor.name}>
+                                    <span className="inline-flex min-w-0 max-w-[48%] shrink-0 items-center gap-1.5 text-[11px] font-medium leading-none text-stone-500" title={previewProductColor.name}>
                                       <span
-                                        className="h-2.5 w-2.5 shrink-0 rounded-full border border-stone-200 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.35)]"
+                                        className="h-3 w-3 shrink-0 rounded-full border border-stone-200 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.35)]"
                                         style={{ backgroundColor: previewProductColor.hex }}
                                         aria-hidden="true"
                                       />
-                                      <span className="max-w-[76px] truncate">{previewProductColor.name}</span>
+                                      <span className="min-w-0 truncate">{previewProductColor.name}</span>
                                     </span>
                                   )}
                                 </div>
-                                <p className="text-base font-bold leading-snug text-stone-950">{formData.name || 'Ürün adı'}</p>
+                                <h3 className="mb-0 line-clamp-2 font-['Inter',sans-serif] text-[17px] font-medium leading-[1.35] tracking-[-0.02em] text-stone-950">{formData.name || 'Ürün adı'}</h3>
                                 {(cardUnderTitleBadges.length > 0 || customCardUnderTitleBadges.length > 0) && (
-                                  <div className="flex min-h-6 gap-1.5 overflow-x-auto pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                                  <div className="mt-1 flex flex-wrap items-center gap-1.5 overflow-hidden">
                                     {cardUnderTitleBadges.map((badge) => renderPreviewSystemBadge(badge, { compact: true }))}
                                     {customCardUnderTitleBadges.map((badge) => renderPreviewCustomBadge(badge, { compact: true }))}
                                   </div>
                                 )}
-                                {(cardAbovePriceBadges.length > 0 || customCardAbovePriceBadges.length > 0) && (
-                                  <div className="flex min-h-6 gap-1.5 overflow-x-auto pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                                    {cardAbovePriceBadges.map((badge) => renderPreviewSystemBadge(badge, { compact: true }))}
-                                    {customCardAbovePriceBadges.map((badge) => renderPreviewCustomBadge(badge, { compact: true }))}
-                                  </div>
-                                )}
-                                {productCardMessages.length > 0 && (() => {
-                                  const previewMessage = productCardMessages[0];
-                                  const PreviewIcon = getProductCardMessageIcon(previewMessage.icon);
-                                  return (
-                                    <div className="h-8 overflow-hidden">
-                                      <span
-                                        className="product-card-message inline-flex max-w-full items-center gap-[3px] text-[11px] font-semibold leading-[1.3] tracking-[0.01em]"
-                                        style={getProductCardMessageStyle(previewMessage)}
-                                        title={previewMessage.text}
-                                      >
-                                        {PreviewIcon && (
-                                          <span
-                                            className="product-card-message__icon inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full"
-                                            aria-hidden
-                                          >
-                                            <PreviewIcon className="h-[10px] w-[10px]" strokeWidth={2.5} />
-                                          </span>
-                                        )}
-                                        <span className="truncate">{previewMessage.text}</span>
-                                      </span>
+                                <div className="mt-auto pt-1">
+                                  {(cardAbovePriceBadges.length > 0 || customCardAbovePriceBadges.length > 0) && (
+                                    <div className="mb-1 flex flex-wrap items-center gap-1.5 overflow-hidden">
+                                      {cardAbovePriceBadges.map((badge) => renderPreviewSystemBadge(badge, { compact: true }))}
+                                      {customCardAbovePriceBadges.map((badge) => renderPreviewCustomBadge(badge, { compact: true }))}
                                     </div>
-                                  );
-                                })()}
-                                <div className="flex items-end justify-between gap-3">
-                                  <div>
-                                    <span className="text-xl font-bold text-emerald-900">{Number(formData.price || 0).toLocaleString('tr-TR')}</span>
-                                    <span className="ml-1 text-[10px] font-bold uppercase text-emerald-700">TL</span>
-                                    {formData.oldPrice > formData.price && (
-                                      <span className="block text-xs font-medium text-stone-400 line-through">{Number(formData.oldPrice).toLocaleString('tr-TR')} TL</span>
-                                    )}
-                                  </div>
-                                  {formData.oldPrice > formData.price && (
-                                    <span className="rounded-full bg-emerald-50 px-2 py-1 text-[10px] font-bold text-emerald-700">
-                                      Kazanç {Math.round(((formData.oldPrice - formData.price) / formData.oldPrice) * 100)}%
-                                    </span>
                                   )}
+                                  {productCardMessages.length > 0 && (() => {
+                                    const previewMessage = productCardMessages[0];
+                                    const PreviewIcon = getProductCardMessageIcon(previewMessage.icon);
+                                    return (
+                                      <div className="mb-0.5 flex min-h-[26px] items-center">
+                                        <span
+                                          className="product-card-message inline-flex max-w-full items-center gap-1 text-[12px] font-semibold leading-[1.3] tracking-[0.01em]"
+                                          style={getProductCardMessageStyle(previewMessage)}
+                                          title={previewMessage.text}
+                                        >
+                                          {PreviewIcon && (
+                                            <span
+                                              className="product-card-message__icon inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full"
+                                              aria-hidden
+                                            >
+                                              <PreviewIcon className="h-[12px] w-[12px]" strokeWidth={2.5} />
+                                            </span>
+                                          )}
+                                          <span className="truncate">{previewMessage.text}</span>
+                                        </span>
+                                      </div>
+                                    );
+                                  })()}
+                                  <div className="flex min-w-0 items-end justify-between gap-2 border-t border-stone-100 pt-1">
+                                    <div className="min-w-0">
+                                      {formData.oldPrice > formData.price && (
+                                        <div className="mb-0.5 whitespace-nowrap text-[12px] font-medium leading-none tabular-nums text-stone-500 line-through">
+                                          {Number(formData.oldPrice).toLocaleString('tr-TR')} ₺
+                                        </div>
+                                      )}
+                                      <div className="whitespace-nowrap text-[20px] font-semibold leading-tight tabular-nums text-stone-950">
+                                        {Number(formData.price || 0).toLocaleString('tr-TR')} ₺
+                                      </div>
+                                    </div>
+                                    <span
+                                      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#0A261D] p-1 text-white shadow-sm shadow-stone-950/10"
+                                      aria-hidden="true"
+                                    >
+                                      <ShoppingBag className="h-[22px] w-[22px] shrink-0" />
+                                    </span>
+                                  </div>
                                 </div>
                               </div>
                             </div>
@@ -2687,23 +2694,26 @@ export default function AdminProducts({
               />
             </div>
 
-            <div className="xl:col-span-5">
+            {/* Sağ sütun: vitrin & ürün sıralaması (katlanabilir akordeon). */}
+            <div className="xl:col-span-3 space-y-4">
               <AdminHomeSectionOrder
                 products={products}
                 onPersisted={syncHomepageProductSnapshot}
               />
             </div>
 
-            <AdminProductListPanel
-              products={products}
-              categories={categories}
-              adminFilter={adminFilter}
-              onFilterChange={setAdminFilter}
-              onEditProduct={handleEditProductFromList}
-              onDuplicateProduct={handleDuplicate}
-              onDeleteProduct={handleDelete}
-              onToggleProductActive={handleToggleProductActive}
-            />
+            <div className="xl:col-span-5">
+              <AdminProductListPanel
+                products={products}
+                categories={categories}
+                adminFilter={adminFilter}
+                onFilterChange={setAdminFilter}
+                onEditProduct={handleEditProductFromList}
+                onDuplicateProduct={handleDuplicate}
+                onDeleteProduct={handleDelete}
+                onToggleProductActive={handleToggleProductActive}
+              />
+            </div>
 
           </div>
         </div>

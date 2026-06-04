@@ -549,8 +549,8 @@ const ProductDetail = React.memo(function ProductDetail({ idOverride, initialSim
       <div className="mx-auto w-full max-w-7xl px-3 pt-3 sm:px-5 sm:pt-2 md:pt-2 lg:px-8 lg:pt-3 xl:px-0">
 
         {/* Breadcrumb */}
-        <nav className="hide-scrollbar hidden overflow-x-auto text-xs font-medium text-stone-500 md:mb-3 md:flex md:text-sm lg:mb-4">
-          <ol className="flex min-w-max items-center gap-y-1 space-x-1.5 pb-0.5 md:flex-wrap md:space-x-2">
+        <nav className="hide-scrollbar hidden text-xs font-medium text-stone-500 md:mb-3 md:flex md:text-sm lg:mb-4">
+          <ol className="flex flex-wrap items-center gap-y-1 space-x-1.5 pb-0.5 md:space-x-2">
             <li className="flex items-center">
               <Link to="/" className="hover:text-[#0a261d] transition-colors whitespace-nowrap">Ana Sayfa</Link>
             </li>
@@ -566,9 +566,9 @@ const ProductDetail = React.memo(function ProductDetail({ idOverride, initialSim
                 </Link>
               </li>
             )}
-            <li className="flex items-center">
-              <ChevronRight className="w-4 h-4 text-stone-400 mx-1" />
-              <span className="max-w-[130px] truncate text-[#D4AF37] sm:max-w-[300px]" title={product.name}>
+            <li className="flex min-w-0 items-center">
+              <ChevronRight className="mx-1 h-4 w-4 shrink-0 text-stone-400" />
+              <span className="min-w-0 text-[#D4AF37]" title={product.name}>
                 {product.name}
               </span>
             </li>

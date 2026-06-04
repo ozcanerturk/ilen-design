@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Crop, RotateCcw, X, ZoomIn } from 'lucide-react';
+import { Crop, RotateCcw, X, ZoomIn, ZoomOut } from 'lucide-react';
 import { useObjectUrl } from '../../hooks/useObjectUrls';
-import { cropImageToFile, type CropRect } from '../../utils/imageUpload';
+import { cropImageToFile, type CropDestination, type CropRect } from '../../utils/imageUpload';
 
 type ImageCropModalProps = {
   file: File;
@@ -21,7 +21,13 @@ type ImageCropModalProps = {
 };
 
 const MAX_ZOOM = 4;
+// zoom=1 -> gorsel cerceveyi tam kaplar (cover). Bunun altinda gorsel kucultulur
+// ve cerceveye sigmadigi taraflarda letterbox (bar) olusur. MIN_ZOOM gorselin
+// epeyce kucultulebilmesine izin verir; bos alan LETTERBOX_BACKGROUND ile dolar.
+const MIN_ZOOM = 0.3;
 const ZOOM_STEP = 0.01;
+// Letterbox bar rengi: urun kartlari beyaz zeminde durdugu icin standart beyaz.
+const LETTERBOX_BACKGROUND = '#ffffff';
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
@@ -101,9 +107,11 @@ export default function ImageCropModal({
   const displayedWidth = natural ? natural.width * coverScale * zoom : 0;
   const displayedHeight = natural ? natural.height * coverScale * zoom : 0;
 
-  // Pan sinirlari: gorsel cerceveyi her zaman kaplamali.
-  const maxOffsetX = Math.max(0, (displayedWidth - frameWidth) / 2);
-  const maxOffsetY = Math.max(0, (displayedHeight - frameHeight) / 2);
+  // Pan sinirlari. Cover modunda (gorsel cerceveden buyuk) gorsel cerceveyi her
+  // zaman kaplar; letterbox modunda (gorsel cerceveden kucuk) gorselin bir kenari
+  // cerceve kenarini gecemez. Iki durum da |displayed - frame|/2 ile ifade edilir.
+  const maxOffsetX = Math.abs(displayedWidth - frameWidth) / 2;
+  const maxOffsetY = Math.abs(displayedHeight - frameHeight) / 2;
 
   const clampOffset = useCallback(
     (next: { x: number; y: number }) => ({
@@ -148,32 +156,74 @@ export default function ImageCropModal({
     setOffset({ x: 0, y: 0 });
   };
 
-  // Mevcut cerceve+transform'dan KAYNAK piksel crop dikdortgeni. Olcek-bagimsiz:
+  // Gorsel her iki eksende de cerceveyi kapliyor mu? Kapliyorsa eski cover crop'u
+  // (sadece gorunen kaynak sub-rect'i ornekle, bar yok). Aksi halde letterbox.
+  const coversFrame = displayedWidth >= frameWidth - 0.5 && displayedHeight >= frameHeight - 0.5;
+
+  // Mevcut cerceve+transform'dan KAYNAK piksel crop dikdortgeni + (letterbox modunda)
+  // hedef dikdortgen ve arka plan. Olcek-bagimsiz:
   // sourcePerDisplayPx = natural.width / displayedWidth = 1 / (coverScale * zoom).
-  const computeCropRect = (): { rect: CropRect; outputWidth: number; outputHeight: number } | null => {
+  const computeCropRect = (): {
+    rect: CropRect;
+    outputWidth: number;
+    outputHeight: number;
+    destination?: CropDestination;
+  } | null => {
     if (!natural || coverScale <= 0 || frameWidth <= 0 || frameHeight <= 0) return null;
 
     const sourcePerDisplayPx = natural.width / displayedWidth;
-    // Cerceve sol-ust kosesinin goruntu-uzayindaki konumu (gorselin sol-ustune gore).
-    const displayLeft = (displayedWidth - frameWidth) / 2 - offset.x;
-    const displayTop = (displayedHeight - frameHeight) / 2 - offset.y;
 
-    const sWidth = frameWidth * sourcePerDisplayPx;
-    const sHeight = frameHeight * sourcePerDisplayPx;
-    const sx = clamp(displayLeft * sourcePerDisplayPx, 0, Math.max(0, natural.width - sWidth));
-    const sy = clamp(displayTop * sourcePerDisplayPx, 0, Math.max(0, natural.height - sHeight));
+    if (coversFrame) {
+      // Cover: gorunen kaynak sub-rect'i ornekle, bar yok.
+      // Cikti boyutu: cerceve oranli, uzun kenar targetLongEdge'i hedefler ama gorseli
+      // ASLA upscale etmez (crop edilen kaynak alaninin cozunurlugunu asmaz).
+      const frameLongEdgeInSource = Math.max(frameWidth, frameHeight) * sourcePerDisplayPx;
+      const longTarget = Math.min(targetLongEdge, Math.round(frameLongEdgeInSource));
+      const outputWidth = aspectRatio >= 1 ? longTarget : Math.round(longTarget * aspectRatio);
+      const outputHeight = aspectRatio >= 1 ? Math.round(longTarget / aspectRatio) : longTarget;
 
-    // Cikti boyutu: uzun kenar targetLongEdge'i hedefler ama kaynak crop pikselini
-    // ASMAZ (upscale yok). Oran cerceve orani.
-    const longSourceEdge = Math.max(sWidth, sHeight);
-    const longTarget = Math.min(targetLongEdge, Math.round(longSourceEdge));
-    const outputWidth = aspectRatio >= 1 ? longTarget : Math.round(longTarget * aspectRatio);
-    const outputHeight = aspectRatio >= 1 ? Math.round(longTarget / aspectRatio) : longTarget;
+      // Cerceve sol-ust kosesinin goruntu-uzayindaki konumu (gorselin sol-ustune gore).
+      const displayLeft = (displayedWidth - frameWidth) / 2 - offset.x;
+      const displayTop = (displayedHeight - frameHeight) / 2 - offset.y;
+
+      const sWidth = frameWidth * sourcePerDisplayPx;
+      const sHeight = frameHeight * sourcePerDisplayPx;
+      const sx = clamp(displayLeft * sourcePerDisplayPx, 0, Math.max(0, natural.width - sWidth));
+      const sy = clamp(displayTop * sourcePerDisplayPx, 0, Math.max(0, natural.height - sHeight));
+
+      return {
+        rect: { sx, sy, sWidth, sHeight },
+        outputWidth: Math.max(1, outputWidth),
+        outputHeight: Math.max(1, outputHeight),
+      };
+    }
+
+    // Letterbox modu: tum gorseli ciktiya yerlestir, bos alan beyaz bar olur.
+    // Cikti<->cerceve px olcegi (outputScale) gorseli 1:1 kaynak cozunurlukte
+    // cizecek sekilde secilir (upscale yok). Boylece bar pikselleri haric gorsel
+    // net kalir. Uzun kenar yine targetLongEdge ile sinirlidir.
+    const oneToOneOutputScale = 1 / (coverScale * zoom); // natural.width / displayedWidth
+    const frameLongEdge = Math.max(frameWidth, frameHeight);
+    const cappedOutputScale = Math.min(oneToOneOutputScale, targetLongEdge / frameLongEdge);
+    const outputScale = Math.max(cappedOutputScale, 1e-6);
+
+    const safeOutputWidth = Math.max(1, Math.round(frameWidth * outputScale));
+    const safeOutputHeight = Math.max(1, Math.round(frameHeight * outputScale));
+    // Gorselin cerceve koordinatindaki sol-ust kosesi (merkez + offset - yari boyut).
+    const imageLeftInFrame = (frameWidth - displayedWidth) / 2 + offset.x;
+    const imageTopInFrame = (frameHeight - displayedHeight) / 2 + offset.y;
 
     return {
-      rect: { sx, sy, sWidth, sHeight },
-      outputWidth: Math.max(1, outputWidth),
-      outputHeight: Math.max(1, outputHeight),
+      rect: { sx: 0, sy: 0, sWidth: natural.width, sHeight: natural.height },
+      outputWidth: safeOutputWidth,
+      outputHeight: safeOutputHeight,
+      destination: {
+        dx: imageLeftInFrame * outputScale,
+        dy: imageTopInFrame * outputScale,
+        dWidth: displayedWidth * outputScale,
+        dHeight: displayedHeight * outputScale,
+        background: LETTERBOX_BACKGROUND,
+      },
     };
   };
 
@@ -188,7 +238,7 @@ export default function ImageCropModal({
     setProcessing(true);
     setError(null);
     try {
-      const cropped = await cropImageToFile(file, info.rect, info.outputWidth, info.outputHeight);
+      const cropped = await cropImageToFile(file, info.rect, info.outputWidth, info.outputHeight, info.destination);
       onConfirm(cropped);
     } catch (cropError) {
       setError(cropError instanceof Error ? cropError.message : 'Görsel kırpılamadı. Lütfen tekrar deneyin.');
@@ -229,7 +279,9 @@ export default function ImageCropModal({
         <div className="px-5 py-4">
           <div
             ref={frameRef}
-            className="relative mx-auto w-full max-w-sm cursor-grab touch-none select-none overflow-hidden rounded-xl border-2 border-stone-200 bg-stone-100 active:cursor-grabbing"
+            // Arka plan beyaz: uzaklastirildiginda olusan letterbox barlari ciktiyla
+            // (LETTERBOX_BACKGROUND) ayni gorunsun.
+            className="relative mx-auto w-full max-w-sm cursor-grab touch-none select-none overflow-hidden rounded-xl border-2 border-stone-200 bg-white active:cursor-grabbing"
             style={{ aspectRatio }}
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
@@ -258,15 +310,15 @@ export default function ImageCropModal({
                 }
               />
             )}
-            {/* Ic kilavuz cerceve */}
-            <span className="pointer-events-none absolute inset-0 border-2 border-white/75 shadow-[inset_0_0_0_1px_rgba(0,0,0,0.2)]" />
+            {/* Ic kilavuz cerceve. Beyaz zeminde de gorunur olsun diye koyu hat. */}
+            <span className="pointer-events-none absolute inset-0 border border-stone-900/15 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.6)]" />
           </div>
 
           <div className="mt-4 flex items-center gap-3">
-            <ZoomIn className="h-4 w-4 shrink-0 text-stone-400" />
+            <ZoomOut className="h-4 w-4 shrink-0 text-stone-400" />
             <input
               type="range"
-              min={1}
+              min={MIN_ZOOM}
               max={MAX_ZOOM}
               step={ZOOM_STEP}
               value={zoom}
@@ -275,14 +327,16 @@ export default function ImageCropModal({
               aria-label="Yakınlaştırma"
               className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-stone-200 accent-[#D4AF37] disabled:opacity-50"
             />
+            <ZoomIn className="h-4 w-4 shrink-0 text-stone-400" />
             <span className="w-10 shrink-0 text-right text-[11px] font-semibold text-stone-400">
               {zoom.toFixed(1)}×
             </span>
           </div>
 
           <p className="mt-3 text-[11px] font-medium leading-relaxed text-stone-400">
-            Görseli sürükleyerek çerçevede görünecek alanı seç, kaydırıcı ile yakınlaştır. Çerçeve oranı
-            sabittir, görsel bu orana kırpılır.
+            Görseli sürükleyerek çerçevede görünecek alanı seç, kaydırıcı ile yakınlaştır veya uzaklaştır.
+            Uzaklaştırınca görsel çerçeveye sığar; boşta kalan kenarlar beyaz dolgu (letterbox) olur. Çerçeve
+            oranı sabittir, görsel bu orana kırpılır.
           </p>
 
           {belowSoftTarget && !belowHardFloor && (

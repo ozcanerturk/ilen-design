@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowDown, ArrowUp, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, ChevronDown, ChevronUp, X } from 'lucide-react';
 import type { Product, ProductColor } from '../../../types';
 import { getProductColorDisplay, normalizeProductColorHex } from '../../../utils/productColor';
 
@@ -26,6 +26,8 @@ function AdminProductColorManagerComponent({
   onMoveColor,
   onDeleteColor,
 }: AdminProductColorManagerProps) {
+  // Panel ilk acilista kapali (akordeon).
+  const [isOpen, setIsOpen] = React.useState(false);
   const productCountsByColor = React.useMemo(() => {
     const counts = new Map<string, number>();
     products.forEach((product) => {
@@ -41,10 +43,24 @@ function AdminProductColorManagerComponent({
 
   return (
     <div className="overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm">
-      <div className="border-b border-stone-100 bg-stone-50 px-5 py-4">
-        <h3 className="text-sm font-bold text-stone-900">Renk Yönetimi</h3>
-        <p className="mt-0.5 text-xs text-stone-500">Ürünlerde kullanılacak hazır renk sınıflarını oluşturun.</p>
-      </div>
+      <button
+        type="button"
+        onClick={() => setIsOpen((prev) => !prev)}
+        aria-expanded={isOpen}
+        className="flex w-full items-center justify-between gap-3 border-b border-stone-100 bg-stone-50 px-5 py-4 text-left transition-colors hover:bg-stone-100"
+      >
+        <div className="min-w-0">
+          <h3 className="text-sm font-bold text-stone-900">Renk Yönetimi</h3>
+          <p className="mt-0.5 text-xs text-stone-500">Ürünlerde kullanılacak hazır renk sınıflarını oluşturun.</p>
+        </div>
+        <div className="flex shrink-0 items-center gap-3">
+          <span className="rounded-full bg-[#0a261d]/10 px-2.5 py-1 text-xs font-bold text-[#0a261d]">
+            {colors.length} renk
+          </span>
+          {isOpen ? <ChevronUp className="h-5 w-5 text-stone-500" /> : <ChevronDown className="h-5 w-5 text-stone-500" />}
+        </div>
+      </button>
+      {isOpen && (
       <div className="space-y-3 p-4">
         <form onSubmit={onAddColor} className="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_8.5rem_auto]">
           <input
@@ -136,6 +152,7 @@ function AdminProductColorManagerComponent({
           )}
         </div>
       </div>
+      )}
     </div>
   );
 }

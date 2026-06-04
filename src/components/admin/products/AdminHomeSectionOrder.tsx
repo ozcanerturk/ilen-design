@@ -1,28 +1,34 @@
 import React from 'react';
-import { ArrowDown, ArrowUp, Flame, GripVertical, Sparkles, Star } from 'lucide-react';
+import { ArrowDown, ArrowUp, ChevronDown, ChevronUp, Flame, GripVertical, LayoutGrid, Sparkles, Star } from 'lucide-react';
 import { writeBatch, doc } from 'firebase/firestore/lite';
 import type { Product } from '../../../types';
 import { db } from '../../../services/firebaseDb';
 import { showAdminToast } from '../../ui/AdminToast';
 
-// Anasayfa vitrin bolumlerinin (Fırsatlar / Çok Satanlar / Yeni Gelenler)
-// BAGIMSIZ siralanmasini saglayan panel. Her bolum, urunun ilgili bayragina
-// (indirim / isBestSeller / isNewArrival) gore filtrelenir ve bolum-bazli
-// order alaniyla (dealsOrder / bestSellersOrder / newArrivalsOrder) siralanir.
-// Surukle-birak veya ok butonlariyla yeniden siralama yapilinca etkilenen tum
-// urunlere ardisik order yazilir (Firestore batch) ve snapshot yeniden senkron
-// edilir (onPersisted). Snapshot builder'lari (homepageSnapshotAdmin.ts +
-// firebase-functions/exportHomepageSnapshot.js) ayni alanlari okur.
+// Anasayfa vitrin bolumlerinin (Fırsatlar / Çok Satanlar / Yeni Gelenler) ve
+// genel urun listesinin (Tüm Ürünler) BAGIMSIZ siralanmasini saglayan panel.
+// Vitrin bolumleri urunun ilgili bayragina (indirim / isBestSeller /
+// isNewArrival) gore filtrelenir ve bolum-bazli order alaniyla (dealsOrder /
+// bestSellersOrder / newArrivalsOrder) siralanir. "Tüm Ürünler" sekmesi ise tum
+// aktif urunleri genel `order` alaniyla siralar (eski sira-numarasi yerine
+// gorsel surukle-birak). Surukle-birak veya ok butonlariyla yeniden siralama
+// yapilinca etkilenen tum urunlere ardisik order yazilir (Firestore batch) ve
+// snapshot yeniden senkron edilir (onPersisted). Snapshot builder'lari
+// (homepageSnapshotAdmin.ts + firebase-functions/exportHomepageSnapshot.js) ayni
+// alanlari okur.
 
-type HomeSectionKey = 'deals' | 'bestSellers' | 'newArrivals';
+type HomeSectionKey = 'all' | 'deals' | 'bestSellers' | 'newArrivals';
 
 type SectionConfig = {
   key: HomeSectionKey;
-  orderField: 'dealsOrder' | 'bestSellersOrder' | 'newArrivalsOrder';
+  orderField: 'order' | 'dealsOrder' | 'bestSellersOrder' | 'newArrivalsOrder';
   label: string;
   icon: React.ComponentType<{ className?: string }>;
   emptyHint: string;
   matches: (product: Product) => boolean;
+  // Vitrin bolumlerinde ilk N urun anasayfaya cikar; "Tüm Ürünler"de boyle bir
+  // gorunurluk esigi yok (limitsiz).
+  hasVisibleLimit: boolean;
 };
 
 const isDealProduct = (product: Product) => {
@@ -36,12 +42,22 @@ const isDealProduct = (product: Product) => {
 
 const SECTIONS: SectionConfig[] = [
   {
+    key: 'all',
+    orderField: 'order',
+    label: 'Tüm Ürünler',
+    icon: LayoutGrid,
+    emptyHint: 'Henüz aktif ürün yok.',
+    matches: () => true,
+    hasVisibleLimit: false,
+  },
+  {
     key: 'deals',
     orderField: 'dealsOrder',
     label: 'Öne Çıkan Fırsatlar',
     icon: Flame,
     emptyHint: 'Henüz fırsat/indirimli ürün yok. Ürüne indirim veya “Fırsat” işareti ekleyin.',
     matches: isDealProduct,
+    hasVisibleLimit: true,
   },
   {
     key: 'bestSellers',
@@ -50,6 +66,7 @@ const SECTIONS: SectionConfig[] = [
     icon: Star,
     emptyHint: 'Henüz “Çok Satan” işaretli ürün yok.',
     matches: (product) => Boolean(product.isBestSeller),
+    hasVisibleLimit: true,
   },
   {
     key: 'newArrivals',
@@ -58,6 +75,7 @@ const SECTIONS: SectionConfig[] = [
     icon: Sparkles,
     emptyHint: 'Henüz “Yeni” işaretli ürün yok.',
     matches: (product) => Boolean(product.isNewArrival),
+    hasVisibleLimit: true,
   },
 ];
 
@@ -104,7 +122,9 @@ type AdminHomeSectionOrderProps = {
 };
 
 function AdminHomeSectionOrderComponent({ products, onPersisted }: AdminHomeSectionOrderProps) {
-  const [activeSectionKey, setActiveSectionKey] = React.useState<HomeSectionKey>('deals');
+  // Panel ilk acilista kapali (sekme/akordeon). Acilinca aktif bolum gosterilir.
+  const [isOpen, setIsOpen] = React.useState(false);
+  const [activeSectionKey, setActiveSectionKey] = React.useState<HomeSectionKey>('all');
   const [draggedIdx, setDraggedIdx] = React.useState<number | null>(null);
   const [isSaving, setIsSaving] = React.useState(false);
 
@@ -118,7 +138,8 @@ function AdminHomeSectionOrderComponent({ products, onPersisted }: AdminHomeSect
     async (orderedSectionProducts: Product[]) => {
       const field = activeSection.orderField;
       // Etkilenen urunlere ardisik (0,1,2,...) bolum-order yaz. Diger bolumlerin
-      // order alanlari ve genel `order` degismez.
+      // order alanlari (ve "Tüm Ürünler" disindaki bolumlerde genel `order`)
+      // degismez.
       const orderById = new Map(orderedSectionProducts.map((product, index) => [product.id, index]));
       const nextProducts = products.map((product) =>
         orderById.has(product.id) ? { ...product, [field]: orderById.get(product.id)! } : product
@@ -183,102 +204,130 @@ function AdminHomeSectionOrderComponent({ products, onPersisted }: AdminHomeSect
     [moveProduct]
   );
 
+  // Akordeon basligindaki ozet: toplam aktif urun sayisi.
+  const activeProductCount = React.useMemo(
+    () => products.filter((product) => product.isActive !== false).length,
+    [products]
+  );
+
   return (
     <div className="overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm">
-      <div className="border-b border-stone-100 bg-stone-50 px-5 py-4">
-        <h3 className="text-sm font-bold text-stone-900">Anasayfa Vitrin Sıralaması</h3>
-        <p className="mt-0.5 text-xs text-stone-500">
-          Her bölümün ürün kartlarını bağımsız sıralayın. Sürükleyip bırakın veya okları kullanın.
-          İlk {SECTION_VISIBLE_LIMIT} ürün anasayfada gösterilir.
-        </p>
-      </div>
+      <button
+        type="button"
+        onClick={() => setIsOpen((prev) => !prev)}
+        aria-expanded={isOpen}
+        className="flex w-full items-center justify-between gap-3 border-b border-stone-100 bg-stone-50 px-5 py-4 text-left transition-colors hover:bg-stone-100"
+      >
+        <div className="min-w-0">
+          <h3 className="text-sm font-bold text-stone-900">Anasayfa Vitrin &amp; Ürün Sıralaması</h3>
+          <p className="mt-0.5 text-xs text-stone-500">
+            Anasayfa bölümlerini ve genel ürün listesini sürükleyip bırakarak sıralayın.
+          </p>
+        </div>
+        <div className="flex shrink-0 items-center gap-3">
+          <span className="rounded-full bg-[#0a261d]/10 px-2.5 py-1 text-xs font-bold text-[#0a261d]">
+            {activeProductCount} ürün
+          </span>
+          {isOpen ? <ChevronUp className="h-5 w-5 text-stone-500" /> : <ChevronDown className="h-5 w-5 text-stone-500" />}
+        </div>
+      </button>
 
-      <div className="flex flex-wrap gap-2 border-b border-stone-100 px-4 py-3">
-        {SECTIONS.map((section) => {
-          const Icon = section.icon;
-          const count = getSectionProducts(products, section).length;
-          const isActive = section.key === activeSectionKey;
-          return (
-            <button
-              key={section.key}
-              type="button"
-              onClick={() => setActiveSectionKey(section.key)}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors ${
-                isActive
-                  ? 'border-[#0a261d] bg-[#0a261d] text-white'
-                  : 'border-stone-200 bg-white text-stone-600 hover:border-stone-300 hover:text-[#0a261d]'
-              }`}
-            >
-              <Icon className="h-3.5 w-3.5" />
-              {section.label}
-              <span
-                className={`ml-0.5 rounded-full px-1.5 py-0.5 text-[10px] ${
-                  isActive ? 'bg-white/20 text-white' : 'bg-stone-100 text-stone-500'
-                }`}
-              >
-                {count}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-
-      <div className="space-y-1.5 p-4">
-        {sectionProducts.length === 0 ? (
-          <p className="py-6 text-center text-xs text-stone-400">{activeSection.emptyHint}</p>
-        ) : (
-          sectionProducts.map((product, index) => {
-            const isBeyondLimit = index >= SECTION_VISIBLE_LIMIT;
-            return (
-              <div
-                key={product.id}
-                draggable={!isSaving}
-                onDragStart={(event) => handleDragStart(event, index)}
-                onDragOver={handleDragOver}
-                onDrop={(event) => handleDrop(event, index)}
-                onDragEnd={() => setDraggedIdx(null)}
-                className={`flex items-center gap-2 rounded-lg border bg-stone-50 px-3 py-2 transition-colors hover:border-stone-300 ${
-                  draggedIdx === index ? 'border-[#D4AF37] opacity-60' : 'border-stone-200'
-                } ${isBeyondLimit ? 'opacity-50' : ''} ${isSaving ? 'cursor-wait' : 'cursor-grab active:cursor-grabbing'}`}
-              >
-                <GripVertical className="h-4 w-4 shrink-0 text-stone-300" aria-hidden="true" />
-                <span className="w-5 shrink-0 text-center text-[11px] font-bold text-stone-400">{index + 1}</span>
-                <div className="h-9 w-9 shrink-0 overflow-hidden rounded-lg border border-stone-200 bg-stone-100">
-                  {product.imageUrl ? (
-                    <img src={product.imageUrl} alt="" className="h-full w-full object-cover" />
-                  ) : null}
-                </div>
-                <span className="min-w-0 flex-1 truncate text-sm font-medium text-stone-700">{product.name}</span>
-                {isBeyondLimit && (
-                  <span className="shrink-0 rounded-md bg-amber-50 px-1.5 py-0.5 text-[9px] font-bold text-amber-600">
-                    gizli
+      {isOpen && (
+        <>
+          <div className="flex flex-wrap gap-2 border-b border-stone-100 px-4 py-3">
+            {SECTIONS.map((section) => {
+              const Icon = section.icon;
+              const count = getSectionProducts(products, section).length;
+              const isActive = section.key === activeSectionKey;
+              return (
+                <button
+                  key={section.key}
+                  type="button"
+                  onClick={() => setActiveSectionKey(section.key)}
+                  className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors ${
+                    isActive
+                      ? 'border-[#0a261d] bg-[#0a261d] text-white'
+                      : 'border-stone-200 bg-white text-stone-600 hover:border-stone-300 hover:text-[#0a261d]'
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  {section.label}
+                  <span
+                    className={`ml-0.5 rounded-full px-1.5 py-0.5 text-[10px] ${
+                      isActive ? 'bg-white/20 text-white' : 'bg-stone-100 text-stone-500'
+                    }`}
+                  >
+                    {count}
                   </span>
-                )}
-                <div className="flex shrink-0 flex-col gap-0.5">
-                  <button
-                    type="button"
-                    onClick={() => moveProduct(index, index - 1)}
-                    disabled={index === 0 || isSaving}
-                    className="text-stone-300 transition-colors hover:text-stone-700 disabled:opacity-20"
-                    aria-label={`${product.name} ürününü yukarı taşı`}
+                </button>
+              );
+            })}
+          </div>
+
+          <p className="border-b border-stone-100 px-4 py-2 text-[11px] text-stone-500">
+            {activeSection.hasVisibleLimit
+              ? `İlk ${SECTION_VISIBLE_LIMIT} ürün anasayfada gösterilir; sonrakiler “gizli” olarak işaretlenir.`
+              : 'Buradaki sıra, /ürünler sayfasındaki genel listelemeyi belirler. Tümü gösterilir.'}
+          </p>
+
+          <div className="max-h-[28rem] space-y-1.5 overflow-y-auto p-4">
+            {sectionProducts.length === 0 ? (
+              <p className="py-6 text-center text-xs text-stone-400">{activeSection.emptyHint}</p>
+            ) : (
+              sectionProducts.map((product, index) => {
+                const isBeyondLimit = activeSection.hasVisibleLimit && index >= SECTION_VISIBLE_LIMIT;
+                return (
+                  <div
+                    key={product.id}
+                    draggable={!isSaving}
+                    onDragStart={(event) => handleDragStart(event, index)}
+                    onDragOver={handleDragOver}
+                    onDrop={(event) => handleDrop(event, index)}
+                    onDragEnd={() => setDraggedIdx(null)}
+                    className={`flex items-center gap-2 rounded-lg border bg-stone-50 px-3 py-2 transition-colors hover:border-stone-300 ${
+                      draggedIdx === index ? 'border-[#D4AF37] opacity-60' : 'border-stone-200'
+                    } ${isBeyondLimit ? 'opacity-50' : ''} ${isSaving ? 'cursor-wait' : 'cursor-grab active:cursor-grabbing'}`}
                   >
-                    <ArrowUp className="h-3 w-3" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => moveProduct(index, index + 1)}
-                    disabled={index === sectionProducts.length - 1 || isSaving}
-                    className="text-stone-300 transition-colors hover:text-stone-700 disabled:opacity-20"
-                    aria-label={`${product.name} ürününü aşağı taşı`}
-                  >
-                    <ArrowDown className="h-3 w-3" />
-                  </button>
-                </div>
-              </div>
-            );
-          })
-        )}
-      </div>
+                    <GripVertical className="h-4 w-4 shrink-0 text-stone-300" aria-hidden="true" />
+                    <span className="w-5 shrink-0 text-center text-[11px] font-bold text-stone-400">{index + 1}</span>
+                    <div className="h-9 w-9 shrink-0 overflow-hidden rounded-lg border border-stone-200 bg-stone-100">
+                      {product.imageUrl ? (
+                        <img src={product.imageUrl} alt="" className="h-full w-full object-cover" />
+                      ) : null}
+                    </div>
+                    <span className="min-w-0 flex-1 truncate text-sm font-medium text-stone-700">{product.name}</span>
+                    {isBeyondLimit && (
+                      <span className="shrink-0 rounded-md bg-amber-50 px-1.5 py-0.5 text-[9px] font-bold text-amber-600">
+                        gizli
+                      </span>
+                    )}
+                    <div className="flex shrink-0 flex-col gap-0.5">
+                      <button
+                        type="button"
+                        onClick={() => moveProduct(index, index - 1)}
+                        disabled={index === 0 || isSaving}
+                        className="text-stone-300 transition-colors hover:text-stone-700 disabled:opacity-20"
+                        aria-label={`${product.name} ürününü yukarı taşı`}
+                      >
+                        <ArrowUp className="h-3 w-3" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => moveProduct(index, index + 1)}
+                        disabled={index === sectionProducts.length - 1 || isSaving}
+                        className="text-stone-300 transition-colors hover:text-stone-700 disabled:opacity-20"
+                        aria-label={`${product.name} ürününü aşağı taşı`}
+                      >
+                        <ArrowDown className="h-3 w-3" />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        </>
+      )}
     </div>
   );
 }

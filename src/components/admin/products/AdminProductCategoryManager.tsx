@@ -1,6 +1,6 @@
 import React from 'react';
 import type { Product, ProductCategory } from '../../../types';
-import { ArrowDown, ArrowUp, Check, Pencil, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Check, ChevronDown, ChevronUp, Pencil, X } from 'lucide-react';
 import { DISCOUNTED_CATEGORY } from '../../../constants/productCategories';
 import { getProductCategoryIds, getProductCategoryNames } from '../../../utils/productCategoryFields';
 
@@ -38,6 +38,8 @@ function AdminProductCategoryManagerComponent({
   onDeleteCategory,
   onUpdateCategory,
 }: AdminProductCategoryManagerProps) {
+  // Panel ilk acilista kapali (akordeon).
+  const [isOpen, setIsOpen] = React.useState(false);
   // Hangi kategorinin SEO bilgileri duzenleniyor + taslak metinler (baslik + aciklama).
   const [editingId, setEditingId] = React.useState<string | null>(null);
   const [draftTitle, setDraftTitle] = React.useState('');
@@ -78,9 +80,21 @@ function AdminProductCategoryManagerComponent({
 
   return (
     <div className="bg-white rounded-xl border border-stone-200 shadow-sm overflow-hidden">
-      <div className="px-5 py-4 border-b border-stone-100 bg-stone-50">
-        <h3 className="font-bold text-stone-900 text-sm">Kategori Yönetimi</h3>
-      </div>
+      <button
+        type="button"
+        onClick={() => setIsOpen((prev) => !prev)}
+        aria-expanded={isOpen}
+        className="flex w-full items-center justify-between gap-3 border-b border-stone-100 bg-stone-50 px-5 py-4 text-left transition-colors hover:bg-stone-100"
+      >
+        <h3 className="text-sm font-bold text-stone-900">Kategori Yönetimi</h3>
+        <div className="flex shrink-0 items-center gap-3">
+          <span className="rounded-full bg-[#0a261d]/10 px-2.5 py-1 text-xs font-bold text-[#0a261d]">
+            {visibleCategories.length} kategori
+          </span>
+          {isOpen ? <ChevronUp className="h-5 w-5 text-stone-500" /> : <ChevronDown className="h-5 w-5 text-stone-500" />}
+        </div>
+      </button>
+      {isOpen && (
       <div className="p-4 space-y-3">
         <form onSubmit={onAddCategory} className="flex gap-2">
           <input
@@ -214,6 +228,7 @@ function AdminProductCategoryManagerComponent({
           )}
         </div>
       </div>
+      )}
     </div>
   );
 }
