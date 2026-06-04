@@ -25,6 +25,7 @@ import {
   shouldRunAmbientMotion,
   subscribeToMotionPreferenceChange,
 } from '../../utils/motionPreferences';
+import { runAfterCriticalPaint } from '../../utils/runAfterCriticalPaint';
 
 const HERO_AUTOPLAY_MS = 7000;
 const HERO_AUTOPLAY_RESUME_DELAY_MS = 20000;
@@ -420,28 +421,44 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({
       applySnapshotBanners(snapshot);
     });
 
-    fetchPublicHomepageSnapshot()
-      .then((snapshot) => {
-        const didApplyPublicSnapshot = applySnapshotBanners(snapshot);
-        if (!didApplyPublicSnapshot && isMounted) {
-          setIsLoadingBanners(false);
-        }
-        // Public snapshot tamamen bossa Firestore fallback'ine git (cold-deploy edge case).
-        // DEV: lokal de Cloudflare deploy yok, public snapshot bayat kalir -> her zaman dogrula.
-        if (!didApplyPublicSnapshot || (snapshot?.heroBanners?.length || 0) === 0 || import.meta.env.DEV) {
-          return fetchFirestoreHomepageSnapshot(true).then((firestoreSnapshot) => {
-            applySnapshotBanners(firestoreSnapshot);
-          });
-        }
-        return undefined;
-      })
-      .catch((err) => {
-        console.error('Hero bannerlar yüklenirken hata:', err);
-        if (isMounted) setIsLoadingBanners(false);
-      });
+    const runSnapshotRefresh = () => {
+      if (!isMounted) return;
+      fetchPublicHomepageSnapshot()
+        .then((snapshot) => {
+          const didApplyPublicSnapshot = applySnapshotBanners(snapshot);
+          if (!didApplyPublicSnapshot && isMounted) {
+            setIsLoadingBanners(false);
+          }
+          // Public snapshot tamamen bossa Firestore fallback'ine git (cold-deploy edge case).
+          // DEV: lokal de Cloudflare deploy yok, public snapshot bayat kalir -> her zaman dogrula.
+          if (!didApplyPublicSnapshot || (snapshot?.heroBanners?.length || 0) === 0 || import.meta.env.DEV) {
+            return fetchFirestoreHomepageSnapshot(true).then((firestoreSnapshot) => {
+              applySnapshotBanners(firestoreSnapshot);
+            });
+          }
+          return undefined;
+        })
+        .catch((err) => {
+          console.error('Hero bannerlar yüklenirken hata:', err);
+          if (isMounted) setIsLoadingBanners(false);
+        });
+    };
+
+    // PERF (LCP): Hero VERISI zaten SSR prop'lariyla (initialBanners) render edildi;
+    // bu fetch SADECE post-hydration tazeleme. 474KB homepage-snapshot.json'u LCP
+    // penceresinde cekmek hero gorseli ile network/CPU yarisina giriyordu
+    // (resourceLoadDelay'i sisirip LCP'yi geciktiriyordu). Hero SSR'dan BILINIYORSA
+    // tazelemeyi kritik paint sonrasina ertele; bilinmiyorsa (cold render) hemen cek.
+    let cancelDeferredRefresh: (() => void) | undefined;
+    if (initialHeroBannersKnown === true) {
+      cancelDeferredRefresh = runAfterCriticalPaint(runSnapshotRefresh);
+    } else {
+      runSnapshotRefresh();
+    }
 
     return () => {
       isMounted = false;
+      cancelDeferredRefresh?.();
       unsubscribeSnapshotCache();
     };
   }, []);
@@ -492,34 +509,45 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({
             />
           </div>
         ) : (
-          /* KRITIK (capraz-viewport gorsel israfi): mobil + desktop setleri AYNI
-             ANDA render edilir, biri CSS ile gizlenir. Tarayici display:none icindeki
-             loading=lazy gorseli INDIRMEZ (deneyle dogrulandi), eager olani indirir.
-             Bu yuzden HER IKI seti de defer=true ile sariyoruz -> gizli setin gorselleri
-             hic cekilmez; gorunur setin gorselleri viewport'ta oldugu icin yine hemen
-             yuklenir, LCP'yi media-scoped <link rel=preload> (page.tsx) garanti eder. */
-          <HeroDeferImagesContext.Provider value={true}>
+          /* KRITIK (capraz-viewport gorsel israfi + mobil LCP): mobil + desktop
+             setleri AYNI ANDA render edilir, biri CSS ile gizlenir. Tarayici
+             display:none icindeki loading=lazy gorseli INDIRMEZ (deneyle dogrulandi),
+             eager olani indirir. Bu yuzden her sete kendi viewport gorunurlugunu
+             veriyoruz (bkz HeroDeferImagesContext):
+               - MOBIL set -> 'mobile': oncelikli gorsel EAGER kalir. Lighthouse mobil
+                 olcum yapar; mobil LCP gorseli boylece resourceLoadDelay olmadan
+                 hemen iner (onceki "her ikisi de defer" yaklasimi LCP'yi ~1.3s
+                 geciktirip lcp-discovery skorunu 0 yapiyordu).
+               - DESKTOP set -> 'desktop': oncelikli gorsel LAZY. Mobil (asil CWV
+                 olcumu) viewport'unda bu set display:none oldugu icin gorsel HIC
+                 inmez. Masaustunde set gorunur + viewport'ta oldugu icin lazy gorsel
+                 yine hemen yuklenir; LCP'yi media-scoped <link rel=preload> garanti eder. */
+          <>
             {/* Desktop / Tablet seti: md ve uzeri gorunur (CSS, JS degil). */}
-            <div className="hidden md:block">
-              <HeroBannerSet
-                banners={desktopBanners}
-                heroLayout={heroLayout}
-                heroSliderSettings={heroSliderSettings}
-                isPageVisible={isPageVisible}
-                allowAmbientMotion={allowAmbientMotion}
-              />
-            </div>
+            <HeroDeferImagesContext.Provider value="desktop">
+              <div className="hidden md:block">
+                <HeroBannerSet
+                  banners={desktopBanners}
+                  heroLayout={heroLayout}
+                  heroSliderSettings={heroSliderSettings}
+                  isPageVisible={isPageVisible}
+                  allowAmbientMotion={allowAmbientMotion}
+                />
+              </div>
+            </HeroDeferImagesContext.Provider>
             {/* Mobil seti: md altinda gorunur (CSS, JS degil). */}
-            <div className="block md:hidden">
-              <HeroBannerSet
-                banners={mobileBanners}
-                heroLayout={heroLayout}
-                heroSliderSettings={heroSliderSettings}
-                isPageVisible={isPageVisible}
-                allowAmbientMotion={allowAmbientMotion}
-              />
-            </div>
-          </HeroDeferImagesContext.Provider>
+            <HeroDeferImagesContext.Provider value="mobile">
+              <div className="block md:hidden">
+                <HeroBannerSet
+                  banners={mobileBanners}
+                  heroLayout={heroLayout}
+                  heroSliderSettings={heroSliderSettings}
+                  isPageVisible={isPageVisible}
+                  allowAmbientMotion={allowAmbientMotion}
+                />
+              </div>
+            </HeroDeferImagesContext.Provider>
+          </>
         )}
       </header>
     </section>

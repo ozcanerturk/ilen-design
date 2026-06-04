@@ -67,7 +67,11 @@ export const CONTENT_IMAGE_VARIANTS: VariantConfig[] = [
 // ile sinirlanir). Detay/fullscreen netligi onceki 0.84-0.87 setine gore belirgin
 // artar; her varyant ayri dosya yuklendiginden 5MB/dosya limitine takilma riski dusuk.
 export const PRODUCT_VARIANTS: VariantConfig[] = [
-  { width: 300, suffix: '300w', quality: 0.88 },
+  // 300w SADECE urun kartlarinda kullanilir (~162px gosterim alani). Bu kadar kucuk
+  // bir alanda q0.80 ile q0.88 farki gozle ayirt edilemez ama dosya ~%30 kuculur
+  // (Lighthouse image-delivery: ~210KB tasarruf + "increase compression factor").
+  // Detay/zoom variant'lari (600w+) yuksek kalitede kalir -> netlik korunur.
+  { width: 300, suffix: '300w', quality: 0.8 },
   { width: 600, suffix: '600w', quality: 0.89 },
   { width: 900, suffix: '900w', quality: 0.9 },
   { width: 1200, suffix: '1200w', quality: 0.9 },

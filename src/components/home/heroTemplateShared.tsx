@@ -22,12 +22,27 @@ export const TITLE_STYLE: React.CSSProperties = { fontFamily: HERO_TITLE_FONT_FA
 // SSR hero artik mobil + desktop banner setlerini AYNI ANDA render edip CSS
 // (hidden md:block / block md:hidden) ile gorunurlugu secer. Sorun: tarayici
 // display:none icindeki loading=eager gorselleri YINE indirir (deneyle dogrulandi),
-// loading=lazy olanlari indirmez. Bu context true oldugunda hero gorselleri lazy
-// olur -> GIZLI set (display:none) hic indirilmez, GORUNUR set viewport'ta oldugu
-// icin hemen yuklenir + LCP gorseli media-scoped <link rel=preload> ile zaten
-// yuksek oncelikli gelir. Default false: eski (priority/eager) davranis korunur,
-// hicbir mevcut kullanim etkilenmez.
-export const HeroDeferImagesContext = React.createContext(false);
+// loading=lazy olanlari indirmez.
+//
+// Context degeri o setin "varsayilan viewport'ta gizli olup olmadigini" anlatir:
+//   - 'mobile'  set: mobilde GORUNUR, masaustunde gizli  -> oncelikli gorseli EAGER
+//                    birak (Lighthouse mobil test eder; LCP burasi). Masaustunde
+//                    bu set display:none ama eager oldugu icin 1 gorsel bosa iner;
+//                    bilincli kabul: mobil LCP > masaustu 1 ekstra istek.
+//   - 'desktop' set: mobilde gizli -> oncelikli gorseli LAZY yap ki MOBIL'de (asil
+//                    Core Web Vitals olcumu) display:none gizli desktop gorseli
+//                    INMESIN. Masaustunde set gorunur + viewport'ta oldugu icin
+//                    lazy gorsel yine hemen yuklenir; LCP'yi media-scoped
+//                    <link rel=preload> (page.tsx) garanti eder.
+//   - null (default): tek-viewport / legacy kullanim — eski eager davranisi korunur.
+export type HeroImageVisibility = 'mobile' | 'desktop' | null;
+export const HeroDeferImagesContext = React.createContext<HeroImageVisibility>(null);
+
+// Bir setin oncelikli hero gorseli EAGER (yuksek oncelik) yuklenmeli mi?
+// Sadece 'desktop' set (mobilde gizli) lazy'ye duser; 'mobile' ve legacy (null)
+// eager kalir -> mobil LCP gorseli resourceLoadDelay olmadan hemen iner.
+export const shouldEagerLoadHeroImage = (visibility: HeroImageVisibility): boolean =>
+  visibility !== 'desktop';
 
 export const heroContentClass = (isSliderActive?: boolean) =>
   isSliderActive === false ? 'hero-content-hidden' : 'hero-content-fade';
@@ -180,12 +195,12 @@ const HeroMotionImage = React.forwardRef<HTMLImageElement, HeroMotionImageProps>
   isVisibleSlide = true,
   motionKey,
 }, ref) => {
-  // deferImages: bu set CSS ile gizlenebilir (mobil/desktop SSR cift-render).
-  // Gizli set display:none olur; lazy gorsel indirilmez. Bu yuzden priority'yi
-  // bastirir -> lazy. Gorunur sette img viewport'ta oldugu icin yine hemen yuklenir,
-  // LCP'yi media-scoped preload garanti eder.
-  const deferImages = React.useContext(HeroDeferImagesContext);
-  const effectivePriority = isPriorityImage && !deferImages;
+  // setVisibility: bu setin varsayilan-viewport gorunurlugu (bkz HeroDeferImagesContext).
+  // 'desktop' set mobilde gizlidir -> oncelikli gorseli lazy yap (mobil CWV olcumunde
+  // display:none gizli gorsel inmesin). 'mobile' set + null ise oncelikli gorsel eager
+  // kalir; mobil LCP gorseli boylece resourceLoadDelay olmadan hemen indirilir.
+  const setVisibility = React.useContext(HeroDeferImagesContext);
+  const effectivePriority = isPriorityImage && setVisibility !== 'desktop';
   const imageVariants = getHeroImageVariantsForUrl(banner, imageUrl);
   const avifSource = getResponsiveImageSourceProps(imageVariants, imageSizes, 'avif');
   const image = (

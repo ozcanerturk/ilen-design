@@ -6,6 +6,7 @@ import type { HeroBannerThemeTokens } from '../heroBannerThemes';
 import {
   POLAROID_HERO_IMAGE_SIZES,
   HeroDeferImagesContext,
+  shouldEagerLoadHeroImage,
   TITLE_STYLE,
   getHeroImageFitStyle,
   heroContentClass,
@@ -22,8 +23,9 @@ const PolaroidStickerMobileBanner = React.memo(({
   theme,
   idx,
 }: { banner: HeroBanner; theme: HeroBannerThemeTokens; idx: number } & SliderAnimationProps) => {
-  // Gizli set (CSS display:none) gorseli indirmesin diye priority'yi bastir (lazy).
-  const deferImages = React.useContext(HeroDeferImagesContext);
+  // Sadece masaustu-set (mobilde display:none) gorseli lazy'ye duser; mobil set
+  // eager kalir -> mobil LCP gorseli hemen iner (bkz shouldEagerLoadHeroImage).
+  const deferImages = !shouldEagerLoadHeroImage(React.useContext(HeroDeferImagesContext));
   const align = resolveAlign(banner);
   const rowJustifyClass =
     align === 'center' ? 'justify-center' : align === 'right' ? 'justify-end' : 'justify-start';

@@ -11,6 +11,7 @@ import {
   type HomepageSnapshot,
 } from '../services/homepageSnapshot';
 import { useIntersectionLoader } from '../utils/useIntersectionLoader';
+import { runAfterCriticalPaint } from '../utils/runAfterCriticalPaint';
 import {
   scheduleHomeBackgroundSnapshotRefresh,
   scheduleHomeDealsReveal,
@@ -519,28 +520,45 @@ function Home({ skipDealsSection = false, skipBestSellersSection = false }: Home
         });
     };
 
-    fetchPublicHomepageSnapshot()
-      .then((snapshot) => {
-        const homeProducts = getSnapshotHomeProductLists(snapshot);
-        const publicHasProducts = !!homeProducts && hasAnyHomeProduct(homeProducts);
+    const runSnapshotRefresh = () => {
+      if (!isMounted) return;
+      fetchPublicHomepageSnapshot()
+        .then((snapshot) => {
+          const homeProducts = getSnapshotHomeProductLists(snapshot);
+          const publicHasProducts = !!homeProducts && hasAnyHomeProduct(homeProducts);
 
-        if (publicHasProducts) {
-          // Public snapshot'ta urun var -> normal akis. Otomatik Firestore refresh'i
-          // calistirmiyoruz; tazelik manuel canli yayin akisi ile gelir.
-          applySnapshotProducts(snapshot);
-          return;
-        }
+          if (publicHasProducts) {
+            // Public snapshot'ta urun var -> normal akis. Otomatik Firestore refresh'i
+            // calistirmiyoruz; tazelik manuel canli yayin akisi ile gelir.
+            applySnapshotProducts(snapshot);
+            return;
+          }
 
-        // Public snapshot bos veya icerik yok — error mesajini hemen
-        // gosterme, Firestore'dan dogrudan cekmeyi dene. Public snapshot
-        // 'known but empty' state'i set edip 'urun yok' mesajini tetiklemesin
-        // diye burada applySnapshotProducts'i atliyoruz.
-        scheduleFallbackTask(fetchFirestoreNow);
-      })
-      .catch((err) => {
-        console.error('Ana sayfa snapshot verisi okunurken hata:', err);
-        scheduleFallbackTask(fetchFirestoreNow);
-      });
+          // Public snapshot bos veya icerik yok — error mesajini hemen
+          // gosterme, Firestore'dan dogrudan cekmeyi dene. Public snapshot
+          // 'known but empty' state'i set edip 'urun yok' mesajini tetiklemesin
+          // diye burada applySnapshotProducts'i atliyoruz.
+          scheduleFallbackTask(fetchFirestoreNow);
+        })
+        .catch((err) => {
+          console.error('Ana sayfa snapshot verisi okunurken hata:', err);
+          scheduleFallbackTask(fetchFirestoreNow);
+        });
+    };
+
+    // PERF (LCP): Bu fetch ayni 474KB homepage-snapshot.json'u (HeroBannersSection ile
+    // paylasilan publicSnapshotPromise uzerinden) cekiyor. Urunler SSR section'lardan
+    // (skipDeals/skipBestSellers) ya da optimistik cache'ten zaten ekranda ise, bu fetch
+    // saf tazeleme; LCP penceresinde ag/CPU yarisina girmesin diye kritik paint sonrasina
+    // ertele. Aksi halde (cold render, ekranda urun yok) hemen cek.
+    const productsAlreadyVisible =
+      (skipDealsSection && skipBestSellersSection) || canUseCachedHomeProducts;
+    if (productsAlreadyVisible) {
+      const cancelDeferredRefresh = runAfterCriticalPaint(runSnapshotRefresh);
+      backgroundTaskCleanups.add(cancelDeferredRefresh);
+    } else {
+      runSnapshotRefresh();
+    }
 
     const orchestrationCleanups: Array<() => void> = [];
     orchestrationCleanups.push(scheduleHomeDealsReveal(() => setShouldPrioritizeDealImages(true)));
