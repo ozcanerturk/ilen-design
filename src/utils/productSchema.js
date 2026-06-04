@@ -25,6 +25,7 @@
  * @property {string} defaultImage
  * @property {AggregateRatingInput | null | undefined} [aggregateRating]
  * @property {ReviewInput[] | null | undefined} [reviews]
+ * @property {string | null | undefined} [dateModified]
  */
 
 /**
@@ -41,6 +42,18 @@ const formatDimensionValue = (value) => {
   if (!normalizedValue) return '';
 
   return /\bcm\b/iu.test(normalizedValue) ? normalizedValue : `${normalizedValue} cm`;
+};
+
+/**
+ * ISO tarih dizesini dogrula; gecersizse undefined dondur (schema'ya yazilmaz).
+ * @param {string | null | undefined} value
+ */
+const normalizeDateModified = (value) => {
+  if (typeof value !== 'string') return undefined;
+  const trimmed = value.trim();
+  if (!trimmed) return undefined;
+  const ms = new Date(trimmed).getTime();
+  return Number.isFinite(ms) ? new Date(ms).toISOString() : undefined;
 };
 
 /**
@@ -114,6 +127,7 @@ export const buildProductSchemaData = ({
   defaultImage,
   aggregateRating,
   reviews,
+  dateModified,
 }) => {
   const productImages = Array.isArray(imageUrls) && imageUrls.length > 0
     ? imageUrls
@@ -129,6 +143,9 @@ export const buildProductSchemaData = ({
 
   const aggregateNode = buildAggregateRatingNode(aggregateRating);
   const reviewNodes = buildReviewNodes(reviews, productUrl);
+  // dateModified yalnizca gercek bir rating varken anlamlidir (yorum tazeligini
+  // bildirir). Rating yoksa tarih yazmayiz -> tutarli/dogru sinyal.
+  const normalizedDateModified = aggregateNode ? normalizeDateModified(dateModified) : undefined;
 
   return {
     '@context': 'https://schema.org',
@@ -153,6 +170,7 @@ export const buildProductSchemaData = ({
       availability: product?.isAvailable === false ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
       itemCondition: 'https://schema.org/NewCondition',
     },
+    ...(normalizedDateModified ? { dateModified: normalizedDateModified } : {}),
     ...(aggregateNode ? { aggregateRating: aggregateNode } : {}),
     ...(reviewNodes ? { review: reviewNodes } : {}),
   };

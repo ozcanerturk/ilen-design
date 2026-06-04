@@ -250,9 +250,13 @@ const buildAggregateMap = (aggregates) => {
     const ratingCount = typeof entry.ratingCount === 'number' ? Math.max(0, Math.floor(entry.ratingCount)) : 0;
     const ratingAverage = typeof entry.ratingAverage === 'number' ? Math.max(0, Math.min(5, entry.ratingAverage)) : 0;
     if (ratingCount <= 0 || ratingAverage <= 0) return;
+    const latestReviewAt = typeof entry.latestReviewAt === 'string' && entry.latestReviewAt.trim()
+      ? entry.latestReviewAt.trim()
+      : undefined;
     map.set(entry.productId, {
       ratingCount,
       ratingAverage: Math.round(ratingAverage * 10) / 10,
+      ...(latestReviewAt ? { latestReviewAt } : {}),
     });
   });
   return map;

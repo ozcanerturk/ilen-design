@@ -42,6 +42,10 @@ export interface ProductReviewAggregate {
   ratingCount: number;
   ratingAverage: number;
   updatedAt?: string;
+  // En son yayinlanan yorumun tarihi (ISO). Urun schema'sina dateModified olarak
+  // gecer; Google'a yorumlarin gercek/guncel oldugunu, tarihsiz toplu yorum
+  // OLMADIGINI gosteren bir guven sinyalidir.
+  latestReviewAt?: string;
 }
 
 type FirestoreRecord = Record<string, unknown>;
@@ -293,6 +297,22 @@ export const computeAggregateFromReviews = (reviews: ProductReview[]): { ratingC
   };
 };
 
+// Yayinlanan yorumlar arasinda en yeni tarih (ISO). receivedAt (siparis/yorum
+// tarihi) once, yoksa createdAt. Gecerli tarih yoksa undefined doner.
+const computeLatestReviewAt = (reviews: ProductReview[]): string | undefined => {
+  let latestMs = 0;
+  let latestIso: string | undefined;
+  reviews.forEach((review) => {
+    const raw = (review.receivedAt || review.createdAt || '').trim();
+    if (!raw) return;
+    const ms = new Date(raw).getTime();
+    if (!Number.isFinite(ms) || ms <= latestMs) return;
+    latestMs = ms;
+    latestIso = new Date(ms).toISOString();
+  });
+  return latestIso;
+};
+
 export const recomputeAndStoreAggregate = async (productId: string): Promise<ProductReviewAggregate | null> => {
   const normalizedId = productId.trim();
   if (!normalizedId) return null;
@@ -315,11 +335,13 @@ export const recomputeAndStoreAggregate = async (productId: string): Promise<Pro
     return null;
   }
 
+  const latestReviewAt = computeLatestReviewAt(reviews);
   const aggregate: ProductReviewAggregate = {
     productId: normalizedId,
     ratingCount,
     ratingAverage,
     updatedAt: new Date().toISOString(),
+    ...(latestReviewAt ? { latestReviewAt } : {}),
   };
 
   await setDoc(doc(db, 'productReviewAggregates', normalizedId), aggregate);

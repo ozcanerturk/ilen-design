@@ -326,6 +326,9 @@ type ProductStructuredDataOptions = {
     title?: string;
     datePublished?: string;
   }> | null;
+  // En son yayinlanan yorum tarihi (ISO). Product schema'sina dateModified olarak
+  // yazilir; yorumlarin guncel/gercek oldugunu Google'a bildirir.
+  dateModified?: string | null;
 };
 
 export const buildProductStructuredData = (product: ProductSeoFields, options: ProductStructuredDataOptions = {}) => {
@@ -345,6 +348,7 @@ export const buildProductStructuredData = (product: ProductSeoFields, options: P
     defaultImage: DEFAULT_OG_IMAGE,
     aggregateRating: options.aggregateRating,
     reviews: options.reviews,
+    dateModified: options.dateModified,
   });
 };
 

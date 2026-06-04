@@ -98,7 +98,9 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
       isAvailable: product.isAvailable,
       dimensions: product.dimensions,
     },
-    { aggregateRating }
+    // dateModified = en son yayinlanan yorumun tarihi (varsa). Yorumlarin
+    // guncel/gercek oldugunu Google'a bildirir; rating yoksa schema'ya yazilmaz.
+    { aggregateRating, dateModified: aggregateRating?.latestReviewAt ?? null }
   );
 
   return (

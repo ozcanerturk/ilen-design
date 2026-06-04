@@ -351,6 +351,11 @@ const ProductDetail = React.memo(function ProductDetail({ idOverride, initialSim
       title: review.title,
       datePublished: review.receivedAt,
     }));
+    // En son yayinlanan yorumun tarihi -> Product schema dateModified (yorum
+    // tazeligi sinyali). Aggregate'te varsa onu, yoksa gorunen yorumlardan ilkini al.
+    const latestReviewDate = productReviewAggregate?.latestReviewAt
+      || productReviews[0]?.receivedAt
+      || null;
     return [
       buildProductStructuredData(product, {
         aggregateRating: productReviewAggregate
@@ -360,6 +365,7 @@ const ProductDetail = React.memo(function ProductDetail({ idOverride, initialSim
             }
           : null,
         reviews: reviewsForSchema,
+        dateModified: latestReviewDate,
       }),
       buildWebPageSchema(
         product.seoTitle || `${product.name} | İlen Design`,
@@ -803,6 +809,24 @@ const ProductDetail = React.memo(function ProductDetail({ idOverride, initialSim
                   </div>
                 )}
               </div>
+
+              {/* "Soru Sor": fiyat satirinin en saginda. Border-radius diger
+                  butonlarla ayni (rounded-lg). WhatsApp yoksa uyari gosterir. */}
+              <a
+                href={productQuestionWhatsAppHref ?? undefined}
+                target={productQuestionWhatsAppHref ? '_blank' : undefined}
+                rel="noopener noreferrer"
+                aria-disabled={!productQuestionWhatsAppHref}
+                onClick={(event) => {
+                  if (productQuestionWhatsAppHref) return;
+                  event.preventDefault();
+                  showWhatsAppUnavailableMessage();
+                }}
+                className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 self-end rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-[12px] font-semibold text-stone-600 transition-colors hover:border-[#D4AF37] hover:text-[#0a261d] md:text-[13px]"
+              >
+                <MessageCircle className="h-3.5 w-3.5 shrink-0 text-[#b9892f]" strokeWidth={2.2} />
+                <span>Bu ürün için soru sor</span>
+              </a>
             </div>
 
             {product.description?.trim() && (
@@ -954,24 +978,6 @@ const ProductDetail = React.memo(function ProductDetail({ idOverride, initialSim
                   <Heart className={`h-5 w-5 ${isProductFavorite ? 'fill-current' : ''}`} />
                 </button>
               </div>
-
-              {/* Kucuk "Soru Sor" baglantisi: urun hakkinda hizli WhatsApp sorusu.
-                  WhatsApp yapilandirilmamissa uyari gosterir (ozel olcu CTA'si ile ayni desen). */}
-              <a
-                href={productQuestionWhatsAppHref ?? undefined}
-                target={productQuestionWhatsAppHref ? '_blank' : undefined}
-                rel="noopener noreferrer"
-                aria-disabled={!productQuestionWhatsAppHref}
-                onClick={(event) => {
-                  if (productQuestionWhatsAppHref) return;
-                  event.preventDefault();
-                  showWhatsAppUnavailableMessage();
-                }}
-                className="mt-2 inline-flex w-fit cursor-pointer items-center gap-1.5 self-center rounded-full border border-stone-200 bg-white px-3 py-1.5 text-[12px] font-semibold text-stone-600 transition-colors hover:border-[#D4AF37] hover:text-[#0a261d] sm:self-start md:text-[13px]"
-              >
-                <MessageCircle className="h-3.5 w-3.5 shrink-0 text-[#b9892f]" strokeWidth={2.2} />
-                <span>Bu ürün hakkında soru sor</span>
-              </a>
 
             </div>
           </div>

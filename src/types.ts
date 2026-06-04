@@ -180,6 +180,8 @@ export interface Product {
   reviewAggregate?: {
     ratingCount: number;
     ratingAverage: number;
+    // En son yayinlanan yorumun tarihi (ISO); urun schema'sinda dateModified olur.
+    latestReviewAt?: string;
   };
 }
 
