@@ -170,7 +170,7 @@ export default function BlogArticle({ slug, initialPost, relatedPosts }: BlogArt
   // Gercekten bulunamadi durumu (ne snapshot ne canli).
   if (notFound && !meta) {
     return (
-      <div className="public-page-surface blog-page-surface min-h-screen bg-[#fafaf9] text-stone-900">
+      <div className="public-page-surface blog-page-surface min-h-screen bg-stone-50 text-stone-900 transition-colors duration-300">
         <div className="mx-auto max-w-3xl px-4 pt-[calc(var(--app-header-height,6rem)+3rem)] pb-16 text-center">
           <p className="font-serif text-2xl text-stone-900">Yazı bulunamadı.</p>
           <p className="mt-2 text-sm text-stone-500">Blog'a yönlendiriliyorsunuz…</p>
@@ -186,7 +186,7 @@ export default function BlogArticle({ slug, initialPost, relatedPosts }: BlogArt
   }
 
   return (
-    <div className="public-page-surface blog-page-surface min-h-screen bg-[#fafaf9] text-stone-900">
+    <div className="public-page-surface blog-page-surface min-h-screen bg-stone-50 text-stone-900 transition-colors duration-300">
       {/* Okuma ilerleme çubuğu */}
       <div className="fixed left-0 top-0 z-50 h-[3px] w-full bg-transparent" aria-hidden="true">
         <div

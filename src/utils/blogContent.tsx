@@ -81,7 +81,7 @@ export function renderBlogContent(content: string): React.ReactNode {
     blocks.push(
       <p
         key={`p-${blocks.length}`}
-        className="text-[14.5px] leading-[1.65] text-stone-700 sm:text-[15px]"
+        className="text-[16px] leading-[1.75] text-stone-700 sm:text-[17px]"
       >
         {renderInline(paragraphBuffer.join(' '), `p-${blocks.length}`)}
       </p>
@@ -105,7 +105,7 @@ export function renderBlogContent(content: string): React.ReactNode {
         {items.map((item, idx) => (
           <li
             key={idx}
-            className="text-[14.5px] leading-[1.6] text-stone-700 sm:text-[15px]"
+            className="text-[16px] leading-[1.7] text-stone-700 sm:text-[17px]"
           >
             {renderInline(item, `li-${blocks.length}-${idx}`)}
           </li>
@@ -121,9 +121,9 @@ export function renderBlogContent(content: string): React.ReactNode {
     blocks.push(
       <blockquote
         key={`bq-${blocks.length}`}
-        className="border-l-2 border-[#D4AF37] bg-stone-50 py-2 pl-3 pr-2"
+        className="my-2 rounded-r-lg border-l-[3px] border-[#D4AF37] bg-stone-50 py-3 pl-4 pr-3"
       >
-        <p className="font-serif text-[15px] italic leading-snug text-stone-800 sm:text-[16px]">
+        <p className="font-serif text-[17px] italic leading-relaxed text-stone-800 sm:text-[18px]">
           {renderInline(text, `bq-${blocks.length}`)}
         </p>
       </blockquote>
@@ -149,7 +149,7 @@ export function renderBlogContent(content: string): React.ReactNode {
       blocks.push(
         <hr
           key={`hr-${blocks.length}`}
-          className="my-3 border-0 border-t border-stone-200"
+          className="my-6 border-0 border-t border-stone-200"
           aria-hidden="true"
         />
       );
@@ -169,16 +169,16 @@ export function renderBlogContent(content: string): React.ReactNode {
       flushAll();
       const [, alt, src, caption] = imageMatch;
       blocks.push(
-        <figure key={`fig-${blocks.length}`} className="my-3">
+        <figure key={`fig-${blocks.length}`} className="my-5">
           <img
             src={src}
             alt={alt || ''}
             loading="lazy"
             decoding="async"
-            className="w-full rounded-md border border-stone-200 object-cover"
+            className="w-full rounded-xl border border-stone-200 object-cover shadow-sm"
           />
           {caption && (
-            <figcaption className="mt-1 text-center text-[11px] italic text-stone-500">
+            <figcaption className="mt-2 text-center text-[12.5px] italic text-stone-500">
               {caption}
             </figcaption>
           )}
@@ -194,12 +194,12 @@ export function renderBlogContent(content: string): React.ReactNode {
       const text = headingMatch[2].trim();
       const className =
         level === 1
-          ? 'mt-5 font-serif text-xl leading-tight text-stone-900 sm:text-[22px]'
+          ? 'mt-8 font-serif text-2xl leading-tight text-stone-900 sm:text-[27px]'
           : level === 2
-            ? 'mt-4 font-serif text-lg leading-tight text-stone-900 sm:text-[19px]'
+            ? 'mt-7 font-serif text-xl leading-tight text-stone-900 sm:text-[23px]'
             : level === 3
-              ? 'mt-3 font-serif text-base font-semibold text-stone-900 sm:text-[17px]'
-              : 'mt-2 font-sans text-[13px] font-bold uppercase tracking-[0.06em] text-stone-700';
+              ? 'mt-5 font-serif text-lg font-semibold text-stone-900 sm:text-[19px]'
+              : 'mt-4 font-sans text-[13px] font-bold uppercase tracking-[0.08em] text-stone-700';
       const HeadingTag = (`h${Math.min(4, Math.max(2, level))}`) as 'h2' | 'h3' | 'h4';
       blocks.push(
         <HeadingTag key={`h-${blocks.length}`} className={className}>
@@ -233,5 +233,5 @@ export function renderBlogContent(content: string): React.ReactNode {
 
   flushAll();
 
-  return <div className="space-y-2.5">{blocks}</div>;
+  return <div className="space-y-4">{blocks}</div>;
 }

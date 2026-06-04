@@ -414,7 +414,6 @@ type BlogListingItem = {
 };
 
 export const buildBlogCollectionSchema = (items: BlogListingItem[]) => {
-  const url = canonicalUrl('/blog');
   return buildWebPageSchema(
     'Blog - İlen Design',
     'Ahşap saksı, bahçe çiti ve dış mekan tasarımı hakkında rehber yazılar.',
@@ -423,12 +422,34 @@ export const buildBlogCollectionSchema = (items: BlogListingItem[]) => {
     {
       mainEntity: {
         '@type': 'ItemList',
-        itemListElement: items.map((item, index) => ({
-          '@type': 'ListItem',
-          position: index + 1,
-          url: `${url}/${encodeURIComponent(item.slug)}`,
-          name: item.title,
-        })),
+        numberOfItems: items.length,
+        itemListElement: items.map((item, index) => {
+          const itemUrl = canonicalUrl(getBlogPostPath(item.slug));
+          const article: Record<string, unknown> = {
+            '@type': 'BlogPosting',
+            '@id': `${itemUrl}#blogposting`,
+            headline: item.title,
+            url: itemUrl,
+            mainEntityOfPage: { '@type': 'WebPage', '@id': itemUrl },
+            inLanguage: 'tr-TR',
+            publisher: { '@id': `${SITE_URL}/#organization` },
+          };
+          if (item.excerpt) article.description = truncateSeoDescription(item.excerpt, 300);
+          if (item.publishedAt) article.datePublished = item.publishedAt;
+          if (item.imageUrl) {
+            article.image = {
+              '@type': 'ImageObject',
+              url: absoluteUrl(item.imageUrl),
+            };
+          }
+          return {
+            '@type': 'ListItem',
+            position: index + 1,
+            url: itemUrl,
+            name: item.title,
+            item: article,
+          };
+        }),
       },
     }
   );

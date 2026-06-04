@@ -4,6 +4,7 @@ import {
   buildBlogCollectionSchema,
   buildBreadcrumbSchema,
   canonicalUrl,
+  DEFAULT_OG_IMAGE,
   getBlogPostPath,
 } from '@/src/utils/seo';
 import { seoToMetadata } from '../../_lib/seoToMetadata';
@@ -22,6 +23,10 @@ export const metadata: Metadata = seoToMetadata({
   ogTitle: 'Blog - İlen Design',
   ogDescription: seoDescription,
   ogUrl: seoCanonicalUrl,
+  ogType: 'website',
+  ogImage: DEFAULT_OG_IMAGE,
+  ogImageAlt: 'İlen Design Blog — ahşap saksı ve dış mekan tasarımı rehberleri',
+  twitterCard: 'summary_large_image',
 });
 
 // SSG: tum yayinlanmis blog yazilari HTML'de server-render edilir.

@@ -59,7 +59,7 @@ const FeaturedPost: React.FC<{ post: SnapshotBlogPost }> = ({ post }) => (
           <BookOpen className="h-12 w-12" />
         </div>
       )}
-      <div className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-[#D4AF37] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-[#0a261d] shadow-md">
+      <div className="blog-gold-chip absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-[#D4AF37] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-[#0a261d] shadow-md">
         <Sparkles className="h-3 w-3" strokeWidth={2.5} />
         Öne Çıkan
       </div>
@@ -180,7 +180,7 @@ export default function BlogIndex({ posts }: BlogIndexProps) {
   };
 
   return (
-    <div className="public-page-surface blog-page-surface min-h-screen bg-[#fafaf9] text-stone-900">
+    <div className="public-page-surface blog-page-surface min-h-screen bg-stone-50 text-stone-900 transition-colors duration-300">
       <main className="mx-auto max-w-6xl px-4 pt-[calc(var(--app-header-height,6rem)+1.5rem)] pb-16 sm:px-6 lg:px-8">
         {/* Editöryel başlık bloğu */}
         <header className="mb-8">
@@ -195,7 +195,7 @@ export default function BlogIndex({ posts }: BlogIndexProps) {
             <span className="text-[#0a261d]">Blog</span>
           </nav>
 
-          <div className="flex flex-col gap-4 border-b border-stone-200 pb-6 sm:flex-row sm:items-end sm:justify-between">
+          <div className="flex flex-col gap-4 border-b border-stone-200 pb-7 sm:flex-row sm:items-end sm:justify-between">
             <div className="max-w-2xl">
               <div className="mb-3 inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-[#D4AF37]">
                 <span className="h-px w-6 bg-[#D4AF37]" />
@@ -210,10 +210,12 @@ export default function BlogIndex({ posts }: BlogIndexProps) {
               </p>
             </div>
             {posts.length > 0 && (
-              <div className="shrink-0 text-right">
-                <div className="font-serif text-3xl text-[#0a261d] tabular-nums">{posts.length}</div>
+              <div className="shrink-0 sm:text-right">
+                <div className="font-serif text-3xl text-[#0a261d] tabular-nums sm:text-4xl">
+                  {posts.length}
+                </div>
                 <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-stone-400">
-                  Yazı
+                  {posts.length === 1 ? 'Yazı' : 'Yazı'}
                 </div>
               </div>
             )}

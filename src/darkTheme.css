@@ -1395,6 +1395,14 @@ html.public-dark-theme .app-header-announcement {
   color: #D4AF37 !important;
 }
 
+/* Gold-background chips (e.g. "Öne Çıkan"): the generic text-[#0a261d] -> gold
+ * rule above would otherwise paint dark text gold, making it invisible on the
+ * gold pill. Keep the text/icon dark so the chip stays readable in dark mode. */
+.public-dark-theme .blog-page-surface .blog-gold-chip,
+.public-dark-theme .blog-page-surface .blog-gold-chip .text-\[\#0a261d\] {
+  color: #0a261d !important;
+}
+
 .public-dark-theme .blog-page-surface .hover\:text-\[\#0a261d\]:hover {
   color: #D4AF37 !important;
 }

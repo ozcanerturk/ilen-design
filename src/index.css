@@ -1005,20 +1005,25 @@ select.review-form-input {
    kutu boyu sabit -> gorsel odagi her yenilemede SABIT. justify-end ile icerik
    altta; min-height sabit header'i (en fazla ~190px) rahatca temizledigi icin
    baslik header'in altinda kalir (eyebrow ust kenari taban - icerik >= header).
-   Degerler bu temizlik + tipik 2 satirlik basligi karsilayacak headroom'la secildi. */
+   Degerler bu temizlik + tipik 2 satirlik basligi karsilayacak headroom'la secildi.
+   2026-06: degerler Hakkimizda/Iletisim hero'sunun gorsel yuksekligine
+   (pt-[calc(app-header-height+~1rem)] + icerik + pb) hizalandi -> eskiden
+   ~60px daha uzundu, baslik ile header arasi bosluk fazlaydi. Yeni taban hala
+   sabit header'i (~180-190px) + alt-hizali basligi temizliyor; var-bagimsiz
+   oldugu icin gorsel yenilemede ZIPLAMA YOK. */
 .public-page-hero {
-  min-height: 320px;
+  min-height: 290px;
 }
 
 @media (min-width: 640px) {
   .public-page-hero {
-    min-height: 360px;
+    min-height: 320px;
   }
 }
 
 @media (min-width: 1024px) {
   .public-page-hero {
-    min-height: 400px;
+    min-height: 340px;
   }
 }
 
