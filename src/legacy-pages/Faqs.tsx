@@ -90,7 +90,7 @@ const Faqs = ({ initialFaqs: seededFaqs }: FaqsProps = {}) => {
         structuredData={seoStructuredData}
       />
 
-      <PublicPageHero eyebrow="MERAK EDİLENLER" title="Sıkça Sorulan Sorular" imageBase="/comment_bg" />
+      <PublicPageHero eyebrow="MERAK EDİLENLER" title="Sıkça Sorulan Sorular" imageBase="/header-bg-2" />
 
       <main className="mx-auto max-w-4xl px-3 pt-3 pb-3 sm:px-5 sm:pt-5 sm:pb-5 lg:px-8 lg:pt-6 lg:pb-6">
         {isLoading ? (

@@ -100,7 +100,7 @@ export default function FavoritesPage() {
     <div className="favorites-page-surface min-h-screen bg-stone-50 transition-colors duration-300">
       <Seo title="Favorilerim | İlen Design" robots="noindex,nofollow,noarchive" />
 
-      <PublicPageHero eyebrow="BEĞENDİĞİNİZ TASARIMLAR" title="Favorilerim" imageBase="/comment_bg" />
+      <PublicPageHero eyebrow="BEĞENDİĞİNİZ TASARIMLAR" title="Favorilerim" imageBase="/header-bg-2" />
 
       <main className="max-w-7xl mx-auto px-3 pt-3 pb-3 sm:px-5 sm:pt-5 sm:pb-5 lg:px-8 lg:pt-6 lg:pb-6 xl:px-0">
         {isLoading && products.length === 0 ? (

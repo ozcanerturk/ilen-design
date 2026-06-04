@@ -13,7 +13,7 @@ const ABOUT_IMAGE_AUTOPLAY_RESUME_DELAY_MS = 20000;
 
 // Ilk paint'te gercek about gorsellerini BUNDLE'a gomulu snapshot'tan SENKRON oku.
 // Onceki kod aboutImages'i [] ile baslatip dinamik import().then() icinde
-// localStorage cache okudugu icin ilk paint HER ZAMAN /about_bg.webp (fide/toprak)
+// localStorage cache okudugu icin ilk paint HER ZAMAN header fallback gorselini
 // fallback'ini gosteriyor, sonra gercek atolye gorselini yukleyince "yanlis resim ->
 // dogru resim" flash + layout shift olusuyordu. localStorage ilk ziyarette/temizlik
 // sonrasi bos; bu yuzden cache yerine build'de bundle'a gomulen homepage-snapshot.json'i
@@ -96,9 +96,9 @@ export default function About() {
        <section className="relative w-full overflow-hidden bg-[#0a261d] pt-[calc(var(--app-header-height,6rem)+0.75rem)] sm:pt-[calc(var(--app-header-height,6rem)+1.25rem)] lg:pt-[calc(var(--app-header-height,6rem)+1.5rem)] pb-3 sm:pb-5 lg:pb-6 dark-theme-hero">
         <div className="absolute inset-0 w-full">
           <picture>
-            <source type="image/avif" srcSet="/about_bg.avif" />
+            <source type="image/avif" srcSet="/header-bg-1.avif" />
             <img
-              src="/about_bg.webp"
+              src="/header-bg-1.webp"
               alt=""
               className="block h-full w-full min-w-full object-cover opacity-60"
               loading="eager"
@@ -142,9 +142,9 @@ export default function About() {
                 ))
               ) : (
                 <picture>
-                  <source type="image/avif" srcSet="/about_bg.avif" />
+                  <source type="image/avif" srcSet="/header-bg-1.avif" />
                   <img
-                    src="/about_bg.webp"
+                    src="/header-bg-1.webp"
                     alt="Ahşap İşçiliği"
                     className="h-full w-full object-cover"
                   />

@@ -20,5 +20,16 @@
   },
   "observability": {
     "enabled": true
+  },
+  // Public (gizli olmayan) runtime degiskenleri. Burada tanimli olunca her
+  // `wrangler deploy`'da otomatik gelir; Dashboard'dan elle eklenen Plaintext
+  // var'lar deploy sonrasi kaybolabiliyordu (iletisim formu "Mail servisi
+  // konfigurasyonu eksik" hatasi). GERCEK secret'lar (RESEND_API_KEY,
+  // RECAPTCHA_V3_SECRET, FIREBASE_SERVICE_ACCOUNT, GITHUB_DISPATCH_TOKEN)
+  // BURAYA YAZILMAZ; onlar Cloudflare Secret olarak kalir.
+  "vars": {
+    "RESEND_FROM_EMAIL": "noreply@ilendesign.com",
+    "RESEND_TO_EMAIL": "ilendesignn@gmail.com",
+    "GITHUB_REPO": "ozcanerturk/ilen-design"
   }
 }

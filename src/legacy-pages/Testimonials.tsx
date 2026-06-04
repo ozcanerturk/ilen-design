@@ -85,7 +85,7 @@ const Testimonials = ({ initialTestimonials: seededTestimonials }: TestimonialsP
         structuredData={seoStructuredData}
       />
 
-      <PublicPageHero eyebrow="SİZDEN GELENLER" title="Müşteri Yorumları" imageBase="/comment_bg" />
+      <PublicPageHero eyebrow="SİZDEN GELENLER" title="Müşteri Yorumları" imageBase="/header-bg-2" />
 
       <main className="mx-auto max-w-7xl px-3 pt-3 pb-3 sm:px-5 sm:pt-5 sm:pb-5 lg:px-8 lg:pt-6 lg:pb-6 xl:px-0">
         {isLoading ? (

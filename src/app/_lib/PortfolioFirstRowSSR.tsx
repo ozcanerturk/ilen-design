@@ -127,7 +127,7 @@ export default function PortfolioFirstRowSSR({ items }: PortfolioFirstRowSSRProp
       aria-label="Portfolyo yükleniyor"
     >
       {/* Interaktif Portfolio.tsx ile AYNI hero bileseni -> devralinca degismez. */}
-      <PublicPageHero eyebrow="PORTFOLYO" title="Öne Çıkan Projeler" imageBase="/portfolyo_bg" />
+      <PublicPageHero eyebrow="PORTFOLYO" title="Öne Çıkan Projeler" imageBase="/header-bg-1" />
 
       <section className="relative overflow-hidden pt-3 pb-3 sm:pt-5 sm:pb-5 lg:pt-6 lg:pb-6">
         <div className="max-w-7xl mx-auto px-3 sm:px-5 lg:px-8 xl:px-0">

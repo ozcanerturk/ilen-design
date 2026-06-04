@@ -198,9 +198,9 @@ export default function Contact() {
       <section className="relative w-full overflow-hidden bg-[#0a261d] pt-[calc(var(--app-header-height,6rem)+0.75rem)] sm:pt-[calc(var(--app-header-height,6rem)+1.25rem)] lg:pt-[calc(var(--app-header-height,6rem)+1.5rem)] pb-3 sm:pb-5 lg:pb-6 dark-theme-hero">
         <div className="absolute inset-0 w-full">
           <picture>
-            <source type="image/avif" srcSet="/comment_bg.avif" />
+            <source type="image/avif" srcSet="/header-bg-2.avif" />
             <img
-              src="/comment_bg.webp"
+              src="/header-bg-2.webp"
               alt=""
               className="block h-full w-full min-w-full object-cover opacity-60"
               loading="eager"

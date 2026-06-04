@@ -89,7 +89,7 @@ export default function ProductionProcess() {
         ogUrl={seoCanonicalUrl}
       />
 
-      <PublicPageHero eyebrow="ATÖLYEDEN KARELER" title="Üretim Sürecimiz" imageBase="/about_bg" />
+      <PublicPageHero eyebrow="ATÖLYEDEN KARELER" title="Üretim Sürecimiz" imageBase="/header-bg-1" />
 
       <section className="bg-stone-50 pt-3 pb-3 sm:pt-5 sm:pb-5 lg:pt-6 lg:pb-6">
         <div className="mx-auto max-w-4xl px-3 text-center sm:px-5 lg:px-8">
