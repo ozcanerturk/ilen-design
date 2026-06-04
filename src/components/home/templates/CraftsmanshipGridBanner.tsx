@@ -120,6 +120,10 @@ const CraftsmanshipGridBanner = React.memo(({
                   imageSizes={SPLIT_HERO_MEDIA_IMAGE_SIZES}
                   className="absolute inset-0 w-full h-full object-cover"
                   isPriorityImage={isSliderActive === true}
+                  // Desktop LCP adayi: bu sablonun ana medya paneli. deferImages
+                  // altinda bile eager + high kalir (preload ile inen 624px
+                  // varyant gorunur sette aninda paint edilir). bkz HeroMotionImage.
+                  isLcpCandidate
                 />
               )}
               {banner.youtubeUrl && (

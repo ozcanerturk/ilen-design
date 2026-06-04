@@ -165,6 +165,22 @@ type HeroMotionImageProps = {
   imageSizes: string;
   className: string;
   isPriorityImage: boolean;
+  /**
+   * LCP adayi: anasayfa hero'sunun GERCEK LCP gorseli (ilk banner'in ana gorseli).
+   * deferImages true olsa bile bu gorsel eager + fetchPriority=high kalir.
+   *
+   * NEDEN: deferImages tum hero gorsellerini lazy yapip gizli (display:none)
+   * mobil/desktop set'inin indirilmemesini sagliyordu. Ama bu, GORUNUR set'in
+   * LCP gorselini de lazy + fetchPriority=auto yapiyordu. Olcum (Lighthouse mobil,
+   * canli): LCP gorseli media-scoped <link rel=preload> ile 0.5sn'de INIYOR ama
+   * lazy+auto oldugu icin hydration main-thread isine (3.7sn) paint yarisini
+   * kaybedip LCP 4.4sn'ye cikiyordu. Bu gorsel icin eager+high, gorunur set'te
+   * dogru varyantin erken commit edilmesini saglar. Gizli set'in ayni gorseli
+   * de eager olur; modern tarayici display:none subtree'deki gorseli RENDER
+   * etmedigi icin indirmez (preload zaten media query ile yalniz dogru
+   * viewport'un varyantini yuksek oncelikli ceker).
+   */
+  isLcpCandidate?: boolean;
   alt?: string;
   isVisibleSlide?: boolean;
   motionKey?: string;
@@ -176,6 +192,7 @@ const HeroMotionImage = React.forwardRef<HTMLImageElement, HeroMotionImageProps>
   imageSizes,
   className,
   isPriorityImage,
+  isLcpCandidate = false,
   alt,
   isVisibleSlide = true,
   motionKey,
@@ -184,8 +201,12 @@ const HeroMotionImage = React.forwardRef<HTMLImageElement, HeroMotionImageProps>
   // Gizli set display:none olur; lazy gorsel indirilmez. Bu yuzden priority'yi
   // bastirir -> lazy. Gorunur sette img viewport'ta oldugu icin yine hemen yuklenir,
   // LCP'yi media-scoped preload garanti eder.
+  //
+  // ISTISNA: LCP adayi gorsel (isLcpCandidate) defer edilse bile eager + high
+  // kalir — boylece preload ile inen varyant gorunur set'te aninda paint edilir
+  // ve hydration isine paint yarisini kaybetmez (bkz. isLcpCandidate JSDoc).
   const deferImages = React.useContext(HeroDeferImagesContext);
-  const effectivePriority = isPriorityImage && !deferImages;
+  const effectivePriority = isLcpCandidate || (isPriorityImage && !deferImages);
   const imageVariants = getHeroImageVariantsForUrl(banner, imageUrl);
   const avifSource = getResponsiveImageSourceProps(imageVariants, imageSizes, 'avif');
   const image = (
@@ -352,6 +373,9 @@ export const BannerImageSlider = React.memo(({
   );
   const imagesKey = React.useMemo(() => images.join('|'), [images]);
   const isPriorityImage = true;
+  // LCP adayi yalnizca ilk banner'in (idx === 0) ana (ilk) gorseli. Bu gorsel
+  // defer edilse bile eager + fetchPriority=high kalir (bkz. HeroMotionImage).
+  const isLcpBanner = idx === 0;
   const imageSizes = getBannerImageSizes(banner.width);
   const [currentIdx, setCurrentIdx] = useState(0);
   const [isGalleryReady, setIsGalleryReady] = useState(images.length <= 1);
@@ -417,6 +441,7 @@ export const BannerImageSlider = React.memo(({
         imageSizes={imageSizes}
         className="img-focus-responsive absolute inset-0 h-full w-full object-cover transform transition-transform duration-[10s] ease-out"
         isPriorityImage={isPriorityImage}
+        isLcpCandidate={isLcpBanner}
       />
     );
   }
@@ -437,6 +462,7 @@ export const BannerImageSlider = React.memo(({
             imageSizes={imageSizes}
             className={`img-focus-responsive absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ease-out transform ${i === currentIdx ? 'opacity-100 z-0' : 'opacity-0 -z-10'}`}
             isPriorityImage={isPriorityImage && i === 0}
+            isLcpCandidate={isLcpBanner && i === 0}
             isVisibleSlide={i === currentIdx}
           />
         );
