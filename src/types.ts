@@ -195,6 +195,19 @@ export interface Product {
     // En son yayinlanan yorumun tarihi (ISO); urun schema'sinda dateModified olur.
     latestReviewAt?: string;
   };
+  // Bireysel yayinlanmis yorumlar (snapshot'a export edilen en yeni N tane).
+  // Product schema'sinda `review` node olarak cikar -> Google urun yildizi
+  // (rich snippet) icin aggregateRating YANINDA gercek yorum sunar.
+  reviews?: ProductReview[];
+}
+
+export interface ProductReview {
+  authorName: string;
+  rating: number;
+  comment: string;
+  title?: string;
+  // ISO tarih; schema'da review datePublished olur.
+  datePublished?: string;
 }
 
 export interface CartItem extends Product {

@@ -48,6 +48,43 @@ const EMAIL_MAX_LENGTH = 200;
 const RATE_LIMIT_PER_IP_PER_HOUR = 1;
 const RATE_LIMIT_PER_IP_PER_DAY = 5;
 
+// Kalite dogrulamasi (client ProductReviewForm ile AYNI mantik). Client kontrolu
+// hizli geri bildirim icin; bu sunucu kontrolu GUVENLIK icin (JS atlatilamasin,
+// API'ye dogrudan istek elenir). "sdafsdfsdf", "aaaa", "asdf@asdf.com" gibi
+// anlamsiz/sahte girdileri engeller.
+const hasExcessiveRepetition = (value: string) => /(.)\1{3,}/u.test(value);
+const hasVowel = (value: string) => /[aeiouıöüâîûAEIOUIİÖÜ]/u.test(value);
+const FAKE_EMAIL_DOMAINS = ['example.com', 'test.com', 'mail.com', 'asdf.com', 'aaa.com'];
+
+const isPlausibleFullName = (value: string): boolean => {
+  const trimmed = value.trim();
+  if (trimmed.length < 3 || hasExcessiveRepetition(trimmed)) return false;
+  if (!/^[\p{L}][\p{L}\s.'-]*$/u.test(trimmed)) return false;
+  if (!hasVowel(trimmed)) return false;
+  return trimmed.split(/\s+/).filter((w) => w.length >= 2).length >= 2;
+};
+
+const isPlausibleEmail = (value: string): boolean => {
+  const trimmed = value.trim().toLowerCase();
+  const at = trimmed.indexOf('@');
+  if (at <= 0) return false;
+  const local = trimmed.slice(0, at);
+  const domain = trimmed.slice(at + 1);
+  if (FAKE_EMAIL_DOMAINS.includes(domain)) return false;
+  if (hasExcessiveRepetition(local)) return false;
+  if (local.length >= 4 && !hasVowel(local) && !/[._-]/.test(local)) return false;
+  return true;
+};
+
+const isPlausibleComment = (value: string): boolean => {
+  const trimmed = value.trim();
+  if (hasExcessiveRepetition(trimmed) || !hasVowel(trimmed)) return false;
+  const meaningfulWords = trimmed.split(/\s+/).filter((w) => w.length >= 2 && hasVowel(w));
+  if (meaningfulWords.length < 3) return false;
+  const uniqueWords = new Set(meaningfulWords.map((w) => w.toLocaleLowerCase('tr-TR')));
+  return uniqueWords.size >= 3;
+};
+
 const jsonResponse = (status: number, body: Record<string, unknown>) =>
   new Response(JSON.stringify(body), {
     status,
@@ -253,10 +290,16 @@ export async function POST(request: Request): Promise<Response> {
   if (!authorName || authorName.length < 3) {
     return jsonResponse(400, { success: false, error: 'Lutfen tam adinizi girin.' });
   }
+  if (!isPlausibleFullName(authorName)) {
+    return jsonResponse(400, { success: false, error: 'Lutfen gercek ad ve soyadinizi girin.' });
+  }
   if (!authorEmail) return jsonResponse(400, { success: false, error: 'E-posta adresi gereklidir.' });
   const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   if (!emailPattern.test(authorEmail)) {
     return jsonResponse(400, { success: false, error: 'Gecerli bir e-posta adresi girin.' });
+  }
+  if (!isPlausibleEmail(authorEmail)) {
+    return jsonResponse(400, { success: false, error: 'Lutfen gercek bir e-posta adresi girin.' });
   }
   if (phoneSuffix.length !== 4) {
     return jsonResponse(400, { success: false, error: 'Telefon numaranizin son 4 hanesini girin.' });
@@ -266,6 +309,9 @@ export async function POST(request: Request): Promise<Response> {
   }
   if (comment.length < COMMENT_MIN_LENGTH) {
     return jsonResponse(400, { success: false, error: `Yorumunuz en az ${COMMENT_MIN_LENGTH} karakter olmali.` });
+  }
+  if (!isPlausibleComment(comment)) {
+    return jsonResponse(400, { success: false, error: 'Yorumunuz anlamli bir metin icermeli.' });
   }
   if (!recaptchaToken) {
     return jsonResponse(400, { success: false, error: 'reCAPTCHA token eksik.' });

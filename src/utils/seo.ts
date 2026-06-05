@@ -24,6 +24,7 @@ type ProductSeoFields = {
   id: string;
   name?: string;
   category?: string;
+  colorName?: string;
   description?: string;
   imageUrl?: string;
   gallery?: string[];

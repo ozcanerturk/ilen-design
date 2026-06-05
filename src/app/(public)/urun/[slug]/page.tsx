@@ -2,8 +2,10 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import {
   absoluteUrl,
+  buildBreadcrumbSchema,
   buildProductStructuredData,
   canonicalUrl,
+  getCategoryPath,
   inferImageMimeType,
   truncateSeoDescription,
 } from '@/src/utils/seo';
@@ -85,11 +87,21 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
       ? product.reviewAggregate
       : null;
 
+  // Bireysel yorum node'lari: SADECE gercek aggregateRating varken anlamli.
+  // Google urun yildizi (rich snippet) icin aggregateRating YANINDA en az bir
+  // gercek `review` node ister. Yorumlar snapshot'a exporter ile yazilir
+  // (isPublished=true onayli yorumlardan); yoksa undefined -> review node uretilmez.
+  const reviews =
+    aggregateRating && Array.isArray(product.reviews) && product.reviews.length > 0
+      ? product.reviews
+      : null;
+
   const productSchema = buildProductStructuredData(
     {
       id: product.id,
       name: product.name,
       category: product.category,
+      colorName: product.colorName,
       description: product.description,
       imageUrl: product.imageUrl,
       gallery: product.gallery,
@@ -105,12 +117,26 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
     },
     // dateModified = en son yayinlanan yorumun tarihi (varsa). Yorumlarin
     // guncel/gercek oldugunu Google'a bildirir; rating yoksa schema'ya yazilmaz.
-    { aggregateRating, dateModified: aggregateRating?.latestReviewAt ?? null }
+    { aggregateRating, reviews, dateModified: aggregateRating?.latestReviewAt ?? null }
   );
+
+  // BreadcrumbList schema: Google arama sonucunda URL yerine gezinme yolu
+  // ("Ana Sayfa > Ürünler > [kategori] > [ürün]") gosterir -> CTR artar, site
+  // yapisini netlestirir. Onceden YALNIZCA legacy <Seo> (client) ureteciyordu;
+  // o data-next ile no-op'a gectigi icin SSG HTML'ine YAZILMIYORDU. Burada
+  // SSG'de uretip Googlebot'un JS'siz gormesini sagliyoruz. Kategori adi gorunur
+  // breadcrumb (ProductDetail.tsx) ile AYNI: product.categoryName.
+  const categoryName = product.categoryName || product.category;
+  const breadcrumbSchema = buildBreadcrumbSchema([
+    { name: 'Ana Sayfa', path: '/' },
+    { name: 'Ürünler', path: '/urunler' },
+    ...(categoryName ? [{ name: categoryName, path: getCategoryPath(categoryName) }] : []),
+    { name: product.name, path: `/urun/${slug}` },
+  ]);
 
   return (
     <article>
-      <StructuredData data={productSchema} />
+      <StructuredData data={[productSchema, breadcrumbSchema]} />
 
       {/* Gercek gorunur urun detay tasarimi (legacy Vite ProductDetail) artik
           build-time PRERENDER ediliyor (ssr:false kaldirildi). Galeri, baslik,

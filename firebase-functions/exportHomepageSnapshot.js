@@ -270,6 +270,61 @@ const attachAggregateToProduct = (product, aggregateMap) => {
   return { ...product, reviewAggregate: aggregate };
 };
 
+// Her urune snapshot'a yazilacak bireysel yorum sayisi. Schema'da `review` node
+// olarak cikar -> Google urun yildizi (rich snippet) icin aggregateRating YANINDA
+// en az bir gercek review ister. Snapshot'i sismetmemek icin urun basina en yeni
+// SNAPSHOT_REVIEWS_PER_PRODUCT yorumla sinirli tutariz.
+const SNAPSHOT_REVIEWS_PER_PRODUCT = 5;
+const REVIEW_COMMENT_MAX_LENGTH = 600;
+
+// productReviews koleksiyonundan SADECE yayinlanmis (isPublished === true)
+// yorumlari alip productId -> [yorum] map'i kurar. Her yorum sade bir sekle
+// indirgenir (author, rating, comment, title, datePublished). En yeni N yorum
+// (createdAt'e gore) tutulur. Sahte/onaysiz yorum ASLA snapshot'a girmez.
+const buildReviewsMap = (reviews) => {
+  const byProduct = new Map();
+  (reviews || []).forEach((review) => {
+    if (!review || review.isPublished !== true) return;
+    const productId = typeof review.productId === 'string' ? review.productId.trim() : '';
+    const authorName = typeof review.authorName === 'string' ? review.authorName.trim() : '';
+    const comment = typeof review.comment === 'string' ? review.comment.trim() : '';
+    const rating = typeof review.rating === 'number' ? Math.round(review.rating) : 0;
+    if (!productId || !authorName || !comment || rating < 1 || rating > 5) return;
+
+    const title = typeof review.title === 'string' ? review.title.trim() : '';
+    // datePublished: gorunur yayin tarihi. createdAt (ISO) tercih; yoksa atla.
+    const datePublished =
+      typeof review.createdAt === 'string' && review.createdAt.trim() ? review.createdAt.trim() : undefined;
+
+    const entry = {
+      authorName,
+      rating: Math.max(1, Math.min(5, rating)),
+      comment: comment.length > REVIEW_COMMENT_MAX_LENGTH ? `${comment.slice(0, REVIEW_COMMENT_MAX_LENGTH)}…` : comment,
+      ...(title ? { title } : {}),
+      ...(datePublished ? { datePublished } : {}),
+    };
+    if (!byProduct.has(productId)) byProduct.set(productId, []);
+    byProduct.get(productId).push({ ...entry, _sortKey: datePublished || '' });
+  });
+
+  // Her urun icin en yeni N yorumu tut (datePublished azalan); _sortKey'i temizle.
+  for (const [productId, list] of byProduct.entries()) {
+    list.sort((a, b) => String(b._sortKey).localeCompare(String(a._sortKey)));
+    byProduct.set(
+      productId,
+      list.slice(0, SNAPSHOT_REVIEWS_PER_PRODUCT).map(({ _sortKey, ...rest }) => rest)
+    );
+  }
+  return byProduct;
+};
+
+const attachReviewsToProduct = (product, reviewsMap) => {
+  if (!product) return product;
+  const reviews = reviewsMap.get(product.id);
+  if (!reviews || reviews.length === 0) return product;
+  return { ...product, reviews };
+};
+
 const compactBlogPost = (post) => {
   const out = {
     id: post.id,
@@ -737,6 +792,9 @@ const compactProduct = (product) => {
     bestSellersOrder: typeof product.bestSellersOrder === 'number' ? product.bestSellersOrder : undefined,
     newArrivalsOrder: typeof product.newArrivalsOrder === 'number' ? product.newArrivalsOrder : undefined,
     reviewAggregate: product.reviewAggregate,
+    // Bireysel yorumlar (schema review node). attachReviewsToProduct ile eklendi;
+    // yoksa undefined (alan yazilmaz). En fazla SNAPSHOT_REVIEWS_PER_PRODUCT adet.
+    reviews: Array.isArray(product.reviews) && product.reviews.length > 0 ? product.reviews : undefined,
   });
 };
 
@@ -1067,6 +1125,7 @@ const readSnapshotWithAdmin = async () => {
     bannersSnapshot,
     blogPostsSnapshot,
     aggregatesSnapshot,
+    productReviewsSnapshot,
     generalSettingsSnapshot,
     announcementSettingsSnapshot,
     homepageSnapshotDoc,
@@ -1083,6 +1142,10 @@ const readSnapshotWithAdmin = async () => {
     db.collection('banners').get(),
     db.collection('blogPosts').get().catch(() => ({ docs: [] })),
     db.collection('productReviewAggregates').get().catch(() => ({ docs: [] })),
+    // Yayinlanmis bireysel yorumlar (schema review node + snapshot reviews).
+    // isPublished filtresi buildReviewsMap'te de var (savunmaci); burada koleksiyonu
+    // tumuyle cekip orada eleriz (where sorgusu icin ek index gerekmesin).
+    db.collection('productReviews').get().catch(() => ({ docs: [] })),
     db.collection('settings').doc('general').get(),
     db.collection('settings').doc('announcement').get(),
     db.collection('settings').doc('homepageSnapshot').get(),
@@ -1101,6 +1164,7 @@ const readSnapshotWithAdmin = async () => {
     banners: bannersSnapshot.docs.map((doc) => ({ ...doc.data(), id: doc.id })),
     blogPosts: blogPostsSnapshot.docs.map((doc) => ({ ...doc.data(), id: doc.id })),
     productReviewAggregates: aggregatesSnapshot.docs.map((doc) => ({ ...doc.data(), id: doc.id })),
+    productReviews: productReviewsSnapshot.docs.map((doc) => ({ ...doc.data(), id: doc.id })),
     generalSettings: generalSettingsSnapshot.exists ? generalSettingsSnapshot.data() : {},
     announcementSettings: announcementSettingsSnapshot.exists ? announcementSettingsSnapshot.data() : {},
     homepageSnapshotSettings: homepageSnapshotDoc.exists ? homepageSnapshotDoc.data() : {},
@@ -1153,6 +1217,9 @@ const readSnapshotWithRest = async () => ({
   banners: await readCollectionWithRest('banners'),
   blogPosts: await readBlogPostsWithRest(),
   productReviewAggregates: await readCollectionWithRest('productReviewAggregates').catch(() => []),
+  // Yayinlanmis yorumlar public okunabilir (firestore.rules: isPublished==true).
+  // REST yolu yalnizca public okunabilenleri gorur -> bekleyen yorumlar gelmez.
+  productReviews: await readCollectionWithRest('productReviews').catch(() => []),
   generalSettings: await readDocumentWithRest('settings/general') || {},
   announcementSettings: await readDocumentWithRest('settings/announcement') || {},
   homepageSnapshotSettings: await readDocumentWithRest('settings/homepageSnapshot') || {},
@@ -1185,7 +1252,10 @@ async function main() {
     .map(compactStory), existingSnapshot);
 
   const aggregateMap = buildAggregateMap(source.productReviewAggregates);
-  const productsWithAggregates = (source.products || []).map((product) => attachAggregateToProduct(product, aggregateMap));
+  const reviewsMap = buildReviewsMap(source.productReviews);
+  const productsWithAggregates = (source.products || []).map((product) =>
+    attachReviewsToProduct(attachAggregateToProduct(product, aggregateMap), reviewsMap)
+  );
   const productSnapshot = buildProductSnapshot(productsWithAggregates);
   const productCategories = buildCategorySnapshot(source.categories, source.products);
   const productCategoryMeta = buildCategoryMetaSnapshot(source.categories);

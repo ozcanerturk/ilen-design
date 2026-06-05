@@ -63,6 +63,7 @@ export interface SnapshotProduct {
   youtubeUrl?: string;
   youtubePosition?: Product['youtubePosition'];
   reviewAggregate?: Product['reviewAggregate'];
+  reviews?: Product['reviews'];
 }
 
 export interface SnapshotHomeProducts {

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { buildFaqPageSchema, canonicalUrl } from '@/src/utils/seo';
+import { buildBreadcrumbSchema, buildFaqPageSchema, canonicalUrl } from '@/src/utils/seo';
 import StructuredData from '../../../_lib/StructuredData';
 import { getCategorySeoContent } from './categorySeoContent';
 import { seoToMetadata } from '../../../_lib/seoToMetadata';
@@ -156,8 +156,18 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
         )
       : null;
 
+  // BreadcrumbList schema: "Ana Sayfa > Ürünler > [kategori]". Google arama
+  // sonucunda gezinme yolu gosterir (CTR + site yapisi sinyali). Gorunur
+  // breadcrumb (sr-only nav) ile AYNI hiyerarsi.
+  const breadcrumbSchema = buildBreadcrumbSchema([
+    { name: 'Ana Sayfa', path: '/' },
+    { name: 'Ürünler', path: '/urunler' },
+    { name: categoryDisplayName, path: `/urunler/${kategori}` },
+  ]);
+
   return (
     <>
+      <StructuredData data={breadcrumbSchema} />
       {/* Statik ilk-ekran kartlari: bu KATEGORIYE ait dogru urunleri (gorsel +
           isim + fiyat) interaktif liste mount olana kadar gosterir. Boylece
           kategori sayfasinda once genel urunler gozukup sonra degisme sorunu

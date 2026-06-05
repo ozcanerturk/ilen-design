@@ -70,6 +70,65 @@ const executeRecaptcha = async (siteKey: string): Promise<string> => {
 const hasRecaptchaConfig =
   typeof RECAPTCHA_V3_SITE_KEY === 'string' && RECAPTCHA_V3_SITE_KEY.trim().length > 0;
 
+// Kalite dogrulamasi: "sdafsdfsdf" gibi anlamsiz/rastgele girdileri yakalar.
+// Amac, formu zorlastirmadan SAHTE/SACMA veriyi engelleyip gercek yorum kalitesini
+// yukseltmek. Tum kontroller client'ta (hizli geri bildirim); kritik dogrulama
+// yine de sunucuda (api/reviews) yapilir.
+
+// Ayni karakterin 4+ kez ust uste tekrari (aaaa, !!!!, 1111) -> sahte sinyali.
+const hasExcessiveRepetition = (value: string) => /(.)\1{3,}/u.test(value);
+
+// Metinde sesli harf var mi? Anlamli Turkce/Latin kelimeler sesli harf icerir;
+// "sdfsdf", "qwrtp" gibi klavyeye rastgele basmalar genelde icermez.
+const hasVowel = (value: string) => /[aeiouıöüâîûAEIOUIİÖÜ]/u.test(value);
+
+// Ad Soyad kalite kontrolu: en az 2 kelime (ad + soyad), her kelime harf agirlikli,
+// asiri tekrar yok, sesli harf var. Cok kati degil (tek isimli kullanicilar nadir
+// ama olabilir) ama "asdf" / "aaaa" gibi girdileri eler.
+const isPlausibleFullName = (value: string) => {
+  const trimmed = value.trim();
+  if (trimmed.length < 3) return false;
+  if (hasExcessiveRepetition(trimmed)) return false;
+  // Sadece harf, bosluk, tire ve nokta (unvan/kisaltma) kabul; rakam/sembol yok.
+  if (!/^[\p{L}][\p{L}\s.'-]*$/u.test(trimmed)) return false;
+  if (!hasVowel(trimmed)) return false;
+  const words = trimmed.split(/\s+/).filter((w) => w.length >= 2);
+  return words.length >= 2;
+};
+
+// E-posta kalite kontrolu: format + yaygin "ornek" alan adlari + anlamsiz local
+// part'i (orn. "asdf@asdf.com") eler. Format regex'i cagiran tarafta zaten var;
+// burada SACMALIK kontrolu yapariz.
+const FAKE_EMAIL_DOMAINS = ['example.com', 'test.com', 'mail.com', 'asdf.com', 'aaa.com'];
+const isPlausibleEmail = (value: string) => {
+  const trimmed = value.trim().toLowerCase();
+  const at = trimmed.indexOf('@');
+  if (at <= 0) return false;
+  const local = trimmed.slice(0, at);
+  const domain = trimmed.slice(at + 1);
+  if (FAKE_EMAIL_DOMAINS.includes(domain)) return false;
+  // local part asiri tekrar / sesli harfsiz ise (sdfsdf) supheli.
+  if (hasExcessiveRepetition(local)) return false;
+  if (local.length >= 4 && !hasVowel(local) && !/[._-]/.test(local)) return false;
+  return true;
+};
+
+// Yorum metni kalite kontrolu: min uzunluk cagiran tarafta; burada anlamlilik.
+// Klavyeye rastgele basma (sesli harfsiz uzun blok) ve asiri tekrar elenir.
+const isPlausibleComment = (value: string) => {
+  const trimmed = value.trim();
+  if (hasExcessiveRepetition(trimmed)) return false;
+  if (!hasVowel(trimmed)) return false;
+  // En az 3 ayri kelime (gercek cumle); "aaaa bbbb" gibi degil. Her kelime sesli
+  // harf icermeli ("asdf asdf asdf" gibi tekrarli zirvalama elenir).
+  const meaningfulWords = trimmed.split(/\s+/).filter((w) => w.length >= 2 && hasVowel(w));
+  if (meaningfulWords.length < 3) return false;
+  // Ayni kelimenin tekrari (orn. "iyi iyi iyi iyi") gercek yorum degil:
+  // en az 3 FARKLI anlamli kelime olmali.
+  const uniqueWords = new Set(meaningfulWords.map((w) => w.toLocaleLowerCase('tr-TR')));
+  return uniqueWords.size >= 3;
+};
+
 type SubmitStatus = 'idle' | 'sending' | 'success' | 'error';
 
 interface ProductReviewFormProps {
@@ -156,9 +215,21 @@ export default function ProductReviewForm({
       setErrorMessage('Lütfen tam adınızı girin (en az 3 karakter).');
       return;
     }
+    // Kalite: "asdf", "aaaa", tek isim/rakam gibi sahte adlari ele.
+    if (!isPlausibleFullName(authorName)) {
+      setStatus('error');
+      setErrorMessage('Lütfen gerçek ad ve soyadınızı girin (örn. Ahmet Yılmaz).');
+      return;
+    }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(authorEmail.trim())) {
       setStatus('error');
       setErrorMessage('Geçerli bir e-posta adresi girin.');
+      return;
+    }
+    // Kalite: "asdf@asdf.com", "test@test.com" gibi sahte/ornek e-postalari ele.
+    if (!isPlausibleEmail(authorEmail)) {
+      setStatus('error');
+      setErrorMessage('Lütfen gerçek bir e-posta adresi girin.');
       return;
     }
     const digitSuffix = phoneSuffix.replace(/\D/g, '');
@@ -170,6 +241,12 @@ export default function ProductReviewForm({
     if (comment.trim().length < 30) {
       setStatus('error');
       setErrorMessage('Yorumunuz en az 30 karakter olmalı. Lütfen biraz daha detay ekleyin.');
+      return;
+    }
+    // Kalite: klavyeye rastgele basma ("sdfsdfsdf...") veya tek kelime tekrarini ele.
+    if (!isPlausibleComment(comment)) {
+      setStatus('error');
+      setErrorMessage('Yorumunuz anlamlı bir metin içermeli. Lütfen deneyiminizi birkaç cümleyle yazın.');
       return;
     }
     if (!kvkkAccepted) {

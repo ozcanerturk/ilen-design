@@ -158,6 +158,34 @@ const buildReviewNodes = (reviews, productUrl) => {
   return nodes.length > 0 ? nodes : null;
 };
 
+// Bilinen renk adlari (urun katalogu). Schema'daki `color` alani icin urun
+// adindan/colorName'den GUVENILIR cikarim yapilir: serbest tahmin DEGIL, bu
+// sabit listeyle eslesme. colorName alani bos oldugunda (snapshot'ta colorId
+// var ama colorName yok) renk urun adinin icinde gomulu ("...Antrasit...");
+// adi bu listeyle tarayip ilk eslesen rengi don.
+const KNOWN_COLORS = [
+  { match: /antrasit/iu, name: 'Antrasit' },
+  { match: /\bbal\b/iu, name: 'Bal' },
+  { match: /beyaz/iu, name: 'Beyaz' },
+  { match: /\bham\b/iu, name: 'Ham' },
+  { match: /mavi/iu, name: 'Mavi' },
+  { match: /\bsar[ıi]\b/iu, name: 'Sarı' },
+  { match: /turuncu/iu, name: 'Turuncu' },
+];
+
+/**
+ * Urunun rengini cozer: once acik colorName alani, yoksa urun adindan bilinen
+ * renk listesiyle eslesme. Hicbiri yoksa undefined (schema'ya color yazilmaz).
+ * @param {Record<string, any>} product
+ */
+const resolveProductColor = (product) => {
+  const explicit = typeof product?.colorName === 'string' ? product.colorName.trim() : '';
+  if (explicit) return explicit;
+  const name = typeof product?.name === 'string' ? product.name : '';
+  const hit = KNOWN_COLORS.find((c) => c.match.test(name));
+  return hit ? hit.name : undefined;
+};
+
 /**
  * Shared ESM helper used by the Vite app and Node prerender script. Keep this
  * file as .js unless those callers are moved to a compiled shared package.
@@ -197,6 +225,11 @@ export const buildProductSchemaData = ({
   // dateModified yalnizca gercek bir rating varken anlamlidir (yorum tazeligini
   // bildirir). Rating yoksa tarih yazmayiz -> tutarli/dogru sinyal.
   const normalizedDateModified = aggregateNode ? normalizeDateModified(dateModified) : undefined;
+  const color = resolveProductColor(product);
+  // priceValidUntil: Google fiyat zenginlestirmesi icin onerilen alan. Sabit
+  // tarih bayatlardi; her build'de "siradaki yil sonu" (31 Aralik) hesaplanir
+  // -> fiyatin gecerlilik suresi her zaman gelecekte kalir.
+  const priceValidUntil = `${new Date().getUTCFullYear() + 1}-12-31`;
 
   return {
     '@context': 'https://schema.org',
@@ -206,6 +239,9 @@ export const buildProductSchemaData = ({
     description,
     image: productImages,
     category: product?.categoryName || product?.category,
+    // Tum urunler ahsap; "ahşap saksı" sorgusuyla dogrudan eslesen kalici sinyal.
+    material: 'Ahşap',
+    ...(color ? { color } : {}),
     sku: product?.sku || product?.id,
     productID: product?.id,
     brand: {
@@ -218,6 +254,7 @@ export const buildProductSchemaData = ({
       url: productUrl,
       priceCurrency: 'TRY',
       price: Number(product?.price || 0),
+      priceValidUntil,
       availability: product?.isAvailable === false ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
       itemCondition: 'https://schema.org/NewCondition',
       ...(shippingDetailsNode ? { shippingDetails: shippingDetailsNode } : {}),
