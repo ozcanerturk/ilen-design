@@ -18,3 +18,13 @@ export const CONTACT_MAPS_EMBED_URL =
 
 export const CONTACT_PHONE_HREF = `tel:${CONTACT_PHONE_E164}`;
 export const CONTACT_EMAIL_HREF = `mailto:${CONTACT_EMAIL}`;
+
+// Iade / kargo politikasi. Hem urun JSON-LD'sinde (Offer.hasMerchantReturnPolicy
+// + Offer.shippingDetails -> Google Rich Results "shippingDetails" ve
+// "hasMerchantReturnPolicy" uyarilarini giderir) hem de gorunur iade formu/
+// politika metninde TEK kaynak olarak kullanilir. Degerler is karariyla
+// belirlendi (Haziran 2026): 14 gun cayma hakki, musteri kaynakli iadelerde
+// kargo aliciya ait, firma kaynakli sorunlarda (hasarli/yanlis urun) ucretsiz
+// degisim. Ozel uretim de firma kaynakli sorunda standart politikaya tabidir.
+export const RETURN_POLICY_DAYS = 14;
+export const SHIPPING_COUNTRY = 'TR';

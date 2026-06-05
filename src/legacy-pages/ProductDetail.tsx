@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link, useLocation, useNavigate } from 'react-router-dom';
-import { Check, ShieldCheck, Truck, ShoppingCart, Ruler, ChevronRight, ChevronDown, Heart, Minus, Plus, Percent, FileText, Star, MessageCircle, Share2 } from '../components/ui/InlineIcons';
+import { Check, ShieldCheck, Shield, Truck, ShoppingCart, Ruler, ChevronRight, ChevronDown, Heart, Minus, Plus, Percent, FileText, Star, MessageCircle, Share2 } from '../components/ui/InlineIcons';
 import Seo from '../components/Seo';
 import LiteYouTube from '../components/LiteYouTube';
 import type { Product, ProductSystemBadgeKey, ProductSystemBadgeSettings } from '../types';
@@ -44,6 +44,7 @@ import {
   truncateSeoDescription,
 } from '../utils/seo';
 import { getWhatsAppHref, showWhatsAppUnavailableMessage } from '../utils/whatsapp';
+import { RETURN_POLICY_DAYS } from '../constants/contact';
 import { useShopInteractionsState, useShopInteractionsApi } from '../contexts/ShopInteractionsContext';
 import { formatProductDimension, hasProductDimensionValue } from '../utils/productDimensions';
 
@@ -182,6 +183,7 @@ const ProductDetail = React.memo(function ProductDetail({ idOverride, initialSim
   const [activeCardMessageIndex, setActiveCardMessageIndex] = useState(0);
   const [isQualityPanelOpen, setIsQualityPanelOpen] = useState(false);
   const [isDeliveryPanelOpen, setIsDeliveryPanelOpen] = useState(false);
+  const [isReturnsPanelOpen, setIsReturnsPanelOpen] = useState(false);
   const [isReviewsPanelOpen, setIsReviewsPanelOpen] = useState(false);
   // Baslik altindaki yildizlara tiklayinca yorum formunu o puanla actirmak icin
   // istek tokeni: { value: secilen yildiz, token: her tiklamada artan sayac }.
@@ -265,6 +267,7 @@ const ProductDetail = React.memo(function ProductDetail({ idOverride, initialSim
     setQuantityValue(1);
     setIsQualityPanelOpen(false);
     setIsDeliveryPanelOpen(false);
+    setIsReturnsPanelOpen(false);
     setIsReviewsPanelOpen(false);
     setReviewFormRequest(null);
     setTitleRatingHover(0);
@@ -430,6 +433,7 @@ const ProductDetail = React.memo(function ProductDetail({ idOverride, initialSim
   const productColor = getProductColorDisplay(product.colorName, product.colorHex);
   const customMeasureWhatsAppHref = getWhatsAppHref(`Merhaba, "${product.name}" ürünü için özel ölçü talebi oluşturmak istiyorum. Ölçülerimi ve proje detaylarımı paylaşacağım.`);
   const productQuestionWhatsAppHref = getWhatsAppHref(`Merhaba, "${product.name}" ürünü hakkında bir sorum var.`);
+  const returnRequestWhatsAppHref = getWhatsAppHref(`Merhaba, "${product.name}" ürünü için iade / değişim talebi oluşturmak istiyorum. Sipariş bilgilerimi ve talebimin nedenini paylaşacağım.`);
 
   // Paylas: mobilde native paylasim menusu (navigator.share), yoksa/masaustunde
   // link panoya kopyalanir + kisa "kopyalandi" geri bildirimi. Plain fonksiyon
@@ -1070,6 +1074,63 @@ const ProductDetail = React.memo(function ProductDetail({ idOverride, initialSim
                 <span className="text-[13px] leading-[1.7] text-stone-600 md:text-sm">Özel ölçü taleplerinde termin süresi değişiklik gösterebileceğinden müşteri ile önceden teyit edilir.</span>
               </li>
             </ul>
+          </ProductDetailInfoPanel>
+
+          {/* İade ve Değişim. Hem musteriye guven verir hem de Offer
+              JSON-LD'sindeki hasMerchantReturnPolicy ile tutarli GORUNUR
+              politikadir (Google: gorunur destek = schema'yi destekler).
+              Iade talebi WhatsApp uzerinden alinir; firma kaynakli sorunlarda
+              (hasarli/yanlis/ayipli urun) ucretsiz degisim vurgulanir. */}
+          <ProductDetailInfoPanel
+            title="İade ve Değişim"
+            icon={Shield}
+            iconClassName="text-[#0a261d]"
+            iconWrapClassName="product-detail-delivery-icon-box bg-[#0a261d]/5"
+            isOpen={isReturnsPanelOpen}
+            onToggle={() => setIsReturnsPanelOpen((current) => !current)}
+          >
+            <ul className="space-y-2.5 md:space-y-3.5">
+              <li className="flex items-start gap-2.5">
+                <span className="product-detail-delivery-icon-box mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#0a261d]/8">
+                  <Check className="h-3 w-3 text-[#0a261d]" strokeWidth={3} />
+                </span>
+                <span className="text-[13px] leading-[1.7] text-stone-600 md:text-sm">Teslim tarihinden itibaren <strong className="font-semibold text-stone-900">{RETURN_POLICY_DAYS} gün içinde</strong> iade ve değişim talebinde bulunabilirsiniz.</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <span className="product-detail-delivery-icon-box mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#0a261d]/8">
+                  <Check className="h-3 w-3 text-[#0a261d]" strokeWidth={3} />
+                </span>
+                <span className="text-[13px] leading-[1.7] text-stone-600 md:text-sm">İletilen her talep <strong className="font-semibold text-stone-900">tarafımızca incelenir ve en kısa sürede size geri dönüş yapılır.</strong></span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <span className="product-detail-delivery-icon-box mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#0a261d]/8">
+                  <Check className="h-3 w-3 text-[#0a261d]" strokeWidth={3} />
+                </span>
+                <span className="text-[13px] leading-[1.7] text-stone-600 md:text-sm"><strong className="font-semibold text-stone-900">Firmamızdan kaynaklı bir sorunda</strong> (hasarlı, yanlış veya ayıplı ürün) <strong className="font-semibold text-stone-900">ücretsiz değişim</strong> yapılır ve çözüm için tüm yardım sağlanır.</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <span className="product-detail-delivery-icon-box mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#0a261d]/8">
+                  <Check className="h-3 w-3 text-[#0a261d]" strokeWidth={3} />
+                </span>
+                <span className="text-[13px] leading-[1.7] text-stone-600 md:text-sm">Fikir değişikliğiyle yapılan iadelerde ürünün kullanılmamış ve sağlam olması gerekir; iade kargo ücreti alıcıya aittir.</span>
+              </li>
+            </ul>
+            {/* İade formu: talebi WhatsApp destek hattina urun bilgisiyle iletir. */}
+            <a
+              href={returnRequestWhatsAppHref ?? undefined}
+              target={returnRequestWhatsAppHref ? '_blank' : undefined}
+              rel={returnRequestWhatsAppHref ? 'noopener noreferrer' : undefined}
+              aria-disabled={!returnRequestWhatsAppHref}
+              onClick={(event) => {
+                if (returnRequestWhatsAppHref) return;
+                event.preventDefault();
+                showWhatsAppUnavailableMessage();
+              }}
+              className="mt-4 inline-flex items-center justify-center gap-2 rounded-lg bg-[#0a261d] px-4 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#D4AF37] hover:text-[#0a261d] md:text-sm"
+            >
+              <MessageCircle className="h-4 w-4" strokeWidth={2.25} />
+              İade / Değişim Talebi Oluştur
+            </a>
           </ProductDetailInfoPanel>
 
         </div>

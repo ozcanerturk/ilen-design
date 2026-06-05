@@ -16,6 +16,12 @@
  */
 
 /**
+ * @typedef {object} ReturnPolicyInput
+ * @property {number} merchantReturnDays
+ * @property {string} country
+ */
+
+/**
  * @typedef {object} ProductSchemaInput
  * @property {Record<string, any>} product
  * @property {string} productUrl
@@ -26,7 +32,47 @@
  * @property {AggregateRatingInput | null | undefined} [aggregateRating]
  * @property {ReviewInput[] | null | undefined} [reviews]
  * @property {string | null | undefined} [dateModified]
+ * @property {ReturnPolicyInput | null | undefined} [returnPolicy]
  */
+
+/**
+ * Iade politikasi dugumu (Offer.hasMerchantReturnPolicy). Google Merchant
+ * Listings icin onerilen alan; eksikse Rich Results "hasMerchantReturnPolicy
+ * alani eksik (istege bagli)" uyarisi verir. Degerler is karariyla: 14 gun
+ * cayma hakki, musteri kaynakli iadelerde kargo aliciya ait (firma kaynakli
+ * sorunlarda gorunur formda ucretsiz degisim belirtilir; bu schema dugumu
+ * standart musteri-iadesi senaryosunu temsil eder).
+ * @param {ReturnPolicyInput | null | undefined} policy
+ */
+const buildReturnPolicyNode = (policy) => {
+  if (!policy) return null;
+  const days = Math.floor(Number(policy.merchantReturnDays) || 0);
+  if (days <= 0) return null;
+  return {
+    '@type': 'MerchantReturnPolicy',
+    applicableCountry: policy.country || 'TR',
+    returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
+    merchantReturnDays: days,
+    returnMethod: 'https://schema.org/ReturnByMail',
+    returnFees: 'https://schema.org/ReturnShippingFeesCustomerResponsibility',
+  };
+};
+
+/**
+ * Kargo bilgisi dugumu (Offer.shippingDetails). Eksikse Rich Results
+ * "shippingDetails alani eksik (istege bagli)" uyarisi verir. Kargo ucreti
+ * urune/bolgeye gore degisebildigi icin sabit bir tutar yazmak yerine
+ * yurt ici teslimat alanini (Turkiye) belirtiriz; bu, uyariyi gidermeye
+ * ve Google'a teslimat kapsamini bildirmeye yeter.
+ * @param {string} country
+ */
+const buildShippingDetailsNode = (country) => ({
+  '@type': 'OfferShippingDetails',
+  shippingDestination: {
+    '@type': 'DefinedRegion',
+    addressCountry: country || 'TR',
+  },
+});
 
 /**
  * @param {unknown} value
@@ -128,6 +174,7 @@ export const buildProductSchemaData = ({
   aggregateRating,
   reviews,
   dateModified,
+  returnPolicy,
 }) => {
   const productImages = Array.isArray(imageUrls) && imageUrls.length > 0
     ? imageUrls
@@ -143,6 +190,10 @@ export const buildProductSchemaData = ({
 
   const aggregateNode = buildAggregateRatingNode(aggregateRating);
   const reviewNodes = buildReviewNodes(reviews, productUrl);
+  const returnPolicyNode = buildReturnPolicyNode(returnPolicy);
+  const shippingDetailsNode = returnPolicy
+    ? buildShippingDetailsNode(returnPolicy.country)
+    : null;
   // dateModified yalnizca gercek bir rating varken anlamlidir (yorum tazeligini
   // bildirir). Rating yoksa tarih yazmayiz -> tutarli/dogru sinyal.
   const normalizedDateModified = aggregateNode ? normalizeDateModified(dateModified) : undefined;
@@ -169,6 +220,8 @@ export const buildProductSchemaData = ({
       price: Number(product?.price || 0),
       availability: product?.isAvailable === false ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
       itemCondition: 'https://schema.org/NewCondition',
+      ...(shippingDetailsNode ? { shippingDetails: shippingDetailsNode } : {}),
+      ...(returnPolicyNode ? { hasMerchantReturnPolicy: returnPolicyNode } : {}),
     },
     ...(normalizedDateModified ? { dateModified: normalizedDateModified } : {}),
     ...(aggregateNode ? { aggregateRating: aggregateNode } : {}),

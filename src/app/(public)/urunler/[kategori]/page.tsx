@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { canonicalUrl } from '@/src/utils/seo';
+import { buildFaqPageSchema, canonicalUrl } from '@/src/utils/seo';
+import StructuredData from '../../../_lib/StructuredData';
+import { getCategorySeoContent } from './categorySeoContent';
 import { seoToMetadata } from '../../../_lib/seoToMetadata';
 import {
   getAllProducts,
@@ -115,6 +117,21 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
         ? ALL_PRODUCTS_CATEGORY
         : (getCategoryDisplayName(kategori) || ALL_PRODUCTS_CATEGORY);
 
+  // Gorunur SEO icerik blogu (acıklama + SSS). Yalnizca icerik tanimli
+  // kategorilerde (categorySeoContent.ts) gosterilir; tanimsizsa null -> blok
+  // ve FAQ schema hic uretilmez. FAQ schema yalnizca gercek gorunur SSS'lerden
+  // turetilir (Google: gorunmez FAQ schema'ya manuel ceza verir).
+  const seoContent = getCategorySeoContent(kategori);
+  const faqSchema =
+    seoContent && seoContent.faqs.length > 0
+      ? buildFaqPageSchema(
+          `${categoryDisplayName} - İlen Design`,
+          seoContent.paragraphs[0] ?? categoryDisplayName,
+          `/urunler/${kategori}`,
+          seoContent.faqs
+        )
+      : null;
+
   return (
     <>
       {/* Statik ilk-ekran kartlari: bu KATEGORIYE ait dogru urunleri (gorsel +
@@ -135,7 +152,12 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
           (kategori degisiminde remount olmasin diye). Burada sadece SEO blogu kalir.
 
           SEO blogu: Googlebot bu kategorinin urunlerini ve ic linkleri HTML
-          body'sinde gorsun diye. Gorsel olarak gizli (sr-only). */}
+          body'sinde gorsun diye. Gorsel olarak gizli (sr-only).
+
+          SEO: Bu blogun basligi <h2> -- gorunur <h1>'i ProductsFirstRowSSR'daki
+          baslik (heading) saglar. Burada da <h1> kullanmak SSR HTML'inde IKI <h1>
+          olusturuyordu (Googlebot statik HTML'i gordugu icin gercek bir cift-h1
+          sinyali). Sayfa basina TEK <h1> kurali icin bunu <h2>'ye dusurduk. */}
       <div className="sr-only">
         <nav>
           <Link href="/">Ana Sayfa</Link>
@@ -144,7 +166,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
           {' / '}
           <span>{categoryDisplayName}</span>
         </nav>
-        <h1>{categoryDisplayName}</h1>
+        <h2>{categoryDisplayName}</h2>
         <p>{products.length} ürün</p>
         <ul>
           {products.map((product) => {
@@ -162,6 +184,49 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
           })}
         </ul>
       </div>
+
+      {/* GORUNUR SEO icerik blogu: kategori sayfasinin altinda hedef anahtar
+          kelime icin derinlik saglayan acıklama + SSS. Yalnizca icerik tanimli
+          kategorilerde gosterilir (categorySeoContent.ts). FAQ schema da AYNI
+          gorunur SSS'lerden uretilir (Google: gorunmeyen FAQ schema = ceza). */}
+      {seoContent && (
+        <section
+          className="mx-auto max-w-7xl px-3 pb-12 sm:px-5 lg:px-8 xl:px-0"
+          aria-label={seoContent.heading}
+        >
+          <div className="rounded-2xl border border-stone-200/80 bg-white p-5 shadow-sm sm:p-7 lg:p-9">
+            {faqSchema && <StructuredData data={faqSchema} />}
+            <h2 className="mb-4 text-lg font-semibold tracking-tight text-stone-950 sm:text-xl">
+              {seoContent.heading}
+            </h2>
+            <div className="space-y-3 text-[14px] leading-relaxed text-stone-600 sm:text-[15px]">
+              {seoContent.paragraphs.map((paragraph, index) => (
+                <p key={index}>{paragraph}</p>
+              ))}
+            </div>
+
+            {seoContent.faqs.length > 0 && (
+              <div className="mt-7">
+                <h3 className="mb-3 text-base font-semibold tracking-tight text-stone-950 sm:text-lg">
+                  Sıkça Sorulan Sorular
+                </h3>
+                <dl className="divide-y divide-stone-100">
+                  {seoContent.faqs.map((faq) => (
+                    <div key={faq.question} className="py-3">
+                      <dt className="text-[14px] font-semibold text-stone-900 sm:text-[15px]">
+                        {faq.question}
+                      </dt>
+                      <dd className="mt-1.5 text-[14px] leading-relaxed text-stone-600 sm:text-[15px]">
+                        {faq.answer}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
     </>
   );
 }

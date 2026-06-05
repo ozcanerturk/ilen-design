@@ -24,6 +24,21 @@ const exploreLinks = [
   { to: '/uretim-surecimiz', label: 'Üretim Sürecimiz' },
 ];
 
+// SEO ic-link: en degerli kategori sayfalarina her sayfadan (footer global)
+// site-ici link verir. Ozellikle ana hedef anahtar kelime sayfasi
+// /urunler/dis-mekan-ahsap-saksi onceden YETIM idi (ne urun ne ana sayfa ne
+// footer'dan link aliyordu; sadece kendi self-link'i vardi) -> Google'in PageRank
+// akisini ve indeksleme onceligini bu sayfaya tasiyamiyorduk. Footer global
+// oldugu icin tum site bu sayfalara link verir; anchor metni de hedef anahtar
+// kelimeyle birebir (Google'a guclu konu sinyali).
+const categoryLinks = [
+  { to: '/urunler/dis-mekan-ahsap-saksi', label: 'Dış Mekan Ahşap Saksı' },
+  { to: '/urunler/35-lik-ahsap-saksi', label: "35'lik Ahşap Saksı" },
+  { to: '/urunler/50-lik-ahsap-saksi', label: "50'lik Ahşap Saksı" },
+  { to: '/urunler/60-lik-ahsap-saksi', label: "60'lık Ahşap Saksı" },
+  { to: '/urunler/70-lik-ahsap-saksi', label: "70'lik Ahşap Saksı" },
+];
+
 const supportLinks = [
   { to: '/sikca-sorulan-sorular', label: 'S.S.S.' },
   { to: '/musteri-yorumlari', label: 'Müşteri Yorumları' },
@@ -82,6 +97,26 @@ export function Footer() {
                 </li>
               ))}
             </ul>
+
+            {/* SEO ic-link: kategori sayfalarina her sayfadan link. Anchor metni
+                hedef anahtar kelimelerle birebir; ozellikle "Dış Mekan Ahşap Saksı"
+                onceden yetim olan ana hedef sayfaya site-ici otorite tasir. */}
+            <div className="mt-6">
+              <SectionHeading>Kategoriler</SectionHeading>
+              <ul className="flex flex-col gap-2.5 text-[14px] font-medium">
+                {categoryLinks.map((link) => (
+                  <li key={link.to}>
+                    <Link
+                      to={link.to}
+                      className="group relative inline-flex items-center text-stone-200 transition-colors hover:text-[#D4AF37]"
+                    >
+                      <span className="absolute -left-4 h-1.5 w-1.5 -translate-x-1 rotate-45 bg-[#D4AF37] opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100" aria-hidden="true" />
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </nav>
 
           {/* Support */}

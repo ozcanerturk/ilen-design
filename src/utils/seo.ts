@@ -1,6 +1,12 @@
 import { buildProductSchemaData } from './productSchema.js';
 import { getSeoProductPath, getSeoProductSlug, slugifySeo, truncateSeoDescription } from './seoPath.js';
-import { CONTACT_EMAIL, CONTACT_INSTAGRAM_URL, CONTACT_PHONE_E164 } from '../constants/contact';
+import {
+  CONTACT_EMAIL,
+  CONTACT_INSTAGRAM_URL,
+  CONTACT_PHONE_E164,
+  RETURN_POLICY_DAYS,
+  SHIPPING_COUNTRY,
+} from '../constants/contact';
 
 export const SITE_NAME = 'İlen Design';
 const META_ENV = import.meta.env ?? {};
@@ -270,6 +276,13 @@ export const buildProductStructuredData = (product: ProductSeoFields, options: P
     aggregateRating: options.aggregateRating,
     reviews: options.reviews,
     dateModified: options.dateModified,
+    // Iade + kargo politikasi her urun icin ayni (constants/contact.ts).
+    // Offer.hasMerchantReturnPolicy + Offer.shippingDetails uretir ->
+    // Google Rich Results'taki "eksik alan" uyarilarini giderir.
+    returnPolicy: {
+      merchantReturnDays: RETURN_POLICY_DAYS,
+      country: SHIPPING_COUNTRY,
+    },
   });
 };
 
