@@ -42,6 +42,8 @@ type ProductSeoFields = {
     depth?: string | number;
     height?: string | number;
   };
+  // VideoObject schema icin: urunun YouTube tanitim videosu (varsa).
+  youtubeUrl?: string;
 };
 
 type BreadcrumbItem = {
@@ -167,6 +169,18 @@ const WEB_SITE_SCHEMA = {
   publisher: {
     '@id': `${SITE_URL}/#organization`,
   },
+  // SITELINKS SEARCHBOX: Google, marka aramasinda ("ilen design") sonucun altinda
+  // DOGRUDAN bir site-ici arama kutusu gosterebilir. Hedef, /arama?q={query}
+  // sayfasidir (gercek, indekslenebilir arama sonuc sayfasi). query-input adi
+  // ('search_term_string'), urlTemplate icindeki {search_term_string} ile eslesir.
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: {
+      '@type': 'EntryPoint',
+      urlTemplate: `${SITE_URL}/arama?q={search_term_string}`,
+    },
+    'query-input': 'required name=search_term_string',
+  },
 };
 
 export const buildOrganizationSchema = () => ORGANIZATION_SCHEMA;
@@ -281,6 +295,10 @@ type ProductStructuredDataOptions = {
   // En son yayinlanan yorum tarihi (ISO). Product schema'sina dateModified olarak
   // yazilir; yorumlarin guncel/gercek oldugunu Google'a bildirir.
   dateModified?: string | null;
+  // VideoObject.uploadDate vekili (ISO): gercek YouTube yukleme tarihi bilinmiyor;
+  // snapshot generatedAt ("icerik yayin tarihi") gecilir. dateModified varsa o
+  // oncelikli; ikisi de yoksa video schema'ya eklenmez.
+  videoUploadDate?: string | null;
 };
 
 export const buildProductStructuredData = (product: ProductSeoFields, options: ProductStructuredDataOptions = {}) => {
@@ -301,6 +319,7 @@ export const buildProductStructuredData = (product: ProductSeoFields, options: P
     aggregateRating: options.aggregateRating,
     reviews: options.reviews,
     dateModified: options.dateModified,
+    videoUploadDate: options.videoUploadDate,
     // Iade + kargo politikasi her urun icin ayni (constants/contact.ts).
     // Offer.hasMerchantReturnPolicy + Offer.shippingDetails uretir ->
     // Google Rich Results'taki "eksik alan" uyarilarini giderir.

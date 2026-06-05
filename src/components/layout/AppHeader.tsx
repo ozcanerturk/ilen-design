@@ -268,7 +268,20 @@ export const AppHeader = React.memo(function AppHeader({
       return;
     }
 
-    if (event.key !== 'Enter' || activeSearchItemIndex < 0) return;
+    if (event.key !== 'Enter') return;
+
+    // Enter + vurgulu urun yoksa AMA arama metni varsa: tam arama sonuc sayfasina
+    // (/arama?q=...) git. Boylece header arama kutusu, dropdown'daki 5 sonucun
+    // otesinde tum sonuclari gosteren sayfaya yonlendirir (Sitelinks Searchbox
+    // hedefiyle ayni sayfa).
+    if (activeSearchItemIndex < 0) {
+      const term = searchQuery.trim();
+      if (term.length < 2) return;
+      event.preventDefault();
+      onCloseSearch();
+      navigate(`/arama?q=${encodeURIComponent(term)}`);
+      return;
+    }
 
     if (hasSearchTerm) {
       const activeProduct = visibleSearchProducts[activeSearchItemIndex];

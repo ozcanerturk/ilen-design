@@ -22,12 +22,12 @@ const uniqueStrings = (values: Array<string | null | undefined>) => {
 };
 
 export const getProductPrimaryCategoryName = (
-  product: Pick<Product, 'category' | 'categoryName' | 'categoryNames'>
+  product: Partial<Pick<Product, 'category' | 'categoryName' | 'categoryNames'>>
 ) =>
   (product.categoryName || product.category || product.categoryNames?.[0] || '').trim();
 
 export const getProductCategoryNames = (
-  product: Pick<Product, 'category' | 'categoryName' | 'categoryNames'>
+  product: Partial<Pick<Product, 'category' | 'categoryName' | 'categoryNames'>>
 ) =>
   uniqueStrings([
     ...(Array.isArray(product.categoryNames) ? product.categoryNames : []),
@@ -56,5 +56,5 @@ export const productBelongsToCategory = (
 };
 
 export const getProductCategorySearchText = (
-  product: Pick<Product, 'category' | 'categoryName' | 'categoryNames'>
+  product: Partial<Pick<Product, 'category' | 'categoryName' | 'categoryNames'>>
 ) => getProductCategoryNames(product).join(' ');

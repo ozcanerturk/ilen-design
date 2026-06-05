@@ -22,7 +22,9 @@ export const getProductSearchToken = (query: string) => {
   return tokens[tokens.length - 1] || '';
 };
 
-type SearchableProductFields = Pick<Product, 'name' | 'category' | 'description' | 'seoKeywords' | 'categoryName' | 'categoryNames' | 'colorName'>;
+// Tum alanlar opsiyonel: snapshot urunlerinde (SnapshotProduct) bazi alanlar
+// (description vb.) undefined olabilir; kullanim zaten null-safe (.filter(Boolean)).
+type SearchableProductFields = Partial<Pick<Product, 'name' | 'category' | 'description' | 'seoKeywords' | 'categoryName' | 'categoryNames' | 'colorName'>>;
 
 export const getProductSearchText = (product: SearchableProductFields) =>
   normalizeProductSearchQuery([product.name, getProductCategorySearchText(product), product.colorName, product.description, product.seoKeywords].filter(Boolean).join(' '));

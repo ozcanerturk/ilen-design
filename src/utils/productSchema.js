@@ -33,6 +33,7 @@
  * @property {ReviewInput[] | null | undefined} [reviews]
  * @property {string | null | undefined} [dateModified]
  * @property {ReturnPolicyInput | null | undefined} [returnPolicy]
+ * @property {string | null | undefined} [videoUploadDate]
  */
 
 /**
@@ -158,6 +159,56 @@ const buildReviewNodes = (reviews, productUrl) => {
   return nodes.length > 0 ? nodes : null;
 };
 
+// YouTube URL'inden video kimligini cikarir (watch?v=, youtu.be/, embed/,
+// shorts/...). utils/youtube.ts ile ayni desen; bu dosya (.js, importsuz) kendi
+// kendine yeter kalsin diye inline.
+/**
+ * @param {string | null | undefined} url
+ * @returns {string | null}
+ */
+const extractYoutubeIdForSchema = (url) => {
+  if (typeof url !== 'string' || !url.trim()) return null;
+  const match = url.match(
+    /(?:youtu\.be\/|(?:www\.|m\.)?youtube(?:-nocookie)?\.com\/(?:embed\/|v\/|shorts\/|live\/|watch\?v=|watch\?.+&v=))([^&?/]+)/iu
+  );
+  const id = match && match[1] ? match[1].trim() : '';
+  // YouTube video kimligi 11 karakter, URL-safe.
+  return /^[a-zA-Z0-9_-]{11}$/u.test(id) ? id : null;
+};
+
+// VideoObject: urunun YouTube videosu varsa schema'ya eklenir. Google video rich
+// result (kucuk video onizlemesi) gosterebilir -> CTR artar. thumbnailUrl YouTube'un
+// statik onizleme adresinden uretilir; contentUrl/embedUrl gercek video baglantilari.
+/**
+ * @param {Record<string, any>} product
+ * @param {string} productUrl
+ * @param {string | null | undefined} uploadDate
+ * @returns {Record<string, any> | null}
+ */
+const buildVideoObjectNode = (product, productUrl, uploadDate) => {
+  const videoId = extractYoutubeIdForSchema(product?.youtubeUrl);
+  if (!videoId) return null;
+
+  // uploadDate Google icin ZORUNLU alandir. Gercek YouTube yukleme tarihini
+  // bilmiyoruz; "bu icerigin sitede yayinlandigi tarih" (snapshot generatedAt /
+  // urun dateModified) gecerli ve dogru bir vekildir. Hic tarih yoksa video
+  // schema'sini EKLEMEYIZ (uploadDate'siz VideoObject Rich Results hatasi verir).
+  const normalizedUploadDate = normalizeDateModified(uploadDate);
+  if (!normalizedUploadDate) return null;
+
+  const productName = typeof product?.name === 'string' ? product.name.trim() : 'Ürün';
+  return {
+    '@type': 'VideoObject',
+    '@id': `${productUrl}#video`,
+    name: `${productName} tanıtım videosu`,
+    description: `${productName} ürününün İlen Design atölyesinden tanıtım/uygulama videosu.`,
+    thumbnailUrl: [`https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`],
+    contentUrl: `https://www.youtube.com/watch?v=${videoId}`,
+    embedUrl: `https://www.youtube-nocookie.com/embed/${videoId}`,
+    uploadDate: normalizedUploadDate,
+  };
+};
+
 // Bilinen renk adlari (urun katalogu). Schema'daki `color` alani icin urun
 // adindan/colorName'den GUVENILIR cikarim yapilir: serbest tahmin DEGIL, bu
 // sabit listeyle eslesme. colorName alani bos oldugunda (snapshot'ta colorId
@@ -203,6 +254,7 @@ export const buildProductSchemaData = ({
   reviews,
   dateModified,
   returnPolicy,
+  videoUploadDate,
 }) => {
   const productImages = Array.isArray(imageUrls) && imageUrls.length > 0
     ? imageUrls
@@ -218,6 +270,9 @@ export const buildProductSchemaData = ({
 
   const aggregateNode = buildAggregateRatingNode(aggregateRating);
   const reviewNodes = buildReviewNodes(reviews, productUrl);
+  // Video uploadDate vekili: urunun dateModified'i (rating tazeligi) varsa onu,
+  // yoksa snapshot generatedAt (videoUploadDate) -> "icerik yayin tarihi".
+  const videoNode = buildVideoObjectNode(product, productUrl, dateModified || videoUploadDate);
   const returnPolicyNode = buildReturnPolicyNode(returnPolicy);
   const shippingDetailsNode = returnPolicy
     ? buildShippingDetailsNode(returnPolicy.country)
@@ -263,5 +318,6 @@ export const buildProductSchemaData = ({
     ...(normalizedDateModified ? { dateModified: normalizedDateModified } : {}),
     ...(aggregateNode ? { aggregateRating: aggregateNode } : {}),
     ...(reviewNodes ? { review: reviewNodes } : {}),
+    ...(videoNode ? { video: videoNode } : {}),
   };
 };

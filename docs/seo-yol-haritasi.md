@@ -60,6 +60,9 @@ bundan sonraki kazanç içerik (blog, ürün açıklamaları, galeri) ve otorite
 - [x] Ürün sayfasına görünür İade & Değişim paneli + iade formu
 - [x] og:image:type (paylaşım önizlemesi güçlendirme)
 - [x] Paylaş butonu düzeltildi (WhatsApp'ta resim çıkması için)
+- [x] Sitelinks Searchbox (WebSite schema → SearchAction, hedef /arama?q=)
+- [x] Dahili arama sayfası /arama (snapshot tabanlı, Firestore'a gitmez; noindex,follow; header'da Enter ile yönlendirir)
+- [x] Ürün VideoObject schema (youtubeUrl olan ürünlerde otomatik; uploadDate = snapshot generatedAt vekili)
 
 ## Yapılacaklar (Sizin tarafınızdan — kod dışı)
 

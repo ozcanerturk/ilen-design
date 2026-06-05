@@ -260,6 +260,25 @@ const sanitizeReviewAggregate = (value: unknown): Product['reviewAggregate'] | u
   };
 };
 
+const sanitizeProductReviews = (value: unknown): Product['reviews'] | undefined => {
+  if (!Array.isArray(value) || value.length === 0) return undefined;
+  const reviews = value
+    .filter((r): r is Record<string, unknown> =>
+      isRecord(r) &&
+      typeof r.authorName === 'string' && r.authorName.trim().length > 0 &&
+      typeof r.rating === 'number' && r.rating >= 1 && r.rating <= 5 &&
+      typeof r.comment === 'string' && r.comment.trim().length > 0
+    )
+    .map((r) => ({
+      authorName: (r.authorName as string).trim(),
+      rating: Math.round(r.rating as number),
+      comment: (r.comment as string).trim(),
+      ...(typeof r.title === 'string' && r.title.trim() ? { title: r.title.trim() } : {}),
+      ...(typeof r.datePublished === 'string' && r.datePublished.trim() ? { datePublished: r.datePublished.trim() } : {}),
+    }));
+  return reviews.length > 0 ? reviews : undefined;
+};
+
 const sanitizeProducts = (value: unknown): Product[] => {
   if (!Array.isArray(value)) return [];
 
@@ -274,7 +293,12 @@ const sanitizeProducts = (value: unknown): Product[] => {
     .map(normalizeProductSnapshot)
     .map((product) => {
       const reviewAggregate = sanitizeReviewAggregate((product as { reviewAggregate?: unknown }).reviewAggregate);
-      return reviewAggregate ? { ...product, reviewAggregate } : product;
+      const reviews = sanitizeProductReviews((product as { reviews?: unknown }).reviews);
+      return {
+        ...product,
+        ...(reviewAggregate ? { reviewAggregate } : {}),
+        ...(reviews ? { reviews } : {}),
+      };
     });
 };
 

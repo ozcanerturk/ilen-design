@@ -14,6 +14,7 @@ import { seoToMetadata } from '../../../_lib/seoToMetadata';
 import {
   getAllProducts,
   getProductBySlug,
+  getSnapshotGeneratedAt,
 } from '../../../_lib/productSnapshot';
 import ProductDetailClient from './ProductDetailClient';
 
@@ -114,10 +115,19 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
       brand: product.brand,
       isAvailable: product.isAvailable,
       dimensions: product.dimensions,
+      // VideoObject schema icin urunun YouTube tanitim videosu (varsa).
+      youtubeUrl: product.youtubeUrl,
     },
-    // dateModified = en son yayinlanan yorumun tarihi (varsa). Yorumlarin
-    // guncel/gercek oldugunu Google'a bildirir; rating yoksa schema'ya yazilmaz.
-    { aggregateRating, reviews, dateModified: aggregateRating?.latestReviewAt ?? null }
+    {
+      aggregateRating,
+      reviews,
+      // dateModified = en son yayinlanan yorumun tarihi (varsa). Yorumlarin
+      // guncel/gercek oldugunu Google'a bildirir; rating yoksa schema'ya yazilmaz.
+      dateModified: aggregateRating?.latestReviewAt ?? null,
+      // VideoObject.uploadDate vekili: gercek YouTube tarihi bilinmiyor, snapshot
+      // generatedAt ("icerik yayin tarihi") gecilir (uploadDate Google'da zorunlu).
+      videoUploadDate: getSnapshotGeneratedAt()?.toISOString() ?? null,
+    }
   );
 
   // BreadcrumbList schema: Google arama sonucunda URL yerine gezinme yolu
