@@ -438,10 +438,18 @@ const ProductDetail = React.memo(function ProductDetail({ idOverride, initialSim
   // Paylas: mobilde native paylasim menusu (navigator.share), yoksa/masaustunde
   // link panoya kopyalanir + kisa "kopyalandi" geri bildirimi. Plain fonksiyon
   // (hook degil) cunku erken return guard'inin altinda tanimli.
+  //
+  // KRITIK (WhatsApp link onizlemesi): WhatsApp, mesajda URL'nin YANINDA serbest
+  // metin (text) varsa onu "kullanicinin yazdigi mesaj" sayip link onizlemesini
+  // (og:image dahil) BASTIRIR -> resim cikmaz. Mesajda SADECE URL varsa sayfayi
+  // kazir ve resimli kart gosterir. Bu yuzden `text` alanini GONDERMIYORUZ;
+  // yalnizca title + url paylasiriz. title cogu hedefte onizlemeyi bastirmaz
+  // (yalnizca text bastirir) ve WhatsApp/Telegram/Facebook zaten og:title'dan
+  // urun adini kendisi gosterir. Boylece paylas butonu da elle link yapistirmak
+  // gibi resimli onizleme uretir.
   const handleShareProduct = async () => {
     const shareData = {
-      title: product.name,
-      text: `${product.name} - İlen Design`,
+      title: `${product.name} - İlen Design`,
       url: productCanonicalUrl,
     };
     try {
