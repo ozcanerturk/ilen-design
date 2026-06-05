@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { canonicalUrl } from '@/src/utils/seo';
 import { seoToMetadata } from '../../_lib/seoToMetadata';
+import HeroImagePreload from '../../_lib/HeroImagePreload';
 import ProductionProcessClient from './ProductionProcessClient';
 
 const seoDescription = 'İlen Design atolyesinde el iscligiyle uretilen ahsap saksi ve bahce citi tasarimlarinin uretim surecini, atolye fotograflari ve videosuyla yakindan kesfedin.';
@@ -16,5 +17,10 @@ export const metadata: Metadata = seoToMetadata({
 });
 
 export default function ProductionProcessPage() {
-  return <ProductionProcessClient />;
+  return (
+    <>
+      <HeroImagePreload imageBase="/header-bg-1" />
+      <ProductionProcessClient />
+    </>
+  );
 }

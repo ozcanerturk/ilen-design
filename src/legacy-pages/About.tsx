@@ -92,8 +92,13 @@ export default function About() {
         ogUrl={seoCanonicalUrl}
       />
 
-      {/* Hero Section */}
-       <section className="relative w-full overflow-hidden bg-[#0a261d] pt-[calc(var(--app-header-height,6rem)+0.75rem)] sm:pt-[calc(var(--app-header-height,6rem)+1.25rem)] lg:pt-[calc(var(--app-header-height,6rem)+1.5rem)] pb-3 sm:pb-5 lg:pb-6 dark-theme-hero">
+      {/* Hero Section — PublicPageHero ile AYNI sabit-boyut kalibi: yukseklik
+          yalnizca .public-page-hero min-height'tan gelir (var-bagimsiz). Onceki
+          pt-[calc(var(--app-header-height)+...)] padding'i, --app-header-height
+          mount'ta birkac px guncellenince kutu boyunu -> object-cover dikey
+          kesitini DEGISTIRIP gorseli "ziplatip odagini kaydiriyordu". Sabit
+          min-height + justify-end ile boyut/odak hep ayni kalir. */}
+       <section className="public-page-hero relative flex w-full flex-col justify-end overflow-hidden bg-[#0a261d] pb-3 pt-3 sm:pb-5 sm:pt-5 lg:pb-6 lg:pt-6 dark-theme-hero">
         <div className="absolute inset-0 w-full">
           <picture>
             <source type="image/avif" srcSet="/header-bg-1.avif" />
@@ -103,6 +108,7 @@ export default function About() {
               className="block h-full w-full min-w-full object-cover opacity-60"
               loading="eager"
               decoding="async"
+              fetchPriority="high"
             />
           </picture>
           <div className="absolute inset-0 bg-gradient-to-t from-[#0a261d] via-[#0a261d]/40 to-transparent"></div>

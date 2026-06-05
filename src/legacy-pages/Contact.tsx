@@ -195,7 +195,10 @@ export default function Contact() {
         ogSiteName="İlen Design"
         ogUrl={canonicalUrl('/iletisim')}
       />
-      <section className="relative w-full overflow-hidden bg-[#0a261d] pt-[calc(var(--app-header-height,6rem)+0.75rem)] sm:pt-[calc(var(--app-header-height,6rem)+1.25rem)] lg:pt-[calc(var(--app-header-height,6rem)+1.5rem)] pb-3 sm:pb-5 lg:pb-6 dark-theme-hero">
+      {/* Hero — PublicPageHero ile AYNI sabit-boyut kalibi (bkz About.tsx notu):
+          var-bagimsiz .public-page-hero min-height + justify-end -> gorsel
+          boyutu/odagi mount'ta degismez, ziplamaz. */}
+      <section className="public-page-hero relative flex w-full flex-col justify-end overflow-hidden bg-[#0a261d] pb-3 pt-3 sm:pb-5 sm:pt-5 lg:pb-6 lg:pt-6 dark-theme-hero">
         <div className="absolute inset-0 w-full">
           <picture>
             <source type="image/avif" srcSet="/header-bg-2.avif" />
@@ -205,6 +208,7 @@ export default function Contact() {
               className="block h-full w-full min-w-full object-cover opacity-60"
               loading="eager"
               decoding="async"
+              fetchPriority="high"
             />
           </picture>
           <div className="absolute inset-0 bg-gradient-to-t from-[#0a261d] via-[#0a261d]/40 to-transparent"></div>

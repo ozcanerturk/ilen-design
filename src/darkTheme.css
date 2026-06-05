@@ -9,10 +9,22 @@
    .public-dark-theme aktifken html/body/app-shell zeminini ve metni ILK PAINT'te
    koyuya zorluyoruz (Tailwind utility'lerini !important ile geceriz) -> acik flash
    yok. React state donunce ayni renkler kaldigi icin gorsel degisim olmaz. */
-html.public-dark-theme,
 html.public-dark-theme body,
 html.public-dark-theme .app-shell-root {
   background-color: #141414 !important;
+  color: #fff !important;
+}
+
+/* OVERSCROLL BANT RENGI (dark): <html> ust yari = navbar siyahi (#0c0a09),
+   alt yari = footer yesili (#0a261d). background-attachment: fixed ile gradient
+   viewport'a sabit; overscroll yukari -> ust (siyah), asagi -> alt (yesil)
+   gorunur. body/app-shell #141414 ile bunu kaplar; gradient yalnizca overscroll
+   bandinda gorunur. (Light temada navbar=footer=yesil oldugu icin html duz
+   #0a261d; orada gradient'e gerek yok.) */
+html.public-dark-theme {
+  background-color: #0c0a09 !important;
+  background-image: linear-gradient(to bottom, #0c0a09 50%, #0a261d 50%) !important;
+  background-attachment: fixed !important;
   color: #fff !important;
 }
 

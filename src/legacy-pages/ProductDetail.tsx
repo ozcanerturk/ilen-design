@@ -9,11 +9,9 @@ import ProductDetailSimilarProducts from '../components/product-detail/ProductDe
 import ProductReviewsSection from '../components/product-detail/ProductReviewsSection';
 import type { ProductDetailMedia } from '../components/product-detail/types';
 import { useProductDetailData } from '../hooks/useProductDetailData';
-import {
-  fetchProductReviewAggregate,
-  fetchPublishedReviewsForProduct,
-  type ProductReview,
-  type ProductReviewAggregate,
+import type {
+  ProductReview,
+  ProductReviewAggregate,
 } from '../services/reviewQueries';
 import { extractYoutubeId } from '../utils/youtube';
 import {
@@ -197,42 +195,49 @@ const ProductDetail = React.memo(function ProductDetail({ idOverride, initialSim
   // "Bağlantı kopyalandı" kisa sure gosterilir.
   const [shareCopied, setShareCopied] = useState(false);
 
-  const [productReviews, setProductReviews] = useState<ProductReview[]>([]);
-  const [productReviewAggregate, setProductReviewAggregate] = useState<ProductReviewAggregate | null>(null);
-  const [isReviewsLoading, setIsReviewsLoading] = useState(false);
+  // Yorumlar artik CANLI Firestore'dan cekilmiyor; "Canliya Yayinla" snapshot'ina
+  // GOMULU (urun basina en yeni 5 yorum + tam aggregate) veriden okunur. Boylece:
+  //  - public tarayici Firestore'a HIC gitmez (read kotasi + App Check unknown-origin
+  //    yuzeyi kapanir -> App Check enforce guvenli olur),
+  //  - sayfa daha hafif (firebase/firestore/lite + app-check chunk'i inmez),
+  //  - yorum kutusu yukleme/CLS olmadan ANINDA dolar.
+  // Tazelik: yeni onaylanan yorum, bir sonraki "Canliya Yayinla" (build+deploy) ile
+  // gorunur (urunlerle ayni yayin modeli). Gomulu yorum sekli (types.ts ProductReview:
+  // authorName/rating/comment/title?/datePublished?) bolumun bekledigi reviewQueries
+  // sekline burada uyarlanir (id/createdAt eslenir; verified/merchantReply snapshot'ta
+  // tasinmaz, o alanlar gosterilmez).
+  const productReviews = React.useMemo<ProductReview[]>(() => {
+    const embedded = product?.reviews;
+    if (!product?.id || !Array.isArray(embedded) || embedded.length === 0) return [];
+    return embedded.map((review, index) => ({
+      id: `${product.id}-review-${index}`,
+      productId: product.id,
+      authorName: review.authorName,
+      title: review.title,
+      comment: review.comment,
+      rating: review.rating,
+      source: 'other',
+      // Gomulu sekilde tarih `datePublished` (yorumun yazildigi ISO). Bolum
+      // createdAt || receivedAt okur; ikisine de ayni degeri veririz.
+      createdAt: review.datePublished,
+      receivedAt: review.datePublished,
+      isPublished: true,
+    }));
+  }, [product?.id, product?.reviews]);
 
-  useEffect(() => {
-    const productId = product?.id;
-    if (!productId) {
-      setProductReviews([]);
-      setProductReviewAggregate(null);
-      return undefined;
-    }
-
-    let isMounted = true;
-    setIsReviewsLoading(true);
-    Promise.all([
-      fetchPublishedReviewsForProduct(productId),
-      fetchProductReviewAggregate(productId),
-    ])
-      .then(([reviews, aggregate]) => {
-        if (!isMounted) return;
-        setProductReviews(reviews);
-        setProductReviewAggregate(aggregate);
-      })
-      .catch(() => {
-        if (!isMounted) return;
-        setProductReviews([]);
-        setProductReviewAggregate(null);
-      })
-      .finally(() => {
-        if (isMounted) setIsReviewsLoading(false);
-      });
-
-    return () => {
-      isMounted = false;
+  const productReviewAggregate = React.useMemo<ProductReviewAggregate | null>(() => {
+    const aggregate = product?.reviewAggregate;
+    if (!product?.id || !aggregate || aggregate.ratingCount <= 0) return null;
+    return {
+      productId: product.id,
+      ratingCount: aggregate.ratingCount,
+      ratingAverage: aggregate.ratingAverage,
+      latestReviewAt: aggregate.latestReviewAt,
     };
-  }, [product?.id]);
+  }, [product?.id, product?.reviewAggregate]);
+
+  // Snapshot'tan geldigi icin yorumlar ilk render'da hazirdir -> yukleme durumu yok.
+  const isReviewsLoading = false;
 
   const visibleCardMessages = React.useMemo(
     () => getVisibleProductCardMessages(product?.cardMessages),

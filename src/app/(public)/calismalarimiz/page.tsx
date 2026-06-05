@@ -4,6 +4,7 @@ import StructuredData from '../../_lib/StructuredData';
 import { seoToMetadata } from '../../_lib/seoToMetadata';
 import { getPortfolioItems } from '../../_lib/productSnapshot';
 import PortfolioFirstRowSSR from '../../_lib/PortfolioFirstRowSSR';
+import HeroImagePreload from '../../_lib/HeroImagePreload';
 import PortfolioClient from './PortfolioClient';
 import {
   PortfolioInteractiveReadyProvider,
@@ -36,6 +37,7 @@ export default function PortfolioPage() {
 
   return (
     <PortfolioInteractiveReadyProvider>
+      <HeroImagePreload imageBase="/header-bg-1" />
       <StructuredData data={portfolioSchema} />
 
       {/* Statik ilk-ekran: interaktif liste JS inip mount olana kadar gercek

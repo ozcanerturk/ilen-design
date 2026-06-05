@@ -82,15 +82,18 @@
        kayiyordu. Dogru default ile ilk paint = hydration -> shift yok. Donen
        ziyaretci icin layout.tsx inline script cache'lenmis gercek degeri uygular. */
     --app-header-height: 180px;
-    /* OVERSCROLL GAP FIX: trackpad/parmak ile sayfanin en ustune ya da en altina
-       "zorlayarak" kayinca (overscroll bounce) icerik alaninin disindaki bos band
-       <html> zeminini gosteriyordu. Light modda <html>'in ACIK bir background'u
-       yoktu -> tarayici default'u BEYAZ band; dark modda html.public-dark-theme
-       #141414 oldugu icin SIYAH band. app-shell zemini (bg-stone-50 = #fafaf9) ile
-       ayni rengi html/body'ye verince overscroll bandi da ayni renge boyanir ->
-       navbar-hero arasi ve footer alti bos alan artik gorunmez (dark modda
-       html.public-dark-theme kurali zaten #141414 verir, ayni surekli yuzey). */
-    background-color: #fafaf9;
+    /* OVERSCROLL BAND RENGI: iOS Safari'de rubber-band/overscroll'u tamamen
+       ENGELLEMEK mumkun degil (ana scroll'da overscroll-behavior calismaz); o
+       yuzden bandin RENGINI kontrol ederiz. Kullanici istegi:
+         - ust band (navbar bolgesi) : LIGHT -> yesil, DARK -> siyah
+         - alt band (footer alti)    : her iki temada YESIL
+       Tek <html> background'u hem ustu hem altı kapsar; ust!=alt rengi gerekince
+       (yalnizca dark'ta) viewport'a sabitlenmis (background-attachment: fixed)
+       iki-duraqli linear-gradient kullaniriz: ust yari = navbar rengi, alt yari =
+       footer rengi. Overscroll yukari -> gradient'in ustu; asagi -> alti gorunur.
+       LIGHT temada navbar = footer = #0a261d (ikisi de yesil) oldugu icin duz
+       renk yeterli; gradient'e gerek yok. */
+    background-color: #0a261d;
     overflow-y: scroll;
     overflow-x: hidden;
     scrollbar-gutter: stable;
@@ -102,9 +105,9 @@
 
   body {
     overflow-x: hidden;
-    /* html ile ayni zemin: bazi tarayicilarda overscroll bandi body zeminini de
-       referans alir; ikisini de #fafaf9 yapinca tutarli kalir. Dark modda
-       html.public-dark-theme body kurali #141414 ile bunu ezer. */
+    /* App-shell zemini (bg-stone-50 / dark #141414) body'yi zaten kaplar; bu renk
+       yalnizca beklenmedik bir bosluk olursa diye guvenlik agi. html overscroll
+       bandini #0a261d (yesil) yapar; body icerigi onu ezer. */
     background-color: #fafaf9;
   }
 

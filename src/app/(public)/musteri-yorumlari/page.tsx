@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { canonicalUrl } from '@/src/utils/seo';
 import { seoToMetadata } from '../../_lib/seoToMetadata';
 import { getSnapshotTestimonials } from '../../_lib/contentSnapshot';
+import HeroImagePreload from '../../_lib/HeroImagePreload';
 import TestimonialsClient from './TestimonialsClient';
 
 const seoDescription = 'İlen Design müşterilerinin ahşap saksı, bahçe çiti ve özel dış mekan tasarımları hakkındaki yorumlarını inceleyin.';
@@ -24,5 +25,10 @@ export const metadata: Metadata = seoToMetadata({
 export default function TestimonialsPage() {
   const testimonials = getSnapshotTestimonials();
 
-  return <TestimonialsClient initialTestimonials={testimonials} />;
+  return (
+    <>
+      <HeroImagePreload imageBase="/header-bg-2" />
+      <TestimonialsClient initialTestimonials={testimonials} />
+    </>
+  );
 }

@@ -16,6 +16,7 @@ import {
 } from '@/src/constants/contact';
 import { seoToMetadata } from '../../_lib/seoToMetadata';
 import StructuredData from '../../_lib/StructuredData';
+import HeroImagePreload from '../../_lib/HeroImagePreload';
 import ContactClient from './ContactClient';
 
 const seoDescription = 'İlen Design ile ahşap saksı, bahçe çiti, özel ölçü dış mekan tasarımları ve sipariş süreçleri için telefon, WhatsApp, e-posta veya iletişim formu üzerinden bağlantı kurun.';
@@ -33,6 +34,7 @@ export const metadata: Metadata = seoToMetadata({
 export default function ContactPage() {
   return (
     <>
+      <HeroImagePreload imageBase="/header-bg-2" />
       {/* JSON-LD: dogru telefon/e-posta/adres yapisal veride. Asil ContactClient
           ssr:false oldugu icin Googlebot interaktif sayfayi goremez; bu sema +
           asagidaki sr-only blok ham HTML'de dogru iletisim bilgilerini sunar

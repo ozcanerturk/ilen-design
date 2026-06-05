@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import HeroImagePreload from '../../_lib/HeroImagePreload';
 import FavoritesClient from './FavoritesClient';
 
 export const metadata: Metadata = {
@@ -7,5 +8,10 @@ export const metadata: Metadata = {
 };
 
 export default function FavoritesPage() {
-  return <FavoritesClient />;
+  return (
+    <>
+      <HeroImagePreload imageBase="/header-bg-2" />
+      <FavoritesClient />
+    </>
+  );
 }

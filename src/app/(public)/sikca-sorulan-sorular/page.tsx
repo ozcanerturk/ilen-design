@@ -3,6 +3,7 @@ import { buildFaqPageSchema, canonicalUrl } from '@/src/utils/seo';
 import { seoToMetadata } from '../../_lib/seoToMetadata';
 import StructuredData from '../../_lib/StructuredData';
 import { getSnapshotFaqs } from '../../_lib/contentSnapshot';
+import HeroImagePreload from '../../_lib/HeroImagePreload';
 import FaqsClient from './FaqsClient';
 
 const seoDescription = 'İlen Design ürünleri, özel ölçü üretim, teslimat ve bakım süreci hakkında sıkça sorulan soruların yanıtlarını inceleyin.';
@@ -30,6 +31,7 @@ export default function FaqsPage() {
 
   return (
     <>
+      <HeroImagePreload imageBase="/header-bg-2" />
       {faqSchema && <StructuredData data={faqSchema} />}
       <FaqsClient initialFaqs={faqs} />
     </>
