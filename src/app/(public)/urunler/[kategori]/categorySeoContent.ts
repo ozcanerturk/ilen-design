@@ -15,6 +15,12 @@ export interface CategorySeoFaq {
 }
 
 export interface CategorySeoContent {
+  // H1'in HEMEN ALTINDA, ilk ekranda gorunen KISA tanitim cumlesi (lead). Eski
+  // "X urun gosteriliyor / Y toplam" sayisi SEO'ya hicbir sey katmadigi icin
+  // kaldirildi; yerine hedef anahtar kelimeyi DOGAL iceren, kullaniciya da deger
+  // veren tek cumle. Hem gorunur metin (Products.tsx + ProductsFirstRowSSR) hem
+  // erken anahtar-kelime sinyali. ~90-160 karakter; keyword-stuffing YOK.
+  lead: string;
   // H2 basligi (kategori sayfasinin gorunur H1'inden FARKLI olmali; konuyu genisletir).
   heading: string;
   // Acıklama paragraflari (her biri <p>). Anahtar kelimeleri DOGAL kullanin;
@@ -27,6 +33,7 @@ export interface CategorySeoContent {
 // Slug -> icerik. Slug'lar gercek kategori slug'lariyla (sitemap) BIREBIR eslesmeli.
 export const CATEGORY_SEO_CONTENT: Record<string, CategorySeoContent> = {
   'dis-mekan-ahsap-saksi': {
+    lead: 'Özel ölçü üretilen, hava koşullarına dayanıklı dış mekan ahşap saksı modelleri; bahçe, balkon ve teraslar için doğal ahşap dokusuyla.',
     heading: 'Dış Mekan Ahşap Saksı Hakkında',
     paragraphs: [
       'Dış mekan ahşap saksı, doğal ahşabın sıcak dokusunu açık havanın zorlu koşullarına dayanıklı bir yapıyla buluşturur. İlen Design olarak ürettiğimiz tüm dış mekan ahşap saksıları membran kaplama, iki kat boya ve bir kat vernik uygulamasıyla hava, su, nem ve böceklenmeye karşı korunur; böylece bahçe, balkon, teras, kafe ve işletme girişlerinde yıllarca ilk günkü görünümünü korur.',
@@ -60,3 +67,31 @@ export const CATEGORY_SEO_CONTENT: Record<string, CategorySeoContent> = {
 
 export const getCategorySeoContent = (slug: string): CategorySeoContent | null =>
   CATEGORY_SEO_CONTENT[slug] ?? null;
+
+// H1 altindaki KISA tanitim cumlesi. Eski "X urun gosteriliyor" sayisinin yerine
+// gelir (sayinin SEO degeri yoktu, kategori sayaci zaten sol panelde rozet olarak
+// var). Oncelik sirasi:
+//   1) Kategoriye ozel editoryal `lead` (CATEGORY_SEO_CONTENT'te tanimliysa),
+//   2) Ozel kategoriler (Tum Urunler / Indirimli / Cok Satanlar) icin sabit metin,
+//   3) Diger kategoriler icin kategori adini DOGAL iceren jenerik fallback.
+// Tek cumle, hedef anahtar kelimeyi dogal kullanir; keyword-stuffing yok. Hem
+// Products.tsx (interaktif) hem ProductsFirstRowSSR (SSR) ayni kaynaktan okur.
+const SPECIAL_CATEGORY_LEADS: Record<string, string> = {
+  'Tüm Ürünler':
+    'El işçiliğiyle üretilen, özel ölçü ve renk seçenekli ahşap saksı, bahçe çiti ve dış mekan tasarımlarının tamamı.',
+  'İndirimli Ürünler':
+    'İndirimli ahşap saksı ve dış mekan ürünleri; sınırlı süreli fiyatlarla, özel ölçü ve renk seçenekleriyle.',
+  'Çok Satanlar':
+    'En çok tercih edilen ahşap saksı ve dış mekan tasarım modelleri; özel ölçü ve renk seçenekleriyle.',
+};
+
+export const getCategoryLead = (categoryName: string, slug?: string): string => {
+  if (slug) {
+    const content = CATEGORY_SEO_CONTENT[slug];
+    if (content?.lead) return content.lead;
+  }
+  const special = SPECIAL_CATEGORY_LEADS[categoryName];
+  if (special) return special;
+  // Jenerik: kategori adini dogal iceren tek cumle.
+  return `${categoryName} modellerini özel ölçü ve renk seçenekleriyle keşfedin; dayanıklı, doğal ahşap dış mekan tasarımları.`;
+};

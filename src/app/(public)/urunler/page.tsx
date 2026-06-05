@@ -58,7 +58,6 @@ export default function ProductsPage() {
         <ProductsFirstRowSSR
           products={products}
           heading="Tüm Ürünler"
-          totalCount={products.length}
           categories={filterCategories}
           activeCategory={ALL_PRODUCTS_CATEGORY}
         />

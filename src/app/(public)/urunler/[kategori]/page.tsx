@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { buildBreadcrumbSchema, buildFaqPageSchema, canonicalUrl } from '@/src/utils/seo';
 import StructuredData from '../../../_lib/StructuredData';
-import { getCategorySeoContent } from './categorySeoContent';
+import { getCategorySeoContent, getCategoryLead } from './categorySeoContent';
 import { seoToMetadata } from '../../../_lib/seoToMetadata';
 import {
   getAllProducts,
@@ -176,9 +176,9 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
         <ProductsFirstRowSSR
           products={products}
           heading={categoryDisplayName}
-          totalCount={products.length}
           categories={filterCategories}
           activeCategory={activeCategory}
+          categorySlug={kategori}
         />
       </StaticFirstRowGate>
 
@@ -201,7 +201,8 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
           <span>{categoryDisplayName}</span>
         </nav>
         <h2>{categoryDisplayName}</h2>
-        <p>{products.length} ürün</p>
+        {/* Eski "{n} ürün" (SEO degeri yok) yerine hedef anahtar kelimeli lead. */}
+        <p>{getCategoryLead(categoryDisplayName, kategori)}</p>
         <ul>
           {products.map((product) => {
             const slug = product.seoSlug || product.id;

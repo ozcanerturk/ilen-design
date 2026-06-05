@@ -18,6 +18,7 @@ import type { Product } from '../types';
 import { getProductCategoryNames, productBelongsToCategory } from '../utils/productCategoryFields';
 import { runAfterPageSettled } from '../utils/runAfterCriticalPaint';
 import { buildWebPageSchema, canonicalUrl, getCategoryPath, getCategorySlug } from '../utils/seo';
+import { getCategoryLead } from '@/src/app/(public)/urunler/[kategori]/categorySeoContent';
 import { useShopInteractionsState, useShopInteractionsApi } from '../contexts/ShopInteractionsContext';
 import { readLocalStorage, writeJsonLocalStorageIfChanged } from '../utils/localStorage';
 import { PRODUCTS_MOBILE_NAV_SCROLL_KEY } from '../constants/storage';
@@ -312,9 +313,15 @@ interface ProductsPageProps {
   // useParams().categorySlug beklerken Next `kategori` verir) slug buradan
   // gecirilir. Vite tarafinda prop verilmez -> useParams().categorySlug'a dusulur.
   categorySlugOverride?: string;
+  // Interaktif liste GERCEK urun kartlarini bastiginda cagrilir. PersistentProducts
+  // Client bu sinyalle statik SSR ilk-satirini gizler (StaticFirstRowGate). Onceden
+  // mount'tan bir rAF sonra gizleniyordu; bu component agir oldugu icin kartlar
+  // henuz boyanmadan statik satir KALDIRILIP sayfa cokuyor, altindaki SEO blogu
+  // bir an yukari ziplayip sonra duzeliyordu (kullanici: "Hakkinda yazisi flash").
+  onInteractiveReady?: () => void;
 }
 
-const ProductsPage = React.memo(function ProductsPage({ categorySlugOverride }: ProductsPageProps = {}) {
+const ProductsPage = React.memo(function ProductsPage({ categorySlugOverride, onInteractiveReady }: ProductsPageProps = {}) {
   const { addToCart, toggleFavorite } = useShopInteractionsApi();
   const { favorites } = useShopInteractionsState();
   const initialSnapshot = React.useMemo(() => readCachedHomepageSnapshot(), []);
@@ -378,7 +385,20 @@ const ProductsPage = React.memo(function ProductsPage({ categorySlugOverride }: 
     () => shouldShowInitialProductPlaceholders ? products : products.slice(0, visibleProductLimit),
     [products, shouldShowInitialProductPlaceholders, visibleProductLimit]
   );
-  const visibleProductCount = shouldShowInitialProductPlaceholders ? products.length : visibleProducts.length;
+
+  // Statik SSR ilk-satirini ANCAK gercek urun kartlari DOM'a bastiktan SONRA
+  // gizlettir (flash fix). useLayoutEffect: paint'ten ONCE, ama kartlar render
+  // edildikten sonra calisir -> statik satir gizlenince yerini hemen interaktif
+  // kartlar alir, sayfa cokmez, alttaki SEO blogu ziplamaz. Placeholder modunda
+  // (henuz gercek urun yok) sinyal verilmez.
+  const hasSignaledInteractiveReadyRef = useRef(false);
+  useIsomorphicLayoutEffect(() => {
+    if (hasSignaledInteractiveReadyRef.current) return;
+    if (shouldShowInitialProductPlaceholders) return;
+    if (visibleProducts.length === 0) return;
+    hasSignaledInteractiveReadyRef.current = true;
+    onInteractiveReady?.();
+  }, [shouldShowInitialProductPlaceholders, visibleProducts.length, onInteractiveReady]);
   const hiddenProductCount = shouldShowInitialProductPlaceholders
     ? 0
     : Math.max(0, products.length - visibleProductLimit);
@@ -594,9 +614,18 @@ const ProductsPage = React.memo(function ProductsPage({ categorySlugOverride }: 
   const activeCategoryRef = useRef(activeCategory);
   const sortByRef = useRef(sortBy);
   const resolveCategoryFromUrlRef = useRef(resolveCategoryFromUrl);
-  const activeSnapshotCategoryCount = categoryCounts.get(activeCategory);
-  const activeProductTotal = hasLiveProductsStarted ? liveProductTotal : activeSnapshotCategoryCount;
-  const shouldShowProductTotal = typeof activeProductTotal === 'number' && activeProductTotal !== visibleProductCount;
+  // H1 altindaki SEO lead (eski "X ürün gösteriliyor" sayisinin yerine). Sayinin
+  // SEO degeri yoktu; kategori sayaci zaten kategori pill rozetinde var. Lead,
+  // hedef anahtar kelimeyi dogal iceren tek cumle; SSR (ProductsFirstRowSSR) ile
+  // AYNI kaynaktan (getCategoryLead) -> takasta metin degismez. Slug, aktif
+  // kategori adindan turetilir (in-place kategori degisiminde de dogru calisir).
+  const categoryLead = React.useMemo(
+    () => getCategoryLead(
+      activeCategory,
+      activeCategory !== ALL_PRODUCTS_CATEGORY ? getCategorySlug(activeCategory) : undefined
+    ),
+    [activeCategory]
+  );
   const getCategoryDisplayCount = React.useCallback((category: string) => {
     if (category !== activeCategory) return null;
 
@@ -634,7 +663,6 @@ const ProductsPage = React.memo(function ProductsPage({ categorySlugOverride }: 
     columns,
     productLoadError,
     shouldShowCategoryPlaceholders,
-    shouldShowProductTotal,
     updateProductGridScrollMargin,
   ]);
 
@@ -1108,12 +1136,13 @@ const ProductsPage = React.memo(function ProductsPage({ categorySlugOverride }: 
               <div className="flex w-full items-center justify-between gap-2 sm:items-end sm:gap-4">
                 <div className="min-w-0">
                   <h1 className="truncate text-xl font-medium leading-tight text-stone-950 md:text-2xl">{activeCategory}</h1>
-                  <div className="mt-1 flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5 text-xs font-medium text-stone-500 md:text-sm">
-                    <span>{visibleProductCount} ürün gösteriliyor</span>
-                    {shouldShowProductTotal && (
-                      <span className="text-stone-400">/ {activeProductTotal} toplam</span>
-                    )}
-                  </div>
+                  {/* SEO lead: H1 altinda hedef anahtar kelimeli kisa tanitim
+                      cumlesi (eski "X ürün gösteriliyor" sayisi yerine; sayinin SEO
+                      degeri yok, kategori sayaci pill rozetinde zaten var).
+                      ProductsFirstRowSSR ile AYNI metin -> takasta degisim/CLS yok. */}
+                  <p className="mt-1 line-clamp-2 text-xs font-normal leading-snug text-stone-500 md:text-sm">
+                    {categoryLead}
+                  </p>
                 </div>
                 <div ref={sortMenuRef} className="products-sort-menu relative w-[136px] shrink-0 min-[380px]:w-36 sm:w-52 md:w-56">
                 <button

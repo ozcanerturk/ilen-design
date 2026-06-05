@@ -477,7 +477,15 @@ const PortfolioCard = React.memo(function PortfolioCard({
   );
 });
 
-const Portfolio = React.memo(function Portfolio() {
+interface PortfolioProps {
+  // Interaktif liste GERCEK proje kartlarini bastiginda cagrilir. PortfolioClient
+  // bu sinyalle statik SSR ilk-satirini gizler (StaticPortfolioGate). Products ile
+  // ayni flash fix: kartlar boyanmadan statik satir kaldirilmasin (yoksa sayfa
+  // cokup hero/baslik alani bir an ziplar).
+  onInteractiveReady?: () => void;
+}
+
+const Portfolio = React.memo(function Portfolio({ onInteractiveReady }: PortfolioProps = {}) {
   // CLS FIX: ilk render'da kartlar HEMEN hazir olsun diye baslangic state'i
   // bundle'a gomulu snapshot'tan SENKRON okunur (readCachedPublicPortfolioItems).
   // Onceden [] + loading=true ile baslayip veriyi async dynamic import effect'inde
@@ -502,6 +510,18 @@ const Portfolio = React.memo(function Portfolio() {
   const [currentGalleryIndex, setCurrentGalleryIndex] = useState(0);
   const seoDescription = 'Müşterilerimizin alanlarına özel olarak ürettiğimiz ahşap saksı, bahçe çiti ve dekorasyon projelerimizden seçilmiş portfolyo örnekleri.';
   const seoCanonicalUrl = React.useMemo(() => canonicalUrl('/calismalarimiz'), []);
+
+  // Statik SSR ilk-satirini ANCAK gercek proje kartlari DOM'a bastiktan SONRA
+  // gizlettir (flash fix; Products.tsx ile ayni mantik). useLayoutEffect: paint'ten
+  // once ama kartlar render edildikten sonra -> takas kesintisiz, hero/baslik
+  // alani ziplamaz.
+  const hasSignaledInteractiveReadyRef = React.useRef(false);
+  React.useLayoutEffect(() => {
+    if (hasSignaledInteractiveReadyRef.current) return;
+    if (loading || portfolioImages.length === 0) return;
+    hasSignaledInteractiveReadyRef.current = true;
+    onInteractiveReady?.();
+  }, [loading, portfolioImages.length, onInteractiveReady]);
 
   useEffect(() => {
     let isMounted = true;

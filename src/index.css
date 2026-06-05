@@ -105,9 +105,10 @@
 
   body {
     overflow-x: hidden;
-    /* App-shell zemini (bg-stone-50 / dark #141414) body'yi zaten kaplar; bu renk
-       yalnizca beklenmedik bir bosluk olursa diye guvenlik agi. html overscroll
-       bandini #0a261d (yesil) yapar; body icerigi onu ezer. */
+    /* Overscroll ust/alt bandini <html> background'u (light: #0a261d / dark:
+       gradient) kontrol eder; html'in background'u oldugu icin iOS bunu canvas'a
+       propagate eder, body rengi overscroll'da gozukmez. body'yi app-shell zemini
+       (#fafaf9) ile ayni tutariz ki yukleme aninda kisa bir renk farki olmasin. */
     background-color: #fafaf9;
   }
 
@@ -981,7 +982,13 @@ select.review-form-input {
 }
 
 .home-hero-section {
-  background: transparent;
+  /* OVERSCROLL/UST-BAND YESIL: Hero <header>'in padding-top alani (navbar icin
+     ayrilan ~180px) bu sectionin zeminini gosterir. transparent iken arkadaki
+     app-shell (bg-stone-50) gorunup navbar-hero arasi BEYAZ kaliyordu; overscroll
+     yukari cekince de bu beyaz beliriyordu. Navbar yesili (#0a261d) ile esitleyince
+     padding alani + overscroll ust bandi navbar rengiyle SURETLI yesil olur. Banner
+     gorseli bu zeminin uzerine biner; gorsel alaninda zemin gozukmez. */
+  background: #0a261d;
   /* CLS fix (KRITIK): hero <header> icinde `padding-top: var(--app-header-height)`
      var; banner icerigi bu padding'in ALTINDA. box-sizing:border-box oldugundan
      gercek hero yuksekligi = app-header-height + bannerHeight. Onceki floor sadece

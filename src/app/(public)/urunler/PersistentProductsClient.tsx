@@ -2,7 +2,6 @@
 
 import dynamic from 'next/dynamic';
 import { useParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
 import { useProductsInteractiveReady } from './ProductsInteractiveReadyContext';
 
 // Tek, KALICI legacy (Vite) urunler listesi. urunler/layout.tsx icinde bir kez
@@ -26,18 +25,17 @@ export default function PersistentProductsClient() {
   // dolu. Legacy Products categorySlugOverride ile filtreyi yerinde gunceller.
   const params = useParams<{ kategori?: string }>();
   const { markReady } = useProductsInteractiveReady();
-  const [hasSignaledReady, setHasSignaledReady] = useState(false);
 
-  // Interaktif liste chunk'i inip bu bilesen calistiginda mount tamamdir;
-  // bir frame sonra statik SSR bloklarini gizlemesi icin context'e haber ver.
-  useEffect(() => {
-    if (hasSignaledReady) return;
-    const id = window.requestAnimationFrame(() => {
-      setHasSignaledReady(true);
-      markReady();
-    });
-    return () => window.cancelAnimationFrame(id);
-  }, [hasSignaledReady, markReady]);
-
-  return <Products categorySlugOverride={params?.kategori ?? ''} />;
+  // Statik SSR ilk-satirini ANCAK Products gercek urun kartlarini bastiktan SONRA
+  // gizlet. Onceden mount'tan bir rAF sonra gizleniyordu; Products agir oldugu icin
+  // kartlar henuz boyanmadan statik satir kaldirilinca sayfa cokup alttaki SEO
+  // blogu ("...Hakkinda") bir an yukari ziplayip duzeliyordu. onInteractiveReady,
+  // Products icinde kartlar DOM'a girince (useLayoutEffect) cagrilir -> takas
+  // gorsel olarak kesintisiz, flash yok.
+  return (
+    <Products
+      categorySlugOverride={params?.kategori ?? ''}
+      onInteractiveReady={markReady}
+    />
+  );
 }

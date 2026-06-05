@@ -1,7 +1,6 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { useEffect, useState } from 'react';
 import { usePortfolioInteractiveReady } from './PortfolioInteractiveReadyContext';
 
 // Interaktif legacy portfolyo listesi (modal, hover galeri, tam-ekran goruntu).
@@ -20,18 +19,10 @@ const Portfolio = dynamic(() => import('@/src/legacy-pages/Portfolio'), {
 
 export default function PortfolioClient() {
   const { markReady } = usePortfolioInteractiveReady();
-  const [hasSignaledReady, setHasSignaledReady] = useState(false);
 
-  // Interaktif liste chunk'i inip bu bilesen calistiginda mount tamamdir;
-  // bir frame sonra statik SSR blogunu gizlemesi icin context'e haber ver.
-  useEffect(() => {
-    if (hasSignaledReady) return;
-    const id = window.requestAnimationFrame(() => {
-      setHasSignaledReady(true);
-      markReady();
-    });
-    return () => window.cancelAnimationFrame(id);
-  }, [hasSignaledReady, markReady]);
-
-  return <Portfolio />;
+  // Statik SSR ilk-satirini ANCAK Portfolio gercek kartlari bastiktan SONRA gizlet
+  // (flash fix). Onceden mount'tan bir rAF sonra gizleniyordu; kartlar boyanmadan
+  // statik satir kaldirilinca sayfa cokup hero/baslik alani bir an ziplayip
+  // duzeliyordu. onInteractiveReady kartlar DOM'a girince (useLayoutEffect) cagrilir.
+  return <Portfolio onInteractiveReady={markReady} />;
 }

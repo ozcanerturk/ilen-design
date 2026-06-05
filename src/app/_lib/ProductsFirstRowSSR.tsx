@@ -12,6 +12,7 @@ import {
   orderProductCardMessagesByIconSequence,
 } from '@/src/utils/productCardMessages';
 import { getCategoryPath, getProductPath } from '@/src/utils/seo';
+import { getCategoryLead } from '@/src/app/(public)/urunler/[kategori]/categorySeoContent';
 import {
   ALL_PRODUCTS_CATEGORY,
   DISCOUNTED_CATEGORY,
@@ -220,10 +221,6 @@ interface ProductsFirstRowSSRProps {
   // H1 basligi: 'Tüm Ürünler' veya kategori adi. Interaktif listeyle (Products.tsx
   // activeCategory) AYNI metin -> baslik degisince bile yatay/dikey kayma olmaz.
   heading: string;
-  // Toplam urun sayisi ('X ürün gösteriliyor'). Interaktif liste mount olunca
-  // ayni sayiyi gosterir; placeholder olarak verilen sayi yaklasik kalsa da
-  // baslik yuksekligi sabit oldugu icin CLS yaratmaz.
-  totalCount: number;
   // Kategori filtre listesi (snapshot'tan, interaktif liste ile AYNI siralama/
   // sayilar). SSR'da GRI placeholder yerine GERCEK kategori pill'leri gosterilir.
   categories: ProductFilterCategory[];
@@ -231,6 +228,9 @@ interface ProductsFirstRowSSRProps {
   // kategori. Interaktif liste yalnizca aktif kategorinin pill'inde sayi gosterir
   // (getCategoryDisplayCount) -> SSR'da da ayni davranis.
   activeCategory: string;
+  // Aktif kategori slug'i (/urunler/[kategori]); editoryal `lead` aramasi icin.
+  // /urunler (Tum Urunler) sayfasinda undefined.
+  categorySlug?: string;
 }
 
 // Interaktif liste (Products.tsx) mount olana kadar gosterilen statik ilk-ekran.
@@ -239,9 +239,9 @@ interface ProductsFirstRowSSRProps {
 export default function ProductsFirstRowSSR({
   products,
   heading,
-  totalCount,
   categories,
   activeCategory,
+  categorySlug,
 }: ProductsFirstRowSSRProps) {
   const renderable = products.filter(
     (p) => typeof p.price === 'number' && Boolean(p.imageUrl)
@@ -255,17 +255,12 @@ export default function ProductsFirstRowSSR({
   // placeholder gosteririz (alt bosluk takasta ziplamasin).
   const hasMoreThanSsrShows = renderable.length > SSR_CARD_COUNT;
 
-  // "X ürün gösteriliyor" sayisi: interaktif liste (Products.tsx) reveal-batch'i
-  // kadar gosterir (mobil 14 / tablet 15 / masaustu 20). SSR'da kirilima gore
-  // dogru sayiyi gosteririz ki takasta "28 -> 20" gibi degisim olmasin. Urun
-  // batch'ten azsa hepsi gosterilir (min). Toplam, gosterilenden fazlaysa
-  // "/ N toplam" eklenir (Products.tsx shouldShowProductTotal ile ayni mantik).
-  const shownMobile = Math.min(totalCount, REVEAL_BATCH_MOBILE);
-  const shownTablet = Math.min(totalCount, REVEAL_BATCH_TABLET);
-  const shownDesktop = Math.min(totalCount, REVEAL_BATCH_DESKTOP);
-  const showTotalMobile = totalCount > shownMobile;
-  const showTotalTablet = totalCount > shownTablet;
-  const showTotalDesktop = totalCount > shownDesktop;
+  // H1 altindaki KISA tanitim cumlesi (SEO lead). Eski "X ürün gösteriliyor /
+  // N toplam" sayisinin yerine gelir: sayinin SEO degeri yoktu ve kategori sayaci
+  // zaten kategori pill'inde rozet olarak var. Lead, hedef anahtar kelimeyi dogal
+  // iceren tek cumle; Products.tsx (interaktif) ile AYNI kaynaktan (getCategoryLead)
+  // okunur -> takasta metin degismez (CLS yok).
+  const categoryLead = getCategoryLead(activeCategory, categorySlug);
 
   return (
     <div
@@ -370,31 +365,13 @@ export default function ProductsFirstRowSSR({
                   <h1 className="truncate text-xl font-medium leading-tight text-stone-950 md:text-2xl">
                     {heading}
                   </h1>
-                  <div className="mt-1 flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5 text-xs font-medium text-stone-500 md:text-sm">
-                    {/* "X ürün gösteriliyor" sayisi interaktif listeyle (Products.tsx
-                        visibleProductCount) BIREBIR ayni olmali; yoksa "28 -> 20"
-                        gibi takasta sayi degisir. Interaktif liste reveal-batch'i
-                        kadar gosterir (mobil 14 / tablet 15 / masaustu 20), bu
-                        yuzden gosterilen sayi kirilima gore degisir; CSS ile dogru
-                        olani gosteririz. Toplam farkliysa "/ N toplam" eklenir
-                        (Products.tsx shouldShowProductTotal ile ayni). */}
-                    <span>
-                      <span className="md:hidden">{shownMobile}</span>
-                      <span className="hidden md:inline xl:hidden">{shownTablet}</span>
-                      <span className="hidden xl:inline">{shownDesktop}</span>
-                      {' ürün gösteriliyor'}
-                    </span>
-                    {/* "/ N toplam": yalnizca o kirilimda gosterilen, toplamdan azsa. */}
-                    {showTotalMobile && (
-                      <span className="text-stone-400 md:hidden">/ {totalCount} toplam</span>
-                    )}
-                    {showTotalTablet && (
-                      <span className="hidden text-stone-400 md:inline xl:hidden">/ {totalCount} toplam</span>
-                    )}
-                    {showTotalDesktop && (
-                      <span className="hidden text-stone-400 xl:inline">/ {totalCount} toplam</span>
-                    )}
-                  </div>
+                  {/* SEO lead: H1 altinda, hedef anahtar kelimeli kisa tanitim
+                      cumlesi (eski urun sayisi yerine). Products.tsx ile AYNI metin
+                      -> takasta degisim/CLS yok. line-clamp ile baslik satiri
+                      yuksekligi sinirli kalir (uzun cumlede de duzen bozulmaz). */}
+                  <p className="mt-1 line-clamp-2 text-xs font-normal leading-snug text-stone-500 md:text-sm">
+                    {categoryLead}
+                  </p>
                 </div>
                 {/* Sort menüsü placeholder'i (Products.tsx sort butonuyla ayni boyut). */}
                 <div
