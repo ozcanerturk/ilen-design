@@ -494,22 +494,25 @@ const Portfolio = React.memo(function Portfolio({ onInteractiveReady }: Portfoli
   // ziplayip veri gelince tekrar ASAGI iniyordu. Snapshot ilk render'da varsa
   // loading=false baslar; kartlar aninda cizilir -> footer sabit kalir.
   // (Products.tsx ile ayni kalip: initialSnapshotProducts ile seed.)
-  const initialPortfolioImages = React.useMemo<PortfolioItem[]>(() => {
-    const cached = readCachedPublicPortfolioItems();
-    if (cached && cached.length > 0) {
-      preloadInitialPortfolioImages(cached);
-      return cached;
-    }
-    return [];
-  }, []);
-  const [portfolioImages, setPortfolioImages] = useState<PortfolioItem[]>(initialPortfolioImages);
-  const [loading, setLoading] = useState(initialPortfolioImages.length === 0);
+  const [portfolioImages, setPortfolioImages] = useState<PortfolioItem[]>(() => readCachedPublicPortfolioItems() || []);
+  const [loading, setLoading] = useState(portfolioImages.length === 0);
   const [loadError, setLoadError] = useState(false);
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [selectedImage, setSelectedImage] = useState<SelectedPortfolioImage | null>(null);
   const [currentGalleryIndex, setCurrentGalleryIndex] = useState(0);
   const seoDescription = 'Müşterilerimizin alanlarına özel olarak ürettiğimiz ahşap saksı, bahçe çiti ve dekorasyon projelerimizden seçilmiş portfolyo örnekleri.';
   const seoCanonicalUrl = React.useMemo(() => canonicalUrl('/calismalarimiz'), []);
+
+  // React Compiler useMemo icinde DOM yan etkisi (preload link yazma) istemez.
+  // Baslangic kartlarini state initializer ile senkron okuyor, preload'u render
+  // sonrasi layout effect'e tasiyoruz; boylece CLS fix korunur, memo saf kalir.
+  const hasPreloadedInitialPortfolioImagesRef = React.useRef(false);
+  React.useLayoutEffect(() => {
+    if (hasPreloadedInitialPortfolioImagesRef.current) return;
+    if (portfolioImages.length === 0) return;
+    hasPreloadedInitialPortfolioImagesRef.current = true;
+    preloadInitialPortfolioImages(portfolioImages);
+  }, [portfolioImages]);
 
   // Statik SSR ilk-satirini ANCAK gercek proje kartlari DOM'a bastiktan SONRA
   // gizlettir (flash fix; Products.tsx ile ayni mantik). useLayoutEffect: paint'ten
