@@ -82,6 +82,15 @@
        kayiyordu. Dogru default ile ilk paint = hydration -> shift yok. Donen
        ziyaretci icin layout.tsx inline script cache'lenmis gercek degeri uygular. */
     --app-header-height: 180px;
+    /* OVERSCROLL GAP FIX: trackpad/parmak ile sayfanin en ustune ya da en altina
+       "zorlayarak" kayinca (overscroll bounce) icerik alaninin disindaki bos band
+       <html> zeminini gosteriyordu. Light modda <html>'in ACIK bir background'u
+       yoktu -> tarayici default'u BEYAZ band; dark modda html.public-dark-theme
+       #141414 oldugu icin SIYAH band. app-shell zemini (bg-stone-50 = #fafaf9) ile
+       ayni rengi html/body'ye verince overscroll bandi da ayni renge boyanir ->
+       navbar-hero arasi ve footer alti bos alan artik gorunmez (dark modda
+       html.public-dark-theme kurali zaten #141414 verir, ayni surekli yuzey). */
+    background-color: #fafaf9;
     overflow-y: scroll;
     overflow-x: hidden;
     scrollbar-gutter: stable;
@@ -93,6 +102,10 @@
 
   body {
     overflow-x: hidden;
+    /* html ile ayni zemin: bazi tarayicilarda overscroll bandi body zeminini de
+       referans alir; ikisini de #fafaf9 yapinca tutarli kalir. Dark modda
+       html.public-dark-theme body kurali #141414 ile bunu ezer. */
+    background-color: #fafaf9;
   }
 
   @media (min-width: 768px) {

@@ -110,6 +110,7 @@ export function ProjectNavLinks({
       <Link
         key={category}
         to={getCategoryPath(category)}
+        scroll={false}
         onClick={() => requestProductsScrollTop(getCategoryPath(category))}
         className={`group/item flex items-center justify-between rounded-xl px-3.5 py-3 transition-all duration-300 ${dropdownItemClass}`}
       >
@@ -174,6 +175,7 @@ export function ProjectNavLinks({
                   <div className={`border-b px-3 py-3 text-center ${dropdownDividerClass}`}>
                     <Link
                       to="/urunler"
+                      scroll={false}
                       onClick={() => requestProductsScrollTop('/urunler')}
                       className={`inline-block text-[11px] font-bold uppercase tracking-[0.18em] transition-colors duration-300 ${dropdownHeaderLinkClass}`}
                     >
@@ -241,6 +243,7 @@ export function MobileNavLinks({ onClose, categories = [] }: MobileNavLinksProps
       <Link
         key={category}
         to={getCategoryPath(category)}
+        scroll={false}
         onClick={() => handleProductsLinkClick(getCategoryPath(category))}
         className="block py-2.5 px-3 text-[12px] font-semibold normal-case tracking-normal text-stone-600 hover:text-[#c09d2f] transition-colors"
       >
@@ -282,6 +285,7 @@ export function MobileNavLinks({ onClose, categories = [] }: MobileNavLinksProps
                 <div className="flex flex-col pl-4 pr-2 pb-2">
                   <Link
                     to="/urunler"
+                    scroll={false}
                     onClick={() => handleProductsLinkClick('/urunler')}
                     className="block py-2.5 px-3 text-[11px] font-bold uppercase tracking-[0.15em] text-stone-600 hover:text-[#c09d2f] transition-colors"
                   >

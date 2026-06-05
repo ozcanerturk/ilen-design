@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight } from '../ui/InlineIcons';
 import type { AddToCart, Product } from '../../types';
 import ProductCarousel from '../ProductCarousel';
+import { requestProductsScrollTop } from '../../utils/productsScroll';
 
 type ProductDetailSimilarProductsProps = {
   products: Product[];
@@ -53,6 +54,8 @@ export default function ProductDetailSimilarProducts({
           <h2 className="home-section-heading text-stone-950">İlginizi Çekebilecek Ürünler</h2>
           <Link
             to="/urunler"
+            scroll={false}
+            onClick={() => requestProductsScrollTop('/urunler')}
             className="group inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-sm font-semibold text-[#D4AF37] transition-colors hover:text-[#b8932a] md:text-base"
           >
             Tümünü İncele

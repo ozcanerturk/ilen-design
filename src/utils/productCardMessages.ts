@@ -52,7 +52,7 @@ export const PRODUCT_CARD_MESSAGE_ICONS: ProductCardMessageIconOption[] = [
   { id: 'gift', label: 'Hediye / Kampanya', icon: Gift, suggestedColor: '#DB2777' },
   { id: 'crown', label: 'Premium / Lüks', icon: Crown, suggestedColor: '#A16207' },
   { id: 'gem', label: 'Değerli / Mücevher', icon: Gem, suggestedColor: '#0D9488' },
-  { id: 'ruler', label: 'Özel Ölçü / Ölçüye Göre', icon: Ruler, suggestedColor: '#2563EB' },
+  { id: 'ruler', label: 'Özel Ölçü / Ölçüye Göre', icon: Ruler, suggestedColor: '#8A5A2B' },
   { id: 'award', label: 'Ödüllü / Kalite', icon: Award, suggestedColor: '#B45309' },
   { id: 'badge-check', label: 'Sertifikalı / Onaylı', icon: BadgeCheck, suggestedColor: '#15803D' },
   { id: 'shield-check', label: 'Garantili', icon: ShieldCheck, suggestedColor: '#047857' },
@@ -253,7 +253,9 @@ export const DEFAULT_PRODUCT_CARD_MESSAGES: ProductCardMessage[] = [
     id: 'default-custom-size',
     text: 'Özel Ölçüye Üretim',
     enabled: true,
-    textColor: '#2563EB',
+    // Kullanici istegi: bu mesaj yazisi kahverengi olsun (mavi yerine). #8A5A2B
+    // projede zaten kullanilan sicak kahverengi (Yeni Gelenler vurgusu ile ayni).
+    textColor: '#8A5A2B',
     icon: 'ruler',
   },
   {

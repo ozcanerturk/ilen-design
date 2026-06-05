@@ -44,6 +44,7 @@ import {
   truncateSeoDescription,
 } from '../utils/seo';
 import { getWhatsAppHref, showWhatsAppUnavailableMessage } from '../utils/whatsapp';
+import { requestProductsScrollTop } from '../utils/productsScroll';
 import { RETURN_POLICY_DAYS } from '../constants/contact';
 import { useShopInteractionsState, useShopInteractionsApi } from '../contexts/ShopInteractionsContext';
 import { formatProductDimension, hasProductDimensionValue } from '../utils/productDimensions';
@@ -300,6 +301,23 @@ const ProductDetail = React.memo(function ProductDetail({ idOverride, initialSim
       navigate(canonicalProductPath, { replace: true });
     }
   }, [id, location.pathname, navigate, product]);
+
+  // Yeni bir urune gelince HER ZAMAN en uste kaydir. Urun kartlari / benzer
+  // urunler / breadcrumb gibi linkler Next App Router scroll restorasyonuyla
+  // bazen onceki pozisyonu (footer) geri yukluyordu -> "footer/en ust" ziplamasi.
+  // id degisimine (yeni urun) bagli bu effect ile sayfa daima tepeden baslar.
+  // rAF + kisa timeout: gorseller/benzer urunler mount olup yukseklik oturunca
+  // tarayicinin konum geri yuklemesini guvenilir sekilde ezer.
+  React.useEffect(() => {
+    const scrollTop = () => window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    scrollTop();
+    const rafId = window.requestAnimationFrame(scrollTop);
+    const timeoutId = window.setTimeout(scrollTop, 140);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.clearTimeout(timeoutId);
+    };
+  }, [id]);
 
   const decreaseQuantity = React.useCallback(() => {
     setQuantityValue(quantity - 1);
@@ -603,12 +621,12 @@ const ProductDetail = React.memo(function ProductDetail({ idOverride, initialSim
               </li>
               <li className="flex items-center">
                 <ChevronRight className="w-4 h-4 text-stone-400 mx-1" />
-                <Link to="/urunler" className="hover:text-[#0a261d] transition-colors whitespace-nowrap">Ürünler</Link>
+                <Link to="/urunler" scroll={false} onClick={() => requestProductsScrollTop('/urunler')} className="hover:text-[#0a261d] transition-colors whitespace-nowrap">Ürünler</Link>
               </li>
               {productCategoryName && (
                 <li className="flex items-center">
                   <ChevronRight className="w-4 h-4 text-stone-400 mx-1" />
-                  <Link to={getCategoryPath(productCategoryName)} className="hover:text-[#0a261d] transition-colors whitespace-nowrap">
+                  <Link to={getCategoryPath(productCategoryName)} scroll={false} onClick={() => requestProductsScrollTop(getCategoryPath(productCategoryName))} className="hover:text-[#0a261d] transition-colors whitespace-nowrap">
                     {productCategoryName}
                   </Link>
                 </li>

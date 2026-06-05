@@ -174,10 +174,16 @@ export default function ProductReviewsSection({
             )}
 
             {showLoadingSkeleton ? (
-              <div className="mt-3 space-y-2">
-                {Array.from({ length: 2 }).map((_, idx) => (
-                  <div key={idx} className="h-20 animate-pulse rounded-lg bg-stone-50" />
-                ))}
+              // CLS FIX: Onceden 2 adet h-20 iskelet kutu (~10rem) yer ayiriyordu;
+              // urunun yorumu yoksa (cogu urun) yukleme bitince bu yukseklik COKUP
+              // "kutu once fazla acik/bos, sonra duzeliyor" sicramasi yaratiyordu.
+              // Yorum sayisini onceden bilmedigimiz icin yer ayirmak yanlis; tek
+              // satirlik kucuk bir yukleme gostergesi ile yukseklik sabit kalir,
+              // gercek yorumlar gelince altina dogal akisla eklenir (asagi buyur,
+              // ust icerik kaymaz).
+              <div className="mt-3 flex items-center gap-2 text-[12px] text-stone-400" aria-live="polite">
+                <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-stone-200 border-t-[#D4AF37]" aria-hidden="true" />
+                Yorumlar yükleniyor…
               </div>
             ) : reviews.length > 0 ? (
               <ul className="mt-3 space-y-2">
@@ -210,9 +216,9 @@ export default function ProductReviewsSection({
                               <StarRow rating={review.rating} size="xs" />
                             </span>
                           </div>
-                          {review.receivedAt && (
+                          {(review.createdAt || review.receivedAt) && (
                             <div className="mt-0.5 text-[11px] text-stone-400">
-                              {formatReviewDate(review.receivedAt)}
+                              {formatReviewDate(review.createdAt || review.receivedAt)}
                             </div>
                           )}
                           {review.title && (

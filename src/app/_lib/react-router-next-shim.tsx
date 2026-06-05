@@ -28,6 +28,12 @@ type LinkProps = Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, 'href'> & {
   replace?: boolean;
   state?: unknown;
   reloadDocument?: boolean;
+  // Next'e ozel: Next App Router'in navigasyon SONRASI scroll'u kendi yonetmesini
+  // (scroll-to-top / pozisyon geri yukleme) KAPATIR. Urunler gibi kalici layout +
+  // window virtualizer iceren rotalarda Next'in scroll geri yuklemesi bizim manuel
+  // scroll'umuzla yarisip "footer -> en ust -> footer" ziplamasi yaratiyordu;
+  // scroll={false} verince scroll'un tek sahibi requestProductsScrollTop olur.
+  scroll?: boolean;
 };
 
 const resolveTo = (to: LinkProps['to']): string => {
@@ -40,13 +46,14 @@ const resolveTo = (to: LinkProps['to']): string => {
 
 // React Router <Link to="..."> -> Next <Link href="...">
 export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link(
-  { to, replace, state, reloadDocument, ...rest },
+  { to, replace, state, reloadDocument, scroll, ...rest },
   ref
 ) {
   const href = resolveTo(to);
   // state/replace/reloadDocument react-router'a ozel; Next Link'te karsiligi
-  // yok veya farkli. Cogu kullanim sadece `to` kullaniyor.
-  return <NextLink ref={ref} href={href} replace={replace} {...rest} />;
+  // yok veya farkli. Cogu kullanim sadece `to` kullaniyor. scroll, NextLink'e
+  // dogrudan iletilir (default true; false verilince Next scroll'a dokunmaz).
+  return <NextLink ref={ref} href={href} replace={replace} scroll={scroll} {...rest} />;
 });
 
 // React Router useNavigate -> Next router.push/replace.

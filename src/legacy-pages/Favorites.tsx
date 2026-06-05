@@ -5,6 +5,7 @@ import type { Product } from '../types';
 import Seo from '../components/Seo';
 import { PublicPageHero } from '../components/layout/PublicPageHero';
 import { useShopInteractionsState, useShopInteractionsApi } from '../contexts/ShopInteractionsContext';
+import { requestProductsScrollTop } from '../utils/productsScroll';
 
 const ProductCard = React.lazy(() => import('../components/ProductCard'));
 
@@ -149,6 +150,8 @@ export default function FavoritesPage() {
             </p>
             <Link
               to="/urunler"
+              scroll={false}
+              onClick={() => requestProductsScrollTop('/urunler')}
               className="app-cta app-cta--primary app-cta--icon-end"
             >
               Ürünleri Keşfet

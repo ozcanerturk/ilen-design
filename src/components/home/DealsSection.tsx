@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Flame } from '../ui/InlineIcons';
 import ProductCarousel from '../ProductCarousel';
 import { Product } from '../../types';
+import { requestProductsScrollTop } from '../../utils/productsScroll';
 
 interface DealsSectionProps {
   products: Product[];
@@ -48,6 +49,8 @@ const DealsSection: React.FC<DealsSectionProps> = ({ products, isLoading = false
             </h2>
             <Link
               to="/urunler/indirimli"
+              scroll={false}
+              onClick={() => requestProductsScrollTop('/urunler/indirimli')}
               className="home-product-section-see-all group"
             >
               Tümünü İncele

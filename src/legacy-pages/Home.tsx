@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { Product, ProductSystemBadgeKey } from '../types';
+import { requestProductsScrollTop } from '../utils/productsScroll';
 import {
   fetchFirestoreHomepageSnapshot,
   fetchPublicHomepageSnapshot,
@@ -89,6 +90,8 @@ const HomeProductsUnavailable = ({ message }: { message: string }) => (
         </div>
         <Link
           to="/urunler"
+          scroll={false}
+          onClick={() => requestProductsScrollTop('/urunler')}
           className="mt-4 inline-flex h-11 items-center justify-center rounded-xl bg-[#0a261d] px-5 text-xs font-bold uppercase tracking-[0.08em] text-white transition-colors hover:bg-[#D4AF37] hover:text-stone-950 md:mt-0 md:shrink-0"
         >
           Ürünlere Git

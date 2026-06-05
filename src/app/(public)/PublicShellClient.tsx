@@ -6,6 +6,7 @@
 // React Router API'lerini Next router uzerine kurar. Boylece MemoryRouter
 // sarmaya gerek yok, gercek navigasyon ve dogru hydration calisir.
 import React, { useEffect, useState, type ReactNode } from 'react';
+import { usePathname } from 'next/navigation';
 import type { AddToCart } from '@/src/types';
 import ChunkErrorGuard from '@/src/app/_lib/ChunkErrorGuard';
 import { AppHeader } from '@/src/components/layout/AppHeader';
@@ -75,6 +76,66 @@ const syncDocumentDarkTheme = (isDark: boolean) => {
   if (typeof document === 'undefined') return;
   document.documentElement.classList.toggle('public-dark-theme', isDark);
 };
+
+// SCROLL CLS + FOOTER FLASH FIX:
+// Sorun: Next/tarayici, geri-ileri (back/forward) gezinmede ESKI scroll konumunu
+// OTOMATIK geri yukluyordu. Ama urunler/kategori/portfolyo gibi sayfalardaki
+// interaktif liste dynamic(ssr:false) ile ASENKRON mount oluyor; o gelene kadar
+// sayfa kisa (yalnizca SSR ilk-satir + min-h-screen). Eski (asagi) scroll konumu
+// bu KISA sayfaya uygulaninca:
+//   - konum icerigin altina/footer'a dusuyor  -> "once footer flash" gorunur
+//   - sonra liste mount olup sayfa uzayinca    -> her sey asagi kayar (CLS)
+// Bu yuzden tarayici otomatik restorasyonunu KAPATIYORUZ (manual) ve her rota
+// degisiminde sayfayi en uste aliyoruz. Kullanici tercihi: liste sayfalarinda
+// geri donunce de HER ZAMAN en ustten basla (kayitli konum korunmaz).
+//
+// ISTISNA: Kalici urunler layout'unda kategori degisimi (/urunler <-> /urunler/[x])
+// bileseni REMOUNT ETMEZ ve scroll'u BILEREK korur (handleCategoryChange ->
+// scroll:false): kullanici filtreyi yerinde uygularken kaldigi yerde kalsin. Bu
+// iki urunler-rotasi arasi gecisi en-uste-scroll'dan muaf tutariz; oradaki
+// requestProductsScrollTop akisi kendi davranisini surdurur.
+const isProductsListPath = (path: string) => path === '/urunler' || path.startsWith('/urunler/');
+
+function ScrollRestorationController() {
+  const pathname = usePathname();
+  const previousPathnameRef = React.useRef<string | null>(null);
+
+  // Tarayici otomatik scroll restorasyonunu KAPAT (manual). Bir kez yeter; mount'ta.
+  useEffect(() => {
+    if (typeof window === 'undefined' || !('scrollRestoration' in window.history)) return;
+    const previous = window.history.scrollRestoration;
+    window.history.scrollRestoration = 'manual';
+    return () => {
+      try {
+        window.history.scrollRestoration = previous;
+      } catch {
+        // best-effort geri alma
+      }
+    };
+  }, []);
+
+  // Her rota degisiminde en uste al. Istisnalar:
+  //  - hash (#bolum) varsa: tarayici hash hedefine gitsin, ezme.
+  //  - urunler-rotasi -> urunler-rotasi gecisi: kalici listede yerinde kategori
+  //    filtresi; scroll korunsun (yukaridaki not).
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const previousPathname = previousPathnameRef.current;
+    previousPathnameRef.current = pathname;
+
+    if (window.location.hash) return;
+    if (
+      previousPathname !== null &&
+      isProductsListPath(previousPathname) &&
+      isProductsListPath(pathname)
+    ) {
+      return;
+    }
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  }, [pathname]);
+
+  return null;
+}
 
 function AnalyticsPageViewTracker() {
   useEffect(() => {
@@ -229,6 +290,7 @@ export default function PublicShellClient({ children }: { children: ReactNode })
   return (
     <>
       <ChunkErrorGuard />
+      <ScrollRestorationController />
       <AnalyticsPageViewTracker />
       <div className={`app-shell-root flex min-h-screen flex-col font-sans transition-colors duration-300 ${shouldUsePublicDarkTheme ? 'public-dark-theme bg-[#141414] text-white' : 'bg-stone-50 text-stone-800'}`}>
         {toastMessage && <FavoriteToast message={toastMessage} />}

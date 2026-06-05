@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Star } from '../ui/InlineIcons';
 import ProductCarousel from '../ProductCarousel';
 import { Product } from '../../types';
+import { requestProductsScrollTop } from '../../utils/productsScroll';
 
 interface BestSellersSectionProps {
   products: Product[];
@@ -34,6 +35,8 @@ const BestSellersSection: React.FC<BestSellersSectionProps> = ({ products, isLoa
             </h2>
             <Link
               to="/urunler"
+              scroll={false}
+              onClick={() => requestProductsScrollTop('/urunler')}
               className="home-product-section-see-all group"
             >
               Tümünü İncele

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Sparkles } from '../ui/InlineIcons';
 import ProductCarousel from '../ProductCarousel';
 import { Product } from '../../types';
+import { requestProductsScrollTop } from '../../utils/productsScroll';
 
 interface NewArrivalsSectionProps {
   products: Product[];
@@ -31,6 +32,8 @@ const NewArrivalsSection: React.FC<NewArrivalsSectionProps> = ({ products, isLoa
             <h2 className="home-section-heading home-product-section-heading text-stone-950">Yeni Gelenler</h2>
             <Link
               to="/urunler"
+              scroll={false}
+              onClick={() => requestProductsScrollTop('/urunler')}
               className="home-product-section-see-all group"
             >
               Tümünü İncele

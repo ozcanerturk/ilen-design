@@ -22,6 +22,12 @@ export function DealButton({ to, label, mobileLabel, icon, className = '' }: Dea
   return (
     <Link
       to={to}
+      // scroll={false}: hedef /urunler* ise Next App Router'in kendi scroll geri
+      // yuklemesini kapat; scroll'u tek basina requestProductsScrollTop yonetsin.
+      // Aksi halde Next'in restorasyonu manuel scroll'umuzla yarisip "footer -> en
+      // ust -> footer" ziplamasi yaratiyordu. /urunler disi hedeflerde Next normal
+      // davranir (en uste kaydirir).
+      scroll={to.startsWith('/urunler') ? false : undefined}
       onClick={handleClick}
       className={`relative group items-center justify-center px-1 transition-transform hover:scale-[1.045] ${className || 'inline-flex'}`}
       aria-label={label}

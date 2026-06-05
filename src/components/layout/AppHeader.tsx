@@ -329,6 +329,7 @@ export const AppHeader = React.memo(function AppHeader({
                 <span className={`text-[11px] font-bold uppercase tracking-[0.18em] ${mutedTextClass}`}>Popüler aramalar</span>
                 <Link
                   to="/urunler"
+                  scroll={false}
                   onClick={() => { onCloseSearch(); requestProductsScrollTop('/urunler'); }}
                   className={`shrink-0 text-xs font-semibold transition-colors ${quickLinkClass}`}
                 >
@@ -425,7 +426,7 @@ export const AppHeader = React.memo(function AppHeader({
           )}
         </div>
         <div className={`border-t px-4 py-3 text-center transition-colors duration-300 ${footerClass}`}>
-          <Link to="/urunler" onClick={() => { onCloseSearch(); requestProductsScrollTop('/urunler'); }} className={`text-[11px] font-bold uppercase tracking-[0.18em] transition-colors ${footerLinkClass}`}>
+          <Link to="/urunler" scroll={false} onClick={() => { onCloseSearch(); requestProductsScrollTop('/urunler'); }} className={`text-[11px] font-bold uppercase tracking-[0.18em] transition-colors ${footerLinkClass}`}>
             Tüm Ürünleri Gör
           </Link>
         </div>

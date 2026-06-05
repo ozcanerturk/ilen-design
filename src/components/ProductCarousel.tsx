@@ -4,6 +4,7 @@ import { ArrowRight, Sparkles, ChevronLeftIcon as ChevronLeft, ChevronRightIcon 
 import type { AddToCart, Product } from '../types';
 import ProductCard from './ProductCard';
 import { observeResize } from '../utils/sharedResizeObserver';
+import { requestProductsScrollTop } from '../utils/productsScroll';
 
 interface ProductCarouselProps {
   products: Product[];
@@ -197,6 +198,10 @@ const ProductCarousel = React.memo(function ProductCarousel({
         >
           <Link
             to={seeAllLink}
+            // /urunler* hedeflerinde Next scroll restorasyonunu kapat + scroll'u
+            // requestProductsScrollTop'a birak (footer<->en ust ziplamasini onler).
+            scroll={seeAllLink.startsWith('/urunler') ? false : undefined}
+            onClick={() => { if (seeAllLink.startsWith('/urunler')) requestProductsScrollTop(seeAllLink); }}
             className="product-carousel-see-all-card group/see relative flex flex-1 flex-col items-center justify-center overflow-hidden rounded-[10px] md:rounded-lg"
           >
             {/* Arka plan gradyanı */}
