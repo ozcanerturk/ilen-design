@@ -9,6 +9,7 @@ import {
   getAllProducts,
   getCategoryDescription,
   getCategoryDisplayName,
+  getCategoryFaqs,
   getCategorySeoTitle,
   getCategorySlugs,
   getProductFilterCategories,
@@ -117,11 +118,34 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
         ? ALL_PRODUCTS_CATEGORY
         : (getCategoryDisplayName(kategori) || ALL_PRODUCTS_CATEGORY);
 
-  // Gorunur SEO icerik blogu (acıklama + SSS). Yalnizca icerik tanimli
-  // kategorilerde (categorySeoContent.ts) gosterilir; tanimsizsa null -> blok
-  // ve FAQ schema hic uretilmez. FAQ schema yalnizca gercek gorunur SSS'lerden
-  // turetilir (Google: gorunmez FAQ schema'ya manuel ceza verir).
-  const seoContent = getCategorySeoContent(kategori);
+  // Gorunur SEO icerik blogu (acıklama + SSS).
+  //
+  // Kaynak onceligi:
+  //   1) ADMIN (snapshot): admin panelinde girilen description (gorunur paragraf)
+  //      ve seoFaqs (gorunur SSS). Editor buradan yonetir; "Canliya Yayinla" ile
+  //      snapshot'a yansir.
+  //   2) FALLBACK (categorySeoContent.ts): admin'de hic icerik girilmemis
+  //      kategoriler icin koda gomulu editoryal metin (orn. dis-mekan-ahsap-saksi).
+  //
+  // Admin description'i meta description icin kisa (~155 krk) tutuldugundan, onu
+  // gorunur tek paragraf olarak kullaniriz; fallback ise zengin cok-paragrafli
+  // editoryal icerik sunar. FAQ schema yalnizca GERCEK gorunur SSS'lerden uretilir
+  // (Google gorunmez FAQ schema'ya manuel ceza verir).
+  const adminDescription = getCategoryDescription(kategori);
+  const adminFaqs = getCategoryFaqs(kategori);
+  const fallbackContent = getCategorySeoContent(kategori);
+
+  const seoContent =
+    adminDescription || adminFaqs.length > 0
+      ? {
+          heading: `${categoryDisplayName} Hakkında`,
+          paragraphs: adminDescription
+            ? [adminDescription]
+            : (fallbackContent?.paragraphs ?? []),
+          faqs: adminFaqs.length > 0 ? adminFaqs : (fallbackContent?.faqs ?? []),
+        }
+      : fallbackContent;
+
   const faqSchema =
     seoContent && seoContent.faqs.length > 0
       ? buildFaqPageSchema(

@@ -5,6 +5,7 @@ import {
   getSmallestImageVariantUrl,
 } from '@/src/utils/imageVariants';
 import { PublicPageHero } from '@/src/components/layout/PublicPageHero';
+import { buildPortfolioImageAlt } from '@/src/utils/portfolioAlt';
 
 // Server-render edilen STATIK portfolyo ilk-ekran blogu. PortfolioClient'in
 // interaktif legacy listesi (legacy-pages/Portfolio.tsx) JS inip mount olana
@@ -40,7 +41,7 @@ function FirstRowPortfolioCard({
   const webpSrcSet = buildImageSrcSet(variants, 'webp');
   const avifSource = getResponsiveImageSourceProps(variants, PORTFOLIO_CARD_IMAGE_SIZES, 'avif');
   const webpSource = getResponsiveImageSourceProps(variants, PORTFOLIO_CARD_IMAGE_SIZES, 'webp');
-  const alt = item.projectName || `Çalışma ${index + 1}`;
+  const alt = buildPortfolioImageAlt(item, index);
   const categoryLabel = item.category || item.caption;
   const galleryCount = 1 + (item.gallery?.length ?? 0);
 

@@ -108,10 +108,13 @@ const snapshot = snapshotJson as {
   aboutImages?: SnapshotAboutImage[];
   portfolioItems?: SnapshotPortfolioItem[];
   productCategories?: string[];
-  // slug -> { title?, description? }. Admin'de girilen kategori SEO basligi
-  // (<title>) ve meta description'lari. Ikisi de bos olan kategoriler burada
-  // YOKTUR (otomatik metne duser).
-  productCategoryMeta?: Record<string, { title?: string; description?: string }>;
+  // slug -> { title?, description?, faqs? }. Admin'de girilen kategori SEO
+  // basligi (<title>), meta description'i ve gorunur SSS'leri. Title/description/
+  // faqs'in HEPSI bos olan kategoriler burada YOKTUR (otomatik metne duser).
+  productCategoryMeta?: Record<
+    string,
+    { title?: string; description?: string; faqs?: Array<{ question: string; answer: string }> }
+  >;
 };
 
 // Snapshot'in uretildigi an (ISO). Sitemap lastModified bunu kullanir: her
@@ -379,6 +382,25 @@ export function getCategorySeoTitle(categorySlug: string): string | null {
   if (typeof title !== 'string') return null;
   const trimmed = title.trim();
   return trimmed.length > 0 ? trimmed : null;
+}
+
+export interface CategoryFaq {
+  question: string;
+  answer: string;
+}
+
+// Admin'de girilen gorunur SSS'ler. Kategori sayfasi altinda accordion olarak
+// gosterilir VE FAQPage JSON-LD kaynagidir. Girilmemisse bos dizi -> SSS blogu
+// ve FAQ schema'si uretilmez. bkz [kategori]/page.tsx.
+export function getCategoryFaqs(categorySlug: string): CategoryFaq[] {
+  const faqs = snapshot?.productCategoryMeta?.[categorySlug]?.faqs;
+  if (!Array.isArray(faqs)) return [];
+  return faqs
+    .map((faq) => ({
+      question: typeof faq?.question === 'string' ? faq.question.trim() : '',
+      answer: typeof faq?.answer === 'string' ? faq.answer.trim() : '',
+    }))
+    .filter((faq) => faq.question && faq.answer);
 }
 
 export function getCategorySlugs(): string[] {

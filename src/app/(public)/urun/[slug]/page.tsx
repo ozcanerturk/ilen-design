@@ -4,6 +4,7 @@ import {
   absoluteUrl,
   buildProductStructuredData,
   canonicalUrl,
+  inferImageMimeType,
   truncateSeoDescription,
 } from '@/src/utils/seo';
 import StructuredData from '../../../_lib/StructuredData';
@@ -43,6 +44,9 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   const url = canonicalUrl(`/urun/${slug}`);
   const image = product.imageUrl ? absoluteUrl(product.imageUrl) : undefined;
   const imageAlt = product.seoImageAlt || `${product.name} - İlen Design`;
+  // OG gorsel MIME tipi (uzantidan). WhatsApp/Facebook/iMessage gibi kazima
+  // yapan platformlar og:image:type varken gorseli daha guvenilir onizler.
+  const imageType = image ? inferImageMimeType(image) : undefined;
   const meta = seoToMetadata({
     title,
     description,
@@ -51,6 +55,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
     ogDescription: description,
     ogImage: image,
     ogImageAlt: imageAlt,
+    ogImageType: imageType,
     ogType: 'website',
     ogUrl: url,
     twitterImage: image,

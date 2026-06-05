@@ -86,6 +86,14 @@ export interface ProductSystemBadgeSettings extends ProductBadgeDesign {
   detailPlacement?: ProductCustomBadgeDetailPlacement;
 }
 
+// Kategori sayfasindaki gorunur SSS ogesi. Hem sayfa altinda accordion olarak
+// gosterilir hem de FAQPage JSON-LD kaynagidir (Google: gorunmeyen FAQ schema'ya
+// ceza verir -> yalnizca gercek gorunur sorulardan uretilir).
+export interface ProductCategoryFaq {
+  question: string;
+  answer: string;
+}
+
 export interface ProductCategory {
   id: string;
   name: string;
@@ -97,7 +105,11 @@ export interface ProductCategory {
   seoTitle?: string;
   // Kategori sayfasinin (/urunler/[kategori]) Google meta description'i.
   // Admin'den girilir; bos ise public taraf otomatik sablona duser.
+  // NOT: Ayni metin gorunur SEO icerik blogunun ilk paragrafi olarak da kullanilir.
   description?: string;
+  // Kategori sayfasi altindaki gorunur SSS bloku + FAQPage schema kaynagi.
+  // Admin'den girilir; bos ise SSS blogu ve FAQ schema'si hic uretilmez.
+  seoFaqs?: ProductCategoryFaq[];
 }
 
 export interface ProductColor {

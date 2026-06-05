@@ -65,6 +65,30 @@ export const absoluteUrl = (value: string) => {
   return `${SITE_URL}${value.startsWith('/') ? value : `/${value}`}`;
 };
 
+// Gorsel URL'sinin uzantisindan MIME tipi cikarir (og:image:type icin).
+// Sorgu/parametre eklerini ele alir; bilinmeyen uzantida undefined doner.
+export const inferImageMimeType = (url: string): string | undefined => {
+  const match = /\.([a-z0-9]+)(?:[?#]|$)/i.exec(url);
+  const ext = match?.[1]?.toLowerCase();
+  switch (ext) {
+    case 'webp':
+      return 'image/webp';
+    case 'avif':
+      return 'image/avif';
+    case 'png':
+      return 'image/png';
+    case 'jpg':
+    case 'jpeg':
+      return 'image/jpeg';
+    case 'gif':
+      return 'image/gif';
+    case 'svg':
+      return 'image/svg+xml';
+    default:
+      return undefined;
+  }
+};
+
 // trailingSlash KAPALI (next.config.mjs). Bu yuzden canonical/sitemap URL'leri de
 // SLASH'SIZ olmali; aksi halde /urunler/ -> /urunler 308 redirect olur ve canonical
 // gercek URL'den farkli kalir (gereksiz redirect + canonical karmasasi -> SEO sorunu).
@@ -382,6 +406,71 @@ export const buildBlogCollectionSchema = (items: BlogListingItem[]) => {
             url: itemUrl,
             name: item.title,
             item: article,
+          };
+        }),
+      },
+    }
+  );
+};
+
+type PortfolioCollectionItem = {
+  projectName?: string;
+  category?: string;
+  location?: string;
+  year?: string;
+  description?: string;
+  imageUrl?: string;
+};
+
+// /calismalarimiz icin yapilandirilmis veri. Her portfolyo ogesi GERCEK bir
+// proje (proje adi + konum + yil + aciklama) oldugu icin CreativeWork olarak
+// modellenir; Google'a bu sayfanin uydurma degil, gercek tamamlanmis isleri
+// gosterdigini (E-E-A-T "deneyim" sinyali) bildirir. Konum + yil dataset'i
+// yerel sinyalleri de guclendirir.
+export const buildPortfolioCollectionSchema = (items: PortfolioCollectionItem[]) => {
+  const pageUrl = canonicalUrl('/calismalarimiz');
+  const renderable = items.filter((item) => item.projectName || item.imageUrl);
+
+  return buildWebPageSchema(
+    'Çalışmalarımız - İlen Design',
+    'Müşterilerimizin alanlarına özel ürettiğimiz dış mekan ahşap saksı ve dekorasyon projelerinden örnekler.',
+    '/calismalarimiz',
+    'CollectionPage',
+    {
+      mainEntity: {
+        '@type': 'ItemList',
+        numberOfItems: renderable.length,
+        itemListElement: renderable.map((item, index) => {
+          const name = item.projectName || `Proje ${index + 1}`;
+          const work: Record<string, unknown> = {
+            '@type': 'CreativeWork',
+            '@id': `${pageUrl}#proje-${index + 1}`,
+            name,
+            inLanguage: 'tr-TR',
+            creator: { '@id': `${SITE_URL}/#organization` },
+            isPartOf: { '@id': `${SITE_URL}/#website` },
+          };
+          if (item.description) {
+            work.description = truncateSeoDescription(item.description, 300);
+          }
+          // Konum -> contentLocation (yerel sinyal). Yil -> dateCreated.
+          if (item.location) {
+            work.contentLocation = { '@type': 'Place', name: item.location };
+          }
+          if (item.year) work.dateCreated = String(item.year);
+          if (item.category) work.genre = item.category;
+          if (item.imageUrl) {
+            work.image = {
+              '@type': 'ImageObject',
+              url: absoluteUrl(item.imageUrl),
+              ...(item.projectName ? { caption: item.projectName } : {}),
+            };
+          }
+          return {
+            '@type': 'ListItem',
+            position: index + 1,
+            name,
+            item: work,
           };
         }),
       },

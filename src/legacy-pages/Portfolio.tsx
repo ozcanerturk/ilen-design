@@ -8,6 +8,7 @@ import { readCachedPublicPortfolioItems, type PublicPortfolioItem } from '../ser
 import { useModalAccessibility } from '../hooks/useModalAccessibility';
 import { CONTACT_INSTAGRAM_URL } from '../constants/contact';
 import { canonicalUrl } from '../utils/seo';
+import { buildPortfolioImageAlt } from '../utils/portfolioAlt';
 import { runAfterPageSettled } from '../utils/runAfterCriticalPaint';
 import { extractYoutubeId } from '../utils/youtube';
 import {
@@ -387,7 +388,7 @@ const PortfolioCard = React.memo(function PortfolioCard({
                     src={imageUrl}
                     variants={getPortfolioVariantsForUrl(item, imageUrl)}
                     sizes={imageSizes}
-                    alt={isPrimaryImage ? (item.projectName || `Çalışma ${index + 1}`) : ''}
+                    alt={isPrimaryImage ? buildPortfolioImageAlt(item, index) : ''}
                     width={400}
                     height={500}
                     className={`absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-in-out lg:group-hover:scale-105 ${isActiveImage ? 'z-[2]' : isPrimaryImage ? 'z-[1]' : 'z-0'}`}

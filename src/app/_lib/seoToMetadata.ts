@@ -12,6 +12,13 @@ export interface SeoMetadataInput {
   ogDescription?: string;
   ogImage?: string;
   ogImageAlt?: string;
+  // OG gorseli boyut/tip ipuclari. Kazima yapan platformlar (WhatsApp, Facebook,
+  // iMessage) bu etiketler varken gorseli ONCE indirip olcmek zorunda kalmadan
+  // onizler -> paylasim kartinda resim daha guvenilir/hizli cikar. Boyut kesin
+  // bilinmiyorsa atlanir; type her zaman guvenli (gorsel uzantisindan).
+  ogImageWidth?: number;
+  ogImageHeight?: number;
+  ogImageType?: string;
   ogType?: string;
   ogLocale?: string;
   ogSiteName?: string;
@@ -34,7 +41,13 @@ const parseRobots = (value?: string): Metadata['robots'] | undefined => {
 
 export function seoToMetadata(input: SeoMetadataInput): Metadata {
   const ogImageAbsolute = input.ogImage
-    ? { url: input.ogImage, alt: input.ogImageAlt }
+    ? {
+        url: input.ogImage,
+        alt: input.ogImageAlt,
+        ...(input.ogImageWidth ? { width: input.ogImageWidth } : {}),
+        ...(input.ogImageHeight ? { height: input.ogImageHeight } : {}),
+        ...(input.ogImageType ? { type: input.ogImageType } : {}),
+      }
     : undefined;
 
   const twitterImageAbsolute = input.twitterImage

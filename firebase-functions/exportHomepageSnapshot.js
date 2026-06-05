@@ -889,6 +889,20 @@ const buildCategorySnapshot = (categories, products) => {
 // productSnapshot.slugify ile ayni cikti). Baslik VE aciklama bos olan
 // kategoriler eklenmez (public taraf otomatik metne duser). productCategories
 // (isim listesi) AYRI/geriye-uyumlu kalir.
+// Kategori SSS'lerini (gorunur SEO blogu + FAQPage schema kaynagi) temizler:
+// soru VE cevabi dolu olanlari, normalize edilmis metinle dondurur. Bos veya
+// gecersiz girisler elenir; hic gecerli SSS yoksa undefined doner (entry'ye yazilmaz).
+const buildCategoryFaqs = (faqs) => {
+  if (!Array.isArray(faqs)) return undefined;
+  const cleaned = faqs
+    .map((faq) => ({
+      question: typeof faq?.question === 'string' ? faq.question.trim() : '',
+      answer: typeof faq?.answer === 'string' ? faq.answer.trim() : '',
+    }))
+    .filter((faq) => faq.question && faq.answer);
+  return cleaned.length > 0 ? cleaned : undefined;
+};
+
 const buildCategoryMetaSnapshot = (categories) => {
   const meta = {};
   sortByOrder(categories || [])
@@ -897,12 +911,15 @@ const buildCategoryMetaSnapshot = (categories) => {
       const name = typeof category?.name === 'string' ? category.name.trim() : '';
       const title = typeof category?.seoTitle === 'string' ? category.seoTitle.trim() : '';
       const description = typeof category?.description === 'string' ? category.description.trim() : '';
-      if (!name || (!title && !description)) return;
+      const faqs = buildCategoryFaqs(category?.seoFaqs);
+      // Title, description VEYA SSS'ten en az biri varsa kategoriyi meta'ya yaz.
+      if (!name || (!title && !description && !faqs)) return;
       const slug = slugifySeo(name, 'kategori');
       if (!slug || meta[slug]) return;
       const entry = {};
       if (title) entry.title = title;
       if (description) entry.description = description;
+      if (faqs) entry.faqs = faqs;
       meta[slug] = entry;
     });
   return meta;

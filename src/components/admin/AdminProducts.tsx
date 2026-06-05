@@ -6,6 +6,7 @@ import type {
   ProductCardMessage,
   ProductColor,
   ProductCategory,
+  ProductCategoryFaq,
   ProductCustomBadge,
   ProductCustomBadgeCardPlacement,
   ProductCustomBadgeDetailPlacement,
@@ -1475,7 +1476,7 @@ export default function AdminProducts({
   // tazelenip yeni build/deploy gerekir (admin "Canliya Yayinla").
   const handleUpdateCategory = React.useCallback(async (
     categoryId: string,
-    patch: { seoTitle?: string; description?: string }
+    patch: { seoTitle?: string; description?: string; seoFaqs?: ProductCategoryFaq[] }
   ) => {
     const target = categories.find((category) => category.id === categoryId);
     if (!target) return;
@@ -1484,16 +1485,24 @@ export default function AdminProducts({
     // ayni formda birlikte kaydedilir; biri verilmezse mevcut deger korunur.
     const nextSeoTitle = patch.seoTitle !== undefined ? patch.seoTitle.trim() : (target.seoTitle ?? '');
     const nextDescription = patch.description !== undefined ? patch.description.trim() : (target.description ?? '');
+    // SSS: form bos soru/cevaplari zaten elemis halde gonderir; burada da
+    // savunmaci olarak temizleriz (ikisi de dolu olanlar kalir).
+    const nextFaqs =
+      patch.seoFaqs !== undefined
+        ? patch.seoFaqs
+            .map((faq) => ({ question: (faq.question ?? '').trim(), answer: (faq.answer ?? '').trim() }))
+            .filter((faq) => faq.question && faq.answer)
+        : (target.seoFaqs ?? []);
     try {
       await setDoc(
         doc(db, 'categories', categoryId),
-        { seoTitle: nextSeoTitle, description: nextDescription },
+        { seoTitle: nextSeoTitle, description: nextDescription, seoFaqs: nextFaqs },
         { merge: true }
       );
       setCategories((items) =>
         items.map((category) =>
           category.id === categoryId
-            ? { ...category, seoTitle: nextSeoTitle, description: nextDescription }
+            ? { ...category, seoTitle: nextSeoTitle, description: nextDescription, seoFaqs: nextFaqs }
             : category
         )
       );

@@ -1,6 +1,6 @@
 import React from 'react';
-import type { Product, ProductCategory } from '../../../types';
-import { ArrowDown, ArrowUp, Check, ChevronDown, ChevronUp, Pencil, X } from 'lucide-react';
+import type { Product, ProductCategory, ProductCategoryFaq } from '../../../types';
+import { ArrowDown, ArrowUp, Check, ChevronDown, ChevronUp, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { DISCOUNTED_CATEGORY } from '../../../constants/productCategories';
 import { getProductCategoryIds, getProductCategoryNames } from '../../../utils/productCategoryFields';
 
@@ -16,7 +16,7 @@ type AdminProductCategoryManagerProps = {
   onDropItem: (event: React.DragEvent, index: number) => void;
   onMoveCategory: (index: number, direction: 'up' | 'down') => void;
   onDeleteCategory: (category: ProductCategory) => void;
-  onUpdateCategory: (categoryId: string, patch: { seoTitle?: string; description?: string }) => void;
+  onUpdateCategory: (categoryId: string, patch: { seoTitle?: string; description?: string; seoFaqs?: ProductCategoryFaq[] }) => void;
   // Kategori adini degistirir ve eski ada bagli urunleri yeni ada baglar.
   onRenameCategory: (categoryId: string, name: string) => void;
 };
@@ -48,12 +48,19 @@ function AdminProductCategoryManagerComponent({
   const [draftName, setDraftName] = React.useState('');
   const [draftTitle, setDraftTitle] = React.useState('');
   const [draftDescription, setDraftDescription] = React.useState('');
+  // Gorunur SSS taslagi (kategori sayfasi altinda accordion + FAQPage schema).
+  const [draftFaqs, setDraftFaqs] = React.useState<ProductCategoryFaq[]>([]);
 
   const startEditing = React.useCallback((category: ProductCategory) => {
     setEditingId(category.id);
     setDraftName(category.name ?? '');
     setDraftTitle(category.seoTitle ?? '');
     setDraftDescription(category.description ?? '');
+    setDraftFaqs(
+      Array.isArray(category.seoFaqs)
+        ? category.seoFaqs.map((faq) => ({ question: faq.question ?? '', answer: faq.answer ?? '' }))
+        : []
+    );
   }, []);
 
   const cancelEditing = React.useCallback(() => {
@@ -61,6 +68,24 @@ function AdminProductCategoryManagerComponent({
     setDraftName('');
     setDraftTitle('');
     setDraftDescription('');
+    setDraftFaqs([]);
+  }, []);
+
+  const addDraftFaq = React.useCallback(() => {
+    setDraftFaqs((items) => [...items, { question: '', answer: '' }]);
+  }, []);
+
+  const updateDraftFaq = React.useCallback(
+    (index: number, field: 'question' | 'answer', value: string) => {
+      setDraftFaqs((items) =>
+        items.map((faq, i) => (i === index ? { ...faq, [field]: value } : faq))
+      );
+    },
+    []
+  );
+
+  const removeDraftFaq = React.useCallback((index: number) => {
+    setDraftFaqs((items) => items.filter((_, i) => i !== index));
   }, []);
 
   const saveEditing = React.useCallback((category: ProductCategory) => {
@@ -68,12 +93,21 @@ function AdminProductCategoryManagerComponent({
     if (draftName.trim() && draftName.trim() !== category.name) {
       onRenameCategory(category.id, draftName.trim());
     }
-    onUpdateCategory(category.id, { seoTitle: draftTitle, description: draftDescription });
+    // Bos soru/cevaplari ele; ikisi de dolu olanlari kaydet.
+    const cleanedFaqs = draftFaqs
+      .map((faq) => ({ question: faq.question.trim(), answer: faq.answer.trim() }))
+      .filter((faq) => faq.question && faq.answer);
+    onUpdateCategory(category.id, {
+      seoTitle: draftTitle,
+      description: draftDescription,
+      seoFaqs: cleanedFaqs,
+    });
     setEditingId(null);
     setDraftName('');
     setDraftTitle('');
     setDraftDescription('');
-  }, [draftName, draftTitle, draftDescription, onRenameCategory, onUpdateCategory]);
+    setDraftFaqs([]);
+  }, [draftName, draftTitle, draftDescription, draftFaqs, onRenameCategory, onUpdateCategory]);
 
   const visibleCategories = React.useMemo(
     () => categories.filter((category) => category.name !== DISCOUNTED_CATEGORY),
@@ -217,29 +251,87 @@ function AdminProductCategoryManagerComponent({
                       placeholder={`Örn: ${category.name} kategorisindeki el işçiliği ürünleri keşfedin...`}
                       className="w-full resize-y rounded-lg border border-stone-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0a261d]/20 focus:border-[#0a261d] transition"
                     />
-                    <div className="mt-1.5 flex items-center justify-between gap-2">
+                    <div className="mt-1.5 flex items-center gap-2">
                       <span className={`text-[10px] ${draftDescription.trim().length > CATEGORY_DESCRIPTION_HINT_LIMIT ? 'text-amber-600' : 'text-stone-400'}`}>
                         {draftDescription.trim().length}/{CATEGORY_DESCRIPTION_HINT_LIMIT} karakter (önerilen)
                       </span>
-                      <div className="flex gap-2">
+                    </div>
+
+                    {/* Gorunur SSS: kategori sayfasi altinda accordion + FAQPage
+                        JSON-LD. Hem kullaniciya deger katar hem de Google'a icerik
+                        derinligi/yapilandirilmis veri sinyali verir. Yalnizca soru
+                        VE cevabi dolu olanlar kaydedilir. */}
+                    <div className="mt-4 rounded-lg border border-stone-200 bg-stone-50 p-3">
+                      <div className="mb-2 flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-stone-500">
+                          Sıkça Sorulan Sorular (sayfada görünür)
+                        </span>
                         <button
                           type="button"
-                          onClick={cancelEditing}
-                          className="rounded-lg bg-stone-100 px-3 py-1.5 text-xs font-bold text-stone-600 hover:bg-stone-200 transition-colors"
+                          onClick={addDraftFaq}
+                          className="inline-flex items-center gap-1 rounded-lg bg-white border border-stone-200 px-2.5 py-1 text-[11px] font-bold text-stone-700 hover:border-[#0a261d] hover:text-[#0a261d] transition-colors"
                         >
-                          İptal
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => saveEditing(category)}
-                          className="inline-flex items-center gap-1 rounded-lg bg-[#0a261d] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#D4AF37] hover:text-[#0a261d] transition-colors"
-                        >
-                          <Check className="w-3.5 h-3.5" /> Kaydet
+                          <Plus className="w-3 h-3" /> Soru ekle
                         </button>
                       </div>
+                      {draftFaqs.length === 0 ? (
+                        <p className="py-1 text-[10px] text-stone-400">
+                          Henüz soru eklenmedi. &quot;Soru ekle&quot; ile kategori sayfasında görünecek SSS oluşturun.
+                        </p>
+                      ) : (
+                        <div className="space-y-2.5">
+                          {draftFaqs.map((faq, faqIndex) => (
+                            <div key={faqIndex} className="rounded-lg border border-stone-200 bg-white p-2.5">
+                              <div className="mb-1.5 flex items-center justify-between gap-2">
+                                <span className="text-[10px] font-bold text-stone-400">Soru {faqIndex + 1}</span>
+                                <button
+                                  type="button"
+                                  onClick={() => removeDraftFaq(faqIndex)}
+                                  aria-label={`Soru ${faqIndex + 1} sil`}
+                                  className="inline-flex items-center justify-center rounded p-1 text-stone-400 hover:bg-red-50 hover:text-red-500 transition-colors"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+                              <input
+                                type="text"
+                                value={faq.question}
+                                onChange={(event) => updateDraftFaq(faqIndex, 'question', event.target.value)}
+                                placeholder="Soru (örn: Dış mekan ahşap saksı yağmura dayanıklı mı?)"
+                                className="mb-1.5 w-full rounded-md border border-stone-200 px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0a261d]/20 focus:border-[#0a261d] transition"
+                              />
+                              <textarea
+                                value={faq.answer}
+                                onChange={(event) => updateDraftFaq(faqIndex, 'answer', event.target.value)}
+                                rows={2}
+                                placeholder="Cevap"
+                                className="w-full resize-y rounded-md border border-stone-200 px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0a261d]/20 focus:border-[#0a261d] transition"
+                              />
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="mt-3 flex items-center justify-end gap-2">
+                      <button
+                        type="button"
+                        onClick={cancelEditing}
+                        className="rounded-lg bg-stone-100 px-3 py-1.5 text-xs font-bold text-stone-600 hover:bg-stone-200 transition-colors"
+                      >
+                        İptal
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => saveEditing(category)}
+                        className="inline-flex items-center gap-1 rounded-lg bg-[#0a261d] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#D4AF37] hover:text-[#0a261d] transition-colors"
+                      >
+                        <Check className="w-3.5 h-3.5" /> Kaydet
+                      </button>
                     </div>
                     <p className="mt-2 text-[10px] leading-relaxed text-stone-400">
                       Başlık boş bırakılırsa kategori adı, açıklama boş bırakılırsa otomatik metin kullanılır.
+                      Açıklama ve SSS, kategori sayfasının altında görünür SEO içeriği olarak da gösterilir.
                       Değişikliğin Google'da görünmesi için &quot;Canlıya Yayınla&quot; gerekir; yansıması birkaç hafta sürebilir.
                     </p>
                   </div>
