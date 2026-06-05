@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
-import { buildTestimonialsCollectionSchema, canonicalUrl } from '@/src/utils/seo';
+import { canonicalUrl } from '@/src/utils/seo';
 import { seoToMetadata } from '../../_lib/seoToMetadata';
-import StructuredData from '../../_lib/StructuredData';
 import { getSnapshotTestimonials } from '../../_lib/contentSnapshot';
 import TestimonialsClient from './TestimonialsClient';
 
@@ -19,18 +18,11 @@ export const metadata: Metadata = seoToMetadata({
 
 // SSR: yorumlar build snapshot'tan server'da okunur, TestimonialsClient'a
 // initialTestimonials ile gecilir (interaktif bilesen SSR ediliyor -> yorum
-// kartlari ham HTML'de). Review/AggregateRating JSON-LD'yi de server'da basariz
-// (legacy <Seo> Next altinda no-op).
+// kartlari ham HTML'de). NOT: Review/AggregateRating JSON-LD bilerek
+// basilmiyor; sayfa normal bir icerik sayfasi olarak kaliyor, Google'a review
+// rich-result sinyali verilmiyor (itemReviewed gecersizlik hatasini onler).
 export default function TestimonialsPage() {
   const testimonials = getSnapshotTestimonials();
-  const reviewSchema = testimonials && testimonials.length > 0
-    ? buildTestimonialsCollectionSchema('Müşteri Yorumları - İlen Design', seoDescription, '/musteri-yorumlari', testimonials)
-    : null;
 
-  return (
-    <>
-      {reviewSchema && <StructuredData data={reviewSchema} />}
-      <TestimonialsClient initialTestimonials={testimonials} />
-    </>
-  );
+  return <TestimonialsClient initialTestimonials={testimonials} />;
 }

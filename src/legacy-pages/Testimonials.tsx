@@ -9,7 +9,7 @@ import {
   readCachedPublicTestimonials,
   type PublicTestimonial,
 } from '../services/publicContentQueries';
-import { buildTestimonialsCollectionSchema, canonicalUrl } from '../utils/seo';
+import { canonicalUrl } from '../utils/seo';
 
 const resolvePublishedTestimonials = (items: PublicTestimonial[] | null | undefined) =>
   items && items.length > 0 ? items : FALLBACK_PUBLIC_TESTIMONIALS;
@@ -34,10 +34,8 @@ const Testimonials = ({ initialTestimonials: seededTestimonials }: TestimonialsP
   const [hasError, setHasError] = useState(false);
   const seoDescription = 'İlen Design müşterilerinin ahşap saksı, bahçe çiti ve özel dış mekan tasarımları hakkındaki yorumlarını inceleyin.';
   const seoCanonicalUrl = React.useMemo(() => canonicalUrl('/musteri-yorumlari'), []);
-  const seoStructuredData = React.useMemo(
-    () => buildTestimonialsCollectionSchema('Müşteri Yorumları | İlen Design', seoDescription, '/musteri-yorumlari', testimonials),
-    [seoDescription, testimonials]
-  );
+  // Review/AggregateRating JSON-LD bilerek basilmiyor: sayfa normal bir icerik
+  // sayfasi olarak kaliyor, Google'a review rich-result sinyali verilmiyor.
 
   useEffect(() => {
     let isMounted = true;
@@ -82,7 +80,6 @@ const Testimonials = ({ initialTestimonials: seededTestimonials }: TestimonialsP
         ogLocale="tr_TR"
         ogSiteName="İlen Design"
         ogUrl={seoCanonicalUrl}
-        structuredData={seoStructuredData}
       />
 
       <PublicPageHero eyebrow="SİZDEN GELENLER" title="Müşteri Yorumları" imageBase="/header-bg-2" />
