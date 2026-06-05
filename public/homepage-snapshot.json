@@ -3121,7 +3121,15 @@
       "reviewAggregate": {
         "ratingCount": 1,
         "ratingAverage": 5
-      }
+      },
+      "reviews": [
+        {
+          "authorName": "Ayşe Y.",
+          "rating": 5,
+          "comment": "iyi bence",
+          "datePublished": "2026-05-28T00:07:04.000Z"
+        }
+      ]
     },
     {
       "id": "ahsap-dis-mekan-saksi-beyaz-60x30x100",

@@ -52,6 +52,7 @@ test('validateHomepageSnapshotAssets reports missing local assets', () => {
     assert.deepEqual(result.placeholderTextIssues, []);
     assert.deepEqual(result.weakSeoImageAltIssues, []);
     assert.deepEqual(result.remotePromoPosterVariantIssues, []);
+    assert.deepEqual(result.reviewAggregateWithoutReviewsIssues, []);
   } finally {
     cleanupFixture(rootDir);
   }
@@ -75,6 +76,7 @@ test('validateHomepageSnapshotAssets passes when local assets exist', () => {
     assert.deepEqual(result.placeholderTextIssues, []);
     assert.deepEqual(result.weakSeoImageAltIssues, []);
     assert.deepEqual(result.remotePromoPosterVariantIssues, []);
+    assert.deepEqual(result.reviewAggregateWithoutReviewsIssues, []);
   } finally {
     cleanupFixture(rootDir);
   }
@@ -144,6 +146,53 @@ test('validateHomepageSnapshotAssets reports remote promo poster variants', () =
     assert.deepEqual(result.remotePromoPosterVariantIssues, [
       'promoPosters[0].imageVariants[0].url: https://cdn.example.com/poster-400w.webp',
     ]);
+  } finally {
+    cleanupFixture(rootDir);
+  }
+});
+
+test('validateHomepageSnapshotAssets reports products with aggregate but no embedded reviews', () => {
+  const rootDir = makeFixture();
+
+  try {
+    writeFileSync(
+      join(rootDir, 'public', 'homepage-snapshot.json'),
+      JSON.stringify({
+        allProducts: [{
+          id: 'reviewed-product',
+          reviewAggregate: { ratingCount: 2, ratingAverage: 4.5 },
+        }],
+      }),
+    );
+
+    const result = validateHomepageSnapshotAssets({ rootDir });
+    assert.equal(result.skipped, false);
+    assert.deepEqual(result.reviewAggregateWithoutReviewsIssues, [
+      'allProducts[0](reviewed-product): reviewAggregate var ama reviews bos',
+    ]);
+  } finally {
+    cleanupFixture(rootDir);
+  }
+});
+
+test('validateHomepageSnapshotAssets accepts products with aggregate and embedded reviews', () => {
+  const rootDir = makeFixture();
+
+  try {
+    writeFileSync(
+      join(rootDir, 'public', 'homepage-snapshot.json'),
+      JSON.stringify({
+        allProducts: [{
+          id: 'reviewed-product',
+          reviewAggregate: { ratingCount: 1, ratingAverage: 5 },
+          reviews: [{ authorName: 'Ayşe Y.', rating: 5, comment: 'iyi bence' }],
+        }],
+      }),
+    );
+
+    const result = validateHomepageSnapshotAssets({ rootDir });
+    assert.equal(result.skipped, false);
+    assert.deepEqual(result.reviewAggregateWithoutReviewsIssues, []);
   } finally {
     cleanupFixture(rootDir);
   }

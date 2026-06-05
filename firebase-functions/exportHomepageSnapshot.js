@@ -270,6 +270,68 @@ const attachAggregateToProduct = (product, aggregateMap) => {
   return { ...product, reviewAggregate: aggregate };
 };
 
+const timestampLikeToIso = (value) => {
+  if (!value) return undefined;
+
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    if (!trimmed) return undefined;
+    const millis = Date.parse(trimmed);
+    return Number.isFinite(millis) ? new Date(millis).toISOString() : trimmed;
+  }
+
+  if (typeof value === 'number') {
+    const millis = value > 1_000_000_000_000 ? value : value * 1000;
+    return Number.isFinite(millis) ? new Date(millis).toISOString() : undefined;
+  }
+
+  if (value instanceof Date) {
+    const millis = value.getTime();
+    return Number.isFinite(millis) ? value.toISOString() : undefined;
+  }
+
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined;
+
+  if (typeof value.toDate === 'function') {
+    try {
+      const date = value.toDate();
+      if (date instanceof Date && Number.isFinite(date.getTime())) return date.toISOString();
+    } catch {
+      // Fall through to other timestamp shapes.
+    }
+  }
+
+  if (typeof value.toMillis === 'function') {
+    try {
+      const millis = value.toMillis();
+      return typeof millis === 'number' && Number.isFinite(millis)
+        ? new Date(millis).toISOString()
+        : undefined;
+    } catch {
+      // Fall through to seconds/nanoseconds.
+    }
+  }
+
+  const seconds = typeof value.seconds === 'number'
+    ? value.seconds
+    : typeof value._seconds === 'number'
+      ? value._seconds
+      : 0;
+  const nanoseconds = typeof value.nanoseconds === 'number'
+    ? value.nanoseconds
+    : typeof value._nanoseconds === 'number'
+      ? value._nanoseconds
+      : 0;
+
+  if (seconds <= 0) return undefined;
+  return new Date(seconds * 1000 + Math.floor(nanoseconds / 1_000_000)).toISOString();
+};
+
+const getReviewDatePublished = (review) =>
+  timestampLikeToIso(review?.createdAt) ||
+  timestampLikeToIso(review?.receivedAt) ||
+  timestampLikeToIso(review?.submissionMetadata?.submittedAt);
+
 // Her urune snapshot'a yazilacak bireysel yorum sayisi. Schema'da `review` node
 // olarak cikar -> Google urun yildizi (rich snippet) icin aggregateRating YANINDA
 // en az bir gercek review ister. Snapshot'i sismetmemek icin urun basina en yeni
@@ -292,9 +354,10 @@ const buildReviewsMap = (reviews) => {
     if (!productId || !authorName || !comment || rating < 1 || rating > 5) return;
 
     const title = typeof review.title === 'string' ? review.title.trim() : '';
-    // datePublished: gorunur yayin tarihi. createdAt (ISO) tercih; yoksa atla.
-    const datePublished =
-      typeof review.createdAt === 'string' && review.createdAt.trim() ? review.createdAt.trim() : undefined;
+    // datePublished: gorunur yayin tarihi. createdAt tercih; yoksa receivedAt
+    // veya site formu submittedAt. Admin SDK Timestamp ve REST timestamp string
+    // sekillerinin ikisini de destekle.
+    const datePublished = getReviewDatePublished(review);
 
     const entry = {
       authorName,
@@ -1204,6 +1267,40 @@ const readBlogPostsWithRest = async () => {
   }
 };
 
+const readPublishedProductReviewsWithRest = async () => {
+  if (!ALLOW_PUBLIC_FIRESTORE_REST_SNAPSHOT) return [];
+  if (!FIREBASE_API_KEY) return [];
+
+  const url = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents:runQuery?key=${FIREBASE_API_KEY}`;
+  try {
+    const data = await fetchJson(url, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        structuredQuery: {
+          from: [{ collectionId: 'productReviews' }],
+          where: {
+            fieldFilter: {
+              field: { fieldPath: 'isPublished' },
+              op: 'EQUAL',
+              value: { booleanValue: true },
+            },
+          },
+          limit: 300,
+        },
+      }),
+    });
+
+    return data
+      .map((row) => row.document)
+      .filter(Boolean)
+      .map(decodeFirestoreDocument);
+  } catch (err) {
+    console.warn(`Yayinlanmis urun yorumlari REST ile okunamadi: ${err.message}`);
+    return [];
+  }
+};
+
 const readSnapshotWithRest = async () => ({
   heroBanners: await readCollectionWithRest('heroBanners'),
   products: await readActiveProductsWithRest(),
@@ -1217,9 +1314,11 @@ const readSnapshotWithRest = async () => ({
   banners: await readCollectionWithRest('banners'),
   blogPosts: await readBlogPostsWithRest(),
   productReviewAggregates: await readCollectionWithRest('productReviewAggregates').catch(() => []),
-  // Yayinlanmis yorumlar public okunabilir (firestore.rules: isPublished==true).
-  // REST yolu yalnizca public okunabilenleri gorur -> bekleyen yorumlar gelmez.
-  productReviews: await readCollectionWithRest('productReviews').catch(() => []),
+  // Firestore rules list sorgusunda yalnizca yayinlanmis yorumlarin gelecegini
+  // sorgudan kanitlayabilmeli. Filtresiz collection read, bekleyen yorumlar da
+  // olabilecegi icin reddedilir ve snapshot'ta aggregate kalip tekil yorumlar
+  // bosalirdi. Bu yuzden REST fallback runQuery + isPublished == true kullanir.
+  productReviews: await readPublishedProductReviewsWithRest(),
   generalSettings: await readDocumentWithRest('settings/general') || {},
   announcementSettings: await readDocumentWithRest('settings/announcement') || {},
   homepageSnapshotSettings: await readDocumentWithRest('settings/homepageSnapshot') || {},

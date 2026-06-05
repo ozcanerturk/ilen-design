@@ -109,6 +109,30 @@ const compactProductCardMessages = (messages: Product['cardMessages']): Product[
   return normalizedMessages.length > 0 ? normalizedMessages : undefined;
 };
 
+const compactProductReviews = (reviews: Product['reviews']): Product['reviews'] | undefined => {
+  if (!Array.isArray(reviews) || reviews.length === 0) return undefined;
+  const compactReviews = reviews
+    .filter((review) =>
+      typeof review?.authorName === 'string' &&
+      review.authorName.trim() &&
+      typeof review?.comment === 'string' &&
+      review.comment.trim() &&
+      typeof review?.rating === 'number' &&
+      review.rating >= 1 &&
+      review.rating <= 5
+    )
+    .slice(0, 5)
+    .map((review) => stripUndefined({
+      authorName: review.authorName.trim(),
+      rating: Math.round(review.rating),
+      comment: review.comment.trim(),
+      title: review.title?.trim() || undefined,
+      datePublished: review.datePublished?.trim() || undefined,
+    }));
+
+  return compactReviews.length > 0 ? compactReviews : undefined;
+};
+
 const compactProduct = (product: Product): Product => {
   const categoryName = getProductPrimaryCategoryName(product);
   const productColor = getProductColorDisplay(product.colorName, product.colorHex);
@@ -157,6 +181,8 @@ const compactProduct = (product: Product): Product => {
   dealsOrder: typeof product.dealsOrder === 'number' ? product.dealsOrder : undefined,
   bestSellersOrder: typeof product.bestSellersOrder === 'number' ? product.bestSellersOrder : undefined,
   newArrivalsOrder: typeof product.newArrivalsOrder === 'number' ? product.newArrivalsOrder : undefined,
+  reviewAggregate: product.reviewAggregate,
+  reviews: compactProductReviews(product.reviews),
   });
 };
 

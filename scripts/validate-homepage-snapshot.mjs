@@ -129,6 +129,42 @@ const collectRemotePromoPosterVariantIssues = (snapshot) => {
   return issues;
 };
 
+const hasPositiveReviewAggregate = (product) => {
+  if (!isRecord(product?.reviewAggregate)) return false;
+  return (
+    typeof product.reviewAggregate.ratingCount === 'number' &&
+    product.reviewAggregate.ratingCount > 0 &&
+    typeof product.reviewAggregate.ratingAverage === 'number' &&
+    product.reviewAggregate.ratingAverage > 0
+  );
+};
+
+const hasEmbeddedReviews = (product) =>
+  Array.isArray(product?.reviews) && product.reviews.length > 0;
+
+const collectReviewAggregateWithoutReviewsIssues = (snapshot) => {
+  const productLists = [
+    ['allProducts', snapshot?.allProducts],
+    ['homeProducts.deals', snapshot?.homeProducts?.deals],
+    ['homeProducts.bestSellers', snapshot?.homeProducts?.bestSellers],
+    ['homeProducts.newArrivals', snapshot?.homeProducts?.newArrivals],
+  ];
+  const issues = [];
+
+  productLists.forEach(([path, products]) => {
+    if (!Array.isArray(products)) return;
+    products.forEach((product, index) => {
+      if (!isRecord(product) || !hasPositiveReviewAggregate(product) || hasEmbeddedReviews(product)) return;
+      const id = typeof product.id === 'string' && product.id.trim()
+        ? product.id.trim()
+        : `index-${index}`;
+      issues.push(`${path}[${index}](${id}): reviewAggregate var ama reviews bos`);
+    });
+  });
+
+  return issues;
+};
+
 export const collectLocalAssetUrls = (value, urls = new Set()) => {
   if (typeof value === 'string') {
     const trimmed = value.trim();
@@ -186,6 +222,7 @@ export const validateHomepageSnapshotAssets = ({
   const placeholderTextIssues = collectPlaceholderTextIssues(snapshot);
   const weakSeoImageAltIssues = collectWeakSeoImageAltIssues(snapshot);
   const remotePromoPosterVariantIssues = collectRemotePromoPosterVariantIssues(snapshot);
+  const reviewAggregateWithoutReviewsIssues = collectReviewAggregateWithoutReviewsIssues(snapshot);
 
   return {
     skipped: false,
@@ -193,6 +230,7 @@ export const validateHomepageSnapshotAssets = ({
     placeholderTextIssues,
     weakSeoImageAltIssues,
     remotePromoPosterVariantIssues,
+    reviewAggregateWithoutReviewsIssues,
   };
 };
 
@@ -231,6 +269,12 @@ const runCli = () => {
   if (result.remotePromoPosterVariantIssues.length > 0) {
     console.error('Homepage snapshot promo poster icin uzak srcset varyantlari iceriyor:');
     result.remotePromoPosterVariantIssues.forEach((issue) => console.error(`- ${issue}`));
+    process.exit(1);
+  }
+
+  if (result.reviewAggregateWithoutReviewsIssues.length > 0) {
+    console.error('Homepage snapshot yorum ozetine sahip ama tekil yorumlari eksik urunler iceriyor:');
+    result.reviewAggregateWithoutReviewsIssues.forEach((issue) => console.error(`- ${issue}`));
     process.exit(1);
   }
 
