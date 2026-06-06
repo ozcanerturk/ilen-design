@@ -55,16 +55,22 @@ const buildReturnPolicyNode = (policy) => {
     returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
     merchantReturnDays: days,
     returnMethod: 'https://schema.org/ReturnByMail',
-    returnFees: 'https://schema.org/ReturnShippingFeesCustomerResponsibility',
+    // DIKKAT: schema.org ReturnFeesEnumeration uyeleri: FreeReturn,
+    // OriginalShippingFees, RestockingFees, ReturnFeesCustomerResponsibility,
+    // ReturnShippingFees. "ReturnShippingFeesCustomerResponsibility" GECERSIZ idi
+    // (Search Console "returnFees gecersiz enum" uyarisi). Musteri iade kargosunu
+    // odedigi icin dogru deger: ReturnShippingFees.
+    returnFees: 'https://schema.org/ReturnShippingFees',
   };
 };
 
 /**
- * Kargo bilgisi dugumu (Offer.shippingDetails). Eksikse Rich Results
- * "shippingDetails alani eksik (istege bagli)" uyarisi verir. Kargo ucreti
- * urune/bolgeye gore degisebildigi icin sabit bir tutar yazmak yerine
- * yurt ici teslimat alanini (Turkiye) belirtiriz; bu, uyariyi gidermeye
- * ve Google'a teslimat kapsamini bildirmeye yeter.
+ * Kargo bilgisi dugumu (Offer.shippingDetails). Kargo ucreti urune/bolgeye gore
+ * degistigi icin SABIT shippingRate YAZILMAZ (yaniltici olur; Search Console
+ * "shippingRate eksik" uyarisi kabul edilen bilincli tercih). Buna karsilik
+ * teslimat suresi (deliveryTime) verilir: hazirlik (handlingTime) 1-3 is gunu +
+ * kargo (transitTime) 1-3 is gunu. Bu, "deliveryTime eksik" uyarisini giderir ve
+ * Google'a teslimat kapsamini + suresini bildirir.
  * @param {string} country
  */
 const buildShippingDetailsNode = (country) => ({
@@ -72,6 +78,21 @@ const buildShippingDetailsNode = (country) => ({
   shippingDestination: {
     '@type': 'DefinedRegion',
     addressCountry: country || 'TR',
+  },
+  deliveryTime: {
+    '@type': 'ShippingDeliveryTime',
+    handlingTime: {
+      '@type': 'QuantitativeValue',
+      minValue: 1,
+      maxValue: 3,
+      unitCode: 'DAY',
+    },
+    transitTime: {
+      '@type': 'QuantitativeValue',
+      minValue: 1,
+      maxValue: 3,
+      unitCode: 'DAY',
+    },
   },
 });
 
