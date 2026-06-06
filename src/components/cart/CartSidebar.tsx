@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Minus, Phone, Plus, ShoppingBag, Trash2, X } from '../ui/InlineIcons';
 import { useModalAccessibility } from '../../hooks/useModalAccessibility';
+import { isPaymentsEnabledClient } from '../../config/payments';
 import type { CartItem } from '../../types';
 
 type CartSidebarProps = {
@@ -192,6 +193,17 @@ export function CartSidebar({
                 </span>
               </div>
             </div>
+            {/* Kartla Ode: SADECE odeme feature flag (VITE_PAYMENTS_ENABLED=true)
+                acikken gorunur. Kapaliyken (canli varsayilan) render EDILMEZ ->
+                sepet eski haliyle yalniz WhatsApp akisini gosterir. */}
+            {isPaymentsEnabledClient() && (
+              <a
+                href="/odeme"
+                className="mb-2.5 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#0a261d] py-3 text-[14px] font-semibold tracking-wide text-white shadow-lg transition-all duration-200 hover:bg-[#0f382a] sm:py-3.5 sm:text-[15px] md:py-4 md:text-base"
+              >
+                Kartla Öde
+              </a>
+            )}
             <button
               onClick={onCheckout}
               className="cart-sidebar-checkout flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#25D366] py-3 text-[14px] font-semibold tracking-wide text-white shadow-lg shadow-green-500/20 transition-all duration-200 hover:bg-[#20b958] sm:py-3.5 sm:text-[15px] md:py-4 md:text-base"

@@ -156,6 +156,8 @@ const nextConfig = {
       'VITE_BUSINESS_ADDRESS_LOCALITY',
       'VITE_BUSINESS_ADDRESS_REGION',
       'VITE_BUSINESS_POSTAL_CODE',
+      // Odeme altyapisi feature flag (client UI gorunurlugu). bkz. src/config/payments.ts
+      'VITE_PAYMENTS_ENABLED',
     ];
 
     // import.meta.env'in tum degerlerini once bir obje olarak topla.

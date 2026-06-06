@@ -585,6 +585,16 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // Siparisler: SADECE sunucu (Admin REST / firebase-admin-http) olusturur ->
+    // client create/update YASAK (fiyat/durum manipulasyonu onleme; PII korumasi).
+    // Admin paneli okur ve durum gunceller (kargolandi/iptal). Musteri PII'si
+    // (ad/telefon/eposta/adres) icerdigi icin public read KAPALI.
+    match /orders/{orderId} {
+      allow read: if isAdmin();
+      allow update, delete: if isAdmin();
+      allow create: if false; // yalniz sunucu (service account) yazar
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
