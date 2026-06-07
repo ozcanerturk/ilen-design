@@ -14,7 +14,7 @@ import type {
   ProductSystemBadgeSettings,
 } from '../../types';
 import { Plus, Image as ImageIcon, X, CheckCircle, ChevronDown, ChevronUp, Percent, GripVertical, RefreshCw, Loader2, ShoppingBag } from 'lucide-react';
-import { uploadResponsiveImageToCloudflareR2 } from '../../utils/imageUpload';
+import { uploadResponsiveImageToCloudflareR2, collectProductImageUrls, deleteImagesFromR2 } from '../../utils/imageUpload';
 import { DISCOUNTED_CATEGORY, RESERVED_PRODUCT_FILTER_CATEGORIES } from '../../constants/productCategories';
 import { PRODUCT_VARIANTS, type ResponsiveImageVariant } from '../../utils/imageVariants';
 import {
@@ -958,10 +958,19 @@ export default function AdminProducts({
 
   const handleDelete = React.useCallback(async (id: string) => {
     if (confirm("Bu ürünü silmek istediğinize emin misiniz?")) {
+      // Silinecek urunun gorsel URL'lerini Firestore silmeden ONCE topla (sonra
+      // products listesinden cikinca erisemeyiz). R2 temizligi icin kullanilir.
+      const deletedProduct = products.find((product) => product.id === id);
+      const imageUrls = deletedProduct ? collectProductImageUrls(deletedProduct) : [];
       try {
         await deleteDoc(doc(db, 'products', id));
         const nextProducts = products.filter((product) => product.id !== id);
         await syncHomepageProductSnapshot(nextProducts);
+        // R2'deki gorsel varyantlarini da sil (yetim dosya birikmesin). Best-effort:
+        // basarisiz olsa bile urun zaten silindi, akisi bloklamaz.
+        if (imageUrls.length > 0) {
+          void deleteImagesFromR2(imageUrls);
+        }
       } catch (err: unknown) {
         showAdminToast("Silinemedi: " + getErrorMessage(err));
       }

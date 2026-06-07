@@ -624,6 +624,86 @@ const uploadFileToCloudflareR2 = async (file: File, signal?: AbortSignal, token?
   return data.url;
 };
 
+// Bir gorsel URL'inden R2 obje key'ini (dosya adi) cikarir. Yalnizca bizim gorsel
+// host'larimizdan gelen URL'ler icin; baskasi icin null (yanlislikla silme onlenir).
+const R2_DELETABLE_HOSTS = new Set([
+  'image-uploader.ilendesignn.workers.dev',
+  'images.ilendesign.com',
+]);
+
+const extractR2Key = (url: string): string | null => {
+  if (!url || typeof url !== 'string') return null;
+  try {
+    const parsed = new URL(url);
+    if (!R2_DELETABLE_HOSTS.has(parsed.hostname)) return null;
+    // /cdn-cgi/image/... sarmali URL'lerde gercek kaynak en sondaki tam URL'dir;
+    // ama silme icin DAIMA dogrudan worker URL'i kullanilmali (bu fonksiyona zaten
+    // ham variant.url gelir). Key = pathname'in son segmenti.
+    const key = parsed.pathname.replace(/^\/+/, '');
+    if (!key || key.includes('/')) return null; // alt klasor yok; duz dosya adi bekleriz
+    return key;
+  } catch {
+    return null;
+  }
+};
+
+// Bir urunun TUM gorsel URL'lerini toplar: ana gorsel + ana varyantlar (avif+webp,
+// tum genislikler) + galeri gorselleri + galeri varyantlari. R2 silme icin kullanilir.
+export const collectProductImageUrls = (product: {
+  imageUrl?: string;
+  imageVariants?: ResponsiveImageVariant[];
+  gallery?: string[];
+  galleryImageVariants?: Record<string, ResponsiveImageVariant[]>;
+}): string[] => {
+  const urls: string[] = [];
+  if (product.imageUrl) urls.push(product.imageUrl);
+  (product.imageVariants || []).forEach((v) => v?.url && urls.push(v.url));
+  (product.gallery || []).forEach((g) => g && urls.push(g));
+  Object.values(product.galleryImageVariants || {}).forEach((variants) =>
+    (variants || []).forEach((v) => v?.url && urls.push(v.url))
+  );
+  return [...new Set(urls)];
+};
+
+// Verilen gorsel URL'lerinin R2 obje key'lerini siler (admin auth). Worker
+// `DELETE /admin/delete` JSON body {keys:[...]} bekler. Best-effort: hata firlatmaz,
+// silinen sayiyi doner (urun silme akisini R2 hatasi bloklamasin).
+export const deleteImagesFromR2 = async (urls: string[]): Promise<number> => {
+  const uploaderUrl = import.meta.env.VITE_IMAGE_UPLOADER_URL;
+  if (!uploaderUrl) return 0;
+
+  const keys = [...new Set(
+    urls.map(extractR2Key).filter((k): k is string => k !== null)
+  )];
+  if (keys.length === 0) return 0;
+
+  let token: string;
+  try {
+    token = await getFirebaseIdToken();
+  } catch {
+    return 0;
+  }
+
+  const endpoint = uploaderUrl.replace(/\/+$/, '') + '/admin/delete';
+  // Worker istek basina 200 key sinirliyor -> partiler halinde gonder.
+  let deleted = 0;
+  for (let i = 0; i < keys.length; i += 200) {
+    const batch = keys.slice(i, i + 200);
+    try {
+      const res = await fetch(endpoint, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ keys: batch }),
+      });
+      const data = await res.json().catch(() => null);
+      if (res.ok && data?.success) deleted += typeof data.deleted === 'number' ? data.deleted : batch.length;
+    } catch {
+      // Best-effort: sessizce gec (urun zaten Firestore'dan silindi).
+    }
+  }
+  return deleted;
+};
+
 export const uploadToCloudflareR2 = async (
   file: File,
   options?: { variants?: VariantConfig[] } & UploadOptions,
