@@ -4,7 +4,11 @@ const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/avi
 // AVIF kalite tavani. Detay/fullscreen netligi icin 0.88'e cekildi (onceki 0.80).
 // Tek nokta: canvasToAvifFile encode'u ve createResponsiveVariantFiles cagrisi
 // ayni tavani kullanir.
-const AVIF_QUALITY_CAP = 0.88;
+// PERF: 0.88 cok yuksekti -> AVIF dosyalari gereksiz buyuyordu (600w ~146KB) ve
+// mobil/yavas baglantida LCP gorseli gec geliyordu. AVIF, WebP'den belirgin daha
+// verimli oldugundan 0.65 tavani gozle fark edilmeyen kalitede ~2-3x kucuk dosya
+// uretir. (Yalnizca yeni yuklenen/yeniden kaydedilen urunlere uygulanir.)
+const AVIF_QUALITY_CAP = 0.65;
 const MAX_SOURCE_IMAGE_SIZE_MB = 25;
 const MAX_UPLOAD_IMAGE_SIZE_MB = 5;
 const UPLOAD_TIMEOUT_MS = 30_000;
