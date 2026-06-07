@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ShieldCheck, Trash2 } from 'lucide-react';
-import { collection, getDocs } from 'firebase/firestore/lite';
+import { collection, getDocs, getDoc, doc } from 'firebase/firestore/lite';
 import { db } from '../../services/firebaseDb';
 import {
   collectImageUrlsDeep,
@@ -12,7 +12,9 @@ import {
 // bunlarin HEPSINDEN toplanmali; eksik kalan koleksiyonun gorselleri yanlislikla
 // "yetim" sanilip SILINIR. (products: urunler, heroBanners: anasayfa banner'lari,
 // portfolio: calismalar, aboutImages: hakkimizda, blogPosts: blog kapak, vb.)
-// settings dokumanlari da (hero/uretim arka planlari) gorsel icerebilir -> dahil.
+// NOT: `settings` koleksiyonu collection-level read'e KAPALI (firestore.rules) ->
+// getDocs(collection(db,'settings')) 403 verir. Onun gorsel iceren dokumanlari
+// (homepageSnapshot, general/logo) ayrica getDoc ile tek tek okunur (asagida).
 const IMAGE_BEARING_COLLECTIONS = [
   'products',
   'heroBanners',
@@ -20,8 +22,12 @@ const IMAGE_BEARING_COLLECTIONS = [
   'aboutImages',
   'productionProcessImages',
   'blogPosts',
-  'settings',
 ];
+
+// settings koleksiyonundaki gorsel iceren BILINEN dokumanlar (collection okunamadigi
+// icin tek tek). homepageSnapshot zaten diger koleksiyonlarin kopyasi ama emniyet
+// icin yine tariyoruz (fazladan whitelist zarar vermez; eksik whitelist tehlikeli).
+const IMAGE_BEARING_SETTINGS_DOCS = ['homepageSnapshot', 'general'];
 
 // Admin Yetkisi Ver/Al butonu KALDIRILDI: setAdminClaim/removeAdminClaim
 // Firebase Cloud Function'lari Spark planinda DEPLOY EDILMIYOR (proje
@@ -40,14 +46,34 @@ export default function AdminSettings() {
   // Her dokuman ALAN ADINDAN BAGIMSIZ derinlemesine taranir (collectImageUrlsDeep).
   const collectAllUsedImageUrls = async (): Promise<string[]> => {
     const urls = new Set<string>();
+    const errors: string[] = [];
+    // Koleksiyon-bazli okunabilen kaynaklar
     for (const collectionName of IMAGE_BEARING_COLLECTIONS) {
       try {
         const snap = await getDocs(collection(db, collectionName));
         snap.forEach((docSnap) => collectImageUrlsDeep(docSnap.data(), urls));
-      } catch {
-        // Koleksiyon yoksa/okunamazsa atla (ama hata yutulmasin diye guvenlik:
-        // worker tarafi zaten whitelist cok kucukse silmeyi reddeder).
+      } catch (err) {
+        errors.push(collectionName);
+        console.error(`[orphan-gc] '${collectionName}' okunamadi:`, err);
       }
+    }
+    // settings: collection okunamaz -> bilinen dokumanlari tek tek oku
+    for (const docId of IMAGE_BEARING_SETTINGS_DOCS) {
+      try {
+        const snap = await getDoc(doc(db, 'settings', docId));
+        if (snap.exists()) collectImageUrlsDeep(snap.data(), urls);
+      } catch (err) {
+        errors.push(`settings/${docId}`);
+        console.error(`[orphan-gc] 'settings/${docId}' okunamadi:`, err);
+      }
+    }
+    // GUVENLIK: bir kaynak okunamadiysa whitelist EKSIK olabilir -> o gorseller
+    // yanlislikla yetim sanilabilir. Kullaniciyi uyar, silmeyi engelle.
+    if (errors.length > 0) {
+      throw new Error(
+        `Bazi gorsel kaynaklari okunamadi (${errors.join(', ')}). ` +
+        `Whitelist eksik kalabilir; guvenlik icin silme iptal. Tekrar deneyin.`
+      );
     }
     return [...urls];
   };
