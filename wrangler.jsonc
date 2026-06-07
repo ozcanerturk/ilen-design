@@ -11,7 +11,11 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "ilen-design-next",
-  "main": ".open-next/worker.js",
+  // OpenNext worker'ini saran ozel entrypoint (custom-worker.ts). Sadece text/html
+  // yanitlardan Vary header'ini kaldirir -> Cloudflare HTML'i edge'de cache'leyebilir
+  // (RSC/asset yanitlarina dokunmaz). OpenNext'in default'u .open-next/worker.js idi;
+  // custom-worker onu import edip Durable Object'leri re-export eder. Detay: custom-worker.ts
+  "main": "custom-worker.ts",
   "compatibility_date": "2025-01-15",
   "compatibility_flags": ["nodejs_compat"],
   "assets": {
