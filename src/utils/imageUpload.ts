@@ -704,6 +704,55 @@ export const deleteImagesFromR2 = async (urls: string[]): Promise<number> => {
   return deleted;
 };
 
+export interface OrphanGcResult {
+  totalScanned: number;
+  orphanCount: number;
+  deleted: number;
+  dryRun: boolean;
+  sampleOrphans: string[];
+}
+
+// MEVCUT yetim (orphan) R2 dosyalarini temizler. Cagiran TUM kullanilan gorsel
+// URL'lerini (whitelist) verir; worker R2'yi listeleyip listede OLMAYAN dosyalari
+// bulur. dryRun=true (varsayilan): yalnizca sayar, SILMEZ -> once kontrol et.
+// dryRun=false: gercekten siler.
+//
+// GUVENLIK: usedUrls'ten cikan gecerli key sayisi worker tarafinda da kontrol edilir
+// (cok azsa silme iptal). Cagiran her zaman once dryRun yapip sayiyi gormeli.
+export const garbageCollectOrphanImages = async (
+  usedUrls: string[],
+  dryRun: boolean
+): Promise<OrphanGcResult> => {
+  const uploaderUrl = import.meta.env.VITE_IMAGE_UPLOADER_URL;
+  if (!uploaderUrl) throw new Error('Gorsel servisi tanimli degil.');
+
+  const usedKeys = [...new Set(
+    usedUrls.map(extractR2Key).filter((k): k is string => k !== null)
+  )];
+  if (usedKeys.length < 5) {
+    throw new Error(`Guvenlik: kullanilan gorsel sayisi cok az (${usedKeys.length}). Once urunlerin yuklendiginden emin ol.`);
+  }
+
+  const token = await getFirebaseIdToken();
+  const endpoint = uploaderUrl.replace(/\/+$/, '') + '/admin/gc';
+  const res = await fetch(endpoint, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ usedKeys, dryRun }),
+  });
+  const data = await res.json().catch(() => null);
+  if (!res.ok || !data?.success) {
+    throw new Error(data?.error || `Yetim temizleme basarisiz (HTTP ${res.status}).`);
+  }
+  return {
+    totalScanned: data.totalScanned ?? 0,
+    orphanCount: data.orphanCount ?? 0,
+    deleted: data.deleted ?? 0,
+    dryRun: data.dryRun !== false,
+    sampleOrphans: Array.isArray(data.sampleOrphans) ? data.sampleOrphans : [],
+  };
+};
+
 export const uploadToCloudflareR2 = async (
   file: File,
   options?: { variants?: VariantConfig[] } & UploadOptions,
