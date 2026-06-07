@@ -665,6 +665,31 @@ export const collectProductImageUrls = (product: {
   return [...new Set(urls)];
 };
 
+// Bir objedeki (Firestore dokumani) TUM gorsel URL'lerini ALAN ADINDAN BAGIMSIZ,
+// DERINLEMESINE tarayarak bulur. Yetim temizligi whitelist'i icin kritik: farkli
+// koleksiyonlar farkli alan adlari kullaniyor (products: imageUrl/gallery,
+// blogPosts: coverImageUrl, heroBanners: backgroundImage, vb.). Sabit alan listesi
+// yerine, deger bizim gorsel host'larimizdan bir URL string'i ise topla -> hicbir
+// gorsel kaynagini KACIRMAZ (eksik whitelist = gercek gorseli yetim sanip silme riski).
+export const collectImageUrlsDeep = (value: unknown, acc: Set<string> = new Set()): Set<string> => {
+  if (typeof value === 'string') {
+    // Bizim gorsel host'larimizdan gelen URL'leri topla. /cdn-cgi/image sarmali da
+    // olabilir; extractR2Key zaten host kontrolu yapip key cikariyor (degilse null).
+    if (value.includes('http') && (value.includes('ilendesign') || value.includes('workers.dev'))) {
+      acc.add(value);
+    }
+    return acc;
+  }
+  if (Array.isArray(value)) {
+    for (const item of value) collectImageUrlsDeep(item, acc);
+    return acc;
+  }
+  if (value && typeof value === 'object') {
+    for (const v of Object.values(value as Record<string, unknown>)) collectImageUrlsDeep(v, acc);
+  }
+  return acc;
+};
+
 // Verilen gorsel URL'lerinin R2 obje key'lerini siler (admin auth). Worker
 // `DELETE /admin/delete` JSON body {keys:[...]} bekler. Best-effort: hata firlatmaz,
 // silinen sayiyi doner (urun silme akisini R2 hatasi bloklamasin).

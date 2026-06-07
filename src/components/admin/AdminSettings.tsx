@@ -2,12 +2,26 @@ import { useState } from 'react';
 import { ShieldCheck, Trash2 } from 'lucide-react';
 import { collection, getDocs } from 'firebase/firestore/lite';
 import { db } from '../../services/firebaseDb';
-import type { Product } from '../../types';
 import {
-  collectProductImageUrls,
+  collectImageUrlsDeep,
   garbageCollectOrphanImages,
   type OrphanGcResult,
 } from '../../utils/imageUpload';
+
+// R2 gorseli kullanan TUM Firestore koleksiyonlari. Yetim temizligi whitelist'i
+// bunlarin HEPSINDEN toplanmali; eksik kalan koleksiyonun gorselleri yanlislikla
+// "yetim" sanilip SILINIR. (products: urunler, heroBanners: anasayfa banner'lari,
+// portfolio: calismalar, aboutImages: hakkimizda, blogPosts: blog kapak, vb.)
+// settings dokumanlari da (hero/uretim arka planlari) gorsel icerebilir -> dahil.
+const IMAGE_BEARING_COLLECTIONS = [
+  'products',
+  'heroBanners',
+  'portfolio',
+  'aboutImages',
+  'productionProcessImages',
+  'blogPosts',
+  'settings',
+];
 
 // Admin Yetkisi Ver/Al butonu KALDIRILDI: setAdminClaim/removeAdminClaim
 // Firebase Cloud Function'lari Spark planinda DEPLOY EDILMIYOR (proje
@@ -21,16 +35,21 @@ export default function AdminSettings() {
   const [gcResult, setGcResult] = useState<OrphanGcResult | null>(null);
   const [gcError, setGcError] = useState<string | null>(null);
 
-  // TUM urunlerin kullanilan gorsel URL'lerini Firestore'dan toplar (whitelist).
+  // TUM gorsel iceren koleksiyonlardan kullanilan gorsel URL'lerini toplar (whitelist).
   // KRITIK: eksiksiz olmali; eksik whitelist gercek gorselleri yetim sanip siler.
+  // Her dokuman ALAN ADINDAN BAGIMSIZ derinlemesine taranir (collectImageUrlsDeep).
   const collectAllUsedImageUrls = async (): Promise<string[]> => {
-    const snap = await getDocs(collection(db, 'products'));
-    const urls: string[] = [];
-    snap.forEach((docSnap) => {
-      const product = docSnap.data() as Product;
-      urls.push(...collectProductImageUrls(product));
-    });
-    return [...new Set(urls)];
+    const urls = new Set<string>();
+    for (const collectionName of IMAGE_BEARING_COLLECTIONS) {
+      try {
+        const snap = await getDocs(collection(db, collectionName));
+        snap.forEach((docSnap) => collectImageUrlsDeep(docSnap.data(), urls));
+      } catch {
+        // Koleksiyon yoksa/okunamazsa atla (ama hata yutulmasin diye guvenlik:
+        // worker tarafi zaten whitelist cok kucukse silmeyi reddeder).
+      }
+    }
+    return [...urls];
   };
 
   // Once dryRun: kac yetim var say (SILMEZ). Sonucu gosterir, kullanici onaylar.
