@@ -1,9 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { MessageSquare } from 'lucide-react';
-import { ChevronDown, Quote, ShieldCheck, Star } from '../ui/InlineIcons';
+import { ChevronDown, MessageSquare, Quote, ShieldCheck, Star } from '../ui/InlineIcons';
 import type { ProductReview, ProductReviewAggregate } from '../../services/reviewQueries';
 import type { Product } from '../../types';
-import ProductReviewForm from './ProductReviewForm';
+
+// Yorum formu (reCAPTCHA script yukleyen + firebase yazma iceren ~531 satirlik
+// agir bilesen) yalnizca kullanici "Yorum Yaz"a tiklayinca acilir. Statik import
+// edildiginde tum bu kod URUN SAYFASININ ILK JS chunk'ina giriyor ve LCP gorseliyle
+// bant genisligi icin yarisiyordu. React.lazy ile ayri chunk'a alindi: ilk paint'te
+// inmez, form acilinca (Suspense fallback ile) yuklenir -> LCP gorseli daha erken gelir.
+const ProductReviewForm = React.lazy(() => import('./ProductReviewForm'));
 
 type ProductReviewsSectionProps = {
   reviews: ProductReview[];
@@ -164,12 +169,21 @@ export default function ProductReviewsSection({
 
             {isFormOpen && (
               <div className="mb-3">
-                <ProductReviewForm
-                  product={product}
-                  initialRating={pendingRating}
-                  onClose={() => setIsFormOpen(false)}
-                  onSubmitSuccess={() => {}}
-                />
+                <React.Suspense
+                  fallback={
+                    <div className="flex items-center gap-2 rounded-lg border border-stone-100 bg-white p-4 text-[12px] text-stone-400">
+                      <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-stone-200 border-t-[#D4AF37]" aria-hidden="true" />
+                      Form yükleniyor…
+                    </div>
+                  }
+                >
+                  <ProductReviewForm
+                    product={product}
+                    initialRating={pendingRating}
+                    onClose={() => setIsFormOpen(false)}
+                    onSubmitSuccess={() => {}}
+                  />
+                </React.Suspense>
               </div>
             )}
 
