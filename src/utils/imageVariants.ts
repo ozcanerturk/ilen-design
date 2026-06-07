@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { resizeImageUrl } from './imageResizing';
 
 export interface VariantConfig {
   width: number;
@@ -97,12 +98,16 @@ export const getResponsiveImageProps = (
   className?: string,
   style?: CSSProperties,
   variants?: ResponsiveImageVariant[],
-  sizesOverride?: string
+  sizesOverride?: string,
+  resize?: boolean
 ) => {
   if (!url) return {};
 
-  const srcSet = buildImageSrcSet(variants);
-  const fallbackSrc = getSmallestImageVariantUrl(variants) || url;
+  const srcSet = buildImageSrcSet(variants, undefined, resize);
+  const smallestWebp = getSmallestImageVariantUrl(variants);
+  const fallbackSrc = resize && smallestWebp
+    ? resizeImageUrl(smallestWebp, { format: 'auto' })
+    : (smallestWebp || url);
 
   return {
     src: fallbackSrc,
@@ -134,30 +139,53 @@ export const getSmallestImageVariantUrl = (variants?: ResponsiveImageVariant[]) 
 
 export const buildImageSrcSet = (
   variants?: ResponsiveImageVariant[],
-  format?: ImageVariantFormat
+  format?: ImageVariantFormat,
+  // Cloudflare Image Resizing ile sarmala (mevcut buyuk AVIF/WebP'leri on-the-fly
+  // kucult). Kaynak DAIMA WebP varyanttir (AVIF input desteklenmez); cikti format
+  // tarayiciya gore (auto) -> AVIF destekli tarayici yine AVIF alir ama ~%75 kucuk.
+  resize?: boolean
 ) => {
   if (!variants?.length) return undefined;
+  // resize modunda kaynak HER ZAMAN WebP olmali (AVIF input -> Cloudflare HTTP 415).
+  const sourceFormatFilter: ImageVariantFormat | undefined = resize ? 'webp' : format;
   const uniqueVariants = variants
     .filter((variant) => {
       if (!variant.url || variant.width <= 0) return false;
       const variantFormat = getImageVariantFormat(variant);
-      return format ? variantFormat === format : variantFormat !== 'avif';
+      return sourceFormatFilter ? variantFormat === sourceFormatFilter : variantFormat !== 'avif';
     })
     .sort((a, b) => a.width - b.width)
     .filter((variant, index, all) => all.findIndex(item => (
       item.width === variant.width && getImageVariantFormat(item) === getImageVariantFormat(variant)
     )) === index);
 
-  return uniqueVariants.length > 0
-    ? uniqueVariants.map((variant) => `${variant.url} ${variant.width}w`).join(', ')
-    : undefined;
+  if (uniqueVariants.length === 0) return undefined;
+  return uniqueVariants
+    .map((variant) => {
+      const url = resize
+        ? resizeImageUrl(variant.url, { width: variant.width, format: 'auto' })
+        : variant.url;
+      return `${url} ${variant.width}w`;
+    })
+    .join(', ');
 };
 
 export const getResponsiveImageSourceProps = (
   variants: ResponsiveImageVariant[] | undefined,
   sizes: string | undefined,
-  format: ImageVariantFormat
+  format: ImageVariantFormat,
+  // resize modunda: WebP kaynaktan Cloudflare Image Resizing ile sarmalanmis srcset
+  // uret. Cikti `format=auto` (tarayiciya gore AVIF/WebP). `type` attribute'u VERILMEZ
+  // cunku gercek cikti tipi Cloudflare'in Accept-bazli karari (avif veya webp); sabit
+  // type yazmak yaniltici olur ve <picture> secimini bozabilir.
+  resize?: boolean
 ) => {
+  if (resize) {
+    // Tek source: WebP varyantlardan resize edilmis (auto cikti). AVIF/WebP ayrimi
+    // Cloudflare tarafinda Accept header'i ile yapilir -> ayri AVIF source gereksiz.
+    const srcSet = buildImageSrcSet(variants, 'webp', true);
+    return srcSet ? { srcSet, sizes } : null;
+  }
   const srcSet = buildImageSrcSet(variants, format);
   return srcSet ? { type: `image/${format}`, srcSet, sizes } : null;
 };

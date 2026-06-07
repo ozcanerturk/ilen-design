@@ -17,6 +17,7 @@ import {
   PRODUCT_DETAIL_MAIN_IMAGE_SIZES,
   type ResponsiveImageVariant,
 } from '@/src/utils/imageVariants';
+import { resizeImageUrl } from '@/src/utils/imageResizing';
 
 interface ProductImageLike {
   imageUrl?: string;
@@ -30,18 +31,6 @@ export interface ProductHeroPreload {
   type?: string;
 }
 
-const smallestVariantUrl = (
-  variants: ResponsiveImageVariant[] | undefined,
-  format?: 'avif'
-): string | undefined =>
-  [...(variants || [])]
-    .filter((v) => {
-      if (!v.url || v.width <= 0) return false;
-      const f = getImageVariantFormat(v);
-      return format ? f === format : f !== 'avif';
-    })
-    .sort((a, b) => a.width - b.width)[0]?.url;
-
 // Urun ana gorseli icin preload link prop'lari. AVIF varyanti varsa onu
 // (en kucuk varyant href + tam srcset), yoksa WebP'yi, hicbiri yoksa duz
 // imageUrl'i preload eder. Gorsel yoksa null doner (preload eklenmez).
@@ -50,23 +39,25 @@ export function getProductHeroPreload(
 ): ProductHeroPreload | null {
   if (!product?.imageUrl) return null;
 
-  const avifSrcSet = buildImageSrcSet(product.imageVariants, 'avif');
-  if (avifSrcSet) {
+  // KRITIK: Galeri ana gorseli Cloudflare Image Resizing (resize) ile WebP kaynaktan
+  // `format=auto` srcset kullaniyor. Preload BIREBIR AYNI URL'leri uretmeli; aksi
+  // halde preload (orijinal buyuk AVIF) ile gercekte indirilen (resize'li) gorsel
+  // eslesmez ve preload BOSA gider. Bu yuzden resize'li WebP srcset uretiyoruz.
+  const resizedSrcSet = buildImageSrcSet(product.imageVariants, 'webp', true);
+  if (resizedSrcSet) {
+    // href = srcset'in en kucuk uyesiyle BIREBIR ayni olmali (width dahil) ki
+    // tarayici preload'u dogru srcset adayina eslestirsin.
+    const smallest = [...(product.imageVariants || [])]
+      .filter((v) => v.url && v.width > 0 && getImageVariantFormat(v) === 'webp')
+      .sort((a, b) => a.width - b.width)[0];
     return {
-      href: smallestVariantUrl(product.imageVariants, 'avif') || product.imageUrl,
-      imageSrcSet: avifSrcSet,
+      href: smallest
+        ? resizeImageUrl(smallest.url, { width: smallest.width, format: 'auto' })
+        : product.imageUrl,
+      imageSrcSet: resizedSrcSet,
       imageSizes: PRODUCT_DETAIL_MAIN_IMAGE_SIZES,
-      type: 'image/avif',
-    };
-  }
-
-  const webpSrcSet = buildImageSrcSet(product.imageVariants, 'webp');
-  if (webpSrcSet) {
-    return {
-      href: smallestVariantUrl(product.imageVariants) || product.imageUrl,
-      imageSrcSet: webpSrcSet,
-      imageSizes: PRODUCT_DETAIL_MAIN_IMAGE_SIZES,
-      type: 'image/webp',
+      // type VERILMEZ: gercek cikti Cloudflare'in Accept-bazli karari (avif/webp);
+      // sabit type yaniltici olur ve preload eslesmesini bozabilir.
     };
   }
 

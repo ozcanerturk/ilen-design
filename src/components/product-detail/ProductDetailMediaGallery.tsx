@@ -104,6 +104,7 @@ export default function ProductDetailMediaGallery({
             <OptimizedImage
               src={activeMedia?.url || ''}
               imageType="product"
+              resize
               className="img-focus-responsive w-full h-full object-cover hover:scale-105 transition-transform duration-700 ease-out cursor-pointer"
               style={{
                 ['--obj-pos' as string]: activeMedia?.objectPosition || '50% 50%',
