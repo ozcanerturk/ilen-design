@@ -1,3 +1,5 @@
+import { fetchPriorityAttr } from '../../utils/fetchPriorityAttr';
+
 type PublicPageHeroProps = {
   eyebrow: string;
   title: string;
@@ -23,7 +25,7 @@ export function PublicPageHero({ eyebrow, title, imageBase }: PublicPageHeroProp
             className="block h-full w-full min-w-full object-cover opacity-60"
             loading="eager"
             decoding="async"
-            fetchPriority="high"
+            {...fetchPriorityAttr('high')}
           />
         </picture>
         <div className="absolute inset-0 bg-gradient-to-t from-[#0a261d] via-[#0a261d]/40 to-transparent" />

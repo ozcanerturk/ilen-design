@@ -16,6 +16,7 @@ import {
   type HeroBannerThemeTokens,
 } from './heroBannerThemes';
 import { FeatureCell } from './HeroFeatureCell';
+import { fetchPriorityAttr } from '../../utils/fetchPriorityAttr';
 
 export const TITLE_STYLE: React.CSSProperties = { fontFamily: HERO_TITLE_FONT_FAMILY };
 
@@ -205,7 +206,7 @@ const HeroMotionImage = React.forwardRef<HTMLImageElement, HeroMotionImageProps>
       height={675}
       className={className}
       loading={effectivePriority ? 'eager' : 'lazy'}
-      fetchPriority={effectivePriority ? 'high' : 'auto'}
+      {...fetchPriorityAttr(effectivePriority ? 'high' : 'auto')}
       decoding={effectivePriority ? 'sync' : 'async'}
     />
   );

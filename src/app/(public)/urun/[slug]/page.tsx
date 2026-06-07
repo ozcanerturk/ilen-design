@@ -16,6 +16,8 @@ import {
   getProductBySlug,
   getSnapshotGeneratedAt,
 } from '../../../_lib/productSnapshot';
+import { getProductHeroPreload } from '../../../_lib/productHeroPreload';
+import { fetchPriorityAttr, imagePreloadAttrs } from '@/src/utils/fetchPriorityAttr';
 import ProductDetailClient from './ProductDetailClient';
 
 interface ProductPageProps {
@@ -144,8 +146,23 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
     { name: product.name, path: `/urun/${slug}` },
   ]);
 
+  // PERF: Urun LCP gorseli (ana gorsel) icin <head> preload. Next App Router
+  // bu <link>'i otomatik <head>'e hoist eder -> tarayici HTML'i alir almaz
+  // gorseli indirmeye baslar (preload-scanner'in body'de bulmasini beklemez).
+  const heroPreload = getProductHeroPreload(product);
+
   return (
     <article>
+      {heroPreload && (
+        <link
+          rel="preload"
+          as="image"
+          href={heroPreload.href}
+          {...imagePreloadAttrs(heroPreload)}
+          {...(heroPreload.type ? { type: heroPreload.type } : {})}
+          {...fetchPriorityAttr('high')}
+        />
+      )}
       <StructuredData data={[productSchema, breadcrumbSchema]} />
 
       {/* Gercek gorunur urun detay tasarimi (legacy Vite ProductDetail) artik

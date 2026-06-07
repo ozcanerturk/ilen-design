@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, Maximize2 } from '../ui/InlineIcons';
 import LiteYouTube from '../LiteYouTube';
 import { OptimizedImage } from '../ui/OptimizedImage';
 import { extractYoutubeId } from '../../utils/youtube';
+import { PRODUCT_DETAIL_MAIN_IMAGE_SIZES } from '../../utils/imageVariants';
 import type { ProductDetailMedia } from './types';
 
 type ProductDetailMediaGalleryProps = {
@@ -109,7 +110,7 @@ export default function ProductDetailMediaGallery({
                 ['--obj-pos-mobile' as string]: activeMedia?.objectPositionMobile || activeMedia?.objectPosition || '50% 50%',
               } as React.CSSProperties}
               variants={activeMedia?.variants}
-              sizesOverride="(max-width: 640px) min(440px, calc(100vw - 32px)), (max-width: 768px) 520px, (max-width: 1280px) 46vw, 560px"
+              sizesOverride={PRODUCT_DETAIL_MAIN_IMAGE_SIZES}
               alt={`${productName} - ${currentImageIndex + 1}`}
               width={750}
               height={750}

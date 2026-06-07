@@ -7,6 +7,7 @@ import { canonicalUrl } from '../utils/seo';
 import type { PublicAboutImage } from '../services/publicContentQueries';
 import { getAboutImages } from '../app/_lib/productSnapshot';
 import { ResponsivePicture } from '../components/ui/ResponsivePicture';
+import { fetchPriorityAttr } from '../utils/fetchPriorityAttr';
 
 const ABOUT_IMAGE_AUTOPLAY_MS = 7000;
 const ABOUT_IMAGE_AUTOPLAY_RESUME_DELAY_MS = 20000;
@@ -108,7 +109,7 @@ export default function About() {
               className="block h-full w-full min-w-full object-cover opacity-60"
               loading="eager"
               decoding="async"
-              fetchPriority="high"
+              {...fetchPriorityAttr('high')}
             />
           </picture>
           <div className="absolute inset-0 bg-gradient-to-t from-[#0a261d] via-[#0a261d]/40 to-transparent"></div>

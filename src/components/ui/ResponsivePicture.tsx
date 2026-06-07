@@ -18,10 +18,14 @@ export const ResponsivePicture = forwardRef<HTMLImageElement, ResponsivePictureP
     const webpSrcSet = buildImageSrcSet(variants, 'webp');
     const avifSource = getResponsiveImageSourceProps(variants, sizes, 'avif');
     const webpSource = getResponsiveImageSourceProps(variants, sizes, 'webp');
+    // React 19 camelCase `fetchPriority`'yi gecersiz HTML attribute'u olarak
+    // cikariyor -> LCP onceligi calismiyordu. Gecerli lowercase'e ceviriyoruz.
+    const { fetchPriority, ...restProps } = props;
     const imageProps = {
       src: getSmallestImageVariantUrl(variants) || src,
       ...(webpSrcSet ? { srcSet: webpSrcSet, sizes } : {}),
-      ...props,
+      ...restProps,
+      ...(fetchPriority ? { fetchpriority: fetchPriority } : {}),
     };
 
     if (!avifSource && !webpSource) {

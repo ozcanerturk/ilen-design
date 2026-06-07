@@ -12,6 +12,7 @@ import { seoToMetadata } from '../_lib/seoToMetadata';
 import StructuredData from '../_lib/StructuredData';
 import { getAllProducts, getHomeProducts } from '../_lib/productSnapshot';
 import { getHeroPreloadLinks } from '../_lib/heroPreload';
+import { fetchPriorityAttr, imagePreloadAttrs } from '@/src/utils/fetchPriorityAttr';
 import {
   getHeroBanners,
   getHeroLayout,
@@ -74,11 +75,10 @@ export default function HomePage() {
           rel="preload"
           as="image"
           href={link.href}
-          {...(link.imageSrcSet ? { imageSrcSet: link.imageSrcSet } : {})}
-          {...(link.imageSizes ? { imageSizes: link.imageSizes } : {})}
+          {...imagePreloadAttrs(link)}
           {...(link.type ? { type: link.type } : {})}
           {...(link.media ? { media: link.media } : {})}
-          fetchPriority="high"
+          {...fetchPriorityAttr('high')}
         />
       ))}
 

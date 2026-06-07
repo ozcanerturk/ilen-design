@@ -14,6 +14,13 @@ export interface ResponsiveImageVariant {
   format?: ImageVariantFormat;
 }
 
+// Urun detay ANA gorseli icin sizes. Hem galeri <img>/<source> (sizesOverride)
+// hem de SSG <head> preload (imagesizes) TAM AYNI degeri kullanmali; aksi halde
+// tarayici preload edilen varyantla gercekte secilen varyanti FARKLI hesaplar ve
+// preload ya bosa gider ya da yanlis (cogu zaman daha buyuk) dosyayi indirir.
+export const PRODUCT_DETAIL_MAIN_IMAGE_SIZES =
+  '(max-width: 640px) min(440px, calc(100vw - 32px)), (max-width: 768px) 520px, (max-width: 1280px) 46vw, 560px';
+
 export const SPLIT_BANNER_IMAGE_SIZES = '(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 624px';
 export const THIRD_BANNER_IMAGE_SIZES = '(max-width: 768px) 100vw, (max-width: 1280px) 33vw, 416px';
 export const TWO_THIRDS_BANNER_IMAGE_SIZES = '(max-width: 768px) 100vw, (max-width: 1280px) 67vw, 840px';

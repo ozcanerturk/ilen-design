@@ -34,6 +34,7 @@ import {
 import { getProductPrimaryCategoryName } from '../utils/productCategoryFields';
 import { getProductColorDisplay } from '../utils/productColor';
 import { getProductPath } from '../utils/seo';
+import { fetchPriorityAttr } from '../utils/fetchPriorityAttr';
 
 interface ProductCardProps {
   product: Product;
@@ -808,7 +809,7 @@ const ProductCard = memo(function ProductCard({
                       height={625}
                       referrerPolicy="no-referrer"
                       loading={isPrimaryGalleryImage ? 'eager' : 'lazy'}
-                      fetchPriority={isPrimaryGalleryImage && prioritizeImage ? 'high' : 'auto'}
+                      {...fetchPriorityAttr(isPrimaryGalleryImage && prioritizeImage ? 'high' : 'auto')}
                       decoding="async"
                       onLoad={() => markImageAsLoaded(galleryIndex)}
                       onError={(event) => {

@@ -6,6 +6,7 @@ import {
 } from '@/src/utils/imageVariants';
 import { PublicPageHero } from '@/src/components/layout/PublicPageHero';
 import { buildPortfolioImageAlt } from '@/src/utils/portfolioAlt';
+import { fetchPriorityAttr } from '@/src/utils/fetchPriorityAttr';
 
 // Server-render edilen STATIK portfolyo ilk-ekran blogu. PortfolioClient'in
 // interaktif legacy listesi (legacy-pages/Portfolio.tsx) JS inip mount olana
@@ -68,7 +69,7 @@ function FirstRowPortfolioCard({
               height={500}
               className="absolute inset-0 h-full w-full object-cover"
               loading="eager"
-              fetchPriority="high"
+              {...fetchPriorityAttr('high')}
               decoding="async"
               referrerPolicy="no-referrer"
             />

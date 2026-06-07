@@ -17,6 +17,7 @@ import {
   ALL_PRODUCTS_CATEGORY,
   DISCOUNTED_CATEGORY,
 } from '@/src/constants/productCategories';
+import { fetchPriorityAttr } from '@/src/utils/fetchPriorityAttr';
 
 // Server-render edilen STATIK ilk-ekran blogu. PersistentProductsClient'in
 // interaktif legacy listesi (Products.tsx) JS inip mount olana kadar gosterilir:
@@ -135,7 +136,7 @@ function FirstRowProductCard({
                 height={625}
                 className="absolute inset-0 h-full w-full object-cover"
                 loading={eager ? 'eager' : 'lazy'}
-                fetchPriority={prioritize ? 'high' : 'auto'}
+                {...fetchPriorityAttr(prioritize ? 'high' : 'auto')}
                 decoding="async"
                 referrerPolicy="no-referrer"
               />
