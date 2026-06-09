@@ -118,18 +118,20 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           type="font/woff2"
           crossOrigin="anonymous"
         />
-        {/* PERF: Tum urun/banner gorselleri ayri bir origin'den
-            (image-uploader.ilendesignn.workers.dev) geliyor. preconnect olmadan
-            tarayici ilk <img> HTML'de gorunene kadar bu origin'e baglanmiyor;
-            DNS + TCP + TLS handshake gorsel indirmesinden ONCE seri yasaniyor ve
-            ozellikle mobil/yavas baglantida gorseller gec aciliyordu. preconnect
-            ile baglanti HTML parse edilirken paralel kurulur -> ilk gorsel hazir
-            baglantiyi bulur. crossOrigin: <img> istekleri anonim CORS modunda. */}
-        <link
-          rel="preconnect"
-          href="https://image-uploader.ilendesignn.workers.dev"
-          crossOrigin="anonymous"
-        />
+        {/* PERF: Urun/banner gorselleri iki ayri origin'den geliyor
+            (images.ilendesign.com + image-uploader.ilendesignn.workers.dev).
+            preconnect olmadan tarayici ilk <img>/<link rel=preload> kesfedilene
+            kadar bu origin'lere baglanmiyor; DNS + TCP + TLS handshake gorsel
+            indirmesinden ONCE seri yasaniyor ve ozellikle mobil/yavas baglantida
+            gorseller (hero LCP dahil) gec aciliyordu. preconnect ile baglanti HTML
+            parse edilirken paralel kurulur -> ilk gorsel hazir baglantiyi bulur.
+            crossOrigin VERILMEZ: <img> ve as="image" preload'lar no-cors +
+            credentials modunda calisir; anonim (crossOrigin'li) preconnect soketi
+            bu isteklerle AYNI havuzda degildir ve tarayici onu yeniden kullanmaz
+            (preconnect bosa gider). */}
+        <link rel="preconnect" href="https://images.ilendesign.com" />
+        <link rel="dns-prefetch" href="https://images.ilendesign.com" />
+        <link rel="preconnect" href="https://image-uploader.ilendesignn.workers.dev" />
         <link rel="dns-prefetch" href="https://image-uploader.ilendesignn.workers.dev" />
         <script dangerouslySetInnerHTML={{ __html: HEADER_HEIGHT_INIT_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: DARK_THEME_INIT_SCRIPT }} />

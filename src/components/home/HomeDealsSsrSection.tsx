@@ -7,8 +7,12 @@ import {
   onHomepageSnapshotCached,
   type HomepageSnapshot,
 } from '@/src/services/homepageSnapshot';
-import { scheduleHomeDealsReveal } from '@/src/utils/homeOrchestration';
 import DealsSection from './DealsSection';
+
+// Kart gorselleri artik SSR HTML'de native lazy ile geliyor; eager sayisini
+// zamanlayiciyla acmak (eski 1.4s reveal) gorselleri JS'e bagliyordu. Ilk 2 kart
+// (mobilde gorunen kart sayisi) dogrudan eager: HTML parse edilir edilmez iner.
+const DEALS_EAGER_IMAGES_COUNT = 2;
 
 type HomeDealsSsrSectionProps = {
   initialProducts: Product[];
@@ -21,9 +25,6 @@ export default function HomeDealsSsrSection({ initialProducts }: HomeDealsSsrSec
   const { addToCart, toggleFavorite } = useShopInteractionsApi();
   const { favorites } = useShopInteractionsState();
   const [products, setProducts] = React.useState<Product[]>(initialProducts);
-  const [eagerImagesCount, setEagerImagesCount] = React.useState(0);
-
-  React.useEffect(() => scheduleHomeDealsReveal(() => setEagerImagesCount(1)), []);
 
   React.useEffect(() => (
     onHomepageSnapshotCached((snapshot) => {
@@ -44,7 +45,7 @@ export default function HomeDealsSsrSection({ initialProducts }: HomeDealsSsrSec
         addToCart={addToCart}
         favorites={favorites}
         toggleFavorite={toggleFavorite}
-        eagerImagesCount={eagerImagesCount}
+        eagerImagesCount={DEALS_EAGER_IMAGES_COUNT}
       />
     </div>
   );

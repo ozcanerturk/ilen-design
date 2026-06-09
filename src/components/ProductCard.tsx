@@ -55,95 +55,6 @@ type ProductCardSystemBadge = {
   settings: ProductSystemBadgeSettings;
 };
 
-const DEFERRED_IMAGE_VERTICAL_MARGIN = 360;
-const DEFERRED_IMAGE_HORIZONTAL_MARGIN = 720;
-const DEFERRED_IMAGE_OBSERVER_OPTIONS: IntersectionObserverInit = {
-  rootMargin: `${DEFERRED_IMAGE_VERTICAL_MARGIN}px ${DEFERRED_IMAGE_HORIZONTAL_MARGIN}px`,
-};
-
-type DeferredImageRegistry = {
-  callbacks: Map<Element, () => void>;
-  observer: IntersectionObserver | null;
-  observe: (element: Element, onVisible: () => void) => () => void;
-  reset: () => void;
-};
-
-const createDeferredImageRegistry = (): DeferredImageRegistry => {
-  const callbacks = new Map<Element, () => void>();
-  const registry: DeferredImageRegistry = {
-    callbacks,
-    observer: null,
-    observe: () => () => undefined,
-    reset: () => undefined,
-  };
-
-  const isElementWithinBounds = (element: Element) => {
-    const rect = element.getBoundingClientRect();
-    const viewportWidth = window.innerWidth || document.documentElement.clientWidth;
-    const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
-
-    return (
-      rect.bottom >= -DEFERRED_IMAGE_VERTICAL_MARGIN &&
-      rect.top <= viewportHeight + DEFERRED_IMAGE_VERTICAL_MARGIN &&
-      rect.right >= -DEFERRED_IMAGE_HORIZONTAL_MARGIN &&
-      rect.left <= viewportWidth + DEFERRED_IMAGE_HORIZONTAL_MARGIN
-    );
-  };
-
-  const disconnectIfIdle = () => {
-    if (callbacks.size > 0) return;
-    registry.observer?.disconnect();
-    registry.observer = null;
-  };
-
-  registry.observe = (element, onVisible) => {
-    if (typeof IntersectionObserver === 'undefined') {
-      onVisible();
-      return () => undefined;
-    }
-
-    if (isElementWithinBounds(element)) {
-      onVisible();
-      return () => undefined;
-    }
-
-    if (!registry.observer) {
-      registry.observer = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-
-          const callback = callbacks.get(entry.target);
-          if (!callback) return;
-
-          callbacks.delete(entry.target);
-          registry.observer?.unobserve(entry.target);
-          callback();
-        });
-        disconnectIfIdle();
-      }, DEFERRED_IMAGE_OBSERVER_OPTIONS);
-    }
-
-    callbacks.set(element, onVisible);
-    registry.observer.observe(element);
-
-    return () => {
-      callbacks.delete(element);
-      registry.observer?.unobserve(element);
-      disconnectIfIdle();
-    };
-  };
-
-  registry.reset = () => {
-    registry.observer?.disconnect();
-    registry.observer = null;
-    callbacks.clear();
-  };
-
-  return registry;
-};
-
-const deferredImageRegistry = createDeferredImageRegistry();
-
 type CardMessageRotationRegistry = {
   subscribers: Set<(phase: number) => void>;
   interval: number | null;
@@ -236,13 +147,9 @@ const cardMessageRotationRegistry = createCardMessageRotationRegistry();
 
 if (import.meta.hot) {
   import.meta.hot.dispose(() => {
-    deferredImageRegistry.reset();
     cardMessageRotationRegistry.reset();
   });
 }
-
-const observeDeferredProductImage = (element: Element, onVisible: () => void) =>
-  deferredImageRegistry.observe(element, onVisible);
 
 const subscribeToCardMessageRotation = (callback: (phase: number) => void) =>
   cardMessageRotationRegistry.subscribe(callback);
@@ -418,13 +325,11 @@ const ProductCard = memo(function ProductCard({
     () => [product.imageUrl, ...(product.gallery || [])].filter(Boolean),
     [product.gallery, product.imageUrl]
   );
-  const cardRef = useRef<HTMLDivElement>(null);
   const activeIndexRef = useRef(0);
   const pendingActiveIndexRef = useRef(0);
   const activeIndexFrameRef = useRef<number | null>(null);
   const galleryBoundsRef = useRef<{ left: number; width: number } | null>(null);
   const preloadedHoverImagesRef = useRef(new Set<string>());
-  const [shouldLoadImages, setShouldLoadImages] = useState(!deferImages);
   const [hoverImageIndexes, setHoverImageIndexes] = useState<number[]>([]);
   const [failedImageIndexes, setFailedImageIndexes] = useState<number[]>([]);
   // Gec gelen gorseller bos gri kart birakiyordu; aktif gorsel decode edilene
@@ -560,7 +465,6 @@ const ProductCard = memo(function ProductCard({
 
   const setKeyboardGalleryIndex = (nextIndex: number) => {
     if (gallery.length <= 1) return;
-    setShouldLoadImages(true);
     pendingActiveIndexRef.current = nextIndex;
     rememberHoverImageIndex(nextIndex);
     updateActiveGalleryIndex(nextIndex);
@@ -600,9 +504,7 @@ const ProductCard = memo(function ProductCard({
     updateActiveGalleryIndex(0);
   };
 
-  const renderedGalleryIndexes = shouldLoadImages
-    ? [0, ...hoverImageIndexes.filter((index) => index > 0 && index < gallery.length)]
-    : [];
+  const renderedGalleryIndexes = [0, ...hoverImageIndexes.filter((index) => index > 0 && index < gallery.length)];
   const galleryImageObjectPositionStyle = React.useMemo(() => ({
     ['--obj-pos' as string]: product.imageObjectPosition || '50% 50%',
     ['--obj-pos-mobile' as string]: product.imageObjectPositionMobile || product.imageObjectPosition || '50% 50%',
@@ -612,8 +514,6 @@ const ProductCard = memo(function ProductCard({
   ]);
   // activeIndex'i dependency'den cikardik: className'i runtime'da uygulayip
   // image props memo'sunun hover sirasinda her frame yeniden hesaplanmasini onluyoruz.
-  // Defer'lenmis kartlarda (liste sayfasinda viewport dis) gorsel henuz render
-  // edilmiyor — bu durumda srcSet string concat'lerini de hesaplama, bos array don.
   // Bir galeri indeksinin varyantlarini cozer: index 0 = ana gorsel (imageVariants),
   // digerleri = galleryImageVariants[url] (URL-anahtarli; eski urunlerde undefined).
   const getGalleryVariantsForIndex = React.useCallback((imageUrl: string, galleryIndex: number) => (
@@ -621,21 +521,18 @@ const ProductCard = memo(function ProductCard({
   ), [product.imageVariants, product.galleryImageVariants]);
 
   const galleryImagePropsByIndex = React.useMemo(() => (
-    shouldLoadImages
-      ? gallery.map((imageUrl, galleryIndex) => getResponsiveImageProps(
-          imageUrl,
-          'product',
-          'img-focus-responsive absolute inset-0 h-full w-full object-cover transition-all duration-500 ease-out group-hover:scale-[1.035]',
-          galleryImageObjectPositionStyle,
-          getGalleryVariantsForIndex(imageUrl, galleryIndex),
-          // imageSizes prop: caller (Products grid, Carousel, vb.) kendi layout genisligini gecer.
-          // Default: carousel kart genisligi — mobile 164px, sm 208px, md/lg 256px, fallback 250px.
-          // Products grid icin Products.tsx'ten daha buyuk degerler gecilir.
-          imageSizes ?? '(max-width: 640px) 164px, (max-width: 768px) 208px, (max-width: 1024px) 256px, 250px'
-        ))
-      : []
+    gallery.map((imageUrl, galleryIndex) => getResponsiveImageProps(
+      imageUrl,
+      'product',
+      'img-focus-responsive absolute inset-0 h-full w-full object-cover transition-all duration-500 ease-out group-hover:scale-[1.035]',
+      galleryImageObjectPositionStyle,
+      getGalleryVariantsForIndex(imageUrl, galleryIndex),
+      // imageSizes prop: caller (Products grid, Carousel, vb.) kendi layout genisligini gecer.
+      // Default: carousel kart genisligi — mobile 164px, sm 208px, md/lg 256px, fallback 250px.
+      // Products grid icin Products.tsx'ten daha buyuk degerler gecilir.
+      imageSizes ?? '(max-width: 640px) 164px, (max-width: 768px) 208px, (max-width: 1024px) 256px, 250px'
+    ))
   ), [
-    shouldLoadImages,
     gallery,
     galleryImageObjectPositionStyle,
     getGalleryVariantsForIndex,
@@ -710,19 +607,6 @@ const ProductCard = memo(function ProductCard({
   );
 
   useEffect(() => {
-    if (!deferImages) {
-      setShouldLoadImages(true);
-      return;
-    }
-
-    if (shouldLoadImages) return;
-    const el = cardRef.current;
-    if (!el) return;
-
-    return observeDeferredProductImage(el, () => setShouldLoadImages(true));
-  }, [deferImages, shouldLoadImages]);
-
-  useEffect(() => {
     setFailedImageIndexes([]);
     setLoadedImageIndexes([]);
   }, [product.id]);
@@ -755,7 +639,6 @@ const ProductCard = memo(function ProductCard({
       className="product-card group flex h-full flex-col overflow-hidden rounded-[10px] border border-stone-100 bg-white shadow-[0_8px_20px_rgba(28,25,23,0.07)] transition-all duration-300 [contain:layout_paint_style] hover:border-[#D4AF37]/50 focus-within:border-[#D4AF37]/70 md:rounded-lg md:border-stone-200 md:shadow-[0_10px_28px_rgba(28,25,23,0.06)] md:hover:-translate-y-0.5 md:hover:border-[#D4AF37]/60 md:hover:shadow-[0_18px_42px_rgba(28,25,23,0.12)]"
     >
       <div
-        ref={cardRef}
         {...galleryPreviewHandlers}
         className="relative aspect-square overflow-hidden bg-[#f4f1eb] md:aspect-[5/6]"
       >
@@ -764,66 +647,63 @@ const ProductCard = memo(function ProductCard({
           className="relative block h-full w-full"
           aria-label={gallery.length > 1 ? `${product.name} ürün detayına git. Galeri görselleri için sağ ve sol ok tuşlarını kullanın.` : product.name}
         >
-          {shouldLoadImages ? (
-            <>
-              {/* Aktif gorsel henuz decode edilmediyse (ve hata almadiysa) shimmer
-                  placeholder: bos gri yerine yumusak 'yukleniyor' efekti, gorsel
-                  gelince fade-in ile yer degistirir. Kart boyutu degismez (CLS yok). */}
-              {!loadedImageIndexes.includes(activeIndex) && !failedImageIndexes.includes(activeIndex) && (
-                <div
-                  className="absolute inset-0 z-0 animate-pulse bg-gradient-to-br from-stone-200 via-stone-100 to-stone-200"
-                  aria-hidden="true"
-                />
-              )}
-              {failedImageIndexes.includes(activeIndex) && (
-                <div className="absolute inset-0 z-10 flex items-center justify-center bg-[#f4f1eb] px-4 text-center text-xs font-semibold text-stone-400">
-                  Görsel yüklenemedi
-                </div>
-              )}
-              {renderedGalleryIndexes.map((galleryIndex) => {
-                const isPrimaryGalleryImage = galleryIndex === 0;
-                const baseProps = galleryImagePropsByIndex[galleryIndex] as { className?: string } & Record<string, unknown>;
-                const isActive = galleryIndex === activeIndex;
-                const visibilityClass = isActive ? ' opacity-100 z-10' : ' opacity-0 z-0';
-
-                const variants = getGalleryVariantsForIndex(gallery[galleryIndex], galleryIndex);
-                const avifSource = variants ? getResponsiveImageSourceProps(variants, baseProps.sizes as string, 'avif') : null;
-                const webpSource = variants ? getResponsiveImageSourceProps(variants, baseProps.sizes as string, 'webp') : null;
-
-                return (
-                  <picture key={`${galleryIndex}:${gallery[galleryIndex]}`} className="contents">
-                    {avifSource && <source {...avifSource} />}
-                    {webpSource && <source {...webpSource} />}
-                    <img
-                      {...baseProps}
-                      // Cache'ten gelen gorsel onLoad'dan ONCE tamamlanmis olabilir;
-                      // ref'te img.complete kontrolu ile shimmer takili kalmaz.
-                      ref={(node) => {
-                        if (node?.complete && node.naturalWidth > 0) {
-                          markImageAsLoaded(galleryIndex);
-                        }
-                      }}
-                      className={`${baseProps.className || ''}${visibilityClass}`}
-                      alt={isPrimaryGalleryImage ? productImageAlt : `${product.name} - ${galleryIndex + 1}`}
-                      width={500}
-                      height={625}
-                      referrerPolicy="no-referrer"
-                      loading={isPrimaryGalleryImage ? 'eager' : 'lazy'}
-                      {...fetchPriorityAttr(isPrimaryGalleryImage && prioritizeImage ? 'high' : 'auto')}
-                      decoding="async"
-                      onLoad={() => markImageAsLoaded(galleryIndex)}
-                      onError={(event) => {
-                        event.currentTarget.style.visibility = 'hidden';
-                        markImageAsFailed(galleryIndex);
-                      }}
-                    />
-                  </picture>
-                );
-              })}
-            </>
-          ) : (
-            <div className="absolute inset-0 bg-stone-100" aria-hidden="true" />
+          {/* Aktif gorsel henuz decode edilmediyse (ve hata almadiysa) shimmer
+              placeholder: bos gri yerine yumusak 'yukleniyor' efekti, gorsel
+              gelince fade-in ile yer degistirir. Kart boyutu degismez (CLS yok). */}
+          {!loadedImageIndexes.includes(activeIndex) && !failedImageIndexes.includes(activeIndex) && (
+            <div
+              className="absolute inset-0 z-0 animate-pulse bg-gradient-to-br from-stone-200 via-stone-100 to-stone-200"
+              aria-hidden="true"
+            />
           )}
+          {failedImageIndexes.includes(activeIndex) && (
+            <div className="absolute inset-0 z-10 flex items-center justify-center bg-[#f4f1eb] px-4 text-center text-xs font-semibold text-stone-400">
+              Görsel yüklenemedi
+            </div>
+          )}
+          {renderedGalleryIndexes.map((galleryIndex) => {
+            const isPrimaryGalleryImage = galleryIndex === 0;
+            const baseProps = galleryImagePropsByIndex[galleryIndex] as { className?: string } & Record<string, unknown>;
+            const isActive = galleryIndex === activeIndex;
+            const visibilityClass = isActive ? ' opacity-100 z-10' : ' opacity-0 z-0';
+
+            const variants = getGalleryVariantsForIndex(gallery[galleryIndex], galleryIndex);
+            const avifSource = variants ? getResponsiveImageSourceProps(variants, baseProps.sizes as string, 'avif') : null;
+            const webpSource = variants ? getResponsiveImageSourceProps(variants, baseProps.sizes as string, 'webp') : null;
+
+            return (
+              <picture key={`${galleryIndex}:${gallery[galleryIndex]}`} className="contents">
+                {avifSource && <source {...avifSource} />}
+                {webpSource && <source {...webpSource} />}
+                <img
+                  {...baseProps}
+                  // Cache'ten gelen gorsel onLoad'dan ONCE tamamlanmis olabilir;
+                  // ref'te img.complete kontrolu ile shimmer takili kalmaz.
+                  ref={(node) => {
+                    if (node?.complete && node.naturalWidth > 0) {
+                      markImageAsLoaded(galleryIndex);
+                    }
+                  }}
+                  className={`${baseProps.className || ''}${visibilityClass}`}
+                  alt={isPrimaryGalleryImage ? productImageAlt : `${product.name} - ${galleryIndex + 1}`}
+                  width={500}
+                  height={625}
+                  referrerPolicy="no-referrer"
+                  // Gorsel HER ZAMAN SSR HTML'de; viewport disindakileri tarayicinin
+                  // yerlesik lazy-load'u erteler (JS/hydration beklemez). deferImages
+                  // artik render'i degil yalnizca loading önceligini belirler.
+                  loading={isPrimaryGalleryImage && !deferImages ? 'eager' : 'lazy'}
+                  {...fetchPriorityAttr(isPrimaryGalleryImage && prioritizeImage ? 'high' : 'auto')}
+                  decoding="async"
+                  onLoad={() => markImageAsLoaded(galleryIndex)}
+                  onError={(event) => {
+                    event.currentTarget.style.visibility = 'hidden';
+                    markImageAsFailed(galleryIndex);
+                  }}
+                />
+              </picture>
+            );
+          })}
         </Link>
 
         <div className="pointer-events-none absolute inset-0 z-20 bg-gradient-to-t from-stone-950/18 via-transparent to-stone-950/6 opacity-90 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100 md:from-stone-950/30 md:to-stone-950/8" aria-hidden="true" />
