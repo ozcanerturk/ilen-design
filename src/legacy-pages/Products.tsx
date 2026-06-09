@@ -998,6 +998,20 @@ const ProductsPage = React.memo(function ProductsPage({ categorySlugOverride, on
     setVisibleProductLimit((currentLimit) => Math.min(products.length, currentLimit + productRevealBatchSize));
   };
 
+  // CLS fix (KRITIK, olculen shift ~1.0): Next tarafinda statik SSR ilk-ekran
+  // (StaticFirstRowGate, Products iskeletinin birebir kopyasi) zaten gorunurken
+  // placeholder iskeletini BOYAMA. Onceden bu min-h-screen iskelet, veri gelmeden
+  // statik blogun USTUNE mount olup tum icerigi bir ekran asagi itiyor, veri
+  // gelince de geri ziplatiyordu. null donunce ilk gercek boya = kartlar;
+  // onInteractiveReady ayni commit'te statik blogu kaldirir -> tek boyada
+  // kesintisiz takas. onInteractiveReady yoksa (saf SPA kullanim) eski
+  // placeholder davranisi aynen surer. (Sinyal sonrasi bu kosul tekrar true
+  // OLAMAZ: sinyal yalnizca urunler doluyken atilir, o andan itibaren
+  // shouldShowInitialProductPlaceholders kalici false'tur.)
+  if (onInteractiveReady && shouldShowInitialProductPlaceholders) {
+    return null;
+  }
+
   return (
     <div className="pt-[calc(var(--app-header-height,6rem)+0.75rem)] sm:pt-[calc(var(--app-header-height,6rem)+1.25rem)] lg:pt-[calc(var(--app-header-height,6rem)+12px)] min-h-screen bg-stone-50 transition-colors duration-300 pb-3 sm:pb-5 lg:pb-6">
       <Seo

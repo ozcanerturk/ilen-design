@@ -31,7 +31,13 @@ export const PRODUCT_DETAIL_MAIN_IMAGE_SIZES =
 export const SPLIT_BANNER_IMAGE_SIZES = '(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 624px';
 export const THIRD_BANNER_IMAGE_SIZES = '(max-width: 768px) 100vw, (max-width: 1280px) 33vw, 416px';
 export const TWO_THIRDS_BANNER_IMAGE_SIZES = '(max-width: 768px) 100vw, (max-width: 1280px) 67vw, 840px';
-export const FULL_BANNER_IMAGE_SIZES = '(max-width: 768px) 400px, (max-width: 1280px) 800px, 1200px';
+// PERF (mobil hero LCP): mobil slot onceden 400px idi; DPR carpani ile tarayici
+// 400x2.6 ~= 1050px hesaplayip 1200w varyanti (128KB) seciyordu. 260px slot ile
+// DPR 2-3 arasi TUM yaygin telefonlar 800w'ye (75KB, -%41) duser; 412 CSS px'te
+// 800px kaynak ~2x yogunluk = fotograf hero'da gozle fark edilmez (urun detayinda
+// ayni yaklasim: PRODUCT_DETAIL_MAIN_IMAGE_SIZES mobil 300px). Preload imagesizes
+// ve <img> sizes AYNI sabitten okur -> ikisi senkron kalir.
+export const FULL_BANNER_IMAGE_SIZES = '(max-width: 768px) 260px, (max-width: 1280px) 800px, 1200px';
 export const DEFAULT_BANNER_IMAGE_SIZES = '(max-width: 768px) 100vw, (max-width: 1280px) 67vw, 1200px';
 
 export const getBannerImageSizes = (width?: string) => {
