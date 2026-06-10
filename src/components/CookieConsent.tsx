@@ -3,7 +3,6 @@ import { Link } from '@/src/lib/navigation';
 import { Info } from './ui/InlineIcons';
 import { COOKIE_CONSENT_KEY, COOKIE_CONSENT_ACCEPTED_VALUE, COOKIE_CONSENT_REJECTED_VALUE } from '../constants/storage';
 import { readLocalStorage, writeLocalStorageIfChanged } from '../utils/localStorage';
-import { initAnalytics } from '../services/analytics';
 
 export default function CookieConsent() {
   const [isVisible, setIsVisible] = useState(false);
@@ -15,12 +14,11 @@ export default function CookieConsent() {
     }
   }, []);
 
+  // Analytics entegrasyonu projeden kaldirildi; secim yalnizca yerel
+  // depolama tercihini kaydeder, ek bir servis yuklenmez.
   const handleConsentChoice = (value: string) => {
     writeLocalStorageIfChanged(COOKIE_CONSENT_KEY, value);
     setIsVisible(false);
-    if (value === COOKIE_CONSENT_ACCEPTED_VALUE) {
-      void initAnalytics();
-    }
   };
 
   return (
@@ -33,7 +31,7 @@ export default function CookieConsent() {
               <div className="min-w-0">
                 <h3 className="text-sm font-bold leading-5 text-stone-900 md:text-base">Çerez ve Depolama Tercihi</h3>
                 <p className="mt-1 text-xs leading-5 text-stone-600 md:text-sm">
-                  Sepet, favoriler, tema tercihi ve güvenlik doğrulamaları için zorunlu depolama ve teknik servisler kullanılır. Kabul ederseniz anonim trafik ölçümü yapılır; reddederseniz analitik yüklenmez. Detaylar için{' '}
+                  Sepet, favoriler, tema tercihi ve güvenlik doğrulamaları için zorunlu depolama ve teknik servisler kullanılır. Sitede analitik veya pazarlama çerezi çalıştırılmaz. Detaylar için{' '}
                   <Link to="/cerez-politikasi" className="cursor-pointer font-medium text-[#937200] transition-colors hover:text-[#806000] hover:underline">
                     Çerez Politikamızı
                   </Link>

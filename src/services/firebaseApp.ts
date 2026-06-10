@@ -29,7 +29,8 @@ const firebaseConfig = {
   storageBucket: firebaseEnv.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET || '',
   messagingSenderId: firebaseEnv.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID || '',
   appId: firebaseEnv.NEXT_PUBLIC_FIREBASE_APP_ID || '',
-  measurementId: process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID,
+  // measurementId KALDIRILDI: Google/Firebase Analytics projeden tamamen
+  // cikarildi (kullanici istegi); olcum kimligi config'de tutulmuyor.
 };
 
 export const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();

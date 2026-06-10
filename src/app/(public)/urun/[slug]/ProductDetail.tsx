@@ -841,8 +841,10 @@ const ProductDetail = React.memo(function ProductDetail({ idOverride, initialSim
                 )}
               </div>
 
-              {/* "Soru Sor": fiyat satirinin en saginda. Border-radius diger
-                  butonlarla ayni (rounded-lg). WhatsApp yoksa uyari gosterir. */}
+              {/* "Soru Sor": fiyat satirinin en saginda, WhatsApp'a acilir.
+                  Pill (rounded-full) koyu yesil buton: sitenin CTA dili
+                  (yesil zemin -> altin hover) + soldaki yuvarlak ikon rozeti.
+                  WhatsApp yoksa uyari gosterir. */}
               <a
                 href={productQuestionWhatsAppHref ?? undefined}
                 target={productQuestionWhatsAppHref ? '_blank' : undefined}
@@ -853,12 +855,14 @@ const ProductDetail = React.memo(function ProductDetail({ idOverride, initialSim
                   event.preventDefault();
                   showWhatsAppUnavailableMessage();
                 }}
-                className="group inline-flex shrink-0 cursor-pointer items-center gap-1.5 self-end rounded-lg border border-[#D4AF37]/40 bg-[#faf7f0] px-2.5 py-2 text-[11px] font-semibold text-[#0a261d] shadow-sm transition-all duration-300 hover:border-[#D4AF37] hover:bg-[#D4AF37] hover:text-stone-950 hover:shadow-md active:scale-[0.97] sm:gap-2 sm:px-3.5 sm:text-[13px]"
+                className="group inline-flex shrink-0 cursor-pointer items-center gap-2 self-end rounded-full bg-[#0a261d] py-1.5 pl-1.5 pr-3.5 text-[11px] font-bold tracking-[0.01em] text-white shadow-md shadow-stone-900/15 transition-all duration-300 hover:bg-[#D4AF37] hover:text-[#0a261d] hover:shadow-lg active:scale-[0.97] sm:gap-2.5 sm:py-2 sm:pl-2 sm:pr-4 sm:text-[12.5px]"
               >
-                <MessageCircle className="h-3.5 w-3.5 shrink-0 text-[#b9892f] transition-colors group-hover:text-stone-950 sm:h-4 sm:w-4" strokeWidth={2.2} />
+                <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#D4AF37]/20 text-[#D4AF37] transition-colors duration-300 group-hover:bg-[#0a261d]/15 group-hover:text-[#0a261d] sm:h-7 sm:w-7">
+                  <MessageCircle className="h-3.5 w-3.5 sm:h-4 sm:w-4" strokeWidth={2.2} />
+                </span>
                 {/* Mobilde kisa metin (yatayda az yer); sm+ tam metin. */}
-                <span className="sm:hidden">Soru sor</span>
-                <span className="hidden sm:inline">Bu ürün için soru sor</span>
+                <span className="sm:hidden">Soru Sor</span>
+                <span className="hidden sm:inline">Ürün Hakkında Soru Sor</span>
               </a>
             </div>
 

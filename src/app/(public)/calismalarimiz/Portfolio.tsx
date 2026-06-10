@@ -579,12 +579,8 @@ const Portfolio = React.memo(function Portfolio({ onInteractiveReady }: Portfoli
   const boundedGalleryIndex = selectedImage
     ? Math.min(Math.max(currentGalleryIndex, 0), maxGalleryIndex)
     : 0;
-  const selectedPortfolioModalImageUrl = selectedImage
-    ? (boundedGalleryIndex === 0 ? selectedImage.imageUrl : selectedImage.gallery?.[boundedGalleryIndex - 1] || '')
-    : '';
-  const selectedPortfolioModalImageVariants = selectedImage && selectedPortfolioModalImageUrl
-    ? getSelectedPortfolioVariantsForUrl(selectedImage, selectedPortfolioModalImageUrl)
-    : undefined;
+  // Aktif modal gorseli artik render'da stacked listeden (opacity) secilir;
+  // tekil url/variant degiskenlerine gerek kalmadi (gecikme fix'i, asagida).
 
   useEffect(() => {
     if (!selectedImage) return;
@@ -706,13 +702,26 @@ const Portfolio = React.memo(function Portfolio({ onInteractiveReady }: Portfoli
               {selectedImage.gallery && selectedImage.gallery.length > 0 ? (
                 <>
                   <div className="relative flex h-full w-full items-center justify-center">
-                    <ResponsivePicture
-                      src={selectedPortfolioModalImageUrl}
-                      variants={selectedPortfolioModalImageVariants}
-                      sizes="(max-width: 1023px) 100vw, (max-width: 1279px) 70vw, 900px"
-                      className="h-full max-h-full max-w-full object-contain transition-opacity duration-300" 
-                      alt={selectedImage.projectName || "Tam Ekran Çalışma"} 
-                    />
+                    {/* GECIKME FIX: Eskiden tek <ResponsivePicture src={aktif}> vardi;
+                        ok tusuna basinca src degisiyor ve tarayici YENI buyuk gorseli
+                        indirene kadar eski kare ekranda kaliyordu (gec degisme).
+                        Artik ana gorsel + tum galeri AYNI anda mount edilir (urun
+                        detay galerisindeki hover-flash fix kalibi): aktif olan
+                        opacity-100, digerleri opacity-0. Gecis aninda state degisir
+                        degismez gorunur; gorseller modal acilir acilmaz arka planda
+                        inmeye baslar ve bir kez inen tekrar indirilmez. */}
+                    {[selectedImage.imageUrl, ...selectedImage.gallery].map((modalUrl, modalIdx) => (
+                      <ResponsivePicture
+                        key={`${modalIdx}-${modalUrl}`}
+                        src={modalUrl}
+                        variants={getSelectedPortfolioVariantsForUrl(selectedImage, modalUrl)}
+                        sizes="(max-width: 1023px) 100vw, (max-width: 1279px) 70vw, 900px"
+                        className={`absolute inset-0 h-full w-full object-contain transition-opacity duration-200 ${modalIdx === boundedGalleryIndex ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
+                        alt={`${selectedImage.projectName || 'Tam Ekran Çalışma'} - ${modalIdx + 1}`}
+                        loading={modalIdx === boundedGalleryIndex ? 'eager' : 'lazy'}
+                        decoding="async"
+                      />
+                    ))}
                     
                     <button 
                       onClick={(e) => {

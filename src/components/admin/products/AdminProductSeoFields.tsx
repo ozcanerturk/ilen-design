@@ -66,8 +66,11 @@ function AdminProductSeoFieldsComponent({ formData, setFormData, isEditing }: Ad
       <div>
         <div className="flex items-center justify-between mb-1.5">
           <label className="block text-xs font-semibold text-stone-600 uppercase tracking-wider">SEO Basligi</label>
-          <span className={`text-[10px] font-mono ${(formData.seoTitle?.length || 0) > 55 ? 'text-red-500' : 'text-stone-400'}`}>
-            {formData.seoTitle?.length || 0}/60
+          {/* Sayac bilgilendirme amacli: 60 Google'in tipik gosterim siniri.
+              maxLength KALDIRILDI — yazmayi/kaydetmeyi engelleyen limit yok,
+              60'i asinca sayac uyari rengine doner. */}
+          <span className={`text-[10px] font-mono ${(formData.seoTitle?.length || 0) > 60 ? 'text-amber-600' : 'text-stone-400'}`}>
+            {formData.seoTitle?.length || 0} karakter <span className="text-stone-300">(önerilen ≤60)</span>
           </span>
         </div>
         <input
@@ -75,22 +78,22 @@ function AdminProductSeoFieldsComponent({ formData, setFormData, isEditing }: Ad
           value={formData.seoTitle || ''}
           onChange={e => setFormData({ ...formData, seoTitle: e.target.value })}
           placeholder="Google'da gorunecek baslik"
-          maxLength={60}
           className="w-full border border-stone-200 px-3 py-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#0a261d]/20 focus:border-[#0a261d] transition"
         />
       </div>
       <div>
         <div className="flex items-center justify-between mb-1.5">
           <label className="block text-xs font-semibold text-stone-600 uppercase tracking-wider">SEO Aciklamasi</label>
-          <span className={`text-[10px] font-mono ${(formData.seoDescription?.length || 0) > 145 ? 'text-red-500' : 'text-stone-400'}`}>
-            {formData.seoDescription?.length || 0}/160
+          {/* Sayac bilgilendirme amacli; maxLength KALDIRILDI (kaydetmeyi
+              engelleyen limit yok). 160 Google'in tipik snippet siniri. */}
+          <span className={`text-[10px] font-mono ${(formData.seoDescription?.length || 0) > 160 ? 'text-amber-600' : 'text-stone-400'}`}>
+            {formData.seoDescription?.length || 0} karakter <span className="text-stone-300">(önerilen ≤160)</span>
           </span>
         </div>
         <textarea
           value={formData.seoDescription || ''}
           onChange={e => setFormData({ ...formData, seoDescription: e.target.value })}
           placeholder="Google'da gorunecek aciklama"
-          maxLength={160}
           className="w-full border border-stone-200 px-3 py-2.5 rounded-lg text-sm h-24 resize-none focus:outline-none focus:ring-2 focus:ring-[#0a261d]/20 focus:border-[#0a261d] transition"
         />
       </div>

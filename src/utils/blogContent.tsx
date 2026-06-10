@@ -100,7 +100,7 @@ export function renderBlogContent(content: string): React.ReactNode {
     blocks.push(
       <ListTag
         key={`list-${blocks.length}`}
-        className={`space-y-1 ${ordered ? 'list-decimal' : 'list-disc'} pl-5 marker:text-[#D4AF37]`}
+        className={`space-y-1.5 ${ordered ? 'list-decimal' : 'list-disc'} pl-5 marker:text-[#D4AF37]`}
       >
         {items.map((item, idx) => (
           <li
@@ -121,7 +121,7 @@ export function renderBlogContent(content: string): React.ReactNode {
     blocks.push(
       <blockquote
         key={`bq-${blocks.length}`}
-        className="my-2 rounded-r-lg border-l-[3px] border-[#D4AF37] bg-stone-50 py-3 pl-4 pr-3"
+        className="my-3 rounded-r-lg border-l-[3px] border-[#D4AF37] bg-stone-50 py-3.5 pl-5 pr-4"
       >
         <p className="font-serif text-[17px] italic leading-relaxed text-stone-800 sm:text-[18px]">
           {renderInline(text, `bq-${blocks.length}`)}
@@ -192,14 +192,16 @@ export function renderBlogContent(content: string): React.ReactNode {
       flushAll();
       const level = headingMatch[1].length;
       const text = headingMatch[2].trim();
+      // Baslik hiyerarsisi: ust bosluklar paragraf ritminden belirgin sekilde
+      // buyuk (okuyucu bolum gecisini hisseder); h2 oncesi en genis nefes.
       const className =
         level === 1
-          ? 'mt-8 font-serif text-2xl leading-tight text-stone-900 sm:text-[27px]'
+          ? 'mt-9 font-serif text-2xl leading-tight tracking-[-0.01em] text-stone-900 sm:text-[27px]'
           : level === 2
-            ? 'mt-7 font-serif text-xl leading-tight text-stone-900 sm:text-[23px]'
+            ? 'mt-8 font-serif text-xl leading-tight tracking-[-0.01em] text-stone-900 sm:text-[23px]'
             : level === 3
-              ? 'mt-5 font-serif text-lg font-semibold text-stone-900 sm:text-[19px]'
-              : 'mt-4 font-sans text-[13px] font-bold uppercase tracking-[0.08em] text-stone-700';
+              ? 'mt-6 font-serif text-lg font-semibold text-stone-900 sm:text-[19px]'
+              : 'mt-5 font-sans text-[13px] font-bold uppercase tracking-[0.08em] text-stone-700';
       const HeadingTag = (`h${Math.min(4, Math.max(2, level))}`) as 'h2' | 'h3' | 'h4';
       blocks.push(
         <HeadingTag key={`h-${blocks.length}`} className={className}>
@@ -233,5 +235,6 @@ export function renderBlogContent(content: string): React.ReactNode {
 
   flushAll();
 
-  return <div className="space-y-4">{blocks}</div>;
+  // space-y-5: paragraflar arasi biraz daha nefes -> uzun yazida okunabilirlik.
+  return <div className="space-y-5">{blocks}</div>;
 }

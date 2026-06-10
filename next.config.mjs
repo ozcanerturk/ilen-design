@@ -38,14 +38,16 @@ const nextConfig = {
       // -> kod sessizce WebP fallback'e duser ve gorsellerin AVIF varyanti hic
       // uretilmez. 'wasm-unsafe-eval' sadece WASM derlemesine izin verir (genel
       // eval() acmaz), bu yuzden 'unsafe-eval'den cok daha dar/guvenli.
-      `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${devScriptEval} https://www.google.com https://www.gstatic.com https://www.recaptcha.net https://apis.google.com https://accounts.google.com https://www.googletagmanager.com https://static.cloudflareinsights.com`,
-      "script-src-elem 'self' 'unsafe-inline' https://www.google.com https://www.gstatic.com https://www.recaptcha.net https://apis.google.com https://accounts.google.com https://www.googletagmanager.com https://static.cloudflareinsights.com",
+      // NOT: googletagmanager.com / google-analytics.com / doubleclick.net
+      // girisleri kaldirildi — Google/Firebase Analytics projeden tamamen cikti.
+      `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${devScriptEval} https://www.google.com https://www.gstatic.com https://www.recaptcha.net https://apis.google.com https://accounts.google.com https://static.cloudflareinsights.com`,
+      "script-src-elem 'self' 'unsafe-inline' https://www.google.com https://www.gstatic.com https://www.recaptcha.net https://apis.google.com https://accounts.google.com https://static.cloudflareinsights.com",
       "script-src-attr 'none'",
       "style-src 'self' 'unsafe-inline'",
       "style-src-elem 'self' 'unsafe-inline'",
       "style-src-attr 'unsafe-inline'",
       "img-src 'self' data: blob: https:",
-      "connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://firebasestorage.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://content-firebaseappcheck.googleapis.com https://images.ilendesign.com https://image-uploader.ilendesignn.workers.dev https://www.google.com https://apis.google.com https://accounts.google.com https://*.recaptcha.net https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://stats.g.doubleclick.net https://cloudflareinsights.com https://*.cloudflareinsights.com",
+      "connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://firebasestorage.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://content-firebaseappcheck.googleapis.com https://images.ilendesign.com https://image-uploader.ilendesignn.workers.dev https://www.google.com https://apis.google.com https://accounts.google.com https://*.recaptcha.net https://cloudflareinsights.com https://*.cloudflareinsights.com",
       "frame-src https://www.google.com https://accounts.google.com https://apis.google.com https://*.firebaseapp.com https://www.youtube.com https://www.youtube-nocookie.com https://www.recaptcha.net",
       "font-src 'self' data:",
       "manifest-src 'self'",

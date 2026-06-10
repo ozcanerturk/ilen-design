@@ -331,6 +331,12 @@ html.public-dark-theme .app-header-announcement {
 
 .public-dark-theme .home-contact-atelier-map {
   background: #1b1b1b;
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+}
+
+.public-dark-theme .home-contact-atelier-groups {
+  border-top-color: rgba(255, 255, 255, 0.12);
 }
 
 .public-dark-theme .bg-\[\#0A3622\] {

@@ -197,7 +197,7 @@ export default function BlogArticle({ slug, initialPost, relatedPosts }: BlogArt
       </div>
 
       <article className="pt-[calc(var(--app-header-height,6rem)+1.25rem)]">
-        <div className="mx-auto max-w-3xl px-4 pb-12 sm:px-6">
+        <div className="mx-auto max-w-3xl px-4 pb-14 sm:px-6">
           {/* Breadcrumb */}
           <nav
             aria-label="Konum"
@@ -220,14 +220,14 @@ export default function BlogArticle({ slug, initialPost, relatedPosts }: BlogArt
 
           {/* Başlık bloğu — SSG ile anında HTML'de */}
           {meta && (
-            <header className="mb-6">
+            <header className="mb-7">
               {meta.category && (
                 <span className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-[#0a261d] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-white">
                   <Tag className="h-3 w-3" strokeWidth={2.5} />
                   {meta.category}
                 </span>
               )}
-              <h1 className="font-serif text-3xl leading-[1.12] text-stone-900 sm:text-4xl lg:text-[44px]">
+              <h1 className="font-serif text-3xl leading-[1.12] tracking-[-0.01em] text-stone-900 sm:text-4xl lg:text-[44px]">
                 {meta.title}
               </h1>
               {meta.excerpt && (
@@ -386,7 +386,7 @@ export default function BlogArticle({ slug, initialPost, relatedPosts }: BlogArt
 
         {/* İlgili yazılar */}
         {relatedPosts.length > 0 && (
-          <section className="border-t border-stone-200 bg-white py-10">
+          <section className="border-t border-stone-200 bg-white py-12 sm:py-14">
             <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
               <div className="mb-5 flex items-center justify-between gap-3">
                 <h2 className="font-serif text-2xl text-stone-900">İlgili Yazılar</h2>

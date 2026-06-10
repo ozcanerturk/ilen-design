@@ -118,9 +118,11 @@ export default function About({ initialImages = [] }: AboutProps) {
       </section>
 
       {/* Story Section */}
-      <section className="about-story-section bg-stone-50 pt-3 pb-3 sm:pt-5 sm:pb-5 lg:pt-6 lg:pb-6 transition-colors duration-300">
-        <div className="max-w-7xl mx-auto px-3 sm:px-5 lg:px-8 xl:px-0">
-          <div className="grid grid-cols-1 gap-3 sm:gap-5 lg:grid-cols-12 lg:gap-8 lg:items-start">
+      {/* Dikey ritim: onceki pt-3/pb-3 (12px) icerigi hero'ya ve values
+          bolumune yapistiriyordu; dengeli sayfa icin cömert section padding. */}
+      <section className="about-story-section bg-stone-50 py-10 sm:py-14 lg:py-16 transition-colors duration-300">
+        <div className="max-w-7xl mx-auto px-4 sm:px-5 lg:px-8 xl:px-0">
+          <div className="grid grid-cols-1 gap-8 sm:gap-10 lg:grid-cols-12 lg:gap-12 lg:items-start">
             <div className="relative lg:col-span-5">
               <div className="about-image-frame relative z-10 mx-auto w-full rounded-[1.5rem] p-2 sm:max-w-[500px] sm:rounded-[2rem] sm:p-3">
               <div className="about-image-inner relative aspect-[3/4] overflow-hidden rounded-[1.1rem] bg-stone-100 ring-1 ring-stone-950/5 sm:aspect-[4/5] sm:rounded-[1.6rem] md:aspect-[3/4]">
@@ -240,7 +242,7 @@ export default function About({ initialImages = [] }: AboutProps) {
       </section>
 
       {/* Values Section */}
-      <section className="about-process-section bg-stone-950 text-white pt-3 pb-3 sm:pt-5 sm:pb-5 lg:pt-6 lg:pb-6 relative overflow-hidden">
+      <section className="about-process-section bg-stone-950 text-white py-12 sm:py-16 lg:py-20 relative overflow-hidden">
         <div className="pointer-events-none absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-4 overflow-hidden font-serif text-[28vw] leading-[0.72] text-white/5 select-none sm:hidden">
           {'ZANAAT'.split('').map((letter, index) => (
             <span key={`${letter}-${index}`}>{letter}</span>

@@ -12,7 +12,6 @@ import { MobileDrawer } from '@/src/components/layout/MobileDrawer';
 import { CartSidebar } from '@/src/components/cart/CartSidebar';
 import { FavoriteToast } from '@/src/components/ui/FavoriteToast';
 import { CartToast } from '@/src/components/ui/CartToast';
-import { COOKIE_CONSENT_KEY, COOKIE_CONSENT_ACCEPTED_VALUE } from '@/src/constants/storage';
 import { ShopInteractionsProvider } from '@/src/contexts/ShopInteractionsContext';
 import { useAnnouncementBanners } from '@/src/hooks/useAnnouncementBanners';
 import { AnnouncementProvider } from '@/src/contexts/AnnouncementContext';
@@ -54,8 +53,6 @@ const FloatingWhatsAppButton = React.lazy(importFloatingWhatsAppButton);
 // eager oldugu icin prefetch'e gerek yok; AppHeader onPrefetchMobileMenu prop'u
 // kirilmasin diye no-op birakildi.
 const prefetchMobileDrawer = () => {};
-
-const ANALYTICS_BOOTSTRAP_DELAY_MS = 8000;
 
 const readPublicDarkThemePreference = () => {
   if (typeof window === 'undefined') return false;
@@ -135,29 +132,9 @@ function ScrollRestorationController() {
   return null;
 }
 
-function AnalyticsPageViewTracker() {
-  useEffect(() => {
-    let isCancelled = false;
-    try {
-      if (localStorage.getItem(COOKIE_CONSENT_KEY) !== COOKIE_CONSENT_ACCEPTED_VALUE) return;
-    } catch {
-      return;
-    }
-    const timeoutId = window.setTimeout(() => {
-      void import('@/src/services/analytics')
-        .then(async ({ initAnalytics, trackPageView }) => {
-          await initAnalytics();
-          if (!isCancelled) trackPageView(window.location.pathname + window.location.search);
-        })
-        .catch(() => {});
-    }, ANALYTICS_BOOTSTRAP_DELAY_MS);
-    return () => {
-      isCancelled = true;
-      window.clearTimeout(timeoutId);
-    };
-  }, []);
-  return null;
-}
+// NOT: Google/Firebase Analytics entegrasyonu projeden TAMAMEN kaldirildi
+// (kullanici istegi). Eski AnalyticsPageViewTracker + src/services/analytics.ts
+// silindi; cerez onay banner'i yalnizca zorunlu yerel depolama tercihini yonetir.
 
 export default function PublicShellClient({ children }: { children: ReactNode }) {
   const disablePublicShellRemoteFetch = true;
@@ -289,7 +266,6 @@ export default function PublicShellClient({ children }: { children: ReactNode })
     <>
       <ChunkErrorGuard />
       <ScrollRestorationController />
-      <AnalyticsPageViewTracker />
       <div className={`app-shell-root flex min-h-screen flex-col font-sans transition-colors duration-300 ${shouldUsePublicDarkTheme ? 'public-dark-theme bg-[#141414] text-white' : 'bg-stone-50 text-stone-800'}`}>
         {toastMessage && <FavoriteToast message={toastMessage} />}
         {cartToastMessage && <CartToast message={cartToastMessage} />}

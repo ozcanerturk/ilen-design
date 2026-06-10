@@ -312,7 +312,7 @@ export default function BlogIndex({ posts }: BlogIndexProps) {
         ) : (
           <>
             {featured && (
-              <div className="mb-10">
+              <div className="mb-10 sm:mb-12">
                 <FeaturedPost post={featured} />
               </div>
             )}
@@ -320,12 +320,14 @@ export default function BlogIndex({ posts }: BlogIndexProps) {
             {gridPosts.length > 0 && (
               <>
                 {showFeatured && (
-                  <div className="mb-5 flex items-center gap-3">
+                  <div className="mb-6 flex items-center gap-3">
                     <h2 className="font-serif text-xl text-stone-900 sm:text-2xl">Tüm Yazılar</h2>
                     <span className="h-px flex-1 bg-stone-200" />
                   </div>
                 )}
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {/* Dikey bosluk yataydan biraz genis (gap-y-7): kartlar satir
+                    satir okunan editoryel ritim kazanir. */}
+                <div className="grid grid-cols-1 gap-x-5 gap-y-7 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-6">
                   {gridPosts.map((post, idx) => (
                     <PostCard key={post.id} post={post} eager={!showFeatured && idx < 3} />
                   ))}
