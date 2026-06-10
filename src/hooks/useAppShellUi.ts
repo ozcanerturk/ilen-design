@@ -1,11 +1,17 @@
 import React from 'react';
 import { COOKIE_CONSENT_KEY } from '../constants/storage';
+import { APP_HEADER_SUB_NAV_HEIGHT } from '../components/layout/appHeaderTypes';
 import { runAfterCriticalPaint, runAfterPageSettled } from '../utils/runAfterCriticalPaint';
 
 const COOKIE_CONSENT_IDLE_DELAY_MS = 18000;
 const FOOTER_IDLE_DELAY_MS = 1200;
 const PERIPHERAL_UI_IDLE_DELAY_MS = 2600;
-const APP_HEADER_HEIGHT_CACHE_PREFIX = 'ilen:app-header-height';
+// v2: v1 anahtarlari scroll'dayken olculen DARALTILMIS (52px eksik) yuksekligi
+// icerebiliyordu (alt-nav collapse bug'i). Versiyonu artirarak eski zehirli
+// degerleri komple yok sayiyoruz; cache yokken init script CSS default'a duser
+// ve default'lar tam yukseklige esit oldugu icin ilk paint yine dogru olur.
+// layout.tsx HEADER_HEIGHT_INIT_SCRIPT ile AYNI prefix kullanilmali.
+const APP_HEADER_HEIGHT_CACHE_PREFIX = 'ilen:app-header-height:v2';
 
 const hasCookieConsentChoice = () => {
   try {
@@ -109,9 +115,35 @@ export const useAppShellUi = () => {
       }
     };
 
+    // CLS FIX (KRITIK): NavLinks alt navigasyonu scroll'da 52px -> 0 collapse
+    // oluyor. Eskiden header.offsetHeight dogrudan --app-header-height'e ve
+    // localStorage cache'ine yaziliyordu; scroll'dayken olculen KISA deger
+    // cache'lenince, sayfa yenilendiginde pre-paint init script ilk paint'i
+    // 52px eksik baslatiyor, hydration tam yuksekligi olcunce TUM icerik 52px
+    // asagi kayiyordu (anasayfa/urunler/urun-detay/blog'da bildirilen CLS;
+    // Playwright ile dogrulandi: shift=0.031-0.033, +52px). Cozum: collapse
+    // edilen kismi GERI EKLEYIP var'i her zaman TAM (acik) yukseklik olarak
+    // tutmak. Boylece var scroll sirasinda da degismez (scroll-collapse'in
+    // sayfa padding'ini oynatmasi da biter). display:none (mobil) durumunda
+    // alt nav zaten yerlesimde yok -> telafi eklenmez.
+    const measureFullHeaderHeight = () => {
+      let height = header.offsetHeight;
+      const subNav = header.querySelector<HTMLElement>('[data-app-header-sub-nav]');
+      if (subNav && getComputedStyle(subNav).display !== 'none') {
+        height += Math.max(0, APP_HEADER_SUB_NAV_HEIGHT - subNav.offsetHeight);
+      }
+      return Math.ceil(height);
+    };
+
     const updateHeaderHeight = () => {
       frameId = 0;
-      const nextHeaderHeight = Math.ceil(header.offsetHeight);
+      // Sticky elemanlar (urunler kategori sidebar'i vb.) collapse edilmis
+      // gercek header yuksekligini izlesin diye AYRI canli degisken: layout
+      // padding'leri stabil --app-header-height'i, sticky offset'ler ise
+      // --app-header-offset'i kullanir.
+      document.documentElement.style.setProperty('--app-header-offset', `${Math.ceil(header.offsetHeight)}px`);
+
+      const nextHeaderHeight = measureFullHeaderHeight();
       if (nextHeaderHeight === lastHeaderHeight) return;
 
       lastHeaderHeight = nextHeaderHeight;

@@ -17,6 +17,18 @@ import { useAnnouncementContext } from '../../contexts/AnnouncementContext';
 import { renderAnnouncementRichText } from '../announcement/AnnouncementRichText';
 import { getProductPath } from '../../utils/seo';
 import { requestProductsScrollTop } from '../../utils/productsScroll';
+import { getSmallestImageVariantUrl } from '../../utils/imageVariants';
+import { resizeImageUrl } from '../../utils/imageResizing';
+
+// Arama dropdown'indaki kucuk (40-48px) urun gorseli. Eskiden tam boy
+// product.imageUrl indiriliyordu (yuzlerce KB, dropdown'da gereksiz veri +
+// gec acilma). En kucuk varyanti alip Cloudflare Image Resizing ile 96px'e
+// (retina 2x) dusuruyoruz; sarmalanamayan URL'ler aynen doner (guvenli no-op).
+const getSearchThumbUrl = (product: Product) =>
+  resizeImageUrl(getSmallestImageVariantUrl(product.imageVariants) || product.imageUrl, {
+    width: 96,
+    format: 'auto',
+  });
 
 type AppHeaderProps = {
   headerRef: React.RefObject<HTMLDivElement | null>;
@@ -410,7 +422,16 @@ export const AppHeader = React.memo(function AppHeader({
                         }`}
                     >
                       <div className={`${mobile ? 'h-10 w-10' : 'h-12 w-12'} shrink-0 overflow-hidden rounded-lg border ${productImageShellClass}`}>
-                        <img src={product.imageUrl} alt={product.name} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" referrerPolicy="no-referrer" />
+                        <img
+                          src={getSearchThumbUrl(product)}
+                          alt={product.name}
+                          width={48}
+                          height={48}
+                          loading="lazy"
+                          decoding="async"
+                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                          referrerPolicy="no-referrer"
+                        />
                       </div>
                       <div className="min-w-0 flex-1">
                         <h4 className={`${mobile ? 'text-xs' : 'text-sm'} truncate font-bold ${productTitleClass}`}>{product.name}</h4>

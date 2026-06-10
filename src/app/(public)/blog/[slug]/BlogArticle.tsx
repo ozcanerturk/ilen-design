@@ -17,6 +17,7 @@ import {
   User,
 } from 'lucide-react';
 import type { SnapshotBlogPost } from '../../../_lib/blogSnapshot';
+import { BLOG_ARTICLE_COVER_SIZES } from '../../../_lib/blogCoverPreload';
 import { ResponsivePicture } from '@/src/components/ui/ResponsivePicture';
 import {
   fetchPublishedBlogPostBySlug,
@@ -262,22 +263,34 @@ export default function BlogArticle({ slug, initialPost, relatedPosts }: BlogArt
           {/* Kapak görseli — SSG ile anında (LCP) */}
           {meta?.coverImageUrl && (
             <figure className="mb-7 overflow-hidden rounded-2xl border border-stone-200 shadow-sm">
+              {/* CLS fix: kapaklar upload pipeline'inda 16:9 normalize ediliyor
+                  (orn. 768x432). width/height + aspect-[16/9] ile tarayici alani
+                  GORSEL INMEDEN rezerve eder; eskiden boyutsuz <img> yuklenince
+                  altindaki tum makale govdesi asagi itiliyordu. sizes degeri
+                  page.tsx'teki preload ile AYNI sabitten (BLOG_ARTICLE_COVER_SIZES)
+                  gelir; ikisi senkron kalmali. */}
               <ResponsivePicture
                 src={meta.coverImageUrl}
                 variants={meta.coverImageVariants}
-                sizes="(max-width: 1023px) 100vw, 900px"
+                sizes={BLOG_ARTICLE_COVER_SIZES}
                 alt={meta.coverImageAlt}
                 loading="eager"
                 fetchPriority="high"
                 decoding="async"
-                className="block w-full object-cover"
+                width={768}
+                height={432}
+                className="block aspect-[16/9] h-auto w-full object-cover"
               />
             </figure>
           )}
 
           {/* Yazı gövdesi — Firestore'dan canlı */}
           {contentState === 'loading' ? (
-            <div className="space-y-3" aria-hidden="true">
+            // CLS: govde Firestore'dan gec gelir; iskelete min yukseklik
+            // rezerve ederek icerik gelince etiket/paylasim/ilgili-yazilar
+            // bloklarinin viewport icinde buyuk sicrama yapmasini azaltiyoruz
+            // (makaleler her zaman bir ekran boyundan uzun).
+            <div className="min-h-[60vh] space-y-3" aria-hidden="true">
               {Array.from({ length: 6 }).map((_, i) => (
                 <div
                   key={i}

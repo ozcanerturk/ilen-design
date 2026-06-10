@@ -24,9 +24,12 @@ const RESIZABLE_HOSTS = [
   'images.ilendesign.com',
 ];
 
-// Varsayilan kalite. AVIF/WebP cikti icin 55 gozle fark edilmeyen kalitede
-// belirgin kucuk dosya verir.
-const DEFAULT_QUALITY = 55;
+// Varsayilan kalite: ORTA bant. 55 agresif dusuktu (duz renkli/yumusak gecisli
+// urun fotograflarinda kabul edilebilir ama detayli dokuda yumusama riskli);
+// 62, AVIF/WebP ciktida gozle fark edilmeyen kaliteyi korurken dosyayi yine
+// orijinalin ~%25-30'unda tutar (55'e gore ~%15-20 buyume). Ne cok dusuk
+// kalite ne de gereksiz veri tuketimi — kullanici istegi: orta deger.
+const DEFAULT_QUALITY = 62;
 
 const isResizableUrl = (url: string): boolean => {
   if (!url || !url.startsWith('https://')) return false;

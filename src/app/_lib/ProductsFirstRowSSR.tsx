@@ -317,7 +317,10 @@ export default function ProductsFirstRowSSR({
           <aside className="hidden lg:block lg:self-start">
             <div
               className="sticky transition-[top] duration-300 ease-out"
-              style={{ top: 'calc(var(--app-header-height, 6rem) + 0.75rem)' }}
+              // Products.tsx sidebar'i ile AYNI: canli --app-header-offset
+              // (collapse edilmis header) izlenir; sabit --app-header-height
+              // yalnizca JS oncesi fallback.
+              style={{ top: 'calc(var(--app-header-offset, var(--app-header-height, 6rem)) + 0.75rem)' }}
             >
               <div className="products-category-panel relative overflow-hidden rounded-2xl border border-stone-200/80 bg-white shadow-sm shadow-stone-900/[0.04]">
                 <div className="pointer-events-none absolute inset-x-0 top-0 h-[4px] bg-gradient-to-r from-[#0a261d] via-[#D4AF37] to-[#0a261d] opacity-95" />

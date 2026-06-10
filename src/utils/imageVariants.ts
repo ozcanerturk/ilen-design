@@ -56,25 +56,32 @@ export const getBannerImageSizes = (width?: string) => {
   return DEFAULT_BANNER_IMAGE_SIZES;
 };
 
+// KALITE NOTU (kullanici istegi: ORTA deger): Banner/hero/icerik WebP
+// kaliteleri 0.84-0.88 idi — gozle secilemeyecek kadar yuksek ve dosyalar
+// gereksiz buyuktu (depolama + yavas baglantida LCP). 0.78-0.80 bandina
+// cekildi: fotografik icerikte gorsel fark pratikte yok, dosya ~%25-35 kuculur.
+// (AVIF varyantlari zaten imageUpload.ts'teki AVIF_QUALITY_CAP=0.65 ile ayri
+// sinirlanir; bu degerler WebP encode'una uygulanir. Yalnizca YENI upload'lari
+// etkiler; mevcut gorseller Cloudflare resize katmaninda kuculur.)
 export const BANNER_VARIANTS: VariantConfig[] = [
-  { width: 400, suffix: '400w', quality: 0.84 },
-  { width: 800, suffix: '800w', quality: 0.85 },
-  { width: 1200, suffix: '1200w', quality: 0.87 },
-  { width: 1600, suffix: '1600w', quality: 0.88 },
+  { width: 400, suffix: '400w', quality: 0.78 },
+  { width: 800, suffix: '800w', quality: 0.78 },
+  { width: 1200, suffix: '1200w', quality: 0.8 },
+  { width: 1600, suffix: '1600w', quality: 0.8 },
 ];
 
 export const HERO_BANNER_VARIANTS: VariantConfig[] = [
-  { width: 400, suffix: '400w', quality: 0.84 },
-  { width: 800, suffix: '800w', quality: 0.85 },
-  { width: 1200, suffix: '1200w', quality: 0.87 },
-  { width: 1600, suffix: '1600w', quality: 0.88 },
+  { width: 400, suffix: '400w', quality: 0.78 },
+  { width: 800, suffix: '800w', quality: 0.78 },
+  { width: 1200, suffix: '1200w', quality: 0.8 },
+  { width: 1600, suffix: '1600w', quality: 0.8 },
 ];
 
 export const CONTENT_IMAGE_VARIANTS: VariantConfig[] = [
-  { width: 400, suffix: '400w', quality: 0.84 },
-  { width: 800, suffix: '800w', quality: 0.86 },
-  { width: 1200, suffix: '1200w', quality: 0.88 },
-  { width: 1600, suffix: '1600w', quality: 0.88 },
+  { width: 400, suffix: '400w', quality: 0.78 },
+  { width: 800, suffix: '800w', quality: 0.8 },
+  { width: 1200, suffix: '1200w', quality: 0.8 },
+  { width: 1600, suffix: '1600w', quality: 0.8 },
 ];
 
 // Urun gorselleri: kart (kucuk genislikler) + detay sayfasi (orta) + fullscreen/zoom
@@ -89,13 +96,16 @@ export const CONTENT_IMAGE_VARIANTS: VariantConfig[] = [
 // LCP icin 400w varyanti eklendi (300w ile 600w arasi bosluk; mobilde ideal hedef).
 // NOT: Bu degerler UPLOAD aninda kullanilir -> yalnizca YENI yuklenen/yeniden
 // kaydedilen urunlere uygulanir; mevcut gorseller eski boyutta kalir.
+// ORTA bant: kucuk boylar 0.68-0.7 (kart/listede zaten kucuk gorunur), buyuk
+// boylar 0.65-0.66'ya YUKSELTILDI (eski 0.6-0.62, fullscreen/zoom'da detayli
+// ahsap dokusunda yumusama riski tasiyordu). Dosya buyumesi marjinal.
 export const PRODUCT_VARIANTS: VariantConfig[] = [
   { width: 300, suffix: '300w', quality: 0.7 },
   { width: 400, suffix: '400w', quality: 0.68 },
-  { width: 600, suffix: '600w', quality: 0.66 },
-  { width: 900, suffix: '900w', quality: 0.64 },
-  { width: 1200, suffix: '1200w', quality: 0.62 },
-  { width: 1600, suffix: '1600w', quality: 0.6 },
+  { width: 600, suffix: '600w', quality: 0.68 },
+  { width: 900, suffix: '900w', quality: 0.66 },
+  { width: 1200, suffix: '1200w', quality: 0.65 },
+  { width: 1600, suffix: '1600w', quality: 0.65 },
 ];
 
 export const getResponsiveImageProps = (

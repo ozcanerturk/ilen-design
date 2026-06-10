@@ -10,6 +10,11 @@ import {
 import { seoToMetadata } from '../../_lib/seoToMetadata';
 import StructuredData from '../../_lib/StructuredData';
 import { getAllBlogPosts } from '../../_lib/blogSnapshot';
+import {
+  BLOG_FEATURED_COVER_SIZES,
+  getBlogCoverPreload,
+} from '../../_lib/blogCoverPreload';
+import { fetchPriorityAttr, imagePreloadAttrs } from '@/src/utils/fetchPriorityAttr';
 import BlogIndex from './BlogIndex';
 
 const seoDescription =
@@ -34,6 +39,9 @@ export const metadata: Metadata = seoToMetadata({
 // linki goremiyordu. Artik snapshot'tan gercek icerik uretiliyor.
 export default function BlogPage() {
   const posts = getAllBlogPosts();
+  // PERF: varsayilan gorunumde ilk yazi "one cikan" kart olarak eager+high
+  // render edilir (LCP adayi); kapagini head'den preload ediyoruz.
+  const featuredCoverPreload = getBlogCoverPreload(posts[0], BLOG_FEATURED_COVER_SIZES);
 
   const structuredData = [
     buildBlogCollectionSchema(
@@ -53,6 +61,16 @@ export default function BlogPage() {
 
   return (
     <>
+      {featuredCoverPreload && (
+        <link
+          rel="preload"
+          as="image"
+          href={featuredCoverPreload.href}
+          {...imagePreloadAttrs(featuredCoverPreload)}
+          {...(featuredCoverPreload.type ? { type: featuredCoverPreload.type } : {})}
+          {...fetchPriorityAttr('high')}
+        />
+      )}
       <StructuredData data={structuredData} />
 
       {/* Gercek gorunur tasarim: editoryel liste (featured + grid + filtre). */}

@@ -58,7 +58,7 @@ export const metadata: Metadata = {
 const HEADER_HEIGHT_INIT_SCRIPT = `(function(){try{
 var d=document.documentElement;
 var vp=window.matchMedia('(min-width: 768px)').matches?'desktop':'mobile';
-var p='ilen:app-header-height:'+vp+':';
+var p='ilen:app-header-height:v2:'+vp+':';
 var v=localStorage.getItem(p+'banner')||localStorage.getItem(p+'plain');
 var n=v?parseInt(v,10):0;
 if(n>=48&&n<=220){d.style.setProperty('--app-header-height',n+'px');}

@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, BookOpen, Clock, Search, Sparkles, X } from 'lucide-react';
 import type { SnapshotBlogPost } from '../../_lib/blogSnapshot';
+import { BLOG_FEATURED_COVER_SIZES } from '../../_lib/blogCoverPreload';
 import { ResponsivePicture } from '@/src/components/ui/ResponsivePicture';
 import { getBlogPostPath } from '@/src/utils/seo';
 
@@ -47,7 +48,8 @@ const FeaturedPost: React.FC<{ post: SnapshotBlogPost }> = ({ post }) => (
         <ResponsivePicture
           src={post.coverImageUrl}
           variants={post.coverImageVariants}
-          sizes="(max-width: 767px) 100vw, 50vw"
+          // sizes, page.tsx'teki preload ile AYNI sabitten gelir (senkron).
+          sizes={BLOG_FEATURED_COVER_SIZES}
           alt={post.coverImageAlt || post.title}
           loading="eager"
           fetchPriority="high"

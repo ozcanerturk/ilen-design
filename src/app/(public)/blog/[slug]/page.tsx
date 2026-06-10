@@ -16,6 +16,11 @@ import {
   getBlogSlugs,
   getRelatedBlogPosts,
 } from '../../../_lib/blogSnapshot';
+import {
+  BLOG_ARTICLE_COVER_SIZES,
+  getBlogCoverPreload,
+} from '../../../_lib/blogCoverPreload';
+import { fetchPriorityAttr, imagePreloadAttrs } from '@/src/utils/fetchPriorityAttr';
 import BlogArticle from './BlogArticle';
 
 interface BlogPostPageProps {
@@ -86,6 +91,9 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     300
   );
   const related = getRelatedBlogPosts(post.slug, 3);
+  // PERF: kapak (LCP) gorselini head'den preload et; tarayici HTML'i alir
+  // almaz indirmeye baslar (gorsel markup'i body'de gec kesfediliyordu).
+  const coverPreload = getBlogCoverPreload(post, BLOG_ARTICLE_COVER_SIZES);
 
   const structuredData = [
     buildBlogPostingSchema({
@@ -108,6 +116,16 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
 
   return (
     <>
+      {coverPreload && (
+        <link
+          rel="preload"
+          as="image"
+          href={coverPreload.href}
+          {...imagePreloadAttrs(coverPreload)}
+          {...(coverPreload.type ? { type: coverPreload.type } : {})}
+          {...fetchPriorityAttr('high')}
+        />
+      )}
       <StructuredData data={structuredData} />
       <BlogArticle slug={post.slug} initialPost={post} relatedPosts={related} />
     </>

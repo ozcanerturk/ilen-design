@@ -2,6 +2,7 @@ import React from 'react';
 import { Link, useLocation } from '@/src/lib/navigation';
 import { ChevronDown, ChevronRight, Menu, Moon, Sun } from '../ui/InlineIcons';
 import { CONTACT_INSTAGRAM_URL } from '../../constants/contact';
+import { APP_HEADER_SUB_NAV_HEIGHT } from './appHeaderTypes';
 import { getCategoryPath } from '../../utils/seo';
 import { requestProductsScrollTop } from '../../utils/productsScroll';
 import { InstagramIcon } from './BrandLogo';
@@ -142,7 +143,7 @@ export function ProjectNavLinks({
       data-app-header-sub-nav
       className={`app-header-sub-nav hidden border-y md:flex ${navBarClass}`}
       style={{
-        height: isScrolled ? 0 : 52,
+        height: isScrolled ? 0 : APP_HEADER_SUB_NAV_HEIGHT,
         overflow: isScrolled ? 'hidden' : 'visible',
         borderTopWidth: isScrolled ? 0 : 1,
         borderBottomWidth: isScrolled ? 0 : 1,
