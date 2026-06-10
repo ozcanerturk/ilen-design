@@ -5,30 +5,23 @@ import {
 import Seo from '@/src/components/Seo';
 import { canonicalUrl } from '@/src/utils/seo';
 import type { PublicAboutImage } from '@/src/services/publicContentQueries';
-import { getAboutImages } from '@/src/app/_lib/productSnapshot';
 import { ResponsivePicture } from '@/src/components/ui/ResponsivePicture';
 import { fetchPriorityAttr } from '@/src/utils/fetchPriorityAttr';
 
 const ABOUT_IMAGE_AUTOPLAY_MS = 7000;
 const ABOUT_IMAGE_AUTOPLAY_RESUME_DELAY_MS = 20000;
 
-// Ilk paint'te gercek about gorsellerini BUNDLE'a gomulu snapshot'tan SENKRON oku.
-// Onceki kod aboutImages'i [] ile baslatip dinamik import().then() icinde
-// localStorage cache okudugu icin ilk paint HER ZAMAN header fallback gorselini
-// fallback'ini gosteriyor, sonra gercek atolye gorselini yukleyince "yanlis resim ->
-// dogru resim" flash + layout shift olusuyordu. localStorage ilk ziyarette/temizlik
-// sonrasi bos; bu yuzden cache yerine build'de bundle'a gomulen homepage-snapshot.json'i
-// (getAboutImages) okuyoruz -> her ortamda dolu doner, ilk paint dogru gorsel.
-const readInitialAboutImages = (): PublicAboutImage[] => {
-  try {
-    return getAboutImages() as PublicAboutImage[];
-  } catch {
-    return [];
-  }
+// Ilk paint'te gercek about gorselleri SERVER page.tsx'ten PROP olarak gelir
+// (snapshot'tan turetilir) -> her ortamda dolu, ilk paint dogru gorsel, flash/
+// layout shift yok. Onceden getAboutImages buradan import ediliyordu; o import
+// homepage-snapshot.json'un TAMAMINI (~316KB JS) client bundle'ina gomuyordu.
+// Prop akisiyla RSC payload'ina yalnizca birkac gorsel kaydi girer.
+type AboutProps = {
+  initialImages?: PublicAboutImage[];
 };
 
-export default function About() {
-  const [aboutImages, setAboutImages] = useState<PublicAboutImage[]>(readInitialAboutImages);
+export default function About({ initialImages = [] }: AboutProps) {
+  const [aboutImages, setAboutImages] = useState<PublicAboutImage[]>(initialImages);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isAutoplayPaused, setIsAutoplayPaused] = useState(false);
   const [autoplayPauseNonce, setAutoplayPauseNonce] = useState(0);
@@ -41,9 +34,8 @@ export default function About() {
   useEffect(() => {
     let isMounted = true;
 
-    // Ilk gorseller render() oncesi cache'ten senkron geldi (readInitialAboutImages).
-    // Burada sadece guncel listeyi cekip varsa tazeleriz; cache zaten dolu oldugundan
-    // ilk paint'te flash olmaz.
+    // Ilk gorseller server prop'undan senkron geldi (initialImages).
+    // Burada sadece guncel listeyi cekip varsa tazeleriz; ilk paint'te flash olmaz.
     import('@/src/services/publicContentQueries')
       .then(({ fetchPublicAboutImages }) =>
         fetchPublicAboutImages().then(images => {

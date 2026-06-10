@@ -94,9 +94,11 @@ const runTests = async () => {
     });
 
     test('banner responsive image settings keep hero candidates bounded', () => {
+      // Mobil slot 260px: DPR 2-3 telefonlar 1200w yerine 800w varyantina duser
+      // (bkz. FULL_BANNER_IMAGE_SIZES yorumu, imageVariants.ts).
       assert.equal(
         getBannerImageSizes('full'),
-        '(max-width: 768px) 400px, (max-width: 1280px) 800px, 1200px',
+        '(max-width: 768px) 260px, (max-width: 1280px) 800px, 1200px',
       );
       assert.deepEqual(HERO_BANNER_VARIANTS.map((variant) => variant.width), [400, 800, 1200, 1600]);
     });

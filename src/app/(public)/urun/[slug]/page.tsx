@@ -14,8 +14,11 @@ import { seoToMetadata } from '../../../_lib/seoToMetadata';
 import {
   getAllProducts,
   getProductBySlug,
+  getSimilarProducts,
   getSnapshotGeneratedAt,
 } from '../../../_lib/productSnapshot';
+import type { Product } from '@/src/types';
+import { SIMILAR_PRODUCTS_DISPLAY_LIMIT } from '@/src/hooks/useProductDetailData';
 import { getProductHeroPreload } from '../../../_lib/productHeroPreload';
 import { fetchPriorityAttr, imagePreloadAttrs } from '@/src/utils/fetchPriorityAttr';
 import ProductDetailClient from './ProductDetailClient';
@@ -165,12 +168,18 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
       )}
       <StructuredData data={[productSchema, breadcrumbSchema]} />
 
-      {/* Gercek gorunur urun detay tasarimi (legacy Vite ProductDetail) artik
-          build-time PRERENDER ediliyor (ssr:false kaldirildi). Galeri, baslik,
-          fiyat, aciklama, rozetler, breadcrumb, yorumlar ve benzer urunler statik
-          HTML'e gomulur -> Googlebot tasarimi JS calistirmadan gorur; ayri sr-only
-          SEO blogu artik gereksiz (cift <h1>/icerik yaratmamak icin kaldirildi). */}
-      <ProductDetailClient />
+      {/* Gercek gorunur urun detay tasarimi build-time PRERENDER ediliyor
+          (ssr:false yok). Galeri, baslik, fiyat, aciklama, rozetler, breadcrumb,
+          yorumlar ve benzer urunler statik HTML'e gomulur -> Googlebot tasarimi
+          JS calistirmadan gorur. Urun verisi SERVER'da snapshot'tan turetilip
+          prop gecirilir; katalog JSON'u client bundle'ina GIRMEZ. */}
+      <ProductDetailClient
+        productId={product.id ?? slug}
+        initialProduct={product as unknown as Product}
+        initialSimilarProducts={
+          getSimilarProducts(slug, SIMILAR_PRODUCTS_DISPLAY_LIMIT) as unknown as Product[]
+        }
+      />
     </article>
   );
 }
