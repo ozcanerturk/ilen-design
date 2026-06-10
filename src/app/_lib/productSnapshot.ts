@@ -100,24 +100,14 @@ export interface SnapshotPortfolioItem {
   youtubeUrl?: string;
 }
 
-// Anasayfa SSS / musteri yorumu ogeleri. services/publicContentQueries.ts'teki
-// PublicFaq / PublicTestimonial ile AYNI sekil; burada lokal tutariz (bu dosya
-// client servis import etmez, mevcut SnapshotPortfolioItem yaklasimiyla ayni).
+// Anasayfa SSS ogeleri. services/publicContentQueries.ts'teki PublicFaq ile
+// AYNI sekil; burada lokal tutariz (bu dosya client servis import etmez, mevcut
+// SnapshotPortfolioItem yaklasimiyla ayni).
 export interface SnapshotFaq {
   id: string;
   question: string;
   answer: string;
   order: number;
-}
-
-export interface SnapshotTestimonial {
-  id: string;
-  name: string;
-  role: string;
-  comment: string;
-  rating: number;
-  order: number;
-  date?: string;
 }
 
 const snapshot = snapshotJson as {
@@ -131,8 +121,6 @@ const snapshot = snapshotJson as {
   productCategories?: string[];
   faqs?: Array<Partial<SnapshotFaq>>;
   faqsKnown?: boolean;
-  testimonials?: Array<Partial<SnapshotTestimonial>>;
-  testimonialsKnown?: boolean;
   // slug -> { title?, description?, faqs? }. Admin'de girilen kategori SEO
   // basligi (<title>), meta description'i ve gorunur SSS'leri. Title/description/
   // faqs'in HEPSI bos olan kategoriler burada YOKTUR (otomatik metne duser).
@@ -166,24 +154,6 @@ export function getHomeFaqs(): SnapshotFaq[] {
       question: faq.question as string,
       answer: faq.answer as string,
       order: typeof faq.order === 'number' ? faq.order : index,
-    }))
-    .sort((a, b) => (a.order || 0) - (b.order || 0));
-}
-
-// Anasayfa musteri yorumlari icin build-time veri (SSR seed). Normalizasyon
-// publicContentQueries.readSnapshotTestimonials ile birebir ayni.
-export function getHomeTestimonials(): SnapshotTestimonial[] {
-  if (snapshot?.testimonialsKnown !== true || !Array.isArray(snapshot?.testimonials)) return [];
-  return (snapshot.testimonials || [])
-    .filter((item) => Boolean(item?.id && item.name && item.comment))
-    .map((item, index) => ({
-      id: item.id as string,
-      name: item.name as string,
-      role: item.role || '',
-      comment: item.comment as string,
-      rating: typeof item.rating === 'number' ? item.rating : 5,
-      order: typeof item.order === 'number' ? item.order : index,
-      date: item.date || '',
     }))
     .sort((a, b) => (a.order || 0) - (b.order || 0));
 }

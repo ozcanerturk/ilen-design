@@ -31,7 +31,6 @@ const BestSellersSection = React.lazy(() => import('../components/home/BestSelle
 const loadDealsSection = () => import('../components/home/DealsSection');
 const DealsSection = React.lazy(loadDealsSection);
 const NewArrivalsSection = React.lazy(() => import('../components/home/NewArrivalsSection'));
-const TestimonialsSection = React.lazy(() => import('../components/home/TestimonialsSection'));
 const FaqsSection = React.lazy(() => import('../components/home/FaqsSection'));
 
 const DeferredHomeSectionFallback = () => (
@@ -63,13 +62,6 @@ const DeferredDealsSectionFallback = () => (
       <div className="h-[280px] w-full invisible md:h-[460px] lg:h-[480px]" />
     </div>
   </section>
-);
-
-const DeferredTestimonialsSectionFallback = () => (
-  <section
-    className="home-section home-testimonials-section-reserve home-product-section--muted home-light-section--light"
-    aria-hidden="true"
-  />
 );
 
 const DeferredFaqsSectionFallback = () => (
@@ -329,7 +321,6 @@ function Home({ skipDealsSection = false, skipBestSellersSection = false }: Home
   }));
   const [bestSellersGateRef, shouldLoadBestSellers] = useIntersectionLoader<HTMLDivElement>('800px');
   const [newArrivalsGateRef, shouldLoadNewArrivals] = useIntersectionLoader<HTMLDivElement>('800px');
-  const [testimonialsGateRef, shouldLoadTestimonials] = useIntersectionLoader<HTMLDivElement>('900px');
   const [faqsGateRef, shouldLoadFaqs] = useIntersectionLoader<HTMLDivElement>('900px');
 
   const [shouldPrioritizeDealImages, setShouldPrioritizeDealImages] = useState(false);

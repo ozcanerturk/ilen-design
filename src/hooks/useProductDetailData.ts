@@ -1,6 +1,11 @@
 import React from 'react';
 import type { Product } from '../types';
-import { fetchActiveProductById, fetchSimilarProducts } from '../services/productQueries';
+// PERF ( urun rotasi First Load JS): `productQueries` modul basinda
+// `firebase/firestore/lite` + app-check import ediyor. Statik import edilirse bu
+// agir chunk, urun zaten build snapshot'tan TAM render edildigi halde yalnizca
+// arka plan tazeleme icin rotanin ILK yukune giriyordu. Dinamik import'a alindi:
+// firebase artik yalnizca mount sonrasi (kritik-paint sonrasi) in-er, route-initial
+// chunk'tan cikar. Desen kod tabaninda yaygin (homepageSnapshot.ts, blogQueries.ts).
 import {
   fetchPublicHomepageSnapshotFile,
   readCachedHomepageSnapshot,
@@ -115,8 +120,16 @@ export const useProductDetailData = (
       setIsLoadingSimilar(true);
     }
 
-    fetchActiveProductById(id)
-      .then(async (foundProduct) => {
+    // Firestore tazeleme/cekme isi: `productQueries` (ve onun cektigi
+    // firebase/firestore/lite + app-check) DINAMIK import edilir -> bu agir chunk
+    // urun rotasinin initial bundle'indan cikar, yalnizca burada (mount sonrasi)
+    // in-er. Once snapshot urunu zaten gosterildigi (hasInitialProduct) durumda
+    // bu is tamamen kritik-paint sonrasina ertelenir; snapshot'ta urun YOKSA
+    // (nadir) spinner'i uzatmamak icin hemen calisir.
+    const runProductRefresh = async () => {
+      try {
+        const { fetchActiveProductById, fetchSimilarProducts } = await import('../services/productQueries');
+        const foundProduct = await fetchActiveProductById(id);
         if (!isMounted) return;
 
         // Firestore urunu bulamazsa (null) snapshot fallback'ine dus.
@@ -145,31 +158,14 @@ export const useProductDetailData = (
           return;
         }
 
-        // "Ilginizi Cekebilecek Urunler" daha erken acilsin: 400ms -> 120ms.
-        // runAfterCriticalPaint zaten ilk paint'i bekledigi icin LCP'ye zarar
-        // vermeden, kullaniciya cok daha cabuk gosterilir.
-        cancelSimilarLoad = runAfterCriticalPaint(() => {
-          if (!isMounted) return;
-
-          fetchSimilarProducts(resolvedProduct, SIMILAR_PRODUCTS_CANDIDATE_LIMIT)
-            .then((items) => {
-              if (isMounted) {
-                setSimilarProducts(
-                  rotateSimilarProducts(items, resolvedProduct.id).slice(0, SIMILAR_PRODUCTS_DISPLAY_LIMIT)
-                );
-              }
-            })
-            .catch((err) => {
-              console.error('Benzer urunler cekilirken hata:', err);
-              // Baslangic urunleri varsa koru; yoksa bos birak.
-              if (isMounted && !hasInitialSimilar) setSimilarProducts([]);
-            })
-            .finally(() => {
-              if (isMounted) setIsLoadingSimilar(false);
-            });
-        }, 120);
-      })
-      .catch(async (err) => {
+        const similarItems = await fetchSimilarProducts(resolvedProduct, SIMILAR_PRODUCTS_CANDIDATE_LIMIT);
+        if (isMounted) {
+          setSimilarProducts(
+            rotateSimilarProducts(similarItems, resolvedProduct.id).slice(0, SIMILAR_PRODUCTS_DISPLAY_LIMIT)
+          );
+          setIsLoadingSimilar(false);
+        }
+      } catch (err) {
         console.error('Urun detay urunleri cekilirken hata:', err);
         // Firestore hatasi (AppCheck 403 dahil) -> snapshot fallback.
         const fallbackProduct = await fetchProductFromSnapshot(id);
@@ -185,14 +181,26 @@ export const useProductDetailData = (
         if (fallbackProduct) {
           runAfterCriticalPaint(() => rememberRecentlyViewedProduct(fallbackProduct.id));
         }
+      }
+    };
+
+    if (hasInitialProduct) {
+      // Urun ZATEN ekranda (snapshot). Tazelemeyi tamamen kritik-paint sonrasina
+      // ertele -> firebase indirme/parse LCP+TBT hattindan cikar.
+      cancelSimilarLoad = runAfterCriticalPaint(() => {
+        void runProductRefresh();
       });
+    } else {
+      // Snapshot'ta urun yok (nadir): spinner'i uzatmamak icin hemen cek.
+      void runProductRefresh();
+    }
 
     return () => {
       isMounted = false;
       cancelSimilarLoad?.();
     };
-    // id degisince calisir; hasInitialSimilar ayni slug icin sabit (bundle'dan
-    // senkron turetilir) oldugundan deps'e eklemeye gerek yok.
+    // id degisince calisir; hasInitialSimilar/hasInitialProduct ayni slug icin
+    // sabit (bundle'dan senkron turetilir) oldugundan deps'e eklemeye gerek yok.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 

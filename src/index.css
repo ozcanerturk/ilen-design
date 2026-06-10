@@ -1188,10 +1188,6 @@ select.review-form-input {
   min-height: 440px;
 }
 
-.home-testimonials-section-reserve {
-  min-height: 410px;
-}
-
 .home-faq-section-reserve {
   min-height: 360px;
 }
@@ -1200,10 +1196,6 @@ select.review-form-input {
   .home-product-showcase-section,
   .home-product-section-reserve {
     min-height: 700px;
-  }
-
-  .home-testimonials-section-reserve {
-    min-height: 660px;
   }
 
   .home-faq-section-reserve {
@@ -1215,10 +1207,6 @@ select.review-form-input {
   .home-product-showcase-section,
   .home-product-section-reserve {
     min-height: 720px;
-  }
-
-  .home-testimonials-section-reserve {
-    min-height: 690px;
   }
 
   .home-faq-section-reserve {
