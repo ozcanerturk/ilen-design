@@ -49,7 +49,7 @@ const DeferredDealsSectionFallback = () => (
           <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#7A2E1D] md:text-xs md:tracking-[0.22em]">Sınırlı süre</span>
         </div>
         <div className="home-product-section-title-row">
-          <h2 className="home-section-heading home-product-section-heading text-stone-950">
+          <h2 className="home-section-heading home-section-heading--serif home-product-section-heading text-stone-950">
             <span className="md:hidden">Kampanyalar</span>
             <span className="hidden md:inline">Öne Çıkan Fırsatlar</span>
           </h2>

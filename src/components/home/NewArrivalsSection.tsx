@@ -29,7 +29,7 @@ const NewArrivalsSection: React.FC<NewArrivalsSectionProps> = ({ products, isLoa
             <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#8A5A2B] md:text-xs md:tracking-[0.22em]">Yeni</span>
           </div>
           <div className="home-product-section-title-row">
-            <h2 className="home-section-heading home-product-section-heading text-stone-950">Yeni Gelenler</h2>
+            <h2 className="home-section-heading home-section-heading--serif home-product-section-heading text-stone-950">Yeni Gelenler</h2>
             <Link
               to="/urunler"
               scroll={false}

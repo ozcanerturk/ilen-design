@@ -29,7 +29,7 @@ const BestSellersSection: React.FC<BestSellersSectionProps> = ({ products, isLoa
             <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#0A3622] md:text-xs md:tracking-[0.22em]">Popüler</span>
           </div>
           <div className="home-product-section-title-row">
-            <h2 className="home-section-heading home-product-section-heading text-stone-950">
+            <h2 className="home-section-heading home-section-heading--serif home-product-section-heading text-stone-950">
               <span className="md:hidden">Çok Satanlar</span>
               <span className="hidden md:inline">En Çok Satanlar</span>
             </h2>

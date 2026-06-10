@@ -53,13 +53,13 @@ const FaqsSection: React.FC<FaqsSectionProps> = ({ initialFaqs }) => {
   if (faqs.length === 0) return null;
 
   return (
-    <section className="home-section home-faq-section-reserve home-product-section home-product-section--light home-light-section--muted">
+    <section className="home-section home-faq-section-reserve home-product-section home-product-section--light home-faq-home-section">
       <div className="home-section-container">
         <div className="home-section-intro home-info-section-header">
           <span className="home-section-kicker">
             Yardım
           </span>
-          <h2 className="home-section-heading text-stone-900">
+          <h2 className="home-section-heading home-section-heading--serif text-stone-900">
             Sıkça Sorulan Sorular
           </h2>
           <div className="home-section-intro-divider" />

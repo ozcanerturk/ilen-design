@@ -751,6 +751,13 @@ select.review-form-input {
   line-height: 1.08;
 }
 
+.home-section-heading--serif-bold {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  font-style: normal;
+  letter-spacing: -0.005em;
+}
+
 .home-section-eyebrow {
   font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-weight: 700;
@@ -1178,6 +1185,176 @@ select.review-form-input {
   background: linear-gradient(180deg, #f5f3ef 0%, #ece8df 100%);
 }
 
+.home-faq-home-section {
+  background: linear-gradient(180deg, #ffffff 0%, #fbfaf7 100%);
+}
+
+.home-contact-atelier-section {
+  background: linear-gradient(180deg, #f5f3ef 0%, #ece8df 100%);
+  padding-block: 3rem;
+}
+
+.home-contact-atelier-container {
+  display: grid;
+  width: 100%;
+  max-width: 96rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+  gap: 2rem;
+  align-items: center;
+}
+
+.home-contact-atelier-info {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.home-contact-atelier-title {
+  margin: 0 0 1.75rem;
+  color: #030303;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 2rem;
+  font-weight: 500;
+  font-style: normal;
+  letter-spacing: -0.005em;
+  line-height: 0.95;
+}
+
+.home-contact-atelier-address {
+  max-width: 42rem;
+  color: #2f2b27;
+  font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 1.05rem;
+  font-weight: 400;
+  line-height: 1.45;
+  text-decoration: none;
+}
+
+.home-contact-atelier-address:hover,
+.home-contact-atelier-group a:hover {
+  color: #0a261d;
+}
+
+.home-contact-atelier-group {
+  margin-top: 1.75rem;
+  color: #3d3935;
+  font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 1.05rem;
+  font-weight: 400;
+  line-height: 1.55;
+}
+
+.home-contact-atelier-group h3 {
+  margin: 0 0 0.5rem;
+  color: #070707;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.2;
+}
+
+.home-contact-atelier-lines {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.home-contact-atelier-lines p {
+  margin: 0;
+}
+
+.home-contact-atelier-group a {
+  display: block;
+  color: #3d3935;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+.home-contact-atelier-group a[href^="mailto:"] {
+  text-decoration-line: normal;
+}
+
+.home-contact-atelier-map {
+  overflow: hidden;
+  width: 100%;
+  min-height: 20rem;
+  height: 20rem;
+  background: #f5f5f4;
+}
+
+@media (min-width: 768px) {
+  .home-contact-atelier-section {
+    padding-block: 4rem;
+  }
+
+  .home-contact-atelier-container {
+    padding-inline: 2rem;
+  }
+
+  .home-contact-atelier-title {
+    margin-bottom: 2.25rem;
+    font-size: 3.5rem;
+  }
+
+  .home-contact-atelier-address {
+    font-size: 1.25rem;
+  }
+
+  .home-contact-atelier-group {
+    margin-top: 2rem;
+    font-size: 1.15rem;
+  }
+
+  .home-contact-atelier-group h3 {
+    font-size: 1.35rem;
+  }
+
+  .home-contact-atelier-map {
+    height: 27rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .home-contact-atelier-section {
+    padding-block: 5rem;
+  }
+
+  .home-contact-atelier-container {
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.28fr);
+    gap: 3rem;
+  }
+
+  .home-contact-atelier-info {
+    min-height: 32rem;
+  }
+
+  .home-contact-atelier-title {
+    font-size: 4rem;
+  }
+
+  .home-contact-atelier-map {
+    height: 30rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  .home-contact-atelier-container {
+    max-width: 100rem;
+    gap: 4rem;
+  }
+
+  .home-contact-atelier-title {
+    font-size: 4.25rem;
+  }
+
+  .home-contact-atelier-map {
+    height: 32rem;
+  }
+}
+
 /*
  * Keep deferred home sections and their hydrated counterparts on the same
  * block-size contract. The values cover section padding, header chrome, and
@@ -1578,4 +1755,3 @@ select.review-form-input {
     padding-inline: 0;
   }
 }
-

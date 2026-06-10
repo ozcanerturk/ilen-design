@@ -305,6 +305,34 @@ html.public-dark-theme .app-header-announcement {
   color: #b8b0a4;
 }
 
+.public-dark-theme section.home-faq-home-section {
+  background: #1b1b1b !important;
+}
+
+.public-dark-theme section.home-contact-atelier-section {
+  background: #141414 !important;
+}
+
+.public-dark-theme .home-contact-atelier-title,
+.public-dark-theme .home-contact-atelier-group h3 {
+  color: #f8f7f3;
+}
+
+.public-dark-theme .home-contact-atelier-address,
+.public-dark-theme .home-contact-atelier-group,
+.public-dark-theme .home-contact-atelier-group a {
+  color: rgba(255, 255, 255, 0.74);
+}
+
+.public-dark-theme .home-contact-atelier-address:hover,
+.public-dark-theme .home-contact-atelier-group a:hover {
+  color: #D4AF37;
+}
+
+.public-dark-theme .home-contact-atelier-map {
+  background: #1b1b1b;
+}
+
 .public-dark-theme .bg-\[\#0A3622\] {
   background-color: rgba(212, 175, 55, 0.16) !important;
   color: #D4AF37 !important;
@@ -1494,4 +1522,3 @@ html.public-dark-theme .app-header-announcement {
 .public-dark-theme .blog-page-surface a[aria-label*="paylaş"] {
   background-color: #1b1b1b !important;
 }
-
