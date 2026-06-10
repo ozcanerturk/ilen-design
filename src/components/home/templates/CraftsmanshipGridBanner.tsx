@@ -26,7 +26,7 @@ const CraftsmanshipGridBanner = React.memo(({
   const textBoxAlignClass =
     align === 'center' ? 'mx-auto' : align === 'right' ? 'ml-auto' : 'mr-auto';
   const detailPanelImages = [banner.gallery?.[0], banner.gallery?.[1], banner.gallery?.[2]];
-  const mobilePanelImages = [banner.imageUrl, banner.gallery?.[0], banner.gallery?.[1]].filter(Boolean) as string[];
+  const mobilePanelImages = [banner.imageUrl, ...detailPanelImages].filter(Boolean) as string[];
 
   return (
     <div className={`hero-template hero-template-craftsmanship-grid relative flex h-full w-full min-h-0 flex-col justify-between gap-2 sm:gap-3 ${theme.rootBgClass} p-3 sm:p-4 md:p-5 lg:p-8`}>
@@ -75,36 +75,46 @@ const CraftsmanshipGridBanner = React.memo(({
 
         <div
           key={`craft-mobile-media-${sliderAnimationKey ?? banner.id}`}
-          className={`${heroContentClass(isSliderActive)} flex min-h-0 w-[42%] max-w-[154px] shrink-0 flex-col gap-1.5 md:hidden`}
+          className={`${heroContentClass(isSliderActive)} grid min-h-0 w-[44%] max-w-[166px] shrink-0 grid-cols-[1.15fr_0.85fr] grid-rows-[1fr_1fr_0.78fr] gap-1.5 self-stretch md:hidden`}
         >
-          <div className="grid min-h-0 flex-[0.95] grid-cols-2 gap-1.5">
-            {[0, 1].map((imageIndex) => (
-              <div key={`craft-mobile-small-${imageIndex}`} className="relative overflow-hidden rounded-xl border border-white/10 bg-[#0a1c12] shadow-[0_12px_24px_rgba(0,0,0,0.24)]">
-                {mobilePanelImages[imageIndex] && (
-                  <HeroMotionImage
-                    imageUrl={mobilePanelImages[imageIndex]}
-                    banner={banner}
-                    imageSizes="(max-width: 768px) 21vw, 190px"
-                    alt={imageIndex === 0 ? 'Atölye görseli' : 'Doku görseli'}
-                    className="absolute inset-0 h-full w-full object-cover"
-                    isPriorityImage={false}
-                  />
-                )}
-              </div>
-            ))}
-          </div>
-          <div className="relative min-h-[62px] flex-1 overflow-hidden rounded-xl border border-white/10 bg-[#10271b] shadow-[0_12px_24px_rgba(0,0,0,0.24)]">
-            {mobilePanelImages[2] && (
-              <HeroMotionImage
-                imageUrl={mobilePanelImages[2]}
-                banner={banner}
-                imageSizes="(max-width: 768px) 42vw, 190px"
-                alt="Atölye notu"
-                className="absolute inset-0 h-full w-full object-cover"
-                isPriorityImage={false}
-              />
-            )}
-          </div>
+          {[
+            {
+              slotClass: 'row-span-2',
+              imageSizes: '(max-width: 768px) 25vw, 190px',
+              alt: 'Atölye görseli',
+            },
+            {
+              slotClass: '',
+              imageSizes: '(max-width: 768px) 18vw, 150px',
+              alt: 'Doku görseli',
+            },
+            {
+              slotClass: '',
+              imageSizes: '(max-width: 768px) 18vw, 150px',
+              alt: 'Atölye detayı',
+            },
+            {
+              slotClass: 'col-span-2',
+              imageSizes: '(max-width: 768px) 44vw, 190px',
+              alt: 'Atölye notu',
+            },
+          ].map((slot, imageIndex) => (
+            <div
+              key={`craft-mobile-image-${imageIndex}`}
+              className={`relative min-h-0 overflow-hidden rounded-xl border border-white/10 bg-[#0a1c12] shadow-[0_12px_24px_rgba(0,0,0,0.24)] ${slot.slotClass}`}
+            >
+              {mobilePanelImages[imageIndex] && (
+                <HeroMotionImage
+                  imageUrl={mobilePanelImages[imageIndex]}
+                  banner={banner}
+                  imageSizes={slot.imageSizes}
+                  alt={slot.alt}
+                  className="absolute inset-0 h-full w-full object-cover"
+                  isPriorityImage={false}
+                />
+              )}
+            </div>
+          ))}
         </div>
 
         <div
