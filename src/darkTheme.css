@@ -1550,3 +1550,15 @@ html.public-dark-theme .app-header-announcement {
 .public-dark-theme .blog-page-surface a[aria-label*="paylaş"] {
   background-color: #1b1b1b !important;
 }
+
+/* Urun karti yildiz puan rozeti (gorsel sol alt): dark temada beyaz chip
+   parlak kaciyordu; koyu cam zemin + acik metin, yildiz altin kalir. */
+.public-dark-theme .product-card-rating-badge {
+  background: rgba(20, 20, 20, 0.78);
+  color: #e7e5e4;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+}
+
+.public-dark-theme .product-card-rating-badge .text-stone-500 {
+  color: #a8a29e;
+}

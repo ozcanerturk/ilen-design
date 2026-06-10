@@ -720,7 +720,7 @@ const ProductCard = memo(function ProductCard({
             Sol alt bos alan (rozetler ustte, dots yok) bu bilgi icin ideal. */}
         {hasReviews && (
           <span
-            className="pointer-events-none absolute bottom-1.5 left-1.5 z-30 inline-flex items-center gap-[3px] rounded-full bg-white/90 px-1.5 py-[3px] leading-none text-stone-700 shadow-sm shadow-stone-950/15 backdrop-blur-[2px] md:bottom-2.5 md:left-2.5 md:gap-1 md:px-2 md:py-1"
+            className="product-card-rating-badge pointer-events-none absolute bottom-1.5 left-1.5 z-30 inline-flex items-center gap-[3px] rounded-full bg-white/90 px-1.5 py-[3px] leading-none text-stone-700 shadow-sm shadow-stone-950/15 backdrop-blur-[2px] md:bottom-2.5 md:left-2.5 md:gap-1 md:px-2 md:py-1"
             title={`${reviewAverage.toFixed(1)} yıldız · ${reviewCount} yorum`}
             aria-label={`${reviewAverage.toFixed(1)} yıldız, ${reviewCount} yorum`}
           >
