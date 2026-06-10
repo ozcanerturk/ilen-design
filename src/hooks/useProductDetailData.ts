@@ -160,9 +160,11 @@ export const useProductDetailData = (
 
         const similarItems = await fetchSimilarProducts(resolvedProduct, SIMILAR_PRODUCTS_CANDIDATE_LIMIT);
         if (isMounted) {
-          setSimilarProducts(
-            rotateSimilarProducts(similarItems, resolvedProduct.id).slice(0, SIMILAR_PRODUCTS_DISPLAY_LIMIT)
-          );
+          // DISPLAY_LIMIT'e burada KIRPMA: tum aday havuzu komponente gider;
+          // ProductDetailSimilarProducts renk round-robin'i ile cesitlendirip
+          // gosterim limitini kendisi uygular. Erken kirpmak havuzu 2 renge
+          // dusurebiliyordu.
+          setSimilarProducts(rotateSimilarProducts(similarItems, resolvedProduct.id));
           setIsLoadingSimilar(false);
         }
       } catch (err) {

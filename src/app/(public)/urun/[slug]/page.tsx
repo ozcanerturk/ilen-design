@@ -177,7 +177,10 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
         productId={product.id ?? slug}
         initialProduct={product as unknown as Product}
         initialSimilarProducts={
-          getSimilarProducts(slug, SIMILAR_PRODUCTS_DISPLAY_LIMIT) as unknown as Product[]
+          // 3x havuz: ProductDetailSimilarProducts renk cesitliligi icin
+          // round-robin secim yapar; yalnizca DISPLAY_LIMIT kadar aday
+          // verilirse (eski hali) 2 renge sikisabiliyordu.
+          getSimilarProducts(slug, SIMILAR_PRODUCTS_DISPLAY_LIMIT * 3) as unknown as Product[]
         }
       />
     </article>
