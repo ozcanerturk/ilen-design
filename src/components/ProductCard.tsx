@@ -714,6 +714,22 @@ const ProductCard = memo(function ProductCard({
 
         <div className="pointer-events-none absolute inset-0 z-20 bg-gradient-to-t from-stone-950/18 via-transparent to-stone-950/6 opacity-90 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100 md:from-stone-950/30 md:to-stone-950/8" aria-hidden="true" />
 
+        {/* Yildiz puani: gorselin SOL ALT kosesinde overlay rozet. Absolute
+            konumlu oldugu icin kart yuksekligini DEGISTIRMEZ; eskiden kategori
+            satirinin icindeydi ve dar kartlarda kategori adiyla yarisiyordu.
+            Sol alt bos alan (rozetler ustte, dots yok) bu bilgi icin ideal. */}
+        {hasReviews && (
+          <span
+            className="pointer-events-none absolute bottom-1.5 left-1.5 z-30 inline-flex items-center gap-[3px] rounded-full bg-white/90 px-1.5 py-[3px] leading-none text-stone-700 shadow-sm shadow-stone-950/15 backdrop-blur-[2px] md:bottom-2.5 md:left-2.5 md:gap-1 md:px-2 md:py-1"
+            title={`${reviewAverage.toFixed(1)} yıldız · ${reviewCount} yorum`}
+            aria-label={`${reviewAverage.toFixed(1)} yıldız, ${reviewCount} yorum`}
+          >
+            <Star className="h-3 w-3 shrink-0 fill-[#D4AF37] text-[#D4AF37] md:h-[13px] md:w-[13px]" strokeWidth={1.6} />
+            <span className="text-[10px] font-semibold tabular-nums leading-none md:text-[12px]">{reviewAverage.toFixed(1)}</span>
+            <span className="text-[9px] font-medium leading-none text-stone-500 md:text-[11px]">({reviewCount})</span>
+          </span>
+        )}
+
         {mobileDiscountBadge && (
           <div className="product-card-mobile-discount absolute left-1.5 top-1.5 z-30 flex leading-none md:hidden">
             {renderSystemBadge(mobileDiscountBadge, { compact: true, floating: true, hideDiscountLabel: true })}
@@ -752,20 +768,11 @@ const ProductCard = memo(function ProductCard({
         <Link to={productPath} className="block min-w-0">
           <div className="mb-1 flex min-w-0 items-center justify-between gap-2 md:mb-2">
             <div className="flex min-w-0 items-center gap-1.5 md:gap-2">
+              {/* Yildiz puani gorsel uzerine (sol alt rozet) tasindi; kategori
+                  satiri sabit yuksekligini korur, kart boyu degismez. */}
               <p className="product-card-category min-w-0 truncate text-[10px] font-normal leading-none tracking-normal text-[#937200] md:text-[12px] md:font-medium">
                 {productCategoryLabel}
               </p>
-              {hasReviews && (
-                <span
-                  className="inline-flex shrink-0 items-center gap-[3px] leading-none text-stone-600"
-                  title={`${reviewAverage.toFixed(1)} yıldız · ${reviewCount} yorum`}
-                  aria-label={`${reviewAverage.toFixed(1)} yıldız, ${reviewCount} yorum`}
-                >
-                  <Star className="h-3 w-3 shrink-0 fill-[#D4AF37] text-[#D4AF37] md:h-[13px] md:w-[13px]" strokeWidth={1.6} />
-                  <span className="text-[10px] font-semibold tabular-nums leading-none md:text-[12px]">{reviewAverage.toFixed(1)}</span>
-                  <span className="text-[9px] font-medium leading-none text-stone-400 md:text-[11px]">({reviewCount})</span>
-                </span>
-              )}
             </div>
             {productColor && (
               <span className="inline-flex min-w-0 max-w-[48%] shrink-0 items-center gap-[3px] text-[9px] font-medium leading-none text-stone-600 md:gap-1 md:text-[11px]" title={productColor.name}>

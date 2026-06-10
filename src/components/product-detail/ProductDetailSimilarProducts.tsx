@@ -57,7 +57,35 @@ export default function ProductDetailSimilarProducts({
       seenIds.add(product.id);
       return true;
     });
-    return seededShuffle(candidates, hashStringToSeed(currentProductId)).slice(0, 8);
+    const shuffled = seededShuffle(candidates, hashStringToSeed(currentProductId));
+
+    // RENK CESITLILIGI: duz shuffle renkten habersizdi; katalogda ayni renkten
+    // cok varyant (orn. antrasit farkli boylar) olunca ilk 8 oneri cogunlukla
+    // 2 renge sikisiyordu. Urunleri renk grubuna ayirip ROUND-ROBIN seciyoruz:
+    // 1. turda her renkten bir urun, sonra 2. tur... Boylece mevcutsa en az
+    // 4 farkli renk ilk 8'e girer. Grup sirasi ve grup ici sira shuffle'dan
+    // geldigi icin secim yine deterministik-rastgele kalir (SSG/hydration guvenli).
+    const colorGroups = new Map<string, Product[]>();
+    for (const product of shuffled) {
+      const colorKey = (product.colorHex || product.colorName || 'belirsiz').toLowerCase();
+      const group = colorGroups.get(colorKey);
+      if (group) group.push(product);
+      else colorGroups.set(colorKey, [product]);
+    }
+    const groupLists = Array.from(colorGroups.values());
+    const picked: Product[] = [];
+    for (let round = 0; picked.length < 8; round += 1) {
+      let addedInRound = false;
+      for (const group of groupLists) {
+        const candidate = group[round];
+        if (!candidate) continue;
+        picked.push(candidate);
+        addedInRound = true;
+        if (picked.length >= 8) break;
+      }
+      if (!addedInRound) break;
+    }
+    return picked;
   }, [currentProductId, products]);
 
   // Yukleme suresince alani REZERVE et: onceki kod bos durumda null donuyor,
