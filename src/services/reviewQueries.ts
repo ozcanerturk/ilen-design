@@ -34,6 +34,11 @@ export interface ProductReview {
   verified?: boolean;
   merchantReply?: string;
   merchantRepliedAt?: string;
+  // Musterinin yorumla gonderdigi urun fotograflari. Site formundan kucultulmus
+  // WebP data-URL olarak gelir (R2 upload admin yetkisi istedigi icin public
+  // gonderimde dogrudan dokumana gomulur; Firestore 1MB dokuman limiti API
+  // tarafindaki boyut kontrolleriyle korunur). Maksimum 3 adet.
+  images?: string[];
   submissionMetadata?: ProductReviewSubmissionMetadata;
 }
 
@@ -102,6 +107,18 @@ const normalizeMetadata = (value: unknown): ProductReviewSubmissionMetadata | un
   return Object.values(out).some((v) => v !== undefined) ? out : undefined;
 };
 
+// Yorum gorselleri: yalnizca data-URL (site formu) veya https URL (ileride R2'ye
+// tasinirsa) kabul edilir; baska string'ler sessizce elenir.
+const normalizeReviewImages = (value: unknown): string[] | undefined => {
+  if (!Array.isArray(value)) return undefined;
+  const images = value
+    .filter((item): item is string =>
+      typeof item === 'string' && (item.startsWith('data:image/') || item.startsWith('https://'))
+    )
+    .slice(0, 3);
+  return images.length > 0 ? images : undefined;
+};
+
 export const normalizeProductReview = (id: string, data: FirestoreRecord | null | undefined): ProductReview | null => {
   if (!data || typeof data !== 'object') return null;
   const productId = readString(data.productId).trim();
@@ -127,6 +144,7 @@ export const normalizeProductReview = (id: string, data: FirestoreRecord | null 
     verified: data.verified === true,
     merchantReply: readString(data.merchantReply).trim() || undefined,
     merchantRepliedAt: readString(data.merchantRepliedAt).trim() || undefined,
+    images: normalizeReviewImages(data.images),
     submissionMetadata: normalizeMetadata(data.submissionMetadata),
   };
 };

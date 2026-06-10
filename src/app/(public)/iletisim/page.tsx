@@ -11,6 +11,7 @@ import {
   CONTACT_EMAIL_HREF,
   CONTACT_INSTAGRAM_HANDLE,
   CONTACT_INSTAGRAM_URL,
+  CONTACT_MAPS_URL,
   CONTACT_PHONE_DISPLAY,
   CONTACT_PHONE_HREF,
 } from '@/src/constants/contact';
@@ -61,7 +62,11 @@ export default function ContactPage() {
             <a href={CONTACT_EMAIL_HREF}>{CONTACT_EMAIL}</a>
           </dd>
           <dt>Atölye Adresi</dt>
-          <dd>{CONTACT_ADDRESS_FULL}</dd>
+          <dd>
+            <a href={CONTACT_MAPS_URL} rel="noopener noreferrer">
+              {CONTACT_ADDRESS_FULL}
+            </a>
+          </dd>
           <dt>Instagram</dt>
           <dd>
             <a href={CONTACT_INSTAGRAM_URL} rel="noopener noreferrer">

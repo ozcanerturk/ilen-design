@@ -16,6 +16,7 @@ import {
 } from '@/src/services/homepageSnapshot';
 import type { Product } from '@/src/types';
 import { getProductCategoryNames, productBelongsToCategory } from '@/src/utils/productCategoryFields';
+import { getProductColorDisplay } from '@/src/utils/productColor';
 import { runAfterPageSettled } from '@/src/utils/runAfterCriticalPaint';
 import { buildWebPageSchema, canonicalUrl, getCategoryPath, getCategorySlug } from '@/src/utils/seo';
 import { getCategoryLead } from '@/src/app/(public)/urunler/[kategori]/categorySeoContent';
@@ -282,6 +283,50 @@ const getSnapshotCategories = (
   return mergeCategoryLists(baseCategories, snapshot?.productCategories || [], productCategories);
 };
 
+// Renk filtresi secenekleri: aktif kategorideki urunlerin colorName/colorHex
+// ciftlerinden turetilir (admin urun formunda tanimlanan renkler). Ayni isimli
+// renk tek secenek olur; siralama once urun sayisina, sonra ada gore.
+type ProductColorOption = { name: string; hex: string; count: number };
+
+const getProductColorOptions = (items: Product[]): ProductColorOption[] => {
+  const byName = new Map<string, ProductColorOption>();
+  items.forEach((product) => {
+    const display = getProductColorDisplay(product.colorName, product.colorHex);
+    if (!display) return;
+    const existing = byName.get(display.name);
+    if (existing) {
+      existing.count += 1;
+    } else {
+      byName.set(display.name, { ...display, count: 1 });
+    }
+  });
+  return [...byName.values()].sort(
+    (a, b) => b.count - a.count || a.name.localeCompare(b.name, 'tr')
+  );
+};
+
+const productMatchesColors = (product: Product, selectedColors: Set<string>) => {
+  const display = getProductColorDisplay(product.colorName, product.colorHex);
+  return display ? selectedColors.has(display.name) : false;
+};
+
+// Acik renkli takozlarda (beyaz, krem) dis cizgi olmadan yuzey kaybolur.
+const isLightHexColor = (hex: string) => {
+  const value = hex.replace('#', '');
+  const r = parseInt(value.slice(0, 2), 16);
+  const g = parseInt(value.slice(2, 4), 16);
+  const b = parseInt(value.slice(4, 6), 16);
+  return (r * 299 + g * 587 + b * 114) / 1000 > 200;
+};
+
+const ColorSwatch = ({ hex, className = '' }: { hex: string; className?: string }) => (
+  <span
+    aria-hidden="true"
+    className={`shrink-0 rounded-full ${isLightHexColor(hex) ? 'ring-1 ring-inset ring-stone-300' : ''} ${className}`}
+    style={{ backgroundColor: hex }}
+  />
+);
+
 const ProductCardPlaceholder = () => (
   <div className="h-full rounded-[1.35rem] border border-stone-100 bg-white p-2 shadow-sm" aria-hidden="true">
     <div className="aspect-[4/5] rounded-[1.05rem] bg-stone-100" />
@@ -362,6 +407,10 @@ const ProductsPage = React.memo(function ProductsPage({ categorySlugOverride, on
     resolveSortFromUrl(categorySlug, searchParams.get('kategori'))
   );
   const [isSortMenuOpen, setIsSortMenuOpen] = useState(false);
+  // Renk filtresi (coklu secim, secili renklerden HERHANGI birine uyan urunler).
+  // Kategori filtresinden BAGIMSIZ ve URL'e yazilmaz (kategori SEO rotasi,
+  // renk gecici bir gorunum filtresi).
+  const [selectedColors, setSelectedColors] = useState<Set<string>>(() => new Set());
   const [productRevealBatchSize, setProductRevealBatchSize] = useState<number>(() => resolveProductRevealBatchSize());
   const [visibleProductLimit, setVisibleProductLimit] = useState<number>(() => resolveProductRevealBatchSize());
   const [isProductTransitionPending, startProductTransition] = React.useTransition();
@@ -381,9 +430,18 @@ const ProductsPage = React.memo(function ProductsPage({ categorySlugOverride, on
   const productRevealBatchSizeRef = useRef(productRevealBatchSize);
   const [productGridScrollMargin, setProductGridScrollMargin] = useState(0);
   const [productGridWidth, setProductGridWidth] = useState(0);
+  // Renk secenekleri aktif kategorideki (zaten filtrelenmis) listeden turetilir;
+  // boylece kategoride olmayan renkler gosterilmez.
+  const availableColors = React.useMemo(() => getProductColorOptions(products), [products]);
+  const displayedProducts = React.useMemo(
+    () => selectedColors.size === 0
+      ? products
+      : products.filter((product) => productMatchesColors(product, selectedColors)),
+    [products, selectedColors]
+  );
   const visibleProducts = React.useMemo(
-    () => shouldShowInitialProductPlaceholders ? products : products.slice(0, visibleProductLimit),
-    [products, shouldShowInitialProductPlaceholders, visibleProductLimit]
+    () => shouldShowInitialProductPlaceholders ? displayedProducts : displayedProducts.slice(0, visibleProductLimit),
+    [displayedProducts, shouldShowInitialProductPlaceholders, visibleProductLimit]
   );
 
   // Statik SSR ilk-satirini ANCAK gercek urun kartlari DOM'a bastiktan SONRA
@@ -401,8 +459,13 @@ const ProductsPage = React.memo(function ProductsPage({ categorySlugOverride, on
   }, [shouldShowInitialProductPlaceholders, visibleProducts.length, onInteractiveReady]);
   const hiddenProductCount = shouldShowInitialProductPlaceholders
     ? 0
-    : Math.max(0, products.length - visibleProductLimit);
+    : Math.max(0, displayedProducts.length - visibleProductLimit);
   const shouldShowManualProductReveal = hiddenProductCount > 0;
+  const shouldShowNoColorMatchMessage =
+    !shouldShowInitialProductPlaceholders &&
+    selectedColors.size > 0 &&
+    displayedProducts.length === 0 &&
+    products.length > 0;
 
   const [columns, setColumns] = useState(2);
 
@@ -659,10 +722,14 @@ const ProductsPage = React.memo(function ProductsPage({ categorySlugOverride, on
     updateProductGridScrollMargin();
   }, [
     activeCategory,
+    // Mobil renk satiri / bos-sonuc mesaji grid'in ustunde yer kaplar; gorunum
+    // degisince virtualizer scrollMargin'i yeniden olculmeli.
+    availableColors.length,
     categoryLoadError,
     columns,
     productLoadError,
     shouldShowCategoryPlaceholders,
+    shouldShowNoColorMatchMessage,
     updateProductGridScrollMargin,
   ]);
 
@@ -697,7 +764,13 @@ const ProductsPage = React.memo(function ProductsPage({ categorySlugOverride, on
 
   useEffect(() => {
     setVisibleProductLimit(productRevealBatchSizeRef.current);
-  }, [activeCategory, sortBy]);
+  }, [activeCategory, sortBy, selectedColors]);
+
+  // Kategori degisince renk secimi sifirlanir: yeni kategoride o renkler
+  // olmayabilir; sessizce bos liste gostermek yerine temiz baslangic.
+  useEffect(() => {
+    setSelectedColors((current) => (current.size === 0 ? current : new Set()));
+  }, [activeCategory]);
 
   useEffect(() => {
     const mobileQuery = window.matchMedia('(max-width: 767px)');
@@ -995,7 +1068,27 @@ const ProductsPage = React.memo(function ProductsPage({ categorySlugOverride, on
   };
 
   const handleShowMoreProducts = () => {
-    setVisibleProductLimit((currentLimit) => Math.min(products.length, currentLimit + productRevealBatchSize));
+    setVisibleProductLimit((currentLimit) => Math.min(displayedProducts.length, currentLimit + productRevealBatchSize));
+  };
+
+  const handleColorToggle = (colorName: string) => {
+    startProductTransition(() => {
+      setSelectedColors((current) => {
+        const next = new Set(current);
+        if (next.has(colorName)) {
+          next.delete(colorName);
+        } else {
+          next.add(colorName);
+        }
+        return next;
+      });
+    });
+  };
+
+  const handleClearColors = () => {
+    startProductTransition(() => {
+      setSelectedColors((current) => (current.size === 0 ? current : new Set()));
+    });
   };
 
   // CLS fix (KRITIK, olculen shift ~1.0): Next tarafinda statik SSR ilk-ekran
@@ -1079,6 +1172,48 @@ const ProductsPage = React.memo(function ProductsPage({ categorySlugOverride, on
               })}
               </div>
             </nav>
+
+            {/* Renk filtresi (mobil): kategori pill'lerinin altinda yatay kaydirilabilir
+                renk cipleri. Yalnizca aktif kategoride renkli urun varsa gorunur. */}
+            {availableColors.length > 0 && (
+              <div className="mt-2 border-t border-stone-100 px-1.5 pb-1 pt-2">
+                <div className="mb-1.5 flex items-center justify-between gap-3">
+                  <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-stone-500 sm:text-[11px] sm:tracking-[0.16em]">RENKLER</span>
+                  {selectedColors.size > 0 && (
+                    <button
+                      type="button"
+                      onClick={handleClearColors}
+                      className="cursor-pointer text-[10px] font-semibold text-stone-400 underline-offset-2 transition-colors hover:text-stone-700 hover:underline sm:text-[11px]"
+                    >
+                      Temizle ({selectedColors.size})
+                    </button>
+                  )}
+                </div>
+                <div className="max-w-full min-w-0 snap-x overflow-x-auto overscroll-x-contain pb-0.5 [scrollbar-width:none] sm:pb-1 [&::-webkit-scrollbar]:hidden">
+                  <div className="flex w-max items-center gap-1.5 sm:gap-2">
+                    {availableColors.map((color) => {
+                      const isActive = selectedColors.has(color.name);
+                      return (
+                        <button
+                          key={color.name}
+                          type="button"
+                          onClick={() => handleColorToggle(color.name)}
+                          aria-pressed={isActive}
+                          className={`group inline-flex h-9 max-w-[150px] shrink-0 snap-start appearance-none items-center justify-center gap-1.5 rounded-full border px-2.5 text-[10px] font-medium leading-tight transition-all duration-200 ease-out cursor-pointer focus:outline-none sm:h-10 sm:max-w-[190px] sm:gap-2 sm:px-3 sm:text-[12px] sm:font-semibold ${
+                            isActive
+                              ? 'border-black bg-black text-white shadow-md shadow-black/10'
+                              : 'border-stone-200 bg-stone-50 text-stone-600 hover:border-[#D4AF37]/45 hover:bg-[#D4AF37]/10 hover:text-black'
+                          }`}
+                        >
+                          <ColorSwatch hex={color.hex} className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                          <span className="min-w-0 truncate whitespace-nowrap">{color.name}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         </div>
 
@@ -1142,6 +1277,58 @@ const ProductsPage = React.memo(function ProductsPage({ categorySlugOverride, on
                 })}
               </nav>
               </div>
+
+              {/* Renk filtresi (masaustu): kategori panelinin altinda ayri panel.
+                  Coklu secim; secili renklerden herhangi birine uyan urunler kalir. */}
+              {availableColors.length > 0 && (
+                <div className="products-category-panel relative mt-3 overflow-hidden rounded-2xl border border-stone-200/80 bg-white shadow-sm shadow-stone-900/[0.04]">
+                  <div className="products-category-header border-b border-stone-100 bg-gradient-to-b from-white to-stone-50 px-4 py-3.5">
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#D4AF37]">Filtrele</span>
+                        <h2 className="mt-1 text-sm font-bold uppercase leading-none tracking-[0.14em] text-stone-950">RENKLER</h2>
+                      </div>
+                      {selectedColors.size > 0 && (
+                        <button
+                          type="button"
+                          onClick={handleClearColors}
+                          className="shrink-0 cursor-pointer rounded-full bg-stone-100 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.06em] text-stone-500 transition-colors hover:bg-stone-200 hover:text-stone-800"
+                        >
+                          Temizle
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                  <div className="p-2">
+                    {availableColors.map((color) => {
+                      const isActive = selectedColors.has(color.name);
+                      return (
+                        <button
+                          key={color.name}
+                          type="button"
+                          onClick={() => handleColorToggle(color.name)}
+                          aria-pressed={isActive}
+                          className={`products-category-option group mb-1.5 flex w-full min-w-0 items-center justify-between gap-3 rounded-xl border px-3 py-2.5 text-left text-[13px] font-semibold tracking-normal transition-all duration-200 cursor-pointer focus:outline-none last:mb-0 ${
+                            isActive
+                              ? 'border-black bg-black text-white shadow-md shadow-black/12'
+                              : 'border-transparent text-stone-600 hover:border-[#D4AF37]/40 hover:bg-[#D4AF37]/10 hover:text-black'
+                          }`}
+                        >
+                          <ColorSwatch hex={color.hex} className="h-4 w-4" />
+                          <span className="min-w-0 flex-1 truncate">{color.name}</span>
+                          <span
+                            className={`products-category-count flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold tracking-normal transition-colors ${
+                              isActive ? 'bg-[#D4AF37] text-black' : 'bg-stone-100 text-stone-400 group-hover:bg-white group-hover:text-black'
+                            }`}
+                          >
+                            {color.count}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
           </aside>
 
@@ -1235,6 +1422,19 @@ const ProductsPage = React.memo(function ProductsPage({ categorySlugOverride, on
                     {categoryLoadError}
                   </p>
                 )}
+              </div>
+            )}
+
+            {shouldShowNoColorMatchMessage && (
+              <div className="mb-3 flex flex-col items-start gap-3 rounded-xl border border-stone-200 bg-white px-4 py-4 text-sm text-stone-700 sm:mb-5 sm:flex-row sm:items-center sm:justify-between">
+                <p className="font-medium">Seçili renklerde ürün bulunamadı. Farklı bir renk deneyin veya filtreyi temizleyin.</p>
+                <button
+                  type="button"
+                  onClick={handleClearColors}
+                  className="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-[#0a261d] px-4 text-xs font-bold uppercase tracking-[0.08em] text-white transition-colors hover:bg-[#D4AF37] hover:text-stone-950"
+                >
+                  Filtreyi Temizle
+                </button>
               </div>
             )}
 

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ChevronDown, MessageSquare, Quote, ShieldCheck, Star } from '../ui/InlineIcons';
+import { ChevronDown, MessageSquare, Quote, ShieldCheck, Star, X } from '../ui/InlineIcons';
 import type { ProductReview, ProductReviewAggregate } from '../../services/reviewQueries';
 import type { Product } from '../../types';
 
@@ -67,6 +67,17 @@ export default function ProductReviewsSection({
   // yildiza tiklayinca form acilir ve secilen puan forma onceden gecer.
   const [pendingRating, setPendingRating] = useState(5);
   const [hoverRating, setHoverRating] = useState(0);
+  // Yorum fotografi buyutme (lightbox). Escape veya tiklama ile kapanir.
+  const [lightboxImage, setLightboxImage] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!lightboxImage) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setLightboxImage(null);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [lightboxImage]);
 
   const openFormWithRating = (value: number) => {
     setPendingRating(value);
@@ -242,6 +253,28 @@ export default function ProductReviewsSection({
                           )}
                           <p className="mt-1 text-[13px] leading-[1.55] text-stone-700">{review.comment}</p>
 
+                          {review.images && review.images.length > 0 && (
+                            <div className="mt-2 flex flex-wrap gap-1.5">
+                              {review.images.map((image, imageIndex) => (
+                                <button
+                                  key={imageIndex}
+                                  type="button"
+                                  onClick={() => setLightboxImage(image)}
+                                  className="cursor-zoom-in overflow-hidden rounded-lg border border-stone-200 transition-transform hover:scale-[1.03] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]/70"
+                                  aria-label={`Yorum fotoğrafını büyüt (${imageIndex + 1})`}
+                                >
+                                  <img
+                                    src={image}
+                                    alt={`${review.authorName} tarafından eklenen ürün fotoğrafı ${imageIndex + 1}`}
+                                    loading="lazy"
+                                    decoding="async"
+                                    className="h-16 w-16 object-cover md:h-20 md:w-20"
+                                  />
+                                </button>
+                              ))}
+                            </div>
+                          )}
+
                           {review.merchantReply && (
                             <div className="mt-2.5 flex gap-2 rounded-md bg-[#0a261d]/[0.04] px-2.5 py-2">
                               <Quote className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#D4AF37]" strokeWidth={2} />
@@ -270,6 +303,31 @@ export default function ProductReviewsSection({
           </div>
         </div>
       </div>
+
+      {lightboxImage && (
+        <div
+          className="fixed inset-0 z-[95] flex items-center justify-center bg-stone-950/80 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Yorum fotoğrafı"
+          onClick={() => setLightboxImage(null)}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxImage(null)}
+            className="absolute right-4 top-4 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/25"
+            aria-label="Kapat"
+          >
+            <X className="h-5 w-5" />
+          </button>
+          <img
+            src={lightboxImage}
+            alt="Müşteri yorumu fotoğrafı"
+            className="max-h-[85vh] max-w-full rounded-xl object-contain shadow-2xl"
+            onClick={(event) => event.stopPropagation()}
+          />
+        </div>
+      )}
     </section>
   );
 }

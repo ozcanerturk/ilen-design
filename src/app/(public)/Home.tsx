@@ -32,6 +32,7 @@ const loadDealsSection = () => import('@/src/components/home/DealsSection');
 const DealsSection = React.lazy(loadDealsSection);
 const NewArrivalsSection = React.lazy(() => import('@/src/components/home/NewArrivalsSection'));
 const FaqsSection = React.lazy(() => import('@/src/components/home/FaqsSection'));
+const HomeContactSection = React.lazy(() => import('@/src/components/home/HomeContactSection'));
 
 const DeferredHomeSectionFallback = () => (
   <div className="home-product-showcase-section home-product-section-reserve" aria-hidden="true" />
@@ -640,6 +641,14 @@ function Home({ skipDealsSection = false, skipBestSellersSection = false }: Home
             <DeferredFaqsSectionFallback />
           )}
         </div>
+
+        {/* Iletisim + calisma saatleri + harita: SSS'den sonra. SSS ile ayni
+            gate'i paylasir (ikisi de sayfa sonunda, ayri observer gereksiz). */}
+        {shouldLoadFaqs && (
+          <React.Suspense fallback={<DeferredHomeSectionFallback />}>
+            <HomeContactSection />
+          </React.Suspense>
+        )}
       </div>
     </>
   );

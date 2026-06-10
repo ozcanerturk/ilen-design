@@ -28,6 +28,7 @@ import HomeBestSellersSsrSection from '@/src/components/home/HomeBestSellersSsrS
 import HomeDealsSsrSection from '@/src/components/home/HomeDealsSsrSection';
 import HomeNewArrivalsSsrSection from '@/src/components/home/HomeNewArrivalsSsrSection';
 import HomeFaqsSsrSection from '@/src/components/home/HomeFaqsSsrSection';
+import HomeContactSection from '@/src/components/home/HomeContactSection';
 import HomeClient from './HomeClient';
 
 // Anasayfa basligi marka-once formatinda ve TEK parca olmali:
@@ -133,6 +134,11 @@ export default function HomePage() {
       {snapshotHasHomeProducts && (
         <HomeFaqsSsrSection initialFaqs={homeFaqs} />
       )}
+
+      {/* Iletisim + calisma saatleri + harita: SSS'den hemen sonra. Statik
+          bilesen, server-render edilir. Snapshot bos vitrin durumunda HomeClient
+          (legacy Home) bu bolumu kendisi render eder; cift basmamak icin kosullu. */}
+      {snapshotHasHomeProducts && <HomeContactSection />}
 
       {!snapshotHasHomeProducts && <HomeClient />}
 

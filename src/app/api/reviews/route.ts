@@ -33,6 +33,7 @@ interface ReviewPayload {
   productVariant?: unknown;
   rating?: unknown;
   comment?: unknown;
+  images?: unknown;
   recaptchaToken?: unknown;
   honeypot?: unknown;
 }
@@ -47,6 +48,14 @@ const AUTHOR_NAME_MAX_LENGTH = 80;
 const EMAIL_MAX_LENGTH = 200;
 const RATE_LIMIT_PER_IP_PER_HOUR = 1;
 const RATE_LIMIT_PER_IP_PER_DAY = 5;
+
+// Yorum gorselleri: client kucultulmus WebP data-URL gonderir (ProductReviewForm).
+// Firestore dokuman limiti 1MB; metin alanlariyla birlikte guvenli kalmak icin
+// gorsel basina ~300KB, toplamda ~700KB data-URL siniri uygulanir.
+const REVIEW_IMAGE_MAX_COUNT = 3;
+const REVIEW_IMAGE_MAX_LENGTH = 320_000;
+const REVIEW_IMAGES_TOTAL_MAX_LENGTH = 700_000;
+const REVIEW_IMAGE_DATA_URL_PATTERN = /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/]+={0,2}$/;
 
 // Kalite dogrulamasi (client ProductReviewForm ile AYNI mantik). Client kontrolu
 // hizli geri bildirim icin; bu sunucu kontrolu GUVENLIK icin (JS atlatilamasin,
@@ -94,6 +103,35 @@ const jsonResponse = (status: number, body: Record<string, unknown>) =>
 const sanitizeString = (value: unknown, maxLength: number): string => {
   if (typeof value !== 'string') return '';
   return value.trim().slice(0, maxLength);
+};
+
+// Gorselleri dogrular; gecersiz/asiri buyuk girdide hata mesaji doner (sessizce
+// kirpmak yerine — kullanici fotografinin kaybolmamasi icin acik geri bildirim).
+const sanitizeReviewImages = (
+  value: unknown
+): { images: string[] } | { error: string } => {
+  if (value === undefined || value === null) return { images: [] };
+  if (!Array.isArray(value)) return { error: 'Gecersiz gorsel verisi.' };
+  if (value.length > REVIEW_IMAGE_MAX_COUNT) {
+    return { error: `En fazla ${REVIEW_IMAGE_MAX_COUNT} fotograf ekleyebilirsiniz.` };
+  }
+
+  const images: string[] = [];
+  let totalLength = 0;
+  for (const item of value) {
+    if (typeof item !== 'string' || !REVIEW_IMAGE_DATA_URL_PATTERN.test(item)) {
+      return { error: 'Fotograf formati desteklenmiyor. Lutfen JPEG, PNG veya WebP yukleyin.' };
+    }
+    if (item.length > REVIEW_IMAGE_MAX_LENGTH) {
+      return { error: 'Fotograflardan biri cok buyuk. Lutfen daha kucuk bir fotograf deneyin.' };
+    }
+    totalLength += item.length;
+    images.push(item);
+  }
+  if (totalLength > REVIEW_IMAGES_TOTAL_MAX_LENGTH) {
+    return { error: 'Fotograflarin toplam boyutu cok buyuk. Lutfen daha az/kucuk fotograf ekleyin.' };
+  }
+  return { images };
 };
 
 const sanitizeRating = (value: unknown): number => {
@@ -285,6 +323,11 @@ export async function POST(request: Request): Promise<Response> {
   const rating = sanitizeRating(payload.rating);
   const comment = sanitizeString(payload.comment, COMMENT_MAX_LENGTH);
   const recaptchaToken = sanitizeString(payload.recaptchaToken, 4096);
+  const imagesResult = sanitizeReviewImages(payload.images);
+  if ('error' in imagesResult) {
+    return jsonResponse(400, { success: false, error: imagesResult.error });
+  }
+  const images = imagesResult.images;
 
   if (!productId) return jsonResponse(400, { success: false, error: 'Urun bilgisi eksik.' });
   if (!authorName || authorName.length < 3) {
@@ -390,6 +433,7 @@ export async function POST(request: Request): Promise<Response> {
       verified: false,
       receivedAt: orderApproxDate || now,
       createdAt: now,
+      ...(images.length > 0 ? { images } : {}),
       submissionMetadata: {
         authorEmail,
         phoneSuffix,

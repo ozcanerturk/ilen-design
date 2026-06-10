@@ -156,6 +156,8 @@ function AdminProductReviewsContent({ openSections, toggleSection }: AdminProduc
   const [rejectTarget, setRejectTarget] = useState<ProductReview | null>(null);
   const [rejectReason, setRejectReason] = useState<string>('no-order');
   const [rejectNote, setRejectNote] = useState<string>('');
+  // Musterinin yorumla gonderdigi fotografi buyutme (moderasyon onizlemesi).
+  const [previewImage, setPreviewImage] = useState<string | null>(null);
 
   const refresh = async () => {
     setIsLoading(true);
@@ -701,6 +703,27 @@ function AdminProductReviewsContent({ openSections, toggleSection }: AdminProduc
                               )}
                               <p className="mt-1 text-sm leading-6 text-stone-700">{review.comment}</p>
 
+                              {review.images && review.images.length > 0 && (
+                                <div className="mt-2 flex flex-wrap gap-1.5">
+                                  {review.images.map((image, imageIndex) => (
+                                    <button
+                                      key={imageIndex}
+                                      type="button"
+                                      onClick={() => setPreviewImage(image)}
+                                      className="cursor-zoom-in overflow-hidden rounded-lg border border-stone-200 transition-transform hover:scale-[1.03]"
+                                      title="Fotoğrafı büyüt"
+                                    >
+                                      <img
+                                        src={image}
+                                        alt={`Müşteri fotoğrafı ${imageIndex + 1}`}
+                                        loading="lazy"
+                                        className="h-16 w-16 object-cover"
+                                      />
+                                    </button>
+                                  ))}
+                                </div>
+                              )}
+
                               {review.merchantReply && (
                                 <div className="mt-2 rounded-lg border border-[#D4AF37]/30 bg-[#0a261d]/[0.04] p-2.5">
                                   <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-[#0a261d]">
@@ -927,6 +950,31 @@ function AdminProductReviewsContent({ openSections, toggleSection }: AdminProduc
               </div>
             </>
           )}
+        </div>
+      )}
+
+      {/* Musteri fotografi onizleme */}
+      {previewImage && (
+        <div
+          className="fixed inset-0 z-[95] flex items-center justify-center bg-stone-950/80 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setPreviewImage(null)}
+        >
+          <button
+            type="button"
+            onClick={() => setPreviewImage(null)}
+            className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/25"
+            aria-label="Kapat"
+          >
+            <X className="h-5 w-5" />
+          </button>
+          <img
+            src={previewImage}
+            alt="Müşteri yorumu fotoğrafı"
+            className="max-h-[85vh] max-w-full rounded-xl object-contain shadow-2xl"
+            onClick={(event) => event.stopPropagation()}
+          />
         </div>
       )}
 

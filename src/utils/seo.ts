@@ -3,6 +3,7 @@ import { getSeoProductPath, getSeoProductSlug, slugifySeo, truncateSeoDescriptio
 import {
   CONTACT_EMAIL,
   CONTACT_INSTAGRAM_URL,
+  CONTACT_MAPS_URL,
   CONTACT_PHONE_E164,
   RETURN_POLICY_DAYS,
   SHIPPING_COUNTRY,
@@ -142,6 +143,7 @@ const LOCAL_BUSINESS_SCHEMA = {
   logo: DEFAULT_OG_IMAGE,
   email: CONTACT_EMAIL,
   telephone: CONTACT_PHONE_E164,
+  hasMap: CONTACT_MAPS_URL,
   priceRange: '$$',
   areaServed: {
     '@type': 'Country',

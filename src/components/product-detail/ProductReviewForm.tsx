@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { AlertCircle, CheckCircle, Loader2, Star, X } from '../ui/InlineIcons';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { AlertCircle, CheckCircle, Images, Loader2, Star, X } from '../ui/InlineIcons';
 import type { Product } from '../../types';
 
 const RECAPTCHA_V3_SITE_KEY = process.env.NEXT_PUBLIC_RECAPTCHA_V3_SITE_KEY;
@@ -129,6 +129,44 @@ const isPlausibleComment = (value: string) => {
   return uniqueWords.size >= 3;
 };
 
+// Yorum fotograflari: client'ta kucultulur (WebP, max 1000px) ve data-URL olarak
+// API'ye gonderilir. R2 gorsel servisi admin yetkisi istedigi icin public gonderim
+// dokumana gomulur; sunucu (api/reviews) ayni sinirlari ayrica dogrular.
+const MAX_REVIEW_IMAGES = 3;
+const REVIEW_IMAGE_DATA_URL_MAX_LENGTH = 300_000;
+
+const fileToDataUrl = (file: File): Promise<string> =>
+  new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ''));
+    reader.onerror = () => reject(new Error('Fotoğraf okunamadı.'));
+    reader.readAsDataURL(file);
+  });
+
+// Boyut limitine sigana kadar kademeli kucultme dener. compressImage WebP encode
+// edemeyen tarayicida orijinali dondurebilir; data-URL deseni sunucuda da
+// dogrulandigindan burada sadece boyut/onek kontrolu yeterli.
+const compressReviewImageToDataUrl = async (file: File): Promise<string> => {
+  const { compressImage } = await import('../../utils/imageUpload');
+  const attempts = [
+    { quality: 0.72, maxDimension: 1000 },
+    { quality: 0.6, maxDimension: 800 },
+    { quality: 0.5, maxDimension: 640 },
+  ];
+
+  for (const attempt of attempts) {
+    const compressed = await compressImage(file, attempt.quality, attempt.maxDimension);
+    const dataUrl = await fileToDataUrl(compressed);
+    if (dataUrl.startsWith('data:image/') && dataUrl.length <= REVIEW_IMAGE_DATA_URL_MAX_LENGTH) {
+      return dataUrl;
+    }
+  }
+
+  throw new Error('Fotoğraf küçültülemedi. Lütfen daha küçük bir fotoğraf deneyin.');
+};
+
+type ReviewImage = { id: string; dataUrl: string };
+
 type SubmitStatus = 'idle' | 'sending' | 'success' | 'error';
 
 interface ProductReviewFormProps {
@@ -166,8 +204,56 @@ export default function ProductReviewForm({
   const [orderApproxDate, setOrderApproxDate] = useState('');
   const [productVariant, setProductVariant] = useState(productVariantOptions?.[0] || '');
   const [comment, setComment] = useState('');
+  const [images, setImages] = useState<ReviewImage[]>([]);
+  const [isProcessingImages, setIsProcessingImages] = useState(false);
+  const [imageError, setImageError] = useState('');
+  const imageInputRef = useRef<HTMLInputElement>(null);
   const [kvkkAccepted, setKvkkAccepted] = useState(false);
   const [honeypot, setHoneypot] = useState('');
+
+  const handleImageSelect = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const fileList = Array.from(event.target.files || []);
+    // Ayni dosya tekrar secilebilsin diye input degerini hemen sifirla.
+    event.target.value = '';
+    if (fileList.length === 0) return;
+
+    setImageError('');
+    const remainingSlots = MAX_REVIEW_IMAGES - images.length;
+    if (remainingSlots <= 0) {
+      setImageError(`En fazla ${MAX_REVIEW_IMAGES} fotoğraf ekleyebilirsiniz.`);
+      return;
+    }
+    if (fileList.length > remainingSlots) {
+      setImageError(`En fazla ${MAX_REVIEW_IMAGES} fotoğraf ekleyebilirsiniz; ilk ${remainingSlots} fotoğraf alındı.`);
+    }
+
+    setIsProcessingImages(true);
+    try {
+      for (const file of fileList.slice(0, remainingSlots)) {
+        if (!file.type.startsWith('image/')) {
+          setImageError('Yalnızca fotoğraf dosyaları ekleyebilirsiniz (JPEG, PNG, WebP).');
+          continue;
+        }
+        try {
+          const dataUrl = await compressReviewImageToDataUrl(file);
+          setImages((current) =>
+            current.length >= MAX_REVIEW_IMAGES
+              ? current
+              : [...current, { id: `${Date.now()}-${Math.random().toString(36).slice(2)}`, dataUrl }]
+          );
+        } catch (err) {
+          setImageError(err instanceof Error ? err.message : 'Fotoğraf eklenemedi. Lütfen tekrar deneyin.');
+        }
+      }
+    } finally {
+      setIsProcessingImages(false);
+    }
+  };
+
+  const handleRemoveImage = (id: string) => {
+    setImages((current) => current.filter((image) => image.id !== id));
+    setImageError('');
+  };
 
   useEffect(() => {
     if (hasAlreadyReviewed || !hasRecaptchaConfig) return;
@@ -272,6 +358,7 @@ export default function ProductReviewForm({
           productVariant: productVariant.trim(),
           rating,
           comment: comment.trim(),
+          images: images.map((image) => image.dataUrl),
           recaptchaToken,
           honeypot,
         }),
@@ -476,6 +563,63 @@ export default function ProductReviewForm({
         />
       </div>
 
+      <div className="mt-3">
+        <span className={labelClass}>
+          Ürün Fotoğrafları
+          <span className="ml-1 font-normal text-stone-400">(opsiyonel, en fazla {MAX_REVIEW_IMAGES})</span>
+        </span>
+        <input
+          ref={imageInputRef}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          multiple
+          className="hidden"
+          onChange={(e) => { void handleImageSelect(e); }}
+        />
+        <div className="flex flex-wrap items-center gap-2">
+          {images.map((image) => (
+            <div key={image.id} className="relative h-16 w-16 overflow-hidden rounded-lg border border-stone-200 bg-stone-50">
+              <img src={image.dataUrl} alt="Yorum fotoğrafı önizleme" className="h-full w-full object-cover" />
+              <button
+                type="button"
+                onClick={() => handleRemoveImage(image.id)}
+                className="absolute right-0.5 top-0.5 flex h-5 w-5 cursor-pointer items-center justify-center rounded-full bg-stone-900/70 text-white transition-colors hover:bg-red-600"
+                aria-label="Fotoğrafı kaldır"
+              >
+                <X className="h-3 w-3" />
+              </button>
+            </div>
+          ))}
+          {images.length < MAX_REVIEW_IMAGES && (
+            <button
+              type="button"
+              onClick={() => imageInputRef.current?.click()}
+              disabled={isProcessingImages}
+              className="flex h-16 w-16 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-stone-300 bg-white text-stone-400 transition-colors hover:border-[#D4AF37] hover:text-[#0a261d] disabled:cursor-wait disabled:opacity-60"
+              aria-label="Fotoğraf ekle"
+            >
+              {isProcessingImages ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <>
+                  <Images className="h-4 w-4" />
+                  <span className="text-[10px] font-semibold">Ekle</span>
+                </>
+              )}
+            </button>
+          )}
+        </div>
+        <p className="mt-1 text-[11px] text-stone-400">
+          Ürünün kullanımda olduğu fotoğraflar yorumunuzun yayınlanma şansını artırır.
+        </p>
+        {imageError && (
+          <p className="mt-1 flex items-start gap-1.5 text-[11.5px] text-red-600">
+            <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+            {imageError}
+          </p>
+        )}
+      </div>
+
       {errorMessage && (
         <div className="mt-3 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-2.5 py-2 text-[11.5px] text-red-700">
           <AlertCircle className="h-3.5 w-3.5 shrink-0" />
@@ -513,7 +657,7 @@ export default function ProductReviewForm({
         </button>
         <button
           type="submit"
-          disabled={status === 'sending'}
+          disabled={status === 'sending' || isProcessingImages}
           className="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-[#0a261d] px-4 text-[12.5px] font-semibold text-white transition-colors hover:bg-[#D4AF37] hover:text-[#0a261d] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {status === 'sending' ? (
