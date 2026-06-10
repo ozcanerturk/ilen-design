@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/src/lib/navigation';
 import type { HeroBanner } from '../../admin/AdminHeroBanners';
 import type { HeroBannerThemeTokens } from '../heroBannerThemes';
 import {

@@ -6,7 +6,7 @@
 //
 // KRITIK: src/services/homepageSnapshot.ts'i IMPORT ETMIYORUZ. O modul agir bir
 // CLIENT servisi (localStorage yardimcilari, subscribeToLocalStorageKey,
-// import.meta.env.DEV). Server component'inden import edilirse gereksiz/uyumsuz
+// process.env tabanli dev kontrolleri). Server component'inden import edilirse gereksiz/uyumsuz
 // kod bundle'a girer. Bunun yerine JSON'u dogrudan import ediyoruz; webpack
 // icerigini bundle'a gomer (fs YOK) ve hem build-time hem runtime calisir.
 // Ayni izolasyon kalibi heroPreload.ts ve productSnapshot.ts'te de uygulandi.

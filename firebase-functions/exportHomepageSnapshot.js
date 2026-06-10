@@ -26,14 +26,14 @@ if (fs.existsSync(localEnvPath)) {
   }
 }
 
-const SITE_URL = (process.env.VITE_SITE_URL || process.env.SITE_URL || 'https://www.ilendesign.com').replace(/\/+$/, '');
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || process.env.SITE_URL || 'https://www.ilendesign.com').replace(/\/+$/, '');
 const PROJECT_ID =
   process.env.FIREBASE_PROJECT_ID ||
-  process.env.VITE_FIREBASE_PROJECT_ID ||
+  process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID ||
   process.env.GCLOUD_PROJECT ||
   process.env.GOOGLE_CLOUD_PROJECT ||
   'ilendesign';
-const FIREBASE_API_KEY = process.env.FIREBASE_API_KEY || process.env.VITE_FIREBASE_API_KEY;
+const FIREBASE_API_KEY = process.env.FIREBASE_API_KEY || process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
 const ALLOW_PUBLIC_FIRESTORE_REST_SNAPSHOT =
   process.env.ALLOW_PUBLIC_FIRESTORE_REST_SNAPSHOT === 'true';
 
@@ -1097,7 +1097,7 @@ const readCollectionWithRest = async (collectionId) => {
   }
 
   if (!FIREBASE_API_KEY) {
-    throw new Error('VITE_FIREBASE_API_KEY bulunamadı; REST fallback çalışamaz.');
+    throw new Error('FIREBASE_API_KEY bulunamadı; REST fallback çalışamaz.');
   }
 
   const documents = [];
@@ -1125,7 +1125,7 @@ const readDocumentWithRest = async (documentPath) => {
   }
 
   if (!FIREBASE_API_KEY) {
-    throw new Error('VITE_FIREBASE_API_KEY bulunamadı; REST fallback çalışamaz.');
+    throw new Error('FIREBASE_API_KEY bulunamadı; REST fallback çalışamaz.');
   }
 
   const url = new URL(`https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents/${documentPath}`);
@@ -1147,7 +1147,7 @@ const readActiveProductsWithRest = async () => {
   }
 
   if (!FIREBASE_API_KEY) {
-    throw new Error('VITE_FIREBASE_API_KEY bulunamadı; REST fallback çalışamaz.');
+    throw new Error('FIREBASE_API_KEY bulunamadı; REST fallback çalışamaz.');
   }
 
   const url = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents:runQuery?key=${FIREBASE_API_KEY}`;

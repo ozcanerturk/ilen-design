@@ -21,9 +21,6 @@
     "paths": {
       "@/*": [
         "./*"
-      ],
-      "react-router-dom": [
-        "./src/app/_lib/react-router-next-shim.tsx"
       ]
     },
     "allowImportingTsExtensions": true,

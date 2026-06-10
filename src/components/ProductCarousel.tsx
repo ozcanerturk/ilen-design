@@ -1,5 +1,5 @@
 import React, { useRef, useState, useCallback, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/src/lib/navigation';
 import { ArrowRight, Sparkles, ChevronLeftIcon as ChevronLeft, ChevronRightIcon as ChevronRight } from './ui/InlineIcons';
 import type { AddToCart, Product } from '../types';
 import ProductCard from './ProductCard';

@@ -30,9 +30,9 @@ export const ensureAppCheck = async () => {
   if (state.initialized) return;
   if (state.initializationPromise) return state.initializationPromise;
 
-  const siteKey = import.meta.env.VITE_FIREBASE_APP_CHECK_SITE_KEY;
+  const siteKey = process.env.NEXT_PUBLIC_FIREBASE_APP_CHECK_SITE_KEY;
   if (!siteKey) {
-    if (import.meta.env.DEV && !state.missingSiteKeyWarningShown) {
+    if (process.env.NODE_ENV !== 'production' && !state.missingSiteKeyWarningShown) {
       console.warn('Firebase App Check site key is missing; App Check was not initialized.');
       state.missingSiteKeyWarningShown = true;
     }
@@ -40,8 +40,8 @@ export const ensureAppCheck = async () => {
   }
 
   state.initializationPromise = (async () => {
-    const debugToken = import.meta.env.VITE_FIREBASE_APPCHECK_DEBUG_TOKEN;
-    if (import.meta.env.DEV && debugToken) {
+    const debugToken = process.env.NEXT_PUBLIC_FIREBASE_APPCHECK_DEBUG_TOKEN;
+    if (process.env.NODE_ENV !== 'production' && debugToken) {
       (window as Window & { FIREBASE_APPCHECK_DEBUG_TOKEN?: boolean | string }).FIREBASE_APPCHECK_DEBUG_TOKEN =
         debugToken === 'true' ? true : debugToken;
     }
@@ -58,7 +58,7 @@ export const ensureAppCheck = async () => {
       if (!isAppCheckAlreadyInitializedError(error)) throw error;
     }
 
-    if (import.meta.env.PROD && appCheckInstance) {
+    if (process.env.NODE_ENV === 'production' && appCheckInstance) {
       await getToken(appCheckInstance, false);
     }
 

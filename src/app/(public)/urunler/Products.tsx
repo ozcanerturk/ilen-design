@@ -1,27 +1,27 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams, useSearchParams } from '@/src/lib/navigation';
 import { type DocumentData, type QueryDocumentSnapshot } from 'firebase/firestore/lite';
-import { ArrowUpDown, ChevronDown, Menu } from '../components/ui/InlineIcons';
-import ProductCard from '../components/ProductCard';
-import Seo from '../components/Seo';
+import { ArrowUpDown, ChevronDown, Menu } from '@/src/components/ui/InlineIcons';
+import ProductCard from '@/src/components/ProductCard';
+import Seo from '@/src/components/Seo';
 import {
   ALL_PRODUCTS_CATEGORY,
   BEST_SELLERS_CATEGORY,
   DISCOUNTED_CATEGORY,
-} from '../constants/productCategories';
+} from '@/src/constants/productCategories';
 import {
   fetchPublicHomepageSnapshotFile,
   readCachedHomepageSnapshot,
   type HomepageSnapshot,
-} from '../services/homepageSnapshot';
-import type { Product } from '../types';
-import { getProductCategoryNames, productBelongsToCategory } from '../utils/productCategoryFields';
-import { runAfterPageSettled } from '../utils/runAfterCriticalPaint';
-import { buildWebPageSchema, canonicalUrl, getCategoryPath, getCategorySlug } from '../utils/seo';
+} from '@/src/services/homepageSnapshot';
+import type { Product } from '@/src/types';
+import { getProductCategoryNames, productBelongsToCategory } from '@/src/utils/productCategoryFields';
+import { runAfterPageSettled } from '@/src/utils/runAfterCriticalPaint';
+import { buildWebPageSchema, canonicalUrl, getCategoryPath, getCategorySlug } from '@/src/utils/seo';
 import { getCategoryLead } from '@/src/app/(public)/urunler/[kategori]/categorySeoContent';
-import { useShopInteractionsState, useShopInteractionsApi } from '../contexts/ShopInteractionsContext';
-import { readLocalStorage, writeJsonLocalStorageIfChanged } from '../utils/localStorage';
-import { PRODUCTS_MOBILE_NAV_SCROLL_KEY } from '../constants/storage';
+import { useShopInteractionsState, useShopInteractionsApi } from '@/src/contexts/ShopInteractionsContext';
+import { readLocalStorage, writeJsonLocalStorageIfChanged } from '@/src/utils/localStorage';
+import { PRODUCTS_MOBILE_NAV_SCROLL_KEY } from '@/src/constants/storage';
 import { useWindowVirtualizer } from '@tanstack/react-virtual';
 
 const PAGE_SIZE = 24;
@@ -762,7 +762,7 @@ const ProductsPage = React.memo(function ProductsPage({ categorySlugOverride, on
     // PERF: snapshot kategorileri yeterli; Firestore'dan kategori tazelemesi
     // (reCAPTCHA tetikler) yalnizca PREFER_SNAPSHOT_ONLY kapaliyken yapilir.
     if (!PREFER_SNAPSHOT_ONLY) {
-      import('../services/categoryQueries')
+      import('@/src/services/categoryQueries')
         .then(({ fetchProductFilterCategories }) => fetchProductFilterCategories())
         .then((categoryNames) => {
           if (!isMounted) return;
@@ -841,7 +841,7 @@ const ProductsPage = React.memo(function ProductsPage({ categorySlugOverride, on
     isLoadingProductsRef.current = true;
     setIsLoadingProducts(true);
     try {
-      const { fetchActiveProductPage } = await import('../services/productQueries');
+      const { fetchActiveProductPage } = await import('@/src/services/productQueries');
       const result = await fetchActiveProductPage({
         pageSize: PAGE_SIZE,
         category: categoryOverride || activeCategory,

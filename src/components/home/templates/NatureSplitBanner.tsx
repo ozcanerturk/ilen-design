@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/src/lib/navigation';
 import LiteYouTube from '../../LiteYouTube';
 import { OptimizedImage } from '../../../components/ui/OptimizedImage';
 import { extractYoutubeId } from '../../../utils/youtube';

@@ -1,21 +1,21 @@
 import React, { useState, useEffect } from 'react';
-import { Images, Instagram, X } from '../components/ui/InlineIcons';
-import LiteYouTube from '../components/LiteYouTube';
-import Seo from '../components/Seo';
-import { PublicPageHero } from '../components/layout/PublicPageHero';
-import { ResponsivePicture } from '../components/ui/ResponsivePicture';
-import { readCachedPublicPortfolioItems, type PublicPortfolioItem } from '../services/publicContentQueries';
-import { useModalAccessibility } from '../hooks/useModalAccessibility';
-import { CONTACT_INSTAGRAM_URL } from '../constants/contact';
-import { canonicalUrl } from '../utils/seo';
-import { buildPortfolioImageAlt } from '../utils/portfolioAlt';
-import { runAfterPageSettled } from '../utils/runAfterCriticalPaint';
-import { extractYoutubeId } from '../utils/youtube';
+import { Images, Instagram, X } from '@/src/components/ui/InlineIcons';
+import LiteYouTube from '@/src/components/LiteYouTube';
+import Seo from '@/src/components/Seo';
+import { PublicPageHero } from '@/src/components/layout/PublicPageHero';
+import { ResponsivePicture } from '@/src/components/ui/ResponsivePicture';
+import { readCachedPublicPortfolioItems, type PublicPortfolioItem } from '@/src/services/publicContentQueries';
+import { useModalAccessibility } from '@/src/hooks/useModalAccessibility';
+import { CONTACT_INSTAGRAM_URL } from '@/src/constants/contact';
+import { canonicalUrl } from '@/src/utils/seo';
+import { buildPortfolioImageAlt } from '@/src/utils/portfolioAlt';
+import { runAfterPageSettled } from '@/src/utils/runAfterCriticalPaint';
+import { extractYoutubeId } from '@/src/utils/youtube';
 import {
   buildImageSrcSet,
   getSmallestImageVariantUrl,
   type ResponsiveImageVariant,
-} from '../utils/imageVariants';
+} from '@/src/utils/imageVariants';
 
 type PortfolioItem = PublicPortfolioItem;
 
@@ -211,12 +211,6 @@ const createDeferredPortfolioImageRegistry = (): DeferredPortfolioImageRegistry 
 };
 
 const deferredPortfolioImageRegistry = createDeferredPortfolioImageRegistry();
-
-if (import.meta.hot) {
-  import.meta.hot.dispose(() => {
-    deferredPortfolioImageRegistry.reset();
-  });
-}
 
 const useDeferredPortfolioImage = (loadImmediately: boolean) => {
   const [shouldLoad, setShouldLoad] = React.useState(loadImmediately);
@@ -551,7 +545,7 @@ const Portfolio = React.memo(function Portfolio({ onInteractiveReady }: Portfoli
 
     let cancelRefresh: (() => void) | undefined;
 
-    import('../services/publicContentQueries')
+    import('@/src/services/publicContentQueries')
       .then(({ fetchPublicPortfolioItems, readCachedPublicPortfolioItems }) => {
         const cachedPortfolioImages = readCachedPublicPortfolioItems();
         if (isMounted && cachedPortfolioImages && loadAttempt === 0) {

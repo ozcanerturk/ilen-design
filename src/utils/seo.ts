@@ -9,14 +9,15 @@ import {
 } from '../constants/contact';
 
 export const SITE_NAME = 'İlen Design';
-const META_ENV = import.meta.env ?? {};
-export const SITE_URL = ((META_ENV.VITE_SITE_URL as string | undefined) || 'https://www.ilendesign.com')
+// NOT: process.env.NEXT_PUBLIC_* erisimleri literal olmali (Next build-time
+// inline eder); obje uzerinden dinamik okuma client bundle'da bos kalir.
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.ilendesign.com')
   .replace(/\/+$/, '');
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/favicon/favicon-512x512.png`;
-const BUSINESS_STREET_ADDRESS = (META_ENV.VITE_BUSINESS_STREET_ADDRESS as string | undefined)?.trim();
-const BUSINESS_ADDRESS_LOCALITY = (META_ENV.VITE_BUSINESS_ADDRESS_LOCALITY as string | undefined)?.trim();
-const BUSINESS_ADDRESS_REGION = (META_ENV.VITE_BUSINESS_ADDRESS_REGION as string | undefined)?.trim();
-const BUSINESS_POSTAL_CODE = (META_ENV.VITE_BUSINESS_POSTAL_CODE as string | undefined)?.trim();
+const BUSINESS_STREET_ADDRESS = process.env.NEXT_PUBLIC_BUSINESS_STREET_ADDRESS?.trim();
+const BUSINESS_ADDRESS_LOCALITY = process.env.NEXT_PUBLIC_BUSINESS_ADDRESS_LOCALITY?.trim();
+const BUSINESS_ADDRESS_REGION = process.env.NEXT_PUBLIC_BUSINESS_ADDRESS_REGION?.trim();
+const BUSINESS_POSTAL_CODE = process.env.NEXT_PUBLIC_BUSINESS_POSTAL_CODE?.trim();
 
 export { slugifySeo, truncateSeoDescription };
 

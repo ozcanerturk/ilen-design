@@ -1,7 +1,7 @@
 const jsonStringCache = new WeakMap<object, string>();
 const storageWarningKeys = new Set<string>();
 
-const shouldWarnStorageFailure = () => import.meta.env?.DEV === true;
+const shouldWarnStorageFailure = () => process.env.NODE_ENV !== 'production';
 
 const warnStorageFailureOnce = (operation: string, key: string, error: unknown) => {
   if (!shouldWarnStorageFailure()) return;

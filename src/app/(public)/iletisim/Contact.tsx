@@ -1,6 +1,6 @@
 import React, { useState, useRef } from 'react';
-import { Phone, Mail, MapPin, CheckCircle, AlertCircle, Loader2 } from '../components/ui/InlineIcons';
-import Seo from '../components/Seo';
+import { Phone, Mail, MapPin, CheckCircle, AlertCircle, Loader2 } from '@/src/components/ui/InlineIcons';
+import Seo from '@/src/components/Seo';
 import {
   CONTACT_ADDRESS_FULL,
   CONTACT_EMAIL,
@@ -10,10 +10,10 @@ import {
   CONTACT_MAPS_URL,
   CONTACT_PHONE_DISPLAY,
   CONTACT_PHONE_HREF,
-} from '../constants/contact';
-import { canonicalUrl } from '../utils/seo';
-import { getWhatsAppHref, showWhatsAppUnavailableMessage } from '../utils/whatsapp';
-import { fetchPriorityAttr } from '../utils/fetchPriorityAttr';
+} from '@/src/constants/contact';
+import { canonicalUrl } from '@/src/utils/seo';
+import { getWhatsAppHref, showWhatsAppUnavailableMessage } from '@/src/utils/whatsapp';
+import { fetchPriorityAttr } from '@/src/utils/fetchPriorityAttr';
 
 function InstagramIcon({ className }: { className?: string }) {
   return (
@@ -25,7 +25,7 @@ function InstagramIcon({ className }: { className?: string }) {
   );
 }
 
-const RECAPTCHA_V3_SITE_KEY = import.meta.env.VITE_RECAPTCHA_V3_SITE_KEY;
+const RECAPTCHA_V3_SITE_KEY = process.env.NEXT_PUBLIC_RECAPTCHA_V3_SITE_KEY;
 const CONTACT_FORM_SUBMIT_ERROR_MESSAGE = 'Mesaj gönderilemedi. Lütfen WhatsApp, telefon veya e-posta ile iletişime geçin.';
 const CONTACT_FORM_CONFIG_ERROR_MESSAGE = 'İletişim formu şu anda yapılandırılmamış. Lütfen WhatsApp, telefon veya e-posta ile iletişime geçin.';
 const RECAPTCHA_ERROR_MESSAGE = 'Güvenlik doğrulaması tamamlanamadı. Lütfen tekrar deneyin.';
@@ -168,7 +168,7 @@ export default function Contact() {
         return;
       }
 
-      const { submitContactForm } = await import('../services/contactForm');
+      const { submitContactForm } = await import('@/src/services/contactForm');
       await submitContactForm({ ...payloadBase, recaptchaToken });
 
       setStatus('success');

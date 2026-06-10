@@ -1,15 +1,15 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowRight, ChevronDown, ChevronUp, MessageCircle, PhoneCall, Star } from '../components/ui/InlineIcons';
-import Seo from '../components/Seo';
-import { PublicPageHero } from '../components/layout/PublicPageHero';
-import { CONTACT_PHONE_DISPLAY, CONTACT_PHONE_HREF } from '../constants/contact';
-import { FALLBACK_PUBLIC_FAQS } from '../data/publicContentFallbacks';
+import { ArrowRight, ChevronDown, ChevronUp, MessageCircle, PhoneCall, Star } from '@/src/components/ui/InlineIcons';
+import Seo from '@/src/components/Seo';
+import { PublicPageHero } from '@/src/components/layout/PublicPageHero';
+import { CONTACT_PHONE_DISPLAY, CONTACT_PHONE_HREF } from '@/src/constants/contact';
+import { FALLBACK_PUBLIC_FAQS } from '@/src/data/publicContentFallbacks';
 import {
   fetchPublicFaqs,
   readCachedPublicFaqs,
   type PublicFaq,
-} from '../services/publicContentQueries';
-import { buildFaqPageSchema, canonicalUrl } from '../utils/seo';
+} from '@/src/services/publicContentQueries';
+import { buildFaqPageSchema, canonicalUrl } from '@/src/utils/seo';
 
 const resolvePublishedFaqs = (items: PublicFaq[] | null | undefined) =>
   items && items.length > 0 ? items : FALLBACK_PUBLIC_FAQS;

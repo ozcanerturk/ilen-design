@@ -12,7 +12,7 @@ import { usePortfolioInteractiveReady } from './PortfolioInteractiveReadyContext
 //
 // urunler/PersistentProductsClient.tsx ile ayni kalip; portfolyoda kategori
 // parametresi olmadigi icin daha basit.
-const Portfolio = dynamic(() => import('@/src/legacy-pages/Portfolio'), {
+const Portfolio = dynamic(() => import('./Portfolio'), {
   ssr: false,
   loading: () => null,
 });

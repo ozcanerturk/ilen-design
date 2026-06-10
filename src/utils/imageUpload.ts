@@ -584,7 +584,7 @@ const uploadFileToCloudflareR2 = async (file: File, signal?: AbortSignal, token?
 
   const uploadToken = token || await getFirebaseIdToken();
 
-  const uploaderUrl = import.meta.env.VITE_IMAGE_UPLOADER_URL;
+  const uploaderUrl = process.env.NEXT_PUBLIC_IMAGE_UPLOADER_URL;
   if (!uploaderUrl) {
     throw new Error('Gorsel yukleme servisi tanimli degil.');
   }
@@ -694,7 +694,7 @@ export const collectImageUrlsDeep = (value: unknown, acc: Set<string> = new Set(
 // `DELETE /admin/delete` JSON body {keys:[...]} bekler. Best-effort: hata firlatmaz,
 // silinen sayiyi doner (urun silme akisini R2 hatasi bloklamasin).
 export const deleteImagesFromR2 = async (urls: string[]): Promise<number> => {
-  const uploaderUrl = import.meta.env.VITE_IMAGE_UPLOADER_URL;
+  const uploaderUrl = process.env.NEXT_PUBLIC_IMAGE_UPLOADER_URL;
   if (!uploaderUrl) return 0;
 
   const keys = [...new Set(
@@ -748,7 +748,7 @@ export const garbageCollectOrphanImages = async (
   usedUrls: string[],
   dryRun: boolean
 ): Promise<OrphanGcResult> => {
-  const uploaderUrl = import.meta.env.VITE_IMAGE_UPLOADER_URL;
+  const uploaderUrl = process.env.NEXT_PUBLIC_IMAGE_UPLOADER_URL;
   if (!uploaderUrl) throw new Error('Gorsel servisi tanimli degil.');
 
   const usedKeys = [...new Set(

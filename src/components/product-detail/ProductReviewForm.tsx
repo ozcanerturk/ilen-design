@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { AlertCircle, CheckCircle, Loader2, Star, X } from '../ui/InlineIcons';
 import type { Product } from '../../types';
 
-const RECAPTCHA_V3_SITE_KEY = import.meta.env.VITE_RECAPTCHA_V3_SITE_KEY;
+const RECAPTCHA_V3_SITE_KEY = process.env.NEXT_PUBLIC_RECAPTCHA_V3_SITE_KEY;
 const RECAPTCHA_ACTION = 'submit_review';
 const RECAPTCHA_SCRIPT_SELECTOR = 'script[data-recaptcha-v3]';
 const REVIEWED_STORAGE_KEY_PREFIX = 'ilen:reviewed:';

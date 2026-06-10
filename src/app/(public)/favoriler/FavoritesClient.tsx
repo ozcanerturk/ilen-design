@@ -2,7 +2,7 @@
 
 import dynamic from 'next/dynamic';
 
-const Favorites = dynamic(() => import('@/src/legacy-pages/Favorites'), {
+const Favorites = dynamic(() => import('./Favorites'), {
   ssr: false,
   loading: () => (
     <div className="min-h-screen pt-[calc(var(--app-header-height,6rem)+2rem)] text-center">

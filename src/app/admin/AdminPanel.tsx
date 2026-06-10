@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
-import '../admin.css';
-import { FirebaseProvider, useAuth } from '../components/FirebaseProvider';
+import '@/src/admin.css';
+import { FirebaseProvider, useAuth } from '@/src/components/FirebaseProvider';
 import { signInWithPopup, GoogleAuthProvider, signOut } from 'firebase/auth';
-import { auth } from '../services/firebaseAuth';
+import { auth } from '@/src/services/firebaseAuth';
 import { AlertTriangle, ChevronDown, LogOut, RefreshCw, UploadCloud, X } from 'lucide-react';
-import { requestSeoDeploy } from '../services/seoDeploy';
-import Seo from '../components/Seo';
-import { AdminToastViewport } from '../components/ui/AdminToast';
-import { getAdminAccessState } from '../utils/adminAccessState';
+import { requestSeoDeploy } from '@/src/services/seoDeploy';
+import Seo from '@/src/components/Seo';
+import { AdminToastViewport } from '@/src/components/ui/AdminToast';
+import { getAdminAccessState } from '@/src/utils/adminAccessState';
 
 type AdminSectionKey =
   | 'products'
@@ -38,18 +38,18 @@ type AdminSectionConfig = {
 const getSettledErrorMessage = (reason: unknown) =>
   reason instanceof Error ? reason.message : 'Bilinmeyen hata';
 
-const AdminSettings = React.lazy(() => import('../components/admin/AdminSettings'));
-const AdminProducts = React.lazy(() => import('../components/admin/AdminProducts'));
-const AdminProductReviews = React.lazy(() => import('../components/admin/AdminProductReviews'));
-const AdminCustomerRegistry = React.lazy(() => import('../components/admin/AdminCustomerRegistry'));
-const AdminBlog = React.lazy(() => import('../components/admin/AdminBlog'));
-const AdminAnnouncements = React.lazy(() => import('../components/admin/AdminAnnouncements'));
-const AdminAbout = React.lazy(() => import('../components/admin/AdminAbout'));
-const AdminProductionProcess = React.lazy(() => import('../components/admin/AdminProductionProcess'));
-const AdminHeroBanners = React.lazy(() => import('../components/admin/AdminHeroBanners'));
-const AdminPortfolio = React.lazy(() => import('../components/admin/AdminPortfolio'));
-const AdminFaq = React.lazy(() => import('../components/admin/AdminFaq'));
-const AdminTestimonials = React.lazy(() => import('../components/admin/AdminTestimonials'));
+const AdminSettings = React.lazy(() => import('@/src/components/admin/AdminSettings'));
+const AdminProducts = React.lazy(() => import('@/src/components/admin/AdminProducts'));
+const AdminProductReviews = React.lazy(() => import('@/src/components/admin/AdminProductReviews'));
+const AdminCustomerRegistry = React.lazy(() => import('@/src/components/admin/AdminCustomerRegistry'));
+const AdminBlog = React.lazy(() => import('@/src/components/admin/AdminBlog'));
+const AdminAnnouncements = React.lazy(() => import('@/src/components/admin/AdminAnnouncements'));
+const AdminAbout = React.lazy(() => import('@/src/components/admin/AdminAbout'));
+const AdminProductionProcess = React.lazy(() => import('@/src/components/admin/AdminProductionProcess'));
+const AdminHeroBanners = React.lazy(() => import('@/src/components/admin/AdminHeroBanners'));
+const AdminPortfolio = React.lazy(() => import('@/src/components/admin/AdminPortfolio'));
+const AdminFaq = React.lazy(() => import('@/src/components/admin/AdminFaq'));
+const AdminTestimonials = React.lazy(() => import('@/src/components/admin/AdminTestimonials'));
 
 const ADMIN_SECTIONS: AdminSectionConfig[] = [
   {

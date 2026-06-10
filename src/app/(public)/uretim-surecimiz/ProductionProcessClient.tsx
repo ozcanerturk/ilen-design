@@ -1,6 +1,6 @@
 'use client';
 
-import ProductionProcess from '@/src/legacy-pages/ProductionProcess';
+import ProductionProcess from './ProductionProcess';
 
 // SSR ETKIN: onceden dynamic(..., { ssr: false }) idi. ProductionProcess'in ilk
 // render'i zaten DETERMINISTIK (images=[], settings bos, loading=true; veri

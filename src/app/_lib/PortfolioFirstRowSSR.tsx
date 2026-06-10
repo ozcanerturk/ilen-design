@@ -9,7 +9,7 @@ import { buildPortfolioImageAlt } from '@/src/utils/portfolioAlt';
 import { fetchPriorityAttr } from '@/src/utils/fetchPriorityAttr';
 
 // Server-render edilen STATIK portfolyo ilk-ekran blogu. PortfolioClient'in
-// interaktif legacy listesi (legacy-pages/Portfolio.tsx) JS inip mount olana
+// interaktif liste (calismalarimiz/Portfolio.tsx) JS inip mount olana
 // kadar gosterilir: kullanici BOS SPINNER yerine ilk 4 projeyi (gorsel + ad +
 // lokasyon/yil) gorur. Mount tamamlaninca StaticPortfolioGate bu blogu gizler.
 //
@@ -117,7 +117,7 @@ interface PortfolioFirstRowSSRProps {
   items: SnapshotPortfolioItem[];
 }
 
-// Interaktif liste (legacy-pages/Portfolio.tsx) mount olana kadar gosterilen
+// Interaktif liste (calismalarimiz/Portfolio.tsx) mount olana kadar gosterilen
 // statik ilk-ekran. Portfolio.tsx kok iskeletiyle (hero, section padding,
 // max-w-7xl, grid sutun/gap) AYNI -> devralinca CLS olmaz.
 export default function PortfolioFirstRowSSR({ items }: PortfolioFirstRowSSRProps) {

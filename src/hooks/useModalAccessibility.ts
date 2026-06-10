@@ -47,19 +47,6 @@ const restoreBodyStyles = () => {
   savedBodyStyles = null;
 };
 
-if (import.meta.hot) {
-  import.meta.hot.dispose(() => {
-    activeModalStack = [];
-    nextModalId = 0;
-    if (bodyScrollLockDepth > 0) {
-      restoreBodyStyles();
-      window.scrollTo(0, savedScrollY);
-    }
-    bodyScrollLockDepth = 0;
-    savedScrollY = 0;
-  });
-}
-
 const lockBodyScroll = () => {
   if (bodyScrollLockDepth === 0) {
     savedScrollY = window.scrollY || window.pageYOffset || 0;

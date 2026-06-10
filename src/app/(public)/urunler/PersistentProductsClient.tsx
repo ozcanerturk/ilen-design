@@ -15,7 +15,7 @@ import { useProductsInteractiveReady } from './ProductsInteractiveReadyContext';
 // RENDER ETMEZ (null) -> statik kartlar gorunur kalir, sonra interaktif liste
 // devralir. Mount tamamlaninca context'teki markReady() cagrilir; tum statik
 // bloklar (StaticFirstRowGate) gizlenir (CLS'siz takas).
-const Products = dynamic(() => import('@/src/legacy-pages/Products'), {
+const Products = dynamic(() => import('./Products'), {
   ssr: false,
   loading: () => null,
 });

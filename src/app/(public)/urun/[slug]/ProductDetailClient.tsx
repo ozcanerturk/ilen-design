@@ -2,7 +2,7 @@
 
 import { useParams } from 'next/navigation';
 import type { Product } from '@/src/types';
-import ProductDetail from '@/src/legacy-pages/ProductDetail';
+import ProductDetail from './ProductDetail';
 import { getProductBySlug, getSimilarProducts } from '../../../_lib/productSnapshot';
 import { SIMILAR_PRODUCTS_DISPLAY_LIMIT } from '@/src/hooks/useProductDetailData';
 

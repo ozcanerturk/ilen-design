@@ -1,13 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import {
   Leaf, Ruler, ShieldCheck, Award, Heart, Truck
-} from '../components/ui/InlineIcons';
-import Seo from '../components/Seo';
-import { canonicalUrl } from '../utils/seo';
-import type { PublicAboutImage } from '../services/publicContentQueries';
-import { getAboutImages } from '../app/_lib/productSnapshot';
-import { ResponsivePicture } from '../components/ui/ResponsivePicture';
-import { fetchPriorityAttr } from '../utils/fetchPriorityAttr';
+} from '@/src/components/ui/InlineIcons';
+import Seo from '@/src/components/Seo';
+import { canonicalUrl } from '@/src/utils/seo';
+import type { PublicAboutImage } from '@/src/services/publicContentQueries';
+import { getAboutImages } from '@/src/app/_lib/productSnapshot';
+import { ResponsivePicture } from '@/src/components/ui/ResponsivePicture';
+import { fetchPriorityAttr } from '@/src/utils/fetchPriorityAttr';
 
 const ABOUT_IMAGE_AUTOPLAY_MS = 7000;
 const ABOUT_IMAGE_AUTOPLAY_RESUME_DELAY_MS = 20000;
@@ -44,7 +44,7 @@ export default function About() {
     // Ilk gorseller render() oncesi cache'ten senkron geldi (readInitialAboutImages).
     // Burada sadece guncel listeyi cekip varsa tazeleriz; cache zaten dolu oldugundan
     // ilk paint'te flash olmaz.
-    import('../services/publicContentQueries')
+    import('@/src/services/publicContentQueries')
       .then(({ fetchPublicAboutImages }) =>
         fetchPublicAboutImages().then(images => {
           if (isMounted) {

@@ -1,7 +1,7 @@
 'use client';
 
 import type { PublicTestimonial } from '@/src/services/publicContentQueries';
-import Testimonials from '@/src/legacy-pages/Testimonials';
+import Testimonials from './Testimonials';
 
 // SSR ETKIN: onceden dynamic(..., { ssr: false }) idi (yorumlar HTML'de
 // gelmiyordu). Artik page.tsx (server) build snapshot'tan yorumlari okuyup

@@ -1,14 +1,14 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import Seo from '../components/Seo';
-import LiteYouTube from '../components/LiteYouTube';
-import { PublicPageHero } from '../components/layout/PublicPageHero';
-import { canonicalUrl } from '../utils/seo';
-import { extractYoutubeId } from '../utils/youtube';
-import { ResponsivePicture } from '../components/ui/ResponsivePicture';
+import Seo from '@/src/components/Seo';
+import LiteYouTube from '@/src/components/LiteYouTube';
+import { PublicPageHero } from '@/src/components/layout/PublicPageHero';
+import { canonicalUrl } from '@/src/utils/seo';
+import { extractYoutubeId } from '@/src/utils/youtube';
+import { ResponsivePicture } from '@/src/components/ui/ResponsivePicture';
 import type {
   PublicProductionProcessImage,
   PublicProductionProcessSettings,
-} from '../services/publicContentQueries';
+} from '@/src/services/publicContentQueries';
 
 const DEFAULT_INTRO =
   'Her parçayı kendi atölyemizde, deneyimli zanaatkarlarımızla el işçiliğiyle üretiyoruz. Doğru ahşabı seçmekten son kat verniği geçirmeye kadar üretim sürecimizin her aşamasına yakından bakın.';
@@ -26,7 +26,7 @@ export default function ProductionProcess() {
   useEffect(() => {
     let isMounted = true;
 
-    import('../services/publicContentQueries')
+    import('@/src/services/publicContentQueries')
       .then(({ fetchPublicProductionProcessImages, fetchPublicProductionProcessSettings, readCachedPublicProductionProcessImages }) => {
         const cached = readCachedPublicProductionProcessImages();
         if (isMounted && cached) {

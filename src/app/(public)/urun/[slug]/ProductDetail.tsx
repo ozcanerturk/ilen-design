@@ -1,19 +1,19 @@
 import React, { useEffect, useState } from 'react';
-import { useParams, Link, useLocation, useNavigate } from 'react-router-dom';
-import { Check, ShieldCheck, Shield, Truck, ShoppingCart, Ruler, ChevronRight, ChevronDown, Heart, Minus, Plus, Percent, FileText, Star, MessageCircle, Share2 } from '../components/ui/InlineIcons';
-import Seo from '../components/Seo';
-import LiteYouTube from '../components/LiteYouTube';
-import type { Product, ProductSystemBadgeKey, ProductSystemBadgeSettings } from '../types';
-import ProductDetailMediaGallery from '../components/product-detail/ProductDetailMediaGallery';
-import ProductDetailSimilarProducts from '../components/product-detail/ProductDetailSimilarProducts';
-import ProductReviewsSection from '../components/product-detail/ProductReviewsSection';
-import type { ProductDetailMedia } from '../components/product-detail/types';
-import { useProductDetailData } from '../hooks/useProductDetailData';
+import { useParams, Link, useLocation, useNavigate } from '@/src/lib/navigation';
+import { Check, ShieldCheck, Shield, Truck, ShoppingCart, Ruler, ChevronRight, ChevronDown, Heart, Minus, Plus, Percent, FileText, Star, MessageCircle, Share2 } from '@/src/components/ui/InlineIcons';
+import Seo from '@/src/components/Seo';
+import LiteYouTube from '@/src/components/LiteYouTube';
+import type { Product, ProductSystemBadgeKey, ProductSystemBadgeSettings } from '@/src/types';
+import ProductDetailMediaGallery from '@/src/components/product-detail/ProductDetailMediaGallery';
+import ProductDetailSimilarProducts from '@/src/components/product-detail/ProductDetailSimilarProducts';
+import ProductReviewsSection from '@/src/components/product-detail/ProductReviewsSection';
+import type { ProductDetailMedia } from '@/src/components/product-detail/types';
+import { useProductDetailData } from '@/src/hooks/useProductDetailData';
 import type {
   ProductReview,
   ProductReviewAggregate,
-} from '../services/reviewQueries';
-import { extractYoutubeId } from '../utils/youtube';
+} from '@/src/services/reviewQueries';
+import { extractYoutubeId } from '@/src/utils/youtube';
 import {
   getCustomProductBadgeStyle,
   getCustomProductBadgeText,
@@ -23,14 +23,14 @@ import {
   getProductSystemBadgeSettings,
   getProductSystemBadgeStyle,
   getProductSystemBadgeText,
-} from '../utils/productCustomBadges';
+} from '@/src/utils/productCustomBadges';
 import {
   getProductCardMessageIcon,
   getProductCardMessageStyle,
   getVisibleProductCardMessages,
-} from '../utils/productCardMessages';
-import { getProductPrimaryCategoryName } from '../utils/productCategoryFields';
-import { getProductColorDisplay } from '../utils/productColor';
+} from '@/src/utils/productCardMessages';
+import { getProductPrimaryCategoryName } from '@/src/utils/productCategoryFields';
+import { getProductColorDisplay } from '@/src/utils/productColor';
 import {
   absoluteUrl,
   buildBreadcrumbSchema,
@@ -40,12 +40,12 @@ import {
   getCategoryPath,
   getProductPath,
   truncateSeoDescription,
-} from '../utils/seo';
-import { getWhatsAppHref, showWhatsAppUnavailableMessage } from '../utils/whatsapp';
-import { requestProductsScrollTop } from '../utils/productsScroll';
-import { RETURN_POLICY_DAYS } from '../constants/contact';
-import { useShopInteractionsState, useShopInteractionsApi } from '../contexts/ShopInteractionsContext';
-import { formatProductDimension, hasProductDimensionValue } from '../utils/productDimensions';
+} from '@/src/utils/seo';
+import { getWhatsAppHref, showWhatsAppUnavailableMessage } from '@/src/utils/whatsapp';
+import { requestProductsScrollTop } from '@/src/utils/productsScroll';
+import { RETURN_POLICY_DAYS } from '@/src/constants/contact';
+import { useShopInteractionsState, useShopInteractionsApi } from '@/src/contexts/ShopInteractionsContext';
+import { formatProductDimension, hasProductDimensionValue } from '@/src/utils/productDimensions';
 
 type ProductDetailBadge = {
   key: ProductSystemBadgeKey;
@@ -56,7 +56,7 @@ type ProductDetailBadge = {
 };
 
 const BULLET_PATTERN = /^\s*([-•*–]|\d+[.)])\s+(.*)$/;
-const ProductDetailFullscreenModal = React.lazy(() => import('../components/product-detail/ProductDetailFullscreenModal'));
+const ProductDetailFullscreenModal = React.lazy(() => import('@/src/components/product-detail/ProductDetailFullscreenModal'));
 
 const renderProductDescription = (text: string, className: string) => {
   const lines = text.replace(/\r\n/g, '\n').split('\n');

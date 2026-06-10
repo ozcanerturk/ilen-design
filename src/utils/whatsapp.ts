@@ -1,9 +1,9 @@
-const WHATSAPP_NUMBER = import.meta.env?.VITE_WHATSAPP_NUMBER;
+const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER;
 const WHATSAPP_MAX_HREF_LENGTH = 2000;
 const whatsappConfigWarningKeys = new Set<string>();
 
 const warnWhatsAppConfigOnce = (reason: string) => {
-  if (import.meta.env?.DEV !== true || whatsappConfigWarningKeys.has(reason)) return;
+  if (process.env.NODE_ENV === 'production' || whatsappConfigWarningKeys.has(reason)) return;
 
   whatsappConfigWarningKeys.add(reason);
   console.warn(`[WhatsApp] ${reason}`);
@@ -15,13 +15,13 @@ export const __whatsappTestUtils = {
 
 const getConfiguredWhatsAppNumber = () => {
   if (typeof WHATSAPP_NUMBER !== 'string') {
-    warnWhatsAppConfigOnce('VITE_WHATSAPP_NUMBER is missing.');
+    warnWhatsAppConfigOnce('NEXT_PUBLIC_WHATSAPP_NUMBER is missing.');
     return null;
   }
 
   const phoneNumber = WHATSAPP_NUMBER.trim().replace(/^\+/, '').replace(/\D/g, '');
   if (!phoneNumber) {
-    warnWhatsAppConfigOnce('VITE_WHATSAPP_NUMBER is empty or invalid.');
+    warnWhatsAppConfigOnce('NEXT_PUBLIC_WHATSAPP_NUMBER is empty or invalid.');
     return null;
   }
 

@@ -1,12 +1,12 @@
 import { initializeApp, getApps, getApp } from 'firebase/app';
 
 const firebaseEnv = {
-  VITE_FIREBASE_API_KEY: import.meta.env.VITE_FIREBASE_API_KEY as string | undefined,
-  VITE_FIREBASE_AUTH_DOMAIN: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN as string | undefined,
-  VITE_FIREBASE_PROJECT_ID: import.meta.env.VITE_FIREBASE_PROJECT_ID as string | undefined,
-  VITE_FIREBASE_STORAGE_BUCKET: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET as string | undefined,
-  VITE_FIREBASE_MESSAGING_SENDER_ID: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID as string | undefined,
-  VITE_FIREBASE_APP_ID: import.meta.env.VITE_FIREBASE_APP_ID as string | undefined,
+  NEXT_PUBLIC_FIREBASE_API_KEY: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
+  NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
+  NEXT_PUBLIC_FIREBASE_PROJECT_ID: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
+  NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
+  NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
+  NEXT_PUBLIC_FIREBASE_APP_ID: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
 };
 
 const missingFirebaseEnvKeys = Object.entries(firebaseEnv)
@@ -15,7 +15,7 @@ const missingFirebaseEnvKeys = Object.entries(firebaseEnv)
 
 if (missingFirebaseEnvKeys.length > 0) {
   const message = `Eksik Firebase ortam degiskenleri: ${missingFirebaseEnvKeys.join(', ')}`;
-  if (import.meta.env.PROD) {
+  if (process.env.NODE_ENV === 'production') {
     console.error(message);
   } else {
     console.warn(message);
@@ -23,13 +23,13 @@ if (missingFirebaseEnvKeys.length > 0) {
 }
 
 const firebaseConfig = {
-  apiKey: firebaseEnv.VITE_FIREBASE_API_KEY || '',
-  authDomain: firebaseEnv.VITE_FIREBASE_AUTH_DOMAIN || '',
-  projectId: firebaseEnv.VITE_FIREBASE_PROJECT_ID || '',
-  storageBucket: firebaseEnv.VITE_FIREBASE_STORAGE_BUCKET || '',
-  messagingSenderId: firebaseEnv.VITE_FIREBASE_MESSAGING_SENDER_ID || '',
-  appId: firebaseEnv.VITE_FIREBASE_APP_ID || '',
-  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID as string | undefined,
+  apiKey: firebaseEnv.NEXT_PUBLIC_FIREBASE_API_KEY || '',
+  authDomain: firebaseEnv.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || '',
+  projectId: firebaseEnv.NEXT_PUBLIC_FIREBASE_PROJECT_ID || '',
+  storageBucket: firebaseEnv.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET || '',
+  messagingSenderId: firebaseEnv.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID || '',
+  appId: firebaseEnv.NEXT_PUBLIC_FIREBASE_APP_ID || '',
+  measurementId: process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID,
 };
 
 export const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();

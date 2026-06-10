@@ -1,15 +1,15 @@
 import React, { useEffect, useState } from 'react';
-import { Quote, Star, MessageCircle } from '../components/ui/InlineIcons';
-import Seo from '../components/Seo';
-import { PublicPageHero } from '../components/layout/PublicPageHero';
-import { FALLBACK_PUBLIC_TESTIMONIALS } from '../data/publicContentFallbacks';
-import { getWhatsAppHref } from '../utils/whatsapp';
+import { Quote, Star, MessageCircle } from '@/src/components/ui/InlineIcons';
+import Seo from '@/src/components/Seo';
+import { PublicPageHero } from '@/src/components/layout/PublicPageHero';
+import { FALLBACK_PUBLIC_TESTIMONIALS } from '@/src/data/publicContentFallbacks';
+import { getWhatsAppHref } from '@/src/utils/whatsapp';
 import {
   fetchPublicTestimonials,
   readCachedPublicTestimonials,
   type PublicTestimonial,
-} from '../services/publicContentQueries';
-import { canonicalUrl } from '../utils/seo';
+} from '@/src/services/publicContentQueries';
+import { canonicalUrl } from '@/src/utils/seo';
 
 const resolvePublishedTestimonials = (items: PublicTestimonial[] | null | undefined) =>
   items && items.length > 0 ? items : FALLBACK_PUBLIC_TESTIMONIALS;

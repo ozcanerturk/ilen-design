@@ -29,7 +29,7 @@ interface CategoryPageProps {
 
 // Ozel filtreler: gercek urun kategorisi degil, legacy Products'in client'ta
 // uyguladigi filtreler. URL slug'lari legacy navigasyonla esit olmali
-// (bkz. src/legacy-pages/Products.tsx handleCategoryChange).
+// (bkz. src/app/(public)/urunler/Products.tsx handleCategoryChange).
 //   - İndirimli Ürünler -> /urunler/indirimli
 //   - Çok Satanlar       -> /urunler/cok-satanlar
 const SPECIAL_FILTERS: Record<string, { title: string; match: (p: SnapshotProduct) => boolean }> = {

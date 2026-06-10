@@ -149,12 +149,12 @@ npm run next:start   # localhost:3001
 ## Mimari notlar
 
 - **`src/app/`**: Next App Router. Public sayfalar `(public)/` route group içinde.
-- **Hibrit mimari (KALICI)**: `src/legacy-pages/` eski React Router + Firestore client sayfalarını barındırır. Next sayfaları bunları `dynamic({ ssr: false })` ile sarıp client'ta mount eder ([LegacyPageMount.tsx](../src/app/_lib/LegacyPageMount.tsx), `*Client.tsx` wrapper'ları). **`src/legacy-pages/` SİLİNMEZ** — site ona bağlı. Faz 10'da sadece **Vite altyapısı** kaldırıldı, legacy-pages değil. (İleride Faz 11+ olarak bu sayfalar gerçek React Server Component'e dönüştürülebilir; ayrı ve büyük bir iş.)
+- **Hibrit mimari**: Eski `src/legacy-pages/` sayfaları Faz 11'de rota klasörlerine taşındı (örn. `src/app/(public)/urunler/Products.tsx`, `src/app/(public)/Home.tsx`, `src/app/admin/AdminPanel.tsx`) ve `react-router-dom` shim'i tamamen söküldü — navigasyon artık [src/lib/navigation.tsx](../src/lib/navigation.tsx) (Next router üzerine ince katman; `to` prop'u, `scroll={false}`, SSG-safe search/hash). Veri client-side Firestore/snapshot'tan gelen sayfalar `*Client.tsx` wrapper'larında `dynamic({ ssr: false })` ile mount edilmeye devam eder; bu bilinçli bir desendir (SSR ilk-satır/SSR bölüm + interaktif takas, CLS invariantı korunur).
 - **Ürün sayfaları (hibrit + SEO)**: `/urunler`, `/urunler/[kategori]`, `/urun/[slug]` server'da SEO HTML'i (`sr-only` blok + JSON-LD) üretir, üstüne legacy tasarımı client'ta mount eder. `[kategori]` özel filtreleri (`indirimli`, `cok-satanlar`) `SPECIAL_FILTERS` ile SSG'lenir, `notFound()` atlanır.
 - **`src/app/_lib/productSnapshot.ts`**: Build sırasında `public/homepage-snapshot.json` okur (JSON import; `fs.readFileSync` DEĞİL — Workers'da yok). Ürün SSG bundan beslenir.
 - **Ürün detay snapshot fallback**: [useProductDetailData.ts](../src/hooks/useProductDetailData.ts) Firestore başarısız olursa (AppCheck 403 dahil) ürünü `homepage-snapshot.json`'dan gösterir. AppCheck takılsa bile ürün detay çalışır.
 - **`<Seo>` komponenti**: `<html data-next="1">` görünce no-op'a geçer (legacy mount çift meta yazmaz; server metadata kazanır).
-- **`import.meta.env` shim**: [next.config.mjs](../next.config.mjs) DefinePlugin'i `import.meta.env`'i hem obje literal'i hem her anahtarı ayrı define eder. Optional chaining (`import.meta.env?.VITE_X`) bu yüzden çalışır (yoksa WhatsApp numarası gibi değerler boş gelir).
+- **Ortam değişkenleri**: Faz 11'de `import.meta.env.VITE_*` + DefinePlugin shim'i kaldırıldı; tüm public değerler standart `process.env.NEXT_PUBLIC_*` ile okunur (Next build-time inline eder; erişimler literal olmalı, obje üzerinden dinamik okuma client'ta boş kalır). GitHub Actions'ta kaynak Variables hâlâ `VITE_*` adlı, workflow bunları `NEXT_PUBLIC_*` env anahtarlarına eşler.
 - **API**: `src/app/api/{contact,deploy,reviews}` Next route handler'ları. Eski `functions/api/` (Cloudflare Pages Functions) **silindi**.
 
 ## AppCheck 403 notu
@@ -183,7 +183,7 @@ Sıralama **riskten → güvene**. DNS en son ve ayrı.
 ### Yapıldı ✅
 - [x] `ilen-design-next` Workers projesi test edildi (kategori/WhatsApp/ürün detay düzeltildi, smoke test temiz)
 - [x] **Vite altyapısı kaldırıldı** (commit `a3af533`): Vite entry chain (`index.html`, `src/main.tsx`, `src/App.tsx`, `src/AppRoutes.tsx`, `src/initialSeoBootstrap.ts`), Vite araçları (`vite.config.ts`, `scripts/prerender-seo.mjs`, `scripts/harden-csp.mjs`), eski `functions/api/`, ve `vite`/`@vitejs/plugin-react`/`@tailwindcss/vite` bağımlılıkları.
-  - ⚠️ **`src/legacy-pages/` KALDI** — hibrit mimari ona bağlı (yukarı bak). Eski plandaki "legacy-pages sil" adımı **iptal**.
+  - [x] **Faz 11 — `src/legacy-pages/` tamamen kaldırıldı**: ölü sayfalar (Blog, BlogPost, NotFound, CookiePolicy, TermsOfUse) + `LegacyPageMount` silindi; kalan 11 sayfa rota klasörlerine taşındı; `react-router-dom` shim/alias/bağımlılığı söküldü (`src/lib/navigation.tsx` kaldı); `import.meta.env.VITE_*` → `process.env.NEXT_PUBLIC_*`, DefinePlugin ve `vite-env.d.ts` kaldırıldı.
 - [x] `package.json` Vite script'leri kaldırıldı; `dev` → `next dev`.
 
 ### Kalan adımlar (sırayla, kullanıcı onayıyla)

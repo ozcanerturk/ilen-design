@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
-import type { Product, ProductSystemBadgeKey } from '../types';
-import { requestProductsScrollTop } from '../utils/productsScroll';
+import { Link } from '@/src/lib/navigation';
+import type { Product, ProductSystemBadgeKey } from '@/src/types';
+import { requestProductsScrollTop } from '@/src/utils/productsScroll';
 import {
   fetchFirestoreHomepageSnapshot,
   fetchPublicHomepageSnapshot,
@@ -10,28 +10,28 @@ import {
   readCachedHomepageSnapshot,
   snapshotHomeProductsKnown,
   type HomepageSnapshot,
-} from '../services/homepageSnapshot';
-import { useIntersectionLoader } from '../utils/useIntersectionLoader';
+} from '@/src/services/homepageSnapshot';
+import { useIntersectionLoader } from '@/src/utils/useIntersectionLoader';
 import {
   scheduleHomeBackgroundSnapshotRefresh,
   scheduleHomeDealsReveal,
   scheduleHomeSnapshotFallback,
-} from '../utils/homeOrchestration';
-import { useShopInteractionsState, useShopInteractionsApi } from '../contexts/ShopInteractionsContext';
+} from '@/src/utils/homeOrchestration';
+import { useShopInteractionsState, useShopInteractionsApi } from '@/src/contexts/ShopInteractionsContext';
 
-import Seo from '../components/Seo';
-import { ArrowRight, Flame } from '../components/ui/InlineIcons';
+import Seo from '@/src/components/Seo';
+import { ArrowRight, Flame } from '@/src/components/ui/InlineIcons';
 import {
   DEFAULT_OG_IMAGE,
   canonicalUrl,
-} from '../utils/seo';
-import { areProductCardMessagesEqual } from '../utils/productCardMessages';
+} from '@/src/utils/seo';
+import { areProductCardMessagesEqual } from '@/src/utils/productCardMessages';
 
-const BestSellersSection = React.lazy(() => import('../components/home/BestSellersSection'));
-const loadDealsSection = () => import('../components/home/DealsSection');
+const BestSellersSection = React.lazy(() => import('@/src/components/home/BestSellersSection'));
+const loadDealsSection = () => import('@/src/components/home/DealsSection');
 const DealsSection = React.lazy(loadDealsSection);
-const NewArrivalsSection = React.lazy(() => import('../components/home/NewArrivalsSection'));
-const FaqsSection = React.lazy(() => import('../components/home/FaqsSection'));
+const NewArrivalsSection = React.lazy(() => import('@/src/components/home/NewArrivalsSection'));
+const FaqsSection = React.lazy(() => import('@/src/components/home/FaqsSection'));
 
 const DeferredHomeSectionFallback = () => (
   <div className="home-product-showcase-section home-product-section-reserve" aria-hidden="true" />
@@ -408,7 +408,7 @@ function Home({ skipDealsSection = false, skipBestSellersSection = false }: Home
       }
 
       try {
-        const { fetchActiveProductsByIds } = await import('../services/productQueries');
+        const { fetchActiveProductsByIds } = await import('@/src/services/productQueries');
         const activeProducts = await fetchActiveProductsByIds(productIds);
         if (!isMounted || requestId !== homeProductValidationRequestRef.current) return;
         const validated = filterHomeProductsByActiveDocs(products, activeProducts);
@@ -488,7 +488,7 @@ function Home({ skipDealsSection = false, skipBestSellersSection = false }: Home
             return;
           }
           // Snapshot da bos — productQueries fallback'i ile direkt urunleri yukle.
-          return import('../services/productQueries').then(({ fetchHomeProducts }) =>
+          return import('@/src/services/productQueries').then(({ fetchHomeProducts }) =>
             fetchHomeProducts(true)
           ).then((directHomeProducts) => {
             if (!isMounted) return;

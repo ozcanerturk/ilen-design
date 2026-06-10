@@ -1,10 +1,8 @@
 'use client';
 
-// AppHeader/Footer/NavLinks/CookieConsent legacy component'leri react-router-dom'dan
-// Link/useNavigate/useLocation import ediyor. next.config.mjs'deki webpack alias
-// bu import'lari src/app/_lib/react-router-next-shim.tsx'e yonlendirir; shim
-// React Router API'lerini Next router uzerine kurar. Boylece MemoryRouter
-// sarmaya gerek yok, gercek navigasyon ve dogru hydration calisir.
+// AppHeader/Footer/NavLinks/CookieConsent Link/useNavigate/useLocation'i
+// @/src/lib/navigation'dan alir (Next router uzerine ince katman; scroll ve
+// SSG-safe search/hash ozellestirmeleri orada).
 import React, { useEffect, useState, type ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 import type { AddToCart } from '@/src/types';

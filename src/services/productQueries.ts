@@ -52,7 +52,7 @@ export { clearProductQueryCaches };
 export type { HomeProducts };
 
 const warnInDev = (...args: Parameters<typeof console.warn>) => {
-  if (!import.meta.env.PROD) {
+  if (process.env.NODE_ENV !== 'production') {
     console.warn(...args);
   }
 };

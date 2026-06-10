@@ -1,6 +1,6 @@
 'use client';
 
-import About from '@/src/legacy-pages/About';
+import About from './About';
 
 // SSR ETKIN: onceden dynamic(..., { ssr: false }) idi. About zaten ilk render'i
 // build snapshot'tan SENKRON okuyor (getAboutImages) -> deterministik; ayrica

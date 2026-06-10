@@ -1,7 +1,7 @@
 'use client';
 
 import type { PublicFaq } from '@/src/services/publicContentQueries';
-import Faqs from '@/src/legacy-pages/Faqs';
+import Faqs from './Faqs';
 
 // SSR ETKIN: onceden dynamic(..., { ssr: false }) ile client-only mount
 // ediliyordu (icerik HTML'de gelmiyordu). Artik page.tsx (server) build

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/src/lib/navigation';
 import { Tag } from '../ui/InlineIcons';
 import { requestProductsScrollTop } from '../../utils/productsScroll';
 

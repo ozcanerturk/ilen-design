@@ -5,7 +5,7 @@ import seoRoutes from './seoRoutes.cjs';
 
 const rootDir = process.cwd();
 const publicDir = join(rootDir, 'public');
-const siteUrl = (process.env.VITE_SITE_URL || 'https://www.ilendesign.com').replace(/\/+$/, '');
+const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.ilendesign.com').replace(/\/+$/, '');
 const snapshotPath = join(publicDir, 'homepage-snapshot.json');
 const blogPostsPath = join(publicDir, 'blog-posts.json');
 const { staticSitemapRoutes: staticRoutes } = seoRoutes;

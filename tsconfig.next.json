@@ -28,15 +28,12 @@
     "paths": {
       "@/*": [
         "./*"
-      ],
-      "react-router-dom": [
-        "./src/app/_lib/react-router-next-shim.tsx"
       ]
     }
   },
   "include": [
     "next-env.d.ts",
-    "src/vite-env.d.ts",
+    "src/css.d.ts",
     "next.config.mjs",
     "src/app/**/*.ts",
     "src/app/**/*.tsx",

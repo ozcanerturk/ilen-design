@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation } from '@/src/lib/navigation';
 import { ChevronDown, ChevronRight, Menu, Moon, Sun } from '../ui/InlineIcons';
 import { CONTACT_INSTAGRAM_URL } from '../../constants/contact';
 import { getCategoryPath } from '../../utils/seo';

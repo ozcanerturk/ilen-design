@@ -1,6 +1,6 @@
 'use client';
 
-import Contact from '@/src/legacy-pages/Contact';
+import Contact from './Contact';
 
 // SSR ETKIN: onceden dynamic(..., { ssr: false }) idi. Contact'in ilk render'i
 // DETERMINISTIK (status='idle', kvkkAccepted=false; window/reCAPTCHA erisimi

@@ -1,13 +1,13 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
-import { Heart, ArrowRight } from '../components/ui/InlineIcons';
-import type { Product } from '../types';
-import Seo from '../components/Seo';
-import { PublicPageHero } from '../components/layout/PublicPageHero';
-import { useShopInteractionsState, useShopInteractionsApi } from '../contexts/ShopInteractionsContext';
-import { requestProductsScrollTop } from '../utils/productsScroll';
+import { Link } from '@/src/lib/navigation';
+import { Heart, ArrowRight } from '@/src/components/ui/InlineIcons';
+import type { Product } from '@/src/types';
+import Seo from '@/src/components/Seo';
+import { PublicPageHero } from '@/src/components/layout/PublicPageHero';
+import { useShopInteractionsState, useShopInteractionsApi } from '@/src/contexts/ShopInteractionsContext';
+import { requestProductsScrollTop } from '@/src/utils/productsScroll';
 
-const ProductCard = React.lazy(() => import('../components/ProductCard'));
+const ProductCard = React.lazy(() => import('@/src/components/ProductCard'));
 
 const getUniqueFavoriteIds = (favorites: Set<string>) =>
   Array.from(favorites);
@@ -64,7 +64,7 @@ export default function FavoritesPage() {
     let isMounted = true;
     setIsLoading(true);
 
-    import('../services/productQueries')
+    import('@/src/services/productQueries')
       .then(({ fetchActiveProductsByIds }) => fetchActiveProductsByIds(missingIds))
       .then((items) => {
         if (!isMounted || fetchRequestRef.current !== requestId) return;

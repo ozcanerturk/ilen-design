@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/src/lib/navigation';
 import { Info } from './ui/InlineIcons';
 import { COOKIE_CONSENT_KEY, COOKIE_CONSENT_ACCEPTED_VALUE, COOKIE_CONSENT_REJECTED_VALUE } from '../constants/storage';
 import { readLocalStorage, writeLocalStorageIfChanged } from '../utils/localStorage';

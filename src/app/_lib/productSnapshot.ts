@@ -210,7 +210,7 @@ export function getHomeProducts(): SnapshotHomeProducts {
   };
 }
 
-// SSR kategori paneli: interaktif liste (legacy-pages/Products.tsx) ile AYNI
+// SSR kategori paneli: interaktif liste (urunler/Products.tsx) ile AYNI
 // kategori dizisini build-time snapshot'tan uretir. Boylece /urunler ilk-ekran
 // SSR'inda GRI placeholder yerine GERCEK kategori isimleri gorunur ve interaktif
 // liste mount olunca takasta degisim/CLS olmaz. Mantik Products.tsx ile birebir:

@@ -428,7 +428,7 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({
         }
         // Public snapshot tamamen bossa Firestore fallback'ine git (cold-deploy edge case).
         // DEV: lokal de Cloudflare deploy yok, public snapshot bayat kalir -> her zaman dogrula.
-        if (!didApplyPublicSnapshot || (snapshot?.heroBanners?.length || 0) === 0 || import.meta.env.DEV) {
+        if (!didApplyPublicSnapshot || (snapshot?.heroBanners?.length || 0) === 0 || process.env.NODE_ENV !== 'production') {
           return fetchFirestoreHomepageSnapshot(true).then((firestoreSnapshot) => {
             applySnapshotBanners(firestoreSnapshot);
           });

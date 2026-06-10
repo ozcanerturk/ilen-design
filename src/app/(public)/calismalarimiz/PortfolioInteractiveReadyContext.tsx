@@ -3,7 +3,7 @@
 import { createContext, useContext, useState, type ReactNode } from 'react';
 
 // Statik SSR ilk-ekran blogu (PortfolioFirstRowSSR) ile mount olan interaktif
-// portfolyo listesi (legacy-pages/Portfolio) arasinda kopru. Interaktif liste
+// portfolyo listesi (calismalarimiz/Portfolio) arasinda kopru. Interaktif liste
 // mount olunca markReady() cagrilir; statik blok (StaticPortfolioGate) gizlenir.
 //
 // urunler/ProductsInteractiveReadyContext ile AYNI kalip; tek fark isimler.

@@ -5,7 +5,7 @@ let initPromise: Promise<Analytics | null> | null = null;
 let cachedAnalytics: Analytics | null = null;
 
 const hasMeasurementId = () => {
-  const measurementId = import.meta.env.VITE_FIREBASE_MEASUREMENT_ID as string | undefined;
+  const measurementId = process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID;
   return typeof measurementId === 'string' && measurementId.length > 0;
 };
 
@@ -24,7 +24,7 @@ export const initAnalytics = (): Promise<Analytics | null> => {
       return cachedAnalytics;
     })
     .catch((error) => {
-      if (import.meta.env.DEV) {
+      if (process.env.NODE_ENV !== 'production') {
         console.warn('Analytics baslatilamadi:', error);
       }
       return null;

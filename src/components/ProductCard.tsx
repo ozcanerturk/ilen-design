@@ -4,7 +4,7 @@ import {
   PercentIcon as Percent,
   ShoppingBagIcon as ShoppingBag,
 } from './ui/InlineIcons';
-import { Link } from 'react-router-dom';
+import { Link } from '@/src/lib/navigation';
 import type {
   AddToCart,
   Product,
@@ -144,12 +144,6 @@ const createCardMessageRotationRegistry = (): CardMessageRotationRegistry => {
 };
 
 const cardMessageRotationRegistry = createCardMessageRotationRegistry();
-
-if (import.meta.hot) {
-  import.meta.hot.dispose(() => {
-    cardMessageRotationRegistry.reset();
-  });
-}
 
 const subscribeToCardMessageRotation = (callback: (phase: number) => void) =>
   cardMessageRotationRegistry.subscribe(callback);
@@ -635,7 +629,7 @@ const ProductCard = memo(function ProductCard({
 
   return (
     <article 
-      onMouseEnter={() => import('../legacy-pages/ProductDetail').catch(() => {})}
+      onMouseEnter={() => import('@/src/app/(public)/urun/[slug]/ProductDetail').catch(() => {})}
       className="product-card group flex h-full flex-col overflow-hidden rounded-[10px] border border-stone-100 bg-white shadow-[0_8px_20px_rgba(28,25,23,0.07)] transition-all duration-300 [contain:layout_paint_style] hover:border-[#D4AF37]/50 focus-within:border-[#D4AF37]/70 md:rounded-lg md:border-stone-200 md:shadow-[0_10px_28px_rgba(28,25,23,0.06)] md:hover:-translate-y-0.5 md:hover:border-[#D4AF37]/60 md:hover:shadow-[0_18px_42px_rgba(28,25,23,0.12)]"
     >
       <div

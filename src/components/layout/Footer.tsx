@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from '@/src/lib/navigation';
 import { Mail, MapPin, Phone } from '../ui/InlineIcons';
 import {
   CONTACT_ADDRESS_FULL,

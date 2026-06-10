@@ -45,7 +45,7 @@ const PRODUCT_GRID_IMAGE_SIZES =
 //   masaustu (4 sutun): 20 kart -> 5 tam satir
 // Boylece interaktif liste mount olunca SADECE bu esige kadar gosterir; SSR ile
 // AYNI kart sayisi -> takasta dikey ziplama (CLS) olmaz. Kritik: bu sabitler
-// legacy-pages/Products.tsx PRODUCT_REVEAL_BATCH_SIZES ile senkron kalmali.
+// urunler/Products.tsx PRODUCT_REVEAL_BATCH_SIZES ile senkron kalmali.
 const REVEAL_BATCH_MOBILE = 14;
 const REVEAL_BATCH_TABLET = 15;
 const REVEAL_BATCH_DESKTOP = 20;
