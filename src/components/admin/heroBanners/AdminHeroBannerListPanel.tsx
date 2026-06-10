@@ -26,19 +26,9 @@ type AdminHeroBannerListPanelProps = {
 };
 
 const TEMPLATE_BADGES: Record<string, { label: string; className: string }> = {
-  'video-split': { label: 'Video', className: 'bg-red-100 text-red-700' },
-  'brand-story-card': { label: 'Marka', className: 'bg-[#0a261d] text-white' },
-  'nature-card': { label: 'Doğa Kartı', className: 'bg-emerald-100 text-emerald-800' },
-  'nature-split': { label: 'Doğa Split', className: 'bg-emerald-100 text-emerald-800' },
   'elegant-craftsmanship': { label: 'Zarif İşçilik', className: 'bg-[#0a261d] text-white' },
   'craftsmanship-grid': { label: 'Izgara İşçilik', className: 'bg-[#0a261d] text-white' },
   'editorial-magazine': { label: 'Dergi Editorial', className: 'bg-amber-100 text-amber-800' },
-  'mosaic-showcase': { label: 'Mozaik Vitrin', className: 'bg-stone-900 text-[#D4AF37]' },
-  'mobile-fullscreen': { label: 'Mobil Tam', className: 'bg-sky-100 text-sky-800' },
-  'mobile-polaroid': { label: 'Mobil Polaroid', className: 'bg-rose-100 text-rose-800' },
-  'mobile-diagonal': { label: 'Mobil Diyagonal', className: 'bg-lime-100 text-lime-800' },
-  'mobile-stacked-card': { label: 'Mobil Kart', className: 'bg-amber-100 text-amber-800' },
-  'mobile-spotlight-arch': { label: 'Mobil Kemer', className: 'bg-teal-100 text-teal-800' },
 };
 
 function AdminHeroBannerListPanelComponent({
@@ -120,7 +110,7 @@ function AdminHeroBannerListPanelComponent({
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {visibleBanners.map((banner, idx) => {
-            const templateBadge = TEMPLATE_BADGES[banner.designTemplate || ''] || TEMPLATE_BADGES['brand-story-card'];
+            const templateBadge = TEMPLATE_BADGES[banner.designTemplate || ''] || TEMPLATE_BADGES['craftsmanship-grid'];
             return (
             <div
               key={banner.id}
@@ -198,9 +188,6 @@ function AdminHeroBannerListPanelComponent({
                     )}
                     {banner.buttonText && (
                       <span className="text-[10px] text-purple-700 bg-purple-50 px-1.5 py-0.5 rounded-full">Btn: {banner.buttonText}</span>
-                    )}
-                    {banner.designTemplate === 'video-split' && (
-                      <span className="text-[10px] text-red-700 bg-red-50 px-1.5 py-0.5 rounded-full">Video + Yazı</span>
                     )}
                     {isMobileOnlyBannerValue(banner.showOnlyOnMobile) && (
                       <span className="inline-flex items-center gap-1 text-[10px] text-[#0a261d] bg-[#0a261d]/10 px-1.5 py-0.5 rounded-full">

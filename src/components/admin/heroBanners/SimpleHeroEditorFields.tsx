@@ -5,7 +5,6 @@ import HeroBannerItem from '../../home/HeroBannerItem';
 import { HERO_BANNER_TEMPLATES } from '../../home/heroBannerThemes';
 import type { HomepageHeroLayout } from '../../../services/homepageSnapshot';
 import type { HeroBanner, HeroBannerFormData, HeroBannerTitleHighlightMode } from '../AdminHeroBanners';
-import { extractYoutubeId } from '../../../utils/youtube';
 import {
   IMAGE_ACCEPT,
   SectionDivider,
@@ -13,70 +12,34 @@ import {
 } from './formControls';
 
 type PatchHeroBannerForm = (patch: Partial<HeroBannerFormData>) => void;
-type HeroBannerFieldValue = HeroBannerFormData[keyof HeroBannerFormData] | File | File[] | null;
-type ChangeHeroBannerField = (name: string, value: HeroBannerFieldValue) => void;
 
 interface SimpleHeroMediaFieldsProps {
   bannerFormData: HeroBannerFormData;
   bannerGalleryFiles: File[];
   bannerGalleryPreviewUrls: string[];
   bannerPreviewImageUrl: string;
-  splitContentBgUrl: string;
-  isVideoSplitTemplate: boolean;
   set: PatchHeroBannerForm;
   setBannerGalleryFiles: React.Dispatch<React.SetStateAction<File[]>>;
   setBannerImageFile: React.Dispatch<React.SetStateAction<File | null>>;
-  setSplitContentBgFile: React.Dispatch<React.SetStateAction<File | null>>;
-  handleChange: ChangeHeroBannerField;
   handleMainImageSelect: (event: React.ChangeEvent<HTMLInputElement>) => void;
   handleGalleryFilesSelect: (event: React.ChangeEvent<HTMLInputElement>) => void;
-  applyVideoSplitTemplate: () => void;
-  applyBrandStoryCardTemplate: () => void;
-  applyNatureCardTemplate: () => void;
-  applyNatureSplitTemplate: () => void;
   applyElegantCraftsmanshipTemplate: () => void;
   applyCraftsmanshipGridTemplate: () => void;
   applyEditorialMagazineTemplate: () => void;
-  applyMosaicShowcaseTemplate: () => void;
-  applyMobileFullscreenTemplate: () => void;
-  applyMobilePolaroidTemplate: () => void;
-  applyMobileDiagonalTemplate: () => void;
-  applyMobileStackedCardTemplate: () => void;
-  applyMobileSpotlightArchTemplate: () => void;
 }
 
 const APPLY_FNS_BY_TEMPLATE: Array<{
   value: string;
   fnKey: keyof Pick<
     SimpleHeroMediaFieldsProps,
-    | 'applyVideoSplitTemplate'
-    | 'applyBrandStoryCardTemplate'
-    | 'applyNatureCardTemplate'
-    | 'applyNatureSplitTemplate'
     | 'applyElegantCraftsmanshipTemplate'
     | 'applyCraftsmanshipGridTemplate'
     | 'applyEditorialMagazineTemplate'
-    | 'applyMosaicShowcaseTemplate'
-    | 'applyMobileFullscreenTemplate'
-    | 'applyMobilePolaroidTemplate'
-    | 'applyMobileDiagonalTemplate'
-    | 'applyMobileStackedCardTemplate'
-    | 'applyMobileSpotlightArchTemplate'
   >;
 }> = [
-  { value: 'video-split', fnKey: 'applyVideoSplitTemplate' },
-  { value: 'brand-story-card', fnKey: 'applyBrandStoryCardTemplate' },
-  { value: 'nature-card', fnKey: 'applyNatureCardTemplate' },
-  { value: 'nature-split', fnKey: 'applyNatureSplitTemplate' },
   { value: 'elegant-craftsmanship', fnKey: 'applyElegantCraftsmanshipTemplate' },
   { value: 'craftsmanship-grid', fnKey: 'applyCraftsmanshipGridTemplate' },
   { value: 'editorial-magazine', fnKey: 'applyEditorialMagazineTemplate' },
-  { value: 'mosaic-showcase', fnKey: 'applyMosaicShowcaseTemplate' },
-  { value: 'mobile-fullscreen', fnKey: 'applyMobileFullscreenTemplate' },
-  { value: 'mobile-polaroid', fnKey: 'applyMobilePolaroidTemplate' },
-  { value: 'mobile-diagonal', fnKey: 'applyMobileDiagonalTemplate' },
-  { value: 'mobile-stacked-card', fnKey: 'applyMobileStackedCardTemplate' },
-  { value: 'mobile-spotlight-arch', fnKey: 'applyMobileSpotlightArchTemplate' },
 ];
 
 const TITLE_HIGHLIGHT_OPTIONS: Array<{ value: HeroBannerTitleHighlightMode; label: string }> = [
@@ -158,12 +121,7 @@ export const SimpleHeroMediaFields = React.memo(function SimpleHeroMediaFields(p
     handleMainImageSelect,
     handleGalleryFilesSelect,
   } = props;
-  const isVideoTemplate = bannerFormData.designTemplate === 'video-split';
-  const isBrandStoryTemplate = bannerFormData.designTemplate === 'brand-story-card';
-  const isNatureSplitTemplate = bannerFormData.designTemplate === 'nature-split';
   const isCraftsmanshipGridTemplate = bannerFormData.designTemplate === 'craftsmanship-grid';
-  const videoId = extractYoutubeId(bannerFormData.youtubeUrl);
-  const showOptionalVideoFields = isVideoTemplate || isBrandStoryTemplate || isNatureSplitTemplate;
 
   return (
     <>
@@ -196,59 +154,12 @@ export const SimpleHeroMediaFields = React.memo(function SimpleHeroMediaFields(p
       </div>
 
 
-      {showOptionalVideoFields && (
-        <div className="space-y-3 rounded-xl border border-stone-200 bg-white p-4">
-          <SectionDivider title={isVideoTemplate ? 'Video Alanı' : 'Video Alanı (Opsiyonel)'} />
-          <div>
-            <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-stone-500">YouTube Video URL</label>
-            <input
-              type="text"
-              value={bannerFormData.youtubeUrl || ''}
-              onChange={(event) => set({ youtubeUrl: event.target.value })}
-              className="w-full rounded-xl border border-stone-300 p-3 text-sm outline-none transition-all focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/20"
-              placeholder="https://www.youtube.com/watch?v=..."
-            />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-stone-500">Video Üst Başlığı</label>
-            <input
-              type="text"
-              value={bannerFormData.videoTitle || ''}
-              onChange={(event) => set({ videoTitle: event.target.value })}
-              className="w-full rounded-xl border border-stone-300 p-3 text-sm outline-none transition-all focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/20"
-              placeholder="Atölyeden Bir Kesit"
-            />
-          </div>
-          {videoId && (
-            <div className="overflow-hidden rounded-xl border border-stone-200 bg-stone-50">
-              <div className="relative aspect-video bg-stone-900">
-                <img
-                  src={bannerPreviewImageUrl || `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`}
-                  className="h-full w-full object-cover opacity-85"
-                  alt="Video thumbnail"
-                  onError={(event) => {
-                    (event.target as HTMLImageElement).src = `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
-                  }}
-                />
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white/90 shadow-xl">
-                    <div className="ml-1 h-0 w-0 border-y-[8px] border-l-[13px] border-y-transparent border-l-[#0a261d]" />
-                  </div>
-                </div>
-              </div>
-              <p className="px-3 py-2 text-xs font-medium text-stone-500">
-                {bannerPreviewImageUrl ? 'Eklenen görsel video kapağı olarak kullanılacak.' : 'Görsel eklenmezse YouTube kapak görseli kullanılır.'}
-              </p>
-            </div>
-          )}
-        </div>
-      )}
 
-      {(!isVideoTemplate || isBrandStoryTemplate) && (
+      {(
         <div className="grid gap-5 md:grid-cols-2">
           <div className="space-y-3">
             <label className="block text-xs font-bold uppercase tracking-wider text-stone-500">
-              {isBrandStoryTemplate || isNatureSplitTemplate ? 'Ana Görsel / Video Kapak' : 'Ana Görsel'}
+              Ana Görsel
             </label>
             <div className="relative aspect-video overflow-hidden rounded-xl border-2 border-stone-200 bg-stone-100">
               {bannerPreviewImageUrl ? (
@@ -488,9 +399,7 @@ interface SimpleHeroDesignFieldsProps {
   bannerFormData: HeroBannerFormData;
   heroLayout: HomepageHeroLayout;
   isEditingMobileHero: boolean;
-  isVideoSplitTemplate: boolean;
   set: PatchHeroBannerForm;
-  handleChange: ChangeHeroBannerField;
 }
 
 const ALIGN_OPTIONS: Array<{ value: 'left' | 'center' | 'right'; label: string }> = [
@@ -499,19 +408,13 @@ const ALIGN_OPTIONS: Array<{ value: 'left' | 'center' | 'right'; label: string }
   { value: 'right', label: 'Sağ' },
 ];
 
-const SPLIT_SIDE_OPTIONS: Array<{ value: 'left' | 'right'; label: string }> = [
-  { value: 'left', label: 'Solda' },
-  { value: 'right', label: 'Sağda' },
-];
 
 export const SimpleHeroDesignFields = React.memo(function SimpleHeroDesignFields({
   bannerFormData,
   heroLayout,
   isEditingMobileHero,
-  isVideoSplitTemplate,
   set,
 }: SimpleHeroDesignFieldsProps) {
-  const splitLikeTemplate = isVideoSplitTemplate || bannerFormData.designTemplate === 'brand-story-card' || bannerFormData.designTemplate === 'nature-split';
   const showWidthOption = heroLayout === 'flex' && !isEditingMobileHero;
 
   return (
@@ -540,31 +443,6 @@ export const SimpleHeroDesignFields = React.memo(function SimpleHeroDesignFields
         </div>
       </div>
 
-      {splitLikeTemplate && (
-        <div>
-          <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-stone-500">
-            {isVideoSplitTemplate ? 'Video Tarafı' : 'Medya Tarafı'}
-          </p>
-          <div className="grid grid-cols-2 gap-1.5">
-            {SPLIT_SIDE_OPTIONS.map((opt) => {
-              const current = bannerFormData.splitMediaSide || 'right';
-              const isActive = current === opt.value;
-              return (
-                <button
-                  key={opt.value}
-                  type="button"
-                  onClick={() => set({ splitMediaSide: opt.value })}
-                  className={`rounded-lg border px-2 py-2 text-xs font-bold transition-all ${
-                    isActive ? 'border-[#0a261d] bg-[#0a261d] text-white' : 'border-stone-200 bg-white text-stone-500 hover:border-stone-300'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
 
       {showWidthOption && (
         <div>
@@ -636,19 +514,11 @@ export const SimpleHeroPreviewPanel = React.memo(function SimpleHeroPreviewPanel
   const [frameHeight, setFrameHeight] = React.useState(560);
   const tpl = livePreviewBanner.designTemplate;
   const mobilePreviewFallback =
-    tpl === 'mobile-polaroid'
-      ? 620
-      : tpl === 'mobile-fullscreen'
-        ? 560
-        : tpl === 'mobile-diagonal' || tpl === 'mobile-stacked-card' || tpl === 'mobile-spotlight-arch'
-          ? 360
-          : tpl === 'elegant-craftsmanship' || tpl === 'craftsmanship-grid'
-            ? 560
-            : tpl === 'editorial-magazine' || tpl === 'mosaic-showcase'
-              ? 480
-              : tpl === 'brand-story-card'
-                ? 440
-                : 320;
+    tpl === 'elegant-craftsmanship' || tpl === 'craftsmanship-grid'
+      ? 560
+      : tpl === 'editorial-magazine'
+        ? 480
+        : 320;
   const previewHeight = isEditingMobileHero
     ? resolvePreviewHeight(livePreviewBanner.mobileHeight, 720, mobilePreviewFallback)
     : resolvePreviewHeight(livePreviewBanner.bannerHeight, 560, 560);

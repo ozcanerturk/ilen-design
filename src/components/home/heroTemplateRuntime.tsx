@@ -15,26 +15,14 @@ import {
   type SliderAnimationProps,
 } from './heroTemplateShared';
 
-// Hero template'leri main bundle'in parcasi olarak yuklenir. Onceki lazy-chunk
-// modeli (her template ayri chunk + Suspense) LCP elementi olan hero icin
-// anti-pattern idi: skeleton flash, kucuk-resimli template'larda full-bleed
-// resim snap'i ve dev/yavasi-ag senaryolarinda kotu kullanici deneyimi
-// yaratiyordu. Toplam template kodu minify+gzip sonrasi ~25-30KB; anasayfa
-// JS'inin parcasi olarak inmesi LCP'yi gerilettmeden zero-flash sagliyor.
-// Diger sayfalar (urunler, portfolio vb.) Home'u yuklemedikleri icin etkilenmez.
-import NatureSplitBanner from './templates/NatureSplitBanner';
-import VideoSplitBanner from './templates/VideoSplitBanner';
-import NatureCardBanner from './templates/NatureCardBanner';
-import BrandStoryCardBanner from './templates/BrandStoryCardBanner';
+// Hero template'leri main bundle'in parcasi olarak yuklenir. Lazy-chunk modeli
+// (her template ayri chunk + Suspense) LCP elementi olan hero icin anti-pattern:
+// skeleton flash + resim snap'i yaratir. Faz 13'te kullanilmayan 10 taslak
+// sablon projeden kaldirildi; kalan 3 sablonun kodu kucuk oldugu icin main
+// bundle'da kalmasi LCP'yi geriletmez, zero-flash saglar.
 import CraftsmanshipGridBanner from './templates/CraftsmanshipGridBanner';
 import ElegantCraftsmanshipBanner from './templates/ElegantCraftsmanshipBanner';
 import EditorialMagazineBanner from './templates/EditorialMagazineBanner';
-import MosaicShowcaseBanner from './templates/MosaicShowcaseBanner';
-import FullscreenImageMobileBanner from './templates/FullscreenImageMobileBanner';
-import PolaroidStickerMobileBanner from './templates/PolaroidStickerMobileBanner';
-import DiagonalLayerMobileBanner from './templates/DiagonalLayerMobileBanner';
-import StackedCardMobileBanner from './templates/StackedCardMobileBanner';
-import SpotlightArchMobileBanner from './templates/SpotlightArchMobileBanner';
 
 
 const StandardBannerFallback: React.FC<{
@@ -106,18 +94,7 @@ const HeroTemplateSwitch = React.memo(({
   idx: number;
 } & SliderAnimationProps) => {
   const template = resolveBannerTemplate(banner);
-  const theme = getHeroBannerTheme(template === 'standard' ? 'brand-story-card' : template);
-  const isSplitLikeTemplate = template === 'video-split' || template === 'nature-split';
-  const isBrandStoryTemplate = template === 'brand-story-card';
-  const isElegantCraftsmanshipTemplate = template === 'elegant-craftsmanship';
-  const isCraftsmanshipGridTemplate = template === 'craftsmanship-grid';
-  const isEditorialMagazineTemplate = template === 'editorial-magazine';
-  const isMosaicShowcaseTemplate = template === 'mosaic-showcase';
-  const isMobileFullscreenTemplate = template === 'mobile-fullscreen';
-  const isMobilePolaroidTemplate = template === 'mobile-polaroid';
-  const isMobileDiagonalTemplate = template === 'mobile-diagonal';
-  const isMobileStackedCardTemplate = template === 'mobile-stacked-card';
-  const isMobileSpotlightArchTemplate = template === 'mobile-spotlight-arch';
+  const theme = getHeroBannerTheme(template);
   const isMobileOnly = banner.showOnlyOnMobile === true || banner.showOnlyOnMobile === 'true';
   const effectiveShowSliderDots = showSliderDots ?? banner.galleryShowDots ?? true;
 
@@ -139,21 +116,7 @@ const HeroTemplateSwitch = React.memo(({
   // breakpoint'te template-bazli yukseklikler devreye giriyor.
   const heightClass = isMobileOnly
     ? 'h-[320px]'
-    : isBrandStoryTemplate
-      ? 'h-[320px] md:h-[520px] lg:h-[var(--hero-desktop-height)]'
-      : isElegantCraftsmanshipTemplate || isCraftsmanshipGridTemplate
-        ? 'h-[320px] md:h-[520px] lg:h-[var(--hero-desktop-height)]'
-        : isEditorialMagazineTemplate || isMosaicShowcaseTemplate
-          ? 'h-[320px] md:h-[520px] lg:h-[var(--hero-desktop-height)]'
-          : isMobileFullscreenTemplate
-            ? 'h-[320px] md:h-[520px] lg:h-[var(--hero-desktop-height)]'
-            : isMobilePolaroidTemplate
-              ? 'h-[320px] md:h-[520px] lg:h-[var(--hero-desktop-height)]'
-              : isMobileDiagonalTemplate || isMobileStackedCardTemplate || isMobileSpotlightArchTemplate
-                ? 'h-[320px] md:h-[520px] lg:h-[var(--hero-desktop-height)]'
-                : isSplitLikeTemplate
-                  ? 'h-[320px] md:h-[520px] lg:h-[var(--hero-desktop-height)]'
-                  : 'h-[320px] md:h-[520px] lg:h-[var(--hero-desktop-height)]';
+    : 'h-[320px] md:h-[520px] lg:h-[var(--hero-desktop-height)]';
   const desktopHeightValue = resolveBannerHeightValue(banner.bannerHeight, 560) || '560px';
   // Mobile: inline style YOK (Tailwind 'h-[320px]' authoritative). mobileHeight admin'den
   // farkli set edilse bile mobil tum templatelar 320px goruyor.
@@ -164,41 +127,6 @@ const HeroTemplateSwitch = React.memo(({
   return (
     <div className={`${widthClass} ${heightClass} relative overflow-hidden`} style={heightStyle}>
       <div className="relative overflow-hidden block shadow-lg w-full h-full">
-          {template === 'nature-card' && (
-            <NatureCardBanner
-              banner={banner}
-              idx={idx}
-              isSliderActive={isSliderActive}
-              sliderAnimationKey={sliderAnimationKey}
-              shouldAnimateMedia={shouldAnimateMedia}
-              theme={theme}
-            />
-          )}
-          {template === 'brand-story-card' && (
-            <BrandStoryCardBanner
-              banner={banner}
-              idx={idx}
-              isSliderActive={isSliderActive}
-              sliderAnimationKey={sliderAnimationKey}
-              theme={theme}
-            />
-          )}
-          {template === 'nature-split' && (
-            <NatureSplitBanner
-              banner={banner}
-              isSliderActive={isSliderActive}
-              sliderAnimationKey={sliderAnimationKey}
-              theme={theme}
-            />
-          )}
-          {template === 'video-split' && (
-            <VideoSplitBanner
-              banner={banner}
-              isSliderActive={isSliderActive}
-              sliderAnimationKey={sliderAnimationKey}
-              theme={theme}
-            />
-          )}
           {template === 'elegant-craftsmanship' && (
             <ElegantCraftsmanshipBanner
               banner={banner}
@@ -222,56 +150,6 @@ const HeroTemplateSwitch = React.memo(({
             <EditorialMagazineBanner
               banner={banner}
               idx={idx}
-              isSliderActive={isSliderActive}
-              sliderAnimationKey={sliderAnimationKey}
-              theme={theme}
-            />
-          )}
-          {template === 'mosaic-showcase' && (
-            <MosaicShowcaseBanner
-              banner={banner}
-              isSliderActive={isSliderActive}
-              sliderAnimationKey={sliderAnimationKey}
-              theme={theme}
-            />
-          )}
-          {template === 'mobile-fullscreen' && (
-            <FullscreenImageMobileBanner
-              banner={banner}
-              isSliderActive={isSliderActive}
-              sliderAnimationKey={sliderAnimationKey}
-              theme={theme}
-            />
-          )}
-          {template === 'mobile-polaroid' && (
-            <PolaroidStickerMobileBanner
-              banner={banner}
-              idx={idx}
-              isSliderActive={isSliderActive}
-              sliderAnimationKey={sliderAnimationKey}
-              theme={theme}
-            />
-          )}
-          {template === 'mobile-diagonal' && (
-            <DiagonalLayerMobileBanner
-              banner={banner}
-              isSliderActive={isSliderActive}
-              sliderAnimationKey={sliderAnimationKey}
-              theme={theme}
-            />
-          )}
-          {template === 'mobile-stacked-card' && (
-            <StackedCardMobileBanner
-              banner={banner}
-              idx={idx}
-              isSliderActive={isSliderActive}
-              sliderAnimationKey={sliderAnimationKey}
-              theme={theme}
-            />
-          )}
-          {template === 'mobile-spotlight-arch' && (
-            <SpotlightArchMobileBanner
-              banner={banner}
               isSliderActive={isSliderActive}
               sliderAnimationKey={sliderAnimationKey}
               theme={theme}

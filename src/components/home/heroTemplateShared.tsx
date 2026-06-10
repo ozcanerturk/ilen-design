@@ -40,12 +40,8 @@ const escapeHighlightPattern = (value: string) =>
 
 const resolveManualTitleBaseClass = (banner: HeroBanner): string | undefined => {
   const template = resolveBannerTemplate(banner);
-  if (template === 'brand-story-card') return 'text-[#0a261d]';
   if (
     template === 'standard' ||
-    template === 'video-split' ||
-    template === 'nature-card' ||
-    template === 'nature-split' ||
     template === 'elegant-craftsmanship' ||
     template === 'craftsmanship-grid'
   ) {

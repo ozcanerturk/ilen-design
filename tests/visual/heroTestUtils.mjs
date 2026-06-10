@@ -1,20 +1,11 @@
 /* global window, document */
 import { expect } from '@playwright/test';
 
+// Faz 13: kullanilmayan 10 taslak sablon projeden kaldirildi.
 export const HERO_TEMPLATES = [
-  'video-split',
-  'brand-story-card',
-  'nature-card',
-  'nature-split',
   'elegant-craftsmanship',
   'craftsmanship-grid',
   'editorial-magazine',
-  'mosaic-showcase',
-  'mobile-fullscreen',
-  'mobile-polaroid',
-  'mobile-diagonal',
-  'mobile-stacked-card',
-  'mobile-spotlight-arch',
 ];
 
 const HERO_HEIGHT_BY_PROJECT = {
@@ -52,7 +43,7 @@ export const createHeroSnapshot = ({
   const freshness = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
   const baseBanner = {
     id,
-    type: template === 'video-split' ? 'video' : 'image',
+    type: 'image',
     designTemplate: template,
     order: 0,
     width: 'full',
@@ -70,7 +61,7 @@ export const createHeroSnapshot = ({
     imageUrl: heroImages.main,
     imageVariants: [],
     gallery: [heroImages.detailA, heroImages.detailB, heroImages.detailC],
-    youtubeUrl: template === 'video-split' ? '' : '',
+    youtubeUrl: '',
     videoTitle: 'Workshop film',
     textAlign: 'center',
     titleAlign: 'center',

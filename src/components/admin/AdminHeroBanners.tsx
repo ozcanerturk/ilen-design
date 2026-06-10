@@ -44,7 +44,8 @@ type HeroBannerButtonStyle = 'filled' | 'outline' | 'ghost';
 type HeroBannerAnimationType = 'none' | 'fade' | 'slide-left' | 'slide-up' | 'zoom';
 type HeroBannerTextTransform = 'none' | 'uppercase' | 'lowercase' | 'capitalize';
 type HeroBannerButtonPosition = 'after-subtitle' | 'after-title' | 'bottom-fixed';
-type HeroBannerDesignTemplate = 'video-split' | 'brand-story-card' | 'nature-card' | 'nature-split' | 'elegant-craftsmanship' | 'craftsmanship-grid' | 'editorial-magazine' | 'mosaic-showcase' | 'mobile-fullscreen' | 'mobile-polaroid' | 'mobile-diagonal' | 'mobile-stacked-card' | 'mobile-spotlight-arch';
+// Faz 13: kullanilmayan 10 taslak sablon kaldirildi; yalnizca 3 sablon kaldi.
+type HeroBannerDesignTemplate = 'elegant-craftsmanship' | 'craftsmanship-grid' | 'editorial-magazine';
 export type HeroBannerTitleHighlightMode = 'template' | 'none' | 'first-line' | 'last-line' | 'all' | 'custom';
 type HeroBannerSplitMediaSide = 'right' | 'left';
 type HeroBannerSplitMediaWidth = '45' | '50' | '55' | '60';
@@ -314,7 +315,7 @@ const defaultFormData = {
   badgeOffsetX: '0', badgeOffsetY: '0',
   buttonOffsetX: '0', buttonOffsetY: '0',
   showOnlyOnMobile: false,
-  designTemplate: 'brand-story-card' as HeroBannerDesignTemplate,
+  designTemplate: 'craftsmanship-grid' as HeroBannerDesignTemplate,
   splitMediaSide: 'right' as HeroBannerSplitMediaSide,
   splitMediaWidth: '50' as HeroBannerSplitMediaWidth,
   splitGap: '0',
@@ -333,9 +334,9 @@ const defaultFormData = {
 export type HeroBannerFormData = typeof defaultFormData;
 type HeroBannerFieldValue = HeroBannerFormData[keyof HeroBannerFormData] | File | File[] | null;
 
-const defaultBrandStoryHeroFormData = {
+const defaultDesktopHeroFormData = {
   ...defaultFormData,
-  designTemplate: 'brand-story-card' as HeroBannerDesignTemplate,
+  designTemplate: 'craftsmanship-grid' as HeroBannerDesignTemplate,
   bannerHeight: '560',
   borderRadius: '32',
   paddingX: '96',
@@ -367,7 +368,7 @@ const defaultBrandStoryHeroFormData = {
 };
 
 const getMobileHeroFormData = () => ({
-  ...defaultBrandStoryHeroFormData,
+  ...defaultDesktopHeroFormData,
   showOnlyOnMobile: true,
   width: 'full',
   bannerHeight: '320',
@@ -464,7 +465,6 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
   const bannerGalleryPreviewUrls = useObjectUrls(bannerGalleryFiles);
   const bannerPreviewImageUrl = bannerImagePreviewUrl || bannerFormData.imageUrl;
   const splitContentBgUrl = splitContentBgPreviewUrl || bannerFormData.splitContentBgImageUrl || '';
-  const isVideoSplitTemplate = bannerFormData.designTemplate === 'video-split';
   const isEditingMobileHero = isMobileOnlyBannerValue(bannerFormData.showOnlyOnMobile);
   const desktopHeroBanners = useMemo(() => heroBanners.filter(banner => !isMobileOnlyBannerValue(banner.showOnlyOnMobile)), [heroBanners]);
   const mobileHeroBanners = useMemo(() => heroBanners.filter(banner => isMobileOnlyBannerValue(banner.showOnlyOnMobile)), [heroBanners]);
@@ -480,136 +480,6 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
       : value;
     setBannerFormData(prev => ({ ...prev, [name]: nextValue }));
   }, []);
-
-  const applyVideoSplitTemplate = useCallback(() => {
-    setBannerMediaType('video');
-    setPreviewMode(false);
-    setBannerEditTab('media');
-    set({
-      designTemplate: 'video-split',
-      width: 'full',
-      textAlign: bannerFormData.textAlign || 'left',
-      textPosition: bannerFormData.textPosition || 'center',
-      splitMediaSide: bannerFormData.splitMediaSide || 'right',
-      videoTitle: bannerFormData.videoTitle || 'Atölyeden Bir Kesit',
-      secondButtonText: bannerFormData.secondButtonText || 'Çalışmalarımız',
-      secondButtonLink: bannerFormData.secondButtonLink || '/calismalarimiz',
-      titleHighlightMode: 'template',
-      titleHighlightText: '',
-    });
-  }, [bannerFormData.secondButtonLink, bannerFormData.secondButtonText, bannerFormData.splitMediaSide, bannerFormData.textAlign, bannerFormData.textPosition, bannerFormData.videoTitle, set]);
-
-
-  const applyBrandStoryCardTemplate = useCallback(() => {
-    setBannerMediaType('image');
-    setPreviewMode(false);
-    setBannerEditTab('design');
-    set({
-      designTemplate: 'brand-story-card',
-      width: 'full',
-      textAlign: bannerFormData.textAlign || 'left',
-      textPosition: bannerFormData.textPosition || 'center',
-      splitMediaSide: bannerFormData.splitMediaSide || 'left',
-      badge: bannerFormData.badge || 'YENİ KOLEKSİYON',
-      title: bannerFormData.title || 'Doğanın İzini\nEvinize Taşıyın',
-      subtitle:
-        bannerFormData.subtitle ||
-        'İLEN DESIGN ürünleri, estetik görünüm ve uzun ömür düşünülerek üretilmektedir. Doğal ahşabın sıcaklığını modern işçilik ile buluşturuyoruz.',
-      videoTitle: bannerFormData.videoTitle || 'USTALIK ESERİ\nSağlamlığın El İşçiliğiyle Buluşması',
-      buttonText: bannerFormData.buttonText || 'Tümünü Keşfet',
-      secondButtonText: bannerFormData.secondButtonText || 'Çalışmalarımız',
-      secondButtonLink: bannerFormData.secondButtonLink || '/calismalarimiz',
-      titleHighlightMode: 'template',
-      titleHighlightText: '',
-    });
-  }, [
-    bannerFormData.badge,
-    bannerFormData.buttonText,
-    bannerFormData.secondButtonLink,
-    bannerFormData.secondButtonText,
-    bannerFormData.splitMediaSide,
-    bannerFormData.subtitle,
-    bannerFormData.textAlign,
-    bannerFormData.textPosition,
-    bannerFormData.title,
-    bannerFormData.videoTitle,
-    set,
-  ]);
-
-
-  const applyNatureCardTemplate = useCallback(() => {
-    setBannerMediaType('image');
-    setPreviewMode(false);
-    setBannerEditTab('design');
-    set({
-      designTemplate: 'nature-card',
-      width: 'full',
-      textAlign: bannerFormData.textAlign || 'left',
-      textPosition: bannerFormData.textPosition || 'center',
-      splitMediaSide: bannerFormData.splitMediaSide || 'right',
-      badge: bannerFormData.badge || 'PREMIUM EL İŞÇİLİĞİ',
-      title: bannerFormData.title || 'Doğanın İzini\nEvinize Taşıyın',
-      subtitle:
-        bannerFormData.subtitle ||
-        'İLEN DESIGN ile ahşabın en asil hali modern estetikle\nbuluşuyor. Yaşam alanlarınıza değer katan, uzun ömürlü ve\n%100 doğal tasarımlar.',
-      buttonText: bannerFormData.buttonText || 'KOLEKSİYONU İNCELE',
-      showSecondButton: true,
-      secondButtonText: bannerFormData.secondButtonText || 'Çalışmalarımız',
-      secondButtonLink: bannerFormData.secondButtonLink || '/calismalarimiz',
-      titleHighlightMode: 'template',
-      titleHighlightText: '',
-    });
-  }, [
-    bannerFormData.badge,
-    bannerFormData.buttonText,
-    bannerFormData.secondButtonLink,
-    bannerFormData.secondButtonText,
-    bannerFormData.splitMediaSide,
-    bannerFormData.subtitle,
-    bannerFormData.textAlign,
-    bannerFormData.textPosition,
-    bannerFormData.title,
-    set,
-  ]);
-
-  const applyNatureSplitTemplate = useCallback(() => {
-    setBannerMediaType('image');
-    setPreviewMode(false);
-    setBannerEditTab('media');
-    set({
-      designTemplate: 'nature-split',
-      width: 'full',
-      textAlign: bannerFormData.textAlign || 'left',
-      textPosition: bannerFormData.textPosition || 'center',
-      splitMediaSide: bannerFormData.splitMediaSide || 'right',
-      badge: bannerFormData.badge || 'ESKİZDEN GERÇEĞE',
-      title: bannerFormData.title || 'Modern\nAhşap\nMimarisi.',
-      subtitle:
-        bannerFormData.subtitle ||
-        'Doğanın ham ruhunu, modern çizgilerle evinizin kalbine taşıyoruz. Tescilli tasarımlar, ömürlük dayanıklılık.',
-      buttonText: bannerFormData.buttonText || 'KOLEKSİYONU İNCELE',
-      showSecondButton: true,
-      secondButtonText: bannerFormData.secondButtonText || 'Çalışmalarımız',
-      secondButtonLink: bannerFormData.secondButtonLink || '/calismalarimiz',
-      youtubeUrl: bannerFormData.youtubeUrl || '',
-      videoTitle: bannerFormData.videoTitle || '',
-      titleHighlightMode: 'template',
-      titleHighlightText: '',
-    });
-  }, [
-    bannerFormData.badge,
-    bannerFormData.buttonText,
-    bannerFormData.secondButtonLink,
-    bannerFormData.secondButtonText,
-    bannerFormData.splitMediaSide,
-    bannerFormData.subtitle,
-    bannerFormData.textAlign,
-    bannerFormData.textPosition,
-    bannerFormData.title,
-    bannerFormData.videoTitle,
-    bannerFormData.youtubeUrl,
-    set,
-  ]);
 
   const applyElegantCraftsmanshipTemplate = useCallback(() => {
     setBannerMediaType('image');
@@ -703,189 +573,6 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
     bannerFormData.buttonText,
     bannerFormData.secondButtonLink,
     bannerFormData.secondButtonText,
-    bannerFormData.subtitle,
-    bannerFormData.textAlign,
-    bannerFormData.textPosition,
-    bannerFormData.title,
-    set,
-  ]);
-
-  const applyMosaicShowcaseTemplate = useCallback(() => {
-    setBannerMediaType('image');
-    setPreviewMode(false);
-    setBannerEditTab('design');
-    set({
-      designTemplate: 'mosaic-showcase',
-      width: 'full',
-      textAlign: bannerFormData.textAlign || 'left',
-      textPosition: bannerFormData.textPosition || 'center',
-      badge: bannerFormData.badge || 'ATÖLYE VİTRİNİ',
-      title: bannerFormData.title || 'Her parça,\nbir hikâye taşır.',
-      subtitle:
-        bannerFormData.subtitle ||
-        'Iroko ahşabıyla şekillenen tasarımlarımız; doğanın dokusunu ve usta ellerin izini yaşam alanlarınıza taşır.',
-      buttonText: bannerFormData.buttonText || 'Vitrini Keşfet',
-      showSecondButton: true,
-      secondButtonText: bannerFormData.secondButtonText || 'Tüm Koleksiyon',
-      secondButtonLink: bannerFormData.secondButtonLink || '/urunler',
-      titleHighlightMode: 'template',
-      titleHighlightText: '',
-    });
-  }, [
-    bannerFormData.badge,
-    bannerFormData.buttonText,
-    bannerFormData.secondButtonLink,
-    bannerFormData.secondButtonText,
-    bannerFormData.subtitle,
-    bannerFormData.textAlign,
-    bannerFormData.textPosition,
-    bannerFormData.title,
-    set,
-  ]);
-
-  const applyMobileFullscreenTemplate = useCallback(() => {
-    setBannerMediaType('image');
-    setPreviewMode(false);
-    setBannerEditTab('design');
-    set({
-      designTemplate: 'mobile-fullscreen',
-      width: 'full',
-      showOnlyOnMobile: true,
-      textAlign: bannerFormData.textAlign || 'left',
-      textPosition: bannerFormData.textPosition || 'bottom',
-      badge: bannerFormData.badge || 'YENİ KOLEKSİYON',
-      title: bannerFormData.title || 'Doğanın\nSıcaklığı.',
-      subtitle:
-        bannerFormData.subtitle ||
-        'Atölyemizden el işçiliğiyle çıkan zamansız tasarımlar; yaşam alanlarınıza karakter katmak için.',
-      buttonText: bannerFormData.buttonText || 'Koleksiyonu Keşfet',
-      showSecondButton: false,
-      titleHighlightMode: 'template',
-      titleHighlightText: '',
-    });
-  }, [
-    bannerFormData.badge,
-    bannerFormData.buttonText,
-    bannerFormData.subtitle,
-    bannerFormData.textAlign,
-    bannerFormData.textPosition,
-    bannerFormData.title,
-    set,
-  ]);
-
-  const applyMobilePolaroidTemplate = useCallback(() => {
-    setBannerMediaType('image');
-    setPreviewMode(false);
-    setBannerEditTab('design');
-    set({
-      designTemplate: 'mobile-polaroid',
-      width: 'full',
-      showOnlyOnMobile: true,
-      textAlign: bannerFormData.textAlign || 'center',
-      textPosition: bannerFormData.textPosition || 'center',
-      badge: bannerFormData.badge || 'ATÖLYE NOTLARI',
-      title: bannerFormData.title || 'Her ayrıntıda\nel emeği.',
-      subtitle:
-        bannerFormData.subtitle ||
-        'İlen atölyesinden bir kare; ahşabın doğal dokusu ve usta dokunuşları bir arada.',
-      buttonText: bannerFormData.buttonText || 'Hikâyeyi Oku',
-      showSecondButton: false,
-      titleHighlightMode: 'template',
-      titleHighlightText: '',
-    });
-  }, [
-    bannerFormData.badge,
-    bannerFormData.buttonText,
-    bannerFormData.subtitle,
-    bannerFormData.textAlign,
-    bannerFormData.textPosition,
-    bannerFormData.title,
-    set,
-  ]);
-
-  const applyMobileDiagonalTemplate = useCallback(() => {
-    setBannerMediaType('image');
-    setPreviewMode(false);
-    setBannerEditTab('design');
-    set({
-      designTemplate: 'mobile-diagonal',
-      width: 'full',
-      showOnlyOnMobile: true,
-      textAlign: bannerFormData.textAlign || 'left',
-      textPosition: bannerFormData.textPosition || 'bottom',
-      badge: bannerFormData.badge || 'YENİ SEZON',
-      title: bannerFormData.title || 'Zamansız\ntasarım.',
-      subtitle:
-        bannerFormData.subtitle ||
-        'Doğal ahşap ve usta el işçiliği bir arada; yaşam alanlarınız için karakterli parçalar.',
-      buttonText: bannerFormData.buttonText || 'Koleksiyonu Keşfet',
-      showSecondButton: false,
-      titleHighlightMode: 'template',
-      titleHighlightText: '',
-    });
-  }, [
-    bannerFormData.badge,
-    bannerFormData.buttonText,
-    bannerFormData.subtitle,
-    bannerFormData.textAlign,
-    bannerFormData.textPosition,
-    bannerFormData.title,
-    set,
-  ]);
-
-  const applyMobileStackedCardTemplate = useCallback(() => {
-    setBannerMediaType('image');
-    setPreviewMode(false);
-    setBannerEditTab('design');
-    set({
-      designTemplate: 'mobile-stacked-card',
-      width: 'full',
-      showOnlyOnMobile: true,
-      textAlign: bannerFormData.textAlign || 'left',
-      textPosition: bannerFormData.textPosition || 'center',
-      badge: bannerFormData.badge || 'KOLEKSİYON',
-      title: bannerFormData.title || 'El emeği\nkareler.',
-      subtitle:
-        bannerFormData.subtitle ||
-        'İlen atölyesinden seçilmiş parçalar; her biri kendi hikâyesini taşıyan zarif dokunuşlar.',
-      buttonText: bannerFormData.buttonText || 'Hepsini Gör',
-      showSecondButton: false,
-      titleHighlightMode: 'template',
-      titleHighlightText: '',
-    });
-  }, [
-    bannerFormData.badge,
-    bannerFormData.buttonText,
-    bannerFormData.subtitle,
-    bannerFormData.textAlign,
-    bannerFormData.textPosition,
-    bannerFormData.title,
-    set,
-  ]);
-
-  const applyMobileSpotlightArchTemplate = useCallback(() => {
-    setBannerMediaType('image');
-    setPreviewMode(false);
-    setBannerEditTab('design');
-    set({
-      designTemplate: 'mobile-spotlight-arch',
-      width: 'full',
-      showOnlyOnMobile: true,
-      textAlign: bannerFormData.textAlign || 'center',
-      textPosition: bannerFormData.textPosition || 'center',
-      badge: bannerFormData.badge || 'VİTRİN',
-      title: bannerFormData.title || 'Sahnede\nustalık.',
-      subtitle:
-        bannerFormData.subtitle ||
-        'Özenle seçilmiş bir parça, ışığın altında; ahşabın doğal dokusu tüm zarafetiyle.',
-      buttonText: bannerFormData.buttonText || 'İncele',
-      showSecondButton: false,
-      titleHighlightMode: 'template',
-      titleHighlightText: '',
-    });
-  }, [
-    bannerFormData.badge,
-    bannerFormData.buttonText,
     bannerFormData.subtitle,
     bannerFormData.textAlign,
     bannerFormData.textPosition,
@@ -1033,22 +720,13 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
 
   const handleEditBanner = useCallback((banner: HeroBanner) => {
     const mobileBanner = isMobileOnlyBannerValue(banner.showOnlyOnMobile);
+    // Kaldirilan taslak sablonlardan kalan eski kayitlar craftsmanship-grid'e cekilir.
     const designTemplate: HeroBannerDesignTemplate =
-      banner.designTemplate === 'video-split' ||
-      banner.designTemplate === 'brand-story-card' ||
-      banner.designTemplate === 'nature-card' ||
-      banner.designTemplate === 'nature-split' ||
       banner.designTemplate === 'elegant-craftsmanship' ||
       banner.designTemplate === 'craftsmanship-grid' ||
-      banner.designTemplate === 'editorial-magazine' ||
-      banner.designTemplate === 'mosaic-showcase' ||
-      banner.designTemplate === 'mobile-fullscreen' ||
-      banner.designTemplate === 'mobile-polaroid' ||
-      banner.designTemplate === 'mobile-diagonal' ||
-      banner.designTemplate === 'mobile-stacked-card' ||
-      banner.designTemplate === 'mobile-spotlight-arch'
+      banner.designTemplate === 'editorial-magazine'
         ? banner.designTemplate
-        : 'brand-story-card';
+        : 'craftsmanship-grid';
     setHeroDeviceTab(mobileBanner ? 'mobile' : 'desktop');
     setEditingBannerId(banner.id);
     setBannerFormData({
@@ -1063,7 +741,7 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
       designTemplate,
     });
     setBannerMediaType(SIMPLE_HERO_EDITOR
-      ? (designTemplate === 'video-split' ? 'video' : 'image')
+      ? 'image'
       : (banner.type || (banner.youtubeUrl ? 'video' : 'image'))
     );
     setBannerImageFile(null);
@@ -1078,7 +756,7 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
     const isMobileDevice = device === 'mobile';
     setHeroDeviceTab(device);
     setEditingBannerId('new');
-    setBannerFormData(isMobileDevice ? getMobileHeroFormData() : { ...defaultBrandStoryHeroFormData, showOnlyOnMobile: false });
+    setBannerFormData(isMobileDevice ? getMobileHeroFormData() : { ...defaultDesktopHeroFormData, showOnlyOnMobile: false });
     setBannerMediaType('image');
     setBannerImageFile(null);
     setBannerGalleryFiles([]);
@@ -1179,10 +857,8 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
         ...persistedBannerFormData
       } = bannerFormData;
 
-      const templateAllowsVideoAlongsideImage =
-        bannerFormData.designTemplate === 'brand-story-card' ||
-        bannerFormData.designTemplate === 'video-split' ||
-        bannerFormData.designTemplate === 'nature-split';
+      // Video tasiyan sablonlar (brand-story-card/video-split/nature-split) kaldirildi.
+      const templateAllowsVideoAlongsideImage = false;
       const updateData = {
         ...persistedBannerFormData,
         fontFamily: HERO_TITLE_FONT_FAMILY,
@@ -1517,28 +1193,14 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
                             bannerGalleryFiles={bannerGalleryFiles}
                             bannerGalleryPreviewUrls={bannerGalleryPreviewUrls}
                             bannerPreviewImageUrl={bannerPreviewImageUrl}
-                            splitContentBgUrl={splitContentBgUrl}
-                            isVideoSplitTemplate={isVideoSplitTemplate}
                             set={set}
                             setBannerGalleryFiles={setBannerGalleryFiles}
                             setBannerImageFile={setBannerImageFile}
-                            setSplitContentBgFile={setSplitContentBgFile}
-                            handleChange={handleChange}
                             handleMainImageSelect={handleMainImageSelect}
                             handleGalleryFilesSelect={handleGalleryFilesSelect}
-                            applyVideoSplitTemplate={applyVideoSplitTemplate}
-                            applyBrandStoryCardTemplate={applyBrandStoryCardTemplate}
-                            applyNatureCardTemplate={applyNatureCardTemplate}
-                            applyNatureSplitTemplate={applyNatureSplitTemplate}
                             applyElegantCraftsmanshipTemplate={applyElegantCraftsmanshipTemplate}
                             applyCraftsmanshipGridTemplate={applyCraftsmanshipGridTemplate}
                             applyEditorialMagazineTemplate={applyEditorialMagazineTemplate}
-                            applyMosaicShowcaseTemplate={applyMosaicShowcaseTemplate}
-                            applyMobileFullscreenTemplate={applyMobileFullscreenTemplate}
-                            applyMobilePolaroidTemplate={applyMobilePolaroidTemplate}
-                            applyMobileDiagonalTemplate={applyMobileDiagonalTemplate}
-                            applyMobileStackedCardTemplate={applyMobileStackedCardTemplate}
-                            applyMobileSpotlightArchTemplate={applyMobileSpotlightArchTemplate}
                           />
 
                           <SimpleHeroContentFields
@@ -1550,9 +1212,7 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
                             bannerFormData={bannerFormData}
                             heroLayout={heroLayout}
                             isEditingMobileHero={isEditingMobileHero}
-                            isVideoSplitTemplate={isVideoSplitTemplate}
                             set={set}
-                            handleChange={handleChange}
                           />
                         </div>
 
@@ -2067,10 +1727,10 @@ export default function AdminHeroBanners({ openSections, toggleSection }: AdminH
                       <div className="space-y-5">
                         <SectionDivider title="Hero Taslak Modu" />
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                          <button type="button" onClick={applyBrandStoryCardTemplate}
-                            className={`p-4 rounded-xl border-2 text-left transition-all ${bannerFormData.designTemplate === 'brand-story-card' ? 'border-[#0a261d] bg-[#0a261d] text-white' : 'border-stone-200 bg-white text-stone-600 hover:border-stone-300'}`}>
-                            <span className="block text-sm font-bold">Marka Hikayesi</span>
-                            <span className={`block text-xs mt-1 ${bannerFormData.designTemplate === 'brand-story-card' ? 'text-white/70' : 'text-stone-400'}`}>Geniş yumuşak kart, serif yazı.</span>
+                          <button type="button" onClick={applyCraftsmanshipGridTemplate}
+                            className={`p-4 rounded-xl border-2 text-left transition-all ${bannerFormData.designTemplate === 'craftsmanship-grid' ? 'border-[#0a261d] bg-[#0a261d] text-white' : 'border-stone-200 bg-white text-stone-600 hover:border-stone-300'}`}>
+                            <span className="block text-sm font-bold">Izgara İşçilik</span>
+                            <span className={`block text-xs mt-1 ${bannerFormData.designTemplate === 'craftsmanship-grid' ? 'text-white/70' : 'text-stone-400'}`}>Sol metin paneli, 4 parçalı görsel ızgarası.</span>
                           </button>
                         </div>
 
