@@ -10,7 +10,11 @@ import {
 } from '@/src/utils/seo';
 import { seoToMetadata } from '../_lib/seoToMetadata';
 import StructuredData from '../_lib/StructuredData';
-import { getAllProducts, getHomeProducts } from '../_lib/productSnapshot';
+import {
+  getAllProducts,
+  getHomeProducts,
+  getHomeFaqs,
+} from '../_lib/productSnapshot';
 import { getHeroPreloadLinks } from '../_lib/heroPreload';
 import { fetchPriorityAttr, imagePreloadAttrs } from '@/src/utils/fetchPriorityAttr';
 import {
@@ -22,6 +26,8 @@ import {
 import HeroBannersSection from '@/src/components/home/HeroBannersSection';
 import HomeBestSellersSsrSection from '@/src/components/home/HomeBestSellersSsrSection';
 import HomeDealsSsrSection from '@/src/components/home/HomeDealsSsrSection';
+import HomeNewArrivalsSsrSection from '@/src/components/home/HomeNewArrivalsSsrSection';
+import HomeFaqsSsrSection from '@/src/components/home/HomeFaqsSsrSection';
 import HomeClient from './HomeClient';
 
 // Anasayfa basligi marka-once formatinda ve TEK parca olmali:
@@ -52,6 +58,15 @@ export default function HomePage() {
   const homeProducts = getHomeProducts();
   const shouldRenderSsrDeals = homeProducts.deals.length > 0;
   const shouldRenderSsrBestSellers = homeProducts.bestSellers.length > 0;
+  const shouldRenderSsrNewArrivals = homeProducts.newArrivals.length > 0;
+  // Snapshot'ta EN AZ bir vitrin listesi doluysa anasayfanin TAMAMI server-render
+  // edilir ve legacy Home (HomeClient, ssr:false + ~30KB chunk + client fetch
+  // orkestrasyonu) HIC mount edilmez. Snapshot tamamen bossa (bozuk/yeni deploy)
+  // eski dayanikli client akisina dusulur: HomeClient her seyi (urun fetch
+  // fallback'leri + SSS dahil) kendisi yukler.
+  const snapshotHasHomeProducts =
+    shouldRenderSsrDeals || shouldRenderSsrBestSellers || shouldRenderSsrNewArrivals;
+  const homeFaqs = getHomeFaqs();
   const heroPreloads = getHeroPreloadLinks();
   // PERF: hero artik SERVER-render — gercek LCP gorseli + baslik ham HTML'de.
   // Veri build-time snapshot'tan; HeroBannersSection bunu initial state olarak
@@ -107,10 +122,19 @@ export default function HomePage() {
         <HomeBestSellersSsrSection initialProducts={homeProducts.bestSellers as Product[]} />
       )}
 
-      <HomeClient
-        skipDealsSection={shouldRenderSsrDeals}
-        skipBestSellersSection={shouldRenderSsrBestSellers}
-      />
+      {shouldRenderSsrNewArrivals && (
+        <HomeNewArrivalsSsrSection initialProducts={homeProducts.newArrivals as Product[]} />
+      )}
+
+      {/* SSS: snapshot seed'i ile SERVER-render (icerik ham HTML'de, JS beklemez).
+          Snapshot bos vitrin durumunda HomeClient (legacy Home) bu bolumu de
+          kendisi render ettigi icin burada cift basmiyoruz.
+          NOT: Musteri yorumlari bolumu anasayfadan KALDIRILDI (kullanici istegi). */}
+      {snapshotHasHomeProducts && (
+        <HomeFaqsSsrSection initialFaqs={homeFaqs} />
+      )}
+
+      {!snapshotHasHomeProducts && <HomeClient />}
 
       <div className="sr-only">
         <h1>İlen Design — Doğal ve Özgün Tasarımlı Ahşap Saksılar</h1>

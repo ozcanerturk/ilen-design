@@ -6,17 +6,33 @@ import {
   readCachedPublicFaqs,
   type PublicFaq,
 } from '../../services/publicContentQueries';
-import { useResponsiveLimit } from '../../utils/useResponsiveLimit';
 import { FALLBACK_PUBLIC_FAQS } from '../../data/publicContentFallbacks';
 
-const FaqsSection: React.FC = () => {
-  const initialFaqs = React.useMemo(() => {
-    const items = readCachedPublicFaqs();
+// Gorunur soru limiti BREAKPOINT'e gore CSS ile uygulanir (mobil 3, md+ 4).
+// Onceden useResponsiveLimit (matchMedia + state) ile JS'te slice ediliyordu;
+// bolum artik SSR edildigi icin server(4) != client(mobilde 3) ilk render'i
+// hydration mismatch yaratirdi. CSS sinifi deterministik: DOM hep ilk 4 soruyu
+// icerir, 4.su mobilde display:none.
+const MAX_VISIBLE_FAQS = 4;
+
+const faqVisibilityClass = (index: number): string => (index < 3 ? '' : ' hidden md:block');
+
+type FaqsSectionProps = {
+  // SSR seed (Next page'den build-time snapshot). Verilirse ilk render server ve
+  // client'ta AYNI listeyle baslar (hydration mismatch yok); mount sonrasi
+  // fetchPublicFaqs tazeler. Verilmezse (legacy akis) localStorage cache ->
+  // fallback sirasi korunur.
+  initialFaqs?: PublicFaq[] | null;
+};
+
+const FaqsSection: React.FC<FaqsSectionProps> = ({ initialFaqs }) => {
+  const seededFaqs = React.useMemo(() => {
+    if (initialFaqs && initialFaqs.length > 0) return initialFaqs;
+    const items = typeof window === 'undefined' ? null : readCachedPublicFaqs();
     return items && items.length > 0 ? items : null;
-  }, []);
-  const [faqs, setFaqs] = useState<PublicFaq[]>(() => initialFaqs ?? FALLBACK_PUBLIC_FAQS);
+  }, [initialFaqs]);
+  const [faqs, setFaqs] = useState<PublicFaq[]>(() => seededFaqs ?? FALLBACK_PUBLIC_FAQS);
   const [openFaq, setOpenFaq] = useState<number | null>(null);
-  const visibleLimit = useResponsiveLimit(3, 4);
 
   useEffect(() => {
     let isMounted = true;
@@ -51,13 +67,13 @@ const FaqsSection: React.FC = () => {
 
         <div className="mx-auto max-w-4xl">
           <div className="faq-list space-y-3 md:space-y-4 lg:space-y-5">
-            {faqs.slice(0, visibleLimit).map((faq, index) => {
+            {faqs.slice(0, MAX_VISIBLE_FAQS).map((faq, index) => {
               const isOpen = openFaq === index;
 
               return (
                 <div
                   key={faq.id}
-                  className={`faq-card ${isOpen ? 'faq-card--open' : ''}`}
+                  className={`faq-card ${isOpen ? 'faq-card--open' : ''}${faqVisibilityClass(index)}`}
                 >
                   <button
                     type="button"
@@ -85,7 +101,7 @@ const FaqsSection: React.FC = () => {
             })}
           </div>
 
-          {faqs.length > visibleLimit && (
+          {faqs.length > 3 && (
             <div className="home-section-action-row">
               <Link
                 to="/sikca-sorulan-sorular"

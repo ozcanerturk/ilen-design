@@ -637,15 +637,8 @@ function Home({ skipDealsSection = false, skipBestSellersSection = false }: Home
           </>
         )}
 
-        <div ref={testimonialsGateRef}>
-          {shouldLoadTestimonials ? (
-            <React.Suspense fallback={<DeferredTestimonialsSectionFallback />}>
-              <TestimonialsSection />
-            </React.Suspense>
-          ) : (
-            <DeferredTestimonialsSectionFallback />
-          )}
-        </div>
+        {/* Musteri yorumlari bolumu anasayfadan KALDIRILDI (kullanici istegi).
+            Yorumlar yalnizca /musteri-yorumlari sayfasinda gosteriliyor. */}
 
         <div ref={faqsGateRef}>
           {shouldLoadFaqs ? (
