@@ -25,6 +25,10 @@ export function MobileDrawer({
   onToggleDarkTheme,
 }: MobileDrawerProps) {
   const [isClosing, setIsClosing] = useState(false);
+  // Aktif sekme: 'menu' (sayfa baglantilari) veya 'categories' (urun kategorileri).
+  // Yalnizca secili sekmenin icerigi gosterilir.
+  const [activeTab, setActiveTab] = useState<'menu' | 'categories'>('menu');
+  const hasCategories = categories.length > 0;
   const closeTimeoutRef = useRef<number | null>(null);
 
   // Kapanis: slide-out animasyonunu oynat, bitince gercek onClose. Birden fazla
@@ -128,12 +132,41 @@ export function MobileDrawer({
             </button>
           )}
 
-          <div className="mobile-drawer-kicker mb-2 flex items-center justify-between px-1">
-            <span className="text-[10px] font-bold uppercase tracking-[0.28em] text-stone-400">MENÜ</span>
-            <span className="mobile-drawer-kicker-line ml-4 h-px flex-1 bg-stone-200" aria-hidden="true" />
+          {/* Sekmeler: Menü / Kategoriler. Aktif sekme alt cizgi + renkle belli olur.
+              Kategori yoksa Kategoriler sekmesi gizlenir (bos sekme gosterilmez). */}
+          <div className="mobile-drawer-tabs mb-3 grid grid-cols-2 rounded-xl border border-stone-200 bg-stone-50 p-1" role="tablist" aria-label="Menü sekmeleri">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'menu'}
+              onClick={() => setActiveTab('menu')}
+              className={`rounded-lg px-3 py-2 text-[11px] font-bold uppercase tracking-[0.16em] transition-colors duration-200 ${
+                activeTab === 'menu'
+                  ? 'bg-[#0a261d] text-[#D4AF37] shadow-sm'
+                  : 'text-stone-500 hover:text-[#0a261d]'
+              }`}
+            >
+              Menü
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'categories'}
+              onClick={() => hasCategories && setActiveTab('categories')}
+              disabled={!hasCategories}
+              className={`rounded-lg px-3 py-2 text-[11px] font-bold uppercase tracking-[0.16em] transition-colors duration-200 ${
+                activeTab === 'categories'
+                  ? 'bg-[#0a261d] text-[#D4AF37] shadow-sm'
+                  : hasCategories
+                    ? 'text-stone-500 hover:text-[#0a261d]'
+                    : 'cursor-not-allowed text-stone-300'
+              }`}
+            >
+              Kategoriler
+            </button>
           </div>
           <nav className="mobile-drawer-nav text-[15px] font-semibold text-stone-700" aria-label="Mobil menü">
-            <MobileNavLinks onClose={onClose} categories={categories} />
+            <MobileNavLinks onClose={onClose} categories={categories} view={hasCategories ? activeTab : 'menu'} />
           </nav>
         </div>
       </div>

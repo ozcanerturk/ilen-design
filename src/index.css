@@ -1197,7 +1197,7 @@ select.review-form-input {
 .home-contact-atelier-container {
   display: grid;
   width: 100%;
-  max-width: 96rem;
+  max-width: 80rem;
   margin-inline: auto;
   padding-inline: 1rem;
   gap: 2rem;
@@ -1214,14 +1214,14 @@ select.review-form-input {
 }
 
 .home-contact-atelier-title {
-  margin: 0 0 1.75rem;
+  margin: 0 0 1.5rem;
   color: #030303;
   font-family: Georgia, "Times New Roman", serif;
-  font-size: 2rem;
+  font-size: 1.875rem;
   font-weight: 500;
   font-style: normal;
-  letter-spacing: -0.005em;
-  line-height: 0.95;
+  letter-spacing: -0.01em;
+  line-height: 1.05;
 }
 
 .home-contact-atelier-address {
@@ -1295,21 +1295,21 @@ select.review-form-input {
   }
 
   .home-contact-atelier-title {
-    margin-bottom: 2.25rem;
-    font-size: 3.5rem;
+    margin-bottom: 2rem;
+    font-size: 2.5rem;
   }
 
   .home-contact-atelier-address {
-    font-size: 1.25rem;
+    font-size: 1.125rem;
   }
 
   .home-contact-atelier-group {
-    margin-top: 2rem;
-    font-size: 1.15rem;
+    margin-top: 1.75rem;
+    font-size: 1.05rem;
   }
 
   .home-contact-atelier-group h3 {
-    font-size: 1.35rem;
+    font-size: 1.25rem;
   }
 
   .home-contact-atelier-map {
@@ -1328,30 +1328,29 @@ select.review-form-input {
   }
 
   .home-contact-atelier-info {
-    min-height: 32rem;
+    min-height: 28rem;
   }
 
   .home-contact-atelier-title {
-    font-size: 4rem;
+    font-size: 2.75rem;
   }
 
   .home-contact-atelier-map {
-    height: 30rem;
+    height: 28rem;
   }
 }
 
 @media (min-width: 1280px) {
   .home-contact-atelier-container {
-    max-width: 100rem;
-    gap: 4rem;
+    gap: 3.5rem;
   }
 
   .home-contact-atelier-title {
-    font-size: 4.25rem;
+    font-size: 3rem;
   }
 
   .home-contact-atelier-map {
-    height: 32rem;
+    height: 30rem;
   }
 }
 

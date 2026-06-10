@@ -3,6 +3,7 @@ import {
   HeartIcon as Heart,
   PercentIcon as Percent,
   ShoppingBagIcon as ShoppingBag,
+  Star,
 } from './ui/InlineIcons';
 import { Link } from '@/src/lib/navigation';
 import type {
@@ -291,6 +292,12 @@ const productEqual = (a: Product, b: Product): boolean => {
     }
   }
   if (!areProductCardMessagesEqual(a.cardMessages, b.cardMessages)) return false;
+  if (
+    (a.reviewAggregate?.ratingCount ?? 0) !== (b.reviewAggregate?.ratingCount ?? 0) ||
+    (a.reviewAggregate?.ratingAverage ?? 0) !== (b.reviewAggregate?.ratingAverage ?? 0)
+  ) {
+    return false;
+  }
   return true;
 };
 
@@ -341,6 +348,11 @@ const ProductCard = memo(function ProductCard({
   const productImageAlt = product.seoImageAlt || `${product.name} - İlen Design`;
   const productCategoryLabel = getProductPrimaryCategoryName(product);
   const productColor = getProductColorDisplay(product.colorName, product.colorHex);
+  // Yorum gostergesi: yalnizca yorumu olan urunlerde gorunur. Sabit yukseklikli
+  // kategori satirinin icine yerlesir (items-center) -> kart yuksekligini DEGISTIRMEZ.
+  const reviewCount = product.reviewAggregate?.ratingCount ?? 0;
+  const reviewAverage = product.reviewAggregate?.ratingAverage ?? 0;
+  const hasReviews = reviewCount > 0;
   const visibleCardMessages = React.useMemo(
     () => orderProductCardMessagesByIconSequence(getVisibleProductCardMessages(product.cardMessages)),
     [product.cardMessages]
@@ -739,9 +751,22 @@ const ProductCard = memo(function ProductCard({
       <div className="flex min-h-[88px] flex-1 flex-col px-2.5 pb-2 pt-1.5 md:min-h-[120px] md:px-4 md:pb-3 md:pt-2.5">
         <Link to={productPath} className="block min-w-0">
           <div className="mb-1 flex min-w-0 items-center justify-between gap-2 md:mb-2">
-            <p className="product-card-category min-w-0 truncate text-[10px] font-normal leading-none tracking-normal text-[#937200] md:text-[12px] md:font-medium">
-              {productCategoryLabel}
-            </p>
+            <div className="flex min-w-0 items-center gap-1.5 md:gap-2">
+              <p className="product-card-category min-w-0 truncate text-[10px] font-normal leading-none tracking-normal text-[#937200] md:text-[12px] md:font-medium">
+                {productCategoryLabel}
+              </p>
+              {hasReviews && (
+                <span
+                  className="inline-flex shrink-0 items-center gap-[3px] leading-none text-stone-600"
+                  title={`${reviewAverage.toFixed(1)} yıldız · ${reviewCount} yorum`}
+                  aria-label={`${reviewAverage.toFixed(1)} yıldız, ${reviewCount} yorum`}
+                >
+                  <Star className="h-3 w-3 shrink-0 fill-[#D4AF37] text-[#D4AF37] md:h-[13px] md:w-[13px]" strokeWidth={1.6} />
+                  <span className="text-[10px] font-semibold tabular-nums leading-none md:text-[12px]">{reviewAverage.toFixed(1)}</span>
+                  <span className="text-[9px] font-medium leading-none text-stone-400 md:text-[11px]">({reviewCount})</span>
+                </span>
+              )}
+            </div>
             {productColor && (
               <span className="inline-flex min-w-0 max-w-[48%] shrink-0 items-center gap-[3px] text-[9px] font-medium leading-none text-stone-600 md:gap-1 md:text-[11px]" title={productColor.name}>
                 <span

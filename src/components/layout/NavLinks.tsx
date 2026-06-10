@@ -18,6 +18,9 @@ export type NavLinksProps = {
 export type MobileNavLinksProps = {
   categories?: string[];
   onClose?: () => void;
+  // Hangi sekmenin icerigi gosterilecek: 'menu' (sayfa baglantilari) veya
+  // 'categories' (urun kategorileri). MobileDrawer sekme durumunu yonetir.
+  view?: 'menu' | 'categories';
 };
 
 export type MainNavItem = {
@@ -228,75 +231,65 @@ export function ProjectNavLinks({
 
 export const NavLinks = React.memo(ProjectNavLinks);
 
-export function MobileNavLinks({ onClose, categories = [] }: MobileNavLinksProps) {
+export function MobileNavLinks({ onClose, categories = [], view = 'menu' }: MobileNavLinksProps) {
   const location = useLocation();
-  const [isProductsOpen, setIsProductsOpen] = React.useState(false);
   const handleProductsLinkClick = React.useCallback((to: string) => {
     requestProductsScrollTop(to);
     onClose?.();
   }, [onClose]);
-  const toggleProductsMenu = React.useCallback(() => {
-    setIsProductsOpen((current) => !current);
-  }, []);
-  const categoryLinks = React.useMemo(() => (
-    categories.map((category) => (
-      <Link
-        key={category}
-        to={getCategoryPath(category)}
-        scroll={false}
-        onClick={() => handleProductsLinkClick(getCategoryPath(category))}
-        className="block py-2.5 px-3 text-[12px] font-semibold normal-case tracking-normal text-stone-600 hover:text-[#c09d2f] transition-colors"
-      >
-        {category}
-      </Link>
-    ))
-  ), [categories, handleProductsLinkClick]);
 
+  // KATEGORILER sekmesi: "Tümünü Gör" + tum urun kategorileri.
+  if (view === 'categories') {
+    return (
+      <>
+        <div
+          className="mobile-nav-item border-b border-stone-100 py-0.5"
+          data-active={location.pathname === '/urunler'}
+        >
+          <Link
+            to="/urunler"
+            scroll={false}
+            onClick={() => handleProductsLinkClick('/urunler')}
+            className="mobile-nav-link group flex items-center justify-between rounded-xl px-3 py-3.5 text-stone-700 transition-colors duration-200 hover:bg-stone-50 hover:text-[#c09d2f]"
+          >
+            <span className="text-[13px] font-bold uppercase tracking-[0.16em]">Tümünü Gör</span>
+            <ChevronRight className="h-4 w-4 text-stone-300 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-[#D4AF37]" />
+          </Link>
+        </div>
+        {categories.map((category) => {
+          const categoryPath = getCategoryPath(category);
+          const isActive = location.pathname === categoryPath;
+          return (
+            <div
+              key={category}
+              className="mobile-nav-item border-b border-stone-100 py-0.5 last:border-b-0"
+              data-active={isActive}
+            >
+              <Link
+                to={categoryPath}
+                scroll={false}
+                onClick={() => handleProductsLinkClick(categoryPath)}
+                className={`mobile-nav-link group flex items-center justify-between rounded-xl px-3 py-3 transition-colors duration-200 ${isActive
+                    ? 'bg-[#D4AF37]/10 text-[#c09d2f]'
+                    : 'text-stone-600 hover:bg-stone-50 hover:text-[#c09d2f]'
+                  }`}
+              >
+                <span className="truncate text-[13px] font-semibold normal-case tracking-normal">{category}</span>
+                <ChevronRight className={`h-4 w-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 ${isActive ? 'text-[#D4AF37]' : 'text-stone-300 group-hover:text-[#D4AF37]'}`} />
+              </Link>
+            </div>
+          );
+        })}
+      </>
+    );
+  }
+
+  // MENÜ sekmesi: sayfa baglantilari. ÜRÜNLER artik basit bir link (kategoriler
+  // ayri sekmede).
   return (
     <>
       {MOBILE_NAV_ITEMS.map((item) => {
         const isActive = getMainNavIsActive(location.pathname, item);
-
-        if (item.label === 'ÜRÜNLER' && categories.length > 0) {
-          return (
-            <div
-              key={item.label}
-              className="mobile-nav-item border-b border-stone-100 py-0.5 last:border-b-0 flex flex-col"
-              data-active={isActive}
-            >
-              <button
-                type="button"
-                onClick={toggleProductsMenu}
-                aria-expanded={isProductsOpen}
-                className={`mobile-nav-link group w-full flex items-center justify-between rounded-xl px-3 py-3.5 transition-colors duration-200 ${isActive
-                    ? 'bg-[#D4AF37]/10 text-[#c09d2f]'
-                    : 'text-stone-700 hover:bg-stone-50 hover:text-[#c09d2f]'
-                  }`}
-              >
-                <span className="text-[13px] font-bold uppercase tracking-[0.16em]">{item.label}</span>
-                <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${isProductsOpen ? '-rotate-180' : ''} ${isActive ? 'text-[#D4AF37]' : 'text-stone-300 group-hover:text-[#D4AF37]'}`} />
-              </button>
-              
-              <div
-                className={`mobile-nav-products-submenu flex flex-col overflow-hidden transition-opacity duration-150 ease-out ${
-                  isProductsOpen ? 'mt-1 opacity-100' : 'hidden opacity-0'
-                }`}
-              >
-                <div className="flex flex-col pl-4 pr-2 pb-2">
-                  <Link
-                    to="/urunler"
-                    scroll={false}
-                    onClick={() => handleProductsLinkClick('/urunler')}
-                    className="block py-2.5 px-3 text-[11px] font-bold uppercase tracking-[0.15em] text-stone-600 hover:text-[#c09d2f] transition-colors"
-                  >
-                    Tümünü Gör
-                  </Link>
-                  {categoryLinks}
-                </div>
-              </div>
-            </div>
-          );
-        }
 
         return (
           <div
@@ -306,7 +299,8 @@ export function MobileNavLinks({ onClose, categories = [] }: MobileNavLinksProps
           >
             <Link
               to={item.to}
-              onClick={onClose}
+              scroll={item.to === '/urunler' ? false : undefined}
+              onClick={item.to === '/urunler' ? () => handleProductsLinkClick('/urunler') : onClose}
               className={`mobile-nav-link group flex items-center justify-between rounded-xl px-3 py-3.5 transition-colors duration-200 ${isActive
                   ? 'bg-[#D4AF37]/10 text-[#c09d2f]'
                   : 'text-stone-700 hover:bg-stone-50 hover:text-[#c09d2f]'

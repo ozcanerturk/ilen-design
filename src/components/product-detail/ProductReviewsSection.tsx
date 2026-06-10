@@ -116,7 +116,7 @@ export default function ProductReviewsSection({
           <MessageSquare className="h-4 w-4 text-[#D4AF37] md:h-5 md:w-5" strokeWidth={2.2} />
         </span>
         <h3 className="min-w-0 flex-1 font-sans text-[15px] font-normal leading-snug text-stone-950 md:text-xl">
-          Müşteri Yorumları
+          Müşteri Yorumları ({reviewCount})
         </h3>
         <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-stone-50 text-stone-500 transition-transform duration-300 md:hidden ${isOpen ? 'rotate-180' : ''}`}>
           <ChevronDown className="h-3.5 w-3.5" strokeWidth={2.4} />

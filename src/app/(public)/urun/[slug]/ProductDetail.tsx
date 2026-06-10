@@ -30,7 +30,6 @@ import {
   getVisibleProductCardMessages,
 } from '@/src/utils/productCardMessages';
 import { getProductPrimaryCategoryName } from '@/src/utils/productCategoryFields';
-import { getProductColorDisplay } from '@/src/utils/productColor';
 import {
   absoluteUrl,
   buildBreadcrumbSchema,
@@ -453,7 +452,6 @@ const ProductDetail = React.memo(function ProductDetail({ idOverride, initialSim
   const productCanonicalUrl = canonicalUrl(productCanonicalPath);
   const productImageAlt = product.seoImageAlt || `${product.name} - İlen Design`;
   const productCategoryName = getProductPrimaryCategoryName(product);
-  const productColor = getProductColorDisplay(product.colorName, product.colorHex);
   const customMeasureWhatsAppHref = getWhatsAppHref(`Merhaba, "${product.name}" ürünü için özel ölçü talebi oluşturmak istiyorum. Ölçülerimi ve proje detaylarımı paylaşacağım.`);
   const productQuestionWhatsAppHref = getWhatsAppHref(`Merhaba, "${product.name}" ürünü hakkında bir sorum var.`);
   const returnRequestWhatsAppHref = getWhatsAppHref(`Merhaba, "${product.name}" ürünü için iade / değişim talebi oluşturmak istiyorum. Sipariş bilgilerimi ve talebimin nedenini paylaşacağım.`);
@@ -647,18 +645,22 @@ const ProductDetail = React.memo(function ProductDetail({ idOverride, initialSim
           <button
             type="button"
             onClick={handleShareProduct}
-            className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-stone-200 bg-white px-3 py-1.5 text-[13px] font-semibold text-stone-600 transition-colors hover:border-[#D4AF37] hover:text-[#0a261d]"
+            className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md border bg-white px-3 py-1.5 text-[13px] font-medium transition-colors ${
+              shareCopied
+                ? 'border-emerald-200 text-emerald-700'
+                : 'border-stone-200 text-stone-600 hover:border-[#D4AF37]/60 hover:bg-[#faf7f0] hover:text-[#0a261d]'
+            }`}
             title="Bu ürünü paylaş"
             aria-label="Bu ürünü paylaş"
           >
             {shareCopied ? (
               <>
-                <Check className="h-3.5 w-3.5 shrink-0 text-emerald-600" strokeWidth={2.6} />
+                <Check className="h-3.5 w-3.5 shrink-0" strokeWidth={2.6} />
                 <span>Bağlantı kopyalandı</span>
               </>
             ) : (
               <>
-                <Share2 className="h-3.5 w-3.5 shrink-0 text-[#b9892f]" strokeWidth={2} />
+                <Share2 className="h-3.5 w-3.5 shrink-0" strokeWidth={2} />
                 <span>Paylaş</span>
               </>
             )}
@@ -703,14 +705,18 @@ const ProductDetail = React.memo(function ProductDetail({ idOverride, initialSim
               <button
                 type="button"
                 onClick={handleShareProduct}
-                className="mt-0.5 inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-stone-200 bg-white text-stone-500 transition-colors hover:border-[#D4AF37] hover:text-[#0a261d] active:scale-95 md:hidden"
+                className={`mt-0.5 inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-md border bg-white transition-colors active:scale-95 md:hidden ${
+                  shareCopied
+                    ? 'border-emerald-200 text-emerald-700'
+                    : 'border-stone-200 text-stone-500 hover:border-[#D4AF37]/60 hover:bg-[#faf7f0] hover:text-[#0a261d]'
+                }`}
                 title="Bu ürünü paylaş"
                 aria-label="Bu ürünü paylaş"
               >
                 {shareCopied ? (
-                  <Check className="h-4 w-4 text-emerald-600" strokeWidth={2.6} />
+                  <Check className="h-4 w-4" strokeWidth={2.6} />
                 ) : (
-                  <Share2 className="h-4 w-4 text-[#b9892f]" strokeWidth={2} />
+                  <Share2 className="h-4 w-4" strokeWidth={2} />
                 )}
               </button>
             </div>
@@ -752,7 +758,7 @@ const ProductDetail = React.memo(function ProductDetail({ idOverride, initialSim
                   <button
                     type="button"
                     onClick={scrollToReviews}
-                    className="inline-flex items-center gap-1.5 text-left transition-colors hover:text-[#0a261d]"
+                    className="inline-flex cursor-pointer items-center gap-1.5 text-left transition-colors hover:text-[#0a261d]"
                     aria-label={
                       hasReviews
                         ? `${averageRating.toFixed(1)} yıldız, ${reviewCount} yorum — yorumlara git`
@@ -774,16 +780,6 @@ const ProductDetail = React.memo(function ProductDetail({ idOverride, initialSim
                 </div>
               );
             })()}
-            {productColor && (
-              <div className="mb-2.5 flex items-center gap-2 text-[12px] font-medium text-stone-600 md:mb-3 md:text-[13px]">
-                <span
-                  className="h-3.5 w-3.5 shrink-0 rounded-full border border-stone-200 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.35)] md:h-4 md:w-4"
-                  style={{ backgroundColor: productColor.hex }}
-                  aria-hidden="true"
-                />
-                <span className="min-w-0 truncate">{productColor.name}</span>
-              </div>
-            )}
             {(detailSystemTitleUnderBadges.length > 0 || detailTitleUnderBadges.length > 0) && (
               <div className="pointer-events-none mb-2.5 flex flex-wrap gap-2 md:mb-4 lg:mb-5">
                 {detailSystemTitleUnderBadges.map((badge) => renderSystemBadge(badge))}
@@ -857,9 +853,9 @@ const ProductDetail = React.memo(function ProductDetail({ idOverride, initialSim
                   event.preventDefault();
                   showWhatsAppUnavailableMessage();
                 }}
-                className="inline-flex shrink-0 cursor-pointer items-center gap-1 self-end rounded-lg border border-stone-200 bg-white px-2 py-1.5 text-[11px] font-semibold text-stone-600 transition-colors hover:border-[#D4AF37] hover:text-[#0a261d] sm:gap-1.5 sm:px-3 sm:text-[13px]"
+                className="group inline-flex shrink-0 cursor-pointer items-center gap-1.5 self-end rounded-lg border border-[#D4AF37]/40 bg-[#faf7f0] px-2.5 py-2 text-[11px] font-semibold text-[#0a261d] shadow-sm transition-all duration-300 hover:border-[#D4AF37] hover:bg-[#D4AF37] hover:text-stone-950 hover:shadow-md active:scale-[0.97] sm:gap-2 sm:px-3.5 sm:text-[13px]"
               >
-                <MessageCircle className="h-3.5 w-3.5 shrink-0 text-[#b9892f]" strokeWidth={2.2} />
+                <MessageCircle className="h-3.5 w-3.5 shrink-0 text-[#b9892f] transition-colors group-hover:text-stone-950 sm:h-4 sm:w-4" strokeWidth={2.2} />
                 {/* Mobilde kisa metin (yatayda az yer); sm+ tam metin. */}
                 <span className="sm:hidden">Soru sor</span>
                 <span className="hidden sm:inline">Bu ürün için soru sor</span>
@@ -939,9 +935,9 @@ const ProductDetail = React.memo(function ProductDetail({ idOverride, initialSim
                   <Ruler className="h-4 w-4" strokeWidth={2.4} />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="product-detail-custom-measure-title block text-[13px] font-bold leading-4 md:text-sm">Özel Ölçü Talebi Oluştur</span>
+                  <span className="product-detail-custom-measure-title block text-[13px] font-bold leading-4 md:text-sm">Özel Ölçü veya Renk Talebi Oluştur</span>
                   <span className="product-detail-custom-measure-subtitle mt-0.5 block text-[12px] font-medium leading-4 text-stone-500 md:text-[13px]">
-                    Ölçünü ve proje detayını WhatsApp'tan paylaş
+                    Ölçünü, rengini ve proje detayını WhatsApp'tan paylaş
                   </span>
                 </span>
                 <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-colors ${

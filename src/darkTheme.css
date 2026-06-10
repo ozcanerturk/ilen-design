@@ -781,6 +781,28 @@ html.public-dark-theme .app-header-announcement {
   background: linear-gradient(90deg, rgba(212, 175, 55, 0.55), rgba(255, 255, 255, 0.08));
 }
 
+.public-dark-theme .mobile-drawer-tabs {
+  border-color: rgba(255, 255, 255, 0.1);
+  background-color: rgba(255, 255, 255, 0.04);
+}
+
+.public-dark-theme .mobile-drawer-tabs button {
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.public-dark-theme .mobile-drawer-tabs button:hover:not([disabled]) {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.public-dark-theme .mobile-drawer-tabs button[aria-selected="true"] {
+  background-color: #0a261d;
+  color: #D4AF37;
+}
+
+.public-dark-theme .mobile-drawer-tabs button[disabled] {
+  color: rgba(255, 255, 255, 0.25);
+}
+
 .public-dark-theme .mobile-drawer-nav {
   color: rgba(255, 255, 255, 0.78);
 }
