@@ -1032,7 +1032,7 @@ const ProductDetail = React.memo(function ProductDetail({ idOverride, initialSim
         )}
 
         {/* Detailed Info */}
-        <div className="mb-3 grid grid-cols-1 gap-3 md:mb-5 md:grid-cols-2 md:gap-5 lg:mb-6 lg:gap-6">
+        <div className="mb-3 grid grid-cols-1 gap-3 md:mb-5 md:grid-cols-3 md:gap-5 lg:mb-6 lg:gap-6">
           {/* Kalite ve Dayanıklılık */}
           <ProductDetailInfoPanel
             title="Kalite ve Dayanıklılık"

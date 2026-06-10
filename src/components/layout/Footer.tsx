@@ -60,11 +60,11 @@ function SectionHeading({ children }: { children: React.ReactNode }) {
 export function Footer() {
   return (
     <footer className="relative mt-auto shrink-0 overflow-hidden border-t-[5px] border-[#D4AF37] bg-[#0a261d] text-stone-300">
-      <div className="relative mx-auto w-full max-w-7xl px-3 pb-6 pt-10 sm:px-5 md:pt-12 lg:px-8 xl:px-0">
+      <div className="relative mx-auto w-full max-w-7xl px-4 pb-6 pt-10 md:pt-12 md:px-8 lg:px-8 xl:px-0">
         {/* Columns */}
-        <div className="grid grid-cols-1 gap-8 sm:grid-cols-3 sm:gap-x-6 sm:gap-y-10 md:grid-cols-12 md:gap-x-8 md:gap-y-10 lg:gap-10">
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-12 md:gap-x-8 md:gap-y-10 lg:gap-10">
           {/* Brand */}
-          <div className="flex flex-col items-center text-center sm:col-span-3 md:col-span-12 lg:col-span-4 lg:items-start lg:text-left">
+          <div className="flex flex-col items-center text-center md:col-span-12 lg:col-span-4 lg:items-start lg:text-left">
             <div className="w-[7.6rem] self-center lg:self-start">
               <BrandLogo variant="footer" darkSurface className="w-full" />
             </div>
@@ -81,7 +81,7 @@ export function Footer() {
           {/* Explore */}
           <nav
             aria-label="Keşfet"
-            className="flex flex-col items-center text-center sm:items-start sm:text-left md:col-span-4 lg:col-span-2"
+            className="flex flex-col items-center text-center md:col-span-3 md:items-start md:text-left lg:col-span-2"
           >
             <SectionHeading>Keşfet</SectionHeading>
             <ul className="flex flex-col gap-2.5 text-[14px] font-medium">
@@ -97,32 +97,35 @@ export function Footer() {
                 </li>
               ))}
             </ul>
+          </nav>
 
-            {/* SEO ic-link: kategori sayfalarina her sayfadan link. Anchor metni
-                hedef anahtar kelimelerle birebir; ozellikle "Dış Mekan Ahşap Saksı"
-                onceden yetim olan ana hedef sayfaya site-ici otorite tasir. */}
-            <div className="mt-6">
-              <SectionHeading>Kategoriler</SectionHeading>
-              <ul className="flex flex-col gap-2.5 text-[14px] font-medium">
-                {categoryLinks.map((link) => (
-                  <li key={link.to}>
-                    <Link
-                      to={link.to}
-                      className="group relative inline-flex items-center text-stone-200 transition-colors hover:text-[#D4AF37]"
-                    >
-                      <span className="absolute -left-4 h-1.5 w-1.5 -translate-x-1 rotate-45 bg-[#D4AF37] opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100" aria-hidden="true" />
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
+          {/* SEO ic-link: kategori sayfalarina her sayfadan link. Anchor metni
+              hedef anahtar kelimelerle birebir; ozellikle "Dış Mekan Ahşap Saksı"
+              onceden yetim olan ana hedef sayfaya site-ici otorite tasir. */}
+          <nav
+            aria-label="Kategoriler"
+            className="flex flex-col items-center text-center md:col-span-3 md:items-start md:text-left lg:col-span-2"
+          >
+            <SectionHeading>Kategoriler</SectionHeading>
+            <ul className="flex flex-col gap-2.5 text-[14px] font-medium">
+              {categoryLinks.map((link) => (
+                <li key={link.to}>
+                  <Link
+                    to={link.to}
+                    className="group relative inline-flex items-center text-stone-200 transition-colors hover:text-[#D4AF37]"
+                  >
+                    <span className="absolute -left-4 h-1.5 w-1.5 -translate-x-1 rotate-45 bg-[#D4AF37] opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100" aria-hidden="true" />
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </nav>
 
           {/* Support */}
           <nav
             aria-label="Destek"
-            className="flex flex-col items-center text-center sm:items-start sm:text-left md:col-span-4 lg:col-span-3"
+            className="flex flex-col items-center text-center md:col-span-3 md:items-start md:text-left lg:col-span-2"
           >
             <SectionHeading>Destek</SectionHeading>
             <ul className="flex flex-col gap-2.5 text-[14px] font-medium">
@@ -141,7 +144,7 @@ export function Footer() {
           </nav>
 
           {/* Contact */}
-          <div className="flex flex-col items-center text-center sm:items-start sm:text-left md:col-span-4 lg:col-span-3">
+          <div className="flex flex-col items-center text-center md:col-span-3 md:items-start md:text-left lg:col-span-2">
             <SectionHeading>İletişim</SectionHeading>
             <ul className="flex flex-col gap-2.5 text-[14px]">
               <li>
@@ -173,7 +176,7 @@ export function Footer() {
                   <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#D4AF37]" />
                   <span className="block font-medium leading-snug">
                     <span>{footerAddressPrefix},</span>
-                    <span className="block text-center sm:inline sm:text-left"> {CONTACT_ADDRESS_SHORT}</span>
+                    <span className="block text-center md:inline md:text-left"> {CONTACT_ADDRESS_SHORT}</span>
                   </span>
                 </a>
               </li>
