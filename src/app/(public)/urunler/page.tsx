@@ -69,9 +69,14 @@ export default function ProductsPage() {
           (rota degisiminde remount olmasin diye). Burada sadece SEO blogu kalir.
 
           SEO blogu: Googlebot JS calistirmadan da urun listesini ve ic linkleri
-          HTML body'sinde gorsun diye. Gorsel olarak gizli (sr-only). */}
+          HTML body'sinde gorsun diye. Gorsel olarak gizli (sr-only).
+
+          SEO: Bu blogun basligi <h2> — gorunur <h1>'i Products.tsx'teki baslik
+          ("Tüm Ürünler") saglar. Burada da <h1> kullanmak SSR HTML'inde IKI <h1>
+          olusturuyordu (canli denetimde tespit edildi; baslik sinyalini sulandirir).
+          Kategori sayfasindaki cozumun aynisi: sayfa basina TEK <h1>. */}
       <div className="sr-only">
-        <h1>Tüm Ürünler</h1>
+        <h2>Tüm Ürünler</h2>
         <p>{seoDescription}</p>
         <p>{products.length} ürün</p>
         {products.length > 0 && (

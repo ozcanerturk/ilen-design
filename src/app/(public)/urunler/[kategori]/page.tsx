@@ -1,7 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { buildBreadcrumbSchema, buildFaqPageSchema, canonicalUrl } from '@/src/utils/seo';
+import {
+  buildBreadcrumbSchema,
+  buildFaqPageSchema,
+  buildWebPageSchema,
+  canonicalUrl,
+  truncateSeoDescription,
+} from '@/src/utils/seo';
 import StructuredData from '../../../_lib/StructuredData';
 import { getCategorySeoContent, getCategoryLead } from './categorySeoContent';
 import { seoToMetadata } from '../../../_lib/seoToMetadata';
@@ -72,9 +78,13 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
   // Admin'de bu kategori icin ozel meta description girilmisse onu kullan;
   // yoksa otomatik sablona dus (getCategoryDescription, productCategoryMeta'dan
   // okur -> aciklama girilmemisse null doner). bkz src/app/_lib/productSnapshot.ts
-  const description =
+  // truncateSeoDescription(155): admin verisi sinirsiz uzunlukta gelebiliyor
+  // (canli denetimde 209-210 krk olculdu; Google ~155-160'ta keser, kirpilan
+  // kisim CTR'a calismaz). Koddaki varsayim yerine savunmaci kisaltma.
+  const description = truncateSeoDescription(
     getCategoryDescription(kategori) ||
-    `${categoryDisplayName} kategorisindeki el işçiliği ahşap saksı, bahçe çiti ve dekoratif dış mekan tasarımlarını keşfedin.`;
+      `${categoryDisplayName} kategorisindeki el işçiliği ahşap saksı, bahçe çiti ve dekoratif dış mekan tasarımlarını keşfedin.`
+  );
   const url = canonicalUrl(`/urunler/${kategori}`);
   return seoToMetadata({
     title: seoTitle,
@@ -165,9 +175,35 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
     { name: categoryDisplayName, path: `/urunler/${kategori}` },
   ]);
 
+  // CollectionPage + ItemList JSON-LD (/urunler ile ayni kalip): Google bu
+  // sayfayi "urun listeleme sayfasi" olarak anlasin, listedeki urunleri
+  // yapilandirilmis veri olarak gorsun (kesif + zengin sonuc sansi). Canli
+  // denetimde kategori sayfalarinda ItemList YOKTU (/urunler'de vardi).
+  const collectionSchema = buildWebPageSchema(
+    categoryDisplayName,
+    truncateSeoDescription(
+      adminDescription ||
+        `${categoryDisplayName} kategorisindeki el işçiliği ahşap saksı, bahçe çiti ve dekoratif dış mekan tasarımlarını keşfedin.`
+    ),
+    `/urunler/${kategori}`,
+    'CollectionPage',
+    {
+      mainEntity: {
+        '@type': 'ItemList',
+        numberOfItems: products.length,
+        itemListElement: products.map((product, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          url: canonicalUrl(`/urun/${product.seoSlug || product.id}`),
+          name: product.name,
+        })),
+      },
+    }
+  );
+
   return (
     <>
-      <StructuredData data={breadcrumbSchema} />
+      <StructuredData data={[breadcrumbSchema, collectionSchema]} />
       {/* Statik ilk-ekran kartlari: bu KATEGORIYE ait dogru urunleri (gorsel +
           isim + fiyat) interaktif liste mount olana kadar gosterir. Boylece
           kategori sayfasinda once genel urunler gozukup sonra degisme sorunu

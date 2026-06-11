@@ -114,6 +114,11 @@ const formatDimensionValue = (value) => {
 
 /**
  * ISO tarih dizesini dogrula; gecersizse undefined dondur (schema'ya yazilmaz).
+ * GELECEK tarihli deger BUGUNE kisilir: canli denetimde (Haziran 2026) bir urunun
+ * dateModified'i 2026-08-04 cikti — Firestore'da ileri tarihli girilmis bir yorum
+ * kaydi latestReviewAt'e sizmisti. Google gelecek tarihli dateModified/uploadDate'i
+ * tutarsiz sinyal sayar; veri duzeltilse bile bir sonraki yanlis giriste schema
+ * yine bozulmasin diye burada savunmaci kisitlama yapilir.
  * @param {string | null | undefined} value
  */
 const normalizeDateModified = (value) => {
@@ -121,7 +126,8 @@ const normalizeDateModified = (value) => {
   const trimmed = value.trim();
   if (!trimmed) return undefined;
   const ms = new Date(trimmed).getTime();
-  return Number.isFinite(ms) ? new Date(ms).toISOString() : undefined;
+  if (!Number.isFinite(ms)) return undefined;
+  return new Date(Math.min(ms, Date.now())).toISOString();
 };
 
 /**

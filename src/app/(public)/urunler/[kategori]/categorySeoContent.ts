@@ -63,6 +63,170 @@ export const CATEGORY_SEO_CONTENT: Record<string, CategorySeoContent> = {
       },
     ],
   },
+
+  // Genel cati kategorisi: "ahşap saksı" basligi. Dis-mekan sayfasiyla
+  // KANIBALIZASYON olmamasi icin odak farkli tutuldu: dis-mekan sayfasi
+  // dayaniklilik/dis kosul odakli, bu sayfa model yelpazesi + es anlamlilar
+  // (ahşap çiçeklik, saksılık) + fiyat/teslimat bilgisi odakli.
+  'ahsap-saksi': {
+    lead: 'El işçiliği ahşap saksı modelleri: 35-70 cm boy, yedi renk ve özel ölçü seçenekleriyle bahçe, balkon, teras ve işletmeler için.',
+    heading: 'Ahşap Saksı Modelleri Hakkında',
+    paragraphs: [
+      'Ahşap saksı — ahşap çiçeklik veya saksılık olarak da bilinir — bitkilerinize doğal bir yuva sunarken mekânınıza sıcak ve dekoratif bir görünüm kazandırır. İlen Design atölyesinde el işçiliğiyle üretilen tüm ahşap saksılar membran kaplama, iki kat boya ve bir kat vernik ile korunur; bu sayede hem iç mekanda hem de açık havada yıllarca kullanılabilir.',
+      'Modellerimiz 35, 50, 60 ve 70 cm yükseklik seçenekleriyle, 30x100 cm formunda üretilir. Antrasit, bal, beyaz, ham, mavi, sarı ve turuncu olmak üzere yedi standart renk arasından seçim yapabilir; dilerseniz istediğiniz özel renk ve özel ölçüde üretim talep edebilirsiniz. 35\'lik seride pervazlı (çerçeve detaylı) modeller de bulunur.',
+      'Ahşap saksı fiyatları boy ve renk seçimine göre değişir; her modelin güncel fiyatını ürün sayfasında görebilirsiniz. Siparişleriniz montajlı olarak hazırlanır ve 1-3 iş günü içinde kargoya verilir; kutudan çıkan saksı ek kurulum gerektirmeden kullanıma hazırdır.',
+    ],
+    faqs: [
+      {
+        question: 'Ahşap saksı ile ahşap çiçeklik aynı şey mi?',
+        answer:
+          'Evet; ahşap çiçeklik, ahşap saksı ürün ailesinin yaygın bir diğer adıdır. Sitemizdeki tüm ahşap saksı modelleri çiçek, bitki ve küçük ağaççıklar için çiçeklik olarak kullanılabilir.',
+      },
+      {
+        question: 'Ahşap saksı fiyatları neye göre değişiyor?',
+        answer:
+          'Fiyatı belirleyen başlıca etkenler saksının boyu (35-70 cm), seçilen renk ve özel ölçü talebidir. Standart modellerin güncel fiyatları ürün sayfalarında yer alır; özel ölçü üretimlerde fiyat, ölçüye göre teklif edilir.',
+      },
+      {
+        question: 'Ahşap saksılar iç mekanda kullanılabilir mi?',
+        answer:
+          'Evet. Saksılarımız dış mekan koşullarına dayanacak şekilde korunduğu için iç mekanda da gönül rahatlığıyla kullanılır; salon, ofis, mağaza ve kafe içlerinde doğal bir dekor öğesi oluşturur.',
+      },
+      {
+        question: 'Siparişim ne zaman kargoya verilir?',
+        answer:
+          'Siparişler montajlı şekilde hazırlanır ve genellikle 1-3 iş günü içinde kargoya teslim edilir. Teslimatta ürün kullanıma hazırdır; kurulum gerektirmez.',
+      },
+    ],
+  },
+
+  '35-lik-ahsap-saksi': {
+    lead: "35'lik ahşap saksı: 35 cm yüksekliğiyle balkon, pencere önü ve dar alanlar için; pervazlı modelleri ve yedi renk seçeneğiyle.",
+    heading: "35'lik Ahşap Saksı Kimler İçin İdeal?",
+    paragraphs: [
+      "35'lik ahşap saksı, serinin en alçak boyu olarak balkon köşeleri, pencere önleri, merdiven kenarları ve dar geçişler için tasarlanmıştır. 35 cm yükseklik ve 30x100 cm formuyla alanı boğmadan yeşillik katmak isteyenlerin ilk tercihidir; iki ya da üç saksı yan yana dizilerek uzun bir çiçeklik şeridi de oluşturulabilir.",
+      'Bu seride düz gövdeli modellerin yanı sıra pervazlı — gövdesi çerçeve çıtasıyla detaylandırılmış — dekoratif modeller de bulunur. Antrasit, bal, beyaz, ham, mavi, sarı ve turuncu renk seçeneklerine ek olarak istediğiniz özel renk ve ölçüde üretim yapılır.',
+      'Diğer tüm modellerimiz gibi 35\'lik saksılar da membran kaplama, iki kat boya ve bir kat vernikle hava, su, nem ve böceklenmeye karşı korunur; montajlı gönderilir ve teslim aldığınız anda bitkilendirmeye hazırdır.',
+    ],
+    faqs: [
+      {
+        question: 'Pervazlı ahşap saksı ne demek?',
+        answer:
+          'Pervazlı modellerde saksı gövdesi, yüzeye uygulanan çerçeve (pervaz) çıtalarıyla detaylandırılır. Düz gövdeye göre daha klasik ve işlenmiş bir görünüm sunar; 35\'lik seride pervazlı seçenekler mevcuttur.',
+      },
+      {
+        question: "35'lik saksıya hangi bitkiler ekilebilir?",
+        answer:
+          'Mevsimlik çiçekler, sardunya, petunya gibi balkon bitkileri, aromatik bitkiler (biberiye, lavanta, nane) ve bodur süs bitkileri 35\'lik boy için idealdir. Daha boylu çalı ve ağaççıklar için 50-70 cm modellere geçmenizi öneririz.',
+      },
+      {
+        question: 'Balkonda yağmura ve güneşe dayanır mı?',
+        answer:
+          'Evet. Membran kaplama, iki kat boya ve vernik koruması sayesinde açık balkonlarda yağmur, nem ve güneşe karşı uzun ömürlüdür; ilk günkü görünümünü yıllarca korur.',
+      },
+      {
+        question: 'Birden fazla saksı yan yana kullanılabilir mi?',
+        answer:
+          'Elbette. 100 cm uzunluğundaki saksılar yan yana dizilerek balkon veya teras kenarı boyunca kesintisiz bir yeşil şerit oluşturur; köşe dönüşlerinde de dik açıyla yerleştirilebilir.',
+      },
+    ],
+  },
+
+  '50-lik-ahsap-saksi': {
+    lead: "50'lik ahşap saksı: 50 cm yüksekliğiyle teras, kafe önü ve giriş alanları için dengeli boy; yedi renk ve özel ölçü seçeneğiyle.",
+    heading: "50'lik Ahşap Saksı Nerelerde Kullanılır?",
+    paragraphs: [
+      "50'lik ahşap saksı, serinin en çok yönlü boyudur: teraslar, kafe ve restoran önleri, dükkan girişleri ve geniş balkonlar için göz hizasını kapatmadan belirgin bir yeşil hacim oluşturur. 50 cm yükseklik, orta boylu çalılar ve yoğun çiçeklendirme için rahat bir kök derinliği sağlar.",
+      'İşletme kullanımında saksılar, oturma alanlarını yaya geçişlerinden ayırmak ya da girişe davetkar bir doğallık katmak için tercih edilir; doğal ahşap dokusu her tarzdaki cepheyle uyum sağlar. Antrasit ve ham tonlar modern cephelerde, bal tonu klasik cephelerde öne çıkar.',
+      'Membran kaplama, iki kat boya ve bir kat vernikle korunan gövde, dış mekanda yoğun kullanım altında da formunu korur. Tüm modeller montajlı gönderilir; istediğiniz özel renk ve ölçüde üretim için bizimle iletişime geçebilirsiniz.',
+    ],
+    faqs: [
+      {
+        question: "Kafe ve restoran önü için 50'lik boy uygun mu?",
+        answer:
+          'Evet; 50 cm yükseklik, oturan müşterinin görüşünü kapatmadan alan sınırı oluşturduğu için kafe ve restoran önlerinde en çok tercih edilen boydur. Yan yana dizilerek doğal bir ayırıcı şerit yapılabilir.',
+      },
+      {
+        question: 'Bitkiyi doğrudan saksıya mı ekmeliyim?',
+        answer:
+          'İki yöntem de kullanılabilir: bitkinizi plastik iç kabıyla yerleştirebilir ya da doğrudan toprak doldurarak ekim yapabilirsiniz. Gövde membran kaplamayla neme karşı korunduğu için her iki kullanımda da uzun ömürlüdür.',
+      },
+      {
+        question: "50'lik saksıya hangi bitkiler uygun?",
+        answer:
+          'Lavanta, şimşir, taflan gibi orta boy çalılar, süs otları ve yoğun mevsimlik çiçek kombinasyonları 50\'lik boyda çok iyi sonuç verir.',
+      },
+      {
+        question: 'Özel renk veya ölçü sipariş edebilir miyim?',
+        answer:
+          'Evet. Standart yedi rengin dışında istediğiniz renkte ve mekânınıza özel ölçüde üretim yapıyoruz; WhatsApp hattımızdan ölçülerinizi iletmeniz yeterli.',
+      },
+    ],
+  },
+
+  '60-lik-ahsap-saksi': {
+    lead: "60'lık ahşap saksı: 60 cm yüksekliğiyle geniş teras, işletme girişi ve vitrin yanları için güçlü bir doğal vurgu.",
+    heading: "60'lık Ahşap Saksı Hakkında",
+    paragraphs: [
+      "60'lık ahşap saksı, geniş teraslarda, mağaza ve işletme girişlerinde, vitrin yanlarında belirgin bir doğal vurgu oluşturmak için tasarlanmıştır. 60 cm yükseklik, boylu çalılar ve küçük ağaççıklar için yeterli kök hacmi sunarken mekâna kurumsal ve düzenli bir görünüm kazandırır.",
+      'Cephe boyunca dizildiğinde bina girişine simetrik bir karşılama düzeni kurar; tekil kullanımda ise köşe ve niş alanlarını dolduran güçlü bir dekor öğesidir. Yedi standart rengin yanı sıra kurumsal kimliğinize uygun özel renkte üretim de mümkündür.',
+      'El işçiliğiyle üretilen gövde; membran kaplama, iki kat boya ve bir kat vernikle hava koşullarına, neme ve böceklenmeye karşı korunur. Montajlı gönderim sayesinde teslimatta ek kurulum gerektirmez; 1-3 iş günü içinde kargoya verilir.',
+    ],
+    faqs: [
+      {
+        question: "İşletme girişi için 60'lık mı 70'lik mi seçmeliyim?",
+        answer:
+          'Giriş kapısının ve cephenin yüksekliğine göre karar verebilirsiniz: standart vitrin ve girişlerde 60\'lık dengeli bir vurgu sağlar; yüksek tavanlı, geniş cephelerde 70\'lik daha güçlü durur. Kararsızsanız WhatsApp üzerinden cephe fotoğrafınızla bize danışabilirsiniz.',
+      },
+      {
+        question: "60'lık saksının bakımı nasıl yapılır?",
+        answer:
+          'Düzenli bakım gerektirmez; yüzeyi nemli bir bezle silmeniz yeterlidir. Yıllar içinde yoğun güneş alan yüzeylerde istenirse vernik tazelemesi yapılarak ilk günkü görünüm korunabilir.',
+      },
+      {
+        question: 'Hangi bitkiler için uygundur?',
+        answer:
+          'Boylu çalılar, taflan ve şimşir toplar, süs otları ve küçük ağaççıklar 60\'lık boyda sağlıklı gelişir; alt kısma mevsimlik çiçek eklenerek katmanlı bir görünüm de oluşturulabilir.',
+      },
+      {
+        question: 'Montaj veya kurulum gerekir mi?',
+        answer:
+          'Hayır. Tüm saksılarımız atölyemizde monte edilmiş halde paketlenir ve kullanıma hazır teslim edilir.',
+      },
+    ],
+  },
+
+  '70-lik-ahsap-saksi': {
+    lead: "70'lik ahşap saksı: serinin en yüksek boyu; vitrin önü, geniş bahçe ve mekan ayırma için bodur ağaçlara uygun derinlik.",
+    heading: "70'lik Ahşap Saksı Hakkında",
+    paragraphs: [
+      "70'lik ahşap saksı, serinin en yüksek boyu olarak vitrin önleri, otel ve işletme girişleri, geniş bahçe ve teraslar için üretilir. 70 cm yükseklik, bodur ağaçlar ve boylu bitkiler için gereken toprak derinliğini sağlar; tek başına bile mekânın karakterini belirleyen bir tasarım öğesidir.",
+      'Yan yana dizildiğinde doğal bir paravan / mekan ayırıcı işlevi görür: kafe oturma alanlarını yoldan ayırmak, teras sınırı çizmek veya bahçede bölgeler oluşturmak için boylu bitkilerle birlikte etkili bir yeşil duvar kurar.',
+      'Geniş tabanı ve dolu toprak ağırlığıyla rüzgârlı dış alanlarda da dengeli durur. Membran kaplama, iki kat boya ve bir kat vernik koruması; antrasit, bal, beyaz, ham, mavi, sarı, turuncu renk seçenekleri ve özel ölçü üretim imkânıyla birlikte sunulur. Montajlı gönderilir.',
+    ],
+    faqs: [
+      {
+        question: "70'lik saksıya bodur ağaç dikilebilir mi?",
+        answer:
+          'Evet; 70 cm yükseklik, bodur çam, zeytin, limon gibi saksıda yetişen ağaç türleri ve boylu çalılar için yeterli toprak derinliği sağlar. Bitkinin kök ihtiyacına göre seçim yapmanızı öneririz.',
+      },
+      {
+        question: 'Rüzgârda devrilme riski var mı?',
+        answer:
+          'Saksının 30x100 cm geniş tabanı ve dolduğunda oluşan toprak ağırlığı, rüzgârlı teras ve açık alanlarda dengeli durmasını sağlar. Çok rüzgâr alan noktalarda saksıları yan yana dizmek stabiliteyi daha da artırır.',
+      },
+      {
+        question: 'Mekan ayırıcı (paravan) olarak kullanılabilir mi?',
+        answer:
+          'Evet; 70\'lik saksılar boylu bitkilerle birlikte kafe, restoran ve teraslarda doğal bir paravan oluşturur. 100 cm uzunluğundaki modüller yan yana eklenerek istenen uzunlukta yeşil bir sınır kurulabilir.',
+      },
+      {
+        question: 'Teslimat nasıl yapılıyor?',
+        answer:
+          'Siparişiniz montajlı olarak paketlenir ve 1-3 iş günü içinde kargoya verilir; teslim aldığınızda ek kurulum gerektirmeden bitkilendirmeye hazırdır.',
+      },
+    ],
+  },
 };
 
 export const getCategorySeoContent = (slug: string): CategorySeoContent | null =>

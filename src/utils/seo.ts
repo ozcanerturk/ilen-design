@@ -5,6 +5,7 @@ import {
   CONTACT_INSTAGRAM_URL,
   CONTACT_MAPS_URL,
   CONTACT_PHONE_E164,
+  CONTACT_YOUTUBE_URL,
   RETURN_POLICY_DAYS,
   SHIPPING_COUNTRY,
 } from '../constants/contact';
@@ -116,6 +117,22 @@ export const getCategorySlug = (category: string) => slugifySeo(category, 'kateg
 
 export const getCategoryPath = (category: string) => `/urunler/${encodeURIComponent(getCategorySlug(category))}`;
 
+// Tum sosyal/dis profiller. Google bilgi paneli (knowledge panel) eslestirmesi
+// ve marka dogrulamasi icin Organization + LocalBusiness'ta AYNI liste kullanilir.
+// Yeni profil acildikca (Google Business, pazaryeri magazalari vb.) buraya eklenmeli.
+const ORGANIZATION_SAME_AS = [CONTACT_INSTAGRAM_URL, CONTACT_YOUTUBE_URL];
+
+// Ortak posta adresi (env'den; bos alanlar atlanir). LocalBusiness ile ayni
+// kaynak — Organization'a da eklenir ki marka/yerel sinyaller tutarli olsun.
+const BUSINESS_POSTAL_ADDRESS = {
+  '@type': 'PostalAddress',
+  ...(BUSINESS_STREET_ADDRESS ? { streetAddress: BUSINESS_STREET_ADDRESS } : {}),
+  ...(BUSINESS_ADDRESS_LOCALITY ? { addressLocality: BUSINESS_ADDRESS_LOCALITY } : {}),
+  ...(BUSINESS_ADDRESS_REGION ? { addressRegion: BUSINESS_ADDRESS_REGION } : {}),
+  ...(BUSINESS_POSTAL_CODE ? { postalCode: BUSINESS_POSTAL_CODE } : {}),
+  addressCountry: 'TR',
+};
+
 const ORGANIZATION_SCHEMA = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
@@ -130,7 +147,19 @@ const ORGANIZATION_SCHEMA = {
   image: DEFAULT_OG_IMAGE,
   email: CONTACT_EMAIL,
   telephone: CONTACT_PHONE_E164,
-  sameAs: [CONTACT_INSTAGRAM_URL],
+  // contactPoint + address: marka bilgi paneli ve yerel aramalar icin Organization
+  // duzeyinde de sinyal (onceden yalnizca LocalBusiness'ta vardi; canli denetimde
+  // ana sayfa Organization'inda address/contactPoint YOKTU).
+  contactPoint: {
+    '@type': 'ContactPoint',
+    contactType: 'customer service',
+    telephone: CONTACT_PHONE_E164,
+    email: CONTACT_EMAIL,
+    areaServed: 'TR',
+    availableLanguage: 'Turkish',
+  },
+  address: BUSINESS_POSTAL_ADDRESS,
+  sameAs: ORGANIZATION_SAME_AS,
 };
 
 const LOCAL_BUSINESS_SCHEMA = {
@@ -149,15 +178,8 @@ const LOCAL_BUSINESS_SCHEMA = {
     '@type': 'Country',
     name: 'Türkiye',
   },
-  address: {
-    '@type': 'PostalAddress',
-    ...(BUSINESS_STREET_ADDRESS ? { streetAddress: BUSINESS_STREET_ADDRESS } : {}),
-    ...(BUSINESS_ADDRESS_LOCALITY ? { addressLocality: BUSINESS_ADDRESS_LOCALITY } : {}),
-    ...(BUSINESS_ADDRESS_REGION ? { addressRegion: BUSINESS_ADDRESS_REGION } : {}),
-    ...(BUSINESS_POSTAL_CODE ? { postalCode: BUSINESS_POSTAL_CODE } : {}),
-    addressCountry: 'TR',
-  },
-  sameAs: [CONTACT_INSTAGRAM_URL],
+  address: BUSINESS_POSTAL_ADDRESS,
+  sameAs: ORGANIZATION_SAME_AS,
 };
 
 const WEB_SITE_SCHEMA = {

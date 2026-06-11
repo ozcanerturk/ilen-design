@@ -8,6 +8,7 @@ import { usePathname } from 'next/navigation';
 import type { AddToCart } from '@/src/types';
 import ChunkErrorGuard from '@/src/app/_lib/ChunkErrorGuard';
 import { AppHeader } from '@/src/components/layout/AppHeader';
+import { Footer } from '@/src/components/layout/Footer';
 import { MobileDrawer } from '@/src/components/layout/MobileDrawer';
 import { CartSidebar } from '@/src/components/cart/CartSidebar';
 import { FavoriteToast } from '@/src/components/ui/FavoriteToast';
@@ -27,7 +28,6 @@ import { loadPublicDarkThemeStyles, PUBLIC_DARK_THEME_STORAGE_KEY } from '@/src/
 // import factory'leri ayri tutuluyor ki hem React.lazy hem de kullanici acmadan
 // ONCE prefetch (chunk'i onceden indir) icin kullanilabilsin.
 const importCookieConsent = () => import('@/src/components/CookieConsent');
-const importFooter = () => import('@/src/components/layout/Footer').then((m) => ({ default: m.Footer }));
 const importFloatingWhatsAppButton = () => import('@/src/components/layout/FloatingWhatsAppButton').then((m) => ({ default: m.FloatingWhatsAppButton }));
 
 const CookieConsent = React.lazy(importCookieConsent);
@@ -39,7 +39,6 @@ const CookieConsent = React.lazy(importCookieConsent);
 // (useModalAccessibility, InlineIcons) zaten eager MobileDrawer/AppHeader ile ana
 // pakette; eager almak bundle'a neredeyse hic agirlik katmaz ama fallback/takas'i
 // TAMAMEN kaldirir -> sepet dogrudan sagdan kayar, ic ziplama yok.
-const Footer = React.lazy(importFooter);
 const FloatingWhatsAppButton = React.lazy(importFloatingWhatsAppButton);
 
 // MobileDrawer EAGER (lazy degil): onceden React.lazy + Suspense fallback idi.
@@ -151,7 +150,6 @@ export default function PublicShellClient({ children }: { children: ReactNode })
     headerRef,
     isScrolled,
     shouldLoadCookieConsent,
-    shouldLoadFooter,
     shouldLoadPeripheralUi,
   } = useAppShellUi();
   const announcementValue = useAnnouncementBanners(disablePublicShellRemoteFetch);
@@ -323,11 +321,16 @@ export default function PublicShellClient({ children }: { children: ReactNode })
           </React.Suspense>
         )}
 
-        {shouldLoadFooter && (
-          <React.Suspense fallback={null}>
-            <Footer />
-          </React.Suspense>
-        )}
+        {/* Footer EAGER + SSR (lazy degil): onceden React.lazy + shouldLoadFooter
+            (idle-callback) ile YALNIZCA istemcide yukleniyordu -> footer'daki SEO
+            ic-linkleri (kategoriler, blog, uretim sureci, yasal sayfalar) SSG
+            HTML'inde HIC yer almiyordu. Sonuc: /blog siteden kopuk ada, hedef
+            kategori sayfasi link acligi, /uretim-surecimiz yetim (Googlebot HTML
+            linkini en guclu sinyal sayar; idle-callback headless render'da
+            garantili degil). Footer tamamen statik (link+ikon+metin, state yok);
+            bagimliliklari (BrandLogo, InlineIcons) zaten ana pakette. Eager render
+            SSG HTML'ine girer, hydration maliyeti ihmal edilebilir. */}
+        <Footer />
 
         {isCartOpen && (
           // EAGER cart: Suspense/fallback YOK -> sepete basinca gercek panel

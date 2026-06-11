@@ -44,9 +44,11 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
     };
   }
 
+  // Meta description: Google ~155-160 karakterde keser; onceki 300 limiti
+  // SERP'te kirpik gorunuyordu (canli denetim: 287 krk). Schema (BlogPosting)
+  // tarafindaki 300'luk uzun aciklama asagida ayrica hesaplanir, o serbest.
   const description = truncateSeoDescription(
-    post.seoDescription || post.excerpt || post.title,
-    300
+    post.seoDescription || post.excerpt || post.title
   );
   const url = canonicalUrl(getBlogPostPath(post.slug));
   const ogImage = post.coverImageUrl ? absoluteUrl(post.coverImageUrl) : DEFAULT_OG_IMAGE;

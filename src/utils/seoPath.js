@@ -48,12 +48,28 @@ export const getSeoProductPath = (product) => {
 };
 
 /**
+ * Markdown isaretlerini duz metne indirger. Kaynak metinler (blog excerpt /
+ * seoDescription) admin'de markdown'li girilebiliyor; canli denetimde meta
+ * description'a `**dış mekan ahşap saksı**` yildizlariyla sizdigi goruldu —
+ * arama sonucunda/paylasimda ham isaret olarak gorunur. Meta/schema description
+ * HER ZAMAN duz metin olmali; burada savunmaci temizlenir.
+ * @param {string} value
+ * @returns {string}
+ */
+const stripMarkdownInline = (value) =>
+  value
+    .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1') // gorsel -> alt metni
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1') // link -> gorunen metin
+    .replace(/^\s*(?:#{1,6}|>+)\s*/gm, '') // baslik (#) / alinti (>) onekleri
+    .replace(/[*_`~]+/g, ''); // kalin/italik/kod vurgu isaretleri
+
+/**
  * @param {unknown} value
  * @param {number} [maxLength]
  * @returns {string}
  */
 export const truncateSeoDescription = (value = '', maxLength = 155) => {
-  const normalized = String(value).replace(/\s+/g, ' ').trim();
+  const normalized = stripMarkdownInline(String(value)).replace(/\s+/g, ' ').trim();
   if (normalized.length <= maxLength) return normalized;
   return `${normalized.slice(0, maxLength - 1).replace(/\s+\S*$/, '')}...`;
 };

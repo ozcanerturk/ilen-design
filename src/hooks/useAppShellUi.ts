@@ -4,7 +4,6 @@ import { APP_HEADER_SUB_NAV_HEIGHT } from '../components/layout/appHeaderTypes';
 import { runAfterCriticalPaint, runAfterPageSettled } from '../utils/runAfterCriticalPaint';
 
 const COOKIE_CONSENT_IDLE_DELAY_MS = 18000;
-const FOOTER_IDLE_DELAY_MS = 1200;
 const PERIPHERAL_UI_IDLE_DELAY_MS = 2600;
 // v2: v1 anahtarlari scroll'dayken olculen DARALTILMIS (52px eksik) yuksekligi
 // icerebiliyordu (alt-nav collapse bug'i). Versiyonu artirarak eski zehirli
@@ -24,7 +23,9 @@ const hasCookieConsentChoice = () => {
 export const useAppShellUi = () => {
   const headerRef = React.useRef<HTMLDivElement | null>(null);
   const [shouldLoadCookieConsent, setShouldLoadCookieConsent] = React.useState(false);
-  const [shouldLoadFooter, setShouldLoadFooter] = React.useState(false);
+  // NOT: Footer artik PublicShellClient'ta EAGER render edilir (SSG HTML'ine
+  // girmesi gerekiyor — footer'daki SEO ic-linkleri icin). Eski shouldLoadFooter
+  // idle-callback gate'i kaldirildi.
   const [shouldLoadPeripheralUi, setShouldLoadPeripheralUi] = React.useState(false);
   // Hydration: ilk render sunucu ile ayni olmali (window.scrollY initializer'da
   // okunursa, scroll edilmis sayfa yenilenince client ilk render'i true olur ->
@@ -64,10 +65,6 @@ export const useAppShellUi = () => {
         window.removeEventListener(eventName, handleFirstInteraction);
       });
     };
-  }, []);
-
-  React.useEffect(() => {
-    return runAfterCriticalPaint(() => setShouldLoadFooter(true), FOOTER_IDLE_DELAY_MS);
   }, []);
 
   React.useEffect(() => {
@@ -174,7 +171,6 @@ export const useAppShellUi = () => {
     headerRef,
     isScrolled,
     shouldLoadCookieConsent,
-    shouldLoadFooter,
     shouldLoadPeripheralUi,
   };
 };

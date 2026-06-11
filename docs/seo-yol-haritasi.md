@@ -18,6 +18,12 @@ bundan sonraki kazanç içerik (blog, ürün açıklamaları, galeri) ve otorite
 
 ## Dokümanlar ve Sırası
 
+> **📋 GÜNCEL DURUM (11 Haziran 2026): ÖNCE [SEO MASTER RAPORU](seo-master-rapor-2026-06.md) OKUYUN** —
+> üç tur analizin (47 sayfa taraması, iç link grafiği, 7 SERP, 6 rakip söküm,
+> kod hataları, marka denetimi) eksiksiz birleşimi + nihai backlog + 90 günlük plan.
+> Ara raporlar: [Kapsamlı Rapor](seo-kapsamli-rapor-2026-06.md) (1. tur) ve
+> [Derin Analiz](seo-derin-analiz-2026-06.md) (2-3. tur).
+
 ### 🟢 ÖNCE BUNLAR (Hafta 1) — Ölçüm + Hızlı Kazanç
 
 1. **[Google Kurulum](seo-google-kurulum.md)** — Search Console + Business Profile.

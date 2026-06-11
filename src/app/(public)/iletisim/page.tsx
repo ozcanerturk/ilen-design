@@ -48,9 +48,13 @@ export default function ContactPage() {
         ]}
       />
 
-      {/* SEO: Googlebot JS calistirmadan da dogru iletisim bilgilerini gorsun. */}
+      {/* SEO: Googlebot JS calistirmadan da dogru iletisim bilgilerini gorsun.
+
+          Baslik <h2> — gorunur <h1>'i Contact.tsx'teki "İletişim Bilgileri" saglar.
+          Burada da <h1> kullanmak SSR HTML'inde IKI <h1> olusturuyordu (canli
+          denetimde tespit edildi). Sayfa basina TEK <h1> kurali. */}
       <div className="sr-only">
-        <h1>İletişim - İlen Design</h1>
+        <h2>İletişim - İlen Design</h2>
         <p>{seoDescription}</p>
         <dl>
           <dt>Telefon / WhatsApp</dt>
