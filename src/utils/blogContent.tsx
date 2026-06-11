@@ -81,7 +81,7 @@ export function renderBlogContent(content: string): React.ReactNode {
     blocks.push(
       <p
         key={`p-${blocks.length}`}
-        className="text-[16px] leading-[1.75] text-stone-700 sm:text-[17px]"
+        className="text-[16px] leading-[1.8] text-stone-700 sm:text-[17px]"
       >
         {renderInline(paragraphBuffer.join(' '), `p-${blocks.length}`)}
       </p>
@@ -121,9 +121,9 @@ export function renderBlogContent(content: string): React.ReactNode {
     blocks.push(
       <blockquote
         key={`bq-${blocks.length}`}
-        className="my-3 rounded-r-lg border-l-[3px] border-[#D4AF37] bg-stone-50 py-3.5 pl-5 pr-4"
+        className="my-4 rounded-xl border-l-[3px] border-[#D4AF37] bg-stone-50 py-4 pl-5 pr-5"
       >
-        <p className="font-serif text-[17px] italic leading-relaxed text-stone-800 sm:text-[18px]">
+        <p className="text-[16.5px] font-medium leading-relaxed text-stone-800 sm:text-[17px]">
           {renderInline(text, `bq-${blocks.length}`)}
         </p>
       </blockquote>
@@ -178,7 +178,7 @@ export function renderBlogContent(content: string): React.ReactNode {
             className="w-full rounded-xl border border-stone-200 object-cover shadow-sm"
           />
           {caption && (
-            <figcaption className="mt-2 text-center text-[12.5px] italic text-stone-500">
+            <figcaption className="mt-2 text-center text-[12.5px] font-medium text-stone-500">
               {caption}
             </figcaption>
           )}
@@ -196,12 +196,12 @@ export function renderBlogContent(content: string): React.ReactNode {
       // buyuk (okuyucu bolum gecisini hisseder); h2 oncesi en genis nefes.
       const className =
         level === 1
-          ? 'mt-9 font-serif text-2xl leading-tight tracking-[-0.01em] text-stone-900 sm:text-[27px]'
+          ? 'mt-10 text-[24px] font-bold leading-tight tracking-tight text-stone-900 sm:text-[27px]'
           : level === 2
-            ? 'mt-8 font-serif text-xl leading-tight tracking-[-0.01em] text-stone-900 sm:text-[23px]'
+            ? 'mt-9 text-[21px] font-bold leading-tight tracking-tight text-stone-900 sm:text-[23px]'
             : level === 3
-              ? 'mt-6 font-serif text-lg font-semibold text-stone-900 sm:text-[19px]'
-              : 'mt-5 font-sans text-[13px] font-bold uppercase tracking-[0.08em] text-stone-700';
+              ? 'mt-7 text-[18px] font-semibold tracking-[-0.01em] text-stone-900 sm:text-[19px]'
+              : 'mt-6 text-[13px] font-bold uppercase tracking-[0.08em] text-stone-700';
       const HeadingTag = (`h${Math.min(4, Math.max(2, level))}`) as 'h2' | 'h3' | 'h4';
       blocks.push(
         <HeadingTag key={`h-${blocks.length}`} className={className}>

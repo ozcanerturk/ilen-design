@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
 import {
   absoluteUrl,
   buildBlogPostingSchema,
@@ -120,6 +119,18 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     ]),
   ];
 
+  // SEO IC-LINK: "İlgili Ürünler" — blog yazisindan urun/kategori sayfalarina
+  // SUNUCUDA render edilen linkler. Blog, otorite stratejisinin motoru;
+  // kazandigi otoriteyi bu blokla urun sayfalarina akitir (ic link denetimi
+  // bulgusu: blog yazilari urunlere hic link vermiyordu). Urunler snapshot'tan
+  // deterministik secilir (gorselli ilk 3); gorseller /cdn-cgi/image ile
+  // kucultulur, lazy yuklenir (LCP'ye etkisi yok). Blok, BlogArticle'a children
+  // olarak gecer: RSC payload'inda server-rendered kalir (linkler ilk HTML'de)
+  // ve blog-page-surface icine girdigi icin dark tema override'lari uygulanir.
+  const relatedProducts = getAllProducts()
+    .filter((p) => Boolean(p.imageUrl))
+    .slice(0, 3);
+
   return (
     <>
       {coverPreload && (
@@ -133,77 +144,55 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
         />
       )}
       <StructuredData data={structuredData} />
-      <BlogArticle slug={post.slug} initialPost={post} relatedPosts={related} />
-
-      {/* SEO IC-LINK: "İlgili Ürünler" — blog yazisindan urun/kategori sayfalarina
-          SUNUCUDA render edilen linkler. Blog, otorite stratejisinin motoru;
-          kazandigi otoriteyi bu blokla urun sayfalarina akitir (ic link denetimi
-          bulgusu: blog yazilari urunlere hic link vermiyordu). Urunler snapshot'tan
-          deterministik secilir (gorselli ilk 3); gorseller /cdn-cgi/image ile
-          kucultulur, lazy yuklenir (LCP'ye etkisi yok). */}
-      {(() => {
-        const relatedProducts = getAllProducts()
-          .filter((p) => Boolean(p.imageUrl))
-          .slice(0, 3);
-        if (relatedProducts.length === 0) return null;
-        return (
-          <section
-            aria-label="İlgili ürünler"
-            className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 lg:px-8"
-          >
-            <div className="rounded-2xl border border-stone-200/80 bg-white p-5 shadow-sm sm:p-7">
-              <h2 className="mb-4 text-lg font-semibold tracking-tight text-stone-950 sm:text-xl">
-                İlgili Ürünler
-              </h2>
-              <ul className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                {relatedProducts.map((product) => (
-                  <li key={product.id}>
-                    <Link
-                      href={getProductPath(product)}
-                      className="group block overflow-hidden rounded-xl border border-stone-100 transition-shadow hover:shadow-md"
-                    >
-                      <img
-                        src={resizeImageUrl(product.imageUrl ?? '', { width: 400 })}
-                        alt={product.name}
-                        loading="lazy"
-                        decoding="async"
-                        className="aspect-square w-full object-cover"
-                      />
-                      <div className="p-3">
-                        <span className="block truncate text-[14px] font-medium text-stone-900 group-hover:text-[#8a6d1f]">
-                          {product.name}
-                        </span>
-                        {typeof product.price === 'number' && (
-                          <span className="mt-0.5 block text-[13px] text-stone-600">
-                            {product.price.toLocaleString('tr-TR')} ₺
-                          </span>
-                        )}
-                      </div>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-5 text-[14px] text-stone-600">
-                Tüm modeller için{' '}
-                <Link
-                  href="/urunler/dis-mekan-ahsap-saksi"
-                  className="font-semibold text-[#8a6d1f] underline-offset-2 hover:underline"
-                >
-                  dış mekan ahşap saksı
-                </Link>{' '}
-                koleksiyonumuzu inceleyin; ölçünüz standart boyların dışındaysa{' '}
-                <Link
-                  href="/ozel-olcu-ahsap-saksi"
-                  className="font-semibold text-[#8a6d1f] underline-offset-2 hover:underline"
-                >
-                  özel ölçü ahşap saksı
-                </Link>{' '}
-                üretimimize göz atın.
-              </p>
-            </div>
+      <BlogArticle slug={post.slug} initialPost={post} relatedPosts={related}>
+        {relatedProducts.length > 0 && (
+          <section aria-label="İlgili ürünler" className="mt-12 border-t border-stone-200 pt-8">
+            <h2 className="mb-5 text-xl font-bold tracking-tight text-stone-900">
+              İlgili Ürünler
+            </h2>
+            <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5">
+              {relatedProducts.map((product) => (
+                <li key={product.id}>
+                  <Link href={getProductPath(product)} className="group block">
+                    <img
+                      src={resizeImageUrl(product.imageUrl ?? '', { width: 400 })}
+                      alt={product.name}
+                      loading="lazy"
+                      decoding="async"
+                      className="aspect-square w-full rounded-xl object-cover ring-1 ring-stone-200"
+                    />
+                    <span className="mt-2.5 block truncate text-[14px] font-semibold text-stone-900">
+                      {product.name}
+                    </span>
+                    {typeof product.price === 'number' && (
+                      <span className="mt-0.5 block text-[13px] font-medium text-stone-500">
+                        {product.price.toLocaleString('tr-TR')} ₺
+                      </span>
+                    )}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-6 text-[14.5px] leading-relaxed text-stone-600">
+              Tüm modeller için{' '}
+              <Link
+                href="/urunler/dis-mekan-ahsap-saksi"
+                className="font-semibold text-[#0a261d] underline decoration-[#D4AF37] underline-offset-2 hover:text-[#D4AF37]"
+              >
+                dış mekan ahşap saksı
+              </Link>{' '}
+              koleksiyonumuzu inceleyin; ölçünüz standart boyların dışındaysa{' '}
+              <Link
+                href="/ozel-olcu-ahsap-saksi"
+                className="font-semibold text-[#0a261d] underline decoration-[#D4AF37] underline-offset-2 hover:text-[#D4AF37]"
+              >
+                özel ölçü ahşap saksı
+              </Link>{' '}
+              üretimimize göz atın.
+            </p>
           </section>
-        );
-      })()}
+        )}
+      </BlogArticle>
     </>
   );
 }

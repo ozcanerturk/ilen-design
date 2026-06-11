@@ -8,13 +8,10 @@ import {
   ArrowRight,
   ArrowUp,
   ArrowUpRight,
-  Calendar,
+  BookOpen,
   Check,
-  Clock,
   Copy,
   Facebook,
-  Tag,
-  User,
 } from 'lucide-react';
 import type { SnapshotBlogPost } from '../../../_lib/blogSnapshot';
 import { BLOG_ARTICLE_COVER_SIZES } from '../../../_lib/blogCoverPreload';
@@ -50,9 +47,14 @@ interface BlogArticleProps {
   /** Snapshot'tan gelen META veri (SSG ile HTML'de hazir). content YOK. */
   initialPost: SnapshotBlogPost | null;
   relatedPosts: SnapshotBlogPost[];
+  /** Sunucuda render edilen ek bloklar (orn. "İlgili Ürünler" SEO ic-link
+      bolumu). Client bilesenin children'i RSC payload'inda server-rendered
+      kalir -> linkler ilk HTML'de; ayrica blog-page-surface icinde durdugu
+      icin dark tema override'lari uygulanir. */
+  children?: React.ReactNode;
 }
 
-export default function BlogArticle({ slug, initialPost, relatedPosts }: BlogArticleProps) {
+export default function BlogArticle({ slug, initialPost, relatedPosts, children }: BlogArticleProps) {
   const router = useRouter();
   // Govde (content) icin Firestore'dan gelen tam yazi.
   const [fullPost, setFullPost] = useState<FirestoreBlogPost | null>(null);
@@ -173,11 +175,11 @@ export default function BlogArticle({ slug, initialPost, relatedPosts }: BlogArt
     return (
       <div className="public-page-surface blog-page-surface min-h-screen bg-stone-50 text-stone-900 transition-colors duration-300">
         <div className="mx-auto max-w-3xl px-4 pt-[calc(var(--app-header-height,6rem)+3rem)] pb-16 text-center">
-          <p className="font-serif text-2xl text-stone-900">Yazı bulunamadı.</p>
+          <p className="text-2xl font-bold tracking-tight text-stone-900">Yazı bulunamadı.</p>
           <p className="mt-2 text-sm text-stone-500">Blog'a yönlendiriliyorsunuz…</p>
           <Link
             href="/blog"
-            className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-[#0a261d] px-4 py-2 text-[12px] font-bold uppercase tracking-[0.12em] text-white transition-colors hover:bg-[#D4AF37] hover:text-[#0a261d]"
+            className="mt-6 inline-flex items-center gap-1.5 rounded-full bg-[#0a261d] px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-[#D4AF37] hover:text-[#0a261d]"
           >
             Blog'a Dön <ArrowRight className="h-3.5 w-3.5" />
           </Link>
@@ -189,19 +191,19 @@ export default function BlogArticle({ slug, initialPost, relatedPosts }: BlogArt
   return (
     <div className="public-page-surface blog-page-surface min-h-screen bg-stone-50 text-stone-900 transition-colors duration-300">
       {/* Okuma ilerleme çubuğu */}
-      <div className="fixed left-0 top-0 z-50 h-[3px] w-full bg-transparent" aria-hidden="true">
+      <div className="fixed left-0 top-0 z-50 h-[2px] w-full bg-transparent" aria-hidden="true">
         <div
           className="h-full bg-gradient-to-r from-[#D4AF37] to-[#F8DE7A] transition-[width] duration-150 ease-out"
           style={{ width: `${scrollProgress}%` }}
         />
       </div>
 
-      <article className="pt-[calc(var(--app-header-height,6rem)+1.25rem)]">
-        <div className="mx-auto max-w-3xl px-4 pb-14 sm:px-6">
+      <article className="pt-[calc(var(--app-header-height,6rem)+1.5rem)]">
+        <div className="mx-auto max-w-3xl px-4 pb-16 sm:px-6">
           {/* Breadcrumb */}
           <nav
             aria-label="Konum"
-            className="mb-5 flex flex-wrap items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-400"
+            className="mb-6 flex flex-wrap items-center gap-1.5 text-[12px] font-medium text-stone-400"
           >
             <Link href="/" className="transition-colors hover:text-[#0a261d]">
               Ana Sayfa
@@ -213,21 +215,20 @@ export default function BlogArticle({ slug, initialPost, relatedPosts }: BlogArt
             {meta?.category && (
               <>
                 <span className="text-stone-300">/</span>
-                <span className="text-[#0a261d]">{meta.category}</span>
+                <span className="text-stone-600">{meta.category}</span>
               </>
             )}
           </nav>
 
           {/* Başlık bloğu — SSG ile anında HTML'de */}
           {meta && (
-            <header className="mb-7">
+            <header className="mb-8">
               {meta.category && (
-                <span className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-[#0a261d] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-white">
-                  <Tag className="h-3 w-3" strokeWidth={2.5} />
+                <span className="mb-4 inline-flex items-center rounded-full bg-[#D4AF37]/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-[#0a261d]">
                   {meta.category}
                 </span>
               )}
-              <h1 className="font-serif text-3xl leading-[1.12] tracking-[-0.01em] text-stone-900 sm:text-4xl lg:text-[44px]">
+              <h1 className="text-[30px] font-bold leading-[1.15] tracking-tight text-stone-900 sm:text-[38px] lg:text-[44px]">
                 {meta.title}
               </h1>
               {meta.excerpt && (
@@ -237,24 +238,24 @@ export default function BlogArticle({ slug, initialPost, relatedPosts }: BlogArt
               )}
 
               {/* Yazar / tarih / süre satırı */}
-              <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 border-y border-stone-200 py-3.5 text-[12px] font-semibold text-stone-500">
-                <span className="inline-flex items-center gap-1.5 text-stone-700">
-                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#0a261d] text-[11px] font-bold text-white">
+              <div className="mt-6 flex flex-wrap items-center gap-x-2.5 gap-y-2 border-b border-stone-200 pb-6 text-[13px] font-medium text-stone-500">
+                <span className="inline-flex items-center gap-2 font-semibold text-stone-800">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0a261d] text-[12px] font-bold text-white">
                     {(meta.author || 'İ').charAt(0).toUpperCase()}
                   </span>
                   {meta.author}
                 </span>
                 {meta.publishedAt && (
-                  <span className="inline-flex items-center gap-1.5">
-                    <Calendar className="h-3.5 w-3.5" strokeWidth={2} />
-                    {formatBlogDate(meta.publishedAt)}
-                  </span>
+                  <>
+                    <span className="text-stone-300">·</span>
+                    <span>{formatBlogDate(meta.publishedAt)}</span>
+                  </>
                 )}
                 {meta.readingTimeMinutes ? (
-                  <span className="inline-flex items-center gap-1.5">
-                    <Clock className="h-3.5 w-3.5" strokeWidth={2} />
-                    {meta.readingTimeMinutes} dk okuma
-                  </span>
+                  <>
+                    <span className="text-stone-300">·</span>
+                    <span>{meta.readingTimeMinutes} dk okuma</span>
+                  </>
                 ) : null}
               </div>
             </header>
@@ -262,7 +263,7 @@ export default function BlogArticle({ slug, initialPost, relatedPosts }: BlogArt
 
           {/* Kapak görseli — SSG ile anında (LCP) */}
           {meta?.coverImageUrl && (
-            <figure className="mb-7 overflow-hidden rounded-2xl border border-stone-200 shadow-sm">
+            <figure className="mb-8 overflow-hidden rounded-2xl ring-1 ring-stone-200">
               {/* CLS fix: kapaklar upload pipeline'inda 16:9 normalize ediliyor
                   (orn. 768x432). width/height + aspect-[16/9] ile tarayici alani
                   GORSEL INMEDEN rezerve eder; eskiden boyutsuz <img> yuklenince
@@ -294,7 +295,7 @@ export default function BlogArticle({ slug, initialPost, relatedPosts }: BlogArt
               {Array.from({ length: 6 }).map((_, i) => (
                 <div
                   key={i}
-                  className="h-4 animate-pulse rounded bg-stone-100"
+                  className="h-4 animate-pulse rounded-full bg-stone-100"
                   style={{ width: `${[100, 96, 88, 100, 92, 70][i]}%` }}
                 />
               ))}
@@ -309,13 +310,13 @@ export default function BlogArticle({ slug, initialPost, relatedPosts }: BlogArt
 
           {/* Etiketler + paylaşım */}
           {meta && (
-            <div className="mt-8 flex flex-col gap-4 border-t border-stone-200 pt-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="mt-10 flex flex-col gap-4 border-t border-stone-200 pt-6 sm:flex-row sm:items-center sm:justify-between">
               {meta.tags.length > 0 ? (
                 <div className="flex flex-wrap items-center gap-2">
                   {meta.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="rounded-full bg-stone-100 px-3 py-1 text-[11.5px] font-semibold text-stone-600"
+                      className="rounded-full bg-stone-100 px-3 py-1 text-[12px] font-medium text-stone-600"
                     >
                       #{tag}
                     </span>
@@ -326,7 +327,7 @@ export default function BlogArticle({ slug, initialPost, relatedPosts }: BlogArt
               )}
 
               <div className="flex items-center gap-2">
-                <span className="mr-1 text-[10px] font-bold uppercase tracking-[0.14em] text-stone-400">
+                <span className="mr-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-400">
                   Paylaş
                 </span>
                 <a
@@ -360,7 +361,7 @@ export default function BlogArticle({ slug, initialPost, relatedPosts }: BlogArt
                   type="button"
                   onClick={handleCopy}
                   aria-label="Bağlantıyı kopyala"
-                  className={`inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-[11px] font-bold uppercase tracking-[0.1em] transition-colors ${
+                  className={`inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-[12px] font-semibold transition-colors ${
                     copied
                       ? 'border-[#0a261d] bg-[#0a261d] text-white'
                       : 'border-stone-200 bg-white text-stone-700 hover:border-stone-400'
@@ -373,40 +374,43 @@ export default function BlogArticle({ slug, initialPost, relatedPosts }: BlogArt
             </div>
           )}
 
-          <div className="mt-6">
+          <div className="mt-7">
             <Link
               href="/blog"
-              className="group/back inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-stone-500 transition-colors hover:text-[#0a261d]"
+              className="group/back inline-flex items-center gap-1.5 text-[13px] font-semibold text-stone-500 transition-colors hover:text-[#0a261d]"
             >
               <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover/back:-translate-x-1" />
               Tüm Yazılar
             </Link>
           </div>
+
+          {/* Sunucuda render edilen ek bloklar (İlgili Ürünler vb.) */}
+          {children}
         </div>
 
         {/* İlgili yazılar */}
         {relatedPosts.length > 0 && (
-          <section className="border-t border-stone-200 bg-white py-12 sm:py-14">
-            <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-              <div className="mb-5 flex items-center justify-between gap-3">
-                <h2 className="font-serif text-2xl text-stone-900">İlgili Yazılar</h2>
+          <section className="border-t border-stone-200">
+            <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-14 lg:px-8">
+              <div className="mb-7 flex items-center justify-between gap-3">
+                <h2 className="text-2xl font-bold tracking-tight text-stone-900">İlgili Yazılar</h2>
                 <Link
                   href="/blog"
-                  className="group/all inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#0a261d] transition-colors hover:text-[#D4AF37]"
+                  className="group/all inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#0a261d] transition-colors hover:text-[#D4AF37]"
                 >
                   Tümünü Gör
                   <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover/all:translate-x-1" />
                 </Link>
               </div>
 
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-8">
                 {relatedPosts.map((related) => (
                   <Link
                     key={related.id}
                     href={getBlogPostPath(related.slug)}
-                    className="group/rel flex h-full flex-col overflow-hidden rounded-xl border border-stone-200 bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:ring-1 hover:ring-[#D4AF37]/40"
+                    className="group/rel flex h-full flex-col"
                   >
-                    <div className="relative aspect-[16/10] w-full overflow-hidden bg-stone-900">
+                    <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-stone-900 ring-1 ring-stone-200">
                       {related.coverImageUrl ? (
                         <ResponsivePicture
                           src={related.coverImageUrl}
@@ -415,43 +419,44 @@ export default function BlogArticle({ slug, initialPost, relatedPosts }: BlogArt
                           alt={related.coverImageAlt || related.title}
                           loading="lazy"
                           decoding="async"
-                          className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover/rel:scale-110"
+                          className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover/rel:scale-105"
                         />
                       ) : (
-                        <div className="flex h-full w-full items-center justify-center text-stone-500">
-                          <Tag className="h-7 w-7" />
+                        <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-stone-700 to-stone-900 text-stone-500">
+                          <BookOpen className="h-9 w-9" />
                         </div>
-                      )}
-                      {related.category && (
-                        <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.12em] text-[#0a261d] shadow-sm backdrop-blur-sm">
-                          {related.category}
-                        </span>
                       )}
                       <span className="absolute right-3 top-3 flex h-8 w-8 translate-y-1 items-center justify-center rounded-full bg-[#0a261d] text-white opacity-0 shadow-md transition-all duration-300 group-hover/rel:translate-y-0 group-hover/rel:opacity-100">
                         <ArrowUpRight className="h-4 w-4" strokeWidth={2.5} />
                       </span>
                     </div>
-                    <div className="flex flex-1 flex-col gap-2 p-4">
-                      <div className="flex items-center gap-2 text-[10.5px] font-bold uppercase tracking-[0.1em] text-stone-400">
+                    <div className="flex flex-1 flex-col gap-2 px-0.5 pt-4">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-400">
+                        {related.category && (
+                          <>
+                            <span className="text-[#0a261d]">{related.category}</span>
+                            <span className="text-stone-300">·</span>
+                          </>
+                        )}
                         {related.publishedAt && <span>{formatBlogDate(related.publishedAt)}</span>}
                         {related.readingTimeMinutes ? (
                           <>
-                            {related.publishedAt && <span className="text-stone-300">·</span>}
-                            <span className="inline-flex items-center gap-0.5">
-                              <Clock className="h-2.5 w-2.5" />
-                              {related.readingTimeMinutes}dk
-                            </span>
+                            <span className="text-stone-300">·</span>
+                            <span>{related.readingTimeMinutes} dk</span>
                           </>
                         ) : null}
                       </div>
-                      <h3 className="line-clamp-2 font-serif text-[17px] leading-snug text-stone-900 transition-colors group-hover/rel:text-[#0a261d]">
+                      <h3 className="line-clamp-2 text-[17px] font-semibold leading-snug tracking-[-0.01em] text-stone-900 transition-colors duration-300 group-hover/rel:text-[#0a261d]">
                         {related.title}
                       </h3>
                       {related.excerpt && (
-                        <p className="line-clamp-2 text-[13px] leading-relaxed text-stone-600">
+                        <p className="line-clamp-2 text-[13.5px] leading-relaxed text-stone-600">
                           {related.excerpt}
                         </p>
                       )}
+                      <div className="mt-auto pt-2">
+                        <span className="block h-[2px] w-8 bg-[#D4AF37] transition-all duration-500 group-hover/rel:w-14" />
+                      </div>
                     </div>
                   </Link>
                 ))}
