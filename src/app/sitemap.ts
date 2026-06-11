@@ -15,6 +15,12 @@ import { getAllBlogPosts } from './_lib/blogSnapshot';
 const STATIC_ROUTES = [
   '/',
   '/urunler',
+  // Indirimli: kalici vitrin sayfasi. Indekslenebilir (robots meta yok, kendi
+  // canonical'i var) ve 47 ic link aliyordu ama sitemap'ta degildi (tutarsizlik;
+  // canli denetim bulgusu). "indirimli ahşap saksı" aramasini hedefler.
+  '/urunler/indirimli',
+  // "özel ölçü ahşap saksı" landing sayfasi: SERP'te adanmis rakip sayfa yok.
+  '/ozel-olcu-ahsap-saksi',
   '/calismalarimiz',
   '/blog',
   '/musteri-yorumlari',

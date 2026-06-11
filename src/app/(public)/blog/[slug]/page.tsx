@@ -11,11 +11,15 @@ import {
 } from '@/src/utils/seo';
 import { seoToMetadata } from '../../../_lib/seoToMetadata';
 import StructuredData from '../../../_lib/StructuredData';
+import Link from 'next/link';
 import {
   getBlogPostBySlug,
   getBlogSlugs,
   getRelatedBlogPosts,
 } from '../../../_lib/blogSnapshot';
+import { getAllProducts } from '../../../_lib/productSnapshot';
+import { getProductPath } from '@/src/utils/seo';
+import { resizeImageUrl } from '@/src/utils/imageResizing';
 import {
   BLOG_ARTICLE_COVER_SIZES,
   getBlogCoverPreload,
@@ -130,6 +134,76 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
       )}
       <StructuredData data={structuredData} />
       <BlogArticle slug={post.slug} initialPost={post} relatedPosts={related} />
+
+      {/* SEO IC-LINK: "İlgili Ürünler" — blog yazisindan urun/kategori sayfalarina
+          SUNUCUDA render edilen linkler. Blog, otorite stratejisinin motoru;
+          kazandigi otoriteyi bu blokla urun sayfalarina akitir (ic link denetimi
+          bulgusu: blog yazilari urunlere hic link vermiyordu). Urunler snapshot'tan
+          deterministik secilir (gorselli ilk 3); gorseller /cdn-cgi/image ile
+          kucultulur, lazy yuklenir (LCP'ye etkisi yok). */}
+      {(() => {
+        const relatedProducts = getAllProducts()
+          .filter((p) => Boolean(p.imageUrl))
+          .slice(0, 3);
+        if (relatedProducts.length === 0) return null;
+        return (
+          <section
+            aria-label="İlgili ürünler"
+            className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 lg:px-8"
+          >
+            <div className="rounded-2xl border border-stone-200/80 bg-white p-5 shadow-sm sm:p-7">
+              <h2 className="mb-4 text-lg font-semibold tracking-tight text-stone-950 sm:text-xl">
+                İlgili Ürünler
+              </h2>
+              <ul className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                {relatedProducts.map((product) => (
+                  <li key={product.id}>
+                    <Link
+                      href={getProductPath(product)}
+                      className="group block overflow-hidden rounded-xl border border-stone-100 transition-shadow hover:shadow-md"
+                    >
+                      <img
+                        src={resizeImageUrl(product.imageUrl ?? '', { width: 400 })}
+                        alt={product.name}
+                        loading="lazy"
+                        decoding="async"
+                        className="aspect-square w-full object-cover"
+                      />
+                      <div className="p-3">
+                        <span className="block truncate text-[14px] font-medium text-stone-900 group-hover:text-[#8a6d1f]">
+                          {product.name}
+                        </span>
+                        {typeof product.price === 'number' && (
+                          <span className="mt-0.5 block text-[13px] text-stone-600">
+                            {product.price.toLocaleString('tr-TR')} ₺
+                          </span>
+                        )}
+                      </div>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-5 text-[14px] text-stone-600">
+                Tüm modeller için{' '}
+                <Link
+                  href="/urunler/dis-mekan-ahsap-saksi"
+                  className="font-semibold text-[#8a6d1f] underline-offset-2 hover:underline"
+                >
+                  dış mekan ahşap saksı
+                </Link>{' '}
+                koleksiyonumuzu inceleyin; ölçünüz standart boyların dışındaysa{' '}
+                <Link
+                  href="/ozel-olcu-ahsap-saksi"
+                  className="font-semibold text-[#8a6d1f] underline-offset-2 hover:underline"
+                >
+                  özel ölçü ahşap saksı
+                </Link>{' '}
+                üretimimize göz atın.
+              </p>
+            </div>
+          </section>
+        );
+      })()}
     </>
   );
 }

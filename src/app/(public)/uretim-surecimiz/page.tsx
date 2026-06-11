@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
-import { canonicalUrl } from '@/src/utils/seo';
+import { buildBreadcrumbSchema, buildWebPageSchema, canonicalUrl } from '@/src/utils/seo';
 import { seoToMetadata } from '../../_lib/seoToMetadata';
+import StructuredData from '../../_lib/StructuredData';
 import HeroImagePreload from '../../_lib/HeroImagePreload';
 import ProductionProcessClient from './ProductionProcessClient';
 
@@ -19,6 +20,18 @@ export const metadata: Metadata = seoToMetadata({
 export default function ProductionProcessPage() {
   return (
     <>
+      {/* WebPage + Breadcrumb JSON-LD: canli denetimde bu sayfada HIC schema
+          yoktu. "Gercek uretici" (E-E-A-T) sayfasi oldugu icin en azindan
+          temel sayfa isaretlemesi tasimali. */}
+      <StructuredData
+        data={[
+          buildWebPageSchema('Üretim Sürecimiz - İlen Design', seoDescription, '/uretim-surecimiz'),
+          buildBreadcrumbSchema([
+            { name: 'Ana Sayfa', path: '/' },
+            { name: 'Üretim Sürecimiz', path: '/uretim-surecimiz' },
+          ]),
+        ]}
+      />
       <HeroImagePreload imageBase="/header-bg-1" />
       <ProductionProcessClient />
     </>

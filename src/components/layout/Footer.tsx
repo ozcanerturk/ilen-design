@@ -37,6 +37,7 @@ const categoryLinks = [
   { to: '/urunler/50-lik-ahsap-saksi', label: "50'lik Ahşap Saksı" },
   { to: '/urunler/60-lik-ahsap-saksi', label: "60'lık Ahşap Saksı" },
   { to: '/urunler/70-lik-ahsap-saksi', label: "70'lik Ahşap Saksı" },
+  { to: '/ozel-olcu-ahsap-saksi', label: 'Özel Ölçü Ahşap Saksı' },
 ];
 
 const supportLinks = [

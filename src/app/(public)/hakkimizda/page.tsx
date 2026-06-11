@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
-import { canonicalUrl } from '@/src/utils/seo';
+import { buildAboutPageSchema, buildBreadcrumbSchema, canonicalUrl } from '@/src/utils/seo';
 import { seoToMetadata } from '../../_lib/seoToMetadata';
+import StructuredData from '../../_lib/StructuredData';
 import HeroImagePreload from '../../_lib/HeroImagePreload';
 import { getAboutImages } from '../../_lib/productSnapshot';
 import type { PublicAboutImage } from '@/src/services/publicContentQueries';
@@ -24,6 +25,18 @@ export default function AboutPage() {
   const initialImages = getAboutImages() as PublicAboutImage[];
   return (
     <>
+      {/* AboutPage + Breadcrumb JSON-LD: canli denetimde bu sayfada HIC schema
+          yoktu. AboutPage, Organization'a baglanarak "kim bu site?" (E-E-A-T)
+          sinyalini guclendirir. */}
+      <StructuredData
+        data={[
+          buildAboutPageSchema('Hakkımızda - İlen Design', seoDescription, '/hakkimizda'),
+          buildBreadcrumbSchema([
+            { name: 'Ana Sayfa', path: '/' },
+            { name: 'Hakkımızda', path: '/hakkimizda' },
+          ]),
+        ]}
+      />
       <HeroImagePreload imageBase="/header-bg-1" />
       <AboutClient initialImages={initialImages} />
     </>

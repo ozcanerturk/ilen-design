@@ -542,6 +542,17 @@ kategorilerin içerik blokları dolduktan sonra (boş sayfa çoğaltmak zarar).
 | 8 | 🟡 OG default 1200×630 | `utils/seo.ts:17` + `public/` | 30 dk + tasarım | Orta |
 | 9 | 🟡 "Pervazlı" title koru | `utils/seo.ts` | 15 dk | Küçük-orta |
 
+> **✅ GÜNCELLEME 2 (11 Haziran 2026, deploy sonrası):** Paket 2'nin #11-#14'ü de
+> uygulandı: `/urunler/indirimli` + yeni landing sitemap'e eklendi; /hakkimizda
+> (AboutPage) ve /uretim-surecimiz (WebPage) şemaları eklendi (**/musteri-yorumlari
+> kullanıcı kararıyla kapsam dışı bırakıldı**); `/ozel-olcu-ahsap-saksi` landing
+> page'i yayında (667+ kelime, 5 soruluk FAQPage, WhatsApp CTA, kategorilere
+> anahtar kelimeli linkler, footer "Kategoriler" bölümüne eklendi); blog
+> yazılarına sunucu-render "İlgili Ürünler" bloğu (3 ürün kartı + dış mekan ve
+> özel ölçü linkleri) eklendi. Typecheck/lint/build (55 sayfa) doğrulandı.
+> **Yeniden deploy gerekiyor.** Kalan kod işleri: #15 portfolyo URL'leri (içerik
+> dolunca), #16 görsel domain konsolidasyonu (Cloudflare yapılandırması gerekli).
+
 **Paket 2 — İçerikle birlikte:**
 
 | # | İş | Efor | Etki |

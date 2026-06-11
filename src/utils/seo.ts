@@ -130,6 +130,14 @@ export const getCategoryPath = (category: string) => `/urunler/${encodeURICompon
 // Yeni profil acildikca (Google Business, pazaryeri magazalari vb.) buraya eklenmeli.
 const ORGANIZATION_SAME_AS = [CONTACT_INSTAGRAM_URL, CONTACT_YOUTUBE_URL];
 
+// Site adi alternatifleri (WebSite + Organization). DIKKAT: 'ilendesign' ve
+// 'ilendesign.com' BILEREK listede YOK — alternateName Google'a "bu adlar da
+// gecerli" der; domain bicimleri listedeyken Google arama sonucunda site adi
+// olarak markayi ("İlen Design") degil domaini ("ilendesign.com") secebiliyordu
+// (SERP'te gozlemlendi). Yalnizca marka yazimi varyantlari sunulur; ASCII
+// "Ilen Design", Turkce 'İ' karakterini isleyemeyen eslesmeler icin guvence.
+const SITE_ALTERNATE_NAMES = ['Ilen Design', 'İLEN DESIGN'];
+
 // Ortak posta adresi (env'den; bos alanlar atlanir). LocalBusiness ile ayni
 // kaynak — Organization'a da eklenir ki marka/yerel sinyaller tutarli olsun.
 const BUSINESS_POSTAL_ADDRESS = {
@@ -146,10 +154,10 @@ const ORGANIZATION_SCHEMA = {
   '@type': 'Organization',
   '@id': `${SITE_URL}/#organization`,
   name: SITE_NAME,
-  // Google'in arama sonucunda gosterdigi site adi icin ek sinyal. Domain
-  // ("ilendesign.com") yerine marka adini ("İlen Design") tercih etmesi icin
-  // yaygin yazim varyantlarini da baglariz.
-  alternateName: ['İlen Design', 'İLEN DESIGN', 'ilendesign', 'ilendesign.com'],
+  // Google'in arama sonucunda gosterdigi site adi icin ek sinyal (domain degil
+  // marka adi gorunsun). Domain bicimleri bilerek listede degil — bkz.
+  // SITE_ALTERNATE_NAMES notu.
+  alternateName: SITE_ALTERNATE_NAMES,
   url: SITE_URL,
   logo: SITE_LOGO_IMAGE,
   image: DEFAULT_OG_IMAGE,
@@ -196,7 +204,8 @@ const WEB_SITE_SCHEMA = {
   '@id': `${SITE_URL}/#website`,
   name: SITE_NAME,
   // Sonuc basligindaki site adi (domain degil) icin Google'a en guclu sinyal.
-  alternateName: ['İlen Design', 'İLEN DESIGN', 'ilendesign', 'ilendesign.com'],
+  // Domain bicimleri bilerek listede degil — bkz. SITE_ALTERNATE_NAMES notu.
+  alternateName: SITE_ALTERNATE_NAMES,
   url: SITE_URL,
   inLanguage: 'tr-TR',
   publisher: {
