@@ -60,7 +60,9 @@ const stripMarkdownInline = (value) =>
   value
     .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1') // gorsel -> alt metni
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1') // link -> gorunen metin
-    .replace(/^\s*(?:#{1,6}|>+)\s*/gm, '') // baslik (#) / alinti (>) onekleri
+    // Baslik (#) / alinti (>) isaretleri: satir basinda VEYA bosluk sonrasi
+    // (excerpt'ler tek satira indirgenmis olabilir, '... metin. ## Baslik ...').
+    .replace(/(^|\s)(?:#{1,6}|>+)(?=\s|$)/gm, '$1')
     .replace(/[*_`~]+/g, ''); // kalin/italik/kod vurgu isaretleri
 
 /**

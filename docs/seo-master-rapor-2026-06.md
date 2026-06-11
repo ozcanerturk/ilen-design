@@ -211,12 +211,14 @@ sari-70 (514), turuncu-35 (512), turuncu-50 (514), turuncu-60 (514), turuncu-70 
 - **Çözüm:** 1200×630 markalı `og-default.jpg` (ürün kolajı + logo) üret,
   `public/`e koy, sabiti değiştir.
 
-### F.7 🟡 "Pervazlı" title tutarsızlığı
+### F.7 🟡 "Pervazlı" title tutarsızlığı — KOD DEĞİL VERİ (kod izlemesiyle netleşti)
 - 35'lik ürünlerde H1: "Ahşap Dış Mekan Saksı **Pervazlı** Bal 35x30x100";
   title: "Dış Mekan Ahşap Saksı Bal 35x30x100" (Pervazlı YOK). "Pervazlı ahşap
   saksı" niş aramasını hiçbir title yakalamıyor.
-- **Çözüm:** `src/utils/seo.ts` ürün title kurgusunda üründeki "Pervazlı"
-  korunmalı.
+- **Kök neden:** `urun/[slug]/page.tsx:47` title'ı `product.seoTitle ||
+  product.name`'den okur, hiçbir şey kırpmaz. Admin'de girilen `seoTitle`
+  "Pervazlı"sız yazılmış. **Çözüm:** 28 ürün metni admin'den girilirken
+  (S.5) pervazlı modellerin seoTitle'ına "Pervazlı" eklenmeli.
 
 ---
 
@@ -508,6 +510,23 @@ kategorilerin içerik blokları dolduktan sonra (boş sayfa çoğaltmak zarar).
 ---
 
 ## R. KOD BACKLOG'U — NİHAİ ÖNCELİK SIRASI
+
+> **✅ GÜNCELLEME (11 Haziran 2026): Paket 1'in TAMAMI + kategori SEO blokları
+> (Paket 2 #10) KODA UYGULANDI** — typecheck/lint/build doğrulandı; build çıktısı
+> HTML'inde footer linkleri, tek H1'ler, ItemList ve zengin Organization teyit edildi.
+> **Deploy bekleniyor** (`npm run next:cloudflare:deploy`, admin "Canlıya Yayınla"
+> ile taze snapshot alındığından emin olun) → sonrası GSC'den yeniden dizin isteği.
+> Notlar: (a) **#8 OG default görseli UYGULANDI** — `public/og-default.jpg`
+> (1200×630) eklendi; `DEFAULT_OG_IMAGE` + kök layout + ana sayfa ona işaret
+> ediyor. Organization/LocalBusiness `logo` alanı bilinçli olarak KARE favicon'da
+> bırakıldı (`SITE_LOGO_IMAGE`) — Google logo alanında kare görsel bekler.
+> (b) F.7 "Pervazlı" KOD sorunu ÇIKMADI — title `seoTitle || name`
+> okuyor; admin'de seoTitle "Pervazlı"sız girilmiş → 28 ürün metni girilirken
+> düzeltilecek VERİ işi (S.5'e taşındı). (c) Kategori sayfasında görünür paragraflar
+> artık zengin editoryal içeriği (categorySeoContent) tercih ediyor; admin
+> description meta'da kullanılmaya devam ediyor, SSS'te admin önceliği korunuyor.
+> (d) dateModified için kod guard'ı eklendi; Firestore'daki ileri tarihli yorum
+> kaydının düzeltilmesi (S.4) hâlâ gerekli (kayıt yanlış kalmaya devam ediyor).
 
 **Paket 1 — Acil (~yarım gün, tek deploy):**
 

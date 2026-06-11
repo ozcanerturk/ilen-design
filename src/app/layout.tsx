@@ -36,7 +36,9 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'tr_TR',
     siteName: 'İlen Design',
-    images: ['/favicon/favicon-512x512.png'],
+    // 1200x630 markali paylasim gorseli (kare favicon paylasim kartlarinda
+    // zayif gorunuyordu). Sayfalar kendi ogImage'ini verirse bunu ezer.
+    images: ['/og-default.jpg'],
   },
   twitter: {
     card: 'summary_large_image',

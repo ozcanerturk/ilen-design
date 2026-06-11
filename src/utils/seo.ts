@@ -15,7 +15,15 @@ export const SITE_NAME = 'İlen Design';
 // inline eder); obje uzerinden dinamik okuma client bundle'da bos kalir.
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.ilendesign.com')
   .replace(/\/+$/, '');
-export const DEFAULT_OG_IMAGE = `${SITE_URL}/favicon/favicon-512x512.png`;
+// 1200x630 markali paylasim gorseli (public/og-default.jpg): kapak gorseli
+// olmayan sayfalarin WhatsApp/Facebook/X onizlemesi. Onceden 512px kare favicon
+// kullaniliyordu — kucuk kare gorsel paylasim kartlarinda zayif gorunuyordu
+// (canli denetim bulgusu).
+export const DEFAULT_OG_IMAGE = `${SITE_URL}/og-default.jpg`;
+// Kare marka logosu: Organization/LocalBusiness `logo` alani icin. Google logo
+// alaninda kare(ye yakin) gorsel bekler; 1200x630 OG banner'i logo olarak uygun
+// degil, bu yuzden iki sabit AYRI tutulur.
+export const SITE_LOGO_IMAGE = `${SITE_URL}/favicon/favicon-512x512.png`;
 const BUSINESS_STREET_ADDRESS = process.env.NEXT_PUBLIC_BUSINESS_STREET_ADDRESS?.trim();
 const BUSINESS_ADDRESS_LOCALITY = process.env.NEXT_PUBLIC_BUSINESS_ADDRESS_LOCALITY?.trim();
 const BUSINESS_ADDRESS_REGION = process.env.NEXT_PUBLIC_BUSINESS_ADDRESS_REGION?.trim();
@@ -143,7 +151,7 @@ const ORGANIZATION_SCHEMA = {
   // yaygin yazim varyantlarini da baglariz.
   alternateName: ['İlen Design', 'İLEN DESIGN', 'ilendesign', 'ilendesign.com'],
   url: SITE_URL,
-  logo: DEFAULT_OG_IMAGE,
+  logo: SITE_LOGO_IMAGE,
   image: DEFAULT_OG_IMAGE,
   email: CONTACT_EMAIL,
   telephone: CONTACT_PHONE_E164,
@@ -169,7 +177,7 @@ const LOCAL_BUSINESS_SCHEMA = {
   name: SITE_NAME,
   url: SITE_URL,
   image: DEFAULT_OG_IMAGE,
-  logo: DEFAULT_OG_IMAGE,
+  logo: SITE_LOGO_IMAGE,
   email: CONTACT_EMAIL,
   telephone: CONTACT_PHONE_E164,
   hasMap: CONTACT_MAPS_URL,

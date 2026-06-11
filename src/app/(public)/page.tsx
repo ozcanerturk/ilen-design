@@ -38,7 +38,7 @@ import HomeClient from './HomeClient';
 const seoTitle = 'İlen Design - Doğal ve Özgün Ahşap Saksılar';
 const seoDescription = 'Dış mekan ahşap saksı, bahçe çiti, ahşap pervazlı saksı ve deck döşeme ürünlerini keşfedin. El işçiliği dayanıklı ahşap tasarımları güncel fiyatlarla inceleyin.';
 const seoCanonicalUrl = canonicalUrl('/');
-const ogImage = absoluteUrl('/favicon/favicon-512x512.png');
+const ogImage = absoluteUrl('/og-default.jpg');
 
 export const metadata: Metadata = {
   ...seoToMetadata({

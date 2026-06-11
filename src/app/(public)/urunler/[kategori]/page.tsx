@@ -130,31 +130,39 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
 
   // Gorunur SEO icerik blogu (acıklama + SSS).
   //
-  // Kaynak onceligi:
-  //   1) ADMIN (snapshot): admin panelinde girilen description (gorunur paragraf)
-  //      ve seoFaqs (gorunur SSS). Editor buradan yonetir; "Canliya Yayinla" ile
-  //      snapshot'a yansir.
-  //   2) FALLBACK (categorySeoContent.ts): admin'de hic icerik girilmemis
-  //      kategoriler icin koda gomulu editoryal metin (orn. dis-mekan-ahsap-saksi).
+  // Kaynak onceligi (paragraf ve SSS icin FARKLI):
+  //   - PARAGRAFLAR: categorySeoContent.ts'teki zengin editoryal icerik varsa o;
+  //     yoksa admin description tek paragraf olarak. (Admin description aslen
+  //     META description'dir; ~155-210 krk tek paragraf gorunur blok icin "thin".)
+  //   - SSS: admin panelinden girilen seoFaqs varsa ADMIN onceliklidir (editor
+  //     "Canliya Yayinla" ile yonetir); yoksa categorySeoContent fallback'i.
   //
-  // Admin description'i meta description icin kisa (~155 krk) tutuldugundan, onu
-  // gorunur tek paragraf olarak kullaniriz; fallback ise zengin cok-paragrafli
-  // editoryal icerik sunar. FAQ schema yalnizca GERCEK gorunur SSS'lerden uretilir
-  // (Google gorunmez FAQ schema'ya manuel ceza verir).
+  // FAQ schema yalnizca GERCEK gorunur SSS'lerden uretilir (Google gorunmez FAQ
+  // schema'ya manuel ceza verir).
   const adminDescription = getCategoryDescription(kategori);
   const adminFaqs = getCategoryFaqs(kategori);
   const fallbackContent = getCategorySeoContent(kategori);
 
+  // GORUNUR paragraflar: zengin editoryal icerik (categorySeoContent, cok
+  // paragraf + es anlamli/fiyat/kargo terimleri) varsa ONU tercih et. Admin
+  // description ~155-210 karakterlik META metnidir; tek basina gorunur blok
+  // olarak "thin" kalir (canli denetim: boy kategorileri 339 kelime). Admin
+  // description meta description olarak kullanilmaya devam eder (generateMetadata).
+  // SSS'te ise admin onceligi KORUNUR: SSS'ler admin panelinden yonetilen
+  // gercek bir ozelliktir (Firestore -> snapshot -> gorunur blok + FAQ schema).
+  const visibleParagraphs = fallbackContent?.paragraphs?.length
+    ? fallbackContent.paragraphs
+    : adminDescription
+      ? [adminDescription]
+      : [];
   const seoContent =
-    adminDescription || adminFaqs.length > 0
+    visibleParagraphs.length > 0 || adminFaqs.length > 0 || fallbackContent
       ? {
-          heading: `${categoryDisplayName} Hakkında`,
-          paragraphs: adminDescription
-            ? [adminDescription]
-            : (fallbackContent?.paragraphs ?? []),
+          heading: fallbackContent?.heading ?? `${categoryDisplayName} Hakkında`,
+          paragraphs: visibleParagraphs,
           faqs: adminFaqs.length > 0 ? adminFaqs : (fallbackContent?.faqs ?? []),
         }
-      : fallbackContent;
+      : null;
 
   const faqSchema =
     seoContent && seoContent.faqs.length > 0
