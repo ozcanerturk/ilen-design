@@ -146,7 +146,14 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
       <StructuredData data={structuredData} />
       <BlogArticle slug={post.slug} initialPost={post} relatedPosts={related}>
         {relatedProducts.length > 0 && (
-          <section aria-label="İlgili ürünler" className="mt-12 border-t border-stone-200 pt-8">
+          <section
+            aria-label="İlgili ürünler"
+            className="mt-8 rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6"
+          >
+            <div className="mb-1 inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#D4AF37]">
+              <span className="h-px w-5 bg-[#D4AF37]" />
+              Atölyeden
+            </div>
             <h2 className="mb-5 text-xl font-bold tracking-tight text-stone-900">
               İlgili Ürünler
             </h2>
@@ -154,13 +161,15 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
               {relatedProducts.map((product) => (
                 <li key={product.id}>
                   <Link href={getProductPath(product)} className="group block">
-                    <img
-                      src={resizeImageUrl(product.imageUrl ?? '', { width: 400 })}
-                      alt={product.name}
-                      loading="lazy"
-                      decoding="async"
-                      className="aspect-square w-full rounded-xl object-cover ring-1 ring-stone-200"
-                    />
+                    <span className="block overflow-hidden rounded-xl ring-1 ring-stone-200">
+                      <img
+                        src={resizeImageUrl(product.imageUrl ?? '', { width: 400 })}
+                        alt={product.name}
+                        loading="lazy"
+                        decoding="async"
+                        className="aspect-square w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                      />
+                    </span>
                     <span className="mt-2.5 block truncate text-[14px] font-semibold text-stone-900">
                       {product.name}
                     </span>
@@ -173,7 +182,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                 </li>
               ))}
             </ul>
-            <p className="mt-6 text-[14.5px] leading-relaxed text-stone-600">
+            <p className="mt-6 border-t border-stone-100 pt-5 text-[14.5px] leading-relaxed text-stone-600">
               Tüm modeller için{' '}
               <Link
                 href="/urunler/dis-mekan-ahsap-saksi"

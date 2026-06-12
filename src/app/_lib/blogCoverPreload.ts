@@ -19,12 +19,13 @@ import {
   type ResponsiveImageVariant,
 } from '@/src/utils/imageVariants';
 
-// Makale sayfasi kapagi: max-w-3xl kolon (~768px), genis ekranda 900px tavan.
+// Makale sayfasi kapagi: max-w-4xl kolon (~896px), 900px tavan guvenli.
 export const BLOG_ARTICLE_COVER_SIZES = '(max-width: 1023px) 100vw, 900px';
-// Blog index "one cikan" karti: TAM GENISLIK overlay hero (BlogIndex.tsx).
-// Kolon: max-w-6xl(1152px) - lg yatay padding(64px) = 1088px tavan; dar
-// ekranlarda padding payi ihmal edilip 100vw ile hafif fazla istenir (guvenli).
-export const BLOG_FEATURED_COVER_SIZES = '(max-width: 1151px) 100vw, 1088px';
+// Blog index "one cikan" karti: hero bandinin uzerine tasan SPLIT kart
+// (BlogIndex.tsx, md:grid-cols-5'in 3 kolonu gorsel). md-lg arasi ~%60
+// genislik; lg+ icin 0.6 x (1152 - 64 padding) ~ 653px -> 660px tavan.
+export const BLOG_FEATURED_COVER_SIZES =
+  '(max-width: 767px) 100vw, (max-width: 1023px) 60vw, 660px';
 
 interface BlogCoverLike {
   coverImageUrl?: string;

@@ -42,6 +42,66 @@ const XIcon: React.FC<{ className?: string }> = ({ className }) => (
   </svg>
 );
 
+/* Paylaşım butonları — makale sonunda yatay, xl+ ekranda sol rayda dikey. */
+const ShareCluster: React.FC<{
+  vertical?: boolean;
+  shareUrl: string;
+  shareTitle: string;
+  copied: boolean;
+  onCopy: () => void;
+}> = ({ vertical, shareUrl, shareTitle, copied, onCopy }) => {
+  const itemClass =
+    'inline-flex h-10 w-10 items-center justify-center rounded-full border border-stone-200 bg-white shadow-sm transition-colors';
+  return (
+    <div className={vertical ? 'flex flex-col items-center gap-2.5' : 'flex items-center gap-2'}>
+      <a
+        href={`https://wa.me/?text=${encodeURIComponent(`${shareTitle} — ${shareUrl}`)}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="WhatsApp'ta paylaş"
+        className={`${itemClass} text-[#25D366] hover:border-[#25D366]/50 hover:bg-[#25D366]/5`}
+      >
+        <WhatsAppIcon className="h-4 w-4" />
+      </a>
+      <a
+        href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(shareTitle)}&url=${encodeURIComponent(shareUrl)}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="X'te paylaş"
+        className={`${itemClass} text-stone-900 hover:border-stone-400`}
+      >
+        <XIcon className="h-3.5 w-3.5" />
+      </a>
+      <a
+        href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Facebook'ta paylaş"
+        className={`${itemClass} text-[#1877F2] hover:border-[#1877F2]/50 hover:bg-[#1877F2]/5`}
+      >
+        <Facebook className="h-4 w-4" />
+      </a>
+      <button
+        type="button"
+        onClick={onCopy}
+        aria-label="Bağlantıyı kopyala"
+        className={
+          vertical
+            ? `${itemClass} ${copied ? '!border-[#0a261d] !bg-[#0a261d] text-white' : 'text-stone-600 hover:border-stone-400'}`
+            : `inline-flex h-10 items-center gap-1.5 rounded-full border px-4 text-[12px] font-semibold shadow-sm transition-colors ${
+                copied
+                  ? 'border-[#0a261d] bg-[#0a261d] text-white'
+                  : 'border-stone-200 bg-white text-stone-700 hover:border-stone-400'
+              }`
+        }
+      >
+        {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+        {!vertical && (copied ? 'Kopyalandı' : 'Kopyala')}
+      </button>
+    </div>
+  );
+};
+
 interface BlogArticleProps {
   slug: string;
   /** Snapshot'tan gelen META veri (SSG ile HTML'de hazir). content YOK. */
@@ -156,6 +216,7 @@ export default function BlogArticle({ slug, initialPost, relatedPosts, children 
 
   const shareUrl = meta ? canonicalUrl(getBlogPostPath(meta.slug)) : '';
   const shareTitle = meta?.title || '';
+  const hasCover = Boolean(meta?.coverImageUrl);
 
   const handleCopy = async () => {
     if (!shareUrl) return;
@@ -179,7 +240,7 @@ export default function BlogArticle({ slug, initialPost, relatedPosts, children 
           <p className="mt-2 text-sm text-stone-500">Blog'a yönlendiriliyorsunuz…</p>
           <Link
             href="/blog"
-            className="mt-6 inline-flex items-center gap-1.5 rounded-full bg-[#0a261d] px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-[#D4AF37] hover:text-[#0a261d]"
+            className="mt-6 inline-flex items-center gap-1.5 rounded-full bg-[#0a261d] px-5 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#D4AF37] hover:text-[#0a261d]"
           >
             Blog'a Dön <ArrowRight className="h-3.5 w-3.5" />
           </Link>
@@ -198,72 +259,91 @@ export default function BlogArticle({ slug, initialPost, relatedPosts, children 
         />
       </div>
 
-      <article className="pt-[calc(var(--app-header-height,6rem)+1.5rem)]">
-        <div className="mx-auto max-w-3xl px-4 pb-16 sm:px-6">
-          {/* Breadcrumb */}
-          <nav
-            aria-label="Konum"
-            className="mb-6 flex flex-wrap items-center gap-1.5 text-[12px] font-medium text-stone-400"
+      <article>
+        {/* Hero bandi — ortalanmis baslik blogu; kapak gorseli bandin uzerine
+            tasar. Renk inline style ile (bg-[#0a261d] utility'si dark temada
+            altina cevrildigi icin); dark override'i .blog-hero-band kuralinda. */}
+        <header
+          className="blog-hero-band relative overflow-hidden"
+          style={{ backgroundColor: '#0a261d' }}
+        >
+          <div
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(560px 220px at 50% 0%, rgba(212, 175, 55, 0.14), transparent 70%)',
+            }}
+            aria-hidden="true"
+          />
+          <div
+            className={`relative mx-auto max-w-4xl px-4 pt-[calc(var(--app-header-height,6rem)+2.25rem)] text-center sm:px-6 ${
+              hasCover ? 'pb-32 sm:pb-40' : 'pb-12 sm:pb-14'
+            }`}
           >
-            <Link href="/" className="transition-colors hover:text-[#0a261d]">
-              Ana Sayfa
-            </Link>
-            <span className="text-stone-300">/</span>
-            <Link href="/blog" className="transition-colors hover:text-[#0a261d]">
-              Blog
-            </Link>
-            {meta?.category && (
+            <nav
+              aria-label="Konum"
+              className="mb-6 flex flex-wrap items-center justify-center gap-1.5 text-[12px] font-medium text-white/40"
+            >
+              <Link href="/" className="transition-colors hover:text-[#D4AF37]">
+                Ana Sayfa
+              </Link>
+              <span className="text-white/25">/</span>
+              <Link href="/blog" className="transition-colors hover:text-[#D4AF37]">
+                Blog
+              </Link>
+              {meta?.category && (
+                <>
+                  <span className="text-white/25">/</span>
+                  <span className="text-white/70">{meta.category}</span>
+                </>
+              )}
+            </nav>
+
+            {meta && (
               <>
-                <span className="text-stone-300">/</span>
-                <span className="text-stone-600">{meta.category}</span>
+                {meta.category && (
+                  <span className="mb-4 inline-flex items-center rounded-full border border-[#D4AF37]/30 bg-[#D4AF37]/10 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-[#D4AF37]">
+                    {meta.category}
+                  </span>
+                )}
+                <h1 className="mx-auto max-w-3xl text-balance text-3xl font-bold leading-[1.15] tracking-tight text-white sm:text-4xl lg:text-[44px]">
+                  {meta.title}
+                </h1>
+                {meta.excerpt && (
+                  <p className="mx-auto mt-4 max-w-2xl text-[15.5px] leading-relaxed text-white/65 sm:text-[17px]">
+                    {meta.excerpt}
+                  </p>
+                )}
+
+                <div className="mt-7 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-[13px] font-medium text-white/60">
+                  <span className="inline-flex items-center gap-2 font-semibold text-white">
+                    <span className="blog-gold-chip flex h-8 w-8 items-center justify-center rounded-full bg-[#D4AF37] text-[12px] font-bold text-[#0a261d]">
+                      {(meta.author || 'İ').charAt(0).toUpperCase()}
+                    </span>
+                    {meta.author}
+                  </span>
+                  {meta.publishedAt && (
+                    <>
+                      <span className="text-white/25">·</span>
+                      <span>{formatBlogDate(meta.publishedAt)}</span>
+                    </>
+                  )}
+                  {meta.readingTimeMinutes ? (
+                    <>
+                      <span className="text-white/25">·</span>
+                      <span>{meta.readingTimeMinutes} dk okuma</span>
+                    </>
+                  ) : null}
+                </div>
               </>
             )}
-          </nav>
+          </div>
+        </header>
 
-          {/* Başlık bloğu — SSG ile anında HTML'de */}
-          {meta && (
-            <header className="mb-8">
-              {meta.category && (
-                <span className="mb-4 inline-flex items-center rounded-full bg-[#D4AF37]/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-[#0a261d]">
-                  {meta.category}
-                </span>
-              )}
-              <h1 className="text-[30px] font-bold leading-[1.15] tracking-tight text-stone-900 sm:text-[38px] lg:text-[44px]">
-                {meta.title}
-              </h1>
-              {meta.excerpt && (
-                <p className="mt-4 text-[17px] leading-relaxed text-stone-600 sm:text-[18px]">
-                  {meta.excerpt}
-                </p>
-              )}
-
-              {/* Yazar / tarih / süre satırı */}
-              <div className="mt-6 flex flex-wrap items-center gap-x-2.5 gap-y-2 border-b border-stone-200 pb-6 text-[13px] font-medium text-stone-500">
-                <span className="inline-flex items-center gap-2 font-semibold text-stone-800">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0a261d] text-[12px] font-bold text-white">
-                    {(meta.author || 'İ').charAt(0).toUpperCase()}
-                  </span>
-                  {meta.author}
-                </span>
-                {meta.publishedAt && (
-                  <>
-                    <span className="text-stone-300">·</span>
-                    <span>{formatBlogDate(meta.publishedAt)}</span>
-                  </>
-                )}
-                {meta.readingTimeMinutes ? (
-                  <>
-                    <span className="text-stone-300">·</span>
-                    <span>{meta.readingTimeMinutes} dk okuma</span>
-                  </>
-                ) : null}
-              </div>
-            </header>
-          )}
-
-          {/* Kapak görseli — SSG ile anında (LCP) */}
-          {meta?.coverImageUrl && (
-            <figure className="mb-8 overflow-hidden rounded-2xl ring-1 ring-stone-200">
+        {/* Kapak görseli — bandin uzerine tasar; SSG ile anında HTML'de (LCP) */}
+        {meta?.coverImageUrl && (
+          <div className="relative z-10 mx-auto -mt-24 max-w-4xl px-4 sm:-mt-28 sm:px-6">
+            <figure className="overflow-hidden rounded-2xl shadow-2xl ring-1 ring-black/10 sm:rounded-3xl">
               {/* CLS fix: kapaklar upload pipeline'inda 16:9 normalize ediliyor
                   (orn. 768x432). width/height + aspect-[16/9] ile tarayici alani
                   GORSEL INMEDEN rezerve eder; eskiden boyutsuz <img> yuklenince
@@ -283,6 +363,26 @@ export default function BlogArticle({ slug, initialPost, relatedPosts, children 
                 className="block aspect-[16/9] h-auto w-full object-cover"
               />
             </figure>
+          </div>
+        )}
+
+        {/* Govde kolonu + xl ekranda sol yapiskan paylasim rayi */}
+        <div className="relative mx-auto max-w-3xl px-4 pb-16 pt-10 sm:px-6 sm:pt-12">
+          {meta && (
+            <aside className="absolute inset-y-0 -left-24 hidden w-14 xl:block">
+              <div className="sticky top-[calc(var(--app-header-height,6rem)+2.5rem)] flex flex-col items-center gap-3 pt-1">
+                <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-stone-400">
+                  Paylaş
+                </span>
+                <ShareCluster
+                  vertical
+                  shareUrl={shareUrl}
+                  shareTitle={shareTitle}
+                  copied={copied}
+                  onCopy={handleCopy}
+                />
+              </div>
+            </aside>
           )}
 
           {/* Yazı gövdesi — Firestore'dan canlı */}
@@ -308,7 +408,7 @@ export default function BlogArticle({ slug, initialPost, relatedPosts, children 
             <div className="blog-post-content">{renderBlogContent(fullPost.content)}</div>
           ) : null}
 
-          {/* Etiketler + paylaşım */}
+          {/* Etiketler + paylaşım (paylasim xl'de sol rayda) */}
           {meta && (
             <div className="mt-10 flex flex-col gap-4 border-t border-stone-200 pt-6 sm:flex-row sm:items-center sm:justify-between">
               {meta.tags.length > 0 ? (
@@ -326,55 +426,46 @@ export default function BlogArticle({ slug, initialPost, relatedPosts, children 
                 <div />
               )}
 
-              <div className="flex items-center gap-2">
-                <span className="mr-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-400">
+              <div className="flex items-center gap-2.5 xl:hidden">
+                <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-stone-400">
                   Paylaş
                 </span>
-                <a
-                  href={`https://wa.me/?text=${encodeURIComponent(`${shareTitle} — ${shareUrl}`)}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="WhatsApp'ta paylaş"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-stone-200 bg-white text-[#25D366] transition-colors hover:border-[#25D366]/50 hover:bg-[#25D366]/5"
-                >
-                  <WhatsAppIcon className="h-4 w-4" />
-                </a>
-                <a
-                  href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(shareTitle)}&url=${encodeURIComponent(shareUrl)}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="X'te paylaş"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-stone-200 bg-white text-stone-900 transition-colors hover:border-stone-400"
-                >
-                  <XIcon className="h-3.5 w-3.5" />
-                </a>
-                <a
-                  href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Facebook'ta paylaş"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-stone-200 bg-white text-[#1877F2] transition-colors hover:border-[#1877F2]/50 hover:bg-[#1877F2]/5"
-                >
-                  <Facebook className="h-4 w-4" />
-                </a>
-                <button
-                  type="button"
-                  onClick={handleCopy}
-                  aria-label="Bağlantıyı kopyala"
-                  className={`inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-[12px] font-semibold transition-colors ${
-                    copied
-                      ? 'border-[#0a261d] bg-[#0a261d] text-white'
-                      : 'border-stone-200 bg-white text-stone-700 hover:border-stone-400'
-                  }`}
-                >
-                  {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                  {copied ? 'Kopyalandı' : 'Kopyala'}
-                </button>
+                <ShareCluster
+                  shareUrl={shareUrl}
+                  shareTitle={shareTitle}
+                  copied={copied}
+                  onCopy={handleCopy}
+                />
               </div>
             </div>
           )}
 
-          <div className="mt-7">
+          {/* Yazar kartı */}
+          {meta && (
+            <div className="mt-8 flex items-center gap-4 rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#0a261d] text-[16px] font-bold text-white">
+                {(meta.author || 'İ').charAt(0).toUpperCase()}
+              </span>
+              <div className="min-w-0">
+                <p className="text-[15px] font-bold tracking-tight text-stone-900">{meta.author}</p>
+                <p className="mt-0.5 text-[13px] leading-relaxed text-stone-500">
+                  Doğal ve özgün ahşap saksı, bahçe çiti ve dış mekan ürünleri atölyesi.
+                </p>
+              </div>
+              <Link
+                href="/hakkimizda"
+                className="ml-auto hidden shrink-0 items-center gap-1 text-[13px] font-semibold text-[#0a261d] transition-colors hover:text-[#D4AF37] sm:inline-flex"
+              >
+                Hakkımızda
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+          )}
+
+          {/* Sunucuda render edilen ek bloklar (İlgili Ürünler vb.) */}
+          {children}
+
+          <div className="mt-8">
             <Link
               href="/blog"
               className="group/back inline-flex items-center gap-1.5 text-[13px] font-semibold text-stone-500 transition-colors hover:text-[#0a261d]"
@@ -383,9 +474,6 @@ export default function BlogArticle({ slug, initialPost, relatedPosts, children 
               Tüm Yazılar
             </Link>
           </div>
-
-          {/* Sunucuda render edilen ek bloklar (İlgili Ürünler vb.) */}
-          {children}
         </div>
 
         {/* İlgili yazılar */}
@@ -403,14 +491,14 @@ export default function BlogArticle({ slug, initialPost, relatedPosts, children 
                 </Link>
               </div>
 
-              <div className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-8">
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
                 {relatedPosts.map((related) => (
                   <Link
                     key={related.id}
                     href={getBlogPostPath(related.slug)}
-                    className="group/rel flex h-full flex-col"
+                    className="group/rel flex h-full flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
                   >
-                    <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-stone-900 ring-1 ring-stone-200">
+                    <div className="relative aspect-[16/10] w-full overflow-hidden bg-stone-900">
                       {related.coverImageUrl ? (
                         <ResponsivePicture
                           src={related.coverImageUrl}
@@ -426,27 +514,22 @@ export default function BlogArticle({ slug, initialPost, relatedPosts, children 
                           <BookOpen className="h-9 w-9" />
                         </div>
                       )}
-                      <span className="absolute right-3 top-3 flex h-8 w-8 translate-y-1 items-center justify-center rounded-full bg-[#0a261d] text-white opacity-0 shadow-md transition-all duration-300 group-hover/rel:translate-y-0 group-hover/rel:opacity-100">
-                        <ArrowUpRight className="h-4 w-4" strokeWidth={2.5} />
-                      </span>
                     </div>
-                    <div className="flex flex-1 flex-col gap-2 px-0.5 pt-4">
-                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-400">
+                    <div className="flex flex-1 flex-col gap-2.5 p-5">
+                      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] font-bold uppercase tracking-[0.14em]">
                         {related.category && (
-                          <>
-                            <span className="text-[#0a261d]">{related.category}</span>
-                            <span className="text-stone-300">·</span>
-                          </>
+                          <span className="text-[#0a261d]">{related.category}</span>
                         )}
-                        {related.publishedAt && <span>{formatBlogDate(related.publishedAt)}</span>}
-                        {related.readingTimeMinutes ? (
-                          <>
-                            <span className="text-stone-300">·</span>
-                            <span>{related.readingTimeMinutes} dk</span>
-                          </>
-                        ) : null}
+                        {related.category && related.publishedAt && (
+                          <span className="text-stone-300">·</span>
+                        )}
+                        {related.publishedAt && (
+                          <span className="font-semibold text-stone-400">
+                            {formatBlogDate(related.publishedAt)}
+                          </span>
+                        )}
                       </div>
-                      <h3 className="line-clamp-2 text-[17px] font-semibold leading-snug tracking-[-0.01em] text-stone-900 transition-colors duration-300 group-hover/rel:text-[#0a261d]">
+                      <h3 className="line-clamp-2 text-[17px] font-bold leading-snug tracking-tight text-stone-900">
                         {related.title}
                       </h3>
                       {related.excerpt && (
@@ -454,8 +537,17 @@ export default function BlogArticle({ slug, initialPost, relatedPosts, children 
                           {related.excerpt}
                         </p>
                       )}
-                      <div className="mt-auto pt-2">
-                        <span className="block h-[2px] w-8 bg-[#D4AF37] transition-all duration-500 group-hover/rel:w-14" />
+                      <div className="mt-auto flex items-center justify-between gap-3 border-t border-stone-100 pt-4">
+                        {related.readingTimeMinutes ? (
+                          <span className="text-[12px] font-semibold text-stone-400">
+                            {related.readingTimeMinutes} dk okuma
+                          </span>
+                        ) : (
+                          <span />
+                        )}
+                        <span className="flex h-9 w-9 items-center justify-center rounded-full border border-stone-200 text-stone-400 transition-colors duration-300 group-hover/rel:border-[#0a261d] group-hover/rel:bg-[#0a261d] group-hover/rel:text-white">
+                          <ArrowUpRight className="h-4 w-4" strokeWidth={2.5} />
+                        </span>
                       </div>
                     </div>
                   </Link>

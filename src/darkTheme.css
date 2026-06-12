@@ -1397,6 +1397,14 @@ html.public-dark-theme .app-header-announcement {
   color: rgba(255, 255, 255, 0.92);
 }
 
+/* Hero band: light temada marka yesili (bilesende inline style; utility
+   class degil ki .bg-[#0a261d] -> altin override'ina yakalanmasin). Dark'ta
+   header (#0c0a09) ile butunlessin diye siyaha cekilir; inline style'i ancak
+   !important yener. */
+.public-dark-theme .blog-hero-band {
+  background-color: #0c0a09 !important;
+}
+
 .public-dark-theme .blog-page-surface h1,
 .public-dark-theme .blog-page-surface h2,
 .public-dark-theme .blog-page-surface h3,
