@@ -25,52 +25,234 @@ gerçekten yazıldığı güne çekin (bilmiyorsanız bugünün tarihi).
 
 ---
 
-## ✅ SIRA 2 — Kategori Meta Açıklamaları (10 dakika)
+## ✅ SIRA 2 — Kategori Alanları: SEO Başlığı + SEO Açıklaması + Soru-Cevap
 
-**Nerede:** Admin → Kategoriler → her kategorinin **SEO Açıklaması (meta
-description)** alanı.
+**Nerede:** Admin → Kategoriler → her kategorinin SEO alanları.
 
-**Neden:** (a) "Ahşap Saksı" kategorisi şu an Dış Mekan kategorisiyle birebir
-aynı açıklamayı kullanıyor — Google iki sayfadan hangisini göstereceğine karar
-veremiyor (kanibalizasyon). (b) 70'lik kategorisinde "60 cm" yazıyor (hata).
-(c) Mevcut metinler 209-210 karakter; Google ~155'te kesiyor.
+**Önce mimariyi anlayın (hangi alan nereyi besler):**
+- **SEO Başlığı (seoTitle)** → sekme/arama sonucu başlığı. Sonuna `- İlen Design`
+  YAZMAYIN; site şablonu otomatik ekler.
+- **SEO Açıklaması (description)** → arama sonucu snippet'i (meta description).
+  Kod artık 155 karakterde kesiyor; aşağıdaki metinler tam ölçüsünde.
+- **Soru-Cevap (SSS/seoFaqs)** → sayfada görünür akordiyon + Google FAQ şeması.
+  ⚠️ **Bu SSS'ler zaten KODDA yayında** (her kategori için 4'er soru). Admin'e
+  SSS girerseniz koddakini EZERSİNİZ — bu yüzden ya hiç girmeyin (önerilen),
+  ya da aşağıdaki metinleri BİREBİR girin (panelden yönetmek isterseniz).
+  Farklı/eksik metin girmek bugünkü zengin içeriği fakirleştirir.
 
-Aşağıdaki metinleri AYNEN yapıştırın (hepsi ≤155 karakter):
+**Düzeltme gerekçeleri:** (a) "Ahşap Saksı" kategorisi Dış Mekan'la birebir aynı
+açıklamayı kullanıyordu (kanibalizasyon); (b) 70'likte "60 cm" yazıyordu (hata);
+(c) eski metinler 209-210 karakterdi, Google ~155'te keser.
 
-**1. Dış Mekan Ahşap Saksı** (`dis-mekan-ahsap-saksi`):
-```
-Dış mekan ahşap saksı modelleri ve fiyatları: 35-70 cm boylar, 7 renk, özel ölçü. Bahçe, balkon, teras ve işletmeler için montajlı, dayanıklı saksılar.
-```
+---
 
-**2. Ahşap Saksı** (`ahsap-saksi`) — KANİBALİZASYON FİX:
-```
-Ahşap saksı ve ahşap çiçeklik modelleri: 35-70 cm boylar, 7 renk, özel ölçü üretim. El işçiliği, montajlı gönderim; iç ve dış mekanda yıllarca kullanım.
-```
+### 2.1 Dış Mekan Ahşap Saksı (`dis-mekan-ahsap-saksi`)
 
-**3. 35'lik Ahşap Saksı** (`35-lik-ahsap-saksi`):
+**SEO Başlığı:**
 ```
-35'lik ahşap saksı: 35 cm boy, pervazlı model seçenekleri. Balkon köşesi, pencere önü ve dar alanlar için 7 renk, özel ölçü ve montajlı gönderim.
+Dış Mekan Ahşap Saksı Modelleri ve Fiyatları
 ```
+**SEO Açıklaması:**
+```
+El işçiliği dış mekan ahşap saksı modelleri: 35-70 cm boy, 7 renk, özel ölçü üretim. Yağmura dayanıklı, montajlı teslim. Güncel fiyatlarla inceleyin.
+```
+**Soru-Cevap (kodda yayında — girerseniz birebir bunları girin):**
 
-**4. 50'lik Ahşap Saksı** (`50-lik-ahsap-saksi`):
-```
-50'lik ahşap saksı: 50 cm boyuyla teras, kafe önü ve girişler için ideal denge. 7 renk, özel ölçü ve montajlı gönderim; dayanıklı dış mekan çiçeklik.
-```
+S: Dış mekan ahşap saksı yağmur ve güneşe dayanıklı mı?
+C: Evet. Tüm dış mekan ahşap saksılarımız membran kaplama, iki kat boya ve bir kat vernik ile korunur. Bu sayede yağmur, nem, güneş ve böceklenmeye karşı uzun ömürlü dayanıklılık sağlar ve dış mekanda yıllarca kullanılabilir.
 
-**5. 60'lık Ahşap Saksı** (`60-lik-ahsap-saksi`):
-```
-60'lık ahşap saksı: 60 cm boy. Geniş teras, işletme girişi ve vitrin önleri için; 7 renk, kurumsal özel renk ve özel ölçü üretim, montajlı gönderim.
-```
+S: Hangi ölçüde ahşap saksı seçmeliyim?
+C: 35'lik saksılar balkon köşeleri ve dar alanlar için, 50'lik saksılar teras ve kafe önleri için, 60'lık saksılar geniş teras ve işletme girişleri için, 70'lik saksılar ise vitrin ve büyük bahçeler için idealdir. Bitkinizin boyutuna ve yerleştireceğiniz alana göre seçim yapabilirsiniz.
 
-**6. 70'lik Ahşap Saksı** (`70-lik-ahsap-saksi`) — "60 cm" HATASI FİX:
-```
-70'lik ahşap saksı: 70 cm boyuyla serinin en yükseği. Vitrin önü, bodur ağaçlar ve mekan ayırma için; 7 renk, özel ölçü ve montajlı gönderim.
-```
+S: Özel renk ve ölçüde ahşap saksı üretiyor musunuz?
+C: Evet. Standart renk ve ölçülerin dışında, istediğiniz renk ve özel ölçülerde de üretim yapıyoruz. Özel talepleriniz için WhatsApp destek hattımız üzerinden bizimle iletişime geçebilirsiniz.
 
-> ⚠️ **Kategori SSS'lerine ve kategori başlıklarına (seoTitle) DOKUNMAYIN.**
-> Başlıklar zaten doğru ("... Modelleri ve Fiyatları"). SSS tarafında ise koda
-> her kategori için zengin hazır içerik eklendi; admin'den SSS girerseniz koddaki
-> içeriği ezersiniz. Boy kategorilerine admin'den SSS GİRMEYİN.
+S: Ahşap saksılar montajlı mı gönderiliyor?
+C: Evet, tüm ahşap saksılarımız montajlı şekilde gönderilir. Ürünü teslim aldığınız anda kullanıma hazırdır; ayrıca bir kurulum gerektirmez.
+
+S: Dış mekan ahşap saksı kaç yıl dayanır?
+C: Membran kaplama, iki kat boya ve vernikle korunan saksılarımız, basit bakım alışkanlıklarıyla (ayda bir yüzey silme, yılda bir vernik kontrolü) dış mekanda 10 yıl ve üzeri kullanım ömrüne rahatça ulaşır.
+
+S: Dış mekan ahşap saksı fiyatları ne kadar?
+C: Fiyatlar saksının boyuna (35-70 cm) ve seçilen renge göre değişir; her modelin güncel fiyatını ürün sayfasında görebilirsiniz. Özel ölçü üretimlerde fiyat, ölçülerinize göre sipariş öncesinde teklif edilir.
+
+S: Kışın ahşap saksıyı içeri almak gerekir mi?
+C: Gerekmez; koruma katmanları kış koşullarına uygundur ve saksılar dört mevsim dışarıda kalabilir. Çok sert geçen kışlarda saksıyı saçak altına veya duvar dibine çekmek ömrünü daha da uzatır.
+
+---
+
+### 2.2 Ahşap Saksı (`ahsap-saksi`) — KANİBALİZASYON FİX
+
+**SEO Başlığı:**
+```
+Ahşap Saksı Modelleri ve Fiyatları
+```
+**SEO Açıklaması:**
+```
+Ahşap saksı ve çiçeklik modelleri üretici fiyatlarıyla: 4 boy, 7 renk, özel ölçü imkânı. El işçiliği, montajlı gönderim; iç ve dış mekanda yıllarca.
+```
+**Soru-Cevap (kodda yayında):**
+
+S: Ahşap saksı ile ahşap çiçeklik aynı şey mi?
+C: Evet; ahşap çiçeklik, ahşap saksı ürün ailesinin yaygın bir diğer adıdır. Sitemizdeki tüm ahşap saksı modelleri çiçek, bitki ve küçük ağaççıklar için çiçeklik olarak kullanılabilir.
+
+S: Ahşap saksı fiyatları neye göre değişiyor?
+C: Fiyatı belirleyen başlıca etkenler saksının boyu (35-70 cm), seçilen renk ve özel ölçü talebidir. Standart modellerin güncel fiyatları ürün sayfalarında yer alır; özel ölçü üretimlerde fiyat, ölçüye göre teklif edilir.
+
+S: Ahşap saksılar iç mekanda kullanılabilir mi?
+C: Evet. Saksılarımız dış mekan koşullarına dayanacak şekilde korunduğu için iç mekanda da gönül rahatlığıyla kullanılır; salon, ofis, mağaza ve kafe içlerinde doğal bir dekor öğesi oluşturur.
+
+S: Siparişim ne zaman kargoya verilir?
+C: Siparişler montajlı şekilde hazırlanır ve genellikle 1-3 iş günü içinde kargoya teslim edilir. Teslimatta ürün kullanıma hazırdır; kurulum gerektirmez.
+
+S: Ahşap saksı bitki sağlığı için uygun mu?
+C: Evet; ahşap doğal bir ısı yalıtkanıdır. Plastik saksılar yaz güneşinde ısınıp kökleri zorlarken, ahşap saksı toprağı serin tutar ve bitkiler toprakla uyumlu bu doğal malzemede genellikle daha sağlıklı gelişir.
+
+S: Ahşap saksı siparişi nasıl veriliyor?
+C: Beğendiğiniz modeli sitedeki sepete ekleyerek sipariş talebinizi oluşturursunuz; teslimat, ödeme ve varsa özel ölçü detayları WhatsApp üzerinden hızlıca netleştirilir. Sorularınız için ürün sayfasındaki iletişim seçeneklerini kullanabilirsiniz.
+
+S: Ahşap saksının bakımı zor mu?
+C: Hayır; ayda bir nemli bezle silmek çoğu zaman yeterlidir. Yılda bir kez yüzeyi gözden geçirip gerekirse ince bir kat vernik tazelemek, saksının ilk günkü görünümünü yıllarca korur.
+
+---
+
+### 2.3 35'lik Ahşap Saksı (`35-lik-ahsap-saksi`)
+
+**SEO Başlığı:**
+```
+35'lik Ahşap Saksı Modelleri ve Fiyatları
+```
+**SEO Açıklaması:**
+```
+35'lik ahşap saksı modelleri: 35x30x100 ölçü, pervazlı seçenekler, 7 renk. Balkon ve pencere önünün ideal boyu — montajlı teslim, özel ölçü imkânı.
+```
+**Soru-Cevap (kodda yayında):**
+
+S: Pervazlı ahşap saksı ne demek?
+C: Pervazlı modellerde saksı gövdesi, yüzeye uygulanan çerçeve (pervaz) çıtalarıyla detaylandırılır. Düz gövdeye göre daha klasik ve işlenmiş bir görünüm sunar; 35'lik seride pervazlı seçenekler mevcuttur.
+
+S: 35'lik saksıya hangi bitkiler ekilebilir?
+C: Mevsimlik çiçekler, sardunya, petunya gibi balkon bitkileri, aromatik bitkiler (biberiye, lavanta, nane) ve bodur süs bitkileri 35'lik boy için idealdir. Daha boylu çalı ve ağaççıklar için 50-70 cm modellere geçmenizi öneririz.
+
+S: Balkonda yağmura ve güneşe dayanır mı?
+C: Evet. Membran kaplama, iki kat boya ve vernik koruması sayesinde açık balkonlarda yağmur, nem ve güneşe karşı uzun ömürlüdür; ilk günkü görünümünü yıllarca korur.
+
+S: Birden fazla saksı yan yana kullanılabilir mi?
+C: Elbette. 100 cm uzunluğundaki saksılar yan yana dizilerek balkon veya teras kenarı boyunca kesintisiz bir yeşil şerit oluşturur; köşe dönüşlerinde de dik açıyla yerleştirilebilir.
+
+S: 35'lik ahşap saksının ölçüleri nedir?
+C: 35'lik saksının yüksekliği 35 cm, taban ölçüsü 30x100 cm'dir. Bu form, dar alanlarda geçişi kapatmadan 1 metrelik kesintisiz bir dikim şeridi sunar.
+
+S: 35'lik mi 50'lik mi almalıyım?
+C: Pencere önü, dar balkon ve alçak korkuluklu alanlarda 35'lik; teras, kafe önü ve daha boylu bitkiler için 50'lik daha doğru seçimdir. Kararsızsanız alanın fotoğrafıyla WhatsApp üzerinden danışabilirsiniz.
+
+S: 35'lik saksıya yaklaşık kaç bitki ekilir?
+C: 100 cm uzunluğundaki dikim alanına, türe göre değişmekle birlikte yaklaşık 5-6 mevsimlik fide (15-20 cm arayla) rahatça yerleşir. Aromatik bitkilerde 3-4 kök daha ferah bir gelişim sağlar.
+
+---
+
+### 2.4 50'lik Ahşap Saksı (`50-lik-ahsap-saksi`)
+
+**SEO Başlığı:**
+```
+50'lik Ahşap Saksı Modelleri ve Fiyatları
+```
+**SEO Açıklaması:**
+```
+50'lik ahşap saksı modelleri: kafe önü ve terasların ideal 50 cm boyu. 7 renk, özel ölçü, 1-3 günde montajlı kargo. Güncel fiyatları sayfada görün.
+```
+**Soru-Cevap (kodda yayında):**
+
+S: Kafe ve restoran önü için 50'lik boy uygun mu?
+C: Evet; 50 cm yükseklik, oturan müşterinin görüşünü kapatmadan alan sınırı oluşturduğu için kafe ve restoran önlerinde en çok tercih edilen boydur. Yan yana dizilerek doğal bir ayırıcı şerit yapılabilir.
+
+S: Bitkiyi doğrudan saksıya mı ekmeliyim?
+C: İki yöntem de kullanılabilir: bitkinizi plastik iç kabıyla yerleştirebilir ya da doğrudan toprak doldurarak ekim yapabilirsiniz. Gövde membran kaplamayla neme karşı korunduğu için her iki kullanımda da uzun ömürlüdür.
+
+S: 50'lik saksıya hangi bitkiler uygun?
+C: Lavanta, şimşir, taflan gibi orta boy çalılar, süs otları ve yoğun mevsimlik çiçek kombinasyonları 50'lik boyda çok iyi sonuç verir.
+
+S: Özel renk veya ölçü sipariş edebilir miyim?
+C: Evet. Standart yedi rengin dışında istediğiniz renkte ve mekânınıza özel ölçüde üretim yapıyoruz; WhatsApp hattımızdan ölçülerinizi iletmeniz yeterli.
+
+S: 50'lik ahşap saksının ölçüleri nedir?
+C: 50'lik saksının yüksekliği 50 cm, taban ölçüsü 30x100 cm'dir. Bu denge; göz hizasını kapatmadan belirgin bir yeşil hacim isteyen teras ve işletme önleri için idealdir.
+
+S: İşletme önü için kaç saksı gerekir?
+C: Her saksı 100 cm uzunluğundadır; kaplamak istediğiniz cephe uzunluğunu metre cinsinden ölçmeniz yeterli. Örneğin 4 metrelik bir oturma alanı sınırı için 4 saksı kesintisiz bir şerit oluşturur; aralıklı dizilimde daha az adetle de etki sağlanır.
+
+S: Sulama suyu ahşaba zarar verir mi?
+C: Hayır; gövde içten membran kaplamayla korunduğu için düzenli sulamada zarar görmez. Toprağı taşırmadan, bitkinin ihtiyacı kadar sulamak hem bitki hem saksı için en doğrusudur.
+
+---
+
+### 2.5 60'lık Ahşap Saksı (`60-lik-ahsap-saksi`)
+
+**SEO Başlığı:**
+```
+60'lık Ahşap Saksı Modelleri ve Fiyatları
+```
+**SEO Açıklaması:**
+```
+60'lık ahşap saksı modelleri: işletme girişi ve vitrinlerin 60 cm boyu. Kurumsal özel renk, toplu sipariş, montajlı teslim — modelleri inceleyin.
+```
+**Soru-Cevap (kodda yayında):**
+
+S: İşletme girişi için 60'lık mı 70'lik mi seçmeliyim?
+C: Giriş kapısının ve cephenin yüksekliğine göre karar verebilirsiniz: standart vitrin ve girişlerde 60'lık dengeli bir vurgu sağlar; yüksek tavanlı, geniş cephelerde 70'lik daha güçlü durur. Kararsızsanız WhatsApp üzerinden cephe fotoğrafınızla bize danışabilirsiniz.
+
+S: 60'lık saksının bakımı nasıl yapılır?
+C: Düzenli bakım gerektirmez; yüzeyi nemli bir bezle silmeniz yeterlidir. Yıllar içinde yoğun güneş alan yüzeylerde istenirse vernik tazelemesi yapılarak ilk günkü görünüm korunabilir.
+
+S: Hangi bitkiler için uygundur?
+C: Boylu çalılar, taflan ve şimşir toplar, süs otları ve küçük ağaççıklar 60'lık boyda sağlıklı gelişir; alt kısma mevsimlik çiçek eklenerek katmanlı bir görünüm de oluşturulabilir.
+
+S: Montaj veya kurulum gerekir mi?
+C: Hayır. Tüm saksılarımız atölyemizde monte edilmiş halde paketlenir ve kullanıma hazır teslim edilir.
+
+S: 60'lık saksı ne kadar yer kaplar?
+C: Taban ölçüsü 30x100 cm'dir; yani duvar dibine yerleştirildiğinde geçişten yalnızca 30 cm alır. 60 cm yüksekliğiyle vitrin camını kapatmadan cepheye belirgin bir yeşil hacim katar.
+
+S: Toplu sipariş verebilir miyim?
+C: Evet; işletmeler, siteler ve peyzaj projeleri için adetli üretim yapıyoruz. Adet, renk ve teslim takvimini WhatsApp üzerinden netleştirip sipariş öncesinde toplu fiyat teklifi sunuyoruz.
+
+S: Kurumsal renkte üretim mümkün mü?
+C: Evet. Standart yedi rengin dışında, işletmenizin kurumsal kimliğine uygun özel renk tonunda üretim yapıyoruz; böylece saksılar tabela ve cephe tasarımınızla bütünleşir.
+
+---
+
+### 2.6 70'lik Ahşap Saksı (`70-lik-ahsap-saksi`) — "60 cm" HATASI FİX
+
+**SEO Başlığı:**
+```
+70'lik Ahşap Saksı Modelleri ve Fiyatları
+```
+**SEO Açıklaması:**
+```
+70'lik ahşap saksı: serinin en yüksek boyu. Bodur ağaç, vitrin ve paravan için 70 cm derinlik; 7 renk, özel ölçü, montajlı teslim. Hemen inceleyin.
+```
+**Soru-Cevap (kodda yayında):**
+
+S: 70'lik saksıya bodur ağaç dikilebilir mi?
+C: Evet; 70 cm yükseklik, bodur çam, zeytin, limon gibi saksıda yetişen ağaç türleri ve boylu çalılar için yeterli toprak derinliği sağlar. Bitkinin kök ihtiyacına göre seçim yapmanızı öneririz.
+
+S: Rüzgârda devrilme riski var mı?
+C: Saksının 30x100 cm geniş tabanı ve dolduğunda oluşan toprak ağırlığı, rüzgârlı teras ve açık alanlarda dengeli durmasını sağlar. Çok rüzgâr alan noktalarda saksıları yan yana dizmek stabiliteyi daha da artırır.
+
+S: Mekan ayırıcı (paravan) olarak kullanılabilir mi?
+C: Evet; 70'lik saksılar boylu bitkilerle birlikte kafe, restoran ve teraslarda doğal bir paravan oluşturur. 100 cm uzunluğundaki modüller yan yana eklenerek istenen uzunlukta yeşil bir sınır kurulabilir.
+
+S: Teslimat nasıl yapılıyor?
+C: Siparişiniz montajlı olarak paketlenir ve 1-3 iş günü içinde kargoya verilir; teslim aldığınızda ek kurulum gerektirmeden bitkilendirmeye hazırdır.
+
+S: 70'lik saksıda hangi meyve ağaçları yetişir?
+C: Bodur limon, bodur portakal ve zeytin gibi saksı kültürüne uygun türler 70 cm toprak derinliğinde sağlıklı gelişir. Meyve ağaçlarında delikli iç kap veya dipte drenaj katmanı kullanmanızı öneririz.
+
+S: 70'lik saksı balkon için çok mu büyük?
+C: Geniş teras ve büyük balkonlarda rahatça kullanılır; derinliği 1,5 metrenin altındaki balkonlar içinse 35'lik veya 50'lik boylar daha dengeli durur. Alanınızın ölçüsünü paylaşırsanız doğru boyu birlikte seçebiliriz.
+
+S: Saksı toprak veya bitki ile birlikte mi geliyor?
+C: Hayır; ürün, montajlı ahşap saksı gövdesi olarak teslim edilir — toprak ve bitki dahil değildir. Bu sayede kargo güvenli olur ve bitki seçimini mekânınıza göre siz yaparsınız.
 
 ---
 

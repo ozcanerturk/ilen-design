@@ -61,6 +61,21 @@ export const CATEGORY_SEO_CONTENT: Record<string, CategorySeoContent> = {
         answer:
           'Evet, tüm ahşap saksılarımız montajlı şekilde gönderilir. Ürünü teslim aldığınız anda kullanıma hazırdır; ayrıca bir kurulum gerektirmez.',
       },
+      {
+        question: 'Dış mekan ahşap saksı kaç yıl dayanır?',
+        answer:
+          'Membran kaplama, iki kat boya ve vernikle korunan saksılarımız, basit bakım alışkanlıklarıyla (ayda bir yüzey silme, yılda bir vernik kontrolü) dış mekanda 10 yıl ve üzeri kullanım ömrüne rahatça ulaşır.',
+      },
+      {
+        question: 'Dış mekan ahşap saksı fiyatları ne kadar?',
+        answer:
+          'Fiyatlar saksının boyuna (35-70 cm) ve seçilen renge göre değişir; her modelin güncel fiyatını ürün sayfasında görebilirsiniz. Özel ölçü üretimlerde fiyat, ölçülerinize göre sipariş öncesinde teklif edilir.',
+      },
+      {
+        question: 'Kışın ahşap saksıyı içeri almak gerekir mi?',
+        answer:
+          'Gerekmez; koruma katmanları kış koşullarına uygundur ve saksılar dört mevsim dışarıda kalabilir. Çok sert geçen kışlarda saksıyı saçak altına veya duvar dibine çekmek ömrünü daha da uzatır.',
+      },
     ],
   },
 
@@ -97,6 +112,21 @@ export const CATEGORY_SEO_CONTENT: Record<string, CategorySeoContent> = {
         answer:
           'Siparişler montajlı şekilde hazırlanır ve genellikle 1-3 iş günü içinde kargoya teslim edilir. Teslimatta ürün kullanıma hazırdır; kurulum gerektirmez.',
       },
+      {
+        question: 'Ahşap saksı bitki sağlığı için uygun mu?',
+        answer:
+          'Evet; ahşap doğal bir ısı yalıtkanıdır. Plastik saksılar yaz güneşinde ısınıp kökleri zorlarken, ahşap saksı toprağı serin tutar ve bitkiler toprakla uyumlu bu doğal malzemede genellikle daha sağlıklı gelişir.',
+      },
+      {
+        question: 'Ahşap saksı siparişi nasıl veriliyor?',
+        answer:
+          'Beğendiğiniz modeli sitedeki sepete ekleyerek sipariş talebinizi oluşturursunuz; teslimat, ödeme ve varsa özel ölçü detayları WhatsApp üzerinden hızlıca netleştirilir. Sorularınız için ürün sayfasındaki iletişim seçeneklerini kullanabilirsiniz.',
+      },
+      {
+        question: 'Ahşap saksının bakımı zor mu?',
+        answer:
+          'Hayır; ayda bir nemli bezle silmek çoğu zaman yeterlidir. Yılda bir kez yüzeyi gözden geçirip gerekirse ince bir kat vernik tazelemek, saksının ilk günkü görünümünü yıllarca korur.',
+      },
     ],
   },
 
@@ -128,6 +158,21 @@ export const CATEGORY_SEO_CONTENT: Record<string, CategorySeoContent> = {
         question: 'Birden fazla saksı yan yana kullanılabilir mi?',
         answer:
           'Elbette. 100 cm uzunluğundaki saksılar yan yana dizilerek balkon veya teras kenarı boyunca kesintisiz bir yeşil şerit oluşturur; köşe dönüşlerinde de dik açıyla yerleştirilebilir.',
+      },
+      {
+        question: "35'lik ahşap saksının ölçüleri nedir?",
+        answer:
+          "35'lik saksının yüksekliği 35 cm, taban ölçüsü 30x100 cm'dir. Bu form, dar alanlarda geçişi kapatmadan 1 metrelik kesintisiz bir dikim şeridi sunar.",
+      },
+      {
+        question: "35'lik mi 50'lik mi almalıyım?",
+        answer:
+          "Pencere önü, dar balkon ve alçak korkuluklu alanlarda 35'lik; teras, kafe önü ve daha boylu bitkiler için 50'lik daha doğru seçimdir. Kararsızsanız alanın fotoğrafıyla WhatsApp üzerinden danışabilirsiniz.",
+      },
+      {
+        question: "35'lik saksıya yaklaşık kaç bitki ekilir?",
+        answer:
+          '100 cm uzunluğundaki dikim alanına, türe göre değişmekle birlikte yaklaşık 5-6 mevsimlik fide (15-20 cm arayla) rahatça yerleşir. Aromatik bitkilerde 3-4 kök daha ferah bir gelişim sağlar.',
       },
     ],
   },
@@ -161,6 +206,21 @@ export const CATEGORY_SEO_CONTENT: Record<string, CategorySeoContent> = {
         answer:
           'Evet. Standart yedi rengin dışında istediğiniz renkte ve mekânınıza özel ölçüde üretim yapıyoruz; WhatsApp hattımızdan ölçülerinizi iletmeniz yeterli.',
       },
+      {
+        question: "50'lik ahşap saksının ölçüleri nedir?",
+        answer:
+          "50'lik saksının yüksekliği 50 cm, taban ölçüsü 30x100 cm'dir. Bu denge; göz hizasını kapatmadan belirgin bir yeşil hacim isteyen teras ve işletme önleri için idealdir.",
+      },
+      {
+        question: 'İşletme önü için kaç saksı gerekir?',
+        answer:
+          'Her saksı 100 cm uzunluğundadır; kaplamak istediğiniz cephe uzunluğunu metre cinsinden ölçmeniz yeterli. Örneğin 4 metrelik bir oturma alanı sınırı için 4 saksı kesintisiz bir şerit oluşturur; aralıklı dizilimde daha az adetle de etki sağlanır.',
+      },
+      {
+        question: 'Sulama suyu ahşaba zarar verir mi?',
+        answer:
+          'Hayır; gövde içten membran kaplamayla korunduğu için düzenli sulamada zarar görmez. Toprağı taşırmadan, bitkinin ihtiyacı kadar sulamak hem bitki hem saksı için en doğrusudur.',
+      },
     ],
   },
 
@@ -193,6 +253,21 @@ export const CATEGORY_SEO_CONTENT: Record<string, CategorySeoContent> = {
         answer:
           'Hayır. Tüm saksılarımız atölyemizde monte edilmiş halde paketlenir ve kullanıma hazır teslim edilir.',
       },
+      {
+        question: "60'lık saksı ne kadar yer kaplar?",
+        answer:
+          "Taban ölçüsü 30x100 cm'dir; yani duvar dibine yerleştirildiğinde geçişten yalnızca 30 cm alır. 60 cm yüksekliğiyle vitrin camını kapatmadan cepheye belirgin bir yeşil hacim katar.",
+      },
+      {
+        question: 'Toplu sipariş verebilir miyim?',
+        answer:
+          'Evet; işletmeler, siteler ve peyzaj projeleri için adetli üretim yapıyoruz. Adet, renk ve teslim takvimini WhatsApp üzerinden netleştirip sipariş öncesinde toplu fiyat teklifi sunuyoruz.',
+      },
+      {
+        question: 'Kurumsal renkte üretim mümkün mü?',
+        answer:
+          'Evet. Standart yedi rengin dışında, işletmenizin kurumsal kimliğine uygun özel renk tonunda üretim yapıyoruz; böylece saksılar tabela ve cephe tasarımınızla bütünleşir.',
+      },
     ],
   },
 
@@ -224,6 +299,21 @@ export const CATEGORY_SEO_CONTENT: Record<string, CategorySeoContent> = {
         question: 'Teslimat nasıl yapılıyor?',
         answer:
           'Siparişiniz montajlı olarak paketlenir ve 1-3 iş günü içinde kargoya verilir; teslim aldığınızda ek kurulum gerektirmeden bitkilendirmeye hazırdır.',
+      },
+      {
+        question: "70'lik saksıda hangi meyve ağaçları yetişir?",
+        answer:
+          'Bodur limon, bodur portakal ve zeytin gibi saksı kültürüne uygun türler 70 cm toprak derinliğinde sağlıklı gelişir. Meyve ağaçlarında delikli iç kap veya dipte drenaj katmanı kullanmanızı öneririz.',
+      },
+      {
+        question: "70'lik saksı balkon için çok mu büyük?",
+        answer:
+          'Geniş teras ve büyük balkonlarda rahatça kullanılır; derinliği 1,5 metrenin altındaki balkonlar içinse 35\'lik veya 50\'lik boylar daha dengeli durur. Alanınızın ölçüsünü paylaşırsanız doğru boyu birlikte seçebiliriz.',
+      },
+      {
+        question: 'Saksı toprak veya bitki ile birlikte mi geliyor?',
+        answer:
+          'Hayır; ürün, montajlı ahşap saksı gövdesi olarak teslim edilir — toprak ve bitki dahil değildir. Bu sayede kargo güvenli olur ve bitki seçimini mekânınıza göre siz yaparsınız.',
       },
     ],
   },
