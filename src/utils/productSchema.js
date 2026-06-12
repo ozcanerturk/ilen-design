@@ -57,10 +57,14 @@ const buildReturnPolicyNode = (policy) => {
     returnMethod: 'https://schema.org/ReturnByMail',
     // DIKKAT: schema.org ReturnFeesEnumeration uyeleri: FreeReturn,
     // OriginalShippingFees, RestockingFees, ReturnFeesCustomerResponsibility,
-    // ReturnShippingFees. "ReturnShippingFeesCustomerResponsibility" GECERSIZ idi
-    // (Search Console "returnFees gecersiz enum" uyarisi). Musteri iade kargosunu
-    // odedigi icin dogru deger: ReturnShippingFees.
-    returnFees: 'https://schema.org/ReturnShippingFees',
+    // ReturnShippingFees. Tarihce: (1) "ReturnShippingFeesCustomerResponsibility"
+    // GECERSIZ enum'du (GSC "returnFees gecersiz enum"); (2) "ReturnShippingFees"
+    // gecerli AMA Google yaninda returnShippingFeesAmount (sabit iade kargo
+    // TUTARI) zorunlu kiliyor -> tutar degisken oldugu icin GSC'de 22 urunde
+    // "returnShippingFeesAmount eksik" uyarisi cikti. Dogru deger:
+    // ReturnFeesCustomerResponsibility = "iade kargosunu musteri oder, tutar
+    // gercek kargo maliyetidir" — tutar alani GEREKTIRMEZ ve niyetimizle birebir.
+    returnFees: 'https://schema.org/ReturnFeesCustomerResponsibility',
   };
 };
 

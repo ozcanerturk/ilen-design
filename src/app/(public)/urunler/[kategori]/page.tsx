@@ -187,27 +187,37 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
   // sayfayi "urun listeleme sayfasi" olarak anlasin, listedeki urunleri
   // yapilandirilmis veri olarak gorsun (kesif + zengin sonuc sansi). Canli
   // denetimde kategori sayfalarinda ItemList YOKTU (/urunler'de vardi).
-  const collectionSchema = buildWebPageSchema(
-    categoryDisplayName,
-    truncateSeoDescription(
-      adminDescription ||
-        `${categoryDisplayName} kategorisindeki el işçiliği ahşap saksı, bahçe çiti ve dekoratif dış mekan tasarımlarını keşfedin.`
+  //
+  // KRITIK — @id cakismasi: buildWebPageSchema her dugume `${url}#webpage`
+  // @id'si verir. Bu sayfada FAQPage dugumu de (buildFaqPageSchema -> ayni
+  // builder) AYNI @id'yi aliyordu; Google ayni @id'li iki dugumu BIRLESTIRIP
+  // FAQPage'in mainEntity'sinde ItemList goruyor ve GSC'de "mainEntity alani
+  // icin gecersiz nesne turu" uyarisi uretiyordu (12 Haz 2026, 5 kategori
+  // sayfasi). CollectionPage'e kendi @id'sini (#collection) veriyoruz.
+  const collectionSchema = {
+    ...buildWebPageSchema(
+      categoryDisplayName,
+      truncateSeoDescription(
+        adminDescription ||
+          `${categoryDisplayName} kategorisindeki el işçiliği ahşap saksı, bahçe çiti ve dekoratif dış mekan tasarımlarını keşfedin.`
+      ),
+      `/urunler/${kategori}`,
+      'CollectionPage',
+      {
+        mainEntity: {
+          '@type': 'ItemList',
+          numberOfItems: products.length,
+          itemListElement: products.map((product, index) => ({
+            '@type': 'ListItem',
+            position: index + 1,
+            url: canonicalUrl(`/urun/${product.seoSlug || product.id}`),
+            name: product.name,
+          })),
+        },
+      }
     ),
-    `/urunler/${kategori}`,
-    'CollectionPage',
-    {
-      mainEntity: {
-        '@type': 'ItemList',
-        numberOfItems: products.length,
-        itemListElement: products.map((product, index) => ({
-          '@type': 'ListItem',
-          position: index + 1,
-          url: canonicalUrl(`/urun/${product.seoSlug || product.id}`),
-          name: product.name,
-        })),
-      },
-    }
-  );
+    '@id': `${canonicalUrl(`/urunler/${kategori}`)}#collection`,
+  };
 
   return (
     <>

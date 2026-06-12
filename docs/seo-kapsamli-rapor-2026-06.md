@@ -261,7 +261,7 @@ kartvizitte site adresi, sosyal medyada tutarlı marka adı, müşteriden
   yapay yorum, keyword stuffing) ceza riskidir ve kalıcı zarar verir.
 - **En büyük risk uygulamama riski:** Bu raporda yeni keşif azdır; asıl bulgu,
   hazır işlerin (ürün metinleri, blog, galeri, GSC) aylardır beklemesidir.
-  90 günlük plana sadık kalınırsa teknik üstünlük + içerik derinliği birleşir;
+  90 günlük plana sadık kalınırsa teknik üstünlük + içerik derinliği birleşir;<>
   uygulanmazsa teknik altyapı tek başına sıralama getirmez.
 - **Sürdürülebilirlik:** 3. aydan sonra ritim: ayda 2 blog yazısı, ayda 2-3
   backlink teması, Google Business'ta haftalık fotoğraf/yorum aktivitesi.
