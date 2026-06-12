@@ -47,6 +47,14 @@ export const metadata: Metadata = {
     index: true,
     follow: true,
   },
+  // Yandex Webmaster dogrulamasi. Next bunu <head>'e
+  // <meta name="yandex-verification" content="..."> olarak render eder.
+  // HTML dosyasi yontemi OpenNext'in .html strip eden 307 redirect'i +
+  // Cloudflare'in body'e challenge-platform <script>'u enjekte etmesi yuzunden
+  // "invalid content" veriyordu; meta tag bu pipeline'dan etkilenmiyor.
+  verification: {
+    yandex: '5b2eb9b0d0abd679',
+  },
 };
 
 // CLS guard (paint'ten ONCE calisir): --app-header-height'i onceki ziyaretten
