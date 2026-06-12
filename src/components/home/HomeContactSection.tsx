@@ -12,13 +12,47 @@ import {
   CONTACT_WORKING_HOURS,
 } from '../../constants/contact';
 
+// PERF (mobil): Google Maps embed iframe'i ~300KB+ harici JS yukler. iframe
+// loading=lazy olsa bile Chrome'un lazy mesafe esigi genis oldugu icin sayfa
+// acilisinda (LCP penceresinde) inmeye basliyordu. iframe artik SSR HTML'inde
+// YOK; kullanici bolume yaklasinca (IntersectionObserver, 600px marj) mount
+// edilir. JS yoksa/IO yoksa da "Yol Tarifi Al" linki zaten calisir.
+const useMountWhenNear = (rootMargin = '600px 0px') => {
+  const targetRef = React.useRef<HTMLDivElement | null>(null);
+  const [isNear, setIsNear] = React.useState(false);
+
+  React.useEffect(() => {
+    const target = targetRef.current;
+    if (!target) return undefined;
+    if (typeof IntersectionObserver === 'undefined') {
+      setIsNear(true);
+      return undefined;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting || entry.intersectionRatio > 0) {
+          setIsNear(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin }
+    );
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [rootMargin]);
+
+  return { targetRef, isNear };
+};
+
 // Anasayfa iletisim bolumu (SSS'den sonra): solda atölye bilgileri, sagda
-// Google Maps haritasi. Hook'suz, veri fetch'i olmayan saf statik bilesen.
-// Stil dili sitenin geri kalaniyla ayni: altin kicker + serif baslik +
-// uppercase kucuk grup basliklari + yesil CTA. Dark tema override'lari
-// darkTheme.css'te .home-contact-atelier-* class'larina bagli; class adlari
-// korunmali.
-const HomeContactSection: React.FC = () => (
+// Google Maps haritasi. Stil dili sitenin geri kalaniyla ayni: altin kicker +
+// serif baslik + uppercase kucuk grup basliklari + yesil CTA. Dark tema
+// override'lari darkTheme.css'te .home-contact-atelier-* class'larina bagli;
+// class adlari korunmali.
+const HomeContactSection: React.FC = () => {
+  const { targetRef: mapRef, isNear: shouldLoadMap } = useMountWhenNear();
+
+  return (
   <section
     className="home-section home-product-section home-product-section--light home-contact-atelier-section"
     aria-labelledby="home-contact-heading"
@@ -78,18 +112,33 @@ const HomeContactSection: React.FC = () => (
         </a>
       </div>
 
-      <div className="home-contact-atelier-map">
-        <iframe
-          src={CONTACT_MAPS_EMBED_URL}
-          title="İlen Design atölye konumu — Google Haritalar"
-          className="h-full w-full border-0"
-          loading="lazy"
-          allowFullScreen
-          referrerPolicy="no-referrer-when-downgrade"
-        />
+      <div className="home-contact-atelier-map" ref={mapRef}>
+        {shouldLoadMap ? (
+          <iframe
+            src={CONTACT_MAPS_EMBED_URL}
+            title="İlen Design atölye konumu — Google Haritalar"
+            className="h-full w-full border-0"
+            loading="lazy"
+            allowFullScreen
+            referrerPolicy="no-referrer-when-downgrade"
+          />
+        ) : (
+          /* Harita mount edilene kadar ayni alani kaplayan placeholder (zero CLS).
+             JS calismayan ortamda da adres linki yukarida zaten mevcut. */
+          <a
+            href={CONTACT_MAPS_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="İlen Design atölye konumunu Google Haritalar'da aç"
+            className="flex h-full w-full items-center justify-center bg-[#eef1ee] text-[11px] font-bold uppercase tracking-[0.14em] text-[#0a261d]"
+          >
+            Haritayı Görüntüle
+          </a>
+        )}
       </div>
     </div>
   </section>
-);
+  );
+};
 
 export default HomeContactSection;

@@ -202,11 +202,28 @@ export function getAllProducts(): SnapshotProduct[] {
     .sort(byOrderAsc);
 }
 
+// PERF (RSC payload tekillestirme): homeProducts.deals/bestSellers/newArrivals
+// snapshot JSON'unda ayni urunlerin AYRI kopyalarini tasir (exporter her listeye
+// tam urun objesi yazar; icerik allProducts ile birebir ayni). Uc liste uc ayri
+// client component'e (initialProducts) prop gectigi icin React Flight her kopyayi
+// AYRI serilestiriyordu -> anasayfa HTML'inde ~50KB'lik urun bloku 3 kez tekrar.
+// Ayni id'li urunu allProducts'taki TEK nesne ornegine esleyince Flight tekrar
+// eden referansi bir kez yazip geri-referans verir -> HTML/hydration kuculur.
+// allProducts'ta olmayan (edge: pasif/yeni silinmis) urun kendi kopyasiyla kalir.
+const canonicalProductById = new Map<string, SnapshotProduct>(
+  ((snapshot?.allProducts ?? []) as SnapshotProduct[])
+    .filter((p) => typeof p?.id === 'string')
+    .map((p) => [p.id, p])
+);
+
+const canonicalizeHomeList = (products: SnapshotProduct[] | undefined): SnapshotProduct[] =>
+  getRenderableProductList(products).map((p) => canonicalProductById.get(p.id) ?? p);
+
 export function getHomeProducts(): SnapshotHomeProducts {
   return {
-    deals: getRenderableProductList(snapshot?.homeProducts?.deals),
-    bestSellers: getRenderableProductList(snapshot?.homeProducts?.bestSellers),
-    newArrivals: getRenderableProductList(snapshot?.homeProducts?.newArrivals),
+    deals: canonicalizeHomeList(snapshot?.homeProducts?.deals),
+    bestSellers: canonicalizeHomeList(snapshot?.homeProducts?.bestSellers),
+    newArrivals: canonicalizeHomeList(snapshot?.homeProducts?.newArrivals),
   };
 }
 

@@ -23,12 +23,35 @@ export const TITLE_STYLE: React.CSSProperties = { fontFamily: HERO_TITLE_FONT_FA
 // SSR hero artik mobil + desktop banner setlerini AYNI ANDA render edip CSS
 // (hidden md:block / block md:hidden) ile gorunurlugu secer. Sorun: tarayici
 // display:none icindeki loading=eager gorselleri YINE indirir (deneyle dogrulandi),
-// loading=lazy olanlari indirmez. Bu context true oldugunda hero gorselleri lazy
-// olur -> GIZLI set (display:none) hic indirilmez, GORUNUR set viewport'ta oldugu
-// icin hemen yuklenir + LCP gorseli media-scoped <link rel=preload> ile zaten
-// yuksek oncelikli gelir. Default false: eski (priority/eager) davranis korunur,
-// hicbir mevcut kullanim etkilenmez.
-export const HeroDeferImagesContext = React.createContext(false);
+// loading=lazy olanlari indirmez.
+//
+// PERF (mobil LCP): onceki cozum TUM hero gorsellerini (gorunur setin LCP gorseli
+// dahil) lazy yapiyordu. loading=lazy LCP gorselinde agir render-delay cezasi
+// yaratir: preload kaynagi erken indirse bile tarayici lazy <img>'i ancak layout
+// sonrasi viewport kontrolunden gecirip boyar (Lighthouse: elementRenderDelay
+// ~1s, simulasyonda LCP 10s). Yeni model policy objesi tasir:
+//   - deferPriorityImages: true ise priority gorseller de lazy (gizlenebilen
+//     setin eski guvenli davranisi).
+//   - hiddenViewportMedia: bu setin CSS ile GIZLI oldugu viewport'un media
+//     query'si. Eager LCP gorselinin <picture>'ina bu media icin 1px'lik BOS
+//     <source> (data URI) eklenir -> gizli viewport'ta hicbir sey indirilmez,
+//     gorunur viewport'ta gercek kaynak eager + fetchpriority=high gelir.
+// Boylece ilk banner'in LCP gorseli ham HTML'de eager olur (preload scanner
+// aninda baslatir, lazy render-delay'i kalkar) ve cross-viewport israf da olmaz.
+// Default: defer yok (eski priority/eager davranis), mevcut kullanim etkilenmez.
+export interface HeroImageLoadingPolicy {
+  deferPriorityImages: boolean;
+  hiddenViewportMedia?: string;
+}
+
+export const HERO_IMAGE_EAGER_POLICY: HeroImageLoadingPolicy = { deferPriorityImages: false };
+
+// 1x1 seffaf GIF: gizli viewport'taki eager LCP gorselinin ag istegini sifirlar.
+const HERO_BLANK_IMAGE_SRC =
+  'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+
+export const HeroDeferImagesContext =
+  React.createContext<HeroImageLoadingPolicy>(HERO_IMAGE_EAGER_POLICY);
 
 export const heroContentClass = (isSliderActive?: boolean) =>
   isSliderActive === false ? 'hero-content-hidden' : 'hero-content-fade';
@@ -177,12 +200,13 @@ const HeroMotionImage = React.forwardRef<HTMLImageElement, HeroMotionImageProps>
   isVisibleSlide = true,
   motionKey,
 }, ref) => {
-  // deferImages: bu set CSS ile gizlenebilir (mobil/desktop SSR cift-render).
-  // Gizli set display:none olur; lazy gorsel indirilmez. Bu yuzden priority'yi
-  // bastirir -> lazy. Gorunur sette img viewport'ta oldugu icin yine hemen yuklenir,
-  // LCP'yi media-scoped preload garanti eder.
-  const deferImages = React.useContext(HeroDeferImagesContext);
-  const effectivePriority = isPriorityImage && !deferImages;
+  // Policy: set CSS ile gizlenebilir (mobil/desktop SSR cift-render). Ilk banner'da
+  // deferPriorityImages=false -> LCP gorseli eager + fetchpriority=high; gizli
+  // viewport'a hiddenViewportMedia ile bos <source> verilir (indirme olmaz).
+  // Diger banner'larda defer=true -> lazy (gizli sette hic indirilmez).
+  const { deferPriorityImages, hiddenViewportMedia } = React.useContext(HeroDeferImagesContext);
+  const effectivePriority = isPriorityImage && !deferPriorityImages;
+  const blankSourceMedia = effectivePriority ? hiddenViewportMedia : undefined;
   const imageVariants = getHeroImageVariantsForUrl(banner, imageUrl);
   const avifSource = getResponsiveImageSourceProps(imageVariants, imageSizes, 'avif');
   const image = (
@@ -207,11 +231,12 @@ const HeroMotionImage = React.forwardRef<HTMLImageElement, HeroMotionImageProps>
     />
   );
 
-  if (!avifSource) return image;
+  if (!avifSource && !blankSourceMedia) return image;
 
   return (
     <picture key={motionKey} aria-hidden={!isVisibleSlide}>
-      <source {...avifSource} />
+      {blankSourceMedia && <source media={blankSourceMedia} srcSet={HERO_BLANK_IMAGE_SRC} />}
+      {avifSource && <source {...avifSource} />}
       {image}
     </picture>
   );

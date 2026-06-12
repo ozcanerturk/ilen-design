@@ -9,7 +9,12 @@ import React, { useState, useEffect } from 'react';
 import { ChevronLeftIcon as ChevronLeft, ChevronRightIcon as ChevronRight } from '../ui/InlineIcons';
 import type { HeroBanner } from '../admin/AdminHeroBanners';
 import HeroBannerItem from './HeroBannerItem';
-import { HeroDeferImagesContext, resolveBannerHeightValue } from './heroTemplateShared';
+import {
+  HeroDeferImagesContext,
+  resolveBannerHeightValue,
+  type HeroImageLoadingPolicy,
+} from './heroTemplateShared';
+import { runAfterCriticalPaint } from '../../utils/runAfterCriticalPaint';
 import {
   DEFAULT_HOMEPAGE_HERO_SLIDER_SETTINGS,
   fetchFirestoreHomepageSnapshot,
@@ -28,6 +33,31 @@ import {
 
 const HERO_AUTOPLAY_MS = 7000;
 const HERO_AUTOPLAY_RESUME_DELAY_MS = 20000;
+// Seed'li (SSR) acilista snapshot tazeleme fetch'inin geciktirilmesi: LCP/hydration
+// penceresinde ~30KB'lik homepage-snapshot.json istegi bant genisligi icin LCP
+// gorseliyle yarismasin. Kritik paint sonrasi idle'da calisir.
+const HERO_SNAPSHOT_REFRESH_DELAY_MS = 2600;
+
+// Set bazli gorsel yukleme policy'leri (sabit referanslar -> gereksiz re-render yok).
+// hiddenViewportMedia = setin CSS ile GIZLI oldugu viewport; ilk banner'in eager
+// LCP gorseli o viewport'ta bos <source> ile sifir maliyetli olur.
+// page.tsx'teki media-scoped <link rel=preload> degerleriyle ayni esikler (767/768).
+const HERO_DESKTOP_SET_POLICY: HeroImageLoadingPolicy = {
+  deferPriorityImages: true,
+  hiddenViewportMedia: '(max-width: 767px)',
+};
+const HERO_MOBILE_SET_POLICY: HeroImageLoadingPolicy = {
+  deferPriorityImages: true,
+  hiddenViewportMedia: '(min-width: 768px)',
+};
+const HERO_DESKTOP_SET_FIRST_BANNER_POLICY: HeroImageLoadingPolicy = {
+  ...HERO_DESKTOP_SET_POLICY,
+  deferPriorityImages: false,
+};
+const HERO_MOBILE_SET_FIRST_BANNER_POLICY: HeroImageLoadingPolicy = {
+  ...HERO_MOBILE_SET_POLICY,
+  deferPriorityImages: false,
+};
 
 const isMobileOnlyBanner = (banner: HeroBanner) => {
   const value = (banner as { showOnlyOnMobile?: unknown }).showOnlyOnMobile;
@@ -127,6 +157,8 @@ interface HeroBannerSetProps {
   /** Hangi cihaz seti — sadece IntersectionObserver/loglama icin; render'i etkilemez. */
   isPageVisible: boolean;
   allowAmbientMotion: boolean;
+  /** Ilk banner'in LCP gorselini eager yapan policy (set'in gizli-viewport media'siyla). */
+  firstBannerPolicy: HeroImageLoadingPolicy;
 }
 
 // Bir banner setini (mobil veya desktop) slider ya da flex olarak render eder.
@@ -140,6 +172,7 @@ const HeroBannerSet: React.FC<HeroBannerSetProps> = ({
   heroSliderSettings,
   isPageVisible,
   allowAmbientMotion,
+  firstBannerPolicy,
 }) => {
   const [currentHeroIndex, setCurrentHeroIndex] = useState(0);
   const [mountedHeroIndexes, setMountedHeroIndexes] = useState<Set<number>>(() => new Set([0]));
@@ -277,14 +310,27 @@ const HeroBannerSet: React.FC<HeroBannerSetProps> = ({
                     aria-hidden={isActiveSlide ? undefined : true}
                   >
                     {mountedHeroIndexes.has(idx) ? (
-                      <HeroBannerItem
-                        banner={{ ...banner, width: 'full' }}
-                        isFirst={idx === activeHeroIndex}
-                        idx={idx}
-                        isSliderActive={idx === activeHeroIndex}
-                        sliderAnimationKey={`${banner.id}-${activeHeroIndex}`}
-                        shouldAnimateMedia={shouldAnimateHero}
-                      />
+                      idx === 0 ? (
+                        <HeroDeferImagesContext.Provider value={firstBannerPolicy}>
+                          <HeroBannerItem
+                            banner={{ ...banner, width: 'full' }}
+                            isFirst={idx === activeHeroIndex}
+                            idx={idx}
+                            isSliderActive={idx === activeHeroIndex}
+                            sliderAnimationKey={`${banner.id}-${activeHeroIndex}`}
+                            shouldAnimateMedia={shouldAnimateHero}
+                          />
+                        </HeroDeferImagesContext.Provider>
+                      ) : (
+                        <HeroBannerItem
+                          banner={{ ...banner, width: 'full' }}
+                          isFirst={idx === activeHeroIndex}
+                          idx={idx}
+                          isSliderActive={idx === activeHeroIndex}
+                          sliderAnimationKey={`${banner.id}-${activeHeroIndex}`}
+                          shouldAnimateMedia={shouldAnimateHero}
+                        />
+                      )
                     ) : null}
                   </div>
                 );
@@ -345,13 +391,24 @@ const HeroBannerSet: React.FC<HeroBannerSetProps> = ({
       ) : (
         banners.map((banner, idx) => (
           mountedHeroIndexes.has(idx) ? (
-            <HeroBannerItem
-              key={banner.id}
-              banner={banner}
-              isFirst={idx === 0 && banners.length > 1}
-              idx={idx}
-              shouldAnimateMedia={shouldAnimateHero}
-            />
+            idx === 0 ? (
+              <HeroDeferImagesContext.Provider key={banner.id} value={firstBannerPolicy}>
+                <HeroBannerItem
+                  banner={banner}
+                  isFirst={banners.length > 1}
+                  idx={idx}
+                  shouldAnimateMedia={shouldAnimateHero}
+                />
+              </HeroDeferImagesContext.Provider>
+            ) : (
+              <HeroBannerItem
+                key={banner.id}
+                banner={banner}
+                isFirst={false}
+                idx={idx}
+                shouldAnimateMedia={shouldAnimateHero}
+              />
+            )
           ) : (
             <div key={banner.id} aria-hidden="true" />
           )
@@ -420,30 +477,43 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({
       applySnapshotBanners(snapshot);
     });
 
-    fetchPublicHomepageSnapshot()
-      .then((snapshot) => {
-        const didApplyPublicSnapshot = applySnapshotBanners(snapshot);
-        if (!didApplyPublicSnapshot && isMounted) {
-          setIsLoadingBanners(false);
-        }
-        // Public snapshot tamamen bossa Firestore fallback'ine git (cold-deploy edge case).
-        // DEV: lokal de Cloudflare deploy yok, public snapshot bayat kalir -> her zaman dogrula.
-        if (!didApplyPublicSnapshot || (snapshot?.heroBanners?.length || 0) === 0 || process.env.NODE_ENV !== 'production') {
-          return fetchFirestoreHomepageSnapshot(true).then((firestoreSnapshot) => {
-            applySnapshotBanners(firestoreSnapshot);
-          });
-        }
-        return undefined;
-      })
-      .catch((err) => {
-        console.error('Hero bannerlar yüklenirken hata:', err);
-        if (isMounted) setIsLoadingBanners(false);
-      });
+    const startSnapshotRefresh = () => {
+      fetchPublicHomepageSnapshot()
+        .then((snapshot) => {
+          const didApplyPublicSnapshot = applySnapshotBanners(snapshot);
+          if (!didApplyPublicSnapshot && isMounted) {
+            setIsLoadingBanners(false);
+          }
+          // Public snapshot tamamen bossa Firestore fallback'ine git (cold-deploy edge case).
+          // DEV: lokal de Cloudflare deploy yok, public snapshot bayat kalir -> her zaman dogrula.
+          if (!didApplyPublicSnapshot || (snapshot?.heroBanners?.length || 0) === 0 || process.env.NODE_ENV !== 'production') {
+            return fetchFirestoreHomepageSnapshot(true).then((firestoreSnapshot) => {
+              applySnapshotBanners(firestoreSnapshot);
+            });
+          }
+          return undefined;
+        })
+        .catch((err) => {
+          console.error('Hero bannerlar yüklenirken hata:', err);
+          if (isMounted) setIsLoadingBanners(false);
+        });
+    };
+
+    // PERF (mobil LCP): SSR seed'i doluysa tazeleme fetch'i kritik degil; LCP/hydration
+    // penceresinde bant genisligini LCP gorseliyle yaristirmamak icin idle'a ertele.
+    // Seed yoksa (bos/bozuk snapshot fallback'i) eski davranis: hemen fetch et.
+    const hasServerSeed = (initialBanners?.length ?? 0) > 0 && initialHeroBannersKnown === true;
+    const cancelDeferredRefresh = hasServerSeed
+      ? runAfterCriticalPaint(startSnapshotRefresh, HERO_SNAPSHOT_REFRESH_DELAY_MS)
+      : (startSnapshotRefresh(), undefined);
 
     return () => {
       isMounted = false;
+      cancelDeferredRefresh?.();
       unsubscribeSnapshotCache();
     };
+    // initialBanners/initialHeroBannersKnown RSC seed'leri — mount sonrasi degismez.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -495,31 +565,38 @@ const HeroBannersSection: React.FC<HeroBannersSectionProps> = ({
           /* KRITIK (capraz-viewport gorsel israfi): mobil + desktop setleri AYNI
              ANDA render edilir, biri CSS ile gizlenir. Tarayici display:none icindeki
              loading=lazy gorseli INDIRMEZ (deneyle dogrulandi), eager olani indirir.
-             Bu yuzden HER IKI seti de defer=true ile sariyoruz -> gizli setin gorselleri
-             hic cekilmez; gorunur setin gorselleri viewport'ta oldugu icin yine hemen
-             yuklenir, LCP'yi media-scoped <link rel=preload> (page.tsx) garanti eder. */
-          <HeroDeferImagesContext.Provider value={true}>
+             Her set kendi policy'siyle sarilir: ilk banner'in LCP gorseli EAGER +
+             fetchpriority=high (lazy render-delay cezasi yok), gizli viewport'a
+             bos <source> (hiddenViewportMedia) verildigi icin yine indirilmez.
+             Diger banner'lar defer -> lazy. bkz heroTemplateShared HeroImageLoadingPolicy. */
+          <>
             {/* Desktop / Tablet seti: md ve uzeri gorunur (CSS, JS degil). */}
             <div className="hidden md:block">
-              <HeroBannerSet
-                banners={desktopBanners}
-                heroLayout={heroLayout}
-                heroSliderSettings={heroSliderSettings}
-                isPageVisible={isPageVisible}
-                allowAmbientMotion={allowAmbientMotion}
-              />
+              <HeroDeferImagesContext.Provider value={HERO_DESKTOP_SET_POLICY}>
+                <HeroBannerSet
+                  banners={desktopBanners}
+                  heroLayout={heroLayout}
+                  heroSliderSettings={heroSliderSettings}
+                  isPageVisible={isPageVisible}
+                  allowAmbientMotion={allowAmbientMotion}
+                  firstBannerPolicy={HERO_DESKTOP_SET_FIRST_BANNER_POLICY}
+                />
+              </HeroDeferImagesContext.Provider>
             </div>
             {/* Mobil seti: md altinda gorunur (CSS, JS degil). */}
             <div className="block md:hidden">
-              <HeroBannerSet
-                banners={mobileBanners}
-                heroLayout={heroLayout}
-                heroSliderSettings={heroSliderSettings}
-                isPageVisible={isPageVisible}
-                allowAmbientMotion={allowAmbientMotion}
-              />
+              <HeroDeferImagesContext.Provider value={HERO_MOBILE_SET_POLICY}>
+                <HeroBannerSet
+                  banners={mobileBanners}
+                  heroLayout={heroLayout}
+                  heroSliderSettings={heroSliderSettings}
+                  isPageVisible={isPageVisible}
+                  allowAmbientMotion={allowAmbientMotion}
+                  firstBannerPolicy={HERO_MOBILE_SET_FIRST_BANNER_POLICY}
+                />
+              </HeroDeferImagesContext.Provider>
             </div>
-          </HeroDeferImagesContext.Provider>
+          </>
         )}
       </header>
     </section>
