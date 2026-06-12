@@ -13,7 +13,7 @@
     "next:start": "next start --port=3001",
     "next:cloudflare:build": "next build && opennextjs-cloudflare build --skipNextBuild",
     "next:cloudflare:preview": "next build && opennextjs-cloudflare preview --skipNextBuild",
-    "next:cloudflare:deploy": "next build && opennextjs-cloudflare build --skipNextBuild && wrangler deploy",
+    "next:cloudflare:deploy": "next build && opennextjs-cloudflare build --skipNextBuild && wrangler deploy && node scripts/indexnow-ping.mjs",
     "analyze": "node scripts/run-with-analyze.mjs",
     "clean": "node -e \"for (const d of ['.next', '.open-next', 'dist']) fs.rmSync(d, { recursive: true, force: true })\"",
     "test": "node tests/validate-homepage-snapshot.test.mjs && node --experimental-strip-types --import ./tests/register-ts-loader.mjs tests/pure-utilities.test.mjs",
@@ -29,7 +29,8 @@
     "seo:generate": "node scripts/generate-seo-files.mjs",
     "snapshot:homepage": "npm --prefix firebase-functions run export:homepage-snapshot",
     "next:build:with-snapshot": "npm run snapshot:homepage && npm run validate:homepage-snapshot && next build",
-    "next:cloudflare:build:fresh": "npm --prefix firebase-functions ci && cross-env ALLOW_PUBLIC_FIRESTORE_REST_SNAPSHOT=true npm run next:build:with-snapshot && opennextjs-cloudflare build --skipNextBuild"
+    "next:cloudflare:build:fresh": "npm --prefix firebase-functions ci && cross-env ALLOW_PUBLIC_FIRESTORE_REST_SNAPSHOT=true npm run next:build:with-snapshot && opennextjs-cloudflare build --skipNextBuild",
+    "seo:indexnow": "node scripts/indexnow-ping.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.2.8",

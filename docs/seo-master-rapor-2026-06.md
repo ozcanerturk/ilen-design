@@ -571,6 +571,11 @@ kategorilerin içerik blokları dolduktan sonra (boş sayfa çoğaltmak zarar).
 
 ## S. VERİ / OPERASYON BACKLOG'U (kod dışı — asıl sıralama bunlardan gelir)
 
+> **📋 12 Haziran 2026:** Bu bölümün admin paneli işleri, hazır metinlerle tek
+> uygulama listesinde toplandı: **[admin-uygulama-listesi-2026-06.md](admin-uygulama-listesi-2026-06.md)**
+> (kategori açıklamaları, 28 ürün, 6 blog tam metni, galeri/alt metinleri, yorum
+> tarihi düzeltmesi — sıralı, kopyala-yapıştır hazır).
+
 | # | İş | Kaynak/Detay | Etki |
 |---|---|---|---|
 | 1 | **GSC verisini kullan (kurulu ✅):** (a) Sitemaps → sitemap.xml gönderilmiş mi, durum "Başarılı" mı; (b) Sayfalar → 47 URL'nin kaçı "Dizine eklendi", dışlananlar neden; (c) Performans → "dış mekan ahşap saksı" ve tüm sorgular için ORTALAMA POZİSYON baseline'ını not et; (d) Performans → 11-20. sıradaki (2. sayfa) sorguları listele = en hızlı kazanç hedefleri; (e) Ürünler/Alışveriş raporundaki şema uyarılarını gözden geçir (gtin uyarısı normaldir); (f) her deploy sonrası güncellenen URL'lere "Dizine eklenmesini iste" | **KRİTİK** — gerçek sıra verisi artık elinizde; tüm strateji bu baseline'a göre ince ayarlanacak |
@@ -588,6 +593,41 @@ kategorilerin içerik blokları dolduktan sonra (boş sayfa çoğaltmak zarar).
 | 13 | Marka tutarlılığı: handle/isim her yerde aynı; ambalaj/fatura/kartvizitte site | P | Orta |
 
 ---
+
+## S2. İLERİ DÜZEY FIRSATLAR (12 Haziran araştırması — henüz yapılmayanlar)
+
+> 2026 e-ticaret SEO gündemi tarandı; sitenize uygulanabilir, henüz listede
+> olmayan fırsatlar:
+
+1. **AI Overviews çift-kanal stratejisi** — 2026 verisi: "en iyi/karşılaştırma"
+   tipi aramalarda AI Overview oranı %83'e çıktı; "satın al" niyetli aramalarda
+   %13'te sabit. Anlamı: **blog içerikleri AI alıntı kanalı, ürün/kategori
+   sayfaları klasik SEO kanalı** olarak ayrı optimize edilmeli. Sizde altyapı
+   hazır (FAQ'lar, karşılaştırma yazısı/tablosu, zengin Product şeması — AI
+   motorları şema güncellemelerini 30-60 günde yeniden değerlendiriyor). Kural:
+   her H2/H3 bölümü, sayfanın geri kalanına ihtiyaç duymadan TEK BAŞINA cevap
+   verebilsin (yeni blog metinleri bu prensiple yazıldı).
+2. **IndexNow — ✅ UYGULANDI (12 Haziran)** — Bing + Yandex'e anlık URL
+   bildirimi (Bing'de tıklanan URL'lerin %17'si IndexNow kaynaklı; Yandex
+   TR'de anlamlı). Kurulum: `public/<anahtar>.txt` doğrulama dosyası +
+   `scripts/indexnow-ping.mjs` (canlı sitemap'ı okuyup api.indexnow.org'a
+   POST eder; HATA OLSA BİLE exit 0 — deploy'u kıramaz) + deploy zincirinin
+   son adımı olarak otomatik çalışır (`npm run seo:indexnow` ile manuel de
+   tetiklenir; `--dry-run` destekler). İlk gerçek ping bir sonraki deploy'da
+   (anahtar dosyası yayına çıktıktan sonra) doğrulanacak.
+3. **Bing Webmaster Tools + Yandex Webmaster kaydı** — GSC'nin Bing/Yandex
+   karşılığı; sitemap gönderimi 10'ar dakika. Bing verisi ChatGPT/Copilot
+   aramalarını da besliyor.
+4. **Ürün videoları (altyapı kodda HAZIR)** — ürünlere `youtubeUrl` girildiğinde
+   VideoObject şeması OTOMATİK üretiliyor ama hiçbir üründe video yok. 30-60
+   sn'lik üretim/kullanım videoları: YouTube kanalı + ürün sayfası zengin
+   sonucu + marka araması, üç kuş tek taş.
+5. **Pinterest** — bahçe/dekorasyon nişinin en güçlü görsel arama motoru;
+   ürün ve uygulama fotoğrafları panolarla siteye sürekli trafik + nofollow
+   da olsa marka sinyali taşır. Haftada 15 dk'lık iş.
+6. **Google Merchant Center (araştırılacak)** — ücretsiz ürün listeleme
+   (Alışveriş sekmesi) sitenizdeki Product şemasını otomatik okuyabiliyor;
+   WhatsApp-sipariş modelinin program şartlarına uygunluğu denenerek görülmeli.
 
 ## T. 90 GÜNLÜK UYGULAMA PLANI
 
