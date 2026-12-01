@@ -65,7 +65,10 @@ jobs:
           npm run snapshot:homepage
           npm run validate:homepage-snapshot
           npx next build
-          npx opennextjs-cloudflare build --skipNextBuild
+          # --dangerouslyUseUnsupportedNextVersion: OpenNext, Next.js major'unu cikis
+          # tarihinden 2 yil sonra (Next 15 -> 2026-10-21) "unsupported" sayip build'i
+          # exit 1 ile durduruyor. Next 16'ya gecilince bu flag KALDIRILMALI.
+          npx opennextjs-cloudflare build --skipNextBuild --dangerouslyUseUnsupportedNextVersion
 
       # KRITIK: `wrangler deploy` DEGIL, `opennextjs-cloudflare deploy`.
       # staticAssetsIncrementalCache (open-next.config.ts) prerender HTML'i
